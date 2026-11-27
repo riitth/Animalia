@@ -364,6 +364,7 @@ export interface PlayerInventory {
   conductorCrystals?: number; // 💠 ผลึกวาทยากร (วัตถุดิบคราฟต์/อัปเกรดไม้กายสิทธิ์)
   enhanceLuckOres?: number; // 🌟 แร่เสริมโชคตีบวก (+15% โอกาสตีบวกติด เมื่อตีบวก +6 ขึ้นไป)
   enhanceProtectOres?: number; // 🛡️ แร่ศิลาพิทักษ์ระดับ (ป้องกันตีบวกลด เมื่อตีบวกขั้นเสี่ยงลด +7/+8/+10/+11)
+  arenaMedals?: number; // 🏅 เหรียญเกียรติยศลานประลอง PvP (ใช้แลกของในร้านเกียรติยศ)
   maxAccessorySlots?: number; // ความจุช่องเก็บเครื่องประดับ (เริ่มต้น 60 ช่อง ขยายได้สูงสุด 200 ช่อง)
   blueprints?: Record<string, number>; // ใบคราฟท์เครื่องประดับ { [blueprintId]: count } (Phase 2 Crafting Engine)
   accessoryShards?: Record<string, number>; // เศษวัตถุดิบเครื่องประดับ { [shardId]: count } (Phase 2 Crafting Engine)
@@ -393,6 +394,40 @@ export interface WandProgressData {
   selectedPrismElement?: string;
   /** ช่องคิวการหลอมสร้างไม้กายสิทธิ์แบบมีระยะเวลา (ใช้แว่นขยายเร่งเวลาได้) */
   craftingSlot?: WandCraftingSlot | null;
+}
+
+export interface PvpOpponentRecord {
+  id: string;
+  name: string;
+  title: string;
+  tierDifficulty: 'easy' | 'even' | 'hard';
+  themeName: string;
+  trophies: number;
+  heroIds: [string, string, string];
+  levels: [number, number, number];
+  stars: [number, number, number];
+  positions: Array<{ row: 'front' | 'mid' | 'back'; col: number }>;
+  wandId: WandId;
+  wandLevel: number;
+  estimatedBp: number;
+  defeated?: boolean;
+}
+
+export interface PvpProgressData {
+  trophies: number;
+  peakTrophies: number;
+  wins: number;
+  losses: number;
+  winStreak: number;
+  dailyKey: string;
+  weeklyKey: string;
+  ticketsLeft: number;
+  ticketsBoughtToday: number;
+  refreshesUsedToday: number;
+  opponents: PvpOpponentRecord[];
+  claimedTierRewards: string[];
+  claimedWeeklyKey?: string;
+  weeklyShopPurchased: Record<string, number>;
 }
 
 export interface PlayerProfileData {
@@ -484,6 +519,8 @@ export interface PlayerSaveData {
   playerProfile?: PlayerProfileData;
   /** ข้อมูลระบบไม้กายสิทธิ์วาทยากร (ครอบครอง, เลเวล, สวมใส่, Auto) */
   wandProgress?: WandProgressData;
+  /** ข้อมูลระบบลานประลอง PvP (แรงก์, ตั๋ว, คู่แข่ง, ร้านเกียรติยศ) */
+  pvpProgress?: PvpProgressData;
   tutorialFlags?: {
     tribeGuideSeen?: boolean;
     introPrologueSeen?: boolean;
@@ -1554,6 +1591,20 @@ export class SaveManager {
     if (amount <= 0) return;
     this.data.inventory.enhanceProtectOres = Math.max(0, (this.data.inventory.enhanceProtectOres || 0) + amount);
     this.save();
+  }
+
+  public addArenaMedals(amount = 1): void {
+    if (amount <= 0) return;
+    this.data.inventory.arenaMedals = Math.max(0, (this.data.inventory.arenaMedals || 0) + amount);
+    this.save();
+  }
+
+  public consumeArenaMedals(amount: number): boolean {
+    const have = this.data.inventory.arenaMedals || 0;
+    if (amount <= 0 || have < amount) return false;
+    this.data.inventory.arenaMedals = have - amount;
+    this.save();
+    return true;
   }
 
   public addAccessory(item: AccessoryItem): void {

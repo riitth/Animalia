@@ -66,6 +66,10 @@ import {
   canDefenderBlock,
   resolveBlockAndPierce,
   applyOnBlockAbilities,
+  checkMetalAbilityStatusImmunity,
+  applyMetalOffensiveAbilities,
+  applyMetalDefensiveAbilities,
+  applyMetalStartOfTurnAbilities,
   isNegativeStatusType,
   getSkillLevelDamageMultiplier,
   getSkillLevelProcChanceBonus,
@@ -110,6 +114,14 @@ export interface TeamCombatOptions extends CombatOptions {
   bossRushMode?: boolean;
   bossRushMaxRounds?: number;
   bossRushBossHp?: number;
+  /** ไม้กายสิทธิ์ของฝั่งคู่แข่ง PvP (แสดงแจ้งเตือนอย่างเดียว ไม่เปลี่ยนเพลง BGM) */
+  teamBWandState?: ActiveWandBattleState | null;
+  /** เปิดกฎ PvP Sudden Death (Fever Time ตั้งแต่รอบที่ 12 เป็นต้นไป) */
+  enablePvpFever?: boolean;
+  pvpFeverStartRound?: number;
+  /** ธาตุที่ได้รับโบนัสพิเศษใน Weekly Theme Cup */
+  pvpBonusElements?: string[];
+  pvpBonusElementDamageMult?: number;
 }
 
 const HERO_MAP = new Map([...heroesData.heroes, ...enemiesData.enemies].map(h => [h.id, h]));
@@ -528,7 +540,11 @@ function applyEffectToTargetCore(
     return removedNames.length ? `สลายบัฟ [${removedNames.join(', ')}] ของเป้าหมาย!` : null;
   }
 
-  // Ability zen_mind: ต้านทานสถานะเชิงลบ 25%
+  // Ability zen_mind & Metal status immunities
+  if (enableAbilities) {
+    const metalImmuneMsg = checkMetalAbilityStatusImmunity(target, effect.type);
+    if (metalImmuneMsg) return metalImmuneMsg;
+  }
   const isNegativeStatus = isNegativeStatusType(effect.type, effect.value);
   if (enableAbilities && target.abilityId === 'zen_mind' && isNegativeStatus) {
     if (Math.random() < 0.25) {
@@ -914,9 +930,13 @@ export class TeamBattleSession {
   private bossRushStaggerActiveUntilRound = 0;
   private campaignEnrageWarned = false;
   private campaignEnrageTriggered = false;
-  public options: Required<Omit<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState'>> &
-    Pick<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState'>;
+  public options: Required<Omit<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>> &
+    Pick<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>;
   public wandStateA: ActiveWandBattleState | null = null;
+  public wandStateB: ActiveWandBattleState | null = null;
+  /** แจ้งเตือนล่าสุดเมื่อฝั่งศัตรูโบกไม้กายสิทธิ์ใน PvP (แสดงเฉพาะข้อความ ไม่เล่นเพลงทับซ้อน) */
+  public lastEnemyWandAlert: { wandId: string; text: string; round: number; seq: number } | null = null;
+  private enemyWandAlertSeq = 0;
 
   constructor(
     teamAHeroIds: string[],
@@ -965,8 +985,14 @@ export class TeamBattleSession {
       teamBNatures: options.teamBNatures,
       teamAHeldItems: options.teamAHeldItems,
       teamAWandState: options.teamAWandState,
+      teamBWandState: options.teamBWandState,
+      enablePvpFever: options.enablePvpFever ?? false,
+      pvpFeverStartRound: options.pvpFeverStartRound ?? 12,
+      pvpBonusElements: options.pvpBonusElements,
+      pvpBonusElementDamageMult: options.pvpBonusElementDamageMult ?? 1.2,
     };
     this.wandStateA = options.teamAWandState ? { ...options.teamAWandState } : null;
+    this.wandStateB = options.teamBWandState ? { ...options.teamBWandState } : null;
 
     this.squadA = {
       side: 'A',
@@ -1416,6 +1442,38 @@ export class TeamBattleSession {
       }
     }
 
+    // กฎ PvP Sudden Death (Fever Time ตั้งแต่รอบที่ 12+ เพิ่มพลังโจมตีทั้งสองฝั่งเร่งปิดเกม)
+    if (this.options.enablePvpFever && this.round >= (this.options.pvpFeverStartRound ?? 12)) {
+      const feverStep = this.round - (this.options.pvpFeverStartRound ?? 12) + 1;
+      const allAliveFever = [
+        ...this.getLivingFighters(this.squadA),
+        ...this.getLivingFighters(this.squadB),
+      ];
+      for (const u of allAliveFever) {
+        u.baseStats.atk = Math.round(u.baseStats.atk * 1.15);
+      }
+      const leadAny = allAliveFever[0];
+      if (leadAny) {
+        this.logs.push({
+          turn: this.round,
+          actorSide: leadAny.side,
+          actorName: 'ลานประลอง PvP',
+          targetName: '-',
+          actionType: 'ability',
+          actionName: `🔥 Fever Time รอบที่ ${this.round}! (ATK ทุกตัว +15% สะสมขั้น ${feverStep})`,
+          damage: 0,
+          healed: 0,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [],
+          message: `[รอบ ${this.round}] 🔥 ช่วงตัดสิน Fever Time! พลังโจมตีของสัตว์เลี้ยงทั้งสองฝั่งพุ่งสูงขึ้น (+15% สะสม)`,
+          snapshot: this.captureSnapshot(),
+        });
+      }
+    }
+
     // เก็บรายชื่อนักสู้ที่มีชีวิตจากทั้งสองฝั่ง
     const allLiving = [
       ...this.getLivingFighters(this.squadA),
@@ -1784,8 +1842,9 @@ export class TeamBattleSession {
         });
         const stanceMult = computeBattleStanceMultiplier(sk, stance);
         const natureMult = computeNatureSkillAiMultiplier(sk, f.natureId, { hasExecuteEnemy, hasInjuredAlly });
-        // 🪄 ตรวจสอบ Auto-Wand และคำนวณตัวคูณไม้กายสิทธิ์วาทยากร (ฝั่งผู้เล่น A)
+        // 🪄 ตรวจสอบ Auto-Wand และคำนวณตัวคูณไม้กายสิทธิ์วาทยากร (ฝั่ง A และฝั่งคู่แข่ง B ใน PvP)
         let wandMult = 1.0;
+        let activeWandForSide: ActiveWandBattleState | null = null;
         if (f.side === 'A' && this.wandStateA) {
           const livingA = this.getLivingFighters(this.squadA);
           const ratios = livingA.map((u) => u.hp / Math.max(1, u.baseStats.maxHp));
@@ -1801,6 +1860,7 @@ export class TeamBattleSession {
             this.triggerWandCommand();
           }
           if (this.wandStateA.activeTurnsLeft > 0) {
+            activeWandForSide = this.wandStateA;
             wandMult = computeWandSkillAiMultiplier(
               sk as any,
               this.wandStateA.wandId,
@@ -1809,9 +1869,32 @@ export class TeamBattleSession {
               this.wandStateA.targetElement
             );
           }
+        } else if (f.side === 'B' && this.wandStateB) {
+          const livingB = this.getLivingFighters(this.squadB);
+          const ratios = livingB.map((u) => u.hp / Math.max(1, u.baseStats.maxHp));
+          const avgHp = ratios.length > 0 ? ratios.reduce((s, r) => s + r, 0) / ratios.length : 1;
+          const minHp = ratios.length > 0 ? Math.min(...ratios) : 1;
+          if (
+            this.wandStateB.activeTurnsLeft <= 0 &&
+            this.wandStateB.usesLeft > 0 &&
+            this.wandStateB.cooldownLeft <= 0 &&
+            shouldAutoTriggerWandCommand(this.wandStateB.wandId, avgHp, minHp, this.round)
+          ) {
+            this.triggerEnemyWandCommand();
+          }
+          if (this.wandStateB.activeTurnsLeft > 0) {
+            activeWandForSide = this.wandStateB;
+            wandMult = computeWandSkillAiMultiplier(
+              sk as any,
+              this.wandStateB.wandId,
+              this.wandStateB.level,
+              avgHp,
+              this.wandStateB.targetElement
+            );
+          }
         }
         const rawCombined = rawProcChance * antiWasteMult * stanceMult * natureMult * wandMult;
-        const wandCap = this.wandStateA?.wandId === 'elemental_prism' && wandMult > 1.2 ? 0.75 : 0.68;
+        const wandCap = activeWandForSide?.wandId === 'elemental_prism' && wandMult > 1.2 ? 0.75 : 0.68;
         const effectiveChance =
           wandMult > 1.0
             ? Math.min(wandCap, applySmartSkillProbCaps(rawCombined, tactical.multiplier) * (wandMult > 1.2 ? 1.18 : 1.0))
@@ -2110,6 +2193,33 @@ export class TeamBattleSession {
         applyEffectToTarget(f, { type: 'cleanse', count: 1 }, true);
         f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
       }
+
+      const metalStartRes = applyMetalStartOfTurnAbilities({
+        actor: f,
+        allies: this.getLivingFighters(this.getLivingSquad(f.side)),
+        enemies: this.getLivingFighters(this.getOpposingSquad(f.side)),
+        isTeamMode: true,
+        enemyImmuneToStatus: Boolean(this.options.bossRushMode && f.side === 'A'),
+        applyEffect: (t, ef, en) => applyEffectToTarget(t, ef, en),
+      });
+      if (metalStartRes.notes.length > 0) {
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: metalStartRes.targetName,
+          actionType: 'ability',
+          actionName: metalStartRes.actionName,
+          damage: 0,
+          healed: metalStartRes.healed,
+          shieldGained: metalStartRes.shieldGained,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: metalStartRes.notes,
+          message: `[รอบ ${this.round}] ⚙️ ${f.name} — ${metalStartRes.notes.join(' | ')}`,
+        });
+      }
     }
 
     if (this.options.enableAbilities && f.abilityId === 'psychic_ant_colony' && f.hp > 0) {
@@ -2356,6 +2466,20 @@ export class TeamBattleSession {
     }
 
     if (this.options.enableAbilities) {
+      const metalOffMult = applyMetalOffensiveAbilities({
+        att,
+        def,
+        actionType: 'normal',
+        isCrit,
+        enemyImmuneToStatus: Boolean(this.options.bossRushMode && att.side === 'A'),
+        otherEnemies: this.getLivingFighters(this.getOpposingSquad(att.side)),
+        appliedEffects,
+        applyEffect: (t, ef, en) => applyEffectToTarget(t, ef, en),
+      });
+      if (metalOffMult !== 1.0) finalDmg = Math.round(finalDmg * metalOffMult);
+      const metalDefMult = applyMetalDefensiveAbilities({ def, appliedEffects });
+      if (metalDefMult !== 1.0) finalDmg = Math.round(finalDmg * metalDefMult);
+
       if (def.abilityId === 'mud_hide' && Math.random() < 0.50) {
         finalDmg = Math.round(finalDmg * 0.75);
         appliedEffects.push(`${def.name} [${def.abilityName}] (50%) หนังเหนียว ลดดาเมจ 25%`);
@@ -2830,6 +2954,20 @@ export class TeamBattleSession {
       }
 
       if (this.options.enableAbilities) {
+        const metalOffMult = applyMetalOffensiveAbilities({
+          att,
+          def,
+          actionType: 'skill',
+          isCrit,
+          enemyImmuneToStatus: Boolean(this.options.bossRushMode && att.side === 'A'),
+          otherEnemies: this.getLivingFighters(this.getOpposingSquad(att.side)),
+          appliedEffects,
+          applyEffect: (t, ef, en) => applyEffectToTarget(t, ef, en),
+        });
+        if (metalOffMult !== 1.0) finalDmg = Math.round(finalDmg * metalOffMult);
+        const metalDefMult = applyMetalDefensiveAbilities({ def, appliedEffects });
+        if (metalDefMult !== 1.0) finalDmg = Math.round(finalDmg * metalDefMult);
+
         if (def.abilityId === 'mud_hide' && Math.random() < 0.50) {
           finalDmg = Math.round(finalDmg * 0.75);
           appliedEffects.push(`${def.name} [${def.abilityName}] (50%) หนังเหนียว ลดดาเมจ 25%`);
@@ -3751,6 +3889,20 @@ export class TeamBattleSession {
         }
 
         if (this.options.enableAbilities) {
+          const metalOffMult = applyMetalOffensiveAbilities({
+            att,
+            def,
+            actionType: 'signature',
+            isCrit,
+            enemyImmuneToStatus: Boolean(this.options.bossRushMode && att.side === 'A'),
+            otherEnemies: this.getLivingFighters(this.getOpposingSquad(att.side)),
+            appliedEffects,
+            applyEffect: (t, ef, en) => applyEffectToTarget(t, ef, en),
+          });
+          if (metalOffMult !== 1.0) finalDmg = Math.round(finalDmg * metalOffMult);
+          const metalDefMult = applyMetalDefensiveAbilities({ def, appliedEffects });
+          if (metalDefMult !== 1.0) finalDmg = Math.round(finalDmg * metalDefMult);
+
           if (def.abilityId === 'mud_hide' && Math.random() < 0.50) {
             finalDmg = Math.round(finalDmg * 0.75);
             appliedEffects.push(`${def.name} [${def.abilityName}] (50%) หนังเหนียว ลดดาเมจ 25%`);
@@ -4703,21 +4855,72 @@ export class TeamBattleSession {
     };
   }
 
-  /** นับถอยหลังระยะเวลาและคูลดาวน์ของไม้กายสิทธิ์เมื่อจบรอบ 2v2/3v3 */
-  public tickPlayerWandAfterRound(): void {
-    const ws = this.wandStateA;
-    if (!ws) return;
-    if (ws.activeTurnsLeft > 0) {
-      if (ws.wandId === 'harmony_conductor') {
-        const gain = Math.round(getWandScaledStats(ws.wandId, ws.level).bonusPct);
-        for (const f of this.squadA.fighters) {
-          if (f.hp > 0) f.gauge = Math.min(100, f.gauge + gain);
-        }
+  /** สั่งโบกไม้กายสิทธิ์ของฝั่งคู่แข่ง PvP (บันทึกแจ้งเตือนอย่างเดียว ไม่เปลี่ยนเพลง BGM เพื่อกันเพลงทับซ้อน) */
+  public triggerEnemyWandCommand(): void {
+    const ws = this.wandStateB;
+    if (!ws || ws.activeTurnsLeft > 0 || ws.usesLeft <= 0 || ws.cooldownLeft > 0) return;
+
+    const def = getWandDef(ws.wandId);
+    const st = getWandScaledStats(ws.wandId, ws.level);
+    ws.activeTurnsLeft = st.durationTurns;
+    ws.usesLeft -= 1;
+    ws.cooldownLeft = st.cooldownTurns;
+
+    if (ws.wandId === 'arcane_tempo') {
+      for (const f of this.squadB.fighters) {
+        if (f.hp > 0) f.sp = Math.min(f.baseStats.maxSp, f.sp + 3);
       }
-      ws.activeTurnsLeft = Math.max(0, ws.activeTurnsLeft - 1);
-    } else if (ws.cooldownLeft > 0) {
-      ws.cooldownLeft = Math.max(0, ws.cooldownLeft - 1);
     }
+
+    const alertText = `⚠️ คู่แข่งโบกไม้กายสิทธิ์: ${def?.icon || '🪄'} ${def?.name || 'คทาวาทยากร'} Lv.${ws.level} (${st.durationTurns} รอบ)`;
+    this.enemyWandAlertSeq += 1;
+    this.lastEnemyWandAlert = {
+      wandId: ws.wandId,
+      text: alertText,
+      round: this.round,
+      seq: this.enemyWandAlertSeq,
+    };
+
+    const leadB = this.getLivingFighters(this.squadB)[0];
+    if (leadB) {
+      this.logs.push({
+        turn: this.round,
+        actorSide: 'B',
+        actorName: leadB.name,
+        targetName: '-',
+        actionType: 'ability',
+        actionName: alertText,
+        damage: 0,
+        healed: 0,
+        shieldGained: 0,
+        isCrit: false,
+        isMiss: false,
+        elementMult: 1,
+        appliedEffects: [],
+        message: `[รอบ ${this.round}] ${alertText}`,
+        snapshot: this.captureSnapshot(),
+      });
+    }
+  }
+
+  /** นับถอยหลังระยะเวลาและคูลดาวน์ของไม้กายสิทธิ์ทั้งฝั่งเราและคู่แข่งเมื่อจบรอบ 2v2/3v3 */
+  public tickPlayerWandAfterRound(): void {
+    const tickSide = (ws: ActiveWandBattleState | null, squad: TeamSquadState) => {
+      if (!ws) return;
+      if (ws.activeTurnsLeft > 0) {
+        if (ws.wandId === 'harmony_conductor') {
+          const gain = Math.round(getWandScaledStats(ws.wandId, ws.level).bonusPct);
+          for (const f of squad.fighters) {
+            if (f.hp > 0) f.gauge = Math.min(100, f.gauge + gain);
+          }
+        }
+        ws.activeTurnsLeft = Math.max(0, ws.activeTurnsLeft - 1);
+      } else if (ws.cooldownLeft > 0) {
+        ws.cooldownLeft = Math.max(0, ws.cooldownLeft - 1);
+      }
+    };
+    tickSide(this.wandStateA, this.squadA);
+    tickSide(this.wandStateB, this.squadB);
   }
 
   public captureSnapshot(): { teamA: TeamSnapshot; teamB: TeamSnapshot; winner: 'A' | 'B' | 'draw' | null } {

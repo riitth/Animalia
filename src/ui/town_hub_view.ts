@@ -10,6 +10,7 @@ import { saveManager } from '../engine/save_manager';
 import { dungeonManager } from '../engine/dungeon_manager';
 import { towerManager } from '../engine/tower_manager';
 import { bossRushManager } from '../engine/boss_rush_manager';
+import { pvpManager } from '../engine/pvp_manager';
 import { expeditionManager } from '../engine/expedition_manager';
 import { researchManager } from '../engine/research_manager';
 import { wandManager } from '../engine/wand_manager';
@@ -80,9 +81,9 @@ export const TOWN_HUB_PINS: readonly TownPinDef[] = [
     label: 'ลานประลอง PvP',
     xPct: 86,
     yPct: 34,
-    targetTab: 'sandbox',
+    targetTab: 'pvp',
     tone: 'pvp',
-    tooltip: 'ลานประลองยุทธจำลอง 1v1 / 2v2 ทดสอบจัดทัพ',
+    tooltip: 'ลานประลองพันธสัญญา 3v3: ลีกแรงก์, ถ้วยสมดุลสัปดาห์, ท้าดวลเพื่อน และร้านเกียรติยศ',
   },
   {
     id: 'pet_farm',
@@ -169,6 +170,12 @@ function getPinBadgeInfo(pinId: string): { badge?: string; isAlert?: boolean; is
     const br = bossRushManager.getNotificationSummary();
     if (!bossRushManager.isUnlocked()) return { badge: '🔒 4-10', isLocked: true };
     return { badge: br.hasAlert ? '🔥 พร้อมสู้' : undefined, isAlert: br.hasAlert };
+  }
+  if (pinId === 'pvp_arena') {
+    if (!pvpManager.isUnlocked(save)) return { badge: '🔒 2-3', isLocked: true };
+    if (pvpManager.canClaimWeeklyChest()) return { badge: '🎁 หีบแรงก์', isAlert: true };
+    const prog = pvpManager.ensureProgress();
+    return { badge: `${prog.ticketsLeft} 🎟️`, isAlert: prog.ticketsLeft > 0 };
   }
   if (pinId === 'pet_farm') {
     const now = new Date();

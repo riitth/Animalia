@@ -974,6 +974,89 @@ export function renderEnhanceFxOverlayModalHtml(state?: WorkshopModalState): str
   const resultData = state?.lastEnhanceResult;
   if (!isForging && !resultData) return '';
 
+  let nextStepHtml = '';
+  let continueBtnHtml = '';
+
+  if (!isForging && resultData && state?.currentInstanceId) {
+    const save = saveManager.getData();
+    const inv = save.inventory;
+    const item = inv.accessories?.[state.currentInstanceId];
+    if (item) {
+      const baseNext = getEnhanceCostAndRate(item);
+      if (!baseNext.isMaxLevel) {
+        const oreReq = baseNext.oreReq;
+        const luckStock = inv.enhanceLuckOres || 0;
+        const protectStock = inv.enhanceProtectOres || 0;
+        const canAffordLuck = oreReq.canUseLuckOre && luckStock >= oreReq.luckOreCost;
+        const canAffordProtect = oreReq.canUseProtectOre && protectStock >= oreReq.protectOreCost;
+        const activeLuckOre = Boolean(state.useLuckOre && canAffordLuck);
+        const activeProtectOre = Boolean(state.useProtectOre && canAffordProtect);
+
+        const nextInfo = getEnhanceCostAndRate(item, { useLuckOre: activeLuckOre });
+        const canAffordGold = inv.gold >= nextInfo.goldCost;
+        const canAffordStones = (inv.enhanceStones || 0) >= nextInfo.stonesCost;
+        const canContinue = canAffordGold && canAffordStones;
+        const nextPct = Math.round(nextInfo.effectiveSuccessRate * 100);
+
+        const modalOresHtml = oreReq.canUseLuckOre
+          ? `
+            <div class="enhance-fx-next-ores">
+              <button
+                type="button"
+                id="btn-modal-toggle-luck-ore"
+                class="enhance-fx-ore-chip is-luck${activeLuckOre ? ' is-selected' : ''}${canAffordLuck ? '' : ' is-lack'}"
+                ${!canAffordLuck ? 'disabled' : ''}
+                title="แร่เสริมโชคตีบวก +15% (ใช้ ${oreReq.luckOreCost} / มี ${luckStock})"
+              >
+                ${renderResourceIconHtml('enhance_luck_ore', '🌟', 'eot-icon')}
+                <span>โชค +15% (${oreReq.luckOreCost}/${luckStock})</span>
+              </button>
+              ${
+                oreReq.isAtSafetyCheckpoint
+                  ? `<span class="enhance-fx-ore-chip is-safe-note">🛡️ จุดปลอดภัย +${item.enhanceLevel}</span>`
+                  : `
+                    <button
+                      type="button"
+                      id="btn-modal-toggle-protect-ore"
+                      class="enhance-fx-ore-chip is-protect${activeProtectOre ? ' is-selected' : ''}${canAffordProtect ? '' : ' is-lack'}"
+                      ${!canAffordProtect ? 'disabled' : ''}
+                      title="แร่ศิลาพิทักษ์ระดับ กันลด 100% (ใช้ ${oreReq.protectOreCost} / มี ${protectStock})"
+                    >
+                      ${renderResourceIconHtml('enhance_protect_ore', '🛡️', 'eot-icon')}
+                      <span>กันลด (${oreReq.protectOreCost}/${protectStock})</span>
+                    </button>
+                  `
+              }
+            </div>
+          `
+          : '';
+
+        nextStepHtml = `
+          <div class="enhance-fx-next-bar">
+            <div class="enhance-fx-next-meta">
+              <span class="fx-next-lvl">ขั้นถัดไป <strong>+${item.enhanceLevel}→+${nextInfo.targetLevel}</strong></span>
+              <span class="fx-next-rate ${nextPct >= 70 ? 'high' : nextPct >= 40 ? 'med' : 'low'}">🎯 ${nextPct}%</span>
+              <span class="fx-next-cost ${canAffordGold ? '' : 'is-lack'}">${renderResourceIconHtml('gold', '🪙', 'eot-icon')} ${nextInfo.goldCost.toLocaleString()}</span>
+              <span class="fx-next-cost ${canAffordStones ? '' : 'is-lack'}">${renderResourceIconHtml('enhance_stones', '💎', 'eot-icon')} ${nextInfo.stonesCost}</span>
+            </div>
+            ${modalOresHtml}
+          </div>
+        `;
+
+        continueBtnHtml = `
+          <button
+            type="button"
+            class="btn btn-primary btn-sm enhance-fx-continue-btn${canContinue ? '' : ' is-lack'}"
+            id="btn-continue-enhance"
+            ${canContinue ? '' : 'disabled'}
+          >
+            ${canContinue ? `🔨 ตีบวกต่อ (+${nextInfo.targetLevel})` : '⚠️ ทรัพยากรไม่พอ'}
+          </button>
+        `;
+      }
+    }
+  }
+
   return `
     <div class="modal-backdrop enhance-fx-modal-backdrop" id="enhance-fx-modal-backdrop">
       <div class="modal-dialog enhance-fx-modal-dialog" role="dialog" aria-modal="true" aria-label="สถานะการตีบวกเสริมพลัง">
@@ -996,10 +1079,12 @@ export function renderEnhanceFxOverlayModalHtml(state?: WorkshopModalState): str
           ` : resultData ? `
             <div class="enhance-fx-result-wrap">
               ${renderEnhanceResultCardHtml(resultData)}
-              <div class="enhance-fx-modal-footer">
-                <button type="button" class="btn btn-primary btn-sm" id="btn-close-enhance-fx-modal">
-                  ✓ ตกลง
+              ${nextStepHtml}
+              <div class="enhance-fx-modal-footer${continueBtnHtml ? ' has-continue' : ''}">
+                <button type="button" class="btn ${continueBtnHtml ? 'btn-secondary enhance-fx-close-btn' : 'btn-primary'} btn-sm" id="btn-close-enhance-fx-modal">
+                  ${continueBtnHtml ? '✕ ปิด' : '✓ ตกลง'}
                 </button>
+                ${continueBtnHtml}
               </div>
             </div>
           ` : ''}
@@ -2185,19 +2270,23 @@ function bindWorkshopInteractiveEvents(
   });
 
   // --- ENHANCE TAB EVENTS ---
-  rootEl.querySelector('#btn-toggle-enhance-luck-ore')?.addEventListener('click', () => {
+  const toggleLuckOre = () => {
     if (state.isEnhancing) return;
     state.useLuckOre = !state.useLuckOre;
     remountPreservingScroll();
-  });
-
-  rootEl.querySelector('#btn-toggle-enhance-protect-ore')?.addEventListener('click', () => {
+  };
+  const toggleProtectOre = () => {
     if (state.isEnhancing) return;
     state.useProtectOre = !state.useProtectOre;
     remountPreservingScroll();
-  });
+  };
 
-  rootEl.querySelector('#btn-do-enhance')?.addEventListener('click', () => {
+  rootEl.querySelector('#btn-toggle-enhance-luck-ore')?.addEventListener('click', toggleLuckOre);
+  rootEl.querySelector('#btn-modal-toggle-luck-ore')?.addEventListener('click', toggleLuckOre);
+  rootEl.querySelector('#btn-toggle-enhance-protect-ore')?.addEventListener('click', toggleProtectOre);
+  rootEl.querySelector('#btn-modal-toggle-protect-ore')?.addEventListener('click', toggleProtectOre);
+
+  const triggerEnhance = () => {
     if (!state.currentInstanceId || state.isEnhancing) return;
     audioManager.unlockAudioContext();
     const save = saveManager.getData();
@@ -2297,7 +2386,10 @@ function bindWorkshopInteractiveEvents(
         remount();
       }
     }, 2200);
-  });
+  };
+
+  rootEl.querySelector('#btn-do-enhance')?.addEventListener('click', triggerEnhance);
+  rootEl.querySelector('#btn-continue-enhance')?.addEventListener('click', triggerEnhance);
 
   // --- ENCHANT TAB EVENTS ---
   rootEl.querySelector('#btn-do-enchant')?.addEventListener('click', () => {

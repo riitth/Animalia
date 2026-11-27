@@ -133,7 +133,7 @@ export interface BattleViewState {
   wandState?: ActiveWandBattleState | null;
   speed: 1 | 2 | 3;
   isPlaying: boolean;
-  battleSource: 'sandbox' | 'campaign' | 'dungeon' | 'tower' | 'boss_rush';
+  battleSource: 'sandbox' | 'campaign' | 'dungeon' | 'tower' | 'boss_rush' | 'pvp';
   activeStageId: string | null;
 }
 
@@ -748,7 +748,7 @@ export interface BattleTopHudConfig {
   totalEnemies: number;
   livingParty?: number;
   totalParty?: number;
-  battleSource?: 'sandbox' | 'campaign' | 'dungeon' | 'tower' | 'boss_rush';
+  battleSource?: 'sandbox' | 'campaign' | 'dungeon' | 'tower' | 'boss_rush' | 'pvp';
   mode?: '1v1_tag' | '2v2_grid';
 }
 
@@ -5658,7 +5658,7 @@ export function syncHpBarWithGhost(
 // ==========================================
 
 export interface BattleRetreatConfirmOptions {
-  battleSource: 'campaign' | 'dungeon' | 'tower' | 'boss_rush' | 'sandbox';
+  battleSource: 'campaign' | 'dungeon' | 'tower' | 'boss_rush' | 'sandbox' | 'pvp';
   stageTitle?: string;
   mode?: '1v1_tag' | '2v2_grid';
   isMatchFinished?: boolean;

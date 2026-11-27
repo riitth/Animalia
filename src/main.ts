@@ -112,6 +112,9 @@ import {
   renderBossRushResultModalHtml,
 } from './ui/boss_rush_view';
 import { bossRushManager, BOSS_RUSH_MAX_ROUNDS, type BossRushRunResult } from './engine/boss_rush_manager';
+import { pvpManager, type PvpBattleContext, type PvpBattleResult, type PvpMode } from './engine/pvp_manager';
+import { renderPvpViewHtml, bindPvpEvents, renderPvpResultModalHtml } from './ui/pvp_view';
+import type { PvpOpponentRecord } from './engine/save_manager';
 import {
   renderInventoryViewHtml,
   bindInventoryEvents,
@@ -265,12 +268,13 @@ interface AppState {
   activeCutsceneChapter?: number | null;
   activeCutsceneNextStageId?: string | null;
   currentTab: NavTab;
-  battleSource: 'campaign' | 'dungeon' | 'tower' | 'boss_rush' | 'sandbox';
+  battleSource: 'campaign' | 'dungeon' | 'tower' | 'boss_rush' | 'pvp' | 'sandbox';
   activeStageId: string | null;
   activeStageDifficulty: CampaignDifficulty;
   activeDungeonRun: DungeonStartPayload | null;
   activeTowerFloor: number | null;
   activeBossRushRun: { isPractice: boolean; bossId: string } | null;
+  activePvpContext: PvpBattleContext | null;
   selectedSkillBoardHeroId?: string;
   selectedElementId?: string;
   mode: '1v1_tag' | '2v2_grid';
@@ -322,6 +326,7 @@ const state: AppState = {
   activeDungeonRun: null,
   activeTowerFloor: null,
   activeBossRushRun: null,
+  activePvpContext: null,
   selectedSkillBoardHeroId: undefined,
   selectedElementId: 'fire',
   mode: '1v1_tag',
@@ -864,6 +869,75 @@ function scheduleBossRushResult(
     if (epoch !== activeBattleEpoch || state.screen !== 'battle') return;
     presentBossRushResultModal(result);
   }, 600);
+}
+
+let lastShownEnemyWandAlertSeq = 0;
+
+function presentPvpResultModal(result: PvpBattleResult): void {
+  document.getElementById('pvp-result-modal')?.remove();
+  const wrap = document.createElement('div');
+  wrap.innerHTML = renderPvpResultModalHtml(result);
+  const modal = wrap.firstElementChild as HTMLElement | null;
+  if (!modal) return;
+  document.body.appendChild(modal);
+  audioManager.playSfx(result.victory ? 'sfx_victory_fanfare' : 'sfx_defeat_jingle');
+  modal.querySelector('#btn-pvp-result-back')?.addEventListener('click', () => {
+    modal.remove();
+    audioManager.stopBattleAudio();
+    state.screen = 'core_loop';
+    state.currentTab = 'pvp';
+    state.activePvpContext = null;
+    renderApp();
+  });
+}
+
+function schedulePvpResult(
+  ctx: PvpBattleContext,
+  battleSession: TeamBattleSession,
+  epoch: number
+): void {
+  clearPendingStageResult();
+  const result = pvpManager.resolvePvpBattle(ctx, battleSession);
+  pendingResultModalTimer = window.setTimeout(() => {
+    pendingResultModalTimer = null;
+    if (epoch !== activeBattleEpoch || state.screen !== 'battle') return;
+    presentPvpResultModal(result);
+  }, 600);
+}
+
+function startPvpBattleFlow(mode: PvpMode, opponent: PvpOpponentRecord): void {
+  clearPendingStageResult();
+  audioManager.stopBattleAudio();
+  const started = pvpManager.startPvpBattle(mode, opponent);
+  if (!started.ok) {
+    showToast(`❌ ${started.error}`, 'error');
+    return;
+  }
+
+  lastShownEnemyWandAlertSeq = 0;
+  activeBattleEpoch += 1;
+  deferredStageResult = null;
+  displayedLogs = [];
+  state.screen = 'battle';
+  state.battleSource = 'pvp';
+  state.activeStageId = null;
+  state.activeDungeonRun = null;
+  state.activeTowerFloor = null;
+  state.activeBossRushRun = null;
+  state.activePvpContext = started.context;
+  state.mode = '2v2_grid';
+  teamSession = started.session;
+  teamSession.squadA.autoCastSignature = state.autoCastSig;
+  session = null;
+  currentSnap = teamSession.captureSnapshot();
+  currentActiveFighterId = null;
+  state.isPlaying = true;
+  state.waitingForManualSig = false;
+  battleViewState.isPartyPanelCollapsed = true;
+  battleViewState.isLogPanelCollapsed = true;
+
+  renderApp();
+  startFirstTickWhenArenaBgReady(() => scheduleNextTick2v2());
 }
 
 function startBossRushBattle(opts: { isPractice: boolean }): void {
@@ -1611,6 +1685,17 @@ function renderApp() {
           state.currentTab = 'elements';
           renderApp();
         },
+        (targetTab) => {
+          state.currentTab = targetTab;
+          renderApp();
+        },
+        () => renderApp()
+      );
+    } else if (state.currentTab === 'pvp') {
+      content.innerHTML = renderPvpViewHtml();
+      bindPvpEvents(
+        content,
+        (mode, opponent) => startPvpBattleFlow(mode, opponent),
         (targetTab) => {
           state.currentTab = targetTab;
           renderApp();
@@ -2544,6 +2629,8 @@ function renderBattleScreen(container: HTMLElement) {
 
   const stageTitle = stageInfo
     ? `ศึกด่าน ${stageInfo.chapter}-${stageInfo.stageNumber}${state.activeStageDifficulty === 'hard' ? ' 🔥 HARD' : ''}: ${stageInfo.name}`
+    : state.battleSource === 'pvp' && state.activePvpContext
+    ? `⚔️ PvP: vs ${state.activePvpContext.opponent.name} (${state.activePvpContext.mode === 'theme_cup' ? 'ถ้วยสมดุล' : state.activePvpContext.mode === 'friend_duel' ? 'ท้าดวลเพื่อน' : 'ลีกแรงก์'})`
     : towerFloorInfo
     ? `🗼 ${towerFloorInfo.name}`
     : bossRushInfo
@@ -2570,6 +2657,8 @@ function renderBattleScreen(container: HTMLElement) {
 
   const stageTypeBadge = stageInfo
     ? (state.activeStageDifficulty === 'hard' ? '🔥 CAMPAIGN HARD' : '🗺️ CAMPAIGN')
+    : state.battleSource === 'pvp'
+    ? (state.activePvpContext?.mode === 'theme_cup' ? '⚖️ PVP THEME CUP' : state.activePvpContext?.mode === 'friend_duel' ? '🤝 FRIEND DUEL' : '⚔️ PVP RANKED')
     : towerFloorInfo
     ? `🗼 TOWER ชั้นที่ ${towerFloorInfo.floor} • ${towerFloorInfo.battleMode.toUpperCase()}`
     : bossRushInfo
@@ -2672,7 +2761,9 @@ function renderBattleScreen(container: HTMLElement) {
     battleSource:
       state.battleSource === 'tower' || state.battleSource === 'boss_rush'
         ? 'dungeon'
-        : state.battleSource,
+        : state.battleSource === 'pvp'
+          ? 'sandbox'
+          : state.battleSource,
     isBoss: Boolean(
       stageInfo?.isBossStage ||
         isDungeonBoss ||
@@ -2819,6 +2910,10 @@ function renderBattleScreen(container: HTMLElement) {
             state.screen = 'core_loop';
             state.currentTab = 'boss_rush';
             state.activeBossRushRun = null;
+          } else if (state.battleSource === 'pvp') {
+            state.screen = 'core_loop';
+            state.currentTab = 'pvp';
+            state.activePvpContext = null;
           } else {
             state.screen = 'core_loop';
             state.currentTab = 'sandbox';
@@ -2998,6 +3093,15 @@ function updateArenaUI() {
     state.mode === '2v2_grid'
       ? (teamSession?.wandStateA ? { ...teamSession.wandStateA } : null)
       : (session?.wandStateA ? { ...session.wandStateA } : null);
+
+  // ซิงก์แจ้งเตือนไม้กายสิทธิ์ของคู่แข่งใน PvP (แสดงเฉพาะ Toast แจ้งเตือน ไม่เปลี่ยนเพลง BGM!)
+  if (state.mode === '2v2_grid' && teamSession?.lastEnemyWandAlert) {
+    const enemyAlert = teamSession.lastEnemyWandAlert;
+    if (enemyAlert.seq > lastShownEnemyWandAlertSeq) {
+      lastShownEnemyWandAlertSeq = enemyAlert.seq;
+      showToast(enemyAlert.text, 'info');
+    }
+  }
 
   // ซิงก์บทเพลงและเอฟเฟคตัวโน้ตไม้กายสิทธิ์วาทยากรอัตโนมัติ (รองรับทั้งกดมือ, Auto-Wand และการสลับกลับเมื่อหมดเทิร์น)
   const hasWinner = state.mode === '2v2_grid' ? Boolean(teamSession?.winner) : Boolean(session?.winner);
@@ -5737,6 +5841,8 @@ async function executeAndAnimate2v2Round() {
     scheduleTowerVictoryOrDefeat(state.activeTowerFloor, teamSession, epoch);
   } else if (teamSession.winner && state.battleSource === 'boss_rush' && state.activeBossRushRun) {
     scheduleBossRushResult(state.activeBossRushRun, teamSession, epoch);
+  } else if (teamSession.winner && state.battleSource === 'pvp' && state.activePvpContext) {
+    schedulePvpResult(state.activePvpContext, teamSession, epoch);
   } else if (
     (teamSession.winner || heistEscaped2v2 || protectFinished2v2) &&
     state.battleSource === 'dungeon' &&

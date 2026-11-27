@@ -17,6 +17,7 @@ import { sideQuestManager } from '../engine/side_quest_manager';
 import { shopManager } from '../engine/shop_manager';
 import { towerManager } from '../engine/tower_manager';
 import { bossRushManager } from '../engine/boss_rush_manager';
+import { pvpManager } from '../engine/pvp_manager';
 import { expeditionManager } from '../engine/expedition_manager';
 import { researchManager } from '../engine/research_manager';
 import {
@@ -50,6 +51,7 @@ export const NAV_TAB_LIST = [
   'dungeon',
   'tower',
   'boss_rush',
+  'pvp',
   'quests',
   'shop',
   'heroes',
@@ -464,6 +466,25 @@ function buildSidebarNavGroups(): SidebarNavGroup[] {
             title: br.tooltip,
             badge: br.badgeText,
             isReady: br.hasAlert,
+          };
+        })(),
+        (() => {
+          const pvpUnlocked = pvpManager.isUnlocked(save);
+          const pvpProg = pvpUnlocked ? pvpManager.ensureProgress() : null;
+          const pvpWeekly = pvpUnlocked && pvpManager.canClaimWeeklyChest();
+          return {
+            id: 'pvp' as NavTab,
+            icon: '⚔️',
+            label: 'ลานประลอง PvP',
+            title: pvpUnlocked
+              ? 'ลานประลองพันธสัญญา 3v3: ลีกแรงก์, ถ้วยสมดุลสัปดาห์, ท้าดวลเพื่อน และร้านเกียรติยศ'
+              : 'ผ่านด่าน 2-3 เพื่อปลดล็อกลานประลอง PvP',
+            badge: !pvpUnlocked
+              ? '🔒 2-3'
+              : pvpWeekly
+                ? '🎁 หีบแรงก์!'
+                : `${pvpProg?.ticketsLeft ?? 0} 🎟️`,
+            isReady: Boolean(pvpWeekly || (pvpProg && pvpProg.ticketsLeft > 0)),
           };
         })(),
         {
@@ -1002,7 +1023,7 @@ export function renderMobileBottomNavHtml(currentTab: NavTab): string {
   const totalBlueprints = Object.values(inv.blueprints || {}).reduce((s, n) => s + (n || 0), 0);
   const isWorkshopTabActive = isWorkshopNavTab(currentTab);
   const isAdventureTabActive =
-    currentTab === 'town' || currentTab === 'campaign' || currentTab === 'dungeon' || currentTab === 'tower' || currentTab === 'boss_rush';
+    currentTab === 'town' || currentTab === 'campaign' || currentTab === 'dungeon' || currentTab === 'tower' || currentTab === 'boss_rush' || currentTab === 'pvp';
   const isPetsTabActive =
     currentTab === 'heroes' ||
     currentTab === 'incubator' ||

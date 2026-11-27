@@ -1672,6 +1672,7 @@ export class AudioManager {
   private isBgmPaused = false;
   private bgmStepIndex = 0;
   private bgmIntervalId: ReturnType<typeof setInterval> | null = null;
+  private bgmFadeTimerId: ReturnType<typeof setInterval> | null = null;
   private activeHtmlBgmAudio: HTMLAudioElement | null = null;
   private pendingHtmlBgmUnlock = false;
   private activeHtmlSfxAudios = new Map<HTMLAudioElement, { id: SfxId; baseScale: number }>();
@@ -2188,6 +2189,10 @@ export class AudioManager {
 
   private stopBgmInternal(): void {
     this.pendingHtmlBgmUnlock = false;
+    if (this.bgmFadeTimerId !== null) {
+      clearInterval(this.bgmFadeTimerId);
+      this.bgmFadeTimerId = null;
+    }
     if (this.bgmIntervalId !== null) {
       clearInterval(this.bgmIntervalId);
       this.bgmIntervalId = null;
@@ -2217,12 +2222,62 @@ export class AudioManager {
         const audio = new Audio(customUrl);
         audio.loop = true;
         audio.preload = 'auto';
-        audio.volume = this.settings.isMuted
+        const isWandTrack = trackId.startsWith('bgm_wand_');
+        const targetVol = this.settings.isMuted
           ? 0
           : clamp01(this.settings.bgmVolume * this.duckMultiplier * trackScale);
+        // บทเพลงไม้กายสิทธิ์: เริ่มเล่นจากช่วงกลางเพลง (~35% ของความยาวเพลง) พร้อม Fade-in นุ่มนวล 350ms
+        audio.volume = isWandTrack ? 0 : targetVol;
         audio.muted = this.settings.isMuted;
         this.activeHtmlBgmAudio = audio;
         this.pendingHtmlBgmUnlock = false;
+
+        let midSeekApplied = false;
+        const applyWandMidStart = () => {
+          if (!isWandTrack || midSeekApplied || this.activeHtmlBgmAudio !== audio) return;
+          const dur = audio.duration;
+          if (Number.isFinite(dur) && dur >= 12) {
+            midSeekApplied = true;
+            try {
+              audio.currentTime = Math.max(0, Math.min(dur - 4, dur * 0.35));
+            } catch {
+              // Ignore seek errors on unseekable streams
+            }
+          }
+        };
+
+        const runWandFadeIn = () => {
+          if (!isWandTrack || this.activeHtmlBgmAudio !== audio) return;
+          if (this.bgmFadeTimerId !== null) {
+            clearInterval(this.bgmFadeTimerId);
+            this.bgmFadeTimerId = null;
+          }
+          const steps = 7;
+          let step = 0;
+          this.bgmFadeTimerId = setInterval(() => {
+            if (this.activeHtmlBgmAudio !== audio) {
+              if (this.bgmFadeTimerId !== null) {
+                clearInterval(this.bgmFadeTimerId);
+                this.bgmFadeTimerId = null;
+              }
+              return;
+            }
+            step += 1;
+            const curTarget = this.settings.isMuted
+              ? 0
+              : clamp01(this.settings.bgmVolume * this.duckMultiplier * this.getTrackVolumeScale(trackId));
+            audio.volume = clamp01(curTarget * (step / steps));
+            if (step >= steps && this.bgmFadeTimerId !== null) {
+              clearInterval(this.bgmFadeTimerId);
+              this.bgmFadeTimerId = null;
+            }
+          }, 50);
+        };
+
+        if (isWandTrack) {
+          audio.addEventListener?.('loadedmetadata', applyWandMidStart, { once: true });
+          if (audio.readyState >= 1) applyWandMidStart();
+        }
 
         audio.addEventListener?.('error', () => {
           if (this.activeHtmlBgmAudio !== audio) return;
@@ -2246,6 +2301,10 @@ export class AudioManager {
               return;
             }
             this.pendingHtmlBgmUnlock = false;
+            if (isWandTrack) {
+              applyWandMidStart();
+              runWandFadeIn();
+            }
           })
           .catch((err) => {
             if (this.activeHtmlBgmAudio !== audio) return;

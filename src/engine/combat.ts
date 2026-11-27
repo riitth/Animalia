@@ -671,6 +671,26 @@ export function getEffectiveStats(f: FighterState, enableAbilities = true): Deri
     if (f.abilityId === 'solar_crow_guidance') { s.hit += 15; }
     if (f.abilityId === 'imperial_pixiu_ward') { s.block += 12; }
     if (f.abilityId === 'lord_of_flies_feast') { s.flee += 12; }
+    // Metal element base ability stat boosts (all 20 Metal heroes)
+    if (f.abilityId === 'cavitation_punch') { s.ab += 12; }
+    if (f.abilityId === 'scimitar_horns') { s.ab += 15; }
+    if (f.abilityId === 'serrated_rostrum') { s.ab += 18; }
+    if (f.abilityId === 'gilded_metal_scales') { s.atk = Math.round(s.atk * 1.08); s.ab += 20; }
+    if (f.abilityId === 'spiny_curl') { s.block += 10; }
+    if (f.abilityId === 'bony_scutes') { s.block += 10; }
+    if (f.abilityId === 'bronze_aegis_reflect') { s.block += 15; }
+    if (f.abilityId === 'butcher_dive') { s.spd += 8; s.cri += 6; }
+    if (f.abilityId === 'silver_torpedo') { s.spd += 10; s.hit += 10; }
+    if (f.abilityId === 'raptor_stomp') { s.hit += 14; s.cri += 10; s.criDmg += 0.20; }
+    if (f.abilityId === 'bronze_feather_volley') { s.spd += 10; s.ab += 18; s.cri += 10; }
+    if (f.abilityId === 'pitfall_mandibles') { s.hit += 10; }
+    if (f.abilityId === 'precision_jet') { s.hit += 15; }
+    if (f.abilityId === 'statue_gaze') { s.hit += 15; s.block += 8; }
+    if (f.abilityId === 'metallic_riddle_seal') { s.hit += 16; s.def = Math.round(s.def * 1.08); }
+    if (f.abilityId === 'master_weaver') { s.def = Math.round(s.def * 1.06); }
+    if (f.abilityId === 'fortress_engineer') { s.block += 8; }
+    if (f.abilityId === 'silver_wingspan') { s.spd += 8; s.flee += 8; }
+    if (f.abilityId === 'scales_of_metal_wisdom') { s.block += 12; s.hit += 12; }
 
     // ⚡ ขยายผลของ Ability สเตตัสตาม LV ศักยภาพพันธุกรรม (Lv.0..5 => +6% ต่อขั้น สูงสุด +30%)
     const abLv = Math.max(0, Math.min(5, Math.floor(f.abilityLevel || 0)));
@@ -897,6 +917,308 @@ export function applyOnBlockAbilities(
     hooks.applyCounterDamage(att, cDmg);
     appliedEffects.push(`${def.name} [${def.abilityName}] (60%) บล็อกสำเร็จกระดองหนามสวนกลับ ${Math.round(cDmg)} ดาเมจใส่ ${att.name}`);
   }
+  if (def.abilityId === 'spiny_curl' && Math.random() < 0.55) {
+    const pot = getAbilityPotencyMult(def);
+    const cDmg = Math.max(1, defStats.atk * 0.28 * pot * (K / (K + attStats.def)) * (0.95 + Math.random() * 0.1));
+    hooks.applyCounterDamage(att, cDmg);
+    appliedEffects.push(`${def.name} [${def.abilityName}] (55%) บล็อกสำเร็จสะท้อนหนามสวนกลับ ${Math.round(cDmg)} ดาเมจใส่ ${att.name}`);
+  }
+}
+
+/** ตรวจสอบภูมิคุ้มกันสถานะของสัตว์ธาตุเหล็ก (ใช้ร่วมกันทั้ง 1v1 และ 2v2/3v3) */
+export function checkMetalAbilityStatusImmunity(
+  target: Pick<FighterState, 'abilityId' | 'abilityName'>,
+  effectType: string
+): string | null {
+  if (target.abilityId === 'gilded_metal_scales' && (effectType === 'poison' || effectType === 'debuff_def')) {
+    return `ภูมิคุ้มกันพิษ/ลดเกราะ (${target.abilityName})`;
+  }
+  if (target.abilityId === 'metallic_riddle_seal' && (effectType === 'silence' || effectType === 'slow')) {
+    return `ภูมิคุ้มกันใบ้/สโลว์ (${target.abilityName})`;
+  }
+  if (target.abilityId === 'scales_of_metal_wisdom' && (effectType === 'silence' || effectType === 'curse')) {
+    return `ภูมิคุ้มกันใบ้/คำสาป (${target.abilityName})`;
+  }
+  return null;
+}
+
+/** ประมวลผล Ability โจมตี/ควบคุมของสัตว์ธาตุเหล็กเมื่อโจมตีโดนเป้าหมาย (ใช้ร่วมกันทั้ง 1v1 และ 2v2/3v3) */
+export function applyMetalOffensiveAbilities(params: {
+  att: FighterState;
+  def: FighterState;
+  actionType: 'normal' | 'skill' | 'signature';
+  isCrit: boolean;
+  enemyImmuneToStatus?: boolean;
+  otherEnemies?: FighterState[];
+  appliedEffects: string[];
+  applyEffect: (target: FighterState, ef: { type: string; value?: number; duration?: number; stacks?: number; count?: number }, enableAbilities: boolean) => string | null;
+}): number {
+  const { att, def, actionType, isCrit, enemyImmuneToStatus, otherEnemies, appliedEffects, applyEffect } = params;
+  const ab = att.abilityId;
+  if (!ab) return 1.0;
+
+  const pot = getAbilityPotencyMult(att);
+  const canDebuff = !enemyImmuneToStatus;
+  let dmgMult = 1.0;
+
+  if (ab === 'cavitation_punch') {
+    if (def.shield > 0) {
+      const bonus = 0.25 * pot;
+      dmgMult *= 1 + bonus;
+      appliedEffects.push(`Ability [${att.abilityName}] ทลายโล่ป้องกัน ดาเมจ +${Math.round(bonus * 100)}%`);
+    }
+    if (canDebuff && Math.random() < 0.40) {
+      const red = Math.min(0.25, Math.round(0.12 * pot * 100) / 100);
+      applyEffect(def, { type: 'debuff_def', value: red, duration: 2 }, true);
+      appliedEffects.push(`Ability [${att.abilityName}] (40%) หมัดกระแทกลด DEF ${def.name} -${Math.round(red * 100)}% (2 เทิร์น)`);
+    }
+  } else if (ab === 'scimitar_horns') {
+    if (hasStatus(def, 'bleed')) {
+      const bonus = 0.10 * pot;
+      dmgMult *= 1 + bonus;
+      appliedEffects.push(`Ability [${att.abilityName}] ซ้ำเติมเป้าหมายเลือดไหล ดาเมจ +${Math.round(bonus * 100)}%`);
+    }
+    if (canDebuff && Math.random() < 0.45) {
+      applyEffect(def, { type: 'bleed', duration: 2 }, true);
+      appliedEffects.push(`Ability [${att.abilityName}] (45%) เขาดาบเฉือน ${def.name} ติดเลือดไหล (2 เทิร์น)`);
+    }
+  } else if (ab === 'serrated_rostrum') {
+    if (hasStatus(def, 'bleed') || hasStatus(def, 'debuff_def')) {
+      const bonus = 0.15 * pot;
+      dmgMult *= 1 + bonus;
+      appliedEffects.push(`Ability [${att.abilityName}] ฉีกกระชากศัตรูเลือดไหล/เกราะแตก ดาเมจ +${Math.round(bonus * 100)}%`);
+    }
+    if (canDebuff && Math.random() < 0.55) {
+      const red = Math.min(0.28, Math.round(0.15 * pot * 100) / 100);
+      applyEffect(def, { type: 'debuff_def', value: red, duration: 2 }, true);
+      applyEffect(def, { type: 'bleed', duration: 2 }, true);
+      appliedEffects.push(`Ability [${att.abilityName}] (55%) ฟันเลื่อยลด DEF -${Math.round(red * 100)}% & ติดเลือดไหล (2 เทิร์น)`);
+    }
+  } else if (ab === 'gilded_metal_scales') {
+    const hasDebuff = def.effects.some(e => isNegativeStatusType(e.type, e.value));
+    if (def.shield > 0 || hasDebuff) {
+      const bonus = 0.18 * pot;
+      dmgMult *= 1 + bonus;
+      appliedEffects.push(`Ability [${att.abilityName}] เจาะเกราะมังกรทองคำ ดาเมจ +${Math.round(bonus * 100)}%`);
+    }
+    if (canDebuff && Math.random() < 0.50) {
+      const red = Math.min(0.32, Math.round(0.20 * pot * 100) / 100);
+      applyEffect(def, { type: 'debuff_def', value: red, duration: 2 }, true);
+      appliedEffects.push(`Ability [${att.abilityName}] (50%) เกล็ดทองคำทะลวงเกราะ ลด DEF ${def.name} -${Math.round(red * 100)}% (2 เทิร์น)`);
+    }
+  } else if (ab === 'butcher_dive') {
+    if (canDebuff && Math.random() < 0.45) {
+      applyEffect(def, { type: 'bleed', duration: 2 }, true);
+      appliedEffects.push(`Ability [${att.abilityName}] (45%) โฉบเฉือน ${def.name} ติดเลือดไหล (2 เทิร์น)`);
+    }
+  } else if (ab === 'silver_torpedo') {
+    if (def.hp < def.baseStats.maxHp * 0.50 || hasStatus(def, 'bleed')) {
+      const bonus = 0.20 * pot;
+      dmgMult *= 1 + bonus;
+      appliedEffects.push(`Ability [${att.abilityName}] ล่าเป้าหมายบาดเจ็บ/เลือดไหล ดาเมจ +${Math.round(bonus * 100)}%`);
+    }
+  } else if (ab === 'raptor_stomp') {
+    if (def.hp < def.baseStats.maxHp * 0.45) {
+      const bonus = 0.18 * pot;
+      dmgMult *= 1 + bonus;
+      appliedEffects.push(`Ability [${att.abilityName}] ปลิดชีพเป้าหมาย HP<45% ดาเมจ +${Math.round(bonus * 100)}%`);
+    }
+    if (isCrit) {
+      const gain = Math.round(8 * pot);
+      att.gauge = Math.min(100, att.gauge + gain);
+      appliedEffects.push(`Ability [${att.abilityName}] คริติคอลแม่นยำ เร่งเกจไม้ตาย +${gain}`);
+    }
+  } else if (ab === 'bronze_feather_volley') {
+    if (hasStatus(def, 'bleed')) {
+      const bonus = 0.16 * pot;
+      dmgMult *= 1 + bonus;
+      appliedEffects.push(`Ability [${att.abilityName}] ขนสัมฤทธิ์ซ้ำแผลเลือดไหล ดาเมจ +${Math.round(bonus * 100)}%`);
+    }
+    if (canDebuff && Math.random() < 0.60) {
+      applyEffect(def, { type: 'bleed', duration: 2 }, true);
+      appliedEffects.push(`Ability [${att.abilityName}] (60%) ขนเหล็กปลิดชีพสร้างเลือดไหลใส่ ${def.name} (2 เทิร์น)`);
+    }
+    if (canDebuff && otherEnemies && otherEnemies.length > 0 && Math.random() < 0.45) {
+      const livingOthers = otherEnemies.filter(e => e.hp > 0 && e !== def);
+      if (livingOthers.length > 0) {
+        const splash = livingOthers[Math.floor(Math.random() * livingOthers.length)];
+        applyEffect(splash, { type: 'bleed', duration: 2 }, true);
+        appliedEffects.push(`Ability [${att.abilityName}] (45%) สะบัดขนเหล็กบาด ${splash.name} ติดเลือดไหล (2 เทิร์น)`);
+      }
+    }
+  } else if (ab === 'pitfall_mandibles') {
+    if (canDebuff && Math.random() < 0.40) {
+      const res = applyEffect(def, { type: 'root', duration: 1 }, true);
+      appliedEffects.push(`Ability [${att.abilityName}] (40%) คีมหนีบตรึงร่าง ${def.name}${res ? ` (${res})` : ''}`);
+    }
+  } else if (ab === 'precision_jet') {
+    if (canDebuff && Math.random() < 0.45) {
+      const gDrain = Math.round(6 * pot);
+      applyEffect(def, { type: 'slow', duration: 2 }, true);
+      def.gauge = Math.max(0, def.gauge - gDrain);
+      appliedEffects.push(`Ability [${att.abilityName}] (45%) สไนเปอร์แม่นยำ สโลว์ ${def.name} (2 เทิร์น) & ตัดเกจ -${gDrain}`);
+    }
+  } else if (ab === 'statue_gaze') {
+    if (canDebuff && Math.random() < 0.50) {
+      const gDrain = Math.round(12 * pot);
+      const spDrain = Math.round(8 * pot);
+      def.gauge = Math.max(0, def.gauge - gDrain);
+      def.sp = Math.max(0, def.sp - spDrain);
+      appliedEffects.push(`Ability [${att.abilityName}] (50%) สายตาแช่แข็งเวลา ตัดเกจ -${gDrain} & ลด SP -${spDrain}`);
+      if ((actionType === 'skill' || actionType === 'signature') && Math.random() < 0.25) {
+        const stunRes = applyEffect(def, { type: 'stun', duration: 1 }, true);
+        appliedEffects.push(`Ability [${att.abilityName}] (25%) ชะงักงัน ${def.name}${stunRes ? ` (${stunRes})` : ''}`);
+      }
+    }
+  }
+
+  return dmgMult;
+}
+
+/** ประมวลผล Ability ป้องกันของสัตว์ธาตุเหล็กเมื่อรับดาเมจ (เพิ่มเติมจาก bony_scutes / bronze_aegis_reflect / spiked_iron_carapace) */
+export function applyMetalDefensiveAbilities(params: {
+  def: FighterState;
+  appliedEffects: string[];
+}): number {
+  const { def, appliedEffects } = params;
+  if (def.abilityId === 'spiny_curl' && def.hp < def.baseStats.maxHp * 0.60) {
+    const pot = getAbilityPotencyMult(def);
+    const red = Math.min(0.24, 0.15 * pot);
+    appliedEffects.push(`${def.name} [${def.abilityName}] ม้วนตัวหนามแข็ง (HP<60%) ลดดาเมจ ${Math.round(red * 100)}%`);
+    return 1 - red;
+  }
+  return 1.0;
+}
+
+/** ประมวลผล Ability ต้นเทิร์นของสัตว์ธาตุเหล็ก (Tank ปกป้องทีม / Controller ผนึก / Supporter สนับสนุน) */
+export function applyMetalStartOfTurnAbilities(params: {
+  actor: FighterState;
+  allies: FighterState[];
+  enemies: FighterState[];
+  isTeamMode: boolean;
+  enemyImmuneToStatus?: boolean;
+  applyEffect: (target: FighterState, ef: { type: string; value?: number; duration?: number; stacks?: number; count?: number }, enableAbilities: boolean) => string | null;
+}): { notes: string[]; selfHeal: number; targetName: string; actionName: string; healed: number; shieldGained: number } {
+  const { actor, allies, enemies, isTeamMode, enemyImmuneToStatus, applyEffect } = params;
+  const ab = actor.abilityId;
+  const notes: string[] = [];
+  let selfHeal = 0;
+  let healed = 0;
+  let shieldGained = 0;
+  let targetName = actor.name;
+  const actionName = actor.abilityName || 'ความสามารถธาตุเหล็ก';
+
+  if (!ab || actor.hp <= 0) return { notes, selfHeal, targetName, actionName, healed, shieldGained };
+  const pot = getAbilityPotencyMult(actor);
+  const livingAllies = allies.filter(a => a.hp > 0);
+  const livingEnemies = enemies.filter(e => e.hp > 0);
+
+  const pickLowestHpAlly = (pool: FighterState[]): FighterState => {
+    const sorted = [...pool].sort((a, b) => (a.hp / a.baseStats.maxHp) - (b.hp / b.baseStats.maxHp));
+    return sorted[0] || actor;
+  };
+
+  if (ab === 'bony_scutes') {
+    if (Math.random() < 0.45) {
+      const otherAllies = livingAllies.filter(a => a !== actor);
+      const backline = otherAllies.filter(a => (a as FighterState & { pos?: { row?: string } }).pos?.row !== 'front');
+      const pool = backline.length > 0 ? backline : (otherAllies.length > 0 ? otherAllies : [actor]);
+      const tgt = pickLowestHpAlly(pool);
+      const val = Math.min(0.10, Math.round(0.05 * pot * 1000) / 1000);
+      applyEffect(tgt, { type: 'shield', value: val, duration: 2 }, true);
+      shieldGained += Math.round(tgt.baseStats.maxHp * val);
+      targetName = tgt.name;
+      notes.push(`Ability [${actor.abilityName}] (45%) ปกป้องแนวหลัง กางโล่ ${Math.round(val * 100)}% Max HP ให้ ${tgt.name}`);
+    }
+  } else if (ab === 'bronze_aegis_reflect') {
+    if (Math.random() < 0.50) {
+      const val = Math.min(0.12, Math.round(0.06 * pot * 1000) / 1000);
+      const targets = livingAllies.length > 0 ? livingAllies : [actor];
+      for (const a of targets) {
+        applyEffect(a, { type: 'shield', value: val, duration: 2 }, true);
+        shieldGained += Math.round(a.baseStats.maxHp * val);
+      }
+      targetName = isTeamMode ? 'ทั้งทีม' : actor.name;
+      notes.push(`Ability [${actor.abilityName}] (50%) สร้างปราการสัมฤทธิ์ กางโล่ ${Math.round(val * 100)}% Max HP คุ้มกัน${targetName}`);
+    }
+  } else if (ab === 'metallic_riddle_seal') {
+    if (!enemyImmuneToStatus && livingEnemies.length > 0 && Math.random() < 0.55) {
+      const spdRed = Math.min(0.25, Math.round(0.15 * pot * 100) / 100);
+      const gDrain = Math.round(10 * pot);
+      for (const e of livingEnemies) {
+        applyEffect(e, { type: 'debuff_spd', value: spdRed, duration: 2 }, true);
+        e.gauge = Math.max(0, e.gauge - gDrain);
+      }
+      targetName = livingEnemies.length > 1 ? 'ศัตรูทั้งทีม' : livingEnemies[0].name;
+      notes.push(`Ability [${actor.abilityName}] (55%) ผนึกดวงตาโลหะ ลด SPD ${targetName} -${Math.round(spdRed * 100)}% & ตัดเกจ -${gDrain}`);
+    }
+  } else if (ab === 'master_weaver') {
+    if (Math.random() < 0.50) {
+      const tgt = pickLowestHpAlly(livingAllies.length > 0 ? livingAllies : [actor]);
+      const healPct = Math.min(0.08, 0.04 * pot);
+      const defVal = Math.min(0.22, Math.round(0.12 * pot * 100) / 100);
+      let hAmt = 0;
+      if (!hasStatus(tgt, 'stone_curse')) {
+        hAmt = Math.round(tgt.baseStats.maxHp * healPct);
+        if (tgt === actor && !isTeamMode) {
+          selfHeal += hAmt;
+        } else {
+          tgt.hp = Math.min(tgt.baseStats.maxHp, tgt.hp + hAmt);
+        }
+        healed += hAmt;
+      }
+      applyEffect(tgt, { type: 'buff_def', value: defVal, duration: 2 }, true);
+      targetName = tgt.name;
+      notes.push(`Ability [${actor.abilityName}] (50%) ถักเกราะให้ ${tgt.name}${hAmt > 0 ? ` ฟื้น +${hAmt} HP &` : ''} DEF +${Math.round(defVal * 100)}% (2 เทิร์น)`);
+    }
+  } else if (ab === 'fortress_engineer') {
+    if (Math.random() < 0.55) {
+      const targets = livingAllies.length > 0 ? livingAllies : [actor];
+      const shieldTgt = pickLowestHpAlly(targets);
+      const shieldVal = Math.min(0.11, Math.round(0.06 * pot * 1000) / 1000);
+      const spAdd = Math.round(8 * pot);
+      applyEffect(shieldTgt, { type: 'shield', value: shieldVal, duration: 2 }, true);
+      shieldGained += Math.round(shieldTgt.baseStats.maxHp * shieldVal);
+      for (const a of targets) {
+        if (!hasStatus(a, 'silence')) {
+          a.sp = Math.min(a.baseStats.maxSp, a.sp + spAdd);
+        }
+      }
+      targetName = isTeamMode ? 'ทั้งทีม' : actor.name;
+      notes.push(`Ability [${actor.abilityName}] (55%) กางเขื่อนเหล็ก ${Math.round(shieldVal * 100)}% ให้ ${shieldTgt.name} & เติม +${spAdd} SP ให้${targetName}`);
+    }
+  } else if (ab === 'silver_wingspan') {
+    if (Math.random() < 0.55) {
+      const targets = livingAllies.length > 0 ? livingAllies : [actor];
+      const debuffed = targets.find(a => a.effects.some(e => isNegativeStatusType(e.type, e.value))) || actor;
+      const cl = applyEffect(debuffed, { type: 'cleanse', count: 1 }, true);
+      const defVal = Math.min(0.25, Math.round(0.15 * pot * 100) / 100);
+      for (const a of targets) {
+        applyEffect(a, { type: 'buff_def', value: defVal, duration: 2 }, true);
+      }
+      targetName = isTeamMode ? 'ทั้งทีม' : actor.name;
+      notes.push(`Ability [${actor.abilityName}] (55%) สายลมชุบแข็ง${cl ? ` ปัดเป่าดีบัฟ ${debuffed.name} &` : ''} เพิ่ม DEF +${Math.round(defVal * 100)}% ให้${targetName}`);
+    }
+  } else if (ab === 'scales_of_metal_wisdom') {
+    if (Math.random() < 0.60) {
+      const targets = livingAllies.length > 0 ? livingAllies : [actor];
+      const shieldVal = Math.min(0.14, Math.round(0.08 * pot * 1000) / 1000);
+      let cleansedCount = 0;
+      for (const a of targets) {
+        const cl = applyEffect(a, { type: 'cleanse', count: 1 }, true);
+        if (cl) cleansedCount++;
+        applyEffect(a, { type: 'shield', value: shieldVal, duration: 2 }, true);
+        shieldGained += Math.round(a.baseStats.maxHp * shieldVal);
+      }
+      if (!isTeamMode && !hasStatus(actor, 'silence')) {
+        actor.sp = Math.min(actor.baseStats.maxSp, actor.sp + Math.round(6 * pot));
+      }
+      targetName = isTeamMode ? 'ทั้งทีม' : actor.name;
+      notes.push(`Ability [${actor.abilityName}] (60%) ชำระล้างมลทิน${cleansedCount > 0 ? ` (${cleansedCount} เป้าหมาย)` : ''} & กางโล่โลหะศักดิ์สิทธิ์ ${Math.round(shieldVal * 100)}% คุ้มกัน${targetName}`);
+    }
+  }
+
+  return { notes, selfHeal, targetName, actionName, healed, shieldGained };
 }
 
 /**
@@ -2171,6 +2493,10 @@ function applyEffectToTargetCore(
   }
   if (enableAbilities && (ef.type === 'poison' || ef.type === 'curse') && target.abilityId === 'lord_of_flies_feast') {
     return `ภูมิคุ้มกันพิษ/คำสาป (${target.abilityName})`;
+  }
+  if (enableAbilities) {
+    const metalImmuneMsg = checkMetalAbilityStatusImmunity(target, ef.type);
+    if (metalImmuneMsg) return metalImmuneMsg;
   }
   if (enableAbilities && target.abilityId === 'zen_mind' && isNegativeStatusType(ef.type, ef.value)) {
     if (Math.random() < 0.25) {
@@ -3559,6 +3885,15 @@ export class BattleSession {
           notes.push(`🐝 Ability [${f.abilityName}] เสกผึ้งพิทักษ์ +${addedBees} ตัว (${getBeeSwarmCount(f)}/3)`);
         }
       }
+      const metalStartRes = applyMetalStartOfTurnAbilities({
+        actor: f,
+        allies: [f],
+        enemies: enemy.hp > 0 ? [enemy] : [],
+        isTeamMode: false,
+        applyEffect: (t, ef, en) => applyEffectToTarget(t, ef, en),
+      });
+      if (metalStartRes.selfHeal > 0) regenHeal += metalStartRes.selfHeal;
+      for (const n of metalStartRes.notes) notes.push(n);
     }
 
     if (this.options.enableSkillEffects) {
@@ -5209,8 +5544,20 @@ export class BattleSession {
       appliedEffects.push('ผิวกายเพลิง 🔥 (ดาเมจไฟ +20%)');
     }
 
-    // Defensive abilities
+    // Defensive & Metal Offensive abilities
     if (this.options.enableAbilities) {
+      const metalOffMult = applyMetalOffensiveAbilities({
+        att,
+        def,
+        actionType,
+        isCrit,
+        appliedEffects,
+        applyEffect: (t, ef, en) => applyEffectToTarget(t, ef, en),
+      });
+      if (metalOffMult !== 1.0) dmg *= metalOffMult;
+      const metalDefMult = applyMetalDefensiveAbilities({ def, appliedEffects });
+      if (metalDefMult !== 1.0) dmg *= metalDefMult;
+
       if (def.abilityId === 'bronze_furnace_hide') {
         if (skillElement === 'fire' || att.element === 'fire') {
           dmg *= 0.50;
