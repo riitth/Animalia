@@ -45,6 +45,7 @@ import { openFeatureGuideModal, navTabToGuideTopic } from './feature_guide_modal
 import type { WorkshopTab } from './workshop_modal';
 
 export const NAV_TAB_LIST = [
+  'town',
   'campaign',
   'dungeon',
   'tower',
@@ -89,7 +90,7 @@ export function getStoredNavTab(storage?: Pick<Storage, 'getItem'> | null): NavT
   } catch {
     // Ignore storage access errors in restricted/headless environments
   }
-  return 'campaign';
+  return 'town';
 }
 
 /** บันทึกแท็บปัจจุบันลง sessionStorage เพื่อให้รีเฟรชแล้วยังอยู่หน้าเดิม */
@@ -415,6 +416,13 @@ function buildSidebarNavGroups(): SidebarNavGroup[] {
       id: 'adventure',
       label: 'ผจญภัย & ประลอง',
       items: [
+        {
+          id: 'town',
+          icon: '🏘️',
+          label: 'เมืองหลัก',
+          title: 'แผนที่ใจกลางเมือง Sanctuary Town — คลิกเข้าสู่ทุกอาคารและสถานที่สำคัญในเกม',
+          badge: 'หน้าแรก',
+        },
         {
           id: 'campaign',
           icon: '🗺️',
@@ -994,7 +1002,7 @@ export function renderMobileBottomNavHtml(currentTab: NavTab): string {
   const totalBlueprints = Object.values(inv.blueprints || {}).reduce((s, n) => s + (n || 0), 0);
   const isWorkshopTabActive = isWorkshopNavTab(currentTab);
   const isAdventureTabActive =
-    currentTab === 'campaign' || currentTab === 'dungeon' || currentTab === 'tower' || currentTab === 'boss_rush';
+    currentTab === 'town' || currentTab === 'campaign' || currentTab === 'dungeon' || currentTab === 'tower' || currentTab === 'boss_rush';
   const isPetsTabActive =
     currentTab === 'heroes' ||
     currentTab === 'incubator' ||
@@ -1039,6 +1047,18 @@ export function renderMobileBottomNavHtml(currentTab: NavTab): string {
           hidden
         >
           <div class="mobile-craft-submenu-header">🗺️ โหมดการผจญภัย</div>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'town' ? ' active' : ''}"
+            data-tab="town"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🏘️</span>
+              <span class="mobile-craft-submenu-label">เมืองหลัก</span>
+            </span>
+            <span class="mobile-craft-submenu-meta">แผนที่</span>
+          </button>
           <button
             type="button"
             role="menuitem"

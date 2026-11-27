@@ -55,6 +55,7 @@ import {
   showStageResultModal,
   closeStageResultModal,
 } from './ui/campaign_view';
+import { renderTownHubViewHtml, bindTownHubEvents } from './ui/town_hub_view';
 import {
   renderDungeonViewHtml,
   bindDungeonEvents,
@@ -1583,7 +1584,21 @@ function renderApp() {
     const content = app.querySelector('#core-tab-content') as HTMLElement;
     if (!content) return;
 
-    if (state.currentTab === 'campaign') {
+    if (state.currentTab === 'town') {
+      content.innerHTML = renderTownHubViewHtml();
+      bindTownHubEvents(
+        content,
+        (targetTab) => {
+          clearQuestCountdownTimer();
+          if (targetTab === 'inventory') {
+            focusActionableInventoryItem();
+          }
+          state.currentTab = targetTab;
+          renderApp();
+        },
+        () => renderApp()
+      );
+    } else if (state.currentTab === 'campaign') {
       content.innerHTML = renderCampaignViewHtml();
       bindCampaignEvents(
         content,
