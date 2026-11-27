@@ -19236,3 +19236,11 @@ body.is-mobile-landscape .exp-zone-sidebar {
     height: 50px;
   }
 }
+
+.pvp-inline-res-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: -3px;
+  display: inline-block;
+}

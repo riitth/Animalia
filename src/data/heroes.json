@@ -334,7 +334,7 @@
       0.2747,
       0.2418
     ],
-    "TALOS": [
+    "GULLINBURSTI": [
       0.2527,
       0.2418,
       0.5055
@@ -8275,11 +8275,11 @@
       "tribe": "reptile"
     },
     {
-      "id": "talos",
-      "name": "ยักษ์สัมฤทธิ์ ทาลอส",
+      "id": "gullinbursti",
+      "name": "พญาหมูป่าขนทอง กูลลินเบิร์สตี",
       "rarity": "SS",
       "element": "metal",
-      "archetype": "TALOS",
+      "archetype": "GULLINBURSTI",
       "role": "Tank",
       "str": 46,
       "agi": 44,
@@ -8288,7 +8288,7 @@
         "hp": 1.16,
         "def": 1.12
       },
-      "signatureName": "ปราการสัมฤทธิ์อมตะ",
+      "signatureName": "ปราการขนทองอมตะ",
       "signatureEffect": {
         "type": "team_shield",
         "target": "all_allies",
@@ -8297,9 +8297,9 @@
         "duration": 2
       },
       "ability": {
-        "id": "bronze_aegis_reflect",
-        "name": "เกราะสะท้อนเทวะ",
-        "description": "BLOCK +15 · ลดความเสียหายที่ได้รับ 15% และมีโอกาส 60% สะท้อนคมโลหะกลับ 22% · ต้นเทิร์นมีโอกาส 50% กางปราการโล่ 6% Max HP คุ้มกันทั้งทีม"
+        "id": "gilded_bristle_aegis",
+        "name": "ขนทองสะท้อนเทวะ",
+        "description": "BLOCK +15 · ลดความเสียหายที่ได้รับ 15% และมีโอกาส 60% สะท้อนคมขนทองคำกลับ 22% · ต้นเทิร์นมีโอกาส 50% กางปราการโล่ 6% Max HP คุ้มกันทั้งทีม"
       },
       "defaultSkills": [
         "metal_m2",

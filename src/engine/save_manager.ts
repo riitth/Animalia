@@ -1186,6 +1186,44 @@ export class SaveManager {
         }
       }
 
+      // Migration: เปลี่ยนตัวละคร 'talos' (ยักษ์สัมฤทธิ์) -> 'gullinbursti' (พญาหมูป่าขนทอง กูลลินเบิร์สตี)
+      if (parsed.ownedHeroes && parsed.ownedHeroes['talos']) {
+        if (!parsed.ownedHeroes['gullinbursti']) {
+          parsed.ownedHeroes['gullinbursti'] = { ...parsed.ownedHeroes['talos'] };
+        }
+        delete parsed.ownedHeroes['talos'];
+      }
+      if (parsed.inventory?.shards?.['talos']) {
+        parsed.inventory.shards['gullinbursti'] =
+          (parsed.inventory.shards['gullinbursti'] || 0) + parsed.inventory.shards['talos'];
+        delete parsed.inventory.shards['talos'];
+      }
+      if (parsed.inventory?.accessories) {
+        for (const acc of Object.values(parsed.inventory.accessories) as Array<{ equippedByHeroId?: string | null }>) {
+          if (acc && acc.equippedByHeroId === 'talos') acc.equippedByHeroId = 'gullinbursti';
+        }
+      }
+      if (parsed.activeTeam1v1) {
+        if (parsed.activeTeam1v1.mainHeroId === 'talos') parsed.activeTeam1v1.mainHeroId = 'gullinbursti';
+        if (parsed.activeTeam1v1.backupHeroId === 'talos') parsed.activeTeam1v1.backupHeroId = 'gullinbursti';
+      }
+      if (parsed.activeTeam2v2) {
+        if (parsed.activeTeam2v2.slot0?.heroId === 'talos') parsed.activeTeam2v2.slot0.heroId = 'gullinbursti';
+        if (parsed.activeTeam2v2.slot1?.heroId === 'talos') parsed.activeTeam2v2.slot1.heroId = 'gullinbursti';
+      }
+      if (parsed.activeTeam3v3) {
+        if (parsed.activeTeam3v3.slot0?.heroId === 'talos') parsed.activeTeam3v3.slot0.heroId = 'gullinbursti';
+        if (parsed.activeTeam3v3.slot1?.heroId === 'talos') parsed.activeTeam3v3.slot1.heroId = 'gullinbursti';
+        if (parsed.activeTeam3v3.slot2?.heroId === 'talos') parsed.activeTeam3v3.slot2.heroId = 'gullinbursti';
+      }
+      if (parsed.pvpProgress?.opponents) {
+        for (const opp of parsed.pvpProgress.opponents) {
+          if (Array.isArray(opp.heroIds)) {
+            opp.heroIds = opp.heroIds.map((hid: string) => (hid === 'talos' ? 'gullinbursti' : hid)) as [string, string, string];
+          }
+        }
+      }
+
       const ownedIds = Object.keys(parsed.ownedHeroes);
       const isOnboardingUnassigned =
         Boolean(parsed.tutorialFlags?.onboardingActive) && !parsed.tutorialFlags?.onboardingTeamAssigned;

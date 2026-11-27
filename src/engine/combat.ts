@@ -678,7 +678,7 @@ export function getEffectiveStats(f: FighterState, enableAbilities = true): Deri
     if (f.abilityId === 'gilded_metal_scales') { s.atk = Math.round(s.atk * 1.08); s.ab += 20; }
     if (f.abilityId === 'spiny_curl') { s.block += 10; }
     if (f.abilityId === 'bony_scutes') { s.block += 10; }
-    if (f.abilityId === 'bronze_aegis_reflect') { s.block += 15; }
+    if (f.abilityId === 'gilded_bristle_aegis') { s.block += 15; }
     if (f.abilityId === 'butcher_dive') { s.spd += 8; s.cri += 6; }
     if (f.abilityId === 'silver_torpedo') { s.spd += 10; s.hit += 10; }
     if (f.abilityId === 'raptor_stomp') { s.hit += 14; s.cri += 10; s.criDmg += 0.20; }
@@ -1075,7 +1075,7 @@ export function applyMetalOffensiveAbilities(params: {
   return dmgMult;
 }
 
-/** ประมวลผล Ability ป้องกันของสัตว์ธาตุเหล็กเมื่อรับดาเมจ (เพิ่มเติมจาก bony_scutes / bronze_aegis_reflect / spiked_iron_carapace) */
+/** ประมวลผล Ability ป้องกันของสัตว์ธาตุเหล็กเมื่อรับดาเมจ (เพิ่มเติมจาก bony_scutes / gilded_bristle_aegis / spiked_iron_carapace) */
 export function applyMetalDefensiveAbilities(params: {
   def: FighterState;
   appliedEffects: string[];
@@ -1130,7 +1130,7 @@ export function applyMetalStartOfTurnAbilities(params: {
       targetName = tgt.name;
       notes.push(`Ability [${actor.abilityName}] (45%) ปกป้องแนวหลัง กางโล่ ${Math.round(val * 100)}% Max HP ให้ ${tgt.name}`);
     }
-  } else if (ab === 'bronze_aegis_reflect') {
+  } else if (ab === 'gilded_bristle_aegis') {
     if (Math.random() < 0.50) {
       const val = Math.min(0.12, Math.round(0.06 * pot * 1000) / 1000);
       const targets = livingAllies.length > 0 ? livingAllies : [actor];
@@ -1139,7 +1139,7 @@ export function applyMetalStartOfTurnAbilities(params: {
         shieldGained += Math.round(a.baseStats.maxHp * val);
       }
       targetName = isTeamMode ? 'ทั้งทีม' : actor.name;
-      notes.push(`Ability [${actor.abilityName}] (50%) สร้างปราการสัมฤทธิ์ กางโล่ ${Math.round(val * 100)}% Max HP คุ้มกัน${targetName}`);
+      notes.push(`Ability [${actor.abilityName}] (50%) สร้างปราการขนทองคำ กางโล่ ${Math.round(val * 100)}% Max HP คุ้มกัน${targetName}`);
     }
   } else if (ab === 'metallic_riddle_seal') {
     if (!enemyImmuneToStatus && livingEnemies.length > 0 && Math.random() < 0.55) {
@@ -5715,12 +5715,12 @@ export class BattleSession {
           appliedEffects.push(`${def.name} [${def.abilityName}] (55%) ลดดาเมจ 10% & สะท้อน ${Math.round(reflect)}`);
         }
       }
-      if (def.abilityId === 'bronze_aegis_reflect') {
+      if (def.abilityId === 'gilded_bristle_aegis') {
         dmg *= 0.85;
         if (Math.random() < 0.60) {
           const reflect = Math.max(1, dmg * 0.22);
           att.hp -= reflect;
-          appliedEffects.push(`${def.name} [${def.abilityName}] (60%) ลดดาเมจ 15% & สะท้อนคมโลหะ ${Math.round(reflect)}`);
+          appliedEffects.push(`${def.name} [${def.abilityName}] (60%) ลดดาเมจ 15% & สะท้อนคมขนทองคำ ${Math.round(reflect)}`);
         }
       }
       if (def.abilityId === 'spiked_iron_carapace') {

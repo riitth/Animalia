@@ -94,10 +94,15 @@ export const CUSTOM_RESOURCE_ICON_IDS: ReadonlySet<string> = new Set([
   'research_ins_curriculum_boost',
   'enhance_luck_ore',
   'enhance_protect_ore',
+  'arena_medal',
+  'pvp_ticket',
+  'pvp_trophy',
+  'pvp_weekly_chest',
 ]);
 
 /** เส้นทางไฟล์รูปคัสตอมที่ไม่ได้ใช้ชื่อตรงกับ resourceId หรือมีชื่อย่อ */
 export const CUSTOM_RESOURCE_ICON_PATHS: Readonly<Record<string, string>> = {
+  arena_medals: '/assets/icons/resources/arena_medal.png',
   conductor_crystal: '/assets/icons/resources/mat_conductor_crystal.png',
   mat_conductor_crystal: '/assets/icons/resources/mat_conductor_crystal.png',
   wand_core: '/assets/icons/resources/mat_wand_core.png',

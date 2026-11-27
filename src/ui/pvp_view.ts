@@ -293,19 +293,25 @@ function renderMiniHeroAvatar(heroId: string, lv: number, stars: number, posBadg
   `;
 }
 
+function renderPvpInlineIcon(id: 'arena_medal' | 'pvp_ticket' | 'pvp_trophy' | 'pvp_weekly_chest', fallback: string): string {
+  return renderResourceIconHtml(id, fallback, 'pvp-inline-res-img');
+}
+
 function renderOpponentCardsHtml(
   opponents: PvpOpponentRecord[],
   mode: 'ranked' | 'theme_cup',
   ticketsLeft: number
 ): string {
+  const trophyIcon = renderPvpInlineIcon('pvp_trophy', '🏆');
+  const ticketIcon = renderPvpInlineIcon('pvp_ticket', '🎟️');
   return opponents
     .map((opp) => {
       const diffBadge =
         opp.tierDifficulty === 'hard'
-          ? '<span class="pvp-diff-pill is-hard">🔴 ท้าทาย (+32 🏆)</span>'
+          ? `<span class="pvp-diff-pill is-hard">🔴 ท้าทาย (+32 ${trophyIcon})</span>`
           : opp.tierDifficulty === 'even'
-            ? '<span class="pvp-diff-pill is-even">🟡 สมน้ำสมเนื้อ (+24 🏆)</span>'
-            : '<span class="pvp-diff-pill is-easy">🟢 สูสี (+18 🏆)</span>';
+            ? `<span class="pvp-diff-pill is-even">🟡 สมน้ำสมเนื้อ (+24 ${trophyIcon})</span>`
+            : `<span class="pvp-diff-pill is-easy">🟢 สูสี (+18 ${trophyIcon})</span>`;
       const wandDef = getWandDef(opp.wandId);
       const dispLevels: [number, number, number] = mode === 'theme_cup' ? [40, 40, 40] : opp.levels;
       const dispStars: [number, number, number] = mode === 'theme_cup' ? [3, 3, 3] : opp.stars;
@@ -315,7 +321,7 @@ function renderOpponentCardsHtml(
           <div class="poc-head">
             <div class="poc-name-wrap">
               <strong>${opp.name}</strong>
-              <span class="poc-title">${opp.title} • 🏆 ${opp.trophies}</span>
+              <span class="poc-title">${opp.title} • ${trophyIcon} ${opp.trophies}</span>
             </div>
             ${diffBadge}
           </div>
@@ -337,7 +343,7 @@ function renderOpponentCardsHtml(
               data-pvp-mode="${mode}"
               ${ticketsLeft <= 0 || opp.defeated ? 'disabled' : ''}
             >
-              ${opp.defeated ? '✓ ชนะแล้ว' : '⚔️ ท้าประลอง (1 🎟️)'}
+              ${opp.defeated ? '✓ ชนะแล้ว' : `⚔️ ท้าประลอง (1 ${ticketIcon})`}
             </button>
           </div>
         </div>
@@ -483,7 +489,7 @@ export function renderPvpViewHtml(): string {
                   data-pvp-buy="${item.id}"
                   ${canBuy ? '' : 'disabled'}
                 >
-                  ${soldOut ? 'หมดสัปดาห์นี้' : `🏅 ${item.medalCost}`}
+                  ${soldOut ? 'หมดสัปดาห์นี้' : `${renderPvpInlineIcon('arena_medal', '🏅')} ${item.medalCost}`}
                 </button>
               </div>
             </div>
@@ -499,7 +505,7 @@ export function renderPvpViewHtml(): string {
         <div class="phs-rank">
           <span class="phs-rank-icon" style="border-color:${rank.color};">${rank.icon}</span>
           <div>
-            <div class="phs-rank-name" style="color:${rank.color};">${rank.name} <small>🏆 ${prog.trophies.toLocaleString()}</small></div>
+            <div class="phs-rank-name" style="color:${rank.color};">${rank.name} <small>${renderPvpInlineIcon('pvp_trophy', '🏆')} ${prog.trophies.toLocaleString()}</small></div>
             <div class="phs-rank-sub">
               ชนะ ${prog.wins} • แพ้ ${prog.losses}${prog.winStreak >= 2 ? ` • 🔥 ชนะติด ${prog.winStreak}` : ''}
               ${nextRank ? ` • ถัดไป ${nextRank.icon} ${nextRank.minTrophies}` : ' • แรงก์สูงสุด!'}
@@ -507,7 +513,7 @@ export function renderPvpViewHtml(): string {
           </div>
         </div>
         <div class="phs-resources">
-          <span class="phs-pill">🎟️ ตั๋ว: <strong>${prog.ticketsLeft}</strong></span>
+          <span class="phs-pill">${renderPvpInlineIcon('pvp_ticket', '🎟️')} ตั๋ว: <strong>${prog.ticketsLeft}</strong></span>
           <button
             type="button"
             class="btn btn-xs btn-outline"
@@ -515,26 +521,26 @@ export function renderPvpViewHtml(): string {
             ${canBuyTicket ? '' : 'disabled'}
             title="ซื้อตั๋วประลองด้วยทอง (สูงสุด ${PVP_DAILY_GOLD_TICKET_LIMIT} ใบ/วัน)"
           >
-            +1 🎟️ (🪙 ${PVP_GOLD_TICKET_COST})
+            +1 ${renderPvpInlineIcon('pvp_ticket', '🎟️')} (${renderResourceIconHtml('gold', '🪙', 'pvp-inline-res-img')} ${PVP_GOLD_TICKET_COST})
           </button>
-          <span class="phs-pill is-medal">🏅 เหรียญเกียรติยศ: <strong>${medals.toLocaleString()}</strong></span>
+          <span class="phs-pill is-medal">${renderPvpInlineIcon('arena_medal', '🏅')} เหรียญเกียรติยศ: <strong>${medals.toLocaleString()}</strong></span>
           <button
             type="button"
             class="btn btn-xs ${canWeekly ? 'btn-gold' : 'btn-outline-secondary'}"
             id="btn-pvp-weekly-chest"
             ${canWeekly ? '' : 'disabled'}
-            title="หีบสรุปผลแรงก์ประจำสัปดาห์ (${rank.weeklyMedals} 🏅 + ${rank.weeklyCrystals} 💎)"
+            title="หีบสรุปผลแรงก์ประจำสัปดาห์ (${rank.weeklyMedals} เหรียญ + ${rank.weeklyCrystals} คริสตัล)"
           >
-            🎁 ${canWeekly ? 'รับหีบสัปดาห์!' : 'รับหีบแล้ว'}
+            ${renderPvpInlineIcon('pvp_weekly_chest', '🎁')} ${canWeekly ? 'รับหีบสัปดาห์!' : 'รับหีบแล้ว'}
           </button>
         </div>
       </div>
 
       <div class="pvp-subtabs">
-        <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'ranked' ? ' active' : ''}" data-pvp-tab="ranked">🏆 ลีกแรงก์ 3v3</button>
+        <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'ranked' ? ' active' : ''}" data-pvp-tab="ranked">${renderPvpInlineIcon('pvp_trophy', '🏆')} ลีกแรงก์ 3v3</button>
         <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'theme_cup' ? ' active' : ''}" data-pvp-tab="theme_cup">⚖️ ถ้วยสมดุลสัปดาห์</button>
         <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'friend_duel' ? ' active' : ''}" data-pvp-tab="friend_duel">🤝 ท้าดวลเพื่อน</button>
-        <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'shop' ? ' active' : ''}" data-pvp-tab="shop">🛒 ร้านเกียรติยศ</button>
+        <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'shop' ? ' active' : ''}" data-pvp-tab="shop">${renderPvpInlineIcon('arena_medal', '🏅')} ร้านเกียรติยศ</button>
       </div>
 
       <div class="pvp-body">
@@ -762,18 +768,18 @@ export function renderPvpResultModalHtml(res: PvpBattleResult): string {
               <div class="prc-stats">
                 <div class="prc-pill">
                   <span>คะแนนแรงก์</span>
-                  <strong class="${res.trophyDelta >= 0 ? 'is-pos' : 'is-neg'}">${res.trophyDelta >= 0 ? `+${res.trophyDelta}` : res.trophyDelta} 🏆</strong>
+                  <strong class="${res.trophyDelta >= 0 ? 'is-pos' : 'is-neg'}">${res.trophyDelta >= 0 ? `+${res.trophyDelta}` : res.trophyDelta} ${renderPvpInlineIcon('pvp_trophy', '🏆')}</strong>
                   <small>รวม ${res.newTrophies} (${res.rankTier.icon} ${res.rankTier.name})</small>
                 </div>
                 <div class="prc-pill">
                   <span>รางวัลที่ได้รับ</span>
-                  <strong>+${res.medalsGained} 🏅 • +${res.goldGained} 🪙</strong>
+                  <strong>+${res.medalsGained} ${renderPvpInlineIcon('arena_medal', '🏅')} • +${res.goldGained} ${renderResourceIconHtml('gold', '🪙', 'pvp-inline-res-img')}</strong>
                   <small>+${res.playerExpGained} EXP ผู้อัญเชิญ${res.streakBonus > 0 ? ` • 🔥 โบนัสชนะติด +${res.streakBonus} 🏆` : ''}</small>
                 </div>
               </div>
               ${
                 res.rankUpTier
-                  ? `<div class="prc-rankup">🎉 เลื่อนแรงก์เป็น ${res.rankUpTier.icon} ${res.rankUpTier.name}! รับโบนัส +${res.rankUpTier.firstReachMedals} 🏅 และ +${res.rankUpTier.firstReachCrystals} 💎</div>`
+                  ? `<div class="prc-rankup">🎉 เลื่อนแรงก์เป็น ${res.rankUpTier.icon} ${res.rankUpTier.name}! รับโบนัส +${res.rankUpTier.firstReachMedals} ${renderPvpInlineIcon('arena_medal', '🏅')} และ +${res.rankUpTier.firstReachCrystals} ${renderResourceIconHtml('crystals', '💎', 'pvp-inline-res-img')}</div>`
                   : ''
               }
             `

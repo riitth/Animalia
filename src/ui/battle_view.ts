@@ -578,7 +578,7 @@ export function getFighterAvatarEmoji(id: string, defaultElement?: string): stri
   if (lower === 'sturgeon') return '🐟';
   if (lower === 'snapping_turtle') return '🐢';
   if (lower === 'manatee') return '🦭';
-  if (lower === 'talos') return '🤖';
+  if (lower === 'gullinbursti') return '🐗';
   if (lower === 'shrike') return '🐦';
   if (lower === 'barracuda') return '🐟';
   if (lower === 'secretary_bird') return '🦅';

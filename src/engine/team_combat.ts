@@ -2556,12 +2556,12 @@ export class TeamBattleSession {
           appliedEffects.push(`${def.name} [${def.abilityName}] (55%) ลดดาเมจ 10% & สะท้อน ${reflect}`);
         }
       }
-      if (def.abilityId === 'bronze_aegis_reflect') {
+      if (def.abilityId === 'gilded_bristle_aegis') {
         finalDmg = Math.round(finalDmg * 0.85);
         if (Math.random() < 0.60) {
           const reflect = Math.max(1, Math.round(finalDmg * 0.22));
           this.applyDamageToTarget(att, reflect);
-          appliedEffects.push(`${def.name} [${def.abilityName}] (60%) ลดดาเมจ 15% & สะท้อนคมโลหะ ${reflect}`);
+          appliedEffects.push(`${def.name} [${def.abilityName}] (60%) ลดดาเมจ 15% & สะท้อนคมขนทองคำ ${reflect}`);
         }
       }
       if (def.abilityId === 'spiked_iron_carapace') {
