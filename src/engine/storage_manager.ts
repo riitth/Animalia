@@ -92,6 +92,8 @@ export const CUSTOM_RESOURCE_ICON_IDS: ReadonlySet<string> = new Set([
   'research_cert_genetic_potential',
   'research_ins_failure_shield',
   'research_ins_curriculum_boost',
+  'enhance_luck_ore',
+  'enhance_protect_ore',
 ]);
 
 /** เส้นทางไฟล์รูปคัสตอมที่ไม่ได้ใช้ชื่อตรงกับ resourceId หรือมีชื่อย่อ */
@@ -511,6 +513,26 @@ export class StorageManager {
       obtainSources: this.getMaterialSources('enhance_stones'),
     });
 
+    list.push({
+      id: 'enhance_luck_ore',
+      name: 'แร่เสริมโชคตีบวก',
+      count: inv.enhanceLuckOres || 0,
+      icon: '🌟',
+      category: 'วัสดุตีบวก',
+      description: 'แร่ประกายดาวสำหรับตีบวกเครื่องประดับ +6 ขึ้นไป เพิ่มโอกาสตีบวกสำเร็จ +15% (ยิ่งบวกสูงยิ่งใช้หลายชิ้น)',
+      obtainSources: this.getMaterialSources('enhance_luck_ore'),
+    });
+
+    list.push({
+      id: 'enhance_protect_ore',
+      name: 'แร่ศิลาพิทักษ์ระดับ',
+      count: inv.enhanceProtectOres || 0,
+      icon: '🛡️',
+      category: 'วัสดุตีบวก',
+      description: 'ศิลาคุ้มครองสำหรับตีบวกเครื่องประดับขั้นเสี่ยงลดระดับ (+7/+8/+10/+11) ป้องกันการลดระดับ 100% เมื่อพลาด',
+      obtainSources: this.getMaterialSources('enhance_protect_ore'),
+    });
+
     // 2. ผงมนตราวิญญาณสัตว์
     list.push({
       id: 'arcane_dust',
@@ -858,6 +880,34 @@ export class StorageManager {
         icon: '♻️',
         label: 'เวิร์กช็อป (ย่อยสลายเครื่องประดับ)',
         detail: 'ได้ 5 / 15 / 30 / 60 ชิ้นตามเกรด B / A / S / SS',
+      });
+      return sources;
+    }
+
+    if (materialId === 'enhance_luck_ore') {
+      sources.push({
+        icon: '🛒',
+        label: 'ร้านค้าเสบียง (1,200 Gold • จำกัด 5 ชิ้น/วัน)',
+        detail: 'แลกซื้อด้วยทองคำในแท็บเสบียงได้ทุกวัน',
+      });
+      sources.push({
+        icon: '🌀',
+        label: 'ดันเจี้ยน: เหมืองศิลาตีบวก & มนตรา (Tier IV–V)',
+        detail: 'มีโอกาสดรอปเสริม 1–2 ชิ้น/รอบเมื่อพิชิตระดับสูง',
+      });
+      return sources;
+    }
+
+    if (materialId === 'enhance_protect_ore') {
+      sources.push({
+        icon: '🛒',
+        label: 'ร้านค้าพรีเมียม (25 💎 • จำกัด 6 ชิ้น/สัปดาห์) & ตลาดมืด',
+        detail: 'แลกซื้อด้วยคริสตัลในแท็บพรีเมียมหรือรอลดราคาในตลาดมืด',
+      });
+      sources.push({
+        icon: '🌀',
+        label: 'ดันเจี้ยนเหมืองศิลา Tier V & หอคอย/Boss Rush',
+        detail: 'มีโอกาสดรอปในเหมืองศิลา Tier V (25%) และรางวัลกิจกรรมระดับสูง',
       });
       return sources;
     }

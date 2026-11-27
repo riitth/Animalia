@@ -312,7 +312,9 @@ export interface ShopBlackMarketSlot {
     | 'battle_item'
     | 'research_item'
     | 'wand_core'
-    | 'conductor_crystal';
+    | 'conductor_crystal'
+    | 'enhance_luck_ore'
+    | 'enhance_protect_ore';
   rewardSubId?: string;
 }
 
@@ -360,6 +362,8 @@ export interface PlayerInventory {
   researchItems?: Partial<Record<ResearchItemId, number>>; // ใบรับรองวิจัยและบัตรประกันการวิจัย (6 ชนิด)
   wandCores?: number; // 🪵 แก่นไม้โบราณ (วัตถุดิบคราฟต์/อัปเกรดไม้กายสิทธิ์)
   conductorCrystals?: number; // 💠 ผลึกวาทยากร (วัตถุดิบคราฟต์/อัปเกรดไม้กายสิทธิ์)
+  enhanceLuckOres?: number; // 🌟 แร่เสริมโชคตีบวก (+15% โอกาสตีบวกติด เมื่อตีบวก +6 ขึ้นไป)
+  enhanceProtectOres?: number; // 🛡️ แร่ศิลาพิทักษ์ระดับ (ป้องกันตีบวกลด เมื่อตีบวกขั้นเสี่ยงลด +7/+8/+10/+11)
   maxAccessorySlots?: number; // ความจุช่องเก็บเครื่องประดับ (เริ่มต้น 60 ช่อง ขยายได้สูงสุด 200 ช่อง)
   blueprints?: Record<string, number>; // ใบคราฟท์เครื่องประดับ { [blueprintId]: count } (Phase 2 Crafting Engine)
   accessoryShards?: Record<string, number>; // เศษวัตถุดิบเครื่องประดับ { [shardId]: count } (Phase 2 Crafting Engine)
@@ -1450,6 +1454,8 @@ export class SaveManager {
     campaignSweepTickets?: number;
     wandCores?: number;
     conductorCrystals?: number;
+    enhanceLuckOres?: number;
+    enhanceProtectOres?: number;
   }): boolean {
     const inv = this.data.inventory;
     if ((costs.gold ?? 0) > inv.gold) return false;
@@ -1466,6 +1472,8 @@ export class SaveManager {
     if ((costs.campaignSweepTickets ?? 0) > (inv.campaignSweepTickets || 0)) return false;
     if ((costs.wandCores ?? 0) > (inv.wandCores || 0)) return false;
     if ((costs.conductorCrystals ?? 0) > (inv.conductorCrystals || 0)) return false;
+    if ((costs.enhanceLuckOres ?? 0) > (inv.enhanceLuckOres || 0)) return false;
+    if ((costs.enhanceProtectOres ?? 0) > (inv.enhanceProtectOres || 0)) return false;
 
     if (costs.gold) inv.gold -= costs.gold;
     if (costs.crystals) inv.crystals -= costs.crystals;
@@ -1481,6 +1489,8 @@ export class SaveManager {
     if (costs.campaignSweepTickets) inv.campaignSweepTickets = (inv.campaignSweepTickets || 0) - costs.campaignSweepTickets;
     if (costs.wandCores) inv.wandCores = (inv.wandCores || 0) - costs.wandCores;
     if (costs.conductorCrystals) inv.conductorCrystals = (inv.conductorCrystals || 0) - costs.conductorCrystals;
+    if (costs.enhanceLuckOres) inv.enhanceLuckOres = (inv.enhanceLuckOres || 0) - costs.enhanceLuckOres;
+    if (costs.enhanceProtectOres) inv.enhanceProtectOres = (inv.enhanceProtectOres || 0) - costs.enhanceProtectOres;
 
     this.save();
     return true;
@@ -1531,6 +1541,18 @@ export class SaveManager {
   public addConductorCrystals(amount = 1): void {
     if (amount <= 0) return;
     this.data.inventory.conductorCrystals = Math.max(0, (this.data.inventory.conductorCrystals || 0) + amount);
+    this.save();
+  }
+
+  public addEnhanceLuckOres(amount = 1): void {
+    if (amount <= 0) return;
+    this.data.inventory.enhanceLuckOres = Math.max(0, (this.data.inventory.enhanceLuckOres || 0) + amount);
+    this.save();
+  }
+
+  public addEnhanceProtectOres(amount = 1): void {
+    if (amount <= 0) return;
+    this.data.inventory.enhanceProtectOres = Math.max(0, (this.data.inventory.enhanceProtectOres || 0) + amount);
     this.save();
   }
 
@@ -1632,7 +1654,7 @@ export class SaveManager {
 
   public enhanceAccessory(
     instanceId: string,
-    options?: { forceSuccess?: boolean; forceFail?: boolean }
+    options?: { forceSuccess?: boolean; forceFail?: boolean; useLuckOre?: boolean; useProtectOre?: boolean }
   ): EnhanceResult {
     const res = equipmentManager.enhance(instanceId, this.data, options);
     this.save();

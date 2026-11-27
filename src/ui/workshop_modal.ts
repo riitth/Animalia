@@ -65,6 +65,8 @@ export interface WorkshopModalState {
   useGemUpgrade: boolean;
   lastCraftResult: CraftResult | null;
   lockedAffixIds: Set<string>;
+  useLuckOre?: boolean;
+  useProtectOre?: boolean;
   isEnhancing?: boolean;
   lastEnhanceResult?: EnhanceResultDisplay | null;
   savedItemGridScrollTop?: number;
@@ -91,6 +93,8 @@ const workshopPageState: WorkshopPageState = {
   useGemUpgrade: false,
   lastCraftResult: null,
   lockedAffixIds: new Set<string>(),
+  useLuckOre: false,
+  useProtectOre: false,
   isEnhancing: false,
   lastEnhanceResult: null,
   returnTab: null,
@@ -1013,16 +1017,64 @@ export function renderEnhanceTabHtml(
   inv: PlayerSaveData['inventory'],
   state?: WorkshopModalState
 ): string {
-  const info = getEnhanceCostAndRate(item);
+  const baseInfo = getEnhanceCostAndRate(item);
+  const oreReq = baseInfo.oreReq;
+  const luckStock = inv.enhanceLuckOres || 0;
+  const protectStock = inv.enhanceProtectOres || 0;
+  const canAffordLuck = oreReq.canUseLuckOre && luckStock >= oreReq.luckOreCost;
+  const canAffordProtect = oreReq.canUseProtectOre && protectStock >= oreReq.protectOreCost;
+  const activeLuckOre = Boolean(state?.useLuckOre && canAffordLuck);
+  const activeProtectOre = Boolean(state?.useProtectOre && canAffordProtect);
+
+  const info = getEnhanceCostAndRate(item, { useLuckOre: activeLuckOre });
   const isMax = info.isMaxLevel;
   const canAffordGold = inv.gold >= info.goldCost;
   const canAffordStones = (inv.enhanceStones || 0) >= info.stonesCost;
   const canAfford = canAffordGold && canAffordStones;
   const isForging = state?.isEnhancing ?? false;
 
-  const basePct = Math.round(info.baseSuccessRate * 100);
   const pityPct = Math.round(info.pityBonusRate * 100);
+  const luckPct = Math.round(info.luckOreBonusRate * 100);
   const effectivePct = Math.round(info.effectiveSuccessRate * 100);
+
+  const oresStripHtml = oreReq.canUseLuckOre
+    ? `
+      <div class="enhance-ores-strip">
+        <button
+          type="button"
+          id="btn-toggle-enhance-luck-ore"
+          class="enhance-ore-toggle is-luck${activeLuckOre ? ' is-selected' : ''}${canAffordLuck ? '' : ' is-lack'}"
+          ${(!canAffordLuck || isForging) ? 'disabled' : ''}
+          title="แร่เสริมโชคตีบวก: เพิ่มโอกาสสำเร็จ +15% (ขั้น +${item.enhanceLevel}→+${info.targetLevel} ใช้ ${oreReq.luckOreCost} ชิ้น • มี ${luckStock} ชิ้น)"
+        >
+          <span class="eot-top">${renderResourceIconHtml('enhance_luck_ore', '🌟', 'eot-icon')} <span>เสริมโชค +15%</span></span>
+          <span class="eot-sub">${activeLuckOre ? '✓ เปิดใช้ • ' : ''}ใช้ ${oreReq.luckOreCost}/${luckStock}</span>
+        </button>
+
+        ${
+          oreReq.isAtSafetyCheckpoint
+            ? `
+              <div class="enhance-ore-toggle is-safe-note" title="ระดับ +${item.enhanceLevel} เป็นจุดปลอดภัยอยู่แล้ว หากตีพลาดระดับจะไม่ลด จึงไม่ต้องใช้แร่กันลด">
+                <span class="eot-top">🛡️ จุดปลอดภัย +${item.enhanceLevel}</span>
+                <span class="eot-sub">ไม่ลดระดับอยู่แล้ว</span>
+              </div>
+            `
+            : `
+              <button
+                type="button"
+                id="btn-toggle-enhance-protect-ore"
+                class="enhance-ore-toggle is-protect${activeProtectOre ? ' is-selected' : ''}${canAffordProtect ? '' : ' is-lack'}"
+                ${(!canAffordProtect || isForging) ? 'disabled' : ''}
+                title="แร่ศิลาพิทักษ์ระดับ: ป้องกันระดับตีบวกลด 100% เมื่อพลาด (ขั้น +${item.enhanceLevel}→+${info.targetLevel} ใช้ ${oreReq.protectOreCost} ชิ้น • มี ${protectStock} ชิ้น)"
+              >
+                <span class="eot-top">${renderResourceIconHtml('enhance_protect_ore', '🛡️', 'eot-icon')} <span>กันลดระดับ</span></span>
+                <span class="eot-sub">${activeProtectOre ? '✓ เปิดใช้ • ' : ''}ใช้ ${oreReq.protectOreCost}/${protectStock}</span>
+              </button>
+            `
+        }
+      </div>
+    `
+    : '';
 
   return `
     <div class="ws-panel-enhance is-compact-enhance">
@@ -1047,6 +1099,7 @@ export function renderEnhanceTabHtml(
                 <span class="m-lbl">🎯 โอกาสสำเร็จ</span>
                 <strong class="m-val ${effectivePct >= 70 ? 'high' : effectivePct >= 40 ? 'med' : 'low'}">
                   ${effectivePct}%
+                  ${luckPct > 0 ? `<small class="m-luck-tag">+${luckPct}% แร่</small>` : ''}
                   ${pityPct > 0 ? `<small>(+${pityPct}% Pity)</small>` : ''}
                 </strong>
               </div>
@@ -1065,7 +1118,7 @@ export function renderEnhanceTabHtml(
             </div>
           </div>
 
-          <!-- ช่องขวา: ทรัพยากรและปุ่มตีบวกขนาดกะทัดรัด -->
+          <!-- ช่องขวา: ทรัพยากร แร่เสริม (+6↑) และปุ่มตีบวกขนาดกะทัดรัด -->
           <div class="enhance-action-col">
             <div class="enhance-costs-compact">
               <div class="costs-title">🎒 ทรัพยากรที่ใช้</div>
@@ -1078,6 +1131,8 @@ export function renderEnhanceTabHtml(
                 <strong>${info.stonesCost} <small>(มี ${inv.enhanceStones || 0})</small></strong>
               </div>
             </div>
+
+            ${oresStripHtml}
 
             <button
               type="button"
@@ -2130,6 +2185,18 @@ function bindWorkshopInteractiveEvents(
   });
 
   // --- ENHANCE TAB EVENTS ---
+  rootEl.querySelector('#btn-toggle-enhance-luck-ore')?.addEventListener('click', () => {
+    if (state.isEnhancing) return;
+    state.useLuckOre = !state.useLuckOre;
+    remountPreservingScroll();
+  });
+
+  rootEl.querySelector('#btn-toggle-enhance-protect-ore')?.addEventListener('click', () => {
+    if (state.isEnhancing) return;
+    state.useProtectOre = !state.useProtectOre;
+    remountPreservingScroll();
+  });
+
   rootEl.querySelector('#btn-do-enhance')?.addEventListener('click', () => {
     if (!state.currentInstanceId || state.isEnhancing) return;
     audioManager.unlockAudioContext();
@@ -2181,9 +2248,21 @@ function bindWorkshopInteractiveEvents(
     pendingEnhanceTimer = setTimeout(() => {
       pendingEnhanceTimer = null;
       clearPendingEnhanceSfxTimers();
-      const res = saveManager.enhanceAccessory(targetInstanceId);
+      const res = saveManager.enhanceAccessory(targetInstanceId, {
+        useLuckOre: Boolean(state.useLuckOre),
+        useProtectOre: Boolean(state.useProtectOre),
+      });
       const updatedSave = saveManager.getData();
       const itAfter = updatedSave.inventory.accessories?.[targetInstanceId];
+      if (itAfter) {
+        const nextOre = getEnhanceCostAndRate(itAfter).oreReq;
+        if (!nextOre.canUseLuckOre || (updatedSave.inventory.enhanceLuckOres || 0) < nextOre.luckOreCost) {
+          state.useLuckOre = false;
+        }
+        if (!nextOre.canUseProtectOre || (updatedSave.inventory.enhanceProtectOres || 0) < nextOre.protectOreCost) {
+          state.useProtectOre = false;
+        }
+      }
       const statsAfter = itAfter ? extractNumericStats(getAccessoryTotalStats(itAfter)) : {};
       const levelAfter = itAfter ? (itAfter.enhanceLevel || 0) : levelBefore;
       const slotsAfter = getMaxEnchantSlots(levelAfter);

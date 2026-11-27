@@ -1207,6 +1207,16 @@ export class DungeonManager {
       rewardsGained.enhanceStones = qty;
       saveManager.addEnhanceStones(qty);
     }
+    if (dungeonId === 'enhance_forge' && floor.tier >= 4) {
+      const luckChance = floor.tier >= 5 ? 0.70 : 0.45;
+      if (Math.random() < luckChance) {
+        const luckQty = floor.tier >= 5 ? randInt(1, 2) : 1;
+        saveManager.addEnhanceLuckOres(luckQty);
+      }
+      if (floor.tier >= 5 && Math.random() < 0.25) {
+        saveManager.addEnhanceProtectOres(1);
+      }
+    }
     if (rDef.arcaneDust) {
       const qty = Math.max(1, Math.round(randInt(rDef.arcaneDust.min, rDef.arcaneDust.max) * totalMult));
       rewardsGained.arcaneDust = qty;

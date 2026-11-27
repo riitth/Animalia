@@ -1691,7 +1691,7 @@ export class EquipmentManager {
   public enhance(
     instanceId: string,
     save: PlayerSaveData,
-    options?: { forceSuccess?: boolean; forceFail?: boolean }
+    options?: { forceSuccess?: boolean; forceFail?: boolean; useLuckOre?: boolean; useProtectOre?: boolean }
   ): EnhanceResult {
     return enhanceAccessory(instanceId, save, options);
   }
@@ -1800,16 +1800,59 @@ export interface EquippableItemInfo {
 // Phase 3: โครงสร้างข้อมูลและค่าคงที่สำหรับ Workshop Engine
 // ============================================================================
 
+/** โบนัสโอกาสตีบวกสำเร็จจากแร่เสริมโชคตีบวก (+15%) */
+export const ENHANCE_LUCK_ORE_BONUS_RATE = 0.15;
+
+export interface EnhanceOreRequirements {
+  canUseLuckOre: boolean;
+  luckOreCost: number;
+  canUseProtectOre: boolean;
+  protectOreCost: number;
+  isAtSafetyCheckpoint: boolean;
+}
+
+/**
+ * คำนวณสิทธิ์และจำนวนแร่เสริมตีบวกตามระดับบวกปัจจุบัน (ยิ่งตีบวกสูง ยิ่งใช้แร่มากขึ้น)
+ * - แร่เสริมโชค (+15%): ใช้ได้ตั้งแต่ +6 ขึ้นไป (+6:1, +7:1, +8:2, +9:2, +10:3, +11:4)
+ * - แร่กันลดระดับ: ใช้ได้เฉพาะขั้นเสี่ยงลด (+7:1, +8:1, +10:2, +11:3) — ล็อกห้ามใช้ฟรีที่จุดปลอดภัย +6/+9
+ */
+export function getEnhanceOreRequirements(currentLevel: number): EnhanceOreRequirements {
+  const lv = Math.max(0, Math.min(12, Math.floor(currentLevel || 0)));
+  const isAtSafetyCheckpoint = lv === 3 || lv === 6 || lv === 9;
+  const canUseLuckOre = lv >= 6 && lv < 12;
+  const luckOreCost =
+    lv === 6 || lv === 7 ? 1 :
+    lv === 8 || lv === 9 ? 2 :
+    lv === 10 ? 3 :
+    lv === 11 ? 4 : 0;
+
+  const canUseProtectOre = lv >= 7 && lv < 12 && !isAtSafetyCheckpoint;
+  const protectOreCost =
+    lv === 7 || lv === 8 ? 1 :
+    lv === 10 ? 2 :
+    lv === 11 ? 3 : 0;
+
+  return {
+    canUseLuckOre,
+    luckOreCost,
+    canUseProtectOre,
+    protectOreCost,
+    isAtSafetyCheckpoint,
+  };
+}
+
 export interface EnhanceCostAndRate {
   currentLevel: number;
   targetLevel: number;
   baseSuccessRate: number;      // 0.0 - 1.0 (เช่น 0.85 คือ 85%)
   pityBonusRate: number;        // โบนัสจาก Pity ปัจจุบันของไอเทม
-  effectiveSuccessRate: number; // min(1.0, baseSuccessRate + pityBonusRate)
+  luckOreBonusRate: number;     // โบนัสจากแร่เสริมโชค (+0.15 เมื่อเปิดใช้)
+  effectiveSuccessRate: number; // min(1.0, baseSuccessRate + pityBonusRate + luckOreBonusRate)
   goldCost: number;
   stonesCost: number;
   safetyCheckpoint: number;     // 0, 3, 6, 9
   isMaxLevel: boolean;
+  oreReq: EnhanceOreRequirements;
 }
 
 export interface EnhanceResult {
@@ -1819,8 +1862,11 @@ export interface EnhanceResult {
   newLevel: number;
   dropped: boolean;
   safetyProtected: boolean;
+  oreProtected?: boolean;
+  usedLuckOreCount?: number;
+  usedProtectOreCount?: number;
   pityBonusRate: number;
-  cost?: { gold: number; stones: number };
+  cost?: { gold: number; stones: number; luckOres?: number; protectOres?: number };
   message: string;
 }
 
@@ -1843,26 +1889,33 @@ export const ENHANCE_BASE_RATES: Record<number, number> = {
 /** จุดปลอดภัย (Safety Checkpoints): ระดับการตีบวกจะไม่ลดต่ำลงกว่าจุดนี้แม้จะล้มเหลว */
 export const ENHANCE_SAFETY_CHECKPOINTS = [3, 6, 9];
 
-export function getEnhanceCostAndRate(item: AccessoryItem): EnhanceCostAndRate {
+export function getEnhanceCostAndRate(
+  item: AccessoryItem,
+  options?: { useLuckOre?: boolean }
+): EnhanceCostAndRate {
   const currentLevel = Math.max(0, Math.min(12, item.enhanceLevel || 0));
+  const oreReq = getEnhanceOreRequirements(currentLevel);
   if (currentLevel >= 12) {
     return {
       currentLevel: 12,
       targetLevel: 12,
       baseSuccessRate: 0,
       pityBonusRate: 0,
+      luckOreBonusRate: 0,
       effectiveSuccessRate: 0,
       goldCost: 0,
       stonesCost: 0,
       safetyCheckpoint: 9,
       isMaxLevel: true,
+      oreReq,
     };
   }
 
   const targetLevel = currentLevel + 1;
   const baseSuccessRate = ENHANCE_BASE_RATES[currentLevel] ?? 0.15;
   const pityBonusRate = item.pityBonusRate || 0;
-  const effectiveSuccessRate = Math.min(1.0, baseSuccessRate + pityBonusRate);
+  const luckOreBonusRate = options?.useLuckOre && oreReq.canUseLuckOre ? ENHANCE_LUCK_ORE_BONUS_RATE : 0;
+  const effectiveSuccessRate = Math.min(1.0, baseSuccessRate + pityBonusRate + luckOreBonusRate);
 
   // หินเสริมพลัง:
   let stonesCost = 1;
@@ -1885,18 +1938,20 @@ export function getEnhanceCostAndRate(item: AccessoryItem): EnhanceCostAndRate {
     targetLevel,
     baseSuccessRate,
     pityBonusRate,
+    luckOreBonusRate,
     effectiveSuccessRate,
     goldCost,
     stonesCost,
     safetyCheckpoint,
     isMaxLevel: false,
+    oreReq,
   };
 }
 
 export function enhanceAccessory(
   instanceId: string,
   save: PlayerSaveData,
-  options?: { forceSuccess?: boolean; forceFail?: boolean }
+  options?: { forceSuccess?: boolean; forceFail?: boolean; useLuckOre?: boolean; useProtectOre?: boolean }
 ): EnhanceResult {
   const item = save.inventory.accessories?.[instanceId];
   if (!item) {
@@ -1926,7 +1981,10 @@ export function enhanceAccessory(
     };
   }
 
-  const costInfo = getEnhanceCostAndRate(item);
+  const oreReq = getEnhanceOreRequirements(prevLevel);
+  const applyLuckOre = Boolean(options?.useLuckOre && oreReq.canUseLuckOre);
+  const applyProtectOre = Boolean(options?.useProtectOre && oreReq.canUseProtectOre);
+  const costInfo = getEnhanceCostAndRate(item, { useLuckOre: applyLuckOre });
   const inv = save.inventory;
 
   if (inv.gold < costInfo.goldCost) {
@@ -1955,9 +2013,43 @@ export function enhanceAccessory(
     };
   }
 
+  if (applyLuckOre && (inv.enhanceLuckOres || 0) < oreReq.luckOreCost) {
+    return {
+      success: false,
+      error: `แร่เสริมโชคตีบวกไม่เพียงพอ (ต้องการ ${oreReq.luckOreCost} ชิ้น, มี ${inv.enhanceLuckOres || 0} ชิ้น)`,
+      previousLevel: prevLevel,
+      newLevel: prevLevel,
+      dropped: false,
+      safetyProtected: false,
+      pityBonusRate: item.pityBonusRate || 0,
+      message: `แร่เสริมโชคตีบวกไม่เพียงพอ (ต้องการ ${oreReq.luckOreCost} ชิ้น)`,
+    };
+  }
+
+  if (applyProtectOre && (inv.enhanceProtectOres || 0) < oreReq.protectOreCost) {
+    return {
+      success: false,
+      error: `แร่ศิลาพิทักษ์ระดับไม่เพียงพอ (ต้องการ ${oreReq.protectOreCost} ชิ้น, มี ${inv.enhanceProtectOres || 0} ชิ้น)`,
+      previousLevel: prevLevel,
+      newLevel: prevLevel,
+      dropped: false,
+      safetyProtected: false,
+      pityBonusRate: item.pityBonusRate || 0,
+      message: `แร่ศิลาพิทักษ์ระดับไม่เพียงพอ (ต้องการ ${oreReq.protectOreCost} ชิ้น)`,
+    };
+  }
+
   // หักทรัพยากร
   inv.gold -= costInfo.goldCost;
   inv.enhanceStones = (inv.enhanceStones || 0) - costInfo.stonesCost;
+  const usedLuckOreCount = applyLuckOre ? oreReq.luckOreCost : 0;
+  const usedProtectOreCount = applyProtectOre ? oreReq.protectOreCost : 0;
+  if (usedLuckOreCount > 0) {
+    inv.enhanceLuckOres = Math.max(0, (inv.enhanceLuckOres || 0) - usedLuckOreCount);
+  }
+  if (usedProtectOreCount > 0) {
+    inv.enhanceProtectOres = Math.max(0, (inv.enhanceProtectOres || 0) - usedProtectOreCount);
+  }
 
   // ตรวจสอบอัตราสำเร็จ
   const roll = Math.random();
@@ -1972,24 +2064,36 @@ export function enhanceAccessory(
       newLevel: item.enhanceLevel,
       dropped: false,
       safetyProtected: false,
+      oreProtected: false,
+      usedLuckOreCount,
+      usedProtectOreCount,
       pityBonusRate: 0,
-      cost: { gold: costInfo.goldCost, stones: costInfo.stonesCost },
+      cost: {
+        gold: costInfo.goldCost,
+        stones: costInfo.stonesCost,
+        ...(usedLuckOreCount > 0 ? { luckOres: usedLuckOreCount } : {}),
+        ...(usedProtectOreCount > 0 ? { protectOres: usedProtectOreCount } : {}),
+      },
       message: `🎉 เสริมพลังสำเร็จ! ${item.name} เลื่อนระดับเป็น +${item.enhanceLevel}`,
     };
   } else {
     // ล้มเหลว: สะสม Pity +5%
     item.pityBonusRate = (item.pityBonusRate || 0) + 0.05;
 
-    // คำนวณจุดเซฟตี้
+    // คำนวณจุดเซฟตี้ & แร่ศิลาพิทักษ์ระดับ
     const checkpoint = prevLevel >= 9 ? 9 : prevLevel >= 6 ? 6 : prevLevel >= 3 ? 3 : 0;
-    const newLvl = Math.max(checkpoint, prevLevel - 1);
+    const rawNewLvl = Math.max(checkpoint, prevLevel - 1);
+    const oreProtected = applyProtectOre && rawNewLvl < prevLevel;
+    const newLvl = oreProtected ? prevLevel : rawNewLvl;
     const dropped = newLvl < prevLevel;
-    const safetyProtected = prevLevel === checkpoint || (dropped && newLvl === checkpoint);
+    const safetyProtected = !oreProtected && (prevLevel === checkpoint || (dropped && newLvl === checkpoint));
 
     item.enhanceLevel = newLvl;
 
     const pityPercent = Math.round((item.pityBonusRate || 0) * 100);
-    const safetyMsg = safetyProtected
+    const safetyMsg = oreProtected
+      ? ` (🛡️ แร่ศิลาพิทักษ์คุ้มครองระดับไว้ที่ +${prevLevel} ไม่ลดลง!)`
+      : safetyProtected
       ? ` (ได้รับการคุ้มครองโดยจุดปลอดภัย +${checkpoint} ระดับไม่ลด)`
       : dropped
       ? ` (ระดับลดลงเหลือ +${newLvl})`
@@ -2001,8 +2105,16 @@ export function enhanceAccessory(
       newLevel: newLvl,
       dropped,
       safetyProtected,
+      oreProtected,
+      usedLuckOreCount,
+      usedProtectOreCount,
       pityBonusRate: item.pityBonusRate,
-      cost: { gold: costInfo.goldCost, stones: costInfo.stonesCost },
+      cost: {
+        gold: costInfo.goldCost,
+        stones: costInfo.stonesCost,
+        ...(usedLuckOreCount > 0 ? { luckOres: usedLuckOreCount } : {}),
+        ...(usedProtectOreCount > 0 ? { protectOres: usedProtectOreCount } : {}),
+      },
       message: `💔 เสริมพลังล้มเหลว!${safetyMsg} สะสม Pity สำเร็จ +5% (สะสมรวม: +${pityPercent}%)`,
     };
   }

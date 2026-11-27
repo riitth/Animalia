@@ -17506,6 +17506,96 @@ body.is-mobile-landscape .exp-zone-sidebar {
 }
 
 /* ============================================================================
+ * COMPACT ENHANCE ORE TOGGLES (+6 AND ABOVE IN WORKSHOP ENHANCE TAB)
+ * ============================================================================ */
+.enhance-ores-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+
+.enhance-ore-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 1.5px dashed rgba(180, 145, 98, 0.48);
+  background: rgba(255, 253, 248, 0.85);
+  color: #4a3324;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.enhance-ore-toggle:hover:not(:disabled):not(.is-safe-note) {
+  border-color: #d97706;
+  background: #fffbeb;
+}
+
+.enhance-ore-toggle.is-luck.is-selected {
+  border-style: solid;
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  color: #92400e;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.22);
+}
+
+.enhance-ore-toggle.is-protect.is-selected {
+  border-style: solid;
+  border-color: #3b82f6;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  color: #1e40af;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.22);
+}
+
+.enhance-ore-toggle.is-lack,
+.enhance-ore-toggle:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.enhance-ore-toggle.is-safe-note {
+  border-style: solid;
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(236, 253, 245, 0.75);
+  color: #065f46;
+  cursor: default;
+}
+
+.eot-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.eot-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.eot-sub {
+  font-size: 0.64rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.m-luck-tag {
+  color: #d97706;
+  font-weight: 800;
+  margin-left: 3px;
+}
+
+/* ============================================================================
  * WAND CRAFTING TIMER BANNER & MAGNIFIER SPEED-UP UI
  * ============================================================================ */
 .wand-crafting-banner {
