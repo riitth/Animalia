@@ -1,0 +1,42 @@
+{
+  "id": "/",
+  "name": "Animalia: Wild Heroes",
+  "short_name": "Animalia",
+  "description": "เกม RPG แฟนตาซีสัตว์ป่าแสนอบอุ่น สะสมและฝึกสัตว์เลี้ยงกว่า 100 สายพันธุ์ ลุยด่าน ดันเจี้ยน หอคอย ล่าบอส และลานประลอง PvP 3v3",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "th",
+  "dir": "ltr",
+  "theme_color": "#4a7c59",
+  "background_color": "#f6ecd8",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
+
