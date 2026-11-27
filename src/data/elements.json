@@ -15,7 +15,7 @@
       "borderColor": "#D7CCC8",
       "textColor": "#FFFFFF",
       "strongAgainst": ["lightning", "water", "fire"],
-      "weakAgainst": ["dark", "light", "poison", "psychic"]
+      "weakAgainst": ["light", "poison", "psychic"]
     },
     {
       "id": "water",
@@ -24,7 +24,7 @@
       "color": "#1E88E5",
       "borderColor": "#BBDEFB",
       "textColor": "#FFFFFF",
-      "strongAgainst": ["fire", "plant", "ice"],
+      "strongAgainst": ["fire", "plant", "metal"],
       "weakAgainst": ["lightning", "earth", "dark"]
     },
     {
@@ -35,7 +35,7 @@
       "borderColor": "#B2DFDB",
       "textColor": "#FFFFFF",
       "strongAgainst": ["poison", "light", "dark"],
-      "weakAgainst": ["ice", "plant", "fire", "psychic"]
+      "weakAgainst": ["ice", "plant", "psychic"]
     },
     {
       "id": "fire",
@@ -44,7 +44,7 @@
       "color": "#E53935",
       "borderColor": "#FFCDD2",
       "textColor": "#FFFFFF",
-      "strongAgainst": ["plant", "ice", "wind"],
+      "strongAgainst": ["plant", "ice", "metal"],
       "weakAgainst": ["water", "lightning", "earth"]
     },
     {
@@ -54,7 +54,7 @@
       "color": "#FDD835",
       "borderColor": "#FFF9C4",
       "textColor": "#212121",
-      "strongAgainst": ["water", "fire", "plant", "psychic"],
+      "strongAgainst": ["water", "fire", "metal"],
       "weakAgainst": ["earth", "dark", "light"]
     },
     {
@@ -64,8 +64,8 @@
       "color": "#4DD0E1",
       "borderColor": "#E0F7FA",
       "textColor": "#212121",
-      "strongAgainst": ["wind", "poison", "light", "psychic"],
-      "weakAgainst": ["plant", "fire", "water"]
+      "strongAgainst": ["wind", "light", "psychic"],
+      "weakAgainst": ["plant", "fire", "metal"]
     },
     {
       "id": "plant",
@@ -75,7 +75,7 @@
       "borderColor": "#C8E6C9",
       "textColor": "#FFFFFF",
       "strongAgainst": ["ice", "wind", "poison"],
-      "weakAgainst": ["fire", "water", "lightning"]
+      "weakAgainst": ["fire", "water", "metal"]
     },
     {
       "id": "poison",
@@ -85,7 +85,7 @@
       "borderColor": "#E1BEE7",
       "textColor": "#FFFFFF",
       "strongAgainst": ["light", "dark", "earth"],
-      "weakAgainst": ["wind", "ice", "plant", "psychic"]
+      "weakAgainst": ["wind", "plant", "psychic"]
     },
     {
       "id": "dark",
@@ -94,7 +94,7 @@
       "color": "#37474F",
       "borderColor": "#CFD8DC",
       "textColor": "#FFFFFF",
-      "strongAgainst": ["earth", "lightning", "water", "psychic"],
+      "strongAgainst": ["lightning", "water", "psychic"],
       "weakAgainst": ["light", "poison", "wind"]
     },
     {
@@ -115,8 +115,17 @@
       "borderColor": "#F3E5F5",
       "textColor": "#FFFFFF",
       "strongAgainst": ["poison", "earth", "wind"],
-      "weakAgainst": ["dark", "lightning", "ice"]
+      "weakAgainst": ["dark", "ice", "metal"]
+    },
+    {
+      "id": "metal",
+      "name": "เหล็ก",
+      "icon": "⚙️",
+      "color": "#78909C",
+      "borderColor": "#CFD8DC",
+      "textColor": "#FFFFFF",
+      "strongAgainst": ["ice", "plant", "psychic"],
+      "weakAgainst": ["fire", "water", "lightning"]
     }
   ]
 }
-

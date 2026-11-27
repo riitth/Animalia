@@ -424,11 +424,11 @@ console.log('\n【 11. ตรวจสอบ PET ABILITIES ปรับใช้
   assert(platypus?.ability.description.includes('Energy Coat'), 'Platypus description ต้องระบุ Energy Coat');
   console.log('  ✓ Platypus (Tank): สัมผัสกระแสจิตคุ้มภัย กางเกราะพลังงาน (Energy Coat 45%) & ลด HIT ศัตรู');
 
-  // 11.5 Mammoth (ancient_bulwark): Tank
-  const mammoth = heroesData.heroes.find(h => h.id === 'mammoth');
-  assert(mammoth?.ability.id === 'ancient_bulwark', 'Mammoth ต้องมี ancient_bulwark');
-  assert(mammoth?.ability.description.includes('Energy Coat'), 'Mammoth description ต้องระบุ Energy Coat');
-  console.log('  ✓ Mammoth (Tank): กายาจิตนิรันดร์ ลดดาเมจ 12% และปลดปล่อย Energy Coat เมื่อ HP < 65%');
+  // 11.5 Manatee (ancient_bulwark): Tank
+  const manatee = heroesData.heroes.find(h => h.id === 'manatee');
+  assert(manatee?.ability.id === 'ancient_bulwark', 'Manatee ต้องมี ancient_bulwark');
+  assert(manatee?.ability.description.includes('Energy Coat'), 'Manatee description ต้องระบุ Energy Coat');
+  console.log('  ✓ Manatee (Tank): กายาจิตนิรันดร์ ลดดาเมจ 12% และปลดปล่อย Energy Coat เมื่อ HP < 65%');
 
   // 11.6 Crane (zen_mind): Supporter
   const crane = heroesData.heroes.find(h => h.id === 'crane');
@@ -487,7 +487,7 @@ console.log('\n【 12. ทดสอบสายวิชาป้องกัน
   assert(bashSkill?.effects.some((e: any) => e.type === 'paralysis' && e.chance === 0.60 && e.duration === 2), 'defense_m2 ต้องมีโอกาสอัมพาต 60% (2 เทิร์น)');
   console.log('  ✓ เกราะกระแทก (defense_m2): ใช้ค่า DEF แทน ATK (×1.35) พร้อมโอกาสสตัน 40% และอัมพาต 60% (2 เทิร์น)');
 
-  // 12.5 ทดสอบ defense_l (กายาเหล็ก: DEF+50%, ดาเมจสุดท้าย -30%, CRI+40%, SPD-50%, กันสตัน/อัมพาต 100% นาน 5 เทิร์น)
+  // 12.5 ทดสอบ defense_l (กายาเหล็ก: DEF+50%, ลดดาเมจผู้ใช้เองลง 30%, CRI+40%, SPD-50%, กันสตัน/อัมพาต 100% นาน 5 เทิร์น)
   const ironFighter = createFighter('grizzly');
   ironFighter.effects.push({ type: 'stun', duration: 1 }, { type: 'paralysis', duration: 2 });
   const baseIronStats = getEffectiveStats(createFighter('grizzly'), false);
@@ -496,15 +496,15 @@ console.log('\n【 12. ทดสอบสายวิชาป้องกัน
   assert(!ironFighter.effects.some(e => e.type === 'stun' || e.type === 'paralysis'), 'กายาเหล็กต้องชำระล้างสตันและอัมพาตทันที');
 
   const activeIronStats = getEffectiveStats(ironFighter, false);
-  assert(activeIronStats.def === Math.round(baseIronStats.def * 1.50), `DEF ต้องเพิ่มขึ้น +50% (${baseIronStats.def} -> ${activeIronStats.def})`);
+  assert(Math.abs(activeIronStats.def - baseIronStats.def * 1.50) < 0.01, `DEF ต้องเพิ่มขึ้น +50% (${baseIronStats.def} -> ${activeIronStats.def})`);
   assert(activeIronStats.cri === baseIronStats.cri + 40, `CRI ต้องเพิ่มขึ้น +40% (${baseIronStats.cri} -> ${activeIronStats.cri})`);
   assert(Math.abs(activeIronStats.spd - Math.max(10, Math.round(baseIronStats.spd * 0.50))) <= 1, `SPD ต้องลดลง 50% (${baseIronStats.spd} -> ${activeIronStats.spd})`);
 
   const stunBlocked = applyEffectToTarget(ironFighter, { type: 'stun', duration: 1 }, false);
   const paraBlocked = applyEffectToTarget(ironFighter, { type: 'paralysis', duration: 2 }, false);
-  assert(stunBlocked?.includes('ป้องกันสถานะ') && !ironFighter.effects.some(e => e.type === 'stun'), 'กายาเหล็กต้องป้องกันสตัน 100%');
-  assert(paraBlocked?.includes('ป้องกันสถานะ') && !ironFighter.effects.some(e => e.type === 'paralysis'), 'กายาเหล็กต้องป้องกันอัมพาต 100%');
-  console.log(`  ✓ กายาเหล็ก (defense_l): DEF+50%, ดาเมจสุดท้าย -30%, CRI+40%, SPD-50% และกันสตัน/อัมพาต 100% (5 เทิร์น)`);
+  assert(stunBlocked?.includes('ภูมิคุ้มกันสตัน/อัมพาต') && !ironFighter.effects.some(e => e.type === 'stun'), 'กายาเหล็กต้องป้องกันสตัน 100%');
+  assert(paraBlocked?.includes('ภูมิคุ้มกันสตัน/อัมพาต') && !ironFighter.effects.some(e => e.type === 'paralysis'), 'กายาเหล็กต้องป้องกันอัมพาต 100%');
+  console.log(`  ✓ กายาเหล็ก (defense_l): DEF+50%, ลดดาเมจผู้ใช้เองลง 30%, CRI+40%, SPD-50% และกันสตัน/อัมพาต 100% (5 เทิร์น)`);
 
   // 12.6 ทดสอบ defense_aoe (ค่ายกลปราการเหล็ก: บัฟหมู่ DEF+25%, Block+20%, iron_fortress ลดดาเมจ -15% นาน 2 เทิร์น)
   const aoeSkill = skillsData.skills.find(s => s.id === 'defense_aoe');

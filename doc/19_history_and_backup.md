@@ -3884,3 +3884,1904 @@
   - `src/engine/team_combat.ts`
   - `src/ui/battle_view.ts`
   - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #096] — วันที่ 2026-11-06
+- **คำสั่งจาก Game Director:**
+  "เริ่มดำเนินการได้เลยใน Phase 0 — จังหวะเปลี่ยนเทิร์น & สถานะต้นเทิร์น"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและติดตั้งใน Phase 0:**
+  1. **ระบบไฮไลต์ตัวละครเจ้าของเทิร์นแบบไดนามิก (Active Turn Golden Beacon):**
+     - เพิ่มฟังก์ชัน `highlightActiveFighterInArena(side, nameOrId, snapshot)` ใน `src/main.ts` เพื่ออัปเดตสถานะตัวละครเจ้าของเทิร์นทันทีที่เริ่มแอ็กชัน
+     - เพิ่มตัวแปร `currentActiveFighterId` เพื่อให้ `updateArenaUI()` และ `updateArena2v2UI()` สื่อสารตัวละครที่กำลังออกเทิร์นไปยัง `render1v1ArenaHtml()`, `render2v2GridArenaHtml()`, และ `renderTurnOrderTimelineHtml()` อย่างถูกต้องแบบ Real-Time ไม่ถูกล็อกไว้ที่ตัวละครผู้เล่นฝั่งเดียวอีกต่อไป
+     - ปรับแต่ง CSS `.arena-unit-box.active-turn` ให้มีกรอบสีทองเรืองรอง 2px พร้อมแอนิเมชัน `activeTurnGlow` เปล่งแสงระยิบระยับ สื่อให้ผู้ชมเห็นทันทีว่าตัวละครใดกำลังได้เทิร์น
+  2. **แยกแยะประเภทความเสียหายสถานะผิดปกติและการฟื้นฟูต้นเทิร์นอย่างชัดเจน (Status & DoT Phase):**
+     - เมื่อเกิดเหตุการณ์ต้นเทิร์น (`ev.actionType === 'status'`):
+       - **DoT เผาไหม้ (Burn):** แสดงป้ายไฟสีส้ม `🔥 เผาไหม้ -X HP` (`float-dot-burn`) พร้อมเล่น CC Overlay เปลวไฟ
+       - **DoT พิษร้าย (Poison):** แสดงป้ายสีม่วงพิษ `☠️ พิษร้าย -X HP` (`float-dot-poison`) พร้อมเล่น CC Overlay หยดพิษ
+       - **DoT คำสาปมรณะ (Curse):** แสดงป้ายสีม่วงเข้มทมิฬ `🔮 คำสาปมรณะ -X HP` (`float-dot-curse`)
+       - **DoT อัสนีคลั่ง (Raging Thunder):** แสดงป้ายสายฟ้าสีเหลืองทอง `⚡💥 อัสนีคลั่ง -X HP` (`float-dot-thunder`) พร้อมประกายอัมพาต
+       - **DoT เลือดไหล (Bleed):** แสดงป้ายสีแดงเลือด `🩸 เลือดไหล -X HP` (`float-dot-bleed`) พร้อมรอยกรีดเลือด
+       - **การฟื้นฟู HP (Regen / Ability Heal):** แก้ไขบั๊กเดิมที่ไม่มีป้ายแสดงตัวเลข โดยเพิ่มป้ายสีเขียวมรกต `💚 ฟื้นฟู +X HP` (`float-heal`) พร้อมเอฟเฟกต์แสงเรืองรอง `triggerHealGlow` และคลื่นบัฟ `triggerBuffWave`
+       - **ผลของ Ability ต้นเทิร์น:** แสดงป้าย `✨ Ability [...]` (`float-ability`) ชัดเจน
+       - **สถานะสับสน (Confusion):** แยกชัดเจนระหว่างกรณีทำร้ายตัวเอง `🌀 สับสนทำร้ายตัวเอง! -X HP` และกรณีตั้งสติได้ `🌀 สับสนแต่ตั้งสติได้!`
+     - กำหนดช่วงหน่วงเวลาแสดงผลสถานะต้นเทิร์นอย่างเหมาะสม `900ms` เพื่อให้ผู้ชมสังเกตเห็นตัวเลขดาเมจหรือฮีลต้นเทิร์นและหลอดเลือดที่ขยับชัดเจนก่อนเริ่มขยับตัวโจมตี
+  3. **ปรับปรุงการแสดงผลสถานะหยุดการเคลื่อนไหว (CC Turn Skip Phase):**
+     - เมื่อติดสตัน, แช่แข็ง, หลับใหล, กลายเป็นหิน หรืออัมพาต (`ev.actionType === 'skip'`):
+       - ไฮไลต์ตัวละครเจ้าของเทิร์นด้วย Golden Beacon ทันที
+       - แสดงป้ายระบุสาเหตุชัดเจนด้วยสไตล์ `.float-cc-skip`: `❄️ แช่แข็ง! ข้ามเทิร์น`, `💫 ติดสตัน! ข้ามเทิร์น`, `💤 หลับลึก! ข้ามเทิร์น`, `🗿 กลายเป็นหิน! ข้ามเทิร์น`, `⚡ อัมพาตชะงัก! ข้ามเทิร์น`
+       - เล่น CC Overlay และคลื่นดีบัฟเฉพาะทาง พร้อมหน่วงเวลา `900ms` ให้รับรู้สถานะการข้ามเทิร์นได้อย่างสมบูรณ์
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/main.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #097] — วันที่ 2026-11-06
+- **คำสั่งจาก Game Director:**
+  "ดำเนินการต่อได้เลยใน Phase 1 (จังหวะตั้งท่า & พฤติกรรมการพุ่ง/อยู่กับที่ แยกตามท่าโจมตี vs ท่าบัฟตัวเอง)"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและติดตั้งใน Phase 1:**
+  1. **แยกพฤติกรรมการเคลื่อนไหวอย่างชัดเจนระหว่างท่าโจมตี vs ท่าบัฟ/สนับสนุนตนเอง:**
+     - ตรวจสอบประเภทแอ็กชันด้วย `isAttackAction = ev.actionType === 'normal' || ev.damage > 0 || ev.isMiss || Boolean(ev.isBlocked) || Boolean(ev.isArmorBreak)`
+     - **กรณีท่าโจมตี (`isAttackAction === true`):**
+       - ตัวละครพุ่งทะยานเข้าหาศัตรูอย่างมีน้ำหนักด้วย `.lunge-right` (ฝั่งเรา) หรือ `.lunge-left` (ฝั่งศัตรู) พร้อมสเกลขยาย `scale(1.08)` และ Cubic-bezier สไตล์เกมต่อสู้
+       - แสดงป้ายชื่อสกิลโจมตี/ท่าไม้ตายเพลิง `🔥 [ชื่อท่าไม้ตาย]!` หรือ `⚡ [ชื่อสกิล] (-X SP)`
+     - **กรณีท่าสนับสนุน / ฟื้นฟู / กางเกราะ / บัฟตนเอง (`isAttackAction === false`):**
+       - ตัวละคร **ไม่พุ่งชนศัตรู** แต่อยู่กับที่พร้อมลอยตัวขึ้นสู่สภาวะสมาธิด้วยสไตล์ใหม่ `.cast-stance-lift` (`translateY(-12px) scale(1.06)`) พร้อมประกายแสงและเงาเรืองรอง
+       - แสดงป้ายแจ้งเตือนที่ตรงสาย เช่น `✨ [ชื่อท่าไม้ตาย]!`, `💚 [ชื่อสกิลฮีล] (-X SP)`, `🛡️ [ชื่อสกิลเกราะ] (-X SP)`
+       - ยกเว้นการสั่นหน้าจอ (`triggerHeavyCritShake`) ของท่าบัฟ/ฮีล เพื่อให้บรรยากาศสงบนิ่งและนุ่มนวล
+       - ข้ามจังหวะปะทะของศัตรูไปยังการฟื้นฟู/บัฟในทันที ไม่มีการหน่วงเวลาเสียเปล่าเหมือนเดิม
+  2. **ปรับปรุงการดึงตัวละครกลับ (Impact Recovery & Recoil):**
+     - ปลดคลาส `.lunge-right`, `.lunge-left`, และ `.cast-stance-lift` กลับสู่ตำแหน่งยืนปกติอย่างนุ่มนวลด้วย Transition 0.15s
+     - ปรับปรุงให้ครอบคลุมถึงแอ็กชันประเภท `ability` ให้มีเอฟเฟกต์ลอยตัวตั้งสมาธิเช่นเดียวกัน
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/main.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #098] — วันที่ 2026-11-06
+- **คำสั่งจาก Game Director:**
+  "ดำเนินการใน Phase 2 — จังหวะปะทะ & แสดงตัวเลขดาเมจ (Hit Impact & Damage Number) ได้เลยครับ"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและติดตั้งใน Phase 2:**
+  1. **สร้างเอฟเฟกต์ประกายแสงเมื่อถูกโจมตี (Hit Impact Spark & Slash Burst Overlay) + แรงกระตุกถอยหลัง (`src/style.css`, `src/ui/battle_view.ts`):**
+     - เพิ่มฟังก์ชัน `triggerHitImpactSpark(targetOrId, mode, durationMs)` ใน `src/ui/battle_view.ts` เพื่อสร้าง `.unit-hit-spark-overlay` บน `.unit-sprite-frame` ของผู้ถูกโจมตีทันทีที่โดนปะทะ
+     - แยกประกายแสงออกเป็น 3 รูปแบบตามความหนักหน่วงของการปะทะ:
+       - **`fx-hit-spark-normal`:** ประกายแสงสีขาว-ทอง 4 แฉก พร้อมวงแหวนแรงกระแทก (`hitSparkBurstNormal` 0.42s) สำหรับการโจมตีปกติและสกิลทั่วไป
+       - **`fx-hit-spark-crit`:** ประกายแสงกากบาทเพลิงทอง-แดงชาดขนาดใหญ่ (`hitSparkBurstCrit` 0.52s) สำหรับการโจมตีติดคริติคอลและท่าไม้ตาย Signature
+       - **`fx-hit-spark-guard`:** ประกายแสงเกราะสะท้อนสีฟ้าคราม (`hitSparkBurstGuard` 0.42s) เมื่อเป้าหมายทำการบล็อกลดดาเมจ
+     - อัปเกรดคีย์เฟรม `@keyframes flashHit` (`.hit-flash`) ให้มีแรงกระตุกถอยหลัง (`translateX(10px) scale(0.95)`) และแสงสว่างวาบ (`drop-shadow`) สื่อถึงน้ำหนักการถูกปะทะอย่างมีมิติ
+  2. **ยกระดับตัวเลขดาเมจให้คมชัด สื่อความหมายทันที ไม่ซ้อนทับ (`src/style.css`, `src/main.ts`):**
+     - **Critical Hit (`.float-crit`):** แสดงข้อความ `💥 CRITICAL! -X` พร้อมป้ายความได้เปรียบธาตุ (`▲ชนะธาตุ!` / `▼แพ้ธาตุ`) ด้วยกรอบสีทอง-พื้นหลังแดงเข้ม และแอนิเมชัน `@keyframes critPopUp` ที่เด้งขยายตัว `scale(1.24)` อย่างทรงพลัง
+     - **Normal / Skill Hit (`.float-dmg`):** แสดงข้อความ `⚔️ -X` พร้อมป้ายชนะธาตุ/แพ้ธาตุ ด้วยตัวอักษรสีเหลืองทองคมชัด
+     - **เหลื่อมเวลาป้ายเจาะเกราะ/บล็อก (120ms Stagger):** แยกจังหวะการแสดงป้าย `🔨 เจาะเกราะ!` หรือ `🧱 บล็อกลดดาเมจ!` ให้เหลื่อมจากตัวเลขดาเมจหลัก `120ms` เพื่อไม่ให้เกิดในเฟรมเดียวกันจนบังตัวเลขดาเมจ
+     - **แสดงป้ายเลือดไหลจากการเคลื่อนไหวของฝั่งผู้โจมตี:** หากผู้โจมตีติดสถานะเลือดไหลเมื่อออกท่าโจมตี จะแสดงป้าย `🩸 เลือดไหลจากการเคลื่อนไหว -X HP` (`float-dot-bleed`) บนตัวผู้โจมตีทันที เพื่อให้เห็นสาเหตุที่หลอด HP ของผู้โจมตีลดลงอย่างชัดเจน
+     - **ชะลอไอคอนสถานะใหม่บนหัว (`skipOverheadEffects`):** ปรับ `updateUnitOverheadDom` และ `applySnapshotBarsToDOM` ให้หักลบหลอด HP/SP/Shield/Gauge ทันทีใน Phase 2 แต่ชะลอการขึ้นไอคอนบัฟ/ดีบัฟใหม่บนหัวไว้แสดงพร้อมกับคลื่นแสงใน Phase 3/4
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/style.css`
+  - `src/ui/battle_view.ts`
+  - `src/main.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #099] — วันที่ 2026-11-06
+- **คำสั่งจาก Game Director:**
+  "ดำเนินการต่อไป Phase 3 — จังหวะบัฟ / ฟื้นฟู HP / ได้รับเกราะ (Self Buff & Recovery Phase) ได้เลยครับ"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและติดตั้งใน Phase 3:**
+  1. **จัดเรียงคิวแสดงผลบัฟ / ฟื้นฟู HP / เกราะ / SP / ล้างสถานะ แบบเหลื่อมเวลาทีละขั้น (`180ms` Stagger) ไม่ซ้อนทับกัน (`src/main.ts`):**
+     - แยกคิว `selfBuffCues` (ผลลัพธ์เชิงบวกฝั่งผู้ร่ายและการป้องกันสำเร็จ) ออกจาก `debuffTextsForPhase4` (สถานะผิดปกติฝั่งเป้าหมาย) อย่างเด็ดขาด
+     - ปล่อยป้ายลอยทีละรายการโดยเว้นระยะ `180ms` (`180 / speedDiv`) ทำให้กรณีที่สกิลเดียวทั้งฮีล HP + ได้เกราะ + บัฟค่าสถานะ ป้ายจะลอยเรียงต่อกันขึ้นมาอย่างสวยงาม อ่านง่าย ไม่ทับกันในเฟรมเดียว
+     - ตัดข้อความซ้ำซ้อน (`พักหายใจ +`, `ฟื้นฟู +`, `เกราะ +`) ที่แสดงผ่าน `ev.healed`, `ev.shieldGained`, และ `ev.spChanged` ไปแล้วไม่ให้แสดงซ้ำสองรอบ
+  2. **แสดงตัวเลขเปอร์เซ็นต์และจำนวนเทิร์นจริงของบัฟ + รองรับบัฟพิเศษครบทุกชนิด (`src/main.ts`):**
+     - เพิ่มฟังก์ชัน `findSnapshotFighter(side, nameOrId, snap)` เพื่อดึงค่าจริง (`value`, `duration`) ของบัฟจาก `ev.snapshot` มาแสดงบนป้ายลอย เช่น `⬆️ ⚔️ พลังโจมตี+ (ATK+25% 2T)`, `⬆️ 🛡️ พลังป้องกัน+ (DEF+20% 2T)`, `⬆️ ⚡ ความเร็ว+ (SPD+20% 2T)`
+     - รองรับข้อความบัฟและเกราะพิเศษจา
+... [truncated for diff preview]
+     - รองรับข้อความบัฟและเกราะพิเศษจาก `applyEffectToTarget` ครบทุกสถานะ: `🔥 ผิวกายเพลิง!`, `🧊 ผิวกายเหมันต์!`, `💢 คลั่งศึก!`, `🛡️⚡ กางเกราะพลังงาน (Energy Coat)!`, `🔔 กางเกราะระฆังทอง!`, `💠 กางเกราะสลายธาตุ!`, `🦾 กายาเหล็ก!`, `🏰 ค่ายกลปราการเหล็ก!`, `✨ ล้างสถานะ (...)`, รวมถึงป้ายภูมิคุ้มกัน/ต้านทานสถานะ (`🛡️ ภูมิคุ้มกัน...`)
+  3. **ยกระดับดีไซน์ป้ายลอยสายฟื้นฟู/เกราะ/SP/ล้างสถานะ และแอนิเมชันไอคอนบัฟเด้งขึ้นเหนือหัว (`src/style.css`, `src/main.ts`):**
+     - อัปเกรด `.float-heal` (สีเขียวมรกตเรืองแสง), `.float-shield` (สีฟ้าคริสตัล), `.float-status-buff` (สีเขียวอ่อนคมชัด) และเพิ่มคลาสใหม่ `.float-sp-gain` (สีน้ำเงินแซฟไฟร์สำหรับ `+SP`) และ `.float-cleanse` (สีฟ้ามุกบริสุทธิ์สำหรับล้างสถานะ/ภูมิคุ้มกัน)
+     - เพิ่มแอนิเมชัน `.overhead-effect-pill.pill-pop-in` (`@keyframes overheadPillPopIn`) และฟังก์ชัน `pulseOverheadStatusPills(box, 'buff')` เพื่อให้ไอคอนบัฟเหนือหัวตัวละครเด้งปรากฏขึ้นมาพร้อมกับจังหวะคลื่นแสงบัฟใน Phase 3 พอดี
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/style.css`
+  - `src/main.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #100] — วันที่ 2026-11-06
+- **คำสั่งจาก Game Director:**
+  "ดำเนินการได้เลย Phase 4 — จังหวะติดสถานะผิดปกติหลังถูกโจมตี (Post-Hit Debuff / Status Ailment Phase) & จังหวะถอยกลับผลัดเทิร์น"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและติดตั้งใน Phase 4 & Phase 5:**
+  1. **จัดคิวแสดงผลสถานะผิดปกติ/ดีบัฟฝั่งเป้าหมายแบบเหลื่อมเวลา (`180ms` Stagger) ไม่ซ้อนทับกัน (`src/main.ts`):**
+     - นำรายการดีบัฟทั้งหมดที่เกิดขึ้น (`debuffTextsForPhase4`) มาแปลงเป็นโครงสร้างคิว `DebuffPhaseCue`
+     - ปล่อยป้ายลอยทีละรายการโดยเว้นระยะ `180ms` (`180 / speedDiv`) พร้อมเล่นคลื่นดีบัฟสีแดงส้ม (`triggerDebuffWave`) และโอเวอร์เลย์สถานะ CC (`triggerStatusCCOverlay`) เฉพาะประเภท เช่น เปลวไฟ, ก้อนน้ำแข็ง, ดาวหมุนสตัน, สัญลักษณ์ใบ้, หรือกระแสไฟฟ้าอัมพาต
+     - ดึงค่าเปอร์เซ็นต์ลดทอนและจำนวนเทิร์นคงเหลือจริงจาก Snapshot ของผู้ถูกโจมตีมาแสดง เช่น `⬇️ 🛡️ พลังป้องกัน- (DEF-30% 2T)`, `💔 ติดเปราะบาง! (2T)`, `❄️ ติดแช่แข็ง! (1T)`, `☠️ ติดพิษ (x2 3T)`
+     - หน่วงเวลาโชว์ผลของสถานะผิดปกติเต็มที่อย่างน้อย `650ms - 1000ms` เพื่อให้ผู้ชมสังเกตเห็นการติดสถานะได้อย่างชัดเจน
+  2. **ยกระดับดีไซน์ป้ายสถานะผิดปกติและ CC หลากสีสัน คมชัดและอ่านง่าย (`src/style.css`):**
+     - อัปเกรด `.float-status-debuff` ด้วยโทนสีแดงสดสว่าง คอนทราสต์สูง
+     - เพิ่มคลาสป้ายลอยเฉพาะทาง: `.float-cc-stun` (ดาวทองมึนงง), `.float-cc-freeze` (เกล็ดน้ำแข็งสีฟ้าไอซ์บลู), `.float-cc-sleep` (ฟองสบู่ม่วงลาเวนเดอร์), `.float-cc-petrify` (หินศิลาสีเทาควันบุหรี่), `.float-cc-silence` (โซ่ผนึกสีม่วงมาเจนต้า), `.float-dispel` (คลื่นสลายบัฟสีชมพูฟูเชีย), และ `.float-sp-drain` (หยดน้ำตัด SP สีฟ้าคราม)
+     - ซิงค์ไอคอนสถานะดีบัฟบนศีรษะตัวละคร (`updateUnitOverheadDom`) ให้เด้งขึ้นมาพร้อมกันด้วย `pulseOverheadStatusPills(defBox, 'debuff')`
+  3. **จังหวะถอยกลับสู่ตำแหน่งยืน & ผลัดเทิร์นอย่างสง่างาม (Impact Recovery & Turn Beat):**
+     - ปลดคลาสท่าพุ่งโจมตี `.lunge-right` / `.lunge-left` และคลาสลอยตัว `.cast-stance-lift` ให้ตัวละครกลับมายืนประจำตำแหน่งเดิมอย่างนุ่มนวล
+     - ปลดเอฟเฟกต์กระตุก `.hit-flash`
+     - ตรวจสอบสถานะการหมดสภาพของผู้ถูกโจมตี (KO): หาก HP เหลือ 0 จะเพิ่มคลาส `.is-ko` ให้ตัวละครหม่นแสงลงอย่างชัดเจน
+     - หน่วงเวลาผลัดเทิร์นอย่างเต็มเม็ดเต็มหน่วย `1,000ms` (`1000 / speedDiv`) ก่อนที่อีกฝั่งจะเริ่มออกท่าในเทิร์นถัดไป เพื่อให้การรับชมการต่อสู้ไหลลื่น มีจังหวะจะโคนดั่งภาพยนตร์
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/style.css`
+  - `src/main.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #101] — วันที่ 2026-11-06: ปรับปรุงคุณสมบัติสกิล "กายาเหล็ก" (Iron Body · defense_l)
+- **คำสั่งจาก Game Director:**
+  "ต่อไป ขอปรับคุณสมบัติสกิล กายาเหล็ก จาก ดาเมจสุดท้ายที่ได้รับลดลง 30% เปลี่ยนเป็น ลดดาเมจของผู้ใช้เองลง 30%"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและแก้ไข:**
+  1. **ปรับสเปกและสูตรคำนวณของสถานะ `iron_body` (`src/data/skills.json`):**
+     - เปลี่ยนฟิลด์คุณสมบัติจาก `"finalDmgRedPct": 0.30` เป็น `"selfDmgRedPct": 0.30`
+     - อัปเดตคำอธิบายสกิล `defense_l` ให้ตรงตามคุณสมบัติใหม่: "ไม่โจมตี · จิตแห่งกายเหล็กกล้า เพิ่ม DEF +50%, ลดดาเมจของผู้ใช้เองลง 30%, เพิ่ม CRI +40%, ลด SPD 50% และป้องกันสตัน/อัมพาต 100% (5 เทิร์น, ไม่สามารถทับซ้อนกับสกิลเกราะตนเองและเกราะอื่นๆ ได้)"
+  2. **ปรับปรุงการคำนวณความเสียหายในเอนจินการต่อสู้ 1v1 (`src/engine/combat.ts`):**
+     - ยกเลิกการลดดาเมจที่ผู้มีกายาเหล็กได้รับ (ยกเลิก `if (hasStatus(def, 'iron_body'))`)
+     - เพิ่มการลดทอนดาเมจที่ผู้ใช้กายาเหล็กสร้างขึ้นเองลง 30% เมื่อออกท่าโจมตี (`if (hasStatus(att, 'iron_body')) { dmg *= (1 - 0.30); appliedEffects.push('🦾 กายาเหล็ก: ลดดาเมจผู้ใช้เองลง 30%'); }`)
+     - อัปเดตข้อความแจ้งเตือนเมื่อร่ายกายาเหล็กใน `applyEffectToTarget`
+  3. **ปรับปรุงการคำนวณความเสียหายในเอนจินการต่อสู้ 2v2 Grid (`src/engine/team_combat.ts`):**
+     - อัปเดตทั้ง 3 รูปแบบการโจมตี (`performNormalAttack`, `executeSkillAttack`, `executeSignatureAttack`) ให้คิดลดทอน 30% เมื่อตัวละครผู้โจมตีมีสถานะ `iron_body` และไม่ลดดาเมจฝั่งเป้าหมาย
+     - อัปเดตข้อความใน `applyEffectToTarget`
+  4. **อัปเดต UI คำอธิบาย Tooltip และสารบบเอกสาร (`src/ui/battle_view.ts`, `doc/04_combat_system.md`, `doc/07_skill_slot_system.md`):**
+     - อัปเดต Tooltip ของสถานะ `iron_body` ใน `formatStatusEffectBadge` ให้แสดงผลเป็น "ลดดาเมจของผู้ใช้เองลง 30%"
+     - อัปเดตเอกสารระบบการต่อสู้และระบบสกิล
+  5. **อัปเดตชุดทดสอบจำลอง (`src/sim/test_new_status_effects.ts`):**
+     - อัปเดตข้อความและเงื่อนไขการทดสอบสถานะกายาเหล็กให้สอดคล้องกับกลไกใหม่
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run test:new-statuses`: ผ่าน 100%
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/data/skills.json`
+  - `src/engine/combat.ts`
+  - `src/engine/team_combat.ts`
+  - `src/ui/battle_view.ts`
+  - `src/sim/test_new_status_effects.ts`
+  - `doc/04_combat_system.md`
+  - `doc/07_skill_slot_system.md`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #102] — วันที่ 2026-11-06: ปรับปรุงฉากต่อสู้เป็น HTML5 Canvas 2D + GPU Composite Particle Engine (Option A)
+- **คำสั่งจาก Game Director:**
+  "จัดแนวทาง A ได้เลยครับ" (ปรับระบบฉากต่อสู้เป็นระบบ Canvas 2D เสริมความอลังการของเอฟเฟกต์การต่อสู้ โดยยังคงเอฟเฟกต์ ซีนการโจมตี และลำดับ 5-Phase Combat Choreography เดิมไว้ครบถ้วน)
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **สร้างโมดูลเอนจินอนุภาคและ Canvas 2D (`src/ui/arena_canvas.ts`):**
+     - สร้างคลาส `ArenaCanvasController` พร้อมระบบ Particle Pool ควบคุมการจัดสรรหน่วยความจำ (Zero GC Pressure) รองรับอนุภาคพร้อมกันสูงสุด 450 ตัว
+     - ใช้งาน Hardware-Accelerated Additive Blending (`ctx.globalCompositeOperation = 'lighter'`) สำหรับประกายไฟ คลื่นกระแทก และรอยดาบ
+     - รองรับ Retina / High-DPI Display ด้วย `window.devicePixelRatio` และ `ResizeObserver` ซิงค์ขนาดฉากอัตโนมัติ
+     - ซิงค์พิกัดตัวละครทั้งโหมด 1v1 Tag Relay และ 2v2 Grid ผ่าน Bounding Client Rect แบบไดนามิกตามตำแหน่งจริงของกล่องตัวละคร
+     - ออกแบบให้ปลอดภัยต่อการรันชุดทดสอบจำลองใน Node.js CLI (CLI Safe Guard)
+  2. **สร้างเอฟเฟกต์เสริมความอลังการครอบคลุม 5 ลำดับการต่อสู้ (5-Phase Choreography):**
+     - **Ambient Motes:** ละอองแสงมานาลอยละล่องในฉากต่อสู้ พร้อมวงแหวนเวทมนตร์ Rune Ring ใต้เท้าตัวละคร
+     - **Phase 1 (Cast Stance & Windup):** `spawnElementalAura` ออร่าธาตุหมุนวนรอบตัวผู้ใช้ 12 ธาตุ พร้อมวงแหวนพื้น
+     - **Phase 2 (Hit Impact & Slash Burst):** `spawnSlashBurst` รอยดาบผ่าฟันพร้อมแกนแสงสีขาวสว่างจ้า, `spawnHitSpark` ประกายไฟพุ่งกระจาย Directional Spark Fountain และ Shockwave Ring, `triggerScreenFlash` กระพริบหน้าจอสีทองเมื่อติดคริติคอลหนัก
+     - **Phase 3 (Self Buff & Recovery):** `spawnBuffParticles` เสาแสงสีทอง, ละอองมรกตและกากบาทฟื้นฟู ✚, เกราะพลังงานหกเหลี่ยม Hexagonal Barrier และละออง SP สีคราม
+     - **Phase 4 (Debuff & CC Phase):** `spawnDebuffParticles` หมอกมืดกดทับ, ดาวมึนงงหมุนวนเหนือศีรษะ, เปลวเพลิง และฟองไอพิษ
+     - **DoT & Confusion Response:** ซิงค์ละอองพิษ/ไฟ/อัมพาต/เลือดไหลต้นเทิร์นอย่างต่อเนื่อง
+  3. **การจัดโครงสร้างเลเยอร์ DOM & CSS (`src/ui/battle_view.ts`, `src/style.css`):**
+     - วาง `<canvas id="arena-combat-canvas" class="arena-combat-canvas">` ที่ `z-index: 12` อยู่เหนือสไปรต์ตัวละคร (`z-index: 5`) แต่อยู่ใต้ Floating Combat Text (`z-index: 20`) และทูลทิป ทำให้ตัวเลขดาเมจและป้ายสถานะอ่านชัดเจน ไม่ถูกบดบัง
+  4. **การประสานงานในลูปการต่อสู้ (`src/main.ts`):**
+     - ผูก `initArenaCanvas('arena-stage')` ใน `renderBattleScreen`
+     - ซิงค์การหยุดทำงาน `arenaCanvas.stop()` เมื่อผู้เล่นออกจากหน้าจอต่อสู้
+     - เชื่อมต่อการยิงเอฟเฟกต์อนุภาคในแต่ละเฟสของ `animateTurnEvent`
+  5. **ชุดทดสอบและการตรวจสอบความถูกต้อง (`src/sim/test_battle_ui_state.ts`, Section 33):**
+     - ตรวจสอบโครงสร้างแท็ก Canvas ใน `renderBattleArenaHtml`
+     - ตรวจสอบลำดับเลเยอร์ Scenery -> Canvas -> Floating Layer
+     - ตรวจสอบชุดสีธาตุ Canvas ครบทั้ง 12 ธาตุ
+     - ตรวจสอบความปลอดภัยในการทำงานบน Node.js CLI Simulation
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run test:battle-ui`: ผ่าน 100% (รวม 33 ส่วนทดสอบ)
+  - `npm run test:new-statuses`: ผ่าน 100%
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build ผ่านสมบูรณ์ (Vite v6 built in 2.31s)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/arena_canvas.ts` (ใหม่)
+  - `src/ui/battle_view.ts`
+  - `src/style.css`
+  - `src/main.ts`
+  - `src/sim/test_battle_ui_state.ts`
+  - `src/sim/test_new_status_effects.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #103] — วันที่ 2026-11-06: สร้างภาพสไปรต์ 2D Pixel Art สัตว์เลี้ยงต้นแบบ "ไก่" (Fire Rooster) พร้อมระบบสลับท่าทางแอนิเมชัน (Idle / Attack / Hit)
+- **คำสั่งจาก Game Director:**
+  "สร้างภาพแนวทางที่ 1 ได้เลยครับ โดยทดลองสร้างกับสัตว์ตัวแรกเลยคือ ไก่ ครับ แต่ผมจะบอกแนวทางในการสร้างก็คือ ให้เน้นสีที่เกี่ยวกับธาตุเป็นฐานสีสำหรับตัวละครครับ"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **สร้างชุดภาพ 2D Pixel Art Sprites พื้นหลังโปร่งใส (`512x512 PNG`, Nearest-Neighbor Scaling) สำหรับ "ไก่" (`rooster` — ธาตุไฟ 🔥):**
+     - ใช้โทนสีประจำธาตุไฟเป็นฐานสีหลักของตัวละคร: ขนสีแดงเพลิงเข้ม (Crimson Fire), ปีกและหางไล่เฉดสีส้มโชติช่วง (Blazing Orange) ถึงปลายสีทองอำพัน (Golden Amber), หงอนเปลวไฟ และเดือยทองคำร้อนแรง
+     - สร้างครบ 3 ท่าทางหลักใน `public/assets/sprites/rooster/`:
+       - `rooster_idle.png` (ท่ายืนเตรียมพร้อมต่อสู้ + แอนิเมชันหายใจขยับตัวขึ้นลง)
+       - `rooster_attack.png` (ท่ากระโจนพุ่งจิกและตวัดกรงเล็บเพลิง + แอนิเมชันพุ่งโจมตีไฟลุกโชน)
+       - `rooster_hit.png` (ท่าชะงักถอยหลังรับดาเมจ ขนไฟสะบัด + แอนิเมชันกระตุกสะท้อนแสง)
+  2. **สร้างโมดูลจัดการทะเบียนสไปรต์และควบคุมท่าทาง (`src/ui/pet_sprites.ts`):**
+     - สร้าง `PET_SPRITE_REGISTRY`, `getPetSpriteSet(heroId)`, `hasPetPixelSprite(heroId)` และฟังก์ชัน `setUnitSpritePose(unitBox, pose)` สำหรับสลับภาพและคลาสแอนิเมชัน (`pose-idle`, `pose-attack`, `pose-hit`) แบบเรียลไทม์
+  3. **เชื่อมต่อการแสดงผลในฉากต่อสู้ครบทุกพื้นที่ (`src/ui/battle_view.ts`, `src/main.ts`, `src/style.css`):**
+     - **Battle Arena (Area 3):** แสดงสไปรต์ 2D Pixel Art ขนาดใหญ่คมชัด (`image-rendering: pixelated`) หันหน้าเข้าหากันอัตโนมัติ (ฝั่งผู้เล่นหันขวา, ฝั่งศัตรูกลับด้าน `scaleX(-1)` หันซ้ายโดยไม่กลับด้านข้อความ)
+     - **Turn Order Timeline (Area 1), Party Status Panel (Area 2), และ Target Panel (Area 4):** แสดงไอคอนสไปรต์ Pixel Art ของไก่แทนอีโมจิเดิม
+     - **5-Phase Combat Choreography (`animateTurnEvent` ใน `src/main.ts`):**
+       - จังหวะที่ 1 (Windup / Lunge): สลับเป็นท่า `attack` (`rooster_attack.png`) พร้อมพุ่งเข้าหาเป้าหมาย
+       - จังหวะที่ 2 (Hit Impact / DoT): ผู้ถูกโจมตีสลับเป็นท่า `hit` (`rooster_hit.png`) พร้อมประกายแสงปะทะ
+       - จังหวะที่ 5 (Recovery): สลับกลับสู่ท่า `idle` (`rooster_idle.png`) เมื่อถอยกลับเข้าประจำตำแหน่ง
+  4. **เชื่อมต่อการแสดงผลในหน้าคลังสัตว์เลี้ยงและหน้าต่างรายละเอียด (`src/ui/heroes_view.ts`):**
+     - แสดงสไปรต์ Pixel Art บนการ์ดในคลังสัตว์เลี้ยง (`Pet Collection Grid`), แบนเนอร์ทีม (`Team Mini Card`), และกรอบพรีวิวขนาดใหญ่ในหน้า `Pet Detail View`
+     - เพิ่มปุ่มควบคุมพรีวิวท่าทาง (**`🧍 ท่ายืน` / `⚔️ โจมตี` / `💥 ถูกตี`**) ใต้กรอบพรีวิวในหน้าข้อมูลสัตว์เลี้ยง เพื่อให้ผู้เล่นกดดูท่าทางแอนิเมชันของสัตว์เลี้ยงได้โดยตรง
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `public/assets/sprites/rooster/rooster_idle.png` (ใหม่)
+  - `public/assets/sprites/rooster/rooster_attack.png` (ใหม่)
+  - `public/assets/sprites/rooster/rooster_hit.png` (ใหม่)
+  - `src/ui/pet_sprites.ts` (ใหม่)
+  - `src/ui/battle_view.ts`
+  - `src/ui/heroes_view.ts`
+  - `src/main.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #104] — วันที่ 2026-11-06: กำหนดเทมเพลตและมาตรฐานการสร้างภาพสไปรต์สัตว์เลี้ยง 2D Pixel Art (Master Sprite Template & Pipeline)
+- **คำสั่งจาก Game Director:**
+  "โอเคครับ ขอการสร้างภาพนี้ให้กำหนดเป็นเทมเพลทหรือต้นแบบในการสร้างภาพต่อๆ ไปครับ"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **จัดทำเอกสารมาตรฐานและเทมเพลตหลัก (`doc/25_pet_pixel_sprite_template.md`):**
+     - ล็อกสเปกสไตล์ 2D Pixel Art (16-bit / 32-bit JRPG), มุมมอง 3/4 หันขวา, พื้นหลังโปร่งใส `512x512 px` (`NearestNeighbor`)
+     - กำหนดตาราง **ฐานสีประจำธาตุทั้ง 11 ธาตุ (11-Element Base Color Palette Specification)** สำหรับใช้เป็นสีฐานของตัวละครทุกธาตุ (ไฟ, น้ำ, ลม, สายฟ้า, น้ำแข็ง, ดิน, พืช, พิษ, แสง, ความมืด, พลังจิต)
+     - กำหนดแม่แบบ **3-Pose Prompt Templates (`idle`, `attack`, `hit`)** มาตรฐานเดียวกัน
+  2. **สร้างสคริปต์ประมวลผลสไปรต์มาตรฐานประจำโปรเจกต์ (`scripts/process_pet_sprites.ps1`):**
+     - รองรับการรับพารามิเตอร์ `-HeroId`, `-IdleRawPath`, `-AttackRawPath`, `-HitRawPath` เพื่อลบพื้นหลังสีขาว ครอปจัดกึ่งกลาง วางตำแหน่งเท้าให้เสมอกัน และย่อ/ขยายแบบ `NearestNeighbor` ลงโฟลเดอร์ `public/assets/sprites/<heroId>/` โดยอัตโนมัติ
+  3. **เพิ่มฟังก์ชัน `createStandardPetSpriteSet(heroId, element)` และ `ELEMENT_SPRITE_BASE_COLORS` ใน `src/ui/pet_sprites.ts`:**
+     - ช่วยให้การลงทะเบียนสัตว์ตัวต่อๆ ไปใช้โค้ดเพียง 1 บรรทัด และเชื่อมเข้ากับฉากต่อสู้ + เมนูสัตว์เลี้ยงอัตโนมัติทันที
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `doc/25_pet_pixel_sprite_template.md` (ใหม่)
+  - `scripts/process_pet_sprites.ps1` (ใหม่)
+  - `src/ui/pet_sprites.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #105] — วันที่ 2026-11-06: เพิ่มกฎเกณฑ์สัดส่วนขนาดสัตว์เลี้ยง (Relative Creature Scaling) ลงในเทมเพลตสร้างภาพ
+- **คำสั่งจาก Game Director:**
+  "ขอเพิ่มเติมเกี่ยวกับการสร้างภาพสัตว์ตัวละครให้คำนึงถึงสัดส่วนและขนาดของสัตว์ด้วยครับ เช่น ไก่ต้องตัวเล็กกว่าช้าง โดยไม่ต้องอ้างอิงสเกลจริงๆ ให้ดูพอเหมาะสม รบกวนบันทึก prompt นี้ลงในไฟล์ .md เพื่อกำหนดทิศทางการสร้างภาพในครั้งต่อไปครับ"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและบันทึกเพิ่มเติม:**
+  1. **เพิ่มกฎข้อที่ 4 (Game-Feel Relative Creature Scaling) ใน `doc/25_pet_pixel_sprite_template.md`:**
+     - กำหนดสัดส่วน Stylized RPG Scale ออกเป็น 4 ระดับ (Small / Medium / Large / Giant-Titan) ตามความจุพื้นที่แคนวาส (55% ถึง 95%) เพื่อให้สัตว์เล็กดูปราดเปรียวและสัตว์ใหญ่/ยักษ์ดูทรงพลังน่าเกรงขาม
+     - อัปเดตโครงสร้าง 3-Pose Prompt Templates ทั้ง 3 ท่าทาง (`idle`, `attack`, `hit`) ให้เพิ่มคำสั่งล็อกสเกล `{SIZE_TIER}` และ `{SIZE_OCCUPANCY_INSTRUCTION}`
+  2. **ปรับปรุง `scripts/process_pet_sprites.ps1`:**
+     - เพิ่มตัวควบคุม Scale Cap (`if (scale > 1.0f) { scale = 1.0f; }`) ป้องกันไม่ให้ระบบขยายรูปสัตว์ตัวเล็กจนพองคับกรอบเท่าสัตว์ตัวใหญ่
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `doc/25_pet_pixel_sprite_template.md`
+  - `scripts/process_pet_sprites.ps1`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #106] — วันที่ 2026-11-06: สร้างภาพสไปรต์ 2D Pixel Art สัตว์เลี้ยง "เสือดาวโอซีล็อต" และ "อุรังอุตัง" (ธาตุพืช 🌿)
+- **คำสั่งจาก Game Director:**
+  "โอเคครับ ต่อไป ผมอยากให้คุณสร้างสัตว์ตัวละคร 2 ตัว 1. เสือดาวโอสีล็อต 2. อุรังอุตัง"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **สร้างชุดสไปรต์ 2D Pixel Art ธาตุพืช (Plant 🌿) ครบ 3 ท่าทาง (`idle`, `attack`, `hit`) ตามเทมเพลตมาตรฐานหลัก:**
+     - **เสือดาวโอซีล็อต (`ocelot` — ธาตุพืช 🌿, สัดส่วน Medium Agile Beast Tier ~72%):**
+       - ขนสีเขียวพงไพร (#388E3C), ลวดลายดอกกุหลาบลายเสือดาว (Rosette Spots), หูใบไม้ และปลายหางเถาวัลย์เรืองแสงสีเขียวหยก (#66BB6A) และไฮไลต์เกสรสีมะนาวทอง (#DCE775)
+       - `ocelot_idle.png` (ท่ายืนหมอบย่องเตรียมกระโจนล่า)
+       - `ocelot_attack.png` (ท่ากระโจนกลางอากาศกางกรงเล็บพฤกษาฟาดคลื่นเถาวัลย์)
+       - `ocelot_hit.png` (ท่าชะงักสะบัดถอยหลัง ละอองใบไม้กระจาย)
+     - **อุรังอุตัง (`orangutan` — ธาตุพืช 🌿, สัดส่วน Large Beast Tier ~84%):**
+       - สัดส่วนล่ำสัน กำยำ ไหล่กว้าง หลังค่อมแตะพื้นแบบเอป (Knuckle-Grounded), ขนมอสโบราณ (#2E7D32), ผิวไม้เปลือกต้นไม้ใหญ่ (#3E2723), และปลอกแขนเถาวัลย์พฤกษา
+       - ขนาดตัวใหญ่กว่าเสือดาวโอซีล็อตและไก่อย่างชัดเจนตามกฎ Relative Creature Scaling
+       - `orangutan_idle.png` (ท่ายืนแตะพื้นสุขุมทรงพลัง)
+       - `orangutan_attack.png` (ท่ายกหมัดเปลือกไม้ฟาดทุบพื้น มหาพฤกษาทลายภพ)
+       - `orangutan_hit.png` (ท่าตั้งการ์ดย่อรับแรงกระแทก เศษไม้และใบไม้กระจาย)
+  2. **ประมวลผลตัดพื้นหลังขาวเป็น Transparent PNG ขนาด `512x512` (`NearestNeighbor`) ผ่าน `process_pet_sprites.ps1`:**
+     - บันทึกลงใน `public/assets/sprites/ocelot/` และ `public/assets/sprites/orangutan/`
+  3. **ลงทะเบียนในทะเบียนสไปรต์หลัก (`src/ui/pet_sprites.ts`):**
+     - เพิ่ม `ocelot` และ `orangutan` ใน `PET_SPRITE_REGISTRY` เชื่อมโยงเข้าสู่ระบบฉากต่อสู้ (Area 1 Timeline, Area 2 Party, Area 3 Arena, Area 4 Target Panel) และหน้าเมนูคลังสัตว์เลี้ยงพร้อมปุ่มสลับพรีวิว 3 ท่าทางทันที
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `public/assets/sprites/ocelot/ocelot_idle.png` (ใหม่)
+  - `public/assets/sprites/ocelot/ocelot_attack.png` (ใหม่)
+  - `public/assets/sprites/ocelot/ocelot_hit.png` (ใหม่)
+  - `public/assets/sprites/orangutan/orangutan_idle.png` (ใหม่)
+  - `public/assets/sprites/orangutan/orangutan_attack.png` (ใหม่)
+  - `public/assets/sprites/orangutan/orangutan_hit.png` (ใหม่)
+  - `src/ui/pet_sprites.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #107] — วันที่ 2026-11-06: สร้างภาพสไปรต์ 2D Pixel Art "แมว" (ธาตุลม 🌪️) และ "ควาย" (ธาตุดิน 🪨)
+- **คำสั่งจาก Game Director:**
+  "ต่อไป สร้างภาพตัวละครดังต่อไปนี้ครับ 1. แมว 2. ควาย"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **สร้างชุดสไปรต์ 2D Pixel Art ตามสเกล Game-Feel Relative Creature Scaling ครบทั้ง 3 ท่าทาง (`idle`, `attack`, `hit`):**
+     - **แมว (`cat` — ธาตุลม 🌪️, สัดส่วน Small Beast Tier ~62%):**
+       - ขนาดตัวกะทัดรัด ปราดเปรียว เล็กกว่าเสือและควายอย่างชัดเจน
+       - ฐานสีธาตุลม: เขียวมรกตสายลม (#00897B), มิ้นต์สว่าง (#4DB6AC), อกและอุ้งเท้าขาวขนนก (#E0F2F1) พร้อมสายลมอ่อนรอบตัว
+       - `cat_idle.png` (ท่ายืนระวังภัยพริ้วไหว ปลายหางสะบัดสายลม)
+       - `cat_attack.png` (ท่าก้าวพริบตาวายุ พุ่งตะปบคลื่นคมดาบวายุสีเขียวมิ้นต์)
+       - `cat_hit.png` (ท่าชะงักสะบัดถอยหลัง ละอองลมกระจาย)
+     - **ควาย (`buffalo` — ธาตุดิน 🪨, สัดส่วน Large Heavy Beast Tier ~87%):**
+       - ตัวใหญ่บึกบึน กล้ามเนื้อแน่นหนา เขาพระจันทร์เสี้ยวศิลาแกร่งพร้อมอักขระทองคำอำพัน
+       - ฐานสีธาตุดิน: น้ำตาลหินศิลาและโคลน (#6D4C41, #4E342E), น้ำตาลทองแดง (#A1887F), อักขระทองคำอำพัน (#FFD54F)
+       - `buffalo_idle.png` (ท่ายืนปักหลักหินผา ลมหายใจกรุ่น)
+       - `buffalo_attack.png` (ท่าเขาเหล็กชนแหลก ก้มหัวพุ่งชนพร้อมเสาหินและเศษดินระเบิด)
+       - `buffalo_hit.png` (ท่าย่อเข่าตั้งการ์ดต้านแรงปะทะ ฝุ่นหินกระจาย)
+  2. **ประมวลผลตัดพื้นหลังขาวเป็น Transparent PNG ขนาด `512x512` (`NearestNeighbor`):**
+     - บันทึกลงใน `public/assets/sprites/cat/` และ `public/assets/sprites/buffalo/`
+  3. **ลงทะเบียนในสารบบสไปรต์หลัก (`src/ui/pet_sprites.ts`):**
+     - เพิ่ม `cat` และ `buffalo` ใน `PET_SPRITE_REGISTRY` เชื่อมโยงเข้าสู่ระบบฉากต่อสู้และหน้าเมนูคลังสัตว์เลี้ยงพร้อมปุ่มสลับพรีวิว 3 ท่าทางทันที
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `public/assets/sprites/cat/cat_idle.png` (ใหม่)
+  - `public/assets/sprites/cat/cat_attack.png` (ใหม่)
+  - `public/assets/sprites/cat/cat_hit.png` (ใหม่)
+  - `public/assets/sprites/buffalo/buffalo_idle.png` (ใหม่)
+  - `public/assets/sprites/buffalo/buffalo_attack.png` (ใหม่)
+  - `public/assets/sprites/buffalo/buffalo_hit.png` (ใหม่)
+  - `src/ui/pet_sprites.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #108] — วันที่ 2026-11-06: สร้างภาพสไปรต์ 2D Pixel Art ศัตรูธรรมชาติประจำด่าน 1-1 "เถาวัลย์ทมิฬกลืนชีพ" และ ด่าน 1-2 "สปอร์เห็ดพิษคลั่ง"
+- **คำสั่งจาก Game Director:**
+  "เริ่มจากตัวที่ 1 และ ตัวที่ 2 เลยครับ" (สร้างภาพศัตรูธรรมชาติประจำด่าน: 1. เถาวัลย์ทมิฬกลืนชีพ 2. สปอร์เห็ดพิษคลั่ง)
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **สร้างชุดสไปรต์ 2D Pixel Art มอนสเตอร์ศัตรูธรรมชาติครบ 3 ท่าทาง (`idle`, `attack`, `hit`):**
+     - **เถาวัลย์ทมิฬกลืนชีพ (`void_thornvine` — ธาตุพืช 🌿, บทบาท Striker, ศัตรูด่าน 1-1):**
+       - เถาวัลย์หนามทมิฬบิดเกลียว ปากนักล่ากินเนื้อ ดอกตูมเรืองแสงสีเขียวมรกต ลำต้นหนามทองคำอำพัน (#FFB300) พร้อมแส้เถาวัลย์ฟาดฟัน
+       - สัดส่วนขนาด: Medium-Large Plant Monster (~80%)
+       - `void_thornvine_idle.png` (ท่ายืนเกลียวเถาวัลย์ส่ายสะบัด แผ่ออร่าพืชทมิฬ)
+       - `void_thornvine_attack.png` (ท่าแส้ทมิฬสูบวิญญาณ อ้าปากนักล่าพร้อมตวัดแส้หนาม 2 สายพุ่งโจมตี)
+       - `void_thornvine_hit.png` (ท่าชะงักสะบัดถอยหลัง รัดตัวป้องกัน ละอองใบไม้กระจาย)
+     - **สปอร์เห็ดพิษคลั่ง (`toxic_sporeling` — ธาตุพิษ ☠️, บทบาท Controller, ศัตรูด่าน 1-2):**
+       - มอนสเตอร์เห็ดพิษสองขา หมวกเห็ดสีกำมะหยี่ม่วงเข้ม (#6A1B9A) ลายจุดกรดนีออนสีเขียวมะนาว (#76FF03) ลำต้นขาวลาเวนเดอร์ ดวงตาสีเหลืองส่องสว่าง ปล่อยละอองสปอร์พิษ
+       - สัดส่วนขนาด: Small-Medium Monster Tier (~66%)
+       - `toxic_sporeling_idle.png` (ท่ายืนโยกตัวกระดิกขา ปล่อยไอสปอร์ลอยล่อง)
+       - `toxic_sporeling_attack.png` (ท่าระเบิดสปอร์ทมิฬ อ้าปากปล่อยม่านควันกรดและฟองสปอร์พิษพุ่งใส่ศัตรู)
+       - `toxic_sporeling_hit.png` (ท่าหลับตาปี๋ ร้องตกใจ ย่อตัวรับแรงกระแทก)
+  2. **ประมวลผลตัดพื้นหลังขาวเป็น Transparent PNG ขนาด `512x512` (`NearestNeighbor`):**
+     - บันทึกลงใน `public/assets/sprites/void_thornvine/` และ `public/assets/sprites/toxic_sporeling/`
+  3. **ลงทะเบียนในสารบบสไปรต์หลัก (`src/ui/pet_sprites.ts`):**
+     - เพิ่ม `void_thornvine` และ `toxic_sporeling` ใน `PET_SPRITE_REGISTRY`
+     - เชื่อมโยงเข้าสู่ระบบฉากต่อสู้ด่าน 1-1 และ 1-2 ในสนามประลอง (Area 3 Arena), ลำดับความเร็ว (Area 1 Timeline), และข้อมูลเป้าหมาย (Area 4 Target Info) โดยอัตโนมัติ
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `public/assets/sprites/void_thornvine/void_thornvine_idle.png` (ใหม่)
+  - `public/assets/sprites/void_thornvine/void_thornvine_attack.png` (ใหม่)
+  - `public/assets/sprites/void_thornvine/void_thornvine_hit.png` (ใหม่)
+  - `public/assets/sprites/toxic_sporeling/toxic_sporeling_idle.png` (ใหม่)
+  - `public/assets/sprites/toxic_sporeling/toxic_sporeling_attack.png` (ใหม่)
+  - `public/assets/sprites/toxic_sporeling/toxic_sporeling_hit.png` (ใหม่)
+  - `src/ui/pet_sprites.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #109] — วันที่ 2026-11-06: สร้างภาพสไปรต์ 2D Pixel Art ศัตรูธรรมชาติประจำด่าน 1-3 "สไลม์โคลนเน่าเปื่อย" และ ด่าน 1-4 "บล็อบหยดน้ำหมอกมายา"
+- **คำสั่งจาก Game Director:**
+  "ต่อไปสร้างภาพตัวละคร สไลม์โคลนเน่าเปื่อย, บล็อบหยดน้ำหมอกมายา"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **สร้างชุดสไปรต์ 2D Pixel Art มอนสเตอร์ศัตรูธรรมชาติครบ 3 ท่าทาง (`idle`, `attack`, `hit`):**
+     - **สไลม์โคลนเน่าเปื่อย (`putrid_slime` — ธาตุดิน 🪨, บทบาท Tank, ศัตรูด่าน 1-3):**
+       - ก้อนโคลนหนองน้ำดูดซับแรงกระแทก สีน้ำตาลดินโคลน (#3E2723, #5D4037) แซมด้วยหย่อมตะไคร่เมือกเขียวขี้ม้า (#689F38) ดวงตาสีเหลืองกรุ่นไอพิษ
+       - สัดส่วนขนาด: Heavy Monster Tier (~80%) แน่นหนา ย้วยแผ่กว้าง
+       - `putrid_slime_idle.png` (ท่าย้วยกระเพื่อมตัวปักหลักมั่นคง ฟองก๊าซผุด)
+       - `putrid_slime_attack.png` (ท่าคลื่นโคลนดูดทลายทัพ พุ่งทะลักเป็นคลื่นโคลนพร้อมปากเมือกดูดกลืน)
+       - `putrid_slime_hit.png` (ท่ายุบตัวย่นถอยหลัง ละอองโคลนกระจาย)
+     - **บล็อบหยดน้ำหมอกมายา (`mist_droplet_blob` — ธาตุน้ำ 💧, บทบาท Supporter, ศัตรูด่าน 1-4):**
+       - ก้อนหยดน้ำทรงหยดน้ำน่ารักโปร่งแสง สีฟ้าอควาสดใส (#03A9F4) ไฮไลต์ฟองคลื่นสีขาวมุกและแกนพลังงานสีฟ้าคราม (#00E5FF) ปล่อยละอองหมอกชำระล้าง
+       - สัดส่วนขนาด: Medium Blob Tier (~70%)
+       - `mist_droplet_blob_idle.png` (ท่ายืนทรงหยดน้ำดึ๋งดั๋ง ดวงตาสดใสยิ้มอ่อน)
+       - `mist_droplet_blob_attack.png` (ท่าม่านละอองน้ำลวงตา พุ่งกระโจนพร้อมยิงลำแสงกระแสน้ำแรงดันสูง)
+       - `mist_droplet_blob_hit.png` (ท่าสะดุ้งตัวยู่ ตาหยี ละอองน้ำแตกกระจาย)
+  2. **ประมวลผลตัดพื้นหลังขาวเป็น Transparent PNG ขนาด `512x512` (`NearestNeighbor`):**
+     - บันทึกลงใน `public/assets/sprites/putrid_slime/` และ `public/assets/sprites/mist_droplet_blob/`
+  3. **ลงทะเบียนในสารบบสไปรต์หลัก (`src/ui/pet_sprites.ts`):**
+     - เพิ่ม `putrid_slime` และ `mist_droplet_blob` ใน `PET_SPRITE_REGISTRY`
+     - เชื่อมโยงเข้าสู่ระบบฉากต่อสู้ด่าน 1-3 และ 1-4 ในสนามประลอง (Area 3 Arena), ลำดับความเร็ว (Area 1 Timeline), และข้อมูลเป้าหมาย (Area 4 Target Info) โดยอัตโนมัติ
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `public/assets/sprites/putrid_slime/putrid_slime_idle.png` (ใหม่)
+  - `public/assets/sprites/putrid_slime/putrid_slime_attack.png` (ใหม่)
+  - `public/assets/sprites/putrid_slime/putrid_slime_hit.png` (ใหม่)
+  - `public/assets/sprites/mist_droplet_blob/mist_droplet_blob_idle.png` (ใหม่)
+  - `public/assets/sprites/mist_droplet_blob/mist_droplet_blob_attack.png` (ใหม่)
+  - `public/assets/sprites/mist_droplet_blob/mist_droplet_blob_hit.png` (ใหม่)
+  - `src/ui/pet_sprites.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #110] — วันที่ 2026-11-06: สร้างภาพสไปรต์ 2D Pixel Art ศัตรูธรรมชาติประจำด่าน 1-5 "วิสป์เพลิงวิญญาณแค้น" และ ด่าน 1-6 "ผลึกหินคอร์แปรปรวน"
+- **คำสั่งจาก Game Director:**
+  "ต่อไปสร้างภาพ วิสป์เพลิงวิญญาณแค้น, ผลึกหินคอร์แปรปรวน"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **สร้างชุดสไปรต์ 2D Pixel Art มอนสเตอร์ศัตรูธรรมชาติครบ 3 ท่าทาง (`idle`, `attack`, `hit`):**
+     - **วิสป์เพลิงวิญญาณแค้น (`cursed_wisp` — ธาตุไฟ 🔥, บทบาท Assassin, ศัตรูด่าน 1-5):**
+       - ก้อนดวงไฟวิญญาณแค้นลอยกลางอากาศ สีแดงเพลิงนรก (#B71C1C) แฉกเปลวไฟส้มโชติช่วง (#FF5722) แกนกลางทองคำสว่าง (#FFEE58) ดวงตาวิญญาณสีฟ้าครามลุกโชน (#00E5FF)
+       - สัดส่วนขนาด: Small-Medium Floating Wisp Tier (~65%)
+       - `cursed_wisp_idle.png` (ท่าลอยตัวกระพือเปลวเพลิง แกนกลางเรืองแสง)
+       - `cursed_wisp_attack.png` (ท่าเปลวเพลิงนรกาทลายวิญญาณ พุ่งเป็นหอกเพลิงเจ็ทกระโจนใส่เป้าหมาย)
+       - `cursed_wisp_hit.png` (ท่าชะงักสะบัดถอยหลัง ละอองไฟแตกกระจาย)
+     - **ผลึกหินคอร์แปรปรวน (`anomalous_rockling` — ธาตุดิน 🪨, บทบาท Tank, ศัตรูด่าน 1-6):**
+       - มอนสเตอร์โกเลมหินศิลาผิวมันวาว สีเทาหินแกรนิต (#37474F, #546E7A) ฝังผลึกคอร์คริสตัลทองคำอำพันเรืองแสงแปรปรวน (#FFB300, #FFE082) แน่นหนาแข็งแกร่ง
+       - สัดส่วนขนาด: Heavy Golem Tier (~84%) หนักแน่น ทรงพลัง
+       - `anomalous_rockling_idle.png` (ท่ายืนปักหลักหินศิลา ผลึกคอร์กลางอกเรืองแสง)
+       - `anomalous_rockling_attack.png` (ท่าปราการศิลากลืนพลัง ปล่อยหมัดหินผลึกพุ่งกระแทก)
+       - `anomalous_rockling_hit.png` (ท่าย่อขารับแรงกระแทก เศษผลึกและละอองหินกระจาย)
+  2. **ประมวลผลตัดพื้นหลังขาวเป็น Transparent PNG ขนาด `512x512` (`NearestNeighbor`):**
+     - บันทึกลงใน `public/assets/sprites/cursed_wisp/` และ `public/assets/sprites/anomalous_rockling/`
+  3. **ลงทะเบียนในสารบบสไปรต์หลัก (`src/ui/pet_sprites.ts`):**
+     - เพิ่ม `cursed_wisp` และ `anomalous_rockling` ใน `PET_SPRITE_REGISTRY`
+     - เชื่อมโยงเข้าสู่ระบบฉากต่อสู้ด่าน 1-5 และ 1-6 ในสนามประลอง (Area 3 Arena), ลำดับความเร็ว (Area 1 Timeline), และข้อมูลเป้าหมาย (Area 4 Target Info) โดยอัตโนมัติ
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `public/assets/sprites/cursed_wisp/cursed_wisp_idle.png` (ใหม่)
+  - `public/assets/sprites/cursed_wisp/cursed_wisp_attack.png` (ใหม่)
+  - `public/assets/sprites/cursed_wisp/cursed_wisp_hit.png` (ใหม่)
+  - `public/assets/sprites/anomalous_rockling/anomalous_rockling_idle.png` (ใหม่)
+  - `public/assets/sprites/anomalous_rockling/anomalous_rockling_attack.png` (ใหม่)
+  - `public/assets/sprites/anomalous_rockling/anomalous_rockling_hit.png` (ใหม่)
+  - `src/ui/pet_sprites.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #111] — วันที่ 2026-11-06: สร้างภาพสไปรต์ 2D Pixel Art ศัตรูธรรมชาติครบทุกตัวในด่านผจญภัย (ด่าน 1-7 ถึง 1-10) และสัตว์เลี้ยง "สมเสร็จ" (Tapir)
+- **คำสั่งจาก Game Director:**
+  "ต่อไป แมนเดรกพรายหวีดหวิว , เจลลี่กรดกัดกร่อน , ลูกแก้ววายุฉวัดเฉวียน , ปรสิตดูดเงา" และ "ต่อไปสร้างสัตว์ตัวละคร สมเสร็จ"
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **สร้างชุดสไปรต์ 2D Pixel Art มอนสเตอร์ศัตรูและสัตว์เลี้ยงครบ 3 ท่าทาง (`idle`, `attack`, `hit`) ตามเทมเพลตมาตรฐาน:**
+     - **แมนเดรกพรายหวีดหวิว (`phantom_mandrake` — ธาตุพืช 🌿, ศัตรูด่าน 1-7):**
+       - รากไม้แมนเดรกสีน้ำตาลเข้ม ใบเลี้ยงบนหัวสีเขียวสด ปากกว้างกรีดร้องปล่อยคลื่นเสียงหลอนวิญญาณรบกวนประสาท
+       - `phantom_mandrake_idle.png`, `phantom_mandrake_attack.png`, `phantom_mandrake_hit.png`
+     - **เจลลี่กรดกัดกร่อน (`caustic_acid_jelly` — ธาตุพิษ ☠️, ศัตรูด่าน 1-8):**
+       - ก้อนเจลลี่กรดสีเขียวนีออนสะท้อนแสง แกนกลางสีม่วงทมิฬ ปล่อยน้ำย่อยกรดกัดกร่อนละลายเกราะ
+       - `caustic_acid_jelly_idle.png`, `caustic_acid_jelly_attack.png`, `caustic_acid_jelly_hit.png`
+     - **ลูกแก้ววายุฉวัดเฉวียน (`gale_swarm_orb` — ธาตุลม 🌪️, ศัตรูด่าน 1-9):**
+       - ลูกแก้วพายุวายุมรกตหมุนวนรอบทิศ มีใบมีดสายลมเฉือนเนื้อ ดวงตาเฉียบคมสีฟ้าไซแอน
+       - `gale_swarm_orb_idle.png`, `gale_swarm_orb_attack.png`, `gale_swarm_orb_hit.png`
+     - **ปรสิตดูดเงา (`shadow_parasite` — ธาตุมืด 🌑, ศัตรูด่าน 1-10):**
+       - สัตว์ประหลาดเงามืดสีดำทมิฬ ขาแมงมุมแทรกซึมใต้เงา กระดองมิติอเวจี และดวงตาสีแดงโลหิต 6 ตา
+       - `shadow_parasite_idle.png`, `shadow_parasite_attack.png`, `shadow_parasite_hit.png`
+     - **สมเสร็จ (`tapir` — ธาตุพืช 🌿, บทบาท Tank, สัตว์เลี้ยงและคู่ต่อสู้ด่าน 1-8):**
+       - ลวดลายทูโทนเอกลักษณ์: ส่วนหน้าและสะโพกสีเขียวพงไพรมหากาฬ (#1B381E) คาดเอวด้วยแถบขาวมินต์ (#C8E6C9) จมูกงวงยืดหยุ่นปล่อยละอองนิทรากลืนฝัน
+       - สัดส่วนขนาด: Large Sturdy Beast Tier (~82%) บึกบึน มั่นคง
+       - `tapir_idle.png`, `tapir_attack.png`, `tapir_hit.png`
+  2. **ประมวลผลตัดพื้นหลังขาวเป็น Transparent PNG ขนาด `512x512` (`NearestNeighbor`):**
+     - บันทึกลงในโฟลเดอร์สไปรต์ครบทั้ง 5 โฟลเดอร์ใน `public/assets/sprites/`
+  3. **ลงทะเบียนในสารบบสไปรต์หลัก (`src/ui/pet_sprites.ts`):**
+     - เพิ่ม `phantom_mandrake`, `caustic_acid_jelly`, `gale_swarm_orb`, `shadow_parasite`, และ `tapir` ครบถ้วน
+     - ส่งผลให้ **ศัตรูประจำด่านผจญภัยครบทั้ง 10 ด่าน (ด่าน 1-1 ถึง 1-10) มีภาพสไปรต์ 2D Pixel Art ครบทุกตัว 100%!**
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `public/assets/sprites/phantom_mandrake/*` (ใหม่ 3 ไฟล์)
+  - `public/assets/sprites/caustic_acid_jelly/*` (ใหม่ 3 ไฟล์)
+  - `public/assets/sprites/gale_swarm_orb/*` (ใหม่ 3 ไฟล์)
+  - `public/assets/sprites/shadow_parasite/*` (ใหม่ 3 ไฟล์)
+  - `public/assets/sprites/tapir/*` (ใหม่ 3 ไฟล์)
+  - `src/ui/pet_sprites.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #112] — วันที่ 2026-11-06: ลงทะเบียนสไปรต์ "หมาป่า" (Wolf) และ "หมา" (Dog) ในระบบ Pet Sprite Registry
+- **คำสั่งจาก Game Director:**
+  "ตอนนี้ผมเพิ่ม wolf เข้ามาแล้ว แต่ยังไม่แสดงผลครับ"
+- **การวิเคราะห์สาเหตุ:**
+  - ตรวจพบไฟล์รูปภาพสไปรต์ `.png` ของ `wolf` และ `dog` อยู่ในโฟลเดอร์ `public/assets/sprites/` เรียบร้อยแล้ว แต่ยังไม่ได้ลงทะเบียน `id` ใน `PET_SPRITE_REGISTRY` ในโค้ด `src/ui/pet_sprites.ts` ทำให้ระบบยังใช้อีโมจิแสดงผลแทน
+- **สิ่งที่ได้ดำเนินการปรับปรุงและพัฒนา:**
+  1. **ลงทะเบียนใน `src/ui/pet_sprites.ts`:**
+     - เพิ่ม `wolf: createStandardPetSpriteSet('wolf', 'dark')` (หมาป่า — ธาตุมืด 🌑)
+     - เพิ่ม `dog: createStandardPetSpriteSet('dog', 'plant')` (หมา — ธาตุพืช 🌿)
+  2. **เชื่อมโยงอัตโนมัติ:**
+     - แสดงสไปรต์ Pixel Art ของหมาป่า (`wolf`) และหมา (`dog`) ทั้งในฉากต่อสู้ (Area 1, 2, 3, 4), แอนิเมชันสลับท่าทาง `idle` / `attack` / `hit`, และหน้าคลังสัตว์เลี้ยงพร้อมปุ่มพรีวิว 3 ท่าทางทันที
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/pet_sprites.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #113] — วันที่ 2026-11-06: ปรับระบบสไปรต์เป็น Auto-Discovery & Auto-Registration (ไม่ต้องแก้โค้ดทุกครั้งที่เพิ่มรูป)
+- **คำสั่งจาก Game Director:**
+  "ถ้าผมเพิ่มรูปสัตว์ ผมต้องมาอัพเดทข้อมูลในไฟล์ pet_sprite_registry ทุกครั้งเลยใช่หรือไม่ครับ"
+- **การดำเนินการและปรับปรุง:**
+  1. **ระบบ Auto-Manifest Generator ใน `scripts/process_pet_sprites.ps1`:**
+     - เมื่อรันสคริปต์ประมวลผลรูปภาพสัตว์ตัวใดก็ตาม สคริปต์จะสแกนโฟลเดอร์ใน `public/assets/sprites/` ทั้งหมดโดยอัตโนมัติ และเขียนรายการโฟลเดอร์ที่มีรูปพร้อมใช้งานลงใน `src/ui/pet_sprites_manifest.json` ทันที
+  2. **ระบบ Dynamic Registry ใน `src/ui/pet_sprites.ts`:**
+     - โหลดรายชื่อจาก `pet_sprites_manifest.json` และดึงธาตุประจำตัวจาก `heroes.json` / `enemies.json` โดยอัตโนมัติ
+     - ใน `getPetSpriteSet(heroId)`: ตรวจสอบและลงทะเบียนอัตโนมัติทันทีที่มีรายชื่อใน Manifest โดยที่นักพัฒนาไม่ต้องมาคอยพิมพ์บรรทัด `createStandardPetSpriteSet(...)` เองในโค้ดทุกครั้งอีกต่อไป
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `scripts/process_pet_sprites.ps1`
+  - `src/ui/pet_sprites_manifest.json` (ใหม่)
+  - `src/ui/pet_sprites.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #114] — วันที่ 2026-11-07: เพิ่มการแสดงรหัสไอดีสัตว์เลี้ยง (Hero ID Badge) ในหน้ารายละเอียดสมุดสะสม (Codex Research Modal)
+- **คำสั่งจาก Game Director:**
+  "ต่อไปครับ ในหน้าสมุดสะสม ขอเพิ่มข้อมูล ไอดีของสัตว์ แสดงลงในหน้ารายละเอียดด้วยครับ"
+- **การดำเนินการและปรับปรุง:**
+  1. **ปรับปรุงส่วนหัวของหน้าต่างรายละเอียดสมุดสะสม (`src/ui/codex_view.ts`):**
+     - เพิ่มป้ายแสดงรหัสไอดีสัตว์เลี้ยง `m-hero-id-badge` ใต้ชื่อสัตว์เลี้ยง: `<div class="m-hero-id-badge" title="รหัสไอดีสัตว์เลี้ยงสำหรับอ้างอิงในระบบ"><span class="id-label">ID:</span> <code class="id-value">${hero.id}</code></div>`
+     - ช่วยให้ผู้เล่นและนักพัฒนาทราบรหัสไอดีภาษาอังกฤษ (เช่น `rooster`, `wolf`, `tapir`) ได้ทันทีเพื่อใช้ในการอ้างอิงและสร้างภาพสไปรต์
+  2. **ปรับแต่งสไตล์ CSS (`src/style.css`):**
+     - ออกแบบ `.m-hero-id-badge` ด้วยกรอบเส้นสีทองแดงและฟอนต์ monospace สีเขียวอ่อน สวยงาม คมชัด ไม่รบกวนชื่อสัตว์
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run build`: Production Build ผ่านสมบูรณ์ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/codex_view.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #115] — วันที่ 2026-11-07: ระบบศูนย์จัดการสไปรต์สัตว์เลี้ยง (Pet Sprite Studio) & Web UI Upload แทน PowerShell
+- **คำสั่งจาก Game Director:**
+  "ผมอยากให้คุณสร้างระบบนำเข้ารูปภาพให้ผมแทนการรัน powershell ช้าต่อการดำเนินการมาก โดยให้มีหน้าภาพรวมว่าสัตว์แต่ละตัวอัพครบท่าทางแล้วหรือยัง สามารถตรวจสอบได้ง่าย สามารถเลือกสัตว์ที่ต้องการอัพ แล้วนำภาพอัพโหลดและใส่ชื่อและแอคชั่นภาพโดยอัตโนมัติ"
+- **การดำเนินการและปรับปรุง:**
+  1. **เพิ่มแท็บเมนูใหม่ "จัดการสไปรต์ (🎨 Pet Sprite Studio)" ใน Navigation Header (`src/ui/header.ts`):**
+     - แสดงปุ่มแท็บ `🎨 จัดการสไปรต์` พร้อมตัวนับสัตว์เลี้ยงที่มีสไปรต์แล้วบนแถบเมนูด้านบน
+  2. **สร้างหน้าภาพรวมศูนย์จัดการสไปรต์ (`src/ui/sprite_studio_view.ts`):**
+     - **Stats Overview Banner:** สรุปจำนวนยูนิตทั้งหมด (210 ตัว), ยูนิตที่ครบ 3 ท่า (Idle/Attack/Hit), ยูนิตที่ขาดบางท่า, และยูนิตที่ยังไม่มีภาพ พร้อมหลอดเปอร์เซ็นต์ความคืบหน้า
+     - **Filter & Search Toolbar:** ค้นหาได้ทั้งชื่อไทยและภาษาอังกฤษ (ID), กรองตามธาตุ (11 ธาตุ), กรองตามระดับความหายาก (SS/S/A/B), กรองตามสถานะภาพ (ครบ 3 ท่า / ขาดบางท่า / ยังไม่มีภาพ)
+     - **Pet Cards Grid:** แสดงรายการสัตว์เลี้ยงทุกตัว พร้อม Avatar, ชื่อ, ID, ธาตุ, ระดับ, และแท็กสถานะของ 3 ท่าทาง (`🧍 ยืน`, `⚔️ โจมตี`, `💥 ถูกตี`) แสดงผลด้วยเครื่องหมายถูกสีเขียวหรือกากบาทสีแดงอย่างชัดเจน
+  3. **ระบบอัปโหลดและประมวลผลรูปภาพอัตโนมัติ (Web UI Upload Studio):**
+     - **Smart Batch Drop Zone:** ลากไฟล์ 1-3 รูปมาวางพร้อมกัน ระบบจะตรวจจับชื่อไฟล์ที่มี `idle`, `attack`, `hit` และจัดเข้าช่องท่าทางให้อัตโนมัติทันที
+     - **3 Dedicated Action Slots:** ช่องแยกสำหรับท่ายืน (`{id}_idle.png`), ท่าโจมตี (`{id}_attack.png`), ท่าถูกตี (`{id}_hit.png`) พร้อมพรีวิวและปุ่มล้างภาพ
+     - **Automatic Background Removal (ลบพื้นหลังขาว/สว่างอัตโนมัติ):** ใช้ HTML5 Canvas ตรวจจับพื้นหลังสีขาวหรือสีอ่อนจากมุมภาพ แปลงเป็นพื้นหลังโปร่งใส Alpha = 0 และจัดกึ่งกลางสัดส่วน 512x512 Nearest-Neighbor คมชัดระดับพิกเซลทันที
+     - **Live Animation Preview:** พรีวิวตัวละครบนแท่นประลองจริง พร้อมปุ่มทดสอบแอนิเมชัน 3 ท่าทาง (`🧍 ท่ายืน Idle`, `⚔️ โจมตี Attack`, `💥 ถูกตี Hit`)
+     - **One-Click Save to Game:** บันทึกไฟล์ภาพลงโฟลเดอร์ `public/assets/sprites/{id}/`, อัปเดต `src/ui/pet_sprites_manifest.json`, และเปิดใช้งานในเกมทันทีโดยไม่ต้องรีโหลดหรือรันคำสั่งใดๆ ในเทอร์มินัล
+  4. **Backend Endpoint Integration (`vite.config.ts` & `api/upload_sprite.php`):**
+     - สร้าง Vite Dev Server Middleware Plugin (`/api/sprite-status` และ `/api/upload-sprite`)
+     - สร้าง PHP Endpoint `api/upload_sprite.php` รองรับ Apache XAMPP
+  5. **Dynamic Sprite Registration (`src/ui/pet_sprites.ts`):**
+     - เพิ่มฟังก์ชัน `registerDynamicPetSprite(...)` เพื่อลงทะเบียนและอัปเดตสไปรต์ตัวละครในหน่วยความจำทันทีหลังอัปโหลด
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run test:codex`: ผ่าน 100%
+  - `npm run build`: Production Build สำเร็จ 100% (1.58s)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/sprite_studio_view.ts` (ใหม่)
+  - `vite.config.ts` (ใหม่)
+  - `api/upload_sprite.php` (ใหม่)
+  - `src/ui/header.ts`
+  - `src/ui/pet_sprites.ts`
+  - `src/main.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #116] — วันที่ 2026-11-07: ปรับย้ายสัตว์เลี้ยงจากสายธาตุ Electric สู่ Lightning (สายฟ้า) และปิดสายธาตุ Electric ออกจากระบบ
+- **คำสั่งจาก Game Director:**
+  "ขอปรับย้ายสัตว์จากสายธาตุจาก Electric ย้ายไป Lightning ครับ แล้วทำการปิดสายธาตุ Electric ออกจากระบบครับ"
+- **การดำเนินการและปรับปรุง:**
+  1. **ย้ายข้อมูลสัตว์เลี้ยงใน `src/data/heroes.json` สู่ธาตุ Lightning:**
+     - `thunderbird` (ธันเดอร์เบิร์ด SS): ปรับ `element: "electric"` -> `"lightning"`, และปรับ `defaultSkills` จาก `["electric_l", "electric_m1", ...]` -> `["lightning_l", "lightning_m1", "martial_l", "catalyst_l"]`
+     - `erawan` (พญาช้างเอราวัณ): ปรับ `defaultSkills` จาก `["electric_l", "electric_m1", ...]` -> `["lightning_l", "lightning_m1", "catalyst_l", "medical_l"]`
+     - `raiju` (ไรจู): ปรับ `defaultSkills` จาก `["electric_l", "electric_m1", ...]` -> `["lightning_l", "lightning_m1", "martial_l", "trick_l"]`
+     - ยืนยันสัตว์เลี้ยงสายฟ้าตัวอื่นๆ ทั้งหมด 18 ตัว (เช่น ปลากระเบนไฟฟ้า, ปลาดุกไฟฟ้า, ปลาไหลไฟฟ้า, เม่น, เสือดาว, อินทรี, ฯลฯ) รวมอยู่ในธาตุ `lightning` อย่างสมบูรณ์ 100%
+  2. **ปรับปรุงระบบ Palette สีสไปรต์ใน `src/ui/pet_sprites.ts`:**
+     - เพิ่ม `lightning: '#ffca28'` (สีเหลืองทองอัสนี) และคง `electric` ไว้เป็น fallback alias ป้องกันข้อผิดพลาด
+  3. **ปรับปรุงตัวกรองธาตุในหน้าศูนย์จัดการสไปรต์ (`src/ui/sprite_studio_view.ts`):**
+     - เปลี่ยนตัวเลือกกรองธาตุ `{ id: 'electric', name: '⚡ สายฟ้า' }` เป็น `{ id: 'lightning', name: '⚡ สายฟ้า' }` เพื่อให้กรองสัตว์เลี้ยงสายฟ้าครบทั้ง 18 ตัวได้ถูกต้อง
+  4. **ปรับปรุงระบบแอนิเมชันและเอฟเฟกต์ต่อสู้ (`src/ui/battle_view.ts` & `src/ui/arena_canvas.ts` & `src/style.css`):**
+     - เพิ่ม `cast-aura-lightning` ใน `getCastAuraClassForElement` และเพิ่มคลาส CSS `.cast-aura-lightning`
+     - เพิ่ม `lightning` ใน `ELEMENT_CANVAS_COLORS` และ Particle Type สปาร์คสายฟ้าของ Canvas
+  5. **ปรับปรุงชุดการทดสอบ (`src/sim/test_thunderbird.ts` & `test_battle_ui_state.ts`):**
+     - ปรับการ Assert ธาตุของธันเดอร์เบิร์ดเป็น `lightning`
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:thunderbird`: ผ่าน 100%
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:new-statuses`: ผ่าน 100%
+  - `npm run build`: Production Build สำเร็จ 100%
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/data/heroes.json`
+  - `src/ui/pet_sprites.ts`
+  - `src/ui/sprite_studio_view.ts`
+  - `src/ui/battle_view.ts`
+  - `src/ui/arena_canvas.ts`
+  - `src/style.css`
+  - `src/sim/test_thunderbird.ts`
+  - `src/sim/test_battle_ui_state.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #117] — วันที่ 2026-11-07: แก้ไขปัญหาระบบลบพื้นหลังขาวกัดกินสีขาวในตัวละคร (Boundary-Seeded BFS Flood Fill & Tolerance Selector)
+- **คำสั่งจาก Game Director:**
+  "มีปัญหา คำสั่งลบพื้นขาว ลบสีขาวตัวละครไปด้วยครับ"
+- **สาเหตุของปัญหา (Root Cause Analysis):**
+  - ในฟังก์ชัน `processSpriteImage` เวอร์ชันเดิม มีการตรวจสอบพิกเซลสีขาว `(r > 240 && g > 240 && b > 240)` แบบ Global Loop ทั่วทั้งภาพ ทำให้สัตว์เลี้ยงที่มีสีขาวอยู่ภายในตัวละคร (เช่น สมเสร็จที่มีลำตัวสีขาว, ไก่ที่มีขนและหงอนขาว, หมาป่า/แมว/สุนัขที่มีขนแผงคอ ลาย ท้อง ตา หรือเขี้ยวฟันสีขาว) ถูกลบจนเกิดรูโหว่โปร่งใสทะลุตัวละคร
+- **การดำเนินการและปรับปรุง:**
+  1. **ปรับอัลกอริทึมเป็น Boundary-Seeded BFS Flood Fill จากขอบภาพภายนอกเท่านั้น (`src/ui/sprite_studio_view.ts`):**
+     - เปลี่ยนมาใช้อัลกอริทึม BFS Flood Fill (Queue-based 8-Directions) โดยเริ่ม Seed พิกเซลจากขอบภาพ 4 ด้านภายนอกเท่านั้น `(x, 0), (x, h-1), (0, y), (w-1, y)`
+     - ระบบจะไหลความโปร่งใสเฉพาะบริเวณพื้นหลังสีขาวที่สัมผัสกับขอบภาพภายนอก และจะหยุดลงทันทีเมื่อชนกับเส้นขอบตัวละคร (Outlines / Contours)
+     - **สีขาวที่อยู่ภายในตัวสัตว์เลี้ยง (ขน ท้อง ฟัน ตา เขี้ยว ลวดลาย) จะปลอดภัย 100% ไม่ถูกลบหรือทะลุอีกต่อไป**
+     - ตรวจจับกรณีที่ไฟล์ที่นำเข้ามีพื้นหลังโปร่งใส (Alpha = 0) อยู่แล้ว จะคงภาพเดิมไว้ไม่ไปรบกวนสี
+  2. **เพิ่มตัวเลือกระดับความไว (Tolerance Selector) ในหน้าต่าง Upload Modal:**
+     - เพิ่มปุ่มเลือกความไว 3 ระดับ: `⚪ ต่ำ (ระมัดระวัง)`, `🟢 ปกติ (แนะนำ)`, `🔵 สูง (ตัดเรียบ)`
+     - เมื่อผู้ใช้สลับตัวเลือก หรือเปิด/ปิดเช็กบ็อกซ์ตัดพื้นหลัง ระบบจะ Re-process รูปภาพที่กำลังพรีวิวอยู่แบบเรียลไทม์ทันทีโดยไม่ต้องอัปโหลดซ้ำ
+  3. **ปรับแต่งสไตล์ UI ใน `src/style.css`:**
+     - เพิ่มสไตล์ `.options-tolerance-row` และ `.tol-pill` สำหรับการเลือกความไวตัดพื้นหลังอย่างสวยงามและชัดเจน
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run test:codex`: ผ่าน 100%
+  - `npm run build`: Production Build สำเร็จ 100% (1.89s)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/sprite_studio_view.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #118] — วันที่ 2026-11-09: ระบบเครื่องประดับและอุปกรณ์สัตว์เลี้ยง เฟส 2 (Equip/Unequip Engine, 4-Tier Sets, MMORPG Tab 6 UI & Zero-Friction Transfer)
+- **คำสั่งจาก Game Director:**
+  "ใน 23_pet_accessory_and_equipment_system ดำเนินการต่อได้ใน เฟส 2 เลย"
+- **การดำเนินการและผลลัพธ์ (Implementation & Deliverables):**
+  1. **ขยายแคตตาล็อกเครื่องประดับครบ 4 เกรด (Rank B, A, S, SS):**
+     - เกรด B (Starter Standalone): ปลอกแขนหนัง, สร้อยคอไม้โบราณ, แหวนทองแดงข้างซ้าย/ขวา
+     - เกรด A: เซ็ตพยัคฆ์คำราม (Roaring Beast), ผู้พิทักษ์ป่าลึก (Forest Guardian), วายุพริบตา (Zephyr Swift), ปราการศิลาไททัน (Titan Granite)
+     - เกรด S: เซ็ตเลเวียธานสมุทรลึก (Abyssal Leviathan) — 2pc: Max SP +30, DEF +20 | 4pc: ATK +35, Max SP +40, CRI +12%
+     - เกรด SS (Mythical Sets):
+       - เซ็ตมังกรสวรรค์บรรพกาล (Celestial Dragon) — 2pc: ATK +45, Max HP +250 | 4pc: CRI +20%, CRI DMG +40%, Armor Break +20%
+       - เซ็ตเบฮีมอธพสุธาบรรพกาล (Primordial Behemoth) — 2pc: Max HP +350, DEF +40 | 4pc: Block +30%, Max HP +300, DEF +50
+     - ทุกชุดเซ็ตมีแม่แบบครบทั้ง 4 ชิ้น (bracelet, necklace, ring_1, ring_2) รวมในระบบมากกว่า 32 ชิ้น
+  2. **บริการจัดการอุปกรณ์และการสวมใส่ (`src/engine/equipment_manager.ts`):**
+     - `equip(heroId, slot, instanceId, save)` พร้อมการปลดออกจากสัตว์เลี้ยงตัวเดิมอัตโนมัติ (Zero-Friction Transfer)
+     - `unequip(heroId, slot, save)` ถอดชิ้นส่วนออกจากช่อง
+     - `unequipAll(heroId, save)` ถอดเครื่องประดับทั้งหมด 4 ช่องใน 1 คลิก
+     - `swapRings(heroId, save)` สลับตำแหน่งแหวนซ้ายและขวา
+     - `autoEquip(heroId, save)` ตรวจหาช่องว่างและติดตั้งไอเทมที่ดีที่สุดในคลังเข้าช่องว่างอัตโนมัติ โดยไม่แย่งไอเทมของสัตว์ตัวอื่น
+     - `getEquippableItemsForSlot(slot, heroId, save)` ดึงรายการไอเทมที่สวมใส่ได้ในช่องนั้น พร้อมเรียงลำดับความเหมาะสม (ชิ้นที่ใส่อยู่ -> ไอเทมว่างในคลัง -> ไอเทมที่ติดตั้งในสัตว์ตัวอื่น)
+     - `getHeroActiveSetBonuses(heroId, save)` คำนวณชุดเซ็ตที่เปิดใช้งานทั้ง 2 ชิ้น และ 4 ชิ้น
+     - Export ฟังก์ชันอำนวยความสะดวกแบบ Standalone สำหรับเรียกใช้ตรง
+  3. **เชื่อมโยงข้อมูลในระบบเซฟ (`src/engine/save_manager.ts`):**
+     - เพิ่ม `unequipAccessory(heroId, slot)`
+     - เพิ่ม `unequipAllAccessories(heroId)`
+     - เพิ่ม `swapHeroRings(heroId)`
+  4. **เชื่อมต่อสเตตัสเข้าสู่ระบบต่อสู้และแคมเปญ (`combat.ts`, `team_combat.ts`, `campaign_manager.ts`, `main.ts`):**
+     - เพิ่ม `accessoryStatsA` และ `accessoryStatsB` ใน `CombatOptions` และ `TeamCombatOptions`
+     - นำค่าสเตตัสส่งต่อให้ `createFighter` และ `createTeamFighter` ทำให้ค่า Max HP, SP, ATK, DEF, SPD, CRI ฯลฯ ได้รับการเสริมพลังจริงในสนามรบ
+     - `campaignManager.createCampaignBattle` ส่งสเตตัสเครื่องประดับของทีมผู้เล่นเข้าสู่การต่อสู้อัตโนมัติ
+     - `main.ts` โหมดฝึกซ้อมและ Sandbox ดึงสเตตัสเครื่องประดับเข้าร่วมต่อสู้ครบถ้วน
+  5. **ส่วนติดต่อผู้ใช้ Tab 6 สไตล์ MMORPG (`src/ui/heroes_view.ts` & `src/style.css`):**
+     - เปลี่ยนแท็บ 6 จากแบนเนอร์ล็อก เป็นแท่นสวมใส่ 4 ช่องสุดหรู (`🦾 bracelet`, `📿 necklace`, `💍 ring_left`, `💍 ring_right`)
+     - แถบเครื่องมือด่วน (Quick Action Toolbar): ⚡ สวมใส่อัตโนมัติ, 🔄 สลับแหวนซ้าย-ขวา, 🗑️ ถอดทั้งหมด, 🎒 ไปที่คลังเก็บของ
+     - แผงสเตตัสรวม (Total Accessory Stats Summary Card) แสดงสถิติที่ได้รับเพิ่มแยกตามหมวดหมู่
+     - แผงเซ็ตโบนัสและพลังแฝง (Active Set Bonuses Card) พร้อมตัวบ่งชี้สถานะ [เปิดใช้งาน ✅] และ [ยังไม่ปลด]
+     - หน้าต่างเลือกเครื่องประดับ (Accessory Picker Modal) รองรับการสวมใส่ ถอด และโยกย้ายระหว่างสัตว์เลี้ยงทันทีใน 1 คลิก
+  6. **การตรวจสอบความถูกต้อง 100% (Verification):**
+     - สร้างชุดทดสอบ `src/sim/test_equipment_phase2.ts` และเพิ่มสคริปต์ `"test:equipment-phase2"` ใน `package.json`
+     - ผลการทดสอบ `npm run test:equipment-phase2`: ผ่าน 100% ทุกกรณีทดสอบ
+     - `npm run test:equipment`: ผ่าน 100%
+     - `npm run test:storage`: ผ่าน 100%
+     - `npm run test:pet-state`: ผ่าน 100%
+     - `npm run test:battle-ui`: ผ่าน 100%
+     - `npm run test:campaign`: ผ่าน 100%
+     - `npm run test:save`: ผ่าน 100%
+     - `npm run test:skills`: ผ่าน 100%
+     - `npm run test:codex`: ผ่าน 100%
+     - `npm run typecheck`: ผ่าน 0 errors
+     - `npm run build`: Production Build สำเร็จ 100% (1.67s)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/engine/equipment_manager.ts`
+  - `src/engine/save_manager.ts`
+  - `src/engine/combat.ts`
+  - `src/engine/team_combat.ts`
+  - `src/engine/campaign_manager.ts`
+  - `src/main.ts`
+  - `src/ui/heroes_view.ts`
+  - `src/style.css`
+  - `src/sim/test_equipment_phase2.ts`
+  - `src/sim/test_heroes_view_state.ts`
+  - `package.json`
+  - `doc/23_pet_accessory_and_equipment_system.md`
+  - `doc/19_history_and_backup.md`
+
+
+
+---
+
+## [Backup #119] — วันที่ 2026-11-10 เวลา 00:02:00
+- **คำสั่งจาก Game Director:** ดำเนินการใน เฟส 3 ต่อเลย (ระบบเครื่องประดับสัตว์เลี้ยง Pet Accessory & Equipment System: ระบบ Enhance +1 ถึง +12, ระบบ Enchant สลักมนตราพร้อมกฎขนาดสัตว์ป่า Pet Size Synergy, ระบบ Salvage ย่อยสลายคืนวัตถุดิบ 100%, หน้าต่างเวิร์กช็อปมัลติแท็บ Workshop Modal UI และชุดทดสอบระบบ Phase 3 ครบวงจร)
+- **สรุปงานที่ทำในเฟส 3:**
+  1. **ระบบเสริมพลัง (Enhance System +1 ถึง +12):**
+     - ตารางโอกาสสำเร็จพื้นฐานตามระดับ (`ENHANCE_BASE_RATES`): +0->+1 (100%), +1->+2 (100%), +2->+3 (100%), +3->+4 (85%), +4->+5 (70%), +5->+6 (60%), +6->+7 (50%), +7->+8 (40%), +8->+9 (30%), +9->+10 (25%), +10->+11 (20%), +11->+12 (15%)
+     - ค่าใช้จ่าย: สเกลตามระดับบวกและความหายากของไอเทม (Gold และหินเสริมพลัง `save.inventory.enhanceStones`)
+     - จุดปลอดภัย (Safety Checkpoints): อยู่ที่ +3, +6, +9 ป้องกันเลเวลลดต่ำกว่าจุดเซฟล่าสุดเมื่อล้มเหลว
+     - แต้มความพยายาม (Pity Stack): ได้รับโบนัสสะสม +5% (+0.05) ต่อนัดที่ล้มเหลว (เพดาน 100%) และรีเซ็ตเป็น 0 เมื่อสำเร็จ
+     - นโยบายไม่ทำลายไอเทม (No Item Destruction): ไอเทมไม่มีวันแตกหักหรือสูญหายเมื่อล้มเหลว
+  2. **ระบบสลักมนตรา (Enchant Sub-stats & Pet Size Synergy):**
+     - ตารางสุ่มออปชั่นรองตามระดับความหายาก: Rank B (1-2 แถว), Rank A (2-3 แถว), Rank S (3-4 แถว), Rank SS (4 แถวเต็มการันตี)
+     - กฎ Rank SS Max Roll: ไอเทมระดับ SS การันตีการสุ่มได้ค่าสเตตัสสูงสุดของทุกแถวเสมอ
+     - ออปชั่นเชื่อมโยงขนาดสัตว์ป่า (Pet Size Synergy Affixes):
+       * 🗡️ *พรานล่าสัตว์ใหญ่ (Colossus Hunter):* เพิ่มความเสียหายต่อสัตว์ขนาดใหญ่ (L) +5% ถึง +15%
+       * 🛡️ *เกราะคุ้มภัยสัตว์เล็ก (Small Bulwark):* ลดดาเมจที่ได้รับจากสัตว์ขนาดเล็ก (S) ลง 6% ถึง 12%
+       * ⚡ *สรีระคล่องตัว (Nimble Agility):* หากผู้สวมใส่เป็นสัตว์ขนาดเล็ก (S) เพิ่ม SPD (+12)
+       * 🩸 *พลังทำลายมหึมา (Gigantic Might):* หากผู้สวมใส่เป็นสัตว์ขนาดใหญ่ (L) เพิ่ม Armor Break (+12%)
+  3. **ระบบย่อยสลายคืนวัตถุดิบ (Salvage System):**
+     - ผลผลิตคืนตามเกรดไอเทม (Gold, หินเสริมพลัง, ผงมนตรา `arcaneDust`) พร้อมโบนัสคืนทองและหินตีบวกพิเศษตามระดับบวก
+     - ระบบป้องกันไอเทมล็อก (Item Lock Protection): ปฏิเสธการย่อยไอเทมที่ติดสถานะล็อก 🔒
+     - ถอดออกจากสัตว์เลี้ยงอัตโนมัติ (Auto-unbind from Wearer): เมื่อย่อยสลายไอเทมที่กำลังสวมใส่อยู่จะถูกถอดออกทันที
+     - ระบบย่อยสลายแบบกลุ่ม (`batchSalvageAccessories`): รองรับการย่อยหลายชิ้นพร้อมกันโดยข้ามไอเทมล็อกอัตโนมัติ
+  4. **ส่วนติดต่อผู้ใช้เวิร์กช็อปมัลติแท็บ (`src/ui/workshop_modal.ts` & `src/style.css`):**
+     - หน้าต่างเวิร์กช็อป 3 แท็บ (ตีบวก, ลงอาคม, ย่อยสลาย) รองรับธีมสีขอบและเงาตามเกรดไอเทม (B/A/S/SS)
+     - สามารถเปิดได้จากปุ่ม `🔨 ตีบวก/มนตรา` บนการ์ดช่องสวมใส่ใน Pet Detail (Tab 6: Equipment) และปุ่ม `🔨 เวิร์กช็อปตีบวก/ลงอาคม` จากหน้าคลังสินค้า (Inventory Inspect Modal & Card Quick Button)
+     - รองรับการปิดด้วยปุ่ม ✕, คลิกนอก Backdrop, และปุ่ม `Escape` บนคีย์บอร์ด
+  5. **เชื่อมโยงเข้าสู่ `SaveManager` (`src/engine/save_manager.ts`):**
+     - ฟังก์ชัน `enhanceAccessory`, `enchantAccessory`, `salvageAccessory`, `batchSalvageAccessories` บันทึกเซฟอัตโนมัติ
+  6. **การตรวจสอบความถูกต้อง 100% (Verification):**
+     - สร้างชุดทดสอบ `src/sim/test_equipment_phase3.ts` และเพิ่มสคริปต์ `"test:equipment-phase3"` ใน `package.json`
+     - ผลการทดสอบ `npm run test:equipment-phase3`: ผ่าน 100% ทุกหัวข้อ
+     - รันชุดทดสอบย้อนหลังทุกชุด (`test:equipment`, `test:equipment-phase2`, `test:storage`, `test:pet-state`, `test:battle-ui`, `test:save`, `test:campaign`, `test:skills`, `test:codex`) ผ่าน 100%
+     - `npm run typecheck`: ผ่าน 0 errors
+     - `npm run build`: Production Build สำเร็จ 100% (1.89s)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/engine/equipment_manager.ts`
+  - `src/engine/save_manager.ts`
+  - `src/ui/workshop_modal.ts`
+  - `src/ui/heroes_view.ts`
+  - `src/ui/inventory_view.ts`
+  - `src/style.css`
+  - `src/sim/test_equipment_phase3.ts`
+  - `package.json`
+  - `doc/23_pet_accessory_and_equipment_system.md`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+## [Backup #120] — วันที่ 2026-11-10 เวลา 00:20:00
+- **คำสั่งจาก Game Director:** ดำเนินการในเฟส 4. ระบบพัฒนา: การลงอาคมและออปชั่นรอง (Enchant System & Affix Locking)
+- **สรุปงานที่ทำในเฟส 4:**
+  1. **สถาปัตยกรรมออปชั่นรองและสเตตัสคู่ (Dual Stats & Synergy):**
+     - เพิ่มฟิลด์ `secondaryStatKey?: keyof AccessoryStats` และ `secondaryValue?: number` ลงใน `EnchantAffix` และ `AffixDefinition`
+     - อัปเกรด `affix_nimble_agility` (สรีระคล่องตัว) ให้มอบโบนัสคู่ตามเอกสาร GDD ข้อ 4: `SPD +12` และ `FLEE +8` หากผู้สวมใส่เป็นสัตว์ขนาดเล็ก (S)
+     - อัปเดต `computeHeroEquippedAccessoryStats` ให้รวมสเตตัสรองเฉพาะขนาดสัตว์ป่าได้อย่างถูกต้อง
+  2. **ระบบล็อกออปชั่นรองระหว่างสุ่มใหม่ (Affix Locking):**
+     - รองรับ `options?: EnchantOptions` (`lockedAffixIds`) ใน `enchantAccessory` และ `saveManager.enchantAccessory`
+     - แถวที่เลือกล็อกจะถูกคงค่าเดิมทั้ง ID, Name, StatKey และตัวเลข Value ไว้ 100%
+     - แถวที่เหลือจะถูกสุ่มขึ้นมาใหม่โดยไม่ซ้ำแม่แบบกับแถวที่ล็อกไว้
+     - ระบบป้องกันการล็อกทุกแถว (Full Lock Protection): แจ้งเตือนปฏิเสธหากสั่งล็อกทุกแถว (ต้องเหลืออย่างน้อย 1 แถวเพื่อสุ่มใหม่)
+     - คงกฎการันตี Rank SS Max Roll: แถวที่สุ่มใหม่ของไอเทมระดับ SS ยังคงได้ค่าสเตตัสสูงสุดเสมอ
+  3. **สูตรสเกลค่าใช้จ่ายตามจำนวนแถวที่ล็อก (Scaling Costs):**
+     - `getEnchantCost(rarity, lockedCount)` คำนวณค่าธรรมเนียมทองและผงมนตราเพิ่มขึ้นตามจำนวนแถวที่ล็อกอย่างสมดุล
+  4. **ส่วนติดต่อผู้ใช้เวิร์กช็อปลงอาคม (`src/ui/workshop_modal.ts` & `src/style.css`):**
+     - เพิ่มปุ่มสลับการล็อก `[🔓 ล็อก / 🔒 ล็อกอยู่]` บนการ์ดออปชั่นแต่ละแถว
+     - แสดงแท็ก `🔒 ล็อกไว้` และกรอบเรืองแสงสีทอง `is-locked-affix`
+     - แสดงแถบแนะนำการล็อกออปชั่น (`affix-lock-hint-banner`) และสรุปจำนวนแถวที่ล็อกในหัวข้อ
+     - อัปเดตปุ่มสุ่มใหม่แสดงจำนวนแถวที่คงไว้ เช่น `✨ สลักมนตรา / สุ่มออปชั่นใหม่ (คงไว้ 2 แถว)`
+  5. **การตรวจสอบความถูกต้อง 100% (Verification):**
+     - สร้างชุดทดสอบ `src/sim/test_equipment_phase4.ts` และเพิ่มสคริปต์ `"test:equipment-phase4"` ใน `package.json`
+     - ผลการทดสอบ `npm run test:equipment-phase4`: ผ่าน 100% ทุกกรณีทดสอบ
+     - รันชุดทดสอบย้อนหลังทุกชุด (`test:equipment-phase3`, `test:equipment-phase2`, `test:equipment`, `test:storage`, `test:pet-state`, `test:battle-ui`, `test:save`, `test:campaign`, `test:skills`, `test:codex`) ผ่าน 100%
+     - `npm run typecheck`: ผ่าน 0 errors
+     - `npm run build`: Production Build สำเร็จ 100% (1.75s)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/engine/equipment_manager.ts`
+  - `src/engine/save_manager.ts`
+  - `src/ui/workshop_modal.ts`
+  - `src/style.css`
+  - `src/sim/test_equipment_phase4.ts`
+  - `package.json`
+  - `doc/23_pet_accessory_and_equipment_system.md`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #121] — วันที่ 2026-11-10 เวลา 00:38:00
+- **คำสั่งจาก Game Director:** ต่อไปดำเนินการในเฟส 5. ระบบเซ็ตโบนัสเครื่องประดับ (Accessory Set Bonuses)
+- **สรุปงานที่ทำในเฟส 5:**
+  1. **สถาปัตยกรรมข้อมูลและความปลอดภัย Type Safety (`src/engine/equipment_manager.ts`):**
+     - เพิ่ม `activeSet2pc?: string[]` และ `activeSet4pc?: string[]` ใน `AccessoryStats`
+     - นิยาม `AccessoryNumericStatKey` เพื่อแยกคีย์สเตตัสตัวเลขออกจากคีย์ชุดเซ็ต
+     - อัปเดต `combineAccessoryStats` และ `computeHeroEquippedAccessoryStats` ให้รวบรวมและผสาน `activeSet2pc` และ `activeSet4pc` เข้าสู่สเตตัสอุปกรณ์ของฮีโร่แบบเรียลไทม์
+     - อัปเดตคำอธิบายใน `ACCESSORY_SETS` ครบทั้ง 7 ชุดเซ็ต แสดงทั้งโบนัสสเตตัสและพาสซีฟพิเศษ
+  2. **กลไกพาสซีฟเซ็ตโบนัส 4 ชิ้น ในระบบต่อสู้ (`src/engine/combat.ts` & `src/engine/team_combat.ts`):**
+     - 🐅 **เซ็ตพยัคฆ์คำราม (Roaring Beast 4pc):** เมื่อโจมตีติดคริติคอล เจาะเกราะป้องกันศัตรูเพิ่มอีก 25% (`effDef *= 0.75`) บันทึก `appliedEffects` ลง `TurnEvent` ทั้ง 1v1 และ Team Combat
+     - 🌲 **เซ็ตผู้พิทักษ์ป่าลึก (Forest Guardian 4pc):** เมื่อเปิดฉากต่อสู้ กางม่านเกราะป้องกัน 25% Max HP ทันที นาน 2 เทิร์น (`shield = Math.round(maxHp * 0.25)`)
+     - ⚡ **เซ็ตวายุพริบตา (Zephyr Swift 4pc):** เมื่อเปิดฉากต่อสู้ เพิ่มเกจท่าไม้ตาย Signature ทันที +25% (`gauge = min(100, startGauge + 25)`)
+     - 🗿 **เซ็ตปราการศิลาไททัน (Titan Granite 4pc):** เพิ่มความต้านทานสถานะควบคุมผิดปกติ (CC Resistance) ได้แก่ สตัน, อัมพาต, แช่แข็ง และตรึงร่าง 35%
+  3. **การผสานระบบต่อสู้แบบทีม 2v2 (Team Combat Integration):**
+     - `createTeamFighter` สืบทอดเกราะ, เกจ และ `accessoryStats` จาก `createFighter` ครบถ้วน
+     - คำนวณความเสียหายการโจมตีธรรมดา สกิล และท่าไม้ตาย รองรับคริติคอลทะลุเกราะ 25% และการต้านทานสถานะควบคุม 35% ในการรบบนกระดาน 3x3
+  4. **ชุดทดสอบครอบคลุม (`src/sim/test_equipment_phase5.ts`):**
+     - ทดสอบ 7 หัวข้อหลัก: แม่แบบชุดเซ็ต, การส่งต่อข้อมูล, กลไกพาสซีฟ 4 เซ็ต, สถิติการต้านทาน CC 1,000 ครั้ง (33.1% ~ 34.6%), การต่อสู้แบบทีม 2v2
+     - เพิ่มคำสั่ง `"test:equipment-phase5"` ใน `package.json` ผ่านครบ 100%
+  5. **การตรวจสอบความถูกต้อง 100% (Verification):**
+     - `npm run typecheck`: ผ่าน 0 errors
+     - ทดสอบย้อนหลังทุกชุด (`test:equipment`, `test:storage`, `test:equipment-phase2..5`, `test:save`, `test:campaign`, `test:skills`, `test:roster`, `test:pet-state`, `test:skill-state`, `test:battle-ui`, `test:codex`) ผ่าน 100%
+     - `npm run build`: ผ่าน 100% (Vite production bundle 1.81s)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/engine/equipment_manager.ts`
+  - `src/engine/combat.ts`
+  - `src/engine/team_combat.ts`
+  - `src/sim/test_equipment_phase5.ts`
+  - `package.json`
+  - `doc/23_pet_accessory_and_equipment_system.md`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #122] — วันที่ 2026-11-10 เวลา 00:52:00
+- **คำสั่งจาก Game Director:** ต่อไปดำเนินการในเฟส 6. นโยบายการสวมใส่แบบไร้แรงเสียดทาน (Zero-Friction Gear Transfer)
+- **สรุปงานที่ทำในเฟส 6:**
+  1. **สถาปัตยกรรมนโยบายไร้แรงเสียดทาน (Zero-Friction Mechanics):**
+     - นโยบายไม่ผูกมัดตัวละคร (No Soulbound Cost): โยกย้ายและสลับเครื่องประดับระหว่างสัตว์เลี้ยงได้ทันทีโดยไม่เสียเงิน (0 Gold), ไม่เสียคริสตัล (0 Crystals), และไม่เสียวัตถุดิบใดๆ
+     - เพิ่มฟังก์ชัน `transferAllAccessories(fromHeroId, toHeroId, save)`: โอนย้ายเครื่องประดับทั้ง 4 ช่องไปยังสัตว์เลี้ยงตัวเปล่า หรือหากสัตว์ปลายทางมีไอเทมอยู่แล้วจะสลับอุปกรณ์ให้อัตโนมัติ
+     - เพิ่มฟังก์ชัน `swapHeroLoadouts(heroAId, heroBId, save)`: สลับชุดเครื่องประดับทั้ง 4 ช่องระหว่างสัตว์เลี้ยง 2 ตัวในคลิกเดียว (Bidirectional Loadout Swap)
+     - ปลอดภัยต่อไอเทมล็อก 100%: ไอเทมที่ติดสถานะล็อก 🔒 (`isLocked: true`) สามารถสวมใส่ โยกย้าย และสลับได้อย่างอิสระ โดยสถานะล็อกจะยังคงอยู่ครบเพื่อป้องกันการย่อยสลาย
+     - คงสภาพระดับการตีบวก (+1..+12) และออปชั่นมนตรา (Enchant Affixes) ทั้งหมด 100% ไม่มีการเสื่อมสภาพหรือแตกลดเลเวล
+  2. **การเชื่อมโยงระบบเซฟอัตโนมัติ (`src/engine/save_manager.ts`):**
+     - เพิ่ม `saveManager.transferAllAccessories(fromHeroId, toHeroId)` และ `saveManager.swapHeroLoadouts(heroAId, heroBId)` พร้อมระบบ auto-save
+  3. **ส่วนติดต่อผู้ใช้ Modal สลับและโอนย้ายเซ็ต (`src/ui/heroes_view.ts` & `src/style.css`):**
+     - เพิ่มปุ่ม `🔀 สลับ/ย้ายเซ็ต` (`open-transfer-modal`) ใน `.equipment-quick-toolbar` ของ Tab 6 (Equipment)
+     - หน้าต่างโมดอล `openGearTransferModal`:
+       - ฝั่งซ้าย: แสดงข้อมูลสัตว์เลี้ยงต้นทาง (Current Pet) พร้อมการ์ดไอเทมที่สวมใส่อยู่ 4 ช่องและป้ายเซ็ตโบนัส
+       - ตรงกลาง: ป้ายระบุโหมด (`🔁 สลับเซ็ตอุปกรณ์` หรือ `➡️ โอนย้ายอุปกรณ์`) พร้อมแบดจ์การันตี `🪙 ฟรี 0 Gold • 💎 0 Crystals`
+       - ฝั่งขวา: กล่อง Dropdown รายชื่อสัตว์เลี้ยงในทีม/คลัง พร้อมพรีวิวอุปกรณ์ที่สวมใส่และเซ็ตโบนัสแบบเรียลไทม์
+       - แถบการันตีนโยบายไร้แรงเสียดทาน (Zero-Friction Guarantee Banner)
+       - ปุ่มยืนยันการทำงานแบบเรียลไทม์ และปุ่มยกเลิก/ปิด ✕/Escape key
+  4. **ชุดทดสอบครอบคลุม (`src/sim/test_equipment_phase6.ts`):**
+     - ครอบคลุม 7 หัวข้อหลัก: นโยบาย 0 ค่าใช้จ่าย, การโอนย้ายทั้งเซ็ต, การสลับเซ็ต 2 ทิศทาง, การคงสภาพตีบวก/มนตรา/สถานะล็อก, การคำนวณสเตตัสสดและการต่อสู้, SaveManager Integration, และการทดสอบผ่าน BattleSession / TeamBattleSession
+     - เพิ่มสคริปต์ `"test:equipment-phase6"` ใน `package.json` ผ่านครบ 100%
+  5. **การตรวจสอบความถูกต้อง 100% (Verification):**
+     - `npm run typecheck`: ผ่าน 0 errors
+     - ทดสอบย้อนหลังทุกชุด (`test:equipment`, `test:storage`, `test:equipment-phase2..6`, `test:save`, `test:campaign`, `test:skills`, `test:roster`, `test:pet-state`, `test:skill-state`, `test:battle-ui`, `test:codex`) ผ่าน 100%
+     - `npm run build`: Production Build สำเร็จ 100% (1.73s)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/engine/equipment_manager.ts`
+  - `src/engine/save_manager.ts`
+  - `src/ui/heroes_view.ts`
+  - `src/style.css`
+  - `src/sim/test_equipment_phase6.ts`
+  - `package.json`
+  - `doc/23_pet_accessory_and_equipment_system.md`
+  - `doc/19_history_and_backup.md`
+
+---
+
+## [Backup #123] — วันที่ 2026-11-10 เวลา 23:40:00
+- **คำสั่งจาก Game Director:** 
+  1. ปรับการแสดงผลหน้าคลังเก็บของ แบ่งเป็น 2 ส่วน: ฝั่งซ้ายเป็นช่องสี่เหลี่ยมจัตุรัสเล็กๆ แสดงเฉพาะไอคอนไอเทม เมื่อคลิกแล้วแสดงรายละเอียดที่ฝั่งขวา และแสดงเฉพาะไอเทมที่มีจำนวนมากกว่า 0 เท่านั้น
+  2. ในหน้าฉากต่อสู้ ลบกรอบที่แสดงรอบๆ ตัวละครสัตว์เลี้ยงออก (เฉพาะตัวละครที่มีการอัปโหลดรูปเรียบร้อยแล้ว) เพื่อการแสดงหน้าจอต่อสู้ที่ดี สวยงาม และมีมิติ
+- **สรุปงานที่ทำ:**
+  1. **หน้าคลังเก็บของแบบ 2 คอลัมน์ (Storage Vault 2-Column Split Layout):**
+     - **ฝั่งซ้าย (Left Pane):** ปรับโฉมเป็นตารางช่องสี่เหลี่ยมจัตุรัสขนาดกะทัดรัด (Square Slot Grid) แสดงเฉพาะไอคอนไอเทม พร้อมสัญลักษณ์ขนาดเล็กที่มุม (เลเวลตีบวก, กุญแจล็อก 🔒, สถานะสวมใส่ 🐾, จำนวนไอเทม) มีกรอบสีตามความหายาก (SS/S/A/B) และขอบเรืองแสงสีทองเมื่อถูกเลือก (`is-selected`)
+     - **ฝั่งขวา (Right Pane):** แผงแสดงรายละเอียดไอเทมที่เลือกแบบเจาะลึก (Inspection Detail Card) ทั้งสเตตัส ออปชั่นมนตรา ชุดเซ็ตโบนัส ปุ่มตีบวกเวิร์กช็อป และปุ่มล็อกไอเทม
+     - **เงื่อนไขกรองจำนวน > 0:** ปรับปรุง `getMaterialsList` และ `getConsumablesList` รองรับ `onlyAvailable` ให้แสดงเฉพาะไอเทมที่มีจำนวนสะสมจริงในคลังเท่านั้น ซ่อนไอเทมที่ยังไม่มีจนกว่าจะได้รับจริง
+  2. **ฉากต่อสู้ไร้กรอบมีมิติสมจริง (Seamless Dimensional Battle Sprites):**
+     - ลบกรอบสี่เหลี่ยม (`border: none !important`), สีพื้นหลังการ์ด (`background: transparent !important`), และเงากล่อง (`box-shadow: none !important`) ของ `.arena-unit-box.has-pixel-sprite`
+     - **Active Turn Effect:** แทนที่กรอบเรืองแสงสี่เหลี่ยมแข็งๆ ด้วยวงแหวนแสงออร่าพื้นดินแบบแฟนตาซี (Ground Spotlight Aura `::after`) ใต้เท้าตัวละคร และประกายเรืองแสงรอบตัวสไปรต์ (`drop-shadow`)
+     - ป้ายชื่อด้านล่างปรับเป็นแคปซูลโปร่งแสงลอยอย่างสง่างามใต้ตัวละคร
+     - สัตว์เลี้ยงหรือมอนสเตอร์ที่ยังไม่มีรูปภาพ (Emoji fallback) ยังคงแสดงกรอบการ์ดเดิมอย่างสมบูรณ์
+  3. **การตรวจสอบความถูกต้อง 100% (Verification):**
+     - `npm run typecheck`: ผ่าน 0 errors
+     - ทดสอบชุดทดสอบหลักทั้งหมด (`test:storage`, `test:battle-ui`, `test:crafting-phase3`, `test:crafting-phase4`, `test:equipment-phase6`) ผ่าน 100%
+     - `npm run build`: Production Build สำเร็จ 100% (2.01s)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/inventory_view.ts`
+  - `src/engine/storage_manager.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+## [Backup #124] — วันที่ 2026-11-10 เวลา 23:50:00
+- **คำสั่งจาก Game Director:**
+  1. ในส่วนของตัวละครที่แสดงในฉากต่อสู้ ให้คำนึงถึงขนาดของตัวละครด้วย (Pet Size Visual Scaling: S / M / L)
+- **สรุปงานที่ทำ:**
+  1. **ระบบสัดส่วนขนาดตัวละครในสนามประลอง (Visual Proportions Scaling):**
+     - **Size S (สัตว์ขนาดเล็ก - แมว, ไก่, กระรอก, กบ, นก...):**
+       - กรอบสไปรต์กะทัดรัด คล่องแคล่ว (`92px` ในโหมด 1v1 / `72px` ในโหมด 2v2 Compact)
+       - หลอดเลือดลอยด้านบนปรับความกว้างให้พอดีตัว (`96px`)
+       - วงแหวนออร่าแสงพื้นดินเล็กลงคลุมพอดีเท้า (`width: 76%`, `height: 18px`)
+       - แอนิเมชันการหายใจ/ขยับตัว (Idle Animation) จังหวะรวดเร็ว ปราดเปรียว (`1.7s`)
+     - **Size M (สัตว์ขนาดกลาง - หมาป่า, เสือดาว, ลิง, แกะ...):**
+       - กรอบสไปรต์มาตรฐาน สมดุล (`116px` ในโหมด 1v1 / `88px` ในโหมด 2v2 Compact)
+       - หลอดเลือดลอยขนาดมาตรฐาน (`118px`)
+       - วงแหวนออร่าแสงพื้นดินสมดุล (`width: 95%`, `height: 24px`)
+       - แอนิเมชัน Idle จังหวะมาตรฐาน (`2.1s`)
+     - **Size L (สัตว์ขนาดใหญ่ - ช้าง, ควาย, อัมมิต, เบฮีมอธ, มังกร...):**
+       - กรอบสไปรต์ใหญ่โต มหึมา ทรงพลัง สมฐานะสัตว์ยักษ์ (`154px` ในโหมด 1v1 / `112px` ในโหมด 2v2 Compact)
+       - หลอดเลือดลอยขยายกว้างรองรับสัตว์ร่างใหญ่ (`150px`)
+       - วงแหวนออร่าแสงพื้นดินกว้างแผ่กระจายอย่างน่าเกรงขาม (`width: 125%`, `height: 32px`, `blur: 5px`)
+       - แอนิเมชัน Idle จังหวะเชื่องช้า หนักแน่น มีน้ำหนัก (`2.7s`)
+  2. **ความเข้ากันได้กับการต่อสู้ 1v1 และ 2v2 Tactical Grid:**
+     - รองรับทั้งตัวละครที่มีรูปภาพพิกเซลอาร์ต (`.has-pixel-sprite`) และตัวละครที่ใช้ Emoji fallback (`.unit-sprite-emoji` ปรับขนาดฟอนต์ 2.5rem / 3.2rem / 4.4rem ตามขนาดตัว)
+     - คงความสามารถในการแสดงผลฉากต่อสู้แบบไร้กรอบ (Seamless) ผสานกับมิติความลึกตามขนาดตัวละคร
+  3. **การตรวจสอบความถูกต้อง 100% (Verification):**
+     - `npm run typecheck`: ผ่าน 0 errors
+     - `npm run test:battle-ui`: ผ่านการทดสอบครบทุกหัวข้อ (34/34 หัวข้อ รวมทั้ง Pet Size System) 100%
+     - `npm run build`: Production Build สำเร็จ 100% (1.84s)
+- **ไฟล์ที่แก้ไข:**
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+## [Backup #125] — วันที่ 2026-11-11 เวลา 00:05:00
+- **คำสั่งจาก Game Director:**
+  1. ปรับปรุงและพัฒนาในส่วนของเวิร์กช็อปเครื่องประดับ (Accessory Workshop) ในแท็บหลอมสร้าง (Craft) ให้สมบูรณ์ตามเอกสาร `doc/23_pet_accessory_and_equipment_system.md`
+- **สรุปงานที่ทำ:**
+  1. **ยกระดับหน้าต่างเวิร์กช็อปหลอมสร้างเครื่องประดับ (Crafting Workshop MMORPG Overhaul):**
+     - **ขยายความกว้าง Modal (`max-width: 880px`):** เพิ่มคลาส `.craft-tab-active` และรองรับ `.forge-mode` เพื่อให้แท็บหลอมสร้างมีพื้นที่เพียงพอสำหรับแสดงผลแบบ 2 คอลัมน์แฟนตาซี
+     - **แถบแท่นหลอมสร้างโบราณ (Ancient Relic Forge Bar):** ปรับแต่ง `.forge-mode-bar`, `.forge-icon-box` ไอคอนไฟ 🔥 เรืองแสง พร้อมแบดจ์ `FORGE` สีเพลิงสดใส และคำอธิบายกฎ Milestone +3 Fair Play
+     - **แถบข้อมูลไอเทมเมื่อเลือกชิ้นงาน (`.workshop-item-bar`):** รองรับ `.item-bar-icon-box`, `.item-bar-details`, ป้ายเกรด B/A/S/SS, ช่องสวมใส่, และปุ่ม `🔄 เปลี่ยนชิ้น`
+     - **แถบตัวกรองสูตรสองมิติ (`.craft-filters-bar`):** ตกแต่งกลุ่มตัวกรองช่องสวมใส่ (`ทั้งหมด`, `กำไล`, `สร้อยคอ`, `แหวน`) และระดับ (`ทั้งหมด`, `Rank B`, `Rank A`, `Rank S`) ด้วยสีประจำระดับและแสงเรืองสีทองเมื่อกดเลือก
+     - **โครงสร้างเลย์เอาต์ 2 คอลัมน์ (`.craft-tab-layout`):**
+       - **คอลัมน์ซ้าย (`.craft-recipes-container`):** ตารางรายชื่อสูตรการหลอมสร้าง (9 รายการ) พร้อมไอคอนช่องสวมใส่, ชื่อสูตร, แบดจ์เกรด และสถานะความพร้อมวัตถุดิบ (`✨ พร้อมหลอม` สีเขียว / `⚠️ ขาดวัตถุดิบ` สีส้มอำพัน) รองรับการคลิกเลือกสูตรพร้อมขอบทองเรืองแสง
+       - **คอลัมน์ขวา (`.craft-workbench-container`):** โต๊ะปฏิบัติการคราฟท์ (.craft-workbench-card) แผ่รายละเอียดครบถ้วน:
+         - ป้ายการันตี Fair Play (`🌱 เริ่มต้นที่ +0 ออฟว่าง`) และอัตราคืนใบคราฟท์ (`🍀 โอกาสคืนใบคราฟท์ 20%`)
+         - พรีวิวผลลัพธ์ที่เป็นไปได้ (Possible Outcomes) พร้อมไอคอน ชื่อเซ็ต และสเตตัสฐาน
+         - กล่องตัวเลือกเสริมโชคด้วยคริสตัล (Gem Luck Upgrade) แสดงเปอร์เซ็นต์โอกาสเลื่อนขั้น (35%/25%) และพรีวิวไอเทมเกรดสูง
+         - ชิปตรวจเช็กวัตถุดิบ (Checklist Chips) 5 ประเภท: ใบคราฟท์, เศษวัตถุดิบ, เหรียญทอง, คริสตัล, และพื้นที่คลังเครื่องประดับ แสดงสถานะสีเขียวผ่าน (`.afford`) หรือสีแดงเตือน (`.lacking`) แบบ Real-time
+         - ปุ่มยืนยันการหลอมสร้างขนาดใหญ่ (`.btn-craft-submit.ready` / `.disabled`) ล็อกอัตโนมัติพร้อมเหตุผลหากของไม่พอ
+     - **กล่องเฉลิมฉลองผลลัพธ์การคราฟท์ (`.craft-result-card`):** ตกแต่งแบนเนอร์ทอง/ม่วงปาฏิหาริย์แห่งการหลอมสร้าง, แจ้งเตือนกรณีได้รับใบคราฟท์คืน 20%, การ์ดแสดงไอเทมที่ได้รับ, และปุ่มทางลัดด่วน `🔨 ไปตีบวกชิ้นนี้ทันที` และ `⚒️ หลอมชิ้นต่อไป`
+     - **แผงเลือกไอเทมฉุกเฉิน (`.ws-item-selector-panel`):** แสดง Grid เครื่องประดับให้เลือกในคลิกเดียวเมื่อสลับไปแท็บ Enhance/Enchant/Salvage
+     - **ส่วนท้าย Modal (`.workshop-modal-footer`):** ปรับ `.workshop-footer-vault-info` แสดงความจุคลังเครื่องประดับ (`🎒 0/60 ช่อง`) ทางซ้ายคู่กับปุ่มปิดทางขวาอย่างสมดุล
+  2. **ปรับปรุง `StorageManager`:**
+     - ตรวจสอบ `getMaterialsList()` ให้วนรอบแคตตาล็อกใบคราฟท์ (9 สูตร) และเศษวัตถุดิบ (3 ชนิด) อย่างถูกต้องเมื่อ `onlyAvailable === false` เพื่อให้ชุดทดสอบแคตตาล็อกผ่าน 100% พร้อมคงการกรอง `onlyAvailable === true` สำหรับหน้า Inventory UI
+  3. **การตรวจสอบความถูกต้อง 100% (Verification):**
+     - `npm run typecheck`: ผ่าน 0 errors
+     - `npm run test:crafting` (รวมทั้ง 4 เฟส: Milestone Enchant, Blueprints & Shards, Crafting UI, E2E Lifecycle & Monte Carlo): ผ่าน 100%
+     - `npm run test:storage`: ผ่าน 100%
+     - `npm run test:equipment-phase6`: ผ่าน 100%
+     - `npm run build`: Production Build สำเร็จ 100% (1.81s)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/workshop_modal.ts`
+  - `src/engine/storage_manager.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+## [Backup #126] — วันที่ 2026-11-11 เวลา 00:20:00
+- **คำสั่งจาก Game Director:**
+  1. รีเช็คระบบตามหัวข้อแผนใน `doc/23_pet_accessory_and_equipment_system.md` ทั้งหมด
+  2. รีเช็คหน้าเมนูต่างๆ UI/UX ของหน้าจอระบบนี้ รวมไปถึงการทำงานของเครื่องมือและกลไกทั้งหมด
+- **สรุปผลการตรวจสอบและการปรับปรุง (Full System & UI/UX Audit):**
+  1. **การตรวจสอบหัวข้อตามแผน 23_pet_accessory_and_equipment_system:**
+     - **โครงสร้าง 4 ช่องสวมใส่ (4 Accessory Slots):** สอดคล้องกับสรีระสัตว์ป่า (`bracelet`, `necklace`, `ring_left`, `ring_right`) และคำนวณสเตตัสถูกต้อง
+     - **ระบบเสริมพลัง (Enhance System +1..+12):** อัตราสำเร็จฐาน, จุดเซฟ +3/+6/+9, Pity Stack +5%, และนโยบายไม่ทำลายไอเทม (No Destruction) 100%
+     - **ระบบสลักมนตรา (Milestone +3 Enchant & Min-Max Engine):** โควตาสลักมนตราตามเลเวล (+0..+2: 0 ช่อง, +3..+5: 1 ช่อง, +6..+8: 2 ช่อง, +9..+11: 3 ช่อง, +12: 4 ช่อง), Affix Locking, การันตี SS Max Roll, ช่วงสุ่ม Min-Max 15 ออปชั่น และ Pet Size Synergy
+     - **ระบบเซ็ตโบนัส (Accessory Set Bonuses 2pc & 4pc):** พาสซีฟทั้ง 4 เซ็ต (Roaring Beast, Forest Guardian, Zephyr Swift, Titan Granite) ทำงานอย่างสมบูรณ์ในการรบจริงทั้ง 1v1 และ 2v2 Grid
+     - **นโยบายไร้แรงเสียดทาน (Zero-Friction Gear Transfer):** โอนย้ายและสลับเซ็ต 4 ช่องข้ามสัตว์เลี้ยงฟรี 0 Gold 0 Crystals คงสภาพการตีบวก มนตรา และสถานะล็อก 🔒 100%
+     - **ระบบหลอมสร้างเครื่องประดับ (Crafting Blueprints & Shards):** 9 ใบคราฟท์, 3 ชนิดเศษวัตถุดิบ, คราฟท์เริ่มต้นที่ +0 ออฟว่าง, อัตราคืนใบคราฟท์ 20%, และระบบเสริมโชคด้วยคริสตัล
+  2. **การปรับปรุงและเชื่อมต่อ UI/UX เพิ่มเติมจากการตรวจสอบ:**
+     - **การผูกเหตุการณ์ปุ่มโต๊ะคราฟท์ใน Storage Vault:** ผูก Event Listener ปุ่ม `#btn-open-workshop-craft` และ `.btn-craft-from-material` ใน `inventory_view.ts` เพื่อให้ผู้เล่นคลิกเปิดเวิร์กช็อปหลอมสร้างได้ทันที
+     - **การเปิดสูตรคราฟท์เจาะจงอัตโนมัติ (Direct Recipe Targeting):** เมื่อคลิกปุ่ม `⚒️ ไปหลอมสร้าง` จากการ์ดใบคราฟท์หรือเศษวัตถุดิบในคลังเก็บของ หน้าต่างเวิร์กช็อปจะเปิดขึ้นในแท็บ Craft พร้อมโฟกัสและไฮไลต์สูตรที่ตรงกับวัตถุดิบนั้นทันที
+  3. **การตรวจสอบคุณภาพและความสมบูรณ์ (Verification 100%):**
+     - `npm run typecheck`: ผ่าน 0 errors
+     - `npm run test:equipment` (Phase 1): ผ่าน 100%
+     - `npm run test:storage` (Phase 1.2): ผ่าน 100%
+     - `npm run test:equipment-phase2` (Phase 2): ผ่าน 100%
+     - `npm run test:equipment-phase3` (Phase 3): ผ่าน 100%
+     - `npm run test:equipment-phase4` (Phase 4): ผ่าน 100%
+     - `npm run test:equipment-phase5` (Phase 5): ผ่าน 100%
+     - `npm run test:equipment-phase6` (Phase 6): ผ่าน 100%
+     - `npm run test:crafting` (Phase 1, 2, 3, 4 Crafting Suite): ผ่าน 100%
+     - `npm run test:battle-ui`: ผ่านครบทั้ง 34 หมวด 100%
+     - `npm run build`: Production Build สำเร็จ 100% (1.88s)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/inventory_view.ts`
+  - `src/ui/workshop_modal.ts`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+## [Backup #127] — วันที่ 2026-11-11 เวลา 00:48:00
+- **คำสั่งจาก Game Director:**
+  1. เมื่อทำการคลิกตีบวกเสริมพลัง ให้มี animation รอผลการตีบวกประมาณ 2 วินาทีเป็นอย่างต่ำ (Suspense / Forging Animation)
+  2. แสดงผลลัพธ์ในการตีบวกสำเร็จหรือไม่สำเร็จอย่างชัดเจน:
+     - หากสำเร็จ ให้แสดงผลลัพธ์และสเตตัสที่บวกเพิ่มขึ้นมาอย่างละเอียด (+X) รวมถึงการปลดล็อก Milestone มนตรา
+     - หากล้มเหลว ให้แสดงข้อมูลการคุ้มครองของจุดปลอดภัย (Safety Checkpoint) และการสะสมแต้ม Pity Stack +5%
+  3. เมื่อแสดงผลลัพธ์เสร็จแล้ว ให้คงอยู่หน้าจอนี้ ไม่ต้องปิดหน้าต่างตีบวก เพื่อให้ผู้เล่นตีบวกได้อย่างต่อเนื่องทันที (Continuous Enhancing Flow)
+- **สรุปผลการพัฒนาและการปรับปรุง (Enhancement Animation & Result Presentation):**
+  1. **ระบบแอนิเมชันการตีบวกบนทั่งตีเหล็ก (Anvil & Hammer Forging Stage >= 2.2s):**
+     - สร้างคอมโพเนนต์ `.enhance-forging-stage` ประกอบด้วยทั่งตีเหล็ก ค้อนเสริมพลังกระทบทั่ง rhythmically ประกายไฟเวทมนตร์ (Magic Sparks) และหลอดความคืบหน้าการหลอม (Progress Bar) ที่เคลื่อนไหวสัมพันธ์กับระยะเวลา 2.2 วินาที
+     - ปิดการกดปุ่มซ้ำ (Disable action button with `⏳ กำลังตีบวกเสริมพลัง... (กรุณารอสักครู่)`) และระงับการปิดหน้าต่าง/สลับแท็บชั่วคราวระหว่างกระบวนการ เพื่อความปลอดภัยของข้อมูล
+  2. **ระบบการ์ดแสดงผลลัพธ์อย่างละเอียด (Detailed Result Card):**
+     - **กรณีสำเร็จ (Success):** แบนเนอร์สีทอง/เขียวมรกต `.enhance-result-card.success` แสดงระดับที่เลื่อนขั้น `+X ➔ +Y`, แจกแจงสเตตัสที่บวกเพิ่มขึ้นมาอย่างละเอียดใน `.enhance-stat-diff-container` ผ่านชิป `(+diff)` ในแต่ละค่าสเตตัส, พร้อมแบนเนอร์แจ้งเตือนปลดล็อกช่องสลักมนตรา Milestone (+3, +6, +9, +12) และปุ่มทางลัด `✨ ไปสลักมนตราทันที`
+     - **กรณีล้มเหลว (Failed):** แบนเนอร์สีส้ม/แดง `.enhance-result-card.failed` แสดงระดับ, แจ้งเตือนการทำงานของจุดปลอดภัย `🛡️ จุดปลอดภัยทำงาน ระดับไม่ลดต่ำกว่า +X`, และแจ้งแต้มสะสม Pity Stack `🍀 ได้รับ Pity Stack สะสม +5%` เพื่อเพิ่มโอกาสในครั้งถัดไป
+  3. **นโยบายหน้าต่างคงอยู่เดิม (Persistent Modal - Continuous Enhancing Flow):**
+     - เมื่อการตีบวกและแอนิเมชันเสร็จสิ้น หน้าต่างเวิร์กช็อปยังคงเปิดอยู่ที่แท็บเสริมพลังเสมอ โดยไม่ปิดหน้าจอ
+     - แถบระดับปัจจุบันและเป้าหมายถัดไป (+2 ➔ +3), ค่าใช้จ่ายทรัพยากร, อัตราความสำเร็จ และปุ่ม `🔨 ตีบวกเสริมพลัง (สู่ +X)` อัปเดตพร้อมใช้งานต่อได้ทันทีในคลิกเดียว
+  4. **ชุดทดสอบครอบคลุม (Enhancement Animation Test Suite):**
+     - เพิ่มไฟล์ทดสอบ `src/sim/test_workshop_enhance_animation.ts` และคำสั่ง `npm run test:enhance-anim` ใน `package.json`
+     - ตรวจสอบครบทั้ง 6 หมวด: Forging Stage, Stat Extraction, Success Card & Gains, Milestone +3, Failed & Pity Stack, และ Persistent Modal ผ่านฉลุย 100%
+  5. **การตรวจสอบคุณภาพและความสมบูรณ์ (Verification 100%):**
+     - `npm run typecheck`: ผ่าน 0 errors
+     - `npm run test:enhance-anim`: ผ่าน 100%
+     - `npm run test:equipment-phase3`: ผ่าน 100%
+     - `npm run test:crafting`: ผ่าน 100%
+     - `npm run build`: Production Build สำเร็จ 100% (1.77s)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/workshop_modal.ts`
+  - `src/style.css`
+  - `src/sim/test_workshop_enhance_animation.ts`
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+## [Backup #128] — วันที่ 2026-11-11 เวลา 00:55:00
+- **คำสั่งจาก Game Director:**
+  - แก้ไขปัญหาหน้าต่างเวิร์กช็อปปิดตัวลงอัตโนมัติเมื่อตีบวกเสร็จ (หน้าจอส่วนนี้ยังปิดออก)
+  - ต้องคงหน้าต่างเวิร์กช็อปไว้เสมอเพื่อรองรับ Continuous Enhancing Flow
+- **สาเหตุที่ตรวจพบ (Root Cause Analysis):**
+  1. ใน `src/ui/workshop_modal.ts` เดิมมีการเรียก `onRefresh()` ทันทีหลังจบแอนิเมชันตีบวก (`mountModal(); onRefresh();`)
+  2. `onRefresh` ที่ถูกส่งเข้ามาจาก `src/ui/inventory_view.ts` (`onRerender()`) และ `src/ui/heroes_view.ts` (`onRosterChanged()`) เป็นฟังก์ชันที่สั่ง `renderApp()` เพื่อรีเฟรชหน้าจอหลัก
+  3. เดิมที `openWorkshopModal` ผูก element เข้ากับ `container` (`#core-tab-content`) เมื่อ `renderApp()` ทำงาน จะทำการ `content.innerHTML = ...` ล้าง DOM ของ container ทิ้งทั้งหมด ทำให้ `#workshop-backdrop` ถูกทำลายและหน้าต่างหายไปทันที
+- **แนวทางการแก้ไข (Fixes Applied):**
+  1. **แยก Lifecyle ของ Modal ออกจาก Container:** ปรับ `root` ใน `openWorkshopModal` ให้ผูกเข้ากับ `document.getElementById('workshop-modal-root') || document.body` เสมอ ทำให้หน้าต่างเวิร์กช็อปลอยอยู่ระดับบนสุด (Top-level viewport) เป็นอิสระจาก container หลัก
+  2. **เรียก `onRefresh()` เฉพาะเมื่อปิดหน้าต่าง (`closeModal`):** นำคำสั่ง `onRefresh()` ออกจาก Event Listeners ของ Action Buttons ทั้งหมด (`#btn-do-enhance`, `#btn-do-craft`, `#btn-do-enchant`, `#btn-do-salvage`) โดยให้การกระทำเหล่านี้เรียกเฉพาะ `mountModal()` เพื่ออัปเดตหน้าต่างเวิร์กช็อปให้อยู่ที่เดิมเสมอ
+  3. เมื่อผู้เล่นกดปุ่มปิดหน้าต่างจริง (`#btn-close-workshop`, `#btn-cancel-workshop` หรือคลิก backdrop) `closeModal()` จะทำหน้าที่ลบ Modal ออก และเรียก `onRefresh()` เพื่อรีเฟรชคลังและหน้าจอสัตว์เลี้ยงในตอนนั้นอย่างปลอดภัย
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run test:enhance-anim`: ผ่าน 100%
+  - `npm run test:equipment-phase3`: ผ่าน 100%
+  - `npm run test:crafting`: ผ่าน 100%
+  - `npm run build`: Production Build สำเร็จ 100% (1.88s)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/workshop_modal.ts`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+## [Backup #129] — วันที่ 2026-11-11 เวลา 01:05:00
+- **คำสั่งจาก Game Director:**
+  - ปรับปรุง UI/UX ของหน้าแท็บ "✨ สลักมนตรา (Enchant)" ให้ดูเป็นระเบียบ สวยงาม และเป็นมืออาชีพยิ่งขึ้น (อ้างอิงภาพหน้าจอ `media_1794333469460_2bc01b10.jpg`)
+- **สรุปผลการปรับปรุง UI/UX (Enchant Tab Modernization):**
+  1. **แผงสถานะและแถบความคืบหน้าช่องมนตรา (Milestone Status Header & Visual Stepper):**
+     - ตกแต่งด้วยธีมมนต์อาคมสีม่วงเรืองแสง (`#8e24aa`, `#ce93d8`) พร้อม Badge จำนวนช่องที่ปลดล็อก `0 / 4 ช่องปลดล็อก`
+     - เพิ่มแถบ Visual Stepper 4 โหนดแสดงตำแหน่ง Milestone (+3, +6, +9, +12) โดยช่องเป้าหมายถัดไปจะกะพริบแจ้งเตือนอย่างสวยงาม (`nextTargetGlow`)
+  2. **แบนเนอร์แจ้งเตือนพร้อมปุ่มลัด (Guidance Alert & Zero-Friction CTA):**
+     - ปรับกรอบแจ้งเตือน `⚠️ ต้องการการเสริมพลังระดับ +3` ให้เด่นชัดและดูสะอาดตา
+     - เพิ่มปุ่มลัด `[🔨 ไปเสริมพลังสู่ +3 ทันที]` เพื่อให้นำทางไปยังแท็บเสริมพลังได้ในคลิกเดียวโดยไม่ต้องคลิกเลือกแท็บเอง
+  3. **โครงสร้างการ์ด 4 ช่องสลักมนตราแบบ 2x2 Grid (`.enchant-milestone-slots-grid`):**
+     - ปรับการแสดงผลจากเดิมที่เป็นข้อความแนวตั้งธรรมดา ให้เป็นการ์ดเบ้าหลอมมนตรา (Arcane Sockets) จัดวาง 2 คอลัมน์ 2 แถวอย่างเป็นระเบียบ
+     - **ช่องล็อก (Locked Slot):** กรอบเส้นประสีเข้ม มีไอคอนแม่กุญแจขนาดพอเหมาะ ป้ายบอกระดับที่ต้องใช้ (`ปลดที่ +X`) และข้อความระบุจำนวนระดับที่ขาดอยู่อย่างชัดเจน
+     - **ช่องว่าง (Empty Slot):** กรอบสีม่วงเรืองแสง มีไอคอนประกายดาว (`sparkleAnim`) และข้อความแจ้งพร้อมรับการสลักมนตรา
+     - **ช่องที่มีออปชั่น (Active Slot):** การ์ดธีมอาคมสีม่วง แสดงชื่อออปชั่น ค่าสลัก Min-Max Fair Play, ป้ายระบุขนาดสัตว์เลี้ยง (S/M/L Synergy), และปุ่มล็อกออปชั่นที่ขวาล่าง
+  4. **กล่องสรุปกฎกติกา (Fair Play Enchant Rules Panel):**
+     - ปรับจากข้อความยาวพืด ให้เป็นกล่องชิปข้อมูล 3 ข้อ (Milestone ทุกๆ +3, Min-Max โปร่งใส, Pet Size Synergy) อ่านง่าย สบายตา
+  5. **การตรวจสอบและ Build (Verification):**
+     - `npm run typecheck`: ผ่าน 0 errors
+     - `npm run test:enhance-anim`: ผ่าน 100%
+     - `npm run test:equipment-phase3`: ผ่าน 100%
+     - `npm run test:crafting`: ผ่าน 100%
+     - `npm run build`: Production Build สำเร็จ 100% ปราศจาก Warning (1.86s)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/workshop_modal.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+## [Backup #130] — วันที่ 2026-11-11 เวลา 22:12:00
+- **คำสั่งจาก Game Director:**
+  - เปลี่ยนแถบเมนูแนวนอนด้านบน (`.core-nav-tabs` ที่เดิมล้นแนวจนเกิด Scrollbar) ให้เป็น **Menu Sidebar** ด้านซ้ายที่ดูเรียบร้อย เป็นระเบียบ และสวยงาม
+- **แนวทางการแก้ไข (Menu Sidebar & Core Shell Layout):**
+  1. **แยกโครงสร้างเมนูออกจาก Header (Data-Driven Grouped Sidebar) ใน `src/ui/header.ts`:**
+     - นำ `<nav class="core-nav-tabs">` ออกจาก `renderHeaderHtml()` ให้ส่วนหัวเหลือเฉพาะปุ่มเปิดเมนูบนมือถือ (`#btn-mobile-menu-toggle`), ข้อมูลผู้เล่น (Avatar / Level / EXP), แถบทรัพยากร (`.currencies-cluster`) และปุ่มรีเซ็ตเซฟ (`#btn-reset-save`)
+     - สร้าง `renderSidebarHtml(currentTab)` และ `renderCoreShellHtml(currentTab)` จัดกลุ่มเมนูทั้งหมด 9 แท็บออกเป็น 4 หมวดหมู่ใน `buildSidebarNavGroups()`:
+       1. **ผจญภัย & ประลอง (`adventure`):** ด่านผจญภัย (`campaign`), ประลอง Sandbox (`sandbox`)
+       2. **สัตว์เลี้ยง & ฝึกฝน (`pets`):** สัตว์เลี้ยง (`heroes`), กระดานสกิล (`skill_board`), ตู้ฟักไข่ (`incubator`)
+       3. **คลัง & สารานุกรม (`archive`):** คลังเก็บของ (`inventory`), สมุดสะสม (`codex`), ตารางธาตุ (`elements`)
+       4. **เครื่องมือ & สตูดิโอ (`studio`):** จัดการสไปรต์ (`sprites`)
+     - รองรับการย่อ/ขยาย Sidebar บนเดสก์ท็อป (`248px` ↔ Icon Rail `72px`) ผ่านปุ่ม `#btn-toggle-sidebar` พร้อมบันทึกสถานะลง `localStorage` (`animalia_sidebar_collapsed`) แบบปลอดภัยและสลับสถานะทันทีโดยไม่ทำลาย `#core-tab-content` รวมถึงคงป้ายแจ้งเตือน (`.tab-alert-dot`) เมื่อย่อแถบ
+     - รองรับ Mobile/Tablet Drawer (`<= 960px`) พร้อม Backdrop (`#sidebar-mobile-backdrop`), ปุ่มปิด (`#btn-close-mobile-sidebar`) และการกด `Escape` ปิด Drawer
+     - คง class `.nav-tab-btn` และ `data-tab="..."` ทั้งหมดไว้ตามเดิมเพื่อให้ลิงก์ข้ามแท็บจากหน้าอื่น (เช่น ปุ่มไปคลังเก็บของใน `heroes_view.ts`) ทำงานได้ครบถ้วน
+  2. **เชื่อม Core App Shell ใน `src/main.ts`:**
+     - เปลี่ยน `renderApp()` เมื่อ `state.screen === 'core_loop'` ให้เรนเดอร์ผ่าน `renderCoreShellHtml(state.currentTab)` และสลับคลาส `is-core-shell` บน `#app` เพื่อคงความกว้างฉากต่อสู้ (`#app` ที่ `max-width: 1280px`) ไว้เหมือนเดิมทุกประการ
+  3. **จัดสไตล์ธีม RPG อบอุ่นและ Responsive ใน `src/style.css`:**
+     - ขยาย `#app.is-core-shell` สูงสุด `1640px` เพื่อรองรับ Sidebar ด้านซ้ายแบบ Sticky (`position: sticky; top: 0; height: 100vh`) ร่วมกับ `.core-main-column`
+     - เพิ่ม Responsive Safeguards ให้ `.skill-board-main-layout.mastery-3panel` ปรับสัดส่วนคอลัมน์อัตโนมัติที่ `<= 1460px`, `<= 1240px` และ `<= 1100px` เพื่อไม่ให้กระดาน Skill Tree ถูกบีบเมื่อกาง Sidebar
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build สำเร็จ (`✓ built in 10.53s`)
+  - `npm run test:battle-ui`: ผ่าน 100%
+  - `npm run test:skill-state`: ผ่าน 100%
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run test:campaign`: ผ่าน 100%
+  - `npm run test:skills`: ผ่าน 100%
+  - `npm run test:codex`: ผ่าน 100%
+  - `npm run test:save`: ผ่าน 100%
+  - ตรวจสอบโครงสร้าง DOM HTML ของ Sidebar (`renderCoreShellHtml` / `renderSidebarHtml` / `renderHeaderHtml`): ผ่านครบทั้ง 4 หมวดหมู่ 9 แท็บ
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/header.ts`
+  - `src/main.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+## [Backup #131] — วันที่ 2026-11-11 เวลา 22:26:00
+- **คำสั่งจาก Game Director:**
+  - ปรับหน้าแท็บอุปกรณ์สวมใส่ (อ้างอิงภาพ `media_1794410109187_a301d42b.jpg`) จากเดิมที่เป็นการ์ดใหญ่ 2x2 ให้เป็นช่องไอคอนไอเท็มขนาดเล็ก และมีช่องข้อมูลกับช่องดำเนินการทางขวามือ วาง Layout ให้สวยงาม เป็นระเบียบ ดูง่าย สบายตา แยกหมวดหมู่ชัดเจน เข้าใจง่าย
+- **แนวทางการแก้ไข (Equipment Tab Compact Icon Slots + Right Inspector Redesign):**
+  1. **จัดแยกหมวดหมู่ Quick Toolbar และพื้นที่ 2 คอลัมน์ (Split Workspace) ใน `src/ui/heroes_view.ts`:**
+     - แบ่งปุ่มคำสั่งด่วนด้านบนเป็น 2 กลุ่มซ้าย/ขวา (`จัดการชุดสวมใส่` กับ `คลังเก็บของ & โต๊ะคราฟท์`)
+     - สร้างพื้นที่ `.equip-workspace-split`:
+       - **ด้านซ้าย (`.equip-slots-left-pane`):** แสดงช่องไอคอนขนาดกะทัดรัด (`62×62px` `.equip-slot-icon-tile`) แยกตาม 2 หมวดหมู่ใน `EQUIPMENT_SLOT_CATEGORIES` ได้แก่ **⚔️ เครื่องสวมใส่หลัก** (`กำไล`, `สร้อยคอ`) และ **💍 แหวนมนตรา** (`แหวนซ้าย`, `แหวนขวา`) พร้อมเก็บ state ช่องที่เลือกใน `petViewState.selectedEquipmentSlot`
+       - **ด้านขวา (`#equip-inspector-panel` — `renderEquipmentInspectorPanelHtml`):** แสดงข้อมูลแยกส่วนชัดเจน (บริบทช่องที่เลือก, ชื่อ/แร็งค์/ชุดเซ็ต/คำอธิบาย, `📊 ข้อมูลค่าสเตตัส` คำนวณยอดสุทธิรวมโบนัสตีบวกผ่าน `getAccessoryTotalStats`, `✨ ออปชั่นมนตราอาคม`, `🛡️ ข้อมูลชุดเซ็ต` หรือคำแนะนำ + จำนวนชิ้นพร้อมใส่ในคลังกรณีช่องว่าง) พร้อมส่วน **`⚙️ ช่องดำเนินการ`** ด้านล่าง (`ตีบวก / ลงมนตรา`, `เปลี่ยน`, `ถอด` หรือ `เลือกสวมใส่ในช่องนี้`, `ไปโต๊ะคราฟท์`)
+       - รองรับการคลิกสลับช่องไอคอนทางซ้ายเพื่ออัปเดตแผงข้อมูลและปุ่มดำเนินการทางขวาแบบ Real-time โดยไม่รีเฟรชทั้งหน้า
+     - จัดวางการ์ดสรุปพลังรวม (`📊 สเตตัสรวมจากเครื่องประดับทั้งหมด`) และการ์ดเซ็ตโบนัส (`✨ ชุดเซ็ตโบนัส`) ด้านล่างเป็นกริด 2 คอลัมน์ (`.equipment-summary-dual-grid`)
+  2. **แก้ไขพื้นหลังสีเขียวทึบจากการชนคลาส Rarity และตกแต่ง Layout ใน `src/style.css`:**
+     - เปลี่ยนมาใช้คลาสตัวพิมพ์เล็ก `.rarity-b/a/s/ss` ร่วมกับกรอบมืดโทน RPG เพื่อไม่ให้ชนกับ `.rarity-B` พื้นหลังสีเขียวทึบระดับโกลบอล
+     - กำหนดสไตล์โทนสบายตาให้กับ `.equip-slots-left-pane`, `.equip-slot-icon-tile`, `.equip-inspector-card`, `.equip-inspector-actions-box`, `.equipment-summary-dual-grid` และ Responsive Breakpoints (`1220px`, `980px`, `560px`)
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build สำเร็จ (`✓ built in 9.39s`)
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run test:equipment`, `test:equipment-phase2`, `test:equipment-phase3`, `test:equipment-phase4`, `test:equipment-phase5`, `test:equipment-phase6`: ผ่านครบทุกชุด (exit code 0)
+  - ตรวจสอบโครงสร้าง HTML ของแท็บอุปกรณ์ (`verify_hero_equipment_split.ts`): ผ่านครบทั้ง 2 หมวดหมู่ 4 ช่องไอคอน แผงข้อมูล และช่องดำเนินการด้านขวา
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/heroes_view.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #132] - ย้ายโต๊ะคราฟท์และเมนูย่อยเข้าสู่ Menu Sidebar พร้อมหน้าทำงาน Split View (ไอคอนซ้าย + ข้อมูลและปุ่มดำเนินการขวา)
+- **สถานะ:** เสร็จสมบูรณ์ 100%
+- **ขอบเขตการพัฒนา:**
+  1. **เพิ่มหมวดหมู่โต๊ะคราฟท์ & เมนูย่อยที่ชัดเจนใน Menu Sidebar (`src/ui/header.ts`, `src/main.ts`):**
+     - ขยาย `NavTab` ด้วยเมนูย่อย 4 รายการ (`workshop_craft`, `workshop_enhance`, `workshop_enchant`, `workshop_salvage`) พร้อมตัวช่วย `navTabToWorkshopTab`, `workshopTabToNavTab`, `isWorkshopNavTab`
+     - จัดทำกลุ่มเมนูย่อย `⚒️ โต๊ะคราฟท์ & เวิร์กช็อป` ใน `renderSidebarHtml()` พร้อมปุ่มพับ/กาง `#btn-toggle-workshop-submenu` และรายการย่อยแบบ Tree (`📜 หลอมสร้าง`, `🔨 ตีบวกเสริมพลัง`, `✨ สลักมนตรา`, `♻️ ย่อยสลาย`) ที่ทำงานครบทั้งโหมด Desktop Expanded, Icon Rail 72px และ Mobile Drawer
+     - ลงทะเบียน `registerWorkshopRouteHandler` ใน `src/main.ts` และเรนเดอร์ `renderWorkshopPageHtml` / `bindWorkshopPageEvents` ในพื้นที่ `#core-tab-content` ด้านขวาของ Menu Sidebar รวมถึงส่งต่อคำสั่งลัดจาก `heroes_view.ts` และ `inventory_view.ts` (`openWorkshopModal`) ให้เปิดเข้าสู่หน้าเมนูย่อยด้านขวาพร้อมปุ่ม `← กลับหน้าก่อนหน้า` โดยยังคง Modal Fallback สำหรับเทสต์เดิม
+  2. **ปรับปรุงหน้าเมนูย่อยให้แสดงไอเท็มเป็นไอคอนด้านซ้าย & รายละเอียด/ปุ่มดำเนินการด้านขวา (`src/ui/workshop_modal.ts`):**
+     - หน้า **หลอมสร้าง (`Craft`)**: ปรับรายการสูตรทางซ้ายเป็นกริดไอคอนขนาดกะทัดรัด (`.craft-recipes-icon-grid` / `.craft-recipe-icon-tile`) แสดง Rank และสถานะวัตถุดิบครบ (`✓`/`!`) ส่วนด้านขวาแสดงผลลัพธ์ ตัวเลือกเสริมโชค เช็กลิสต์วัตถุดิบ และปุ่มหลอมสร้าง
+     - หน้า **ตีบวกเสริมพลัง (`Enhance`)**, **สลักมนตรา (`Enchant`)**, และ **ย่อยสลาย (`Salvage`)**: สร้าง `renderWorkshopSplitItemWorkspaceHtml` แสดงคลังเครื่องประดับทางซ้ายเป็นกริดไอคอนขนาดเล็ก (`.ws-items-icon-pane` / `.ws-icon-tile` แสดง Rank, `+ระดับ`, สถานะสวมใส่ `🐾`, ล็อก `🔒`, จำนวนมนตรา `✦`) พร้อมตัวกรองช่องสวมใส่ ส่วนด้านขวาแสดงการ์ดรายละเอียดไอเทมครบถ้วน (`.ws-selected-item-summary` + ค่าสเตตัสจริงจาก `getAccessoryTotalStats`) และกล่องดำเนินการ (`.ws-operation-card`)
+  3. **ตกแต่ง UI และการตอบสนองบนหน้าจอขนาดต่างๆ (`src/style.css`):**
+     - เพิ่มสไตล์ `.sidebar-workshop-parent`, `.sidebar-submenu-list`, `.workshop-page-shell`, `.workshop-page-header`, `.ws-split-workspace`, `.ws-items-icon-pane`, `.ws-icon-tile`, `.craft-recipe-icon-tile`, `.ws-selected-item-summary`, `.ws-operation-card` และ Responsive Breakpoints (`<= 1120px`, `<= 960px`, `<= 900px`)
+- **การตรวจสอบความถูกต้อง (Verification):**
+  - `npm run typecheck`: ผ่าน 0 errors
+  - `npm run build`: Production Build สำเร็จ (`✓ built in 10.31s`)
+  - `npm run test:crafting` (4 ชุดย่อย: Milestone Enchant, Phase 2, Phase 3, Phase 4): ผ่าน 100% (exit code 0)
+  - `npm run test:enhance-anim`: ผ่าน 100% (exit code 0)
+  - `npm run test:pet-state`, `test:equipment`, `test:equipment-phase3`, `test:equipment-phase4`, `test:equipment-phase5`, `test:equipment-phase6`, `test:storage`: ผ่านครบทุกชุด (exit code 0)
+  - ตรวจสอบโครงสร้าง HTML ของ Menu Sidebar, หน้า Workshop ทั้ง 4 เมนูย่อย และ Route Handler (`verify_workshop_sidebar.ts`): ผ่านครบทุกกรณี (exit code 0)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/header.ts`
+  - `src/ui/workshop_modal.ts`
+  - `src/main.ts`
+  - `src/style.css`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #133] 2026-11-11 — Battle HP Non-Negative Display & Snapshot Clamping
+- **สิ่งที่ทำ:** ป้องกันค่า HP ในฉากต่อสู้แสดงเป็นตัวเลขติดลบ (`< 0`) เมื่อตัวละครได้รับความเสียหายเกินค่า HP คงเหลือ ทั้งในหน้าจอ 1v1 และ 2v2 Grid รวมถึงตอนเล่นแอนิเมชันสกิล/ดาเมจและการอัปเดต DOM
+- **รายละเอียดสำคัญ:**
+  - `src/engine/combat.ts`: ปรับ `captureSnapshot()` ให้ clamp ค่า `hp` ด้วย `Math.max(0, f.hp)` โดยไม่กระทบการคำนวณดาเมจภายในรอบต่อสู้
+  - `src/engine/team_combat.ts`: ปรับ `captureSnapshot()` ให้ clamp ค่า `hp` ด้วย `Math.max(0, f.hp)` เช่นเดียวกัน
+  - `src/ui/battle_view.ts`: เพิ่มและ export helper `clampDisplayHp(hp)` พร้อมนำไปใช้ทั้งใน `adapt1v1BattleData`, `adapt2v2BattleData`, `renderPartyMemberCardHtml`, `renderArenaUnitHtml`, และ `renderTargetInfoPanelHtml`
+  - `src/main.ts`: นำเข้าและใช้ `clampDisplayHp` ใน `updateUnitOverheadDom`, `updatePartyCardBarsDom`, และ `updateTargetCardBarsDom`
+- **การตรวจสอบ:** `npm run typecheck`, `npm run build`, `npm run test:battle-ui` และสคริปต์ตรวจสอบ `verify_non_negative_battle_hp.ts` ผ่าน 100% (`exit 0`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/engine/combat.ts`
+  - `src/engine/team_combat.ts`
+  - `src/ui/battle_view.ts`
+  - `src/main.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #134] 2026-11-11 — Sprite Studio Stay-On-Page After Upload & Tab Persistence
+- **สิ่งที่ทำ:** แก้ไขปัญหาหน้าอัปโหลดรูปสัตว์เลี้ยง (`คลังสไปรต์` / `sprites`) ดีดกลับไปหน้า `ด่านผจญภัย` (`campaign`) ทุกครั้งหลังอัปโหลดรูปเสร็จสมบูรณ์ ให้รีเฟรชข้อมูลสไปรต์และอยู่หน้าเดิมต่อเนื่อง พร้อมจำแท็บล่าสุดข้ามการรีโหลดเบราว์เซอร์
+- **รายละเอียดสำคัญ:**
+  - `vite.config.ts`: เพิ่ม `handleHotUpdate` ใน `spriteStudioPlugin` เพื่อบล็อกไม่ให้การอัปเดตไฟล์ `src/ui/pet_sprites_manifest.json` ระหว่างอัปโหลดสั่ง Vite ทำ full-page HMR reload (เพราะฝั่งหน้าเว็บลงทะเบียนสไปรต์ทันทีผ่าน `registerDynamicPetSprite` อยู่แล้ว)
+  - `src/ui/header.ts`: เพิ่ม `NAV_TAB_LIST`, `ACTIVE_NAV_TAB_STORAGE_KEY`, `isValidNavTab`, `getStoredNavTab`, และ `persistActiveNavTab` สำหรับบันทึก/กู้คืนแท็บที่ใช้งานอยู่ใน `sessionStorage` (หากค่าไม่ถูกต้องจะ fallback กลับเป็น `campaign` อย่างปลอดภัย)
+  - `src/main.ts`: กำหนดค่าเริ่มต้น `state.currentTab` จาก `getStoredNavTab()` และเรียก `persistActiveNavTab(state.currentTab)` ภายใน `renderApp()` เพื่อให้ทั้ง Vite reload หรือการกด F5 รีเฟรชยังคงอยู่ที่หน้าเดิม
+  - `src/ui/sprite_studio_view.ts`: เพิ่ม `unitVersions`, `getSpriteAssetUrl()`, และ `bumpSpriteUnitVersion()` เพื่อทำ cache-busting (`?v=...`) ให้รูปที่อัปโหลดใหม่หรืออัปโหลดทับรีเฟรชแสดงผลทันทีโดยไม่ติด cache เดิม, ซิงก์สถานะล่าสุดผ่าน `syncSpriteStatus()` หลังบันทึกสำเร็จ, คงตำแหน่งเลื่อนจอ (`scrollY`), และซิงก์สถานะอัตโนมัติหากเปิดมาที่แท็บ `sprites` โดยตรง
+- **การตรวจสอบ:** `npm run typecheck` (0 errors), `npm run build` (`✓ built in 10.88s`), `npm run test:battle-ui` (ผ่าน 100%), และ `verify_sprite_upload_stay.ts` + `verify_non_negative_battle_hp.ts` ผ่านทั้งหมด (`exit 0`)
+- **ไฟล์ที่แก้ไข:**
+  - `vite.config.ts`
+  - `src/ui/header.ts`
+  - `src/main.ts`
+  - `src/ui/sprite_studio_view.ts`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+### [Backup #135] วันที่ 2026-11-17 เวลา 20:50:00 — เปลี่ยนสัตว์มายา SS ธาตุมืด สาย Supporter เป็น ราชาแมลงวัน "เบลเซบับ" (`beelzebub`)
+- **คำสั่งจาก Game Director:**
+  1. เปลี่ยนสัตว์มายา SS ธาตุมืด สาย Supporter จาก `cait_sith` เป็น ราชาแมลงวัน **"เบลเซบับ" (`beelzebub`)** ตามมาตรฐานสากล
+  2. ใช้แนวทาง Dark Siphon & Plague Cleansing Support (`lord_of_flies_feast` + ท่าไม้ตาย "งานเลี้ยงฝูงแมลงวันอเวจี")
+  3. ปรับค่า AGI = `80` และถัวเฉลี่ยสเตตัสที่เหลือให้อยู่ในงบประมาณ SS 182 แต้มอย่างเหมาะสม (`STR: 42 / AGI: 80 / STA: 60`)
+- **สรุปการเปลี่ยนแปลง:**
+  - `src/data/heroes.json`:
+    - เปลี่ยน Archetype `CAIT_SITH` ➔ `BEELZEBUB` (`[0.2308, 0.4396, 0.3296]`)
+    - แทนที่ `cait_sith` ด้วย `beelzebub` (`เบลเซบับ`, `SS`, `dark`, `Supporter`, `size: "M"`, `preferredRow: "back"`, `STR 42 / AGI 80 / STA 60`, `customMultipliers: { hp: 1.12, spd: 1.04 }`, `customSigMult: 0`, `defaultSkills: ["dark_m2", "dark_aoe", "medical_l", "medical_aoe"]`)
+  - `src/data/signature_descriptions.json` & `src/data/animal_lore.json`:
+    - อัปเดตคำอธิบายท่าไม้ตาย **"งานเลี้ยงฝูงแมลงวันอเวจี"** และตำนานราชาแมลงวันของ `beelzebub`
+  - `src/engine/combat.ts` & `src/engine/team_combat.ts`:
+    - Ability **`lord_of_flies_feast` ("ปีกจ้าวแมลงวันกลืนมลทิน"):** ต้านทานคำสาปและพิษ (`curse`, `poison`) 100%, เพิ่ม `FLEE +12%`, ต้นเทิร์นโอกาส 65% ล้างดีบัฟ 1 อย่าง (2v2 ช่วยล้างดีบัฟเพื่อนในทีมที่มีดีบัฟด้วย) + ฟื้น `+8 SP` + เร่งเกจ `+6`
+    - ท่าไม้ตาย **"งานเลี้ยงฝูงแมลงวันอเวจี":** ฮีลทั้งทีม 26% Max HP, กางเกราะ 16%, ล้าง 2 ดีบัฟ, บัฟ `ATK +20% & SPD +15%` (2 เทิร์น), ฟื้น `+12 SP` พร้อมดูด SP ศัตรู `-12 SP` และโอกาส 75% ติดตาบอด (`blind` 1 เทิร์น)
+  - `src/engine/save_manager.ts`:
+    - เพิ่ม Save Migration แปลง `cait_sith` ในเซฟเก่า (`ownedHeroes`, `shards`, `seenHeroes`, `claimedHeroResearch`, `activeTeam1v1`, `activeTeam2v2`) ➔ `beelzebub` อัตโนมัติโดยไม่สูญเสียข้อมูล
+  - `src/ui/battle_view.ts` & `src/ui/pet_sprites_manifest.json`:
+    - อัปเดต Emoji `beelzebub: '🪰'` และนำ `cait_sith` ออกจาก manifest (รอผู้ใช้อัปโหลดภาพสไปรท์ `beelzebub` ที่มีอยู่ผ่าน Sprite Studio)
+  - `src/sim/test_ss_supporters.ts`:
+    - อัปเดตรายชื่อ SS Supporters 11 ธาตุ และเพิ่มชุดทดสอบเฉพาะของ `beelzebub` ทั้งความคุ้มกัน Curse/Poison, Flee +12%, Turn-start cleanse/SP/gauge และ Signature ทั้ง 1v1 / 2v2
+- **การตรวจสอบ:** `test_ss_supporters.ts`, `npm run typecheck` (0 errors), `npm run test:save`, `npm run test:codex`, `npm run test:battle-ui`, และ `npm run build` (`✓ built in 2.66s`) ผ่าน 100%
+- **ไฟล์ที่แก้ไข:**
+  - `src/data/heroes.json`
+  - `src/data/signature_descriptions.json`
+  - `src/data/animal_lore.json`
+  - `src/engine/combat.ts`
+  - `src/engine/team_combat.ts`
+  - `src/engine/save_manager.ts`
+  - `src/ui/battle_view.ts`
+  - `src/ui/pet_sprites_manifest.json`
+  - `src/sim/test_ss_supporters.ts`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+### [Backup #136] วันที่ 2026-11-18 เวลา 20:40:00 — ระบบเผ่าสัตว์เลี้ยง (Pet Tribe System) เฟส 1: ฐานข้อมูล 7 เผ่า & กฎ Tribe Resonance
+- **คำสั่งจาก Game Director:**
+  - อนุมัติแผนระบบเผ่า 7 เผ่า, ออปชั่นรองเครื่องประดับสายเผ่า (เพิ่ม/ลดการโจมตี), ระบบพ้องเผ่าพันธุ์ (`Tribe Resonance`), และบทสอน/บทนำสำหรับผู้เล่น
+  - เริ่มดำเนินการใน **เฟส 1: ฐานข้อมูลเผ่าและระบบพื้นฐาน**
+- **สรุปการดำเนินงานในเฟส 1:**
+  1. **สร้างโมดูลกลาง `src/engine/pet_tribe.ts`:**
+     - นิยาม 7 เผ่าหลัก (`ALL_ANIMAL_TRIBES`): `predator` (🐺 เขี้ยวเล็บนักล่า), `beast` (🦌 จตุบาทพงไพร), `avian` (🦅 วิหคเวหา), `aquatic` (🦈 วารีสมุทร), `reptile` (🐉 เลื้อยคลานและมังกร), `insect` (🦂 แมลงและแมง), `spirit` (🔮 อสูรตำนานและภูต Void)
+     - เมตาข้อมูล `TRIBE_INFO_MAP`, `isValidTribe()`, `getTribeInfo()` (safe fallback ➔ `beast`), และป้าย `badgeHtml`
+     - ระบบคำนวณ **พ้องเผ่าพันธุ์ 2v2 (`computeTeamTribeResonance`)** รองรับทั้ง **Same-Tribe ×2** (7 รูปแบบเฉพาะเผ่า) และ **Mixed Synergy** (ต่างเผ่าผสานพลัง All Core Stats +3%)
+  2. **อัปเดตฐานข้อมูลครบ 100% (`src/data/heroes.json` & `src/data/enemies.json`):**
+     - เพิ่มฟิลด์ `"tribe"` ให้ฮีโร่ครบทั้ง **221 ตัว** (`predator: 35`, `beast: 60`, `avian: 33`, `aquatic: 32`, `reptile: 26`, `insect: 20`, `spirit: 15`)
+     - เพิ่มฟิลด์ `"tribe"` ให้ศัตรูแคมเปญครบทั้ง **25 ตัว** (`predator: 1`, `aquatic: 9`, `insect: 3`, `spirit: 12`)
+  3. **ส่งต่อข้อมูลเผ่าเข้าสู่สนามรบ (`src/engine/combat.ts` & `src/engine/team_combat.ts`):**
+     - เพิ่มฟิลด์ `tribe?: AnimalTribe` บน `FighterState`, `FighterSnapshot`, `createFighter`, และ `captureSnapshot` ทั้ง 1v1 และ 2v2 เพื่อพร้อมต่อยอดในเฟส 3 (คำนวณดาเมจเครื่องประดับและพ้องเผ่าพันธุ์) และเฟส 4 (UI ป้ายเผ่าและบทสอนผู้เล่น)
+  4. **ชุดทดสอบเฉพาะเฟส 1 (`src/sim/test_pet_tribe_phase1.ts` & `package.json`):**
+     - เพิ่มคำสั่ง `npm run test:tribe-phase1` ตรวจความถูกต้องทั้ง 246 ยูนิต, เมตาข้อมูล 7 เผ่า, สูตร Tribe Resonance และ Snapshots ในสนามรบ
+- **การตรวจสอบ:** `npm run typecheck` (0 errors), `npm run test:tribe-phase1` (ผ่าน 100%), `npm run test:battle-ui` (ผ่าน 100%), และ `npm run build` (`✓ built in 3.06s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/engine/pet_tribe.ts`
+  - `src/data/heroes.json`
+  - `src/data/enemies.json`
+  - `src/engine/combat.ts`
+  - `src/engine/team_combat.ts`
+  - `src/sim/test_pet_tribe_phase1.ts`
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+### [Backup #137] วันที่ 2026-11-18 เวลา 20:56:00 — ระบบเผ่าสัตว์เลี้ยง (Pet Tribe System) เฟส 2: ออปชั่นรองสลักมนตราเฉพาะเผ่า & Hard Caps
+- **คำสั่งจาก Game Director:**
+  - ดำเนินการต่อเนื่องใน **เฟส 2** เพื่อเพิ่มออปชั่นเพิ่ม/ลดดาเมจตามเผ่าไว้ใน **ออปชั่นรองจากการสลักมนตราเท่านั้น** (ไม่เพิ่มเซ็ตหรือแบบคราฟท์ใหม่)
+- **สรุปการดำเนินงานในเฟส 2:**
+  1. **อัปเกรดเอนจินเครื่องประดับ (`src/engine/equipment_manager.ts`):**
+     - เพิ่มแผนที่สเตตัส `tribeDamageBonus`, `tribeDamageReduction`, `sizeDamageBonus`, `sizeDamageReduction` และ Hard Caps (`TRIBE_DMG_BONUS_CAP_PCT = 50`, `TRIBE_DMG_RED_CAP_PCT = 45`, `SIZE_DMG_BONUS_CAP_PCT = 40`, `SIZE_DMG_RED_CAP_PCT = 40`)
+     - เพิ่ม **14 Tribe Enchant Affixes** (7 โจมตีเผ่าแร็งค์ B–SS `[6-9]/[9-13]/[13-16]/[16-22]%` เน้นช่อง `bracelet`/`ring` + 7 ป้องกันเผ่าแร็งค์ B–SS `[5-8]/[8-11]/[11-14]/[14-18]%` เน้นช่อง `necklace`/`ring`) ใน `ENCHANT_AFFIX_POOL` พร้อมระบบสุ่มถ่วงน้ำหนัก `categoryWeight` ให้สเตตัสหลักยังคงเป็นสัดส่วนใหญ่
+     - เพิ่มฟังก์ชันคำนวณรวม `computeHeroEquippedAccessoryStats`, `computeHeroTribeEnchantModifiers`, และ `computeEquipmentCombatModifiers` (พร้อมรายละเอียด `notes`) รวมถึงคำนวณคะแนนไอเทม (`calculateItemScore`)
+  2. **อัปเดตการแสดงผล UI (`workshop_modal.ts`, `inventory_view.ts`, `heroes_view.ts`, `style.css`):**
+     - เพิ่มป้ายสีเฉพาะเผ่า `.tribe-pill.tribe-<tribe>` และกรอบ `.tribe-synergy` ในหน้าสลักมนตรา (`Workshop`), คลังเครื่องประดับ (`Inventory`), หน้าตรวจอุปกรณ์ฮีโร่ (`Heroes View Inspector`), ตัวเลือกเครื่องประดับ (`Picker`), และการ์ดสรุปสเตตัสรวม **"⚔️/🛡️ โบนัสเพิ่ม-ลดดาเมจเฉพาะเผ่าและขนาด (Tribe & Size Modifiers)"**
+  3. **ชุดทดสอบเฉพาะเฟส 2 (`src/sim/test_pet_tribe_phase2.ts` & `package.json`):**
+     - เพิ่มคำสั่ง `npm run test:tribe-phase2` ตรวจครบ 14 Affix 7 เผ่า, Fair Play Min-Max, การสุ่มถ่วงน้ำหนัก 2,000 ออปชั่น (ค่าพลังหลัก 63.1%, ขนาด 9.8%, เผ่า 27.1%), เพดาน Hard Caps 4 ช่อง, ตัวคูณสุทธิ และการเรนเดอร์ UI
+- **การตรวจสอบ:** `npm run typecheck` (0 errors), `npm run test:tribe-phase2` (ผ่าน 100%), `npm run test:tribe-phase1` (ผ่าน 100%), `npm run test:equipment-phase3` (ผ่าน 100%), `npm run test:crafting` (ผ่าน 100%), และ `npm run build` (`✓ built in 3.11s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/engine/equipment_manager.ts`
+  - `src/ui/workshop_modal.ts`
+  - `src/ui/inventory_view.ts`
+  - `src/ui/heroes_view.ts`
+  - `src/style.css`
+  - `src/sim/test_pet_tribe_phase2.ts`
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+### [Backup #138] วันที่ 2026-11-18 เวลา 21:23:00 — ระบบเผ่าสัตว์เลี้ยง (Pet Tribe System) เฟส 3: เชื่อมระบบคำนวณดาเมจเผ่า-ขนาด และพ้องเผ่าพันธุ์เข้าสู่สนามรบ 1v1 & 2v2
+- **คำสั่งจาก Game Director:**
+  - ลุยต่อใน **เฟส 3** เพื่อเชื่อมตัวคูณดาเมจตามเผ่า/ขนาดจากออปชั่นรองเครื่องประดับ และระบบพ้องเผ่าพันธุ์ 2v2 (`Tribe Resonance`) เข้าสู่การต่อสู้จริง
+- **สรุปการดำเนินงานในเฟส 3:**
+  1. **เชื่อมตัวคูณ Tribe & Size Enchant Modifiers เข้าสู่ 1v1 (`src/engine/combat.ts`):**
+     - เรียกใช้ `computeEquipmentCombatModifiers` ในการโจมตี (`normal` / `skill` / `signature`) ทั้งโบนัสตีเผ่า/ขนาดของฝ่ายโจมตีและลดดาเมจตามเผ่า/ขนาดของฝ่ายรับ พร้อมบันทึกข้อความผลลัพธ์ลง `appliedEffects`
+     - เพิ่มฟิลด์ `tribeResonance?: TribeResonanceBonus | null` บน `TeamSnapshot` เพื่อส่งข้อมูลพ้องเผ่าพันธุ์ไปยัง Replay และ Battle UI
+  2. **เชื่อมระบบ 2v2 (`src/engine/team_combat.ts`):**
+     - เพิ่ม `applyTribeResonanceToSquad` ใน `TeamBattleSession` ทำงานร่วมกับทุกโบนัสของทั้ง 7 เผ่า (`Same-Tribe ×2`) และ `Mixed Synergy` (`+3% All Core Stats`), รองรับทั้งสเตตัสฐาน (`hpMult`, `atkMult`, `defMult`, `spdMult`, `spdBonus`, `spBonus`, `spRegenPerTurn`, `criBonus`, `criDmgBonus`, `abBonus`, `fleeBonus`, `hitBonus`, `startGaugeBonus`) และกลไกในเทิร์นจริง (`statusResistPct` ของ Reptile ×2, `statusChanceBonus` ของ Insect ×2, `signatureDmgMult` ของ Spirit ×2)
+     - เพิ่ม `computeEquipmentCombatModifiers` ลงใน `computeTeamHitDamage` เพื่อให้สกิลโจมตีปกติ, สกิลใช้งาน และท่าไม้ตาย 2v2 ได้รับโบนัส/การป้องกันตามเผ่าและขนาดครบถ้วน พร้อมแนบ `tribeResonance` ลงใน `captureSnapshot()`
+  3. **ชุดทดสอบเฉพาะเฟส 3 (`src/sim/test_pet_tribe_phase3.ts` & `package.json`):**
+     - เพิ่มคำสั่ง `npm run test:tribe-phase3` ทดสอบเปรียบเทียบดาเมจจริง 1v1/2v2, พ้องเผ่าทั้ง 7 รูปแบบ + Mixed Synergy, ท่าไม้ตาย Spirit ×2 และการจำลอง 2v2 เต็มแมตช์จนจบ
+- **การตรวจสอบ:** `npm run typecheck` (0 errors), `npm run test:tribe-phase3` (ผ่าน 100%), `npm run test:tribe-phase2` (ผ่าน 100%), `npm run test:tribe-phase1` (ผ่าน 100%), `npm run test:battle-ui` (ผ่าน 100%), และ `npm run build` (`✓ built in 2.84s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/engine/combat.ts`
+  - `src/engine/team_combat.ts`
+  - `src/sim/test_pet_tribe_phase3.ts`
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+### [Backup #139] วันที่ 2026-11-18 เวลา 21:35:00 — ระบบเผ่าสัตว์เลี้ยง (Pet Tribe System) เฟส 4: UI/UX ป้ายเผ่า, ตัวกรอง, แสดงผลสนามรบ & บทสอน/คู่มือผู้เล่น
+- **คำสั่งจาก Game Director:**
+  - ลุยต่อใน **เฟส 4** เพื่อเพิ่มการแสดงผลป้ายเผ่า, ตัวกรอง 7 เผ่า, สถานะพ้องเผ่าพันธุ์ในหน้าจัดทีม/ด่าน/สนามรบ 2v2 และบทสอน/บทนำสำหรับผู้เล่น
+- **สรุปการดำเนินงานในเฟส 4:**
+  1. **สร้างบทสอนและคู่มือระบบเผ่า (`src/ui/tribe_guide_modal.ts` & `src/engine/save_manager.ts`):**
+     - เพิ่มฟิลด์ `tutorialFlags?: { tribeGuideSeen?: boolean }` บน `PlayerSaveData` พร้อม default และ migration fallback ใน `save_manager.ts`
+     - สร้างหน้าต่าง **`tribe_guide_modal.ts`** (`renderTribeGuideModalHtml`, `openTribeGuideModal`, `maybeAutoOpenTribeGuide`) อธิบายครบทั้ง **7 เผ่าสัตว์เลี้ยง**, กฎ **พ้องเผ่าพันธุ์ 2v2 (`Same-Tribe ×2` และ `Mixed Synergy +3% All Core Stats`)**, กฎ **ออปชั่นรองเครื่องประดับสายเผ่า (Enchant Sub-Stats ONLY, Cap +50% / 45%)**, และเปิดแนะนำอัตโนมัติครั้งแรกเมื่อเข้าหน้าคลังสัตว์เลี้ยง พร้อมปุ่มเปิดดูซ้ำ `[📘 คู่มือ 7 เผ่า]` ในทุกหน้าที่เกี่ยวข้อง
+  2. **ป้ายเผ่า, ตัวกรอง 7 เผ่า และแบนเนอร์พ้องเผ่าพันธุ์ across UI Modules:**
+     - `src/ui/heroes_view.ts`: เพิ่มตัวกรอง `#roster-filter-tribe`, รองรับค้นหาตามชื่อเผ่า, ป้าย `.pet-card-tribe-tag` บนการ์ด, `.pet-tribe-badge` ในหน้ารายละเอียด + Overview, และปุ่ม `#btn-open-tribe-guide`
+     - `src/ui/codex_view.ts`: เพิ่มตัวกรอง `#select-codex-tribe`, ป้าย `.card-tribe-badge` บนการ์ด Bestiary และ `.pet-tribe-badge` ในหน้าข้อมูลวิจัย
+     - `src/ui/campaign_view.ts`: แสดงไอคอนเผ่าศัตรู (`.chip-tribe`) บนการ์ดด่านแผนที่, แสดงป้ายเผ่าและขนาดศัตรูใน Briefing Modal, และแบนเนอร์ **พ้องเผ่าพันธุ์ 2v2** สดพร้อมปุ่มคู่มือ
+     - `src/ui/workshop_modal.ts`: เพิ่มปุ่ม `.btn-workshop-tribe-guide` ในแท็บสลักมนตรา (Enchant)
+     - `src/ui/battle_view.ts` & `src/main.ts`: ส่งต่อ `tribe` ใน `BattleFighterViewData`, แสดง `.card-tribe-badge` บนการ์ดปาร์ตี้, `.unit-tribe-mini-badge` ในสนามรบ, `.pet-tribe-badge` บน Target Info Panel, และแสดงแถบ `.arena-resonance-hud` บนสนามรบ 2v2 รวมถึงแสดง Live Tribe Resonance Banner ในหน้าจัดทีม Arena Sandbox
+     - `src/style.css`: เพิ่มสไตล์สีแยก 7 เผ่า, `.tribe-resonance-banner`, `.arena-resonance-hud`, และ `.tribe-guide-modal`
+  3. **ชุดทดสอบเฉพาะเฟส 4 (`src/sim/test_pet_tribe_phase4.ts` & `package.json`):**
+     - เพิ่มคำสั่ง `npm run test:tribe-phase4` ตรวจสอบคู่มือระบบเผ่า, `tutorialFlags`, UI ทั้ง Heroes / Codex / Campaign / Workshop / Battle View 1v1 & 2v2
+- **การตรวจสอบ:** `npm run typecheck` (0 errors), `npm run test:tribe-phase4` (ผ่าน 100%), `npm run test:tribe-phase3` (ผ่าน 100%), `npm run test:tribe-phase2` (ผ่าน 100%), `npm run test:tribe-phase1` (ผ่าน 100%), `npm run test:battle-ui` (ผ่าน 100%), `npm run test:codex` (ผ่าน 100%), และ `npm run build` (`✓ built in 2.86s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/tribe_guide_modal.ts`
+  - `src/engine/save_manager.ts`
+  - `src/ui/heroes_view.ts`
+  - `src/ui/codex_view.ts`
+  - `src/ui/campaign_view.ts`
+  - `src/ui/workshop_modal.ts`
+  - `src/ui/battle_view.ts`
+  - `src/main.ts`
+  - `src/style.css`
+  - `src/sim/test_pet_tribe_phase4.ts`
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+### [Backup #140] วันที่ 2026-11-18 เวลา 21:48:00 — ระบบอนิเมชั่นเอฟเฟคสกิลแฟนตาซี (Skill VFX System) เฟส 1: คลังรูปทรง Canvas Primitives 40 รูปแบบ & พาเลตสีใหม่
+- **คำสั่งจาก Game Director:**
+  - ดำเนินการใน **เฟส 1** เพื่อขยายคลังรูปทรง VFX และปรับโทนสีบน Canvas (`arena_canvas.ts`) รองรับเอฟเฟคเฉพาะของทั้ง 11 ธาตุและ 6 สายไร้ธาตุ
+- **สรุปการดำเนินงานในเฟส 1:**
+  1. **อัปเกรด `src/ui/arena_canvas.ts`:**
+     - ปรับพาเลตสีธาตุลม (`ELEMENT_CANVAS_COLORS.wind`) เป็นโทน **เทาเงิน-ขาว (`#78909c` / `#cfd8dc` / `#ffffff`)** ให้เข้ากับคลื่นใบมีดลมและพายุ
+     - ขยาย **`ProjectileStyle` ครบ 15 รูปแบบ**: `fireball` (ลูกไฟเปลวเพลิง), `crescent_blade` (ใบมีดลมพระจันทร์เสี้ยวสีเทา), `water_droplet`, `ice_lance`, `snowflake`, `poison_needle`, `rock_boulder`, `vine_drain`, `leaf_petal`, `alcohol_drop`, `sand_blast`, `spirit_pulse` พร้อมระบบหางอนุภาค (Trail) เฉพาะแต่ละทรง
+     - ขยาย **`BeamWaveKind` ครบ 15 รูปแบบ**: `volcano` (ปล่องภูเขาไฟปะทุ), `tsunami` (คลื่นยักษ์ 2 ชั้น), `tornado` (พายุทอร์นาโด 5 วงรีหมุนเกลียว), `quake_fissure` (รอยแยกแผ่นดินไหว + เสาหินหนาม), `blizzard`, `vine_snare`, `toxic_cloud`, `void_hole`, `helix_beam`, `holy_judgement`, `siphon_tether` (พร้อมทรงเดิม 4 แบบ)
+     - เพิ่ม **`SpecialImpactStyle` ครบ 10 รูปแบบ & `spawnSpecialImpact()`**: `fang_bite`, `triple_claw`, `shadow_clone`, `golden_bell`, `yata_mirror`, `smoke_bomb`, `shield_bash`, `sinkhole_trap`, `trap_snare`, `crimson_rage`
+     - รองรับ `colorOverride` และ `setUnitCenterOverride` / `stepAndRenderForTest` สำหรับการทดสอบแบบ Headless
+  2. **ชุดทดสอบเฉพาะเฟส 1 (`src/sim/test_skill_vfx_phase1.ts` & `package.json`):**
+     - เพิ่มสคริปต์ `npm run test:vfx-phase1` ตรวจสอบการวาดรูปทรงครบทั้ง 15 Projectile + 15 Beam/Wave + 10 Special Impacts บน Mock Canvas 2D Context
+- **การตรวจสอบ:** `npm run typecheck` (0 errors), `npm run test:vfx-phase1` (ผ่าน 100%), `npm run test:battle-ui` (ผ่าน 100%), และ `npm run build` (`✓ built in 2.88s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/arena_canvas.ts`
+  - `src/sim/test_skill_vfx_phase1.ts`
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+### [Backup #141] วันที่ 2026-11-18 เวลา 21:52:00 — ระบบอนิเมชั่นเอฟเฟคสกิลแฟนตาซี (Skill VFX System) เฟส 2: แมปครบทั้ง 85 สกิล + คีย์เวิร์ดท่าไม้ตาย & Combat Choreography
+- **คำสั่งจาก Game Director:**
+  - ลุยต่อใน **เฟส 2** เพื่อแมปรูปทรงเอฟเฟคใหม่ครบทั้ง 85 สกิล (11 ธาตุ + 6 สายไร้ธาตุ), คีย์เวิร์ดท่าไม้ตาย และเชื่อมเข้าสู่จังหวะออกท่าต่อสู้จริง
+- **สรุปการดำเนินงานในเฟส 2:**
+  1. **แมปรายสกิลครบ 100% (`src/ui/battle_view.ts`):**
+     - เพิ่มฟิลด์ `renderProjectileStyle`, `renderBeamKind`, `specialImpact`, และ `colorOverride` บน `ActionVfxProfile` (รักษา backward compatibility กับเทสต์ `test_battle_ui`)
+     - ขยายและส่งออก `SKILL_VFX_PROFILES` ครอบคลุมครบทั้ง **85 สกิล** ใน `skills.json` อาทิ `fire_s -> fireball`, `fire_m1 -> fang_bite`, `fire_l -> volcano`, `wind_s -> crescent_blade` (สีเทาเงิน), `wind_l -> tornado`, `water_l -> tsunami`, `earth_l -> quake_fissure`, `ice_m1 -> ice_lance`, `plant_s -> vine_drain + siphon_tether`, `poison_s -> poison_needle`, `dark_l -> void_hole`, `light_m1 -> holy_judgement`, `psychic_m1 -> helix_beam`, `secret_s -> alcohol_drop`, `secret_m1 -> yata_mirror`, `defense_s -> golden_bell`, `trick_aoe -> smoke_bomb`, `catalyst_l -> crimson_rage`
+     - อัปเกรด `SIGNATURE_KEYWORD_PROFILES` และ `inferBeamKindFromElement` ให้ท่าไม้ตายและท่า AoE เลือกใช้รูปทรงใหม่ตรงตามชื่อ
+  2. **เชื่อมจังหวะออกท่าจริงทั้งโจมตีและสนับสนุน (`src/main.ts`):**
+     - อัปเดตสาย `projectile`, `beam_wave`, `multi_strike`, `melee_rush`, `heavy_impact`, และ `support_aura` ให้เรียก `renderProjectileStyle`, `renderBeamKind`, `specialImpact` (`spawnSpecialImpact`) และ `colorOverride` ครบทั้งสกิลโจมตีและสกิลบัฟ/ฮีล/ดีบัฟ
+  3. **ชุดทดสอบเฉพาะเฟส 2 (`src/sim/test_skill_vfx_phase2.ts` & `package.json`):**
+     - เพิ่มสคริปต์ `npm run test:vfx-phase2` ตรวจครบ 85/85 สกิลใน `skills.json`, ตรวจสอบโปรไฟล์รายสกิล, และจำลองยิงเอฟเฟคจริงทั้ง 85 สกิลผ่าน `ArenaCanvasController` บน Mock Canvas 2D Context
+- **การตรวจสอบ:** `npm run typecheck` (0 errors), `npm run test:vfx-phase2` (ผ่าน 100% ครบ 85 สกิล), `npm run test:vfx-phase1` (ผ่าน 100%), `npm run test:battle-ui` (ผ่าน 100%), และ `npm run build` (`✓ built in 2.96s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/battle_view.ts`
+  - `src/main.ts`
+  - `src/sim/test_skill_vfx_phase2.ts`
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+
+---
+
+### [Backup #142] วันที่ 2026-11-18 เวลา 21:55:00 — ระบบอนิเมชั่นเอฟเฟคสกิลแฟนตาซี (Skill VFX System) เฟส 3: ทดสอบ Stress, แก้บั๊ก Pool Saturation & ส่งมอบงานทั้งหมด
+- **คำสั่งจาก Game Director:**
+  - ลุยต่อใน **เฟส 3** พร้อมทดสอบคำสั่ง, หาบั๊ก, และตรวจความเรียบร้อยก่อนส่งมอบงานทั้งหมด
+- **บั๊กและการปรับปรุงที่ตรวจพบและแก้ไขในเฟส 3 (`src/ui/arena_canvas.ts`):**
+  1. **`clearAllParticles()` & `stop()` Reset Leakage:** เดิม `clearAllParticles()` ไม่ได้เคลียร์ `this.specialEffects` และ `stop()` ไม่ได้เรียก `clearAllParticles()` ทำให้อาจมีเอฟเฟคค้างข้ามแมตช์เมื่อรีสตาร์ตหรือออกจากสนาม ➔ แก้ไขให้ `clearAllParticles()` ล้าง `specialEffects` + รีเซ็ต `ambientTimer = 0` และให้ `stop()` เรียก `clearAllParticles()` ทุกครั้ง
+  2. **Pool Saturation Drop (`3x` Speed / Multi-Target AoE):** เดิม `allocSlashArc`, `allocProjectile`, `allocBeamWave`, และ `allocSpecialEffect` คืนค่า `null` เมื่อ Pool เต็ม ทำให้อาจมีบางท่าดรอปเอฟเฟคเมื่อร่ายเร็ว 3x ➔ ปรับเป็นวนนำช่องที่ใกล้หมดอายุที่สุด (`elapsed / duration` หรือ `life / maxLife` สูงสุด) มาใช้ซ้ำอย่างปลอดภัย ไม่หล่นหายและไม่รั่วไหล
+  3. **การป้องกันค่า `dt` ผิดปกติ & Helper ตรวจสอบ:** เพิ่มการตรวจ `Number.isFinite(rawDt) && rawDt > 0` ใน `update()` และเพิ่ม `getActivePoolCounts()` สำหรับตรวจวัดความสะอาดของ Pool
+- **ชุดทดสอบเฉพาะเฟส 3 (`src/sim/test_skill_vfx_phase3.ts` & `package.json`):**
+  - เพิ่มสคริปต์ `npm run test:vfx-phase3` ทดสอบยิงเอฟเฟค 120 คำสั่งต่อเนื่อง (Pool Saturation + Expiry กลับเป็น 0), ทดสอบ `ctrl.stop()` + `dt = NaN/-0.5/0`, จำลอง Replay แมตช์จริง 1v1 (`BattleSession`) และ 2v2 (`TeamBattleSession`) ทุก `TurnEvent` ผ่าน `ArenaCanvasController`, และตรวจสอบ Signature ของทั้ง **246 ยูนิต** (221 ฮีโร่ + 25 ศัตรู)
+- **การตรวจสอบหลังแก้ไขโค้ดครั้งสุดท้ายครบทุกชุด:**
+  - `npm run typecheck`: ผ่าน (0 errors)
+  - `npm run test:vfx-phase3`, `test:vfx-phase2`, `test:vfx-phase1`: **ผ่าน 100%**
+  - `npm run test:tribe-phase4`, `test:tribe-phase3`: **ผ่าน 100%**
+  - `npm run test:battle-ui`, `test:codex`, `test:crafting`: **ผ่าน 100%**
+  - `npm run build`: ผ่าน (`✓ built in 2.89s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/arena_canvas.ts`
+  - `src/sim/test_skill_vfx_phase3.ts`
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #143] วันที่ 2026-11-18 เวลา 23:55:00 — ปรับระดับบอสด่าน 2-10 (เลเวียธาน) เป็น Lv.9 เพิ่มความตึงมือ
+- **คำสั่งจาก Game Director:**
+  - ปรับระดับความยากของบอสด่าน 2-10 (`stage_2_10` - มหาวิหารจ้าวสมุทรเลเวียธาน) โดยเพิ่มเลเวลของบอส `leviathan` (Rank SS) เป็น **Lv.9** เพื่อให้เก่งขึ้นและมีความยากพอตึงมือ
+- **การปรับปรุงข้อมูล & การทดสอบ (`src/data/stages.json`, `src/sim/test_campaign.ts`):**
+  1. **`src/data/stages.json` (`stage_2_10`):** ปรับ `enemies[1]` (`"heroId": "leviathan"`, `"stars": 1`, `"customSkills": ["water_m1", "water_l", "martial_m1", "catalyst_l"]`) จาก `"level": 5` เป็น **`"level": 9`** (คู่กับ `trench_angler` Lv.6, `"recommendedLevel": 12`) ทำให้ค่าสเตตัสฐานของบอสเพิ่มขึ้นจากเดิม Lv.5 (`maxHp: 1063`, `atk: 280`, `def: 51`, `spd: 103.63`) เป็น Lv.9 (`maxHp: 1142`, `atk: 301`, `def: 55`, `spd: 104.16`)
+  2. **ผลจำลองความสมดุล (50 รอบต่อเงื่อนไข):** ทีมเริ่มเกมที่ยังไม่อัปทักษะเสริม (`rooster Lv.11 + buffalo Lv.10`, 1★, สกิลเดียว) ชนะเพียง **6%** (3/50) เทียบกับบอส Lv.5 เดิมที่ชนะ ~22–32% ขณะที่ทีมตามเกณฑ์แนะนำด่าน (`recommendedLevel: 12`, 4 สกิล S+M) ได้อัตราชนะแบบพอตึงมือ **32–36%** (`rooster + buffalo` Lv.12 1★–2★) และ **42%** เมื่อจัดตัวชนะธาตุสายฟ้า (`cat + buffalo` Lv.12 2★)
+  3. **`src/sim/test_campaign.ts`:** ปรับการจัดทีมทดสอบบทที่ 2 ให้พัฒนาตามเกณฑ์แนะนำของด่าน (`recommendedLevel: 12`, 2★, ปลดล็อก/ติดตั้งสกิลสาย S+M ครบ 4 ช่อง) เพื่อให้การจำลองผ่านด่านสอดคล้องกับความก้าวหน้าจริงของผู้เล่นและไม่ตกการสุ่มซ้ำ
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน (0 errors)
+  - `npm run test:campaign`: ผ่าน (ด่าน 2-10 ชนะใน 12 เทิร์น)
+  - `npm run test:brief-badges`: ผ่าน 100%
+  - `npm run build`: ผ่าน (`✓ built in 2.67s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/data/stages.json`
+  - `src/sim/test_campaign.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #144] วันที่ 2026-11-19 เวลา 00:06:00 — ปรับพฤติกรรมคลิกใบคราฟท์ในคลังเก็บของ & แสดงแหล่งที่หาได้ของไอเท็มทุกชนิด
+- **คำสั่งจาก Game Director:**
+  - ในคลังเก็บของ (Storage & Vault): ปรับใบคราฟท์ (`bp_*`) และเศษวัตถุดิบคราฟท์จากเดิมที่คลิกแล้วเด้งไปหน้าหลอม/ตีบวกทันที ให้เปลี่ยนเป็นคลิกแล้วเลือกแสดงข้อมูลรายละเอียดด้านขวาก่อน
+  - ปรับให้ไอเท็มทุกชนิดในคลังเก็บของแสดงข้อมูล **แหล่งที่หาได้ (Obtain Sources)** เพื่อให้ผู้เล่นทราบวิธีและด่านสำหรับตามหาไอเท็มทุกประเภท
+- **รายละเอียดการปรับปรุง (`src/engine/storage_manager.ts`, `src/ui/inventory_view.ts`, `src/styles/cozy-phase3.css`):**
+  1. **`src/ui/inventory_view.ts` (คลิกใบคราฟท์แสดงด้านขวาก่อน):**
+     - นำคลาส `.btn-craft-from-material` ออกจากปุ่มช่องสล็อตฝั่งซ้าย (`.inv-slot-box.item-mat`) เพื่อให้คลิกเลือกใบคราฟท์แล้วอัปเดต `selectedMaterialId` แสดงข้อมูลสูตรคราฟท์ (ชื่อสูตร, เกรด, เศษที่ต้องใช้, ทอง) + แหล่งที่หาได้ ในแผงรายละเอียดด้านขวาก่อน โดยคงปุ่ม **"⚒️ ไปหลอมสร้าง"** ไว้บนแผงด้านขวาเผื่อกดไปยังหน้า Workshop ได้เมื่อต้องการ
+     - เพิ่มฟังก์ชันช่วย `setSelectedInventoryMaterial()` และ `renderBlueprintRecipePreviewHtml()` + `renderObtainSourcesSectionHtml()` ร่วมกันทั้ง 4 หมวด (เครื่องประดับ, วัสดุ & หินธาตุ & ใบคราฟท์, เศษวิญญาณสัตว์, เสบียง & ไข่)
+  2. **`src/engine/storage_manager.ts` (ฐานข้อมูลแหล่งที่หาได้แบบอิงจาก `stages.json` และ `crafting_manager.ts` จริง):**
+     - เพิ่ม `ItemSourceInfo`, ดัชนี `getStageDropIndex()` สำหรับดึงข้อมูล First Clear และ Repeat Clear จาก `stages.json`, พร้อมเมธอด `getAccessorySources()`, `getMaterialSources()`, `getShardSources()`, และ `getConsumableSources()`
+     - แนบ `obtainSources` ใน `getMaterialsList()`, `getShardsList()`, และ `getConsumablesList()` ครบทุกไอเท็ม (เครื่องประดับทุกชิ้น, หินเสริมพลัง, ผงมนตรา, ศิลาธาตุ 11 ธาตุ + ไร้ธาตุ, ใบคราฟท์ 12 แบบ, เศษวัตถุดิบ B/A/S, เศษวิญญาณสัตว์เลี้ยงตามด่าน & ตู้ฟักไข่, และเสบียง/ไข่ B–SS)
+  3. **`src/styles/cozy-phase3.css`:** เพิ่มสไตล์ `.obtain-sources-list`, `.obtain-source-item`, และ `.blueprint-recipe-preview` ให้เข้ากับธีมครีมอบอุ่น
+  4. **`src/sim/test_storage.ts`, `test_equipment_crafting_phase3.ts`, `test_equipment_crafting_phase4.ts`:** เพิ่ม/อัปเดตการทดสอบยืนยันว่าปุ่มสล็อตใบคราฟท์ฝั่งซ้ายไม่เด้งเข้า Workshop ทันที, แผงขวาแสดงสูตร + แหล่งที่หาได้ + ปุ่มไปหลอมสร้าง, และไอเท็มทุกหมวดแสดงแหล่งที่หาได้ครบ
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:storage`: ผ่าน (Section 1–8 ครบ 100%)
+  - `npm run test:crafting` (`test:milestone-enchant`, `crafting-phase2/3/4`): ผ่าน
+  - `npm run test:tribe-phase2`: ผ่าน
+  - `npm run build`: ผ่าน (`✓ built in 2.81s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/engine/storage_manager.ts`
+  - `src/ui/inventory_view.ts`
+  - `src/styles/cozy-phase3.css`
+  - `src/sim/test_storage.ts`
+  - `src/sim/test_equipment_crafting_phase3.ts`
+  - `src/sim/test_equipment_crafting_phase4.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #145] วันที่ 2026-11-19 เวลา 00:24:00 — แสดงแหล่งที่มาของการ์ดวัตถุดิบในโต๊ะหลอมสร้าง (Workshop Crafting)
+- **คำสั่งจาก Game Director:**
+  - เพิ่มข้อมูลแหล่งที่มาของไอเท็มแต่ละชิ้นในส่วน **`🎒 วัตถุดิบและทรัพยากรที่ต้องใช้:`** ภายในหน้า Workshop โต๊ะหลอมสร้าง
+- **รายละเอียดการปรับปรุง (`src/ui/workshop_modal.ts`, `src/styles/cozy-phase3.css`):**
+  1. **`src/ui/workshop_modal.ts`:** เชื่อมต่อ `storageManager.getMaterialSources()` และ `storageManager.getConsumableSources()` เพื่อแสดงแหล่งที่มา (`renderCraftMatSourcesHtml()`) ไว้ใต้การ์ดวัตถุดิบทุกชิ้น (ใบคราฟท์ `bp_*`, เศษวัตถุดิบ `shard_accessory_*`, เหรียญทอง และคริสตัลเสริมโชค)
+  2. **`src/styles/cozy-phase3.css`:** ปรับ `.craft-materials-grid` (`minmax(220px, 1fr)`) และจัดสไตล์ `.mat-chip-main`, `.mat-chip-sources`, `.mat-chip-source-row` ให้แสดงข้อความแหล่งที่มาชัดเจนเป็นระเบียบ
+  3. **`src/sim/test_equipment_crafting_phase3.ts`:** เพิ่ม Assertion ตรวจสอบการแสดงผล `.mat-chip-sources` และข้อความ `📍 แหล่งที่มา:` ในการ์ดวัตถุดิบหน้า Workshop
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:storage`: ผ่าน
+  - `npm run test:crafting`: ผ่าน
+  - `npm run build`: ผ่าน (`✓ built in 2.72s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/workshop_modal.ts`
+  - `src/styles/cozy-phase3.css`
+  - `src/sim/test_equipment_crafting_phase3.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #146] วันที่ 2026-11-19 เวลา 00:34:00 — ปรับ UI/UX คลังเก็บของเป็นตารางเต็มความกว้าง + หน้าต่าง Modal รายละเอียดไอเทมแบบกระชับ
+- **คำสั่งจาก Game Director:**
+  - เปลี่ยน UI/UX หน้าคลังเก็บของ (Storage & Vault) จากเดิมที่มีแผงรายละเอียดด้านขวาถาวร ให้แสดงตารางไอเทมเต็มหน้าจอ และเมื่อคลิกที่ไอเทมค่อยเปิดหน้าต่าง Modal แสดงรายละเอียดแบบกระชับ ไม่ยาวเกินไป และเข้าใจง่าย
+- **รายละเอียดการปรับปรุง (`src/ui/inventory_view.ts`, `src/styles/cozy-phase3.css`):**
+  1. **`src/ui/inventory_view.ts`:**
+     - ยุบเลย์เอาต์ 2 คอลัมน์ถาวร (`.inventory-split-layout` / `.inventory-right-pane`) ออกทั้งหมด แล้วเปลี่ยนมาใช้ `renderGridShellHtml()` แสดงกริดสล็อตเต็มความกว้างครบทั้ง 4 หมวดหมู่
+     - เพิ่มสถานะ `isDetailModalOpen` และ `renderItemDetailModalHtml()` (`#item-detail-modal-backdrop`) พร้อมตัวช่วย `setSelectedInventoryAccessory()`, `setSelectedInventoryMaterial()`, `setSelectedInventoryShard()`, `setSelectedInventoryConsumable()`, และ `closeInventoryDetailModal()`
+     - ปรับรายละเอียดทุกหมวดหมู่ให้กระชับ: แสดงจำนวนคงเหลือ/สถานะสวมใส่เป็นป้ายบนส่วนหัว, จัด **สเตตัสหลัก** และ **มนตราอาคม** เป็น 2 คอลัมน์คู่กัน (`.detail-compact-2col`), จัดสูตรคราฟท์ใบแปลนเป็นกริด 2 คอลัมน์ (`.compact-bp-grid`), และแสดง **`📍 แหล่งที่หาได้`** แบบแถวเดียวกระชับ พร้อมปุ่มปิด `✕` / ปุ่ม `ปิด` และคลิกพื้นที่พื้นหลังเพื่อปิดหน้าต่าง
+     - เคลียร์ Modal รายละเอียดก่อนเปิด `WorkshopModal` เพื่อไม่ให้ Backdrop ซ้อนทับกัน
+  2. **`src/styles/cozy-phase3.css`:**
+     - แก้ไขสีชื่อไอเทม `.detail-name` บนธีมครีมให้เป็นสีน้ำตาลเข้ม (`#3d281e`) อ่านง่ายคมชัด
+     - เพิ่มสไตล์สำหรับ `.inventory-grid-panel`, `.inv-detail-modal-backdrop`, `.inv-detail-modal-dialog`, `.compact-modal-card`, `.detail-compact-2col`, `.compact-bp-grid`, และ `.modal-actions-row`
+  3. **`src/sim/test_storage.ts`, `src/sim/test_pet_tribe_phase2.ts`:**
+     - อัปเดตชุดทดสอบยืนยันว่าหน้าคลังแสดงกริดเต็มความกว้างก่อนคลิก, เปิด `#item-detail-modal-backdrop` (`compact-modal-card` + `detail-compact-2col`) เมื่อคลิกไอเทมครบทุกหมวด
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:storage`: ผ่าน 100%
+  - `npm run test:crafting` (`test:milestone-enchant`, `crafting-phase2/3/4`): ผ่าน
+  - `npm run test:tribe-phase2`: ผ่าน
+  - `npm run build`: ผ่าน (`✓ built in 3.02s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/inventory_view.ts`
+  - `src/styles/cozy-phase3.css`
+  - `src/sim/test_storage.ts`
+  - `src/sim/test_pet_tribe_phase2.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #147] วันที่ 2026-11-19 เวลา 00:42:00 — ปรับ UI/UX หน้าโต๊ะคราฟท์ทุกเมนู (Craft / Enhance / Enchant / Salvage) เป็นกริดเต็มหน้าจอ + หน้าต่าง Modal เมื่อคลิก
+- **คำสั่งจาก Game Director:**
+  - ปรับ UI/UX ในหน้าโต๊ะคราฟท์ (Workshop Page) ครบทุกเมนู (**หลอมสร้าง / ตีบวก / สลักมนตรา / ย่อยสลาย**) ให้เหมือนกับหน้าคลังเก็บของ คือแสดงตารางรายการเต็มหน้าจอก่อน แล้วเมื่อคลิกที่สูตรหรือไอเทมจึงเปิดหน้าต่าง Modal แสดงรายละเอียดและดำเนินการแบบกระชับ
+- **รายละเอียดการปรับปรุง (`src/ui/workshop_modal.ts`, `src/styles/cozy-phase3.css`):**
+  1. **`src/ui/workshop_modal.ts`:**
+     - แยกส่วนแสดงผลบนหน้า Workshop Page (`renderWorkshopPageHtml`) ออกจากเลย์เอาต์ 2 คอลัมน์ถาวร (`.craft-tab-layout` / `.ws-split-workspace`):
+       - **เมนูหลอมสร้าง (`craft`):** หน้าแรกแสดงตัวกรอง + กริดสูตรหลอมสร้างเต็มความกว้าง (`renderCraftPageGridHtml`), คลิกเลือกสูตรใดๆ เปิดหน้าต่าง Modal (`renderCraftPageActionModalHtml` -> `#ws-action-modal-backdrop`) แสดงผลลัพธ์ เสริมโชคคริสตัล วัตถุดิบพร้อมแหล่งที่มา และปุ่มหลอมสร้าง (รองรับหน้าผลลัพธ์หลังหลอมใน Modal ด้วย)
+       - **เมนูตีบวก / สลักมนตรา / ย่อยสลาย (`enhance` / `enchant` / `salvage`):** หน้าแรกแสดงตัวกรองสล็อต + กริดเครื่องประดับเต็มความกว้าง (`renderWorkshopItemGridPanelHtml`), คลิกเลือกไอเทมใดๆ เปิดหน้าต่าง Modal (`renderWorkshopItemActionModalHtml`) แสดงส่วนหัวข้อมูลไอเทมแบบกระชับ (ปุ่มล็อก/ปลดล็อก, สเตตัส, เจ้าของ) พร้อมเนื้อหาดำเนินการและปุ่มปิด
+     - รองรับการเปิดตรงเข้า Modal เมื่อถูกเรียกจากทางลัด (คลังเก็บของ, หน้าอุปกรณ์สัตว์เลี้ยง, หรือปุ่ม `🔨 ไปตีบวกชิ้นนี้ทันที` หลังหลอม) และปิด Modal อัตโนมัติหลังย่อยสลายสำเร็จ หรือเมื่อสลับเมนูด้านข้าง
+     - เพิ่มตัวช่วย `setWorkshopActionModalOpen()` และป้องกันการกดปิด/สลับแท็บระหว่างแอนิเมชันตีบวก
+  2. **`src/styles/cozy-phase3.css`:**
+     - เพิ่มสไตล์กริดเต็มความกว้าง (`.ws-fullwidth-grid`, `.ws-items-grid-fullwidth`, `.ws-grid-fullwidth-head`) และหน้าต่าง Modal กระชับ (`.ws-action-modal-dialog`, `.ws-action-modal-card`, `.ws-compact-workbench`, `.ws-modal-close-x`, `.ws-modal-scroll-body`, `.ws-modal-footer-row`)
+  3. **`src/sim/test_equipment_crafting_phase3.ts`:**
+     - เพิ่ม Section 10 ตรวจสอบทั้ง 4 เมนู (`craft`, `enhance`, `enchant`, `salvage`) ว่าหน้าแรกไม่มี `.ws-split-workspace` / `.ws-detail-action-pane` และเปิด `#ws-action-modal-backdrop` พร้อมปุ่มปิดและปุ่มดำเนินการได้ครบถ้วน
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:storage`: ผ่าน
+  - `npm run test:crafting` (`test:milestone-enchant`, `crafting-phase2/3/4`): ผ่าน
+  - `npm run test:tribe-phase2`: ผ่าน
+  - `npm run test:enhance-anim`: ผ่าน
+  - `npm run build`: ผ่าน (`✓ built in 2.72s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/workshop_modal.ts`
+  - `src/styles/cozy-phase3.css`
+  - `src/sim/test_equipment_crafting_phase3.ts`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #148] วันที่ 2026-11-19 เวลา 00:50:00 — ระบบสมาร์ทโฟนแนวนอน เฟส 1: ตัวตรวจจับสมาร์ทโฟน + บังคับแนวนอน (Portrait Guard Overlay) & Safe Area
+- **คำสั่งจาก Game Director:**
+  - เริ่มเฟส 1 ของระบบแสดงผลสมาร์ทโฟน (แนวนอนเท่านั้น + คง Bottom Nav Dock ไว้เพื่อทดสอบในเฟส 2 + ลดสเกล ~70–75% ในเฟสถัดไป)
+- **รายละเอียดการพัฒนา (`src/ui/mobile_orientation.ts`, `src/main.ts`, `src/styles/mobile-responsive.css`):**
+  1. **`src/ui/mobile_orientation.ts`:**
+     - เพิ่ม `detectDeviceOrientationState()` แยกสมาร์ทโฟนจริง (Coarse pointer / Phone UA + ด้านสั้น ≤ 540px / 600px) ออกจาก Tablet (iPad) และหน้าต่าง PC ที่ย่อแคบ
+     - เพิ่ม `renderPortraitGuardOverlayHtml()` (`#portrait-orientation-guard`) แจ้งเตือนให้หมุนสมาร์ทโฟนเป็นแนวนอน พร้อมแอนิเมชันหมุนเครื่อง 90° และปุ่ม `📱 เปิดโหมดเต็มจอแนวนอน` (`requestLandscapeFullscreen()` เรียก Fullscreen + `screen.orientation.lock('landscape')` สำหรับเบราว์เซอร์ที่รองรับ)
+     - เพิ่ม `syncMobileOrientationUi()` & `installMobileOrientationGuard()` ติดตั้งการฟังเหตุการณ์ `resize`, `orientationchange`, `screen.orientation.change`, `fullscreenchange` และสลับคลาส `is-smartphone`, `is-mobile-landscape`, `is-mobile-portrait-locked` บน `document.body`
+  2. **`src/main.ts`:** เรียก `installMobileOrientationGuard()` ทันทีตอนเริ่มแอป
+  3. **`src/styles/mobile-responsive.css`:** เพิ่มสไตล์ `.portrait-orientation-guard`, `.portrait-guard-card`, `@keyframes guardRotatePhone90` และการรองรับ `env(safe-area-inset-left/right)` สำหรับ `body.is-mobile-landscape`
+  4. **`src/sim/test_mobile_orientation_phase1.ts` & `package.json`:** เพิ่มคำสั่ง `npm run test:mobile-phase1` ทดสอบเคสมือถือแนวตั้ง/แนวนอน, แท็บเล็ต, PC และ DOM class toggle
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:mobile-phase1`: ผ่าน 100%
+  - `npm run build`: ผ่าน (`✓ built in 2.66s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/mobile_orientation.ts` (ใหม่)
+  - `src/main.ts`
+  - `src/styles/mobile-responsive.css`
+  - `src/sim/test_mobile_orientation_phase1.ts` (ใหม่)
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #149] วันที่ 2026-11-19 เวลา 00:54:00 — ระบบสมาร์ทโฟนแนวนอน เฟส 2: ลดสเกล UI/UX (~70–75%), Header 1 แถวบาง & Slim Bottom Nav Dock
+- **คำสั่งจาก Game Director:**
+  - ลุยต่อใน **เฟส 2**: ลดสเกล UI/UX, ตัวหนังสือ และไอคอนบนสมาร์ทโฟนแนวนอน (~70–75%) พร้อมปรับ Header, Bottom Nav Dock, หน้าเมนูหลัก, กริด, และ Modal ให้กระชับเข้ากับจอแนวนอน
+- **รายละเอียดการพัฒนา (`src/ui/mobile_orientation.ts`, `src/styles/mobile-responsive.css`):**
+  1. **`src/ui/mobile_orientation.ts`:** อัปเดต `syncMobileOrientationUi()` ให้สลับคลาส `is-mobile-landscape-root` บน `document.documentElement` เพื่อคุม `rem` scale ตามความสูงจอ
+  2. **`src/styles/mobile-responsive.css` (Phase 2 Layer — เฉพาะ `is-mobile-landscape-root` / `body.is-mobile-landscape`):**
+     - **Global Compact Root Scale:** `html.is-mobile-landscape-root { font-size: clamp(10.5px, 2.85dvh, 12px); }` ย่อตัวหนังสือและสัดส่วน `rem` ลง ~70–75% ทั้งระบบโดยไม่กระทบ Desktop/Tablet
+     - **Single-Row Slim Top Header (`~36px`):** บีบ `.header-main-row` ให้เรียงเป็น 1 แถวเดียว (ปุ่ม `☰`, โปรไฟล์ย่อ + EXP bar, แถบทรัพยากรเลื่อนข้างในบรรทัดเดียว, ปุ่มเสียง + รีเซ็ตไอคอน)
+     - **Slim Horizontal Bottom Nav Dock (`~36px`):** คง Bottom Nav Dock ไว้ตามคำสั่ง และปรับปุ่มเป็นแนวนอน (`flex-direction: row`, `min-height: 30px`) ประหยัดความสูงหน้าจอ
+     - **Off-Canvas Drawer:** รองรับสมาร์ทโฟนแนวนอนทุกความกว้าง (รวมรุ่นที่กว้าง > 960px)
+     - **Compact Sub-Pages & Modals:** ย่อความสูงส่วนหัวหน้า Workshop, คลังเก็บของ, กระดานสกิล (ซ่อนคำอธิบายรอง), ย่อขนาดสล็อตกริด (`48px`–`72px`) แสดงไอเทมต่อแถวมากขึ้น, จัดหน้าสัตว์เลี้ยง/ทีมต่อสู้/ด่าน/ตู้ฟัก/Codex ให้อยู่หลายคอลัมน์ในแนวนอน และคุมทุก Modal ให้สูงไม่เกิน `92dvh`
+  3. **`src/sim/test_mobile_landscape_phase2.ts` & `package.json`:** เพิ่มคำสั่ง `npm run test:mobile-phase2` ตรวจสอบการสลับ `is-mobile-landscape-root`, กฎ CSS compact scaling และ selector ของ Component หลักครบถ้วน
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:mobile-phase1`: ผ่าน 100%
+  - `npm run test:mobile-phase2`: ผ่าน 100%
+  - `npm run test:storage`: ผ่าน
+  - `npm run test:brief-badges`: ผ่าน
+  - `npm run build`: ผ่าน (`✓ built in 2.95s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/mobile_orientation.ts`
+  - `src/styles/mobile-responsive.css`
+  - `src/sim/test_mobile_landscape_phase2.ts` (ใหม่)
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+---
+
+### [Backup #150] วันที่ 2026-11-19 เวลา 00:59:00 — ระบบสมาร์ทโฟนแนวนอน เฟส 3 (จบงานครบ 3 เฟส): ปรับสเกลฉากต่อสู้ 1v1 / 2v2, Canvas & Battle HUD บนสมาร์ทโฟนแนวนอน
+- **คำสั่งจาก Game Director:**
+  - ลุยต่อใน **เฟส 3**: ปรับสเกลฉากต่อสู้ (1v1 / 2v2 / Canvas / Unit Overhead HUD / Bottom Vital & Signature HUD / Loading Screen) ให้เล่นบนสมาร์ทโฟนแนวนอนได้พอดีจอไม่ตกขอบ
+- **รายละเอียดการพัฒนา (`src/ui/arena_canvas.ts`, `src/styles/mobile-responsive.css`):**
+  1. **`src/ui/arena_canvas.ts`:**
+     - ปรับขั้นต่ำความสูงของ Canvas ใน `resize()` จากเดิม `240px` เป็น `Math.max(180, rect.height || 460)` เพื่อให้พอดีกับความสูงสนามรบมือถือแนวนอน (~`200–275px`) โดยไม่ล้นสเตจ
+     - เพิ่มการผูกและล้าง Event Listener `orientationchange` บน `window` ใน `init()` และ `destroy()` เพื่อปรับขนาด Canvas ทันทีเมื่อหมุนจอ
+  2. **`src/styles/mobile-responsive.css` (Phase 3 Battle Layer บน `body.is-mobile-landscape`):**
+     - **Top Battle HUD & Turn Timeline:** บีบ `.battle-top-hud` เป็น 1 แถวเดียว (`min-height: 30px`) และ `.turn-order-timeline-bar` (`min-height: 24px`)
+     - **Arena Stage:** ยก `.battle-arena-stage` ขึ้นมาเป็นอันดับแรกเต็มความกว้างด้วยความสูง `clamp(200px, 56dvh, 275px)` จัดให้ Top HUD + Timeline + สนามรบ + Bottom HUD พอดีหน้าจอมือถือแนวนอน (~`360–430px`) ในเฟรมเดียว
+     - **1v1 & 2v2 Side-by-Side Formations:** คงเลย์เอาต์ 1v1 และ 2v2 แบบยืนซ้าย-ขวาเคียงข้างกัน (`flex-direction: row`) บนความกว้างแนวนอน และลดขนาดตัวละคร Size S (`64px`), M (`80px`), L (`100px`) พร้อม Overhead HP/SP/Tribe & Effect pills (~70%)
+     - **Horizontal Bottom HUD & Loading:** ปรับ `.bottom-hud-main-bar` เป็น 3 ส่วนในแถวเดียว (`Player Pod | Enemy Pod | Signature Button`) และย่อ `.battle-loading-container` ให้พอดีความสูง `100dvh`
+  3. **`src/sim/test_mobile_battle_phase3.ts` & `package.json`:** เพิ่มคำสั่ง `npm run test:mobile-phase3` ทดสอบ CSS, การเรนเดอร์ 1v1/2v2 และ `ArenaCanvasController.resize()` ที่ความสูง `215px`
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:mobile-phase1`, `test:mobile-phase2`, `test:mobile-phase3`: ผ่าน 100%
+  - `npm run test:battle-ui`, `test:vfx-phase3`, `test:storage`: ผ่าน
+  - `npm run build`: ผ่าน (`✓ built in 3.24s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `src/ui/arena_canvas.ts`
+  - `src/styles/mobile-responsive.css`
+  - `src/sim/test_mobile_battle_phase3.ts` (ใหม่)
+  - `package.json`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #151] วันที่ 2026-11-19 เวลา 01:08:00 — ปรับจูนหน้า Battle Loading, ฉากต่อสู้ & Result Modal บนสมาร์ทโฟนแนวนอนจากผลทดสอบเครื่องจริง
+- **คำสั่งจาก Game Director:**
+  - ปรับแก้ปัญหาสเกลและเลย์เอาต์บนสมาร์ทโฟนแนวนอนจากภาพหน้าจอจริง 3 จุด ได้แก่ หน้า Battle Loading ที่ล้นขอบล่าง, หน้าจอต่อสู้ (แถบปุ่ม Top HUD ไม่เข้ากัน + กล่อง Team/Log ตอนย่อแทรกคั่นและดัน Bottom HUD ตกขอบ), และหน้าต่างสรุปผลชัยชนะ/พ่ายแพ้หลังจบด่านที่ปุ่มแอคชั่นล้นขอบล่าง
+- **รายละเอียดการแก้ไข:**
+  1. **Battle Loading Screen (`src/styles/mobile-responsive.css` บน `body.is-mobile-landscape`):**
+     - ลบ `min-height: 100dvh` ออกจากการ์ด `.battle-loading-container` และเปลี่ยนเป็น `min-height: 0; max-height: calc(100dvh - 12px); width: min(94vw, 760px); padding: 10px 14px; gap: 6px;` จัดกึ่งกลางด้วย `.battle-loading-overlay`
+     - ล็อก `.loading-vs-showcase` ให้แสดง 3 คอลัมน์แนวนอน (`1fr auto 1fr`) แม้บนมือถือจอกว้าง `<= 768px` พร้อมย่อ VS orb (`36px`), mascot lane (`18px`), progress bar (`14px`) และ tip box ให้พอดี 100% กลางจอไม่ตัดขอบล่าง
+  2. **Battle Screen & Unified Top/Bottom HUD (`src/ui/battle_view.ts`, `src/styles/mobile-responsive.css`):**
+     - **Unified Top HUD:** ห่อป้ายข้อความของปุ่มรอง (`.btn-step`, `.btn-restart`, `.btn-settings`) ด้วย `<span class="hud-btn-label">` เพื่อซ่อนข้อความเฉพาะใน `.is-mobile-landscape` ให้เหลือไอคอนกะทัดรัด (เหมือนปุ่มเสียง) พร้อมคุมขนาด `.speed-toggle-box`, `.btn-hud-speed` และ `.btn-hud-action` ให้สูงเท่ากัน (`24px`) ขอบมน/เส้นเดียวกันทั้งแถบใน 1 บรรทัด
+     - **Arena + Bottom HUD ในเฟรมเดียว:** ตั้ง `.battle-main-stage-layout { display: contents; }` แล้วจัดลำดับด้วย flex `order` (`Top HUD 1` -> `Timeline 2` -> `Arena clamp(175px, 48dvh, 232px) 3` -> `Bottom HUD 4` -> `Party Panel 5` -> `Combat Log 6`) เพื่อให้ Player Pod / ปุ่ม Signature / Enemy Pod (`minmax(0, 1fr) minmax(132px, 175px) minmax(0, 1fr)`) อยู่ใต้สนามรบทันทีใน 1 หน้าจอ
+     - **Horizontal Collapsed Drawers:** Override `.party-status-panel.collapsed` และ `.battle-side-panel.collapsed` (จาก `cozy-phase4.css`) ยกเลิก `width: 44px` และ `writing-mode: vertical-rl` บน `::after` เปลี่ยนเป็นแถบแนวนอนเต็มความกว้าง (`width: 100%`, แสดงชื่อหัวข้อ + ปุ่มเปิด/ย่อสะอาดตา)
+  3. **Post-Battle Victory / Defeat Result Modal (`src/styles/mobile-responsive.css`):**
+     - ย่อขนาด `.stage-result-modal` ให้พอดี `max-height: calc(100dvh - 14px); padding: 10px 14px; gap: 6px;` พร้อม header แบบกระชับ, แถบเงื่อนไขดาว 3 ช่องเรียงแนวนอน 3 คอลัมน์ (`repeat(3, minmax(0, 1fr))`), กล่องรางวัลกะทัดรัด และปุ่มแอคชั่น (`กลับหน้าด่าน`, `สู้ใหม่อีกครั้ง`, `ด่านถัดไป`) ครบในแถวเดียวไม่ตกขอบ
+  4. **Verification (`src/sim/test_mobile_battle_phase3.ts`):**
+     - อัปเดตและเพิ่ม assertion ตรวจเช็กกฎ CSS ของ Loading, Bottom HUD order, Collapsed horizontal drawers และ Result Modal บนสมาร์ทโฟนแนวนอนครบทั้งหมด
+- **ผลการตรวจสอบหลังแก้ไขโค้ดครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:mobile-phase1`, `test:mobile-phase2`, `test:mobile-phase3`: ผ่าน 100%
+  - `npm run test:battle-ui`, `test:vfx-phase3`, `test:campaign`: ผ่าน
+  - `npm run build`: ผ่าน (`✓ built in 2.94s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/battle_view.ts`
+  - `src/styles/mobile-responsive.css`
+  - `src/sim/test_mobile_battle_phase3.ts`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #152] วันที่ 2026-11-19 เวลา 01:21:00 — ปรับฉากต่อสู้สมาร์ทโฟนแนวนอนเต็มจอ (`100dvh`), ดึงตำแหน่งตัวละครเข้าหากันตรงกลางสนาม และคัดเฉพาะปุ่มเมนูสำคัญ
+- **คำสั่งจาก Game Director:**
+  - ปรับฉากต่อสู้บนสมาร์ทโฟนแนวนอนเพิ่มเติมจากภาพจริง 4 จุด:
+    1. ลดระยะห่างการยืนของตัวละครทั้งสองฝั่งไม่ให้ห่างเกินไป
+    2. ปรับสัดส่วนฉากแผนที่และจุดยืนของตัวละครให้สัมพันธ์กันตรงกลางลานต่อสู้บนพื้นดิน
+    3. ปรับฉากต่อสู้ให้เต็มหน้าจอ (`100dvh`) แสดงเฉพาะปุ่มเมนูที่สำคัญ และซ่อนแถบคิวเทิร์น (`.turn-order-timeline-bar`) เพื่อขยายพื้นที่สนามรบ
+    4. ปรับปรุงส่วนอื่นที่เหมาะสม (แก้ข้อความทับซ้อนในปุ่มท่าไม้ตายโหมด 1v1, แก้ Top HUD ฝั่งชื่อด่านไม่ให้โดนตัวนับ `width: 100%` เบียดตกบรรทัด และล็อกแถว Bottom HUD ของ 2v2 เป็น 3 คอลัมน์แนวนอน)
+- **รายละเอียดการแก้ไข:**
+  1. **`src/styles/mobile-responsive.css` (ภายใต้ `body.is-mobile-landscape`):**
+     - **Full-Screen Battle Shell (`100dvh`):** ล็อก `#battle-screen` และ `.mmorpg-battle-container` ที่ `100dvh` พร้อมซ่อน `.turn-order-timeline-bar`, `.party-status-panel` และ `.battle-side-panel` เพื่อให้ `.battle-arena-stage` ขยายเต็มพื้นที่ที่เหลือด้วย `flex: 1 1 auto !important;` ไม่ต้องเลื่อนหน้าจอ
+     - **Essential Top HUD Only:** ซ่อนปุ่มรอง (`.btn-step`, `.btn-restart`, `.btn-settings`) และตัวนับ `.party-pill` เหลือเฉพาะชื่อด่าน + รอบ/ศัตรูคงเหลือ + ปุ่ม `1x/2x/3x`, `⏸️ หยุด`, `🔊 เปิด/ปิดเสียง`, `🏳️ ออก/ยอมแพ้` พร้อมตั้ง `order: 2 !important; width: auto !important;` ให้ `.hud-center-counters` เพื่อไม่ให้ทับ/เบียด `.hud-stage-info` จากกฎ `@media (max-width: 992px)`
+     - **Centered Fighter & Map Alignment:** ปรับพื้นหลัง `.arena-background-scenery` (`center 70%`) พร้อมจัด `.arena-field-grid` และเลย์เอาต์ `.arena-1v1-stage-layout` (`justify-content: center !important; gap: clamp(44px, 10vw, 105px) !important; max-width: 500px;`) / `.arena-2v2-grid-layout` (`gap: clamp(28px, 6.5vw, 68px) !important; max-width: 560px;`) ให้ตัวละครยืนปะทะกันใกล้จุดกึ่งกลางทางดินของแผนที่และขยายสัดส่วนสไปรต์ S (`68px`) / M (`84px`) / L (`102px`)
+     - **Bottom HUD & Signature Button Polish:** บังคับ `.bottom-hud-main-bar.is-compact-row` เป็น 3 คอลัมน์ (`minmax(0, 1fr) minmax(140px, 185px) minmax(0, 1fr) !important`), ซ่อน `.sig-prompt-line` และย่อขนาดแถวหัวข้อ/ตราไฟภายใน `.btn-signature-cast-box` เพื่อไม่ให้ข้อความ "ท่าไม้ตาย" ซ้อนทับเปอร์เซ็นต์เกจ
+  2. **`src/sim/test_mobile_battle_phase3.ts`:**
+     - อัปเดตชุดตรวจสอบ CSS ครบทุกกฎใหม่ (Full-screen `100dvh`, Hidden Turn Timeline & Drawers, Essential Top HUD, Centered 1v1/2v2 Positioning, Compact Signature Button & 2v2 Dual HUD Row)
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:mobile-phase1`, `test:mobile-phase2`, `test:mobile-phase3`: ผ่าน 100%
+  - `npm run test:battle-ui`, `test:vfx-phase3`, `test:campaign`: ผ่าน
+  - `npm run build`: ผ่าน (`✓ built in 2.71s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/styles/mobile-responsive.css`
+  - `src/sim/test_mobile_battle_phase3.ts`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #153] วันที่ 2026-11-19 เวลา 01:27:00 — ปรับปุ่มยืนยันการอัปเลเวลสัตว์เลี้ยงให้เพิ่มเลเวลทันทีโดยไม่เปิด Modal ยืนยันซ้ำ
+- **คำสั่งจาก Game Director:**
+  - ในหน้า Tab พัฒนา (Growth) ของสัตว์เลี้ยง เมื่อกดปุ่ม `🍖 ยืนยันการอัปเลเวล (Lv.X)` ไม่ต้องแสดงหน้าต่าง Modal ยืนยันอีกครั้ง คลิกแล้วให้ทำการเพิ่มเลเวลทันที
+- **รายละเอียดการแก้ไข:**
+  1. **`src/ui/heroes_view.ts` (`bindPetDetailEvents` ข้อ 7):**
+     - ปรับ Event Handler ของ `.pet-tab-growth .btn-hero-level-up` จากเดิมที่เรียก `openGrowthConfirmModal(...)` เปลี่ยนเป็นเรียก `saveManager.levelUpHero(heroId)` โดยตรงเมื่อทรัพยากรเพียงพอ พร้อมแสดง Toast แจ้งผลและรีเฟรชหน้าจอทันทีผ่าน `onRosterChanged()` (คง `openGrowthConfirmModal` ไว้สำหรับการปลุกพลังดาว `btn-hero-star-up`)
+  2. **`src/sim/test_heroes_view_state.ts` (หัวข้อ 8.5):**
+     - เพิ่มการทดสอบจำลองการคลิก `.pet-tab-growth .btn-hero-level-up` เพื่อยืนยันว่าเลเวลเพิ่มขึ้นทันที (`Lv.1 -> Lv.2`), ไม่มีการสร้าง/แทรก Modal ยืนยันซ้ำ (`modalAppendCount === 0`), และเรียก `onRosterChanged()` ถูกต้อง
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run test:save`: ผ่าน 100%
+  - `npm run build`: ผ่าน (`✓ built in 3.28s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/heroes_view.ts`
+  - `src/sim/test_heroes_view_state.ts`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #154] วันที่ 2026-11-19 เวลา 01:34:00 — ซ่อนแผงค้นหาและตัวกรองคลังสัตว์เลี้ยงเมื่อเข้าเมนู พร้อมปุ่มเปิด/ปิด
+- **คำสั่งจาก Game Director:**
+  - ในหน้าเมนูคลังสัตว์เลี้ยง (`Pet Collection`) ให้ซ่อนส่วนค้นหาและตัวกรอง (`.roster-controls-panel`) เป็นค่าเริ่มต้นเมื่อเข้าสู่หน้าเมนูนี้ เพื่อลดการกินพื้นที่หน้าจอ และมีปุ่มกดเปิด/ซ่อนส่วนนี้ได้
+- **รายละเอียดการแก้ไข:**
+  1. **`src/ui/heroes_view.ts` (`PetViewState`, `renderPetCollectionViewHtml`, `bindPetCollectionEvents`):**
+     - เพิ่มสถานะ `isFilterPanelOpen: boolean` ใน `PetViewState` (ค่าเริ่มต้น `false` และรีเซ็ตเป็น `false` ใน `resetPetViewState()`) พร้อมส่งออกฟังก์ชัน `setRosterFilterOpen` และ `isRosterFilterOpen`
+     - เพิ่มปุ่ม `#btn-toggle-roster-filter` (`🔍 ค้นหา / ตัวกรอง ▼` / `🔍 ซ่อนค้นหา ▲`) ใน `.roster-quick-actions` และกำหนดคลาส `is-collapsed` ให้ `#roster-controls-panel` เมื่อ `isFilterPanelOpen === false`
+     - ผูก Event คลิก `#btn-toggle-roster-filter` ให้สลับคลาส `is-collapsed` และโฟกัสช่องค้นหา `#roster-search-input` เมื่อเปิดใช้งาน โดยยังคงข้อมูลคำค้นและตัวกรองเดิมที่ผู้เล่นเลือกไว้
+  2. **`src/main.ts` (`renderApp`):**
+     - เมื่อเข้าสู่แท็บ `'heroes'` จากแท็บอื่น (`lastRenderedCoreTab !== 'heroes'`) ให้เรียก `setRosterFilterOpen(false)` เพื่อซ่อนแผงค้นหาทุกครั้งที่เปิดเข้าเมนูนี้
+  3. **`src/style.css`:**
+     - เพิ่มกฎ `.roster-controls-panel.is-collapsed { display: none; }` และตั้ง `flex-wrap: wrap` ให้ `.roster-quick-actions`
+  4. **`src/sim/test_heroes_view_state.ts` (หัวข้อ 8.6):**
+     - เพิ่มการทดสอบยืนยันว่าเข้าเมนูครั้งแรกแผงค้นหาถูกซ่อน (`isRosterFilterOpen() === false`, มีคลาส `is-collapsed`), กดปุ่ม `#btn-toggle-roster-filter` แล้วเปิด/ปิดแผงค้นหาได้ถูกต้อง
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:pet-state`: ผ่าน 100%
+  - `npm run test:tribe-phase4`: ผ่าน 100%
+  - `npm run test:roster`: ผ่าน 100%
+  - `npm run test:mobile-phase2`: ผ่าน 100%
+  - `npm run build`: ผ่าน (`✓ built in 2.71s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/heroes_view.ts`
+  - `src/main.ts`
+  - `src/style.css`
+  - `src/sim/test_heroes_view_state.ts`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #155] วันที่ 2026-11-23 เวลา 20:54:00 — ตัดแบ่ง ลบพื้นหลังโปร่งใส และติดตั้งไอคอนสกิลไร้ธาตุ 30 สกิลสุดท้าย (รวมครบ 90/90 สกิล)
+- **คำสั่งจาก Game Director:**
+  - นำไฟล์แผ่นไอคอนสกิล `S16–S23` (30 สกิลสายวิชาไร้ธาตุ 6 สาย: `martial`, `medical`, `trick`, `catalyst`, `secret`, `defense`) มาตัดแบ่ง ลบพื้นหลังสีขาวให้โปร่งใส (`256×256 PNG RGBA`) และติดตั้งลงในระบบครบทั้งหมด
+- **รายละเอียดการแก้ไข:**
+  1. **สกัดและปรับแต่งไอคอนโปร่งใส (`public/assets/icons/skills/<skillId>.png`):**
+     - ประมวลผลจากแผ่นต้นฉบับ `2048×2048` (`s16.jpg`–`s22.jpg` แบบ 2×2 และ `s23.jpg` แบบซ้าย-ขวา) ลบพื้นหลังขาวด้วย Flood-fill + soft edge feathering, ครอบขอบอัตโนมัติ (auto-trim bounding box) และย่อ/จัดกึ่งกลางลงกรอบ `256×256` RGBA ด้วย `HighQualityBicubic` ครบทั้ง 30 ไฟล์ (`martial_s..martial_aoe`, `medical_s..medical_aoe`, `trick_s..trick_aoe`, `catalyst_s..catalyst_aoe`, `secret_s..secret_l`, `defense_s..defense_aoe`)
+  2. **`src/ui/skill_board_view.ts` (`CUSTOM_SKILL_ICON_IDS`):**
+     - เพิ่มรหัสสกิลทั้ง 30 ตัวเข้าใน `CUSTOM_SKILL_ICON_IDS` รวมลงทะเบียนครบ **90 / 90 สกิล** (12 ธาตุ + 6 สายวิชาไร้ธาตุ)
+  3. **`src/sim/test_skill_icons_90.ts`:**
+     - เพิ่มชุดตรวจสอบ `CUSTOM_SKILL_ICON_IDS` (90/90), URL (`getSkillIconUrl`), `renderSkillIconHtml` และตรวจ Header PNG `256×256 RGBA` ของไฟล์จริงครบทั้ง 90 ไฟล์
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:skills`: ผ่าน 100%
+  - `test_skill_icons_90.ts`: ผ่าน 100% (ครบ 90 / 90 สกิล)
+  - `npm run build`: ผ่าน (`✓ built in 3.11s`)
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `public/assets/icons/skills/*.png` (+30 ไฟล์ใหม่ รวม 90 ไฟล์)
+  - `src/ui/skill_board_view.ts`
+  - `src/sim/test_skill_icons_90.ts` (ใหม่)
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #156] วันที่ 2026-11-23 เวลา 21:00:00 — ปรับหน้า Tab ภาพรวมสัตว์เลี้ยงให้กระชับ 2 คอลัมน์ และลบช่องสรุปสกิล 4 ช่องออก
+- **คำสั่งจาก Game Director:**
+  - ปรับการแสดงผลหน้า Tab ภาพรวม (`pet-tab-overview`) ให้กระชับ ไม่กินพื้นที่หน้าจอ และลบส่วนสรุปสกิลที่ติดตั้ง 4 ช่อง (`⚡ สรุปสกิลที่ติดตั้ง (4 ช่อง)`) ออก เนื่องจากมีข้อมูลครบในหน้า Tab สกิลอยู่แล้ว
+- **รายละเอียดการแก้ไข:**
+  1. **`src/ui/heroes_view.ts` (`renderPetDetailActiveTabHtml` `case 'overview'`, `bindPetDetailEvents`):**
+     - ลบส่วน `สรุปสกิลที่ติดตั้ง (4 ช่อง)` (`.overview-skills-header`, `.overview-skills-chips-row`, ปุ่ม `.btn-switch-to-skills-tab`) และตัวแปร/Event ที่ไม่ได้ใช้งานออกทั้งหมด
+     - จัดวางกล่อง `✨ Ability ประจำตัว (Passive)` และ `🔥 ท่าไม้ตาย (Signature)` เคียงข้างกันในกริด `.pet-overview-duo-grid` (2 คอลัมน์) เพื่อลดความสูงแนวตั้งของหน้าจอลงอย่างมาก
+  2. **`src/style.css` & `src/styles/cozy-phase2.css`:**
+     - บีบระยะห่างและ padding ของ `.pet-tab-overview`, `.pet-overview-section`, `.pet-ability-card`, `.pet-sig-card` และ `.pet-tag-chip` ให้กระชับ อ่านง่ายในเฟรมเดียว (และรองรับสลับเป็น 1 คอลัมน์อัตโนมัติที่ `max-width: 640px`)
+     - ลบ `text-shadow` ที่รั่วจาก Battle HUD ออกจาก `.pet-sig-card .sig-name` เพื่อให้ชื่อท่าไม้ตายคมชัดบนพื้นหลังสว่าง
+  3. **`src/sim/test_heroes_view_state.ts` (หัวข้อ 7.2):**
+     - อัปเดตการตรวจสอบ Tab 1 (Overview) ให้ยืนยันโครงสร้าง `.pet-overview-duo-grid` และไม่มี `overview-skills-chips-row`
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - ตรวจสอบการเรนเดอร์ `renderHeroesViewHtml()` ทั้งโหมด Detail และ Master-Detail Collection (`OVERVIEW_VERIFY_OK`): ผ่าน
+  - `npm run test:roster`: ผ่าน 100%
+  - `npm run build`: ผ่าน (`✓ built in 3.43s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/heroes_view.ts`
+  - `src/style.css`
+  - `src/styles/cozy-phase2.css`
+  - `src/sim/test_heroes_view_state.ts`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #157] วันที่ 2026-11-23 เวลา 21:08:00 — ปรับขนาดปุ่มแท็บหน้าข้อมูลสัตว์เลี้ยงบนพีซีให้เล็กกะทัดรัด ไม่ล้นและไม่มี Scrollbar แนวนอน
+- **คำสั่งจาก Game Director:**
+  - ในโหมดพีซี ปรับปุ่มแท็บดำเนินการทั้ง 6 ปุ่ม (`ภาพรวม`, `ค่าสเตตัส`, `สกิล 4 ช่อง`, `พัฒนา`, `ข้อมูลสัตว์โลก`, `อุปกรณ์`) ให้เล็กลง กะทัดรัด ไม่กินพื้นที่หน้าจอ และไม่ล้นจนเกิด Scrollbar ด้านล่าง
+- **รายละเอียดการแก้ไข:**
+  1. **`src/style.css` & `src/styles/cozy-phase2.css` (`.pet-info-panel`, `.pet-detail-tabs-bar`, `.pet-detail-tab-btn`):**
+     - ลด `padding` ของ `.pet-info-panel` จาก `20px` เป็น `12px 14px`
+     - ปรับ `.pet-detail-tabs-bar` เป็น `gap: 5px; padding: 2px 2px 8px; flex-wrap: wrap; overflow-x: visible;` เพื่อยกเลิก Scrollbar แนวนอนและป้องกันการตัดขอบขวา
+     - ย่อขนาดปุ่ม `.pet-detail-tab-btn` เป็น `padding: 5px 10px; font-size: 0.76rem; line-height: 1.25;` (จากเดิม `8px 15px` และ `0.88rem`) ให้ปุ่มทั้ง 6 เรียงครบใน 1 แถวบนหน้าจอพีซีโดยไม่กินพื้นที่
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run test:roster`: ผ่าน 100%
+  - `npm run build`: ผ่าน (`✓ built in 3.02s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/style.css`
+  - `src/styles/cozy-phase2.css`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #158] วันที่ 2026-11-23 เวลา 21:29:00 — แสดงไอคอนรูปภาพสกิล PNG ในหน้าต่างเตรียมตัวก่อนเข้าด่าน (Stage Briefing)
+- **คำสั่งจาก Game Director:**
+  - ในหน้าต่างเตรียมความพร้อมก่อนเข้าสู้ (Stage Briefing Modal) ให้แสดงไอคอนสกิลเป็นรูปภาพ PNG คัสตอมแทนอีโมจิด้วย
+- **รายละเอียดการแก้ไข:**
+  1. **`src/ui/campaign_view.ts` (`renderSkillBriefBadge`):**
+     - นำเข้า `getSkillIconUrl` จาก `skill_board_view.ts` และปรับ `renderSkillBriefBadge()` ให้แสดง `<img src="/assets/icons/skills/<skillId>.png" class="sk-brief-icon-img">` สำหรับสกิลที่ลงทะเบียนใน `CUSTOM_SKILL_ICON_IDS` (ครบทั้ง 90 สกิล) พร้อมซ่อน `<span class="sk-brief-icon-fallback">` ไว้รองรับกรณีโหลดรูปไม่สำเร็จ
+  2. **`src/style.css` (`.sk-brief-icon`, `.sk-brief-icon-img`):**
+     - จัดกึ่งกลาง `.sk-brief-icon` และกำหนดขนาด `.sk-brief-icon-img` (`18×18px`, `object-fit: contain`) ให้พอดีกับกรอบ `.sk-brief-icon-box` (`22×22px`)
+  3. **`src/sim/test_campaign_skill_badges.ts`:**
+     - อัปเดตการตรวจสอบ `renderSkillBriefBadge('plant_s')` ให้ยืนยันการเรนเดอร์ `/assets/icons/skills/plant_s.png` พร้อม fallback `🌿`
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - ตรวจสอบ `renderSkillBriefBadge()` กับสกิลสายธาตุและสายไร้ธาตุ (`BRIEF_BADGE_ICONS_OK`): ผ่าน
+  - `npm run test:skills`: ผ่าน 100%
+  - `npm run build`: ผ่าน (`✓ built in 3.45s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/campaign_view.ts`
+  - `src/style.css`
+  - `src/sim/test_campaign_skill_badges.ts`
+  - `doc/19_history_and_backup.md`

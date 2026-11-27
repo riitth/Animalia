@@ -1,0 +1,857 @@
+/* ============================================================================
+ * ANIMALIA — COZY SMOOTH POP FANTASY (PHASE 1)
+ * Scope:
+ *  1. Sunlit Light Storybook Canvas, Typography & Cozy Scrollbars
+ *  2. Core Shell: Floating Cozy Sidebar & Frosted Glass Header + Resource Pills
+ *  3. Base Tactile Pop Components (Buttons, Inputs, Selects, Toasts, Modals)
+ *  4. Phase-1 Readability & Contrast Bridge across existing views
+ * ============================================================================ */
+
+/* ============================================================================
+ * 1. GLOBAL CANVAS, TYPOGRAPHY & SCROLLBARS
+ * ============================================================================ */
+
+body {
+  background-color: var(--cozy-canvas);
+  background-image:
+    radial-gradient(circle at 10% 8%, rgba(255, 206, 148, 0.34) 0%, transparent 42%),
+    radial-gradient(circle at 92% 14%, rgba(162, 232, 214, 0.28) 0%, transparent 38%),
+    radial-gradient(circle at 82% 88%, rgba(255, 195, 208, 0.22) 0%, transparent 40%),
+    radial-gradient(rgba(198, 169, 134, 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed;
+  color: var(--text-main);
+  font-family: var(--font-game-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4,
+.sidebar-brand-title,
+.player-level-badge,
+.chapter-title,
+.stage-card-name,
+.modal-stage-title {
+  font-family: var(--font-game-display);
+  letter-spacing: 0.01em;
+}
+
+.curr-val,
+.tab-badge,
+.stage-num-badge,
+.sum-val,
+.egg-timer-display {
+  font-family: var(--font-game-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth Warm Honey Scrollbars */
+* {
+  scrollbar-color: rgba(217, 146, 62, 0.42) rgba(235, 219, 198, 0.55);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(235, 219, 198, 0.48);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(230, 165, 76, 0.62), rgba(204, 135, 52, 0.68));
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(230, 165, 76, 0.9), rgba(204, 135, 52, 0.95));
+  background-clip: content-box;
+}
+
+/* Smooth Content Entry on Tab Render */
+#core-tab-content > * {
+  animation: cozyContentFadeIn 0.28s var(--ease-smooth);
+}
+
+@keyframes cozyContentFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================================
+ * 2. CORE APP SHELL — COZY SIDEBAR & FROSTED HEADER
+ * ============================================================================ */
+
+.core-sidebar {
+  background: linear-gradient(180deg, #fffdf9 0%, #fcf4e7 60%, #f7ebd9 100%);
+  border-right: 1px solid var(--cozy-border-soft);
+  box-shadow: 6px 0 28px rgba(92, 60, 32, 0.08);
+  border-top-right-radius: var(--radius-xl);
+  border-bottom-right-radius: var(--radius-xl);
+  transition: width 0.24s var(--ease-smooth), flex-basis 0.24s var(--ease-smooth), transform 0.26s var(--ease-smooth);
+}
+
+.sidebar-brand-bar {
+  background: linear-gradient(180deg, rgba(255, 245, 224, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
+  border-bottom: 1px solid var(--cozy-border-soft);
+  padding: 14px 16px;
+  min-height: 68px;
+}
+
+.sidebar-brand-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #ffd166 0%, #f59e0b 100%);
+  border: 2px solid #fff7e6;
+  box-shadow: 0 3px 0 #d17c06, 0 6px 14px rgba(245, 158, 11, 0.28);
+  font-size: 1.22rem;
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.sidebar-brand-bar:hover .sidebar-brand-emblem {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.sidebar-brand-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #b46006;
+  letter-spacing: 0.06em;
+}
+
+.sidebar-brand-subtitle {
+  color: var(--text-muted);
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.btn-sidebar-toggle,
+.btn-sidebar-close-mobile {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid var(--cozy-border-strong);
+  background: #fff9ef;
+  color: #8c6b53;
+  box-shadow: 0 2px 0 #e2ceb5;
+  transition: all 0.18s var(--ease-spring);
+}
+
+.btn-sidebar-toggle:hover,
+.btn-sidebar-close-mobile:hover {
+  background: #fff1d6;
+  color: #c26d08;
+  border-color: var(--cozy-border-gold);
+  transform: translateY(-1px);
+}
+
+.btn-sidebar-toggle:active,
+.btn-sidebar-close-mobile:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.sidebar-nav-group + .sidebar-nav-group {
+  border-top: 1px dashed rgba(210, 184, 152, 0.65);
+}
+
+.sidebar-group-label {
+  color: #9e826e;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.core-sidebar .nav-tab-btn {
+  border-radius: 14px;
+  padding: 9px 12px;
+  color: #6b5244;
+  font-weight: 700;
+  border: 1.5px solid transparent;
+  transition:
+    transform 0.2s var(--ease-spring),
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.core-sidebar .nav-tab-btn:hover {
+  color: #3d281e;
+  background: rgba(255, 237, 209, 0.65);
+  border-color: rgba(235, 198, 145, 0.7);
+  transform: translateX(3px);
+}
+
+.core-sidebar .nav-tab-btn.active {
+  color: #8c4700;
+  background: linear-gradient(135deg, #fff0cc 0%, #ffe0a3 100%);
+  border-color: #f0b650;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 #e0a342,
+    0 6px 14px rgba(224, 163, 66, 0.2);
+  transform: translateX(2px);
+}
+
+.core-sidebar .nav-tab-btn .tab-icon {
+  transition: transform 0.22s var(--ease-spring);
+}
+
+.core-sidebar .nav-tab-btn:hover .tab-icon,
+.core-sidebar .nav-tab-btn.active .tab-icon {
+  transform: scale(1.14);
+}
+
+.core-sidebar .nav-tab-btn .tab-badge:not(.ready-badge) {
+  background: rgba(235, 217, 194, 0.6);
+  border: 1px solid rgba(212, 186, 152, 0.6);
+  color: #6e5547;
+  font-weight: 700;
+}
+
+.core-sidebar .nav-tab-btn.active .tab-badge:not(.ready-badge) {
+  background: rgba(255, 253, 248, 0.88);
+  border-color: #e6a947;
+  color: #9e5305;
+}
+
+.core-sidebar .nav-tab-btn .tab-badge.ready-badge {
+  background: linear-gradient(135deg, #3ecf8e, #25a86f);
+  color: #fff;
+  border: none;
+  box-shadow: 0 2px 6px rgba(37, 168, 111, 0.35);
+}
+
+.core-sidebar .tab-alert-dot {
+  background: #22c55e;
+  border: 2px solid #fffdf9;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.72);
+}
+
+/* Workshop Submenu Group */
+.sidebar-workshop-parent {
+  background: #fbf0df;
+  border: 1.5px solid #e6cfb1;
+  border-radius: 14px;
+  color: #654531;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: all 0.2s var(--ease-smooth);
+}
+
+.sidebar-workshop-parent:hover,
+.sidebar-workshop-parent.is-active-branch {
+  background: linear-gradient(135deg, #ffefd3, #ffe4b8);
+  border-color: #eab053;
+  color: #8c4700;
+}
+
+.core-sidebar .sidebar-submenu-list {
+  border-left: 2px dashed rgba(224, 178, 114, 0.55);
+}
+
+.core-sidebar .nav-tab-btn.is-submenu.active {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 2px 0 #e0a342;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--cozy-border-soft);
+  background: rgba(250, 238, 220, 0.65);
+  color: #6b5244;
+}
+
+.sidebar-footer-stat {
+  background: #fffaf2;
+  border: 1px solid var(--cozy-border-soft);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-weight: 700;
+  box-shadow: 0 2px 0 #e6d3ba;
+}
+
+/* Mobile Backdrop */
+.sidebar-mobile-backdrop {
+  background: rgba(61, 40, 30, 0.35);
+  backdrop-filter: blur(4px);
+}
+
+/* --- Sticky Frosted Header --- */
+.core-header {
+  background: var(--cozy-surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--cozy-border-soft);
+  box-shadow: 0 6px 22px rgba(92, 60, 32, 0.06);
+}
+
+.btn-mobile-menu-toggle {
+  background: #fff9ef;
+  border: 1.5px solid var(--cozy-border-strong);
+  color: #a85b08;
+  border-radius: 12px;
+  box-shadow: 0 2px 0 #dfcbb1;
+}
+
+.btn-mobile-menu-toggle:hover {
+  background: #ffefd3;
+  border-color: var(--cozy-border-gold);
+}
+
+.player-avatar {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(145deg, #fff5dc, #ffe0a3);
+  border: 2.5px solid #f0ab3c;
+  box-shadow: 0 3px 0 #d58815, 0 4px 10px rgba(240, 171, 60, 0.25);
+}
+
+.player-name {
+  color: #3d281e;
+  font-family: var(--font-game-display);
+  font-weight: 600;
+  font-size: 1.06rem;
+}
+
+.player-level-badge {
+  background: linear-gradient(135deg, #ffb830, #f59216);
+  color: #fff;
+  border: 1.5px solid #fff5db;
+  border-radius: var(--radius-pill);
+  padding: 2px 9px;
+  font-size: 0.76rem;
+  box-shadow: 0 2px 0 #c96a08;
+}
+
+.player-exp-bar-wrap {
+  width: 148px;
+  height: 8px;
+  background: #efe0cb;
+  border: 1px solid #dec7a9;
+  border-radius: var(--radius-pill);
+}
+
+.player-exp-bar-fill {
+  background: linear-gradient(90deg, #ff9f1c, #ffd166);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Candy/Gem Resource Pills */
+.currency-pill {
+  background: #fffaf2;
+  border: 1.5px solid var(--cozy-border-soft);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 2px 0 #e4d1b9;
+  color: var(--text-main);
+  font-weight: 700;
+  transition: transform 0.18s var(--ease-spring), box-shadow 0.18s ease;
+}
+
+.currency-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 4px 8px rgba(74, 48, 30, 0.1);
+}
+
+.currency-pill.gold {
+  background: linear-gradient(180deg, #fff9e6 0%, #fff1c7 100%);
+  border-color: #f2cb75;
+}
+.currency-pill.gold .curr-val { color: #b56500; }
+
+.currency-pill.crystals {
+  background: linear-gradient(180deg, #effaff 0%, #daf2ff 100%);
+  border-color: #9dd8f7;
+}
+.currency-pill.crystals .curr-val { color: #1272a8; }
+
+.currency-pill.food {
+  background: linear-gradient(180deg, #fff3ee 0%, #ffe2d6 100%);
+  border-color: #f6baa2;
+}
+.currency-pill.food .curr-val { color: #b8441e; }
+
+.currency-pill.warmth {
+  background: linear-gradient(180deg, #fff4e8 0%, #ffe4c4 100%);
+  border-color: #f5bf7e;
+}
+.currency-pill.warmth .curr-val { color: #c45904; }
+
+.currency-pill.eggs {
+  background: linear-gradient(180deg, #f8f5ff 0%, #ece3ff 100%);
+  border-color: #cfc0f5;
+}
+.currency-pill.eggs .curr-val { color: #5f3ea8; }
+
+.currency-pill.stars {
+  background: linear-gradient(180deg, #fefae6 0%, #fcf0b8 100%);
+  border-color: #ebd06a;
+}
+.currency-pill.stars .curr-val { color: #9c6a00; }
+
+/* ============================================================================
+ * 3. BASE TACTILE POP COMPONENTS (BUTTONS, INPUTS, TOASTS, MODALS)
+ * ============================================================================ */
+
+.btn {
+  background: linear-gradient(180deg, #fffdf9 0%, #f5e9d8 100%);
+  color: #4a3125;
+  border: 1.5px solid #dac3a6;
+  border-radius: 13px;
+  padding: 8px 14px;
+  font-family: var(--font-game-ui);
+  font-weight: 700;
+  box-shadow: var(--shadow-btn-neutral);
+  transition:
+    transform 0.16s var(--ease-spring),
+    box-shadow 0.14s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffffff 0%, #faefe0 100%);
+  border-color: #e6ab4f;
+  color: #3d281e;
+  transform: translateY(-2px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 0 #d5c1a9;
+}
+
+.btn-xs {
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #ffbd3d 0%, #f08e16 100%);
+  color: #fff;
+  border: 1.5px solid #df7b06;
+  border-radius: 15px;
+  padding: 10px 24px;
+  font-family: var(--font-game-display);
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(130, 62, 0, 0.35);
+  box-shadow: var(--shadow-btn-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffc859 0%, #f59b22 100%);
+  border-color: #e58209;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(3px) scale(0.99);
+  box-shadow: inset 0 2px 0 rgba(255, 250, 220, 0.5), 0 1px 0 #c96a08;
+}
+
+.btn-cleared {
+  background: linear-gradient(180deg, #43d192 0%, #27ae6f 100%);
+  border: 1.5px solid #1c8c57;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(10, 75, 42, 0.3);
+  box-shadow: var(--shadow-btn-green);
+}
+
+.btn-cleared:hover:not(:disabled) {
+  background: linear-gradient(180deg, #52dca0 0%, #2ebf7b 100%);
+  border-color: #1c8c57;
+  color: #fff;
+}
+
+.btn-outline-danger {
+  background: #fff5f5;
+  border: 1.5px solid #f4a4a4;
+  color: #c93b3b;
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 0 #efc1c1;
+}
+
+.btn-outline-danger:hover {
+  background: #ff6b7a;
+  border-color: #d64052;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-outline-warmth {
+  background: #fff6ea;
+  border: 1.5px solid #f5b963;
+  color: #b85d00;
+  box-shadow: 0 2px 0 #ecd2ad;
+}
+.btn-outline-warmth:hover:not(:disabled) {
+  background: #ff9f1c;
+  border-color: #db7c00;
+  color: #fff;
+}
+
+.btn-outline-crystals {
+  background: #eef9ff;
+  border: 1.5px solid #82cff4;
+  color: #0e70a3;
+  box-shadow: 0 2px 0 #c7e5f5;
+}
+.btn-outline-crystals:hover:not(:disabled) {
+  background: #34a8eb;
+  border-color: #1c88c7;
+  color: #fff;
+}
+
+/* Inputs & Selects */
+.hero-select,
+.skill-select,
+.roster-search-input,
+.roster-select,
+.roster-select-sm {
+  background: #fffdf9 !important;
+  color: #3d281e !important;
+  border: 1.5px solid var(--cozy-border-strong) !important;
+  border-radius: 12px !important;
+  font-family: var(--font-game-ui);
+  box-shadow: inset 0 2px 4px rgba(74, 48, 30, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hero-select:focus,
+.skill-select:focus,
+.roster-search-input:focus,
+.roster-select:focus,
+.roster-select-sm:focus {
+  outline: none;
+  border-color: #ee9e26 !important;
+  box-shadow: 0 0 0 3px rgba(255, 184, 48, 0.25) !important;
+}
+
+/* Cozy Frosted Toasts (Compact & Non-Blocking) */
+.toast-item {
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  font-weight: 700;
+  max-width: 260px;
+  border: 1px solid transparent;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(45, 30, 18, 0.16);
+  animation: cozyToastPop 0.28s var(--ease-spring);
+}
+
+@keyframes cozyToastPop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-info {
+  background: rgba(242, 250, 255, 0.9);
+  color: #165e88;
+  border-color: #a6daf5;
+  border-left: 3.5px solid var(--pop-sky);
+}
+
+.toast-success {
+  background: rgba(240, 253, 246, 0.9);
+  color: #166a45;
+  border-color: #9ee4c3;
+  border-left: 3.5px solid var(--pop-mint);
+}
+
+.toast-error {
+  background: rgba(255, 243, 244, 0.9);
+  color: #9e2733;
+  border-color: #f6b6be;
+  border-left: 3.5px solid var(--pop-coral);
+}
+
+.toast-gold {
+  background: rgba(255, 249, 234, 0.9);
+  color: #8c4d00;
+  border-color: #f4ce7c;
+  border-left: 3.5px solid var(--pop-honey);
+}
+
+/* Modals Backdrop */
+.modal-backdrop {
+  background: rgba(58, 37, 25, 0.42);
+  backdrop-filter: blur(6px);
+}
+
+/* ============================================================================
+ * 4. PHASE-1 COZY SURFACE POLISH & READABILITY BRIDGE FOR EXISTING VIEWS
+ * Ensures every screen using var(--bg-panel) / var(--bg-card) looks crisp,
+ * light, and harmonious right away in Phase 1.
+ * ============================================================================ */
+
+/* Shared Panels & Sandbox / Generic Cards */
+.top-header,
+.team-panel,
+.start-bar,
+.roster-toolbar-box,
+.info-card {
+  background: var(--bg-panel);
+  border: 1.5px solid var(--cozy-border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-cozy-md);
+}
+
+.slot-card {
+  background: var(--cozy-surface-soft);
+  border: 1.5px solid var(--cozy-border-soft);
+  border-radius: var(--radius-md);
+}
+
+/* Campaign Header & Stage Cards (Polished Light Preview; Deep Redesign in Phase 3) */
+.campaign-chapter-hero {
+  background: linear-gradient(135deg, #fffdf8 0%, #fff4e0 55%, #eef9f3 100%);
+  border: 1.5px solid var(--cozy-border-soft);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-cozy-md);
+}
+
+.chapter-badge {
+  background: #ffe9be;
+  color: #9e5300;
+  border: 1px solid #f2c472;
+  border-radius: var(--radius-pill);
+}
+
+.chapter-title {
+  color: #3d281e;
+}
+
+.chapter-progress-bar-wrap {
+  background: #efe0cb;
+  border: 1px solid #dfc9ac;
+  border-radius: var(--radius-pill);
+  height: 10px;
+}
+
+.chapter-progress-text {
+  color: #5c4437;
+}
+
+.stage-card {
+  background: var(--bg-panel);
+  border: 1.5px solid var(--cozy-border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-cozy-sm);
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, border-color 0.2s ease;
+}
+
+.stage-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-cozy-md);
+}
+
+.stage-card.locked {
+  background: #f4ece0;
+  border-color: #dfd0bc;
+  opacity: 0.72;
+}
+
+.stage-card.ready {
+  border-color: #f0b048;
+  box-shadow: 0 6px 20px rgba(240, 176, 72, 0.18);
+}
+
+.stage-card.cleared {
+  background: linear-gradient(180deg, #fffdf8 0%, #f1fbf5 100%);
+  border-color: #7cd4a6;
+}
+
+.stage-num-badge {
+  background: #f5e6d2;
+  color: #5c3f2e;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+}
+
+.stage-tag.normal {
+  background: #efe2d1;
+  color: #6b5244;
+}
+
+.stage-tag.mini-boss {
+  background: #fff0d6;
+  color: #b85d00;
+  border-color: #f2a944;
+}
+
+.stage-tag.boss {
+  background: #ffe6e9;
+  color: #bd2b3c;
+  border-color: #f28391;
+}
+
+.stage-card-name {
+  color: #3d281e;
+}
+
+.stage-card-rec-lvl {
+  color: #b86700;
+  font-weight: 700;
+}
+
+.enemy-micro-chip {
+  background: #f8efe2;
+  border: 1px solid #ead8c2;
+  border-radius: 10px;
+  color: #4a3327;
+}
+
+.enemy-micro-chip .chip-lvl {
+  color: #b85d00;
+}
+
+.stage-tutorial-peek {
+  background: #fff6e2;
+  border-left: 3.5px solid #f0a42e;
+  border-radius: 10px;
+  color: #824d05;
+}
+
+/* Roster Toolbar Light Bridge */
+.roster-controls-panel {
+  background: #faf1e4;
+  border: 1px solid var(--cozy-border-soft);
+  border-radius: var(--radius-md);
+}
+
+.btn-sort-order {
+  background: #fff9ef;
+  border: 1.5px solid var(--cozy-border-strong);
+  color: #9e5300;
+  border-radius: 12px;
+  box-shadow: 0 2px 0 #e2ceb5;
+}
+
+.btn-sort-order:hover {
+  background: #fff0d4;
+  border-color: var(--cozy-border-gold);
+  color: #7c3f00;
+}
+
+.pin-team-toggle-lbl {
+  background: #fffaf2;
+  border: 1px solid var(--cozy-border-soft);
+  color: #5c4437;
+  border-radius: 12px;
+}
+
+.roster-elem-chip {
+  background: #fffaf2;
+  border-color: var(--cozy-border-soft);
+  color: #5c4437;
+}
+
+.roster-elem-chip:hover {
+  background: #fff1d8;
+  color: #3d281e;
+}
+
+.roster-elem-chip.active {
+  background: linear-gradient(135deg, #ffb830, #f09416);
+  border-color: #df7b06;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(240, 148, 22, 0.3);
+}
+
+.roster-secondary-filters-row {
+  border-top: 1px dashed rgba(210, 184, 152, 0.7);
+}
+
+.search-clear-btn {
+  background: #ead9c3;
+  color: #5c4437;
+}
+
+/* Incubator Light Bridge */
+.incubator-chamber {
+  background: var(--bg-panel);
+  border: 1.5px solid var(--cozy-border-soft);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-cozy-md);
+}
+
+.incubator-chamber.occupied.gold {
+  border-color: #f0b048;
+  background: linear-gradient(180deg, #fffdf8 0%, #fff7e6 100%);
+}
+
+.incubator-chamber.ready-to-hatch {
+  border-color: #49c487;
+  background: linear-gradient(180deg, #fffdf8 0%, #edfcf4 100%);
+  box-shadow: 0 8px 24px rgba(46, 173, 109, 0.2);
+}
+
+.chamber-tag,
+.egg-timer-display {
+  color: #3d281e;
+}
+
+.status-pill.empty {
+  background: #efe3d3;
+  color: #7c6558;
+  border-radius: var(--radius-pill);
+}
+
+.chamber-progress-bar-wrap {
+  background: #efe0cb;
+  border: 1px solid #dec7a9;
+  border-radius: var(--radius-pill);
+  height: 8px;
+}
+
+.inv-egg-item {
+  background: #faf1e4;
+  border: 1px solid var(--cozy-border-soft);
+  border-radius: 12px;
+  color: var(--text-main);
+}
+
+/* Skill Board Summary & Elements Light Bridge */
+.summary-item {
+  background: var(--bg-panel);
+  border: 1.5px solid var(--cozy-border-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-cozy-sm);
+}
+
+.sum-val {
+  color: #3d281e;
+}
+
+.section-title-row {
+  border-bottom-color: var(--cozy-border-soft);
+}
+
+.stage-briefing-modal,
+.stage-result-modal {
+  border-radius: var(--radius-xl);
+}

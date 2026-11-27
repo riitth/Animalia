@@ -18,6 +18,8 @@
     "abPerSTR": 0.31,
     "blockPerSTA": 0.38,
     "abCap": 50,
+    "blockCap": 60,
+    "blockDmgReductionPct": 0.35,
     "defConstantK": 100,
     "spBase": 70,
     "spPerSTA": 0.8,
@@ -221,6 +223,136 @@
       0.3626,
       0.3846,
       0.2528
+    ],
+    "CATOBLEPAS": [
+      0.3407,
+      0.3077,
+      0.3516
+    ],
+    "CHARYBDIS": [
+      0.3516,
+      0.3187,
+      0.3297
+    ],
+    "PEGASUS": [
+      0.3462,
+      0.3791,
+      0.2747
+    ],
+    "CHIMERA": [
+      0.3736,
+      0.3242,
+      0.3022
+    ],
+    "KUI": [
+      0.3571,
+      0.3462,
+      0.2967
+    ],
+    "HRAESVELGR": [
+      0.3516,
+      0.3572,
+      0.2912
+    ],
+    "BAKEDANUKI": [
+      0.3407,
+      0.3516,
+      0.3077
+    ],
+    "QUEEN_BEE": [
+      0.2637,
+      0.4066,
+      0.3297
+    ],
+    "APOPHIS": [
+      0.3736,
+      0.3297,
+      0.2967
+    ],
+    "BAI_ZE": [
+      0.3462,
+      0.3352,
+      0.3186
+    ],
+    "SCARAB": [
+      0.2857,
+      0.2967,
+      0.4176
+    ],
+    "MAKARA": [
+      0.2527,
+      0.3736,
+      0.3737
+    ],
+    "SIMURGH": [
+      0.2747,
+      0.3626,
+      0.3627
+    ],
+    "YATAGARASU": [
+      0.3077,
+      0.3516,
+      0.3407
+    ],
+    "PIXIU": [
+      0.2857,
+      0.3077,
+      0.4066
+    ],
+    "CALADRIUS": [
+      0.2637,
+      0.3297,
+      0.4066
+    ],
+    "BAROMETZ": [
+      0.2637,
+      0.3077,
+      0.4286
+    ],
+    "JIN_CHAN": [
+      0.2967,
+      0.3077,
+      0.3956
+    ],
+    "BEELZEBUB": [
+      0.2308,
+      0.4396,
+      0.3296
+    ],
+    "UNICORN": [
+      0.2747,
+      0.3297,
+      0.3956
+    ],
+    "QUEEN_ANT": [
+      0.3077,
+      0.3077,
+      0.3846
+    ],
+    "FAFNIR": [
+      0.4835,
+      0.2747,
+      0.2418
+    ],
+    "TALOS": [
+      0.2527,
+      0.2418,
+      0.5055
+    ],
+    "STYMPHALIAN_BIRD": [
+      0.3297,
+      0.4066,
+      0.2637
+    ],
+    "IRON_SPHINX": [
+      0.3516,
+      0.3297,
+      0.3187
+    ],
+    "THOTH_IBIS": [
+      0.3187,
+      0.3297,
+      0.3516
     ]
   },
   "signatureByClass": {
@@ -281,7 +413,9 @@
         "martial_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "S",
+      "tribe": "avian"
     },
     {
       "id": "cat",
@@ -311,7 +445,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "S",
+      "tribe": "predator"
     },
     {
       "id": "buffalo",
@@ -340,7 +476,9 @@
         "medical_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "dog",
@@ -371,7 +509,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "pig",
@@ -404,7 +544,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.8,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "horse",
@@ -433,7 +575,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "rat",
@@ -462,7 +606,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "squirrel",
@@ -495,7 +641,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.25,
-      "customSigMult": 1.8
+      "customSigMult": 1.8,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "snail",
@@ -528,7 +676,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 1.8
+      "customSigMult": 1.8,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "rabbit",
@@ -557,7 +707,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "bat",
@@ -590,7 +742,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.25,
-      "customSigMult": 1.2
+      "customSigMult": 1.2,
+      "size": "S",
+      "tribe": "predator"
     },
     {
       "id": "porcupine",
@@ -623,7 +777,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 1.25
+      "customSigMult": 1.25,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "frog",
@@ -652,7 +808,9 @@
         "medical_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.4
+      "backlineChance": 0.4,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "wolf",
@@ -681,7 +839,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "turtle",
@@ -714,7 +874,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2
+      "customSigMult": 2,
+      "size": "M",
+      "tribe": "reptile"
     },
     {
       "id": "tiger",
@@ -743,7 +905,9 @@
         "martial_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "snake",
@@ -772,7 +936,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "reptile"
     },
     {
       "id": "penguin",
@@ -801,7 +967,9 @@
         "medical_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "owl",
@@ -832,7 +1000,9 @@
         "secret_m2"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.8
+      "backlineChance": 0.8,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "firefly",
@@ -862,7 +1032,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.4
+      "backlineChance": 0.4,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "leopard",
@@ -891,7 +1063,9 @@
         "catalyst_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "pangolin",
@@ -924,7 +1098,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 1.65
+      "customSigMult": 1.65,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "deer",
@@ -958,7 +1134,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.25,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "eagle",
@@ -987,7 +1165,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "rhino",
@@ -1017,7 +1197,9 @@
         "martial_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "lion",
@@ -1051,7 +1233,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.6
+      "customSigMult": 2.6,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "fox",
@@ -1080,7 +1264,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "grizzly",
@@ -1111,7 +1297,9 @@
         "martial_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.2
+      "backlineChance": 0.2,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "mantis",
@@ -1141,7 +1329,9 @@
         "martial_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "hornet",
@@ -1171,7 +1361,9 @@
         "martial_m2"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "peacock",
@@ -1204,7 +1396,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.4,
-      "customSigMult": 1.8
+      "customSigMult": 1.8,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "sea_lion",
@@ -1237,7 +1431,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.4,
-      "customSigMult": 1.85
+      "customSigMult": 1.85,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "black_panther",
@@ -1266,7 +1462,9 @@
         "martial_m1"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "shark",
@@ -1295,7 +1493,9 @@
         "catalyst_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "falcon",
@@ -1325,7 +1525,9 @@
         "catalyst_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.3
+      "backlineChance": 0.3,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "azure_dragon",
@@ -1359,7 +1561,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.6,
-      "customSigMult": 3.5
+      "customSigMult": 3.5,
+      "size": "L",
+      "tribe": "reptile"
     },
     {
       "id": "naga",
@@ -1396,7 +1600,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2
+      "customSigMult": 2,
+      "size": "L",
+      "tribe": "reptile"
     },
     {
       "id": "behemoth",
@@ -1433,7 +1639,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.5
+      "customSigMult": 4.5,
+      "size": "L",
+      "tribe": "spirit"
     },
     {
       "id": "leviathan",
@@ -1470,7 +1678,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.3
+      "customSigMult": 4.3,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "garuda",
@@ -1505,13 +1715,15 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.4
+      "customSigMult": 4.4,
+      "size": "L",
+      "tribe": "avian"
     },
     {
       "id": "thunderbird",
       "name": "ธันเดอร์เบิร์ด",
       "rarity": "SS",
-      "element": "electric",
+      "element": "lightning",
       "archetype": "THUNDERBIRD",
       "role": "Striker",
       "str": 90,
@@ -1534,14 +1746,16 @@
         "description": "ทุกการโจมตีสำเร็จ มีโอกาส 45% เกิดสายฟ้าแฉลบผ่าซ้ำทำดาเมจสายฟ้า 30% ATK · เมื่อโค่นศัตรูลงได้ ได้รับเกจไม้ตายทันที +25"
       },
       "defaultSkills": [
-        "electric_l",
-        "electric_m1",
+        "lightning_l",
+        "lightning_m1",
         "martial_l",
         "catalyst_l"
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.5
+      "customSigMult": 4.5,
+      "size": "L",
+      "tribe": "avian"
     },
     {
       "id": "fenrir",
@@ -1576,7 +1790,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.6
+      "customSigMult": 4.6,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "verdant_hydra",
@@ -1611,7 +1827,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.2
+      "customSigMult": 4.2,
+      "size": "L",
+      "tribe": "reptile"
     },
     {
       "id": "king_basilisk",
@@ -1647,7 +1865,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.5
+      "customSigMult": 4.5,
+      "size": "L",
+      "tribe": "reptile"
     },
     {
       "id": "cerberus",
@@ -1682,7 +1902,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.7
+      "customSigMult": 4.7,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "solar_griffin",
@@ -1717,7 +1939,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.4
+      "customSigMult": 4.4,
+      "size": "L",
+      "tribe": "avian"
     },
     {
       "id": "nine_tailed_fox",
@@ -1752,7 +1976,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.3
+      "customSigMult": 4.3,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "phoenix",
@@ -1789,7 +2015,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.3
+      "customSigMult": 2.3,
+      "size": "L",
+      "tribe": "avian"
     },
     {
       "id": "bull",
@@ -1819,7 +2047,9 @@
         "medical_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "beetle",
@@ -1850,7 +2080,9 @@
         "martial_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "wild_boar",
@@ -1880,7 +2112,9 @@
         "martial_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "mongoose",
@@ -1911,7 +2145,9 @@
         "trick_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.35
+      "backlineChance": 0.35,
+      "size": "S",
+      "tribe": "predator"
     },
     {
       "id": "monkey",
@@ -1941,7 +2177,9 @@
         "trick_m2"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.4
+      "backlineChance": 0.4,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "bullet_ant",
@@ -1971,7 +2209,9 @@
         "martial_m1"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.45
+      "backlineChance": 0.45,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "goat",
@@ -2001,7 +2241,9 @@
         "trick_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "parrot",
@@ -2031,7 +2273,9 @@
         "trick_l"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.2
+      "backlineChance": 0.2,
+      "size": "S",
+      "tribe": "avian"
     },
     {
       "id": "komodo",
@@ -2061,7 +2305,9 @@
         "secret_m1"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "size": "L",
+      "tribe": "reptile"
     },
     {
       "id": "flamingo",
@@ -2093,7 +2339,9 @@
         "medical_s"
       ],
       "preferredRow": "back",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "capybara",
@@ -2126,7 +2374,9 @@
         "medical_m2"
       ],
       "preferredRow": "back",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "sun_stag",
@@ -2159,7 +2409,9 @@
         "catalyst_l"
       ],
       "preferredRow": "back",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "crab",
@@ -2190,7 +2442,9 @@
         "martial_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 100
+      "backlineChance": 0,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "piranha",
@@ -2221,7 +2475,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 100
+      "backlineChance": 0.25,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "flying_fish",
@@ -2252,7 +2508,9 @@
         "catalyst_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 90
+      "backlineChance": 0.65,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "starfish",
@@ -2285,7 +2543,9 @@
         "medical_m1"
       ],
       "preferredRow": "back",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "crocodile",
@@ -2315,7 +2575,9 @@
         "trick_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 100
+      "backlineChance": 0.25,
+      "size": "L",
+      "tribe": "reptile"
     },
     {
       "id": "swordfish",
@@ -2346,7 +2608,9 @@
         "secret_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 90
+      "backlineChance": 0.65,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "octopus",
@@ -2376,7 +2640,9 @@
         "trick_m2"
       ],
       "preferredRow": "back",
-      "backlineChance": 30
+      "backlineChance": 0.3,
+      "size": "M",
+      "tribe": "aquatic"
     },
     {
       "id": "sea_otter",
@@ -2409,7 +2675,9 @@
         "catalyst_m2"
       ],
       "preferredRow": "back",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "aquatic"
     },
     {
       "id": "hippo",
@@ -2439,7 +2707,9 @@
         "martial_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 100
+      "backlineChance": 0,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "orca",
@@ -2470,7 +2740,9 @@
         "trick_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 85
+      "backlineChance": 0.7,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "jellyfish",
@@ -2500,7 +2772,9 @@
         "secret_l"
       ],
       "preferredRow": "back",
-      "backlineChance": 20
+      "backlineChance": 0.2,
+      "size": "M",
+      "tribe": "aquatic"
     },
     {
       "id": "dolphin",
@@ -2533,7 +2807,9 @@
         "catalyst_l"
       ],
       "preferredRow": "back",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "M",
+      "tribe": "aquatic"
     },
     {
       "id": "bighorn",
@@ -2564,7 +2840,9 @@
         "martial_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.1
+      "backlineChance": 0.1,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "woodpecker",
@@ -2596,7 +2874,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.2
+      "backlineChance": 0.2,
+      "size": "S",
+      "tribe": "avian"
     },
     {
       "id": "seagull",
@@ -2627,7 +2907,9 @@
         "martial_s"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.7
+      "backlineChance": 0.7,
+      "size": "S",
+      "tribe": "avian"
     },
     {
       "id": "dove",
@@ -2660,7 +2942,9 @@
         "medical_m1"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.85
+      "backlineChance": 0.85,
+      "size": "S",
+      "tribe": "avian"
     },
     {
       "id": "yak",
@@ -2692,7 +2976,9 @@
         "martial_m2"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.1
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "kangaroo",
@@ -2723,7 +3009,9 @@
         "martial_m2"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.2
+      "backlineChance": 0.2,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "swan",
@@ -2756,7 +3044,9 @@
         "catalyst_m1"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.85
+      "backlineChance": 0.85,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "ostrich",
@@ -2787,7 +3077,9 @@
         "martial_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "size": "L",
+      "tribe": "avian"
     },
     {
       "id": "cassowary",
@@ -2818,7 +3110,9 @@
         "martial_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.2
+      "backlineChance": 0.2,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "condor",
@@ -2850,7 +3144,9 @@
         "secret_l"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.8
+      "backlineChance": 0.8,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "quetzal",
@@ -2883,7 +3179,9 @@
         "catalyst_l"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.85
+      "backlineChance": 0.85,
+      "size": "S",
+      "tribe": "avian"
     },
     {
       "id": "cheetah",
@@ -2915,7 +3213,9 @@
         "trick_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.3
+      "backlineChance": 0.3,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "honey_badger",
@@ -2947,7 +3247,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.2
+      "backlineChance": 0.2,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "gorilla",
@@ -2978,7 +3280,9 @@
         "martial_m2"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "mole",
@@ -3010,7 +3314,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.3
+      "backlineChance": 0.3,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "cougar",
@@ -3041,7 +3347,9 @@
         "trick_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.3
+      "backlineChance": 0.3,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "perentie",
@@ -3073,7 +3381,9 @@
         "trick_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "size": "M",
+      "tribe": "reptile"
     },
     {
       "id": "prairie_dog",
@@ -3104,7 +3414,9 @@
         "secret_s"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.75
+      "backlineChance": 0.75,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "anteater",
@@ -3135,7 +3447,9 @@
         "secret_m2"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.75
+      "backlineChance": 0.75,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "elephant",
@@ -3166,7 +3480,9 @@
         "secret_l"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.8
+      "backlineChance": 0.8,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "wombat",
@@ -3199,7 +3515,9 @@
         "catalyst_m1"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.85
+      "backlineChance": 0.85,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "giraffe",
@@ -3232,7 +3550,9 @@
         "catalyst_l"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.85
+      "backlineChance": 0.85,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "sloth",
@@ -3264,7 +3584,9 @@
         "medical_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.1
+      "backlineChance": 0.1,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "tapir",
@@ -3295,7 +3617,9 @@
         "martial_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "panda",
@@ -3327,7 +3651,9 @@
         "medical_m2"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.1
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "moose",
@@ -3358,7 +3684,9 @@
         "martial_m2"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "leaf_insect",
@@ -3390,7 +3718,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "ocelot",
@@ -3421,7 +3751,9 @@
         "trick_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "clouded_leopard",
@@ -3453,7 +3785,9 @@
         "trick_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.2
+      "backlineChance": 0.2,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "chameleon",
@@ -3484,7 +3818,9 @@
         "trick_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.3
+      "backlineChance": 0.3,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "gibbon",
@@ -3515,7 +3851,9 @@
         "trick_m2"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "orangutan",
@@ -3546,7 +3884,9 @@
         "trick_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.2
+      "backlineChance": 0.2,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "koala",
@@ -3579,7 +3919,9 @@
         "medical_m1"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.35
+      "backlineChance": 0.35,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "hornbill",
@@ -3612,7 +3954,9 @@
         "medical_l"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.3
+      "backlineChance": 0.3,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "toad",
@@ -3643,7 +3987,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "centipede",
@@ -3674,7 +4020,9 @@
         "martial_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "butterfly",
@@ -3705,7 +4053,9 @@
         "catalyst_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.5
+      "backlineChance": 0.5,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "bee",
@@ -3738,7 +4088,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.8,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "gila_monster",
@@ -3769,7 +4121,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "black_widow",
@@ -3801,7 +4155,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "pitohui",
@@ -3832,7 +4188,9 @@
         "catalyst_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.5
+      "backlineChance": 0.5,
+      "size": "S",
+      "tribe": "avian"
     },
     {
       "id": "salamander",
@@ -3863,7 +4221,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.8,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "stonefish",
@@ -3895,7 +4255,9 @@
         "trick_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "deathstalker",
@@ -3926,7 +4288,9 @@
         "martial_m1"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "cone_snail",
@@ -3957,7 +4321,9 @@
         "catalyst_m1"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.5
+      "backlineChance": 0.5,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "horseshoe_crab",
@@ -3990,7 +4356,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.8,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "walrus",
@@ -4021,7 +4389,9 @@
         "trick_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "leopard_seal",
@@ -4052,7 +4422,9 @@
         "martial_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "wolverine",
@@ -4083,7 +4455,9 @@
         "trick_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "polar_bear",
@@ -4114,7 +4488,9 @@
         "martial_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.2
+      "backlineChance": 0.2,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "ermine",
@@ -4146,7 +4522,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "S",
+      "tribe": "predator"
     },
     {
       "id": "lynx",
@@ -4177,7 +4555,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "snow_leopard",
@@ -4209,7 +4589,9 @@
         "martial_m1"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "puffin",
@@ -4240,7 +4622,9 @@
         "catalyst_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.5
+      "backlineChance": 0.5,
+      "size": "S",
+      "tribe": "avian"
     },
     {
       "id": "narwhal",
@@ -4271,7 +4655,9 @@
         "catalyst_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.5
+      "backlineChance": 0.5,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "krill",
@@ -4304,7 +4690,9 @@
         "catalyst_s"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.8
+      "backlineChance": 0.8,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "beluga",
@@ -4335,7 +4723,9 @@
         "catalyst_s"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.8
+      "backlineChance": 0.8,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "reindeer",
@@ -4368,7 +4758,9 @@
         "catalyst_m1"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.8
+      "backlineChance": 0.8,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "armadillo",
@@ -4399,7 +4791,9 @@
         "medical_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.1
+      "backlineChance": 0.1,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "hyena",
@@ -4430,7 +4824,9 @@
         "medical_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.1
+      "backlineChance": 0.1,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "sperm_whale",
@@ -4462,7 +4858,9 @@
         "medical_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.1
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "tasmanian_devil",
@@ -4494,7 +4892,9 @@
         "catalyst_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.3
+      "backlineChance": 0.3,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "black_vulture",
@@ -4526,7 +4926,9 @@
         "trick_m1"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.4
+      "backlineChance": 0.4,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "jaguar",
@@ -4557,7 +4959,9 @@
         "catalyst_l"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "aye_aye",
@@ -4588,7 +4992,9 @@
         "catalyst_s"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.7
+      "backlineChance": 0.7,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "crow",
@@ -4620,7 +5026,9 @@
         "secret_m1"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.7
+      "backlineChance": 0.7,
+      "size": "S",
+      "tribe": "avian"
     },
     {
       "id": "vampire_squid",
@@ -4651,7 +5059,9 @@
         "secret_l"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.5
+      "backlineChance": 0.5,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "cockroach",
@@ -4682,7 +5092,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.8,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "tokay_gecko",
@@ -4713,7 +5125,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.8,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "axolotl",
@@ -4744,7 +5158,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.85,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "sand_frog",
@@ -4775,7 +5191,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0.1,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "camel",
@@ -4808,7 +5226,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0.1,
-      "customSigMult": 2.4
+      "customSigMult": 2.4,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "white_bison",
@@ -4841,7 +5261,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0.1,
-      "customSigMult": 2.6
+      "customSigMult": 2.6,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "sand_cat",
@@ -4871,7 +5293,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0.2,
-      "customSigMult": 2.8
+      "customSigMult": 2.8,
+      "size": "S",
+      "tribe": "predator"
     },
     {
       "id": "sidewinder",
@@ -4903,7 +5327,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.4,
-      "customSigMult": 3
+      "customSigMult": 3,
+      "size": "M",
+      "tribe": "reptile"
     },
     {
       "id": "akhal_teke",
@@ -4934,7 +5360,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0.25,
-      "customSigMult": 3.2
+      "customSigMult": 3.2,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "caracal",
@@ -4965,7 +5393,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.6,
-      "customSigMult": 3
+      "customSigMult": 3,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "gyrfalcon",
@@ -4996,7 +5426,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.65,
-      "customSigMult": 3.3
+      "customSigMult": 3.3,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "frilled_lizard",
@@ -5026,7 +5458,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.35,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "alpaca",
@@ -5060,7 +5494,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.2,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "white_elephant",
@@ -5094,7 +5530,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.2,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "electric_ray",
@@ -5125,7 +5563,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0.1,
-      "customSigMult": 2.4
+      "customSigMult": 2.4,
+      "size": "M",
+      "tribe": "aquatic"
     },
     {
       "id": "african_buffalo",
@@ -5157,7 +5597,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0.1,
-      "customSigMult": 2.6
+      "customSigMult": 2.6,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "pistol_shrimp",
@@ -5187,7 +5629,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0.2,
-      "customSigMult": 2.8
+      "customSigMult": 2.8,
+      "size": "S",
+      "tribe": "aquatic"
     },
     {
       "id": "tiger_beetle",
@@ -5217,7 +5661,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.6,
-      "customSigMult": 2.8
+      "customSigMult": 2.8,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "black_mamba",
@@ -5248,7 +5694,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.6,
-      "customSigMult": 3
+      "customSigMult": 3,
+      "size": "M",
+      "tribe": "reptile"
     },
     {
       "id": "electric_catfish",
@@ -5278,7 +5726,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.35,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "M",
+      "tribe": "aquatic"
     },
     {
       "id": "zebra",
@@ -5308,7 +5758,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.35,
-      "customSigMult": 2.4
+      "customSigMult": 2.4,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "electric_eel",
@@ -5340,7 +5792,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.4,
-      "customSigMult": 2.6
+      "customSigMult": 2.6,
+      "size": "M",
+      "tribe": "aquatic"
     },
     {
       "id": "star_nosed_mole",
@@ -5372,7 +5826,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.25,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "mouflon",
@@ -5406,7 +5862,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.25,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "okapi",
@@ -5441,7 +5899,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.2,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "platypus",
@@ -5471,7 +5931,9 @@
         "medical_s"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "lemur",
@@ -5501,7 +5963,9 @@
         "martial_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.3
+      "backlineChance": 0.3,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "sphynx_cat",
@@ -5531,7 +5995,9 @@
         "trick_s"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.5
+      "backlineChance": 0.5,
+      "size": "S",
+      "tribe": "predator"
     },
     {
       "id": "basilisk",
@@ -5561,7 +6027,9 @@
         "secret_s"
       ],
       "preferredRow": "back",
-      "backlineChance": 0.7
+      "backlineChance": 0.7,
+      "size": "S",
+      "tribe": "reptile"
     },
     {
       "id": "hamster",
@@ -5594,7 +6062,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.85,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "giant_tortoise",
@@ -5624,7 +6094,9 @@
         "medical_l"
       ],
       "preferredRow": "front",
-      "backlineChance": 0
+      "backlineChance": 0,
+      "size": "L",
+      "tribe": "reptile"
     },
     {
       "id": "serow",
@@ -5654,7 +6126,9 @@
         "martial_m2"
       ],
       "preferredRow": "front",
-      "backlineChance": 0.1
+      "backlineChance": 0.1,
+      "size": "M",
+      "tribe": "beast"
     },
     {
       "id": "slow_loris",
@@ -5684,7 +6158,9 @@
         "secret_l"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.6
+      "backlineChance": 0.6,
+      "size": "S",
+      "tribe": "beast"
     },
     {
       "id": "crane",
@@ -5717,11 +6193,13 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.8,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "avian"
     },
     {
-      "id": "mammoth",
-      "name": "แมมมอธ",
+      "id": "manatee",
+      "name": "พะยูนแมนาที",
       "rarity": "S",
       "element": "psychic",
       "archetype": "DEF",
@@ -5729,7 +6207,7 @@
       "str": 41,
       "agi": 44,
       "sta": 86,
-      "signatureName": "มหาคลื่นงาช้างจิตสะท้าน",
+      "signatureName": "มหาคลื่นจิตธาราคุ้มภัย",
       "signatureEffect": {
         "type": "team_buff_def",
         "target": "all_allies",
@@ -5749,7 +6227,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 1.6
+      "customSigMult": 1.6,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "harpy_eagle",
@@ -5780,7 +6260,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0.1,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "M",
+      "tribe": "avian"
     },
     {
       "id": "anaconda",
@@ -5811,7 +6293,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.4,
-      "customSigMult": 2
+      "customSigMult": 2,
+      "size": "L",
+      "tribe": "reptile"
     },
     {
       "id": "blue_whale",
@@ -5844,7 +6328,9 @@
       ],
       "preferredRow": "back",
       "backlineChance": 0.9,
-      "customSigMult": 0
+      "customSigMult": 0,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "qilin",
@@ -5876,7 +6362,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.5,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "L",
+      "tribe": "spirit"
     },
     {
       "id": "giant_dragonfly",
@@ -5906,7 +6394,9 @@
         "secret_m2"
       ],
       "preferredRow": "mid",
-      "backlineChance": 0.7
+      "backlineChance": 0.7,
+      "size": "S",
+      "tribe": "insect"
     },
     {
       "id": "white_lion",
@@ -5939,7 +6429,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.3,
-      "customSigMult": 1.8
+      "customSigMult": 1.8,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "xuanwu",
@@ -5976,7 +6468,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "L",
+      "tribe": "reptile"
     },
     {
       "id": "ziz",
@@ -6012,7 +6506,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.3
+      "customSigMult": 2.3,
+      "size": "L",
+      "tribe": "avian"
     },
     {
       "id": "khalkotauroi",
@@ -6049,7 +6545,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.5
+      "customSigMult": 2.5,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "erawan",
@@ -6079,14 +6577,16 @@
         "description": "ต้านทานสถานะสตั้น 100% · เมื่อได้รับความเสียหาย จะฟื้นฟู SP +10 และเปลี่ยนดาเมจ 30% ให้กลายเป็นเกราะป้องกัน"
       },
       "defaultSkills": [
-        "electric_l",
-        "electric_m1",
+        "lightning_l",
+        "lightning_m1",
         "catalyst_l",
         "medical_l"
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "L",
+      "tribe": "beast"
     },
     {
       "id": "yeti",
@@ -6123,7 +6623,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "L",
+      "tribe": "spirit"
     },
     {
       "id": "tarasque",
@@ -6160,7 +6662,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "L",
+      "tribe": "spirit"
     },
     {
       "id": "karkinos",
@@ -6196,7 +6700,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.3
+      "customSigMult": 2.3,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "ammut",
@@ -6233,7 +6739,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.5
+      "customSigMult": 2.5,
+      "size": "L",
+      "tribe": "spirit"
     },
     {
       "id": "nemean_lion",
@@ -6269,7 +6777,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.4
+      "customSigMult": 2.4,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "baku",
@@ -6306,7 +6816,9 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.2
+      "customSigMult": 2.2,
+      "size": "L",
+      "tribe": "spirit"
     },
     {
       "id": "tsuchigumo",
@@ -6344,7 +6856,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.7,
-      "customSigMult": 4.3
+      "customSigMult": 4.3,
+      "size": "M",
+      "tribe": "insect"
     },
     {
       "id": "kraken",
@@ -6381,7 +6895,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.65,
-      "customSigMult": 4.2
+      "customSigMult": 4.2,
+      "size": "L",
+      "tribe": "aquatic"
     },
     {
       "id": "kamaitachi",
@@ -6418,7 +6934,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.7,
-      "customSigMult": 4.3
+      "customSigMult": 4.3,
+      "size": "M",
+      "tribe": "spirit"
     },
     {
       "id": "skoll",
@@ -6456,7 +6974,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.65,
-      "customSigMult": 4.4
+      "customSigMult": 4.4,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "raiju",
@@ -6486,14 +7006,16 @@
         "description": "ต้านทานสถานะมึนงง (Stun) และสโลว์ (Slow) 100% · เมื่อโจมตีเป้าหมายที่มีค่า SPD ต่ำกว่าตน จะเพิ่มอัตราคริติคอล +15% และสร้างโบนัสดาเมจสายฟ้าเพิ่มขึ้นอีก +25%"
       },
       "defaultSkills": [
-        "electric_l",
-        "electric_m1",
+        "lightning_l",
+        "lightning_m1",
         "martial_l",
         "trick_l"
       ],
       "preferredRow": "mid",
       "backlineChance": 0.7,
-      "customSigMult": 4.3
+      "customSigMult": 4.3,
+      "size": "M",
+      "tribe": "spirit"
     },
     {
       "id": "wendigo",
@@ -6531,7 +7053,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.65,
-      "customSigMult": 4.5
+      "customSigMult": 4.5,
+      "size": "L",
+      "tribe": "spirit"
     },
     {
       "id": "weretiger_saming",
@@ -6568,7 +7092,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.65,
-      "customSigMult": 4.4
+      "customSigMult": 4.4,
+      "size": "L",
+      "tribe": "predator"
     },
     {
       "id": "manticore",
@@ -6607,7 +7133,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.7,
-      "customSigMult": 4.3
+      "customSigMult": 4.3,
+      "size": "L",
+      "tribe": "spirit"
     },
     {
       "id": "camazotz",
@@ -6645,7 +7173,9 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.75,
-      "customSigMult": 4.4
+      "customSigMult": 4.4,
+      "size": "M",
+      "tribe": "predator"
     },
     {
       "id": "nue",
@@ -6682,7 +7212,1501 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.65,
-      "customSigMult": 4.3
+      "customSigMult": 4.3,
+      "size": "M",
+      "tribe": "spirit"
+    },
+    {
+      "id": "catoblepas",
+      "name": "คาโตเบลปัส",
+      "rarity": "SS",
+      "element": "earth",
+      "archetype": "CATOBLEPAS",
+      "role": "Controller",
+      "str": 62,
+      "agi": 56,
+      "sta": 64,
+      "customMultipliers": {
+        "hp": 1.08,
+        "def": 0.95
+      },
+      "signatureName": "มหาเนตรศิลาสาปนิรันดร์",
+      "signatureEffect": {
+        "type": "catoblepas_petrify",
+        "target": "enemy",
+        "duration": 1,
+        "chance": 0.8
+      },
+      "ability": {
+        "id": "petrifying_earth_gaze",
+        "name": "เนตรศิลาสาปปฐพี",
+        "description": "ต้านทานสถานะกลายเป็นหิน (Stone Curse) 100% และเพิ่ม HIT +15 · เมื่อเริ่มเทิร์น มีโอกาส 50% ทำให้ศัตรูติดเชื่องช้า (Slow 2 เทิร์น) และลด HIT -12"
+      },
+      "defaultSkills": [
+        "earth_l",
+        "earth_m1",
+        "trick_m2",
+        "trick_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.55,
+      "customSigMult": 2.4,
+      "size": "L",
+      "tribe": "beast"
+    },
+    {
+      "id": "charybdis",
+      "name": "คาริบดิส",
+      "rarity": "SS",
+      "element": "water",
+      "archetype": "CHARYBDIS",
+      "role": "Controller",
+      "str": 64,
+      "agi": 58,
+      "sta": 60,
+      "customMultipliers": {
+        "hp": 1.06,
+        "atk": 1.03
+      },
+      "signatureName": "วังวนคาริบดิสกลืนห้วงสมุทร",
+      "signatureEffect": {
+        "type": "charybdis_whirlpool",
+        "target": "all_enemies",
+        "duration": 2,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "abyssal_maelstrom_pull",
+        "name": "วังวนมหาสมุทรดึงกลืน",
+        "description": "เพิ่ม HIT +12 และความทนทาน Block +10% · เมื่อโจมตีด้วยสกิล มีโอกาส 55% ดูดกลืน SP ศัตรู -10 และตัดเกจไม้ตาย -10 แต้ม"
+      },
+      "defaultSkills": [
+        "water_aoe",
+        "water_l",
+        "water_m2",
+        "trick_m1"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.6,
+      "customSigMult": 2.2,
+      "size": "L",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "pegasus",
+      "name": "เพกาซัส",
+      "rarity": "SS",
+      "element": "wind",
+      "archetype": "PEGASUS",
+      "role": "Controller",
+      "str": 63,
+      "agi": 69,
+      "sta": 50,
+      "customMultipliers": {
+        "atk": 1.04,
+        "spd": 1.05
+      },
+      "signatureName": "พายุสวรรค์ปีกเพกาซัสสลายค่ายกล",
+      "signatureEffect": {
+        "type": "pegasus_tempest",
+        "target": "all_enemies",
+        "duration": 2,
+        "chance": 0.8
+      },
+      "ability": {
+        "id": "celestial_gale_tempo",
+        "name": "ปีกเทวาวายุคุมจังหวะ",
+        "description": "เพิ่มความเร็ว SPD +10 และหลบหลีก Flee +12% · เมื่อเริ่มเทิร์น มีโอกาส 55% เร่งเกจตนเอง +10 และตัดเกจศัตรู -8 แต้ม"
+      },
+      "defaultSkills": [
+        "wind_aoe",
+        "wind_l",
+        "wind_m2",
+        "trick_m1"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.6,
+      "customSigMult": 2.3,
+      "size": "L",
+      "tribe": "beast"
+    },
+    {
+      "id": "chimera",
+      "name": "ไคเมรา",
+      "rarity": "SS",
+      "element": "fire",
+      "archetype": "CHIMERA",
+      "role": "Controller",
+      "str": 68,
+      "agi": 59,
+      "sta": 55,
+      "customMultipliers": {
+        "atk": 1.05,
+        "hp": 1.04
+      },
+      "signatureName": "เพลิงกัลป์สามเศียรสะกดสมรภูมิ",
+      "signatureEffect": {
+        "type": "chimera_tri_curse",
+        "target": "enemy",
+        "duration": 2,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "trihead_discord_roar",
+        "name": "เสียงคำรามสามเศียรปั่นป่วน",
+        "description": "ต้านทานสถานะสับสน (Confusion) 100% และเพิ่ม HIT +12 · เมื่อโจมตีใส่ศัตรูที่ติดเผาไหม้หรือดีบัฟ จะทำดาเมจแรงขึ้น +20% และมีโอกาส 50% ลด ATK ศัตรู 15%"
+      },
+      "defaultSkills": [
+        "fire_l",
+        "fire_m1",
+        "trick_l",
+        "trick_m2"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.5,
+      "customSigMult": 2.5,
+      "size": "L",
+      "tribe": "spirit"
+    },
+    {
+      "id": "kui",
+      "name": "พญาขุย",
+      "rarity": "SS",
+      "element": "lightning",
+      "archetype": "KUI",
+      "role": "Controller",
+      "str": 65,
+      "agi": 63,
+      "sta": 54,
+      "customMultipliers": {
+        "atk": 1.04,
+        "hp": 1.05
+      },
+      "signatureName": "มหาเสียงกลองอสูรอัสนีบาตสะกดทัพ",
+      "signatureEffect": {
+        "type": "kui_thunder_drum",
+        "target": "all_enemies",
+        "duration": 2,
+        "chance": 0.8
+      },
+      "ability": {
+        "id": "thunder_drum_resonance",
+        "name": "กลองอัสนีสะท้านเวหา",
+        "description": "ต้านทานสถานะสตันและอัมพาต (Stun/Paralysis) 100% · เมื่อเริ่มเทิร์น มีโอกาส 55% ส่งคลื่นเสียงสายฟ้าทำให้ศัตรูติดอัมพาต (Paralysis 2 เทิร์น) และตัดเกจ -8 แต้ม"
+      },
+      "defaultSkills": [
+        "lightning_aoe",
+        "lightning_l",
+        "lightning_m1",
+        "trick_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.55,
+      "customSigMult": 2.3,
+      "size": "L",
+      "tribe": "spirit"
+    },
+    {
+      "id": "hraesvelgr",
+      "name": "ฮราเอสเวลก์",
+      "rarity": "SS",
+      "element": "ice",
+      "archetype": "HRAESVELGR",
+      "role": "Controller",
+      "str": 64,
+      "agi": 65,
+      "sta": 53,
+      "customMultipliers": {
+        "atk": 1.03,
+        "spd": 1.04
+      },
+      "signatureName": "พญาปีกนิรันดร์กาลเหมันต์สะกดชีพ",
+      "signatureEffect": {
+        "type": "hraesvelgr_blizzard",
+        "target": "all_enemies",
+        "duration": 1,
+        "chance": 0.75
+      },
+      "ability": {
+        "id": "arctic_gale_dominion",
+        "name": "พญาปีกพายุเหมันต์สุดขอบฟ้า",
+        "description": "ต้านทานสถานะแช่แข็ง (Freeze) 100% และเพิ่ม HIT +15 · เมื่อเริ่มเทิร์น มีโอกาส 55% แผ่ลมหนาวลด SPD ศัตรู 15% (2 เทิร์น) และตัดเกจ -8 แต้ม"
+      },
+      "defaultSkills": [
+        "ice_aoe",
+        "ice_l",
+        "ice_m1",
+        "trick_m2"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.65,
+      "customSigMult": 2.2,
+      "size": "L",
+      "tribe": "avian"
+    },
+    {
+      "id": "bakedanuki",
+      "name": "พญาทานูกิ",
+      "rarity": "SS",
+      "element": "plant",
+      "archetype": "BAKEDANUKI",
+      "role": "Controller",
+      "str": 62,
+      "agi": 64,
+      "sta": 56,
+      "customMultipliers": {
+        "hp": 1.05,
+        "atk": 1.03
+      },
+      "signatureName": "ค่ายกลไพรสณฑ์ใบไม้สะกดนิทรา",
+      "signatureEffect": {
+        "type": "bakedanuki_illusion",
+        "target": "enemy",
+        "duration": 2,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "illusive_leaf_trickery",
+        "name": "ใบไม้มายาพฤกษาลวงจิต",
+        "description": "เพิ่มหลบหลีก Flee +12% และ HIT +12 · เมื่อเริ่มเทิร์น มีโอกาส 55% ร่ายภาพลวงตาให้ศัตรูติดสับสน (Confusion 2 เทิร์น) หรือตรึงร่าง (Root 1 เทิร์น)"
+      },
+      "defaultSkills": [
+        "plant_l",
+        "plant_m1",
+        "trick_l",
+        "secret_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.6,
+      "customSigMult": 2.4,
+      "size": "M",
+      "tribe": "beast"
+    },
+    {
+      "id": "queen_bee",
+      "name": "พญาราชินีผึ้ง",
+      "rarity": "SS",
+      "element": "poison",
+      "archetype": "QUEEN_BEE",
+      "role": "Controller",
+      "str": 48,
+      "agi": 74,
+      "sta": 60,
+      "customMultipliers": {
+        "hp": 1.08,
+        "def": 1.04
+      },
+      "signatureName": "พายุม่านผึ้งคลั่งสับสนมรณะ",
+      "signatureEffect": {
+        "type": "queen_bee_confusion_swarm",
+        "target": "all_enemies",
+        "duration": 3,
+        "chance": 1
+      },
+      "ability": {
+        "id": "venomous_bee_hive",
+        "name": "ราชินีรังอสรพิษเรียกฝูงผึ้ง",
+        "description": "ต้านทานสถานะพิษ (Poison) 100% และเพิ่ม HIT +15 · เริ่มศึกเสกผึ้ง 3 ตัว (ต้นเทิร์นเสกใหม่ +2~3 ตัว, สูงสุด 3 ตัว) · เมื่อพญาราชินีผึ้งออกท่า ผึ้งทั้งหมดจะบินรุมต่อยอัดพิษต่อเนื่องโดยไม่ทำดาเมจตรง (หากติดพิษเต็ม 2 ชั้นแล้วจะกระตุ้นพิษซึมทันที 4% Max HP [2v2: 3%] + ลด HIT/SPD และผึ้งที่ต่อยจะหายไปทันที)"
+      },
+      "defaultSkills": [
+        "poison_aoe",
+        "poison_l",
+        "trick_aoe",
+        "trick_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.7,
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "insect"
+    },
+    {
+      "id": "apophis",
+      "name": "อะโพฟิส",
+      "rarity": "SS",
+      "element": "dark",
+      "archetype": "APOPHIS",
+      "role": "Controller",
+      "str": 68,
+      "agi": 60,
+      "sta": 54,
+      "customMultipliers": {
+        "atk": 1.06,
+        "hp": 1.04
+      },
+      "signatureName": "อเวจีคราสพญางูสาปนิรันดร์",
+      "signatureEffect": {
+        "type": "apophis_eclipse",
+        "target": "enemy",
+        "duration": 2,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "eternal_eclipse_coil",
+        "name": "รัตติกาลคราสกลืนแสง",
+        "description": "ต้านทานสถานะตาบอดและคำสาป (Blind/Curse) 100% และเพิ่ม HIT +12 · เมื่อเริ่มเทิร์น มีโอกาส 50% กลืนแสงทำให้ศัตรูตาบอด (Blind 1 เทิร์น) และตัดเกจ -8"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "dark_m1",
+        "trick_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.65,
+      "customSigMult": 2.4,
+      "size": "L",
+      "tribe": "reptile"
+    },
+    {
+      "id": "bai_ze",
+      "name": "เฟิ่งหวง",
+      "rarity": "SS",
+      "element": "light",
+      "archetype": "BAI_ZE",
+      "role": "Controller",
+      "str": 63,
+      "agi": 61,
+      "sta": 58,
+      "customMultipliers": {
+        "hp": 1.06,
+        "atk": 1.03
+      },
+      "signatureName": "แสงศักดิ์สิทธิ์เฟิ่งหวงสะกดหมื่นอสูร",
+      "signatureEffect": {
+        "type": "bai_ze_seal",
+        "target": "all_enemies",
+        "duration": 2,
+        "chance": 0.9
+      },
+      "ability": {
+        "id": "sacred_bestiary_seal",
+        "name": "เสียงขานหงส์สวรรค์สะกดมายา",
+        "description": "ต้านทานสถานะใบ้และสับสน (Silence/Confusion) 100% และเพิ่ม HIT +15 · เมื่อเริ่มเทิร์น มีโอกาส 60% ลบล้างดีบัฟตนเอง 1 อย่าง และลด ATK ศัตรู 15% (2 เทิร์น)"
+      },
+      "defaultSkills": [
+        "light_aoe",
+        "light_l",
+        "light_m2",
+        "catalyst_m1"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.55,
+      "customSigMult": 2.2,
+      "size": "L",
+      "tribe": "spirit"
+    },
+    {
+      "id": "scarab",
+      "name": "พญาสคารับ",
+      "rarity": "SS",
+      "element": "earth",
+      "archetype": "SCARAB",
+      "role": "Supporter",
+      "str": 52,
+      "agi": 54,
+      "sta": 76,
+      "customMultipliers": {
+        "hp": 1.12,
+        "def": 0.92
+      },
+      "signatureName": "ปฐพีนิรันดร์สคารับคืนชีพ",
+      "signatureEffect": {
+        "type": "team_heal_shield_def",
+        "target": "all_allies",
+        "healPercent": 0.28,
+        "shield": 0.2,
+        "buffDef": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "eternal_scarab_carapace",
+        "name": "ปีกทองสุริยเทพคุ้มปฐพี",
+        "description": "ต้านทานสถานะกลายเป็นหิน (Stone Curse) 100% และเพิ่ม Block +10% · เมื่อเริ่มเทิร์น มีโอกาส 60% กางเกราะปฐพี 5% Max HP"
+      },
+      "defaultSkills": [
+        "earth_m2",
+        "earth_aoe",
+        "medical_l",
+        "defense_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.2,
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "insect"
+    },
+    {
+      "id": "makara",
+      "name": "ไซเรน",
+      "rarity": "SS",
+      "element": "water",
+      "archetype": "MAKARA",
+      "role": "Supporter",
+      "str": 46,
+      "agi": 68,
+      "sta": 68,
+      "customMultipliers": {
+        "hp": 1.09,
+        "spd": 1.03
+      },
+      "signatureName": "มหาบทเพลงไซเรนกล่อมสมุทร",
+      "signatureEffect": {
+        "type": "siren_abyssal_chorus",
+        "target": "all_allies",
+        "healPercent": 0.28,
+        "cleanseAll": true,
+        "sp": 16,
+        "confusionChance": 0.5,
+        "debuffAtk": 0.15,
+        "duration": 2
+      },
+      "ability": {
+        "id": "siren_tidal_lullaby",
+        "name": "บทเพลงคลื่นวารีสะกดใจ",
+        "description": "ต้านทานสถานะใบ้สกิลและหลับใหล (Silence/Sleep) 100% และเพิ่มหลบหลีก Flee +10% · เมื่อเริ่มเทิร์น มีโอกาส 60% ล้างดีบัฟตนเอง 1 อย่าง ฟื้นฟู HP +4% Max HP และ +6 SP"
+      },
+      "defaultSkills": [
+        "water_m2",
+        "water_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.3,
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "simurgh",
+      "name": "พญานกซีมูร์ก",
+      "rarity": "SS",
+      "element": "wind",
+      "archetype": "SIMURGH",
+      "role": "Supporter",
+      "str": 50,
+      "agi": 66,
+      "sta": 66,
+      "customMultipliers": {
+        "hp": 1.08,
+        "spd": 1.05
+      },
+      "signatureName": "ขนนกวิเศษพฤกษาโอสถแห่งซีมูร์ก",
+      "signatureEffect": {
+        "type": "team_heal_cleanse_spd_flee",
+        "target": "all_allies",
+        "healPercent": 0.28,
+        "cleanseAll": true,
+        "buffSpd": 0.25,
+        "buffFlee": 15,
+        "duration": 2
+      },
+      "ability": {
+        "id": "sacred_simurgh_feathers",
+        "name": "ขนนกพฤกษาโอสถ",
+        "description": "เพิ่มความเร็ว SPD +12 · เมื่อเริ่มเทิร์น มีโอกาส 60% ฟื้นฟู HP +4% Max HP และ +8 SP"
+      },
+      "defaultSkills": [
+        "wind_m2",
+        "wind_aoe",
+        "medical_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.25,
+      "customSigMult": 0,
+      "size": "L",
+      "tribe": "avian"
+    },
+    {
+      "id": "yatagarasu",
+      "name": "ยาตะการาสุ",
+      "rarity": "SS",
+      "element": "fire",
+      "archetype": "YATAGARASU",
+      "role": "Supporter",
+      "str": 56,
+      "agi": 64,
+      "sta": 62,
+      "customMultipliers": {
+        "hp": 1.08,
+        "atk": 1.04
+      },
+      "signatureName": "สุริยันสามไตรภพนำทัพสู่ชัย",
+      "signatureEffect": {
+        "type": "team_heal_atk_cri_gauge",
+        "target": "all_allies",
+        "healPercent": 0.25,
+        "buffAtk": 0.25,
+        "buffCri": 15,
+        "gauge": 15,
+        "duration": 2
+      },
+      "ability": {
+        "id": "solar_crow_guidance",
+        "name": "วิถีแห่งแสงสุริยเทพ",
+        "description": "เพิ่มแม่นยำ HIT +15 · เมื่อเริ่มเทิร์น มีโอกาส 60% เร่งเกจ +10 แต้ม และฟื้นฟู +8 SP"
+      },
+      "defaultSkills": [
+        "fire_m2",
+        "fire_l",
+        "catalyst_l",
+        "medical_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.3,
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "avian"
+    },
+    {
+      "id": "pixiu",
+      "name": "พญาปี่เซี๊ยะ",
+      "rarity": "SS",
+      "element": "lightning",
+      "archetype": "PIXIU",
+      "role": "Supporter",
+      "str": 52,
+      "agi": 56,
+      "sta": 74,
+      "customMultipliers": {
+        "hp": 1.12,
+        "def": 0.9
+      },
+      "signatureName": "อัสนีสมบัติสวรรค์ปัดเป่าเคราะห์",
+      "signatureEffect": {
+        "type": "team_heal_shield_sp_cleanse",
+        "target": "all_allies",
+        "healPercent": 0.26,
+        "shield": 0.18,
+        "sp": 25,
+        "cleanseAll": true,
+        "duration": 2
+      },
+      "ability": {
+        "id": "imperial_pixiu_ward",
+        "name": "เกราะดูดทรัพย์ปราณอัสนี",
+        "description": "เพิ่มอัตราบล็อก Block +12% · เมื่อถูกโจมตีด้วยสกิลหรือท่าไม้ตาย จะดูดซับพลัง +6 SP กลับมาฟื้นฟูให้ตนเอง"
+      },
+      "defaultSkills": [
+        "lightning_m2",
+        "lightning_aoe",
+        "medical_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.2,
+      "customSigMult": 0,
+      "size": "L",
+      "tribe": "spirit"
+    },
+    {
+      "id": "caladrius",
+      "name": "คาลาดริอัส",
+      "rarity": "SS",
+      "element": "ice",
+      "archetype": "CALADRIUS",
+      "role": "Supporter",
+      "str": 48,
+      "agi": 60,
+      "sta": 74,
+      "customMultipliers": {
+        "hp": 1.14,
+        "def": 0.88
+      },
+      "signatureName": "ปีกหิมะพิสุทธิ์ดูดซับมลทินนิรันดร์",
+      "signatureEffect": {
+        "type": "team_super_heal_cleanse_regen",
+        "target": "all_allies",
+        "healPercent": 0.32,
+        "cleanseAll": true,
+        "regen": 0.08,
+        "duration": 2
+      },
+      "ability": {
+        "id": "plague_absorbing_plumage",
+        "name": "ขนขาวพิสุทธิ์ขจัดโรคภัย",
+        "description": "ต้านทานสถานะพิษและคำสาป (Poison/Curse) 100% · เมื่อเริ่มเทิร์น มีโอกาส 65% ล้างดีบัฟ 1 อย่างและฟื้นฟู HP +4%"
+      },
+      "defaultSkills": [
+        "ice_m2",
+        "ice_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.2,
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "avian"
+    },
+    {
+      "id": "barometz",
+      "name": "บารอเมตซ์",
+      "rarity": "SS",
+      "element": "plant",
+      "archetype": "BAROMETZ",
+      "role": "Supporter",
+      "str": 48,
+      "agi": 56,
+      "sta": 78,
+      "customMultipliers": {
+        "hp": 1.15,
+        "def": 0.92
+      },
+      "signatureName": "พฤกษาชีพนิรันดร์แห่งแกะสวรรค์",
+      "signatureEffect": {
+        "type": "team_heal_regen_cleanse_def",
+        "target": "all_allies",
+        "healPercent": 0.3,
+        "regen": 0.08,
+        "cleanseAll": true,
+        "buffDef": 0.2,
+        "duration": 2
+      },
+      "ability": {
+        "id": "living_fleece_sanctuary",
+        "name": "ปุยขนพฤกษาโอสถ",
+        "description": "ต้านทานสถานะตรึงร่าง (Root) 100% · เมื่อเริ่มเทิร์น มีโอกาส 60% ฟื้นฟู HP +5% Max HP และกางเกราะ 5%"
+      },
+      "defaultSkills": [
+        "plant_m2",
+        "plant_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.2,
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "beast"
+    },
+    {
+      "id": "jin_chan",
+      "name": "จินฉาน",
+      "rarity": "SS",
+      "element": "poison",
+      "archetype": "JIN_CHAN",
+      "role": "Supporter",
+      "str": 54,
+      "agi": 56,
+      "sta": 72,
+      "customMultipliers": {
+        "hp": 1.1,
+        "def": 0.88
+      },
+      "signatureName": "โอสถทองกลั่นพิษคืนอายุวัฒนะ",
+      "signatureEffect": {
+        "type": "team_heal_cleanse_sp_elixir",
+        "target": "all_allies",
+        "healPercent": 0.28,
+        "cleanseAll": true,
+        "sp": 20,
+        "buffAtk": 0.18,
+        "buffDef": 0.18,
+        "duration": 2
+      },
+      "ability": {
+        "id": "elixir_alchemy_glands",
+        "name": "ต่อมโอสถแปรธาตุพิษ",
+        "description": "ต้านทานสถานะพิษ (Poison) 100% · เมื่อเริ่มเทิร์น มีโอกาส 60% ฟื้นฟู HP +4% Max HP และ +10 SP"
+      },
+      "defaultSkills": [
+        "poison_m1",
+        "poison_aoe",
+        "medical_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.3,
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "reptile"
+    },
+    {
+      "id": "beelzebub",
+      "name": "เบลเซบับ",
+      "rarity": "SS",
+      "element": "dark",
+      "archetype": "BEELZEBUB",
+      "role": "Supporter",
+      "str": 42,
+      "agi": 80,
+      "sta": 60,
+      "customMultipliers": {
+        "hp": 1.12,
+        "spd": 1.04
+      },
+      "signatureName": "งานเลี้ยงฝูงแมลงวันอเวจี",
+      "signatureEffect": {
+        "type": "beelzebub_abyssal_feast",
+        "target": "all_allies",
+        "healPercent": 0.26,
+        "shield": 0.16,
+        "cleanse": 2,
+        "buffAtk": 0.2,
+        "buffSpd": 0.15,
+        "sp": 12,
+        "drainSp": 12,
+        "blindChance": 0.75,
+        "duration": 2
+      },
+      "ability": {
+        "id": "lord_of_flies_feast",
+        "name": "ปีกจ้าวแมลงวันกลืนมลทิน",
+        "description": "ต้านทานสถานะคำสาปและพิษ (Curse/Poison) 100% และเพิ่ม Flee +12% · เมื่อเริ่มเทิร์น มีโอกาส 65% ส่งฝูงแมลงวันกลืนมลทิน ล้างดีบัฟ 1 อย่าง ฟื้น +8 SP และเร่งเกจตนเอง +6 แต้ม"
+      },
+      "defaultSkills": [
+        "dark_m2",
+        "dark_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.35,
+      "customSigMult": 0,
+      "size": "M",
+      "tribe": "insect"
+    },
+    {
+      "id": "unicorn",
+      "name": "พญายูนิคอร์น",
+      "rarity": "SS",
+      "element": "light",
+      "archetype": "UNICORN",
+      "role": "Supporter",
+      "str": 50,
+      "agi": 60,
+      "sta": 72,
+      "customMultipliers": {
+        "hp": 1.14,
+        "def": 0.92
+      },
+      "signatureName": "เขาศักดิ์สิทธิ์บริสุทธิ์พิทักษ์ภพ",
+      "signatureEffect": {
+        "type": "team_heal_cleanse_shield_def",
+        "target": "all_allies",
+        "healPercent": 0.32,
+        "cleanseAll": true,
+        "shield": 0.2,
+        "buffDef": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "alicorn_purity_aura",
+        "name": "รัศมีเขาศักดิ์สิทธิ์บริสุทธิ์",
+        "description": "ต้านทานสถานะพิษและสับสน (Poison/Confusion) 100% · เมื่อเริ่มเทิร์น มีโอกาส 65% ล้างดีบัฟ 1 อย่างและฟื้นฟู HP +4%"
+      },
+      "defaultSkills": [
+        "light_m2",
+        "light_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.2,
+      "customSigMult": 0,
+      "size": "L",
+      "tribe": "beast"
+    },
+    {
+      "id": "queen_ant",
+      "name": "พญาราชินีมด",
+      "rarity": "SS",
+      "element": "psychic",
+      "archetype": "QUEEN_ANT",
+      "role": "Supporter",
+      "str": 56,
+      "agi": 56,
+      "sta": 70,
+      "customMultipliers": {
+        "hp": 1.12,
+        "def": 0.92
+      },
+      "signatureName": "บัญชานางพญามดรุมทัพและฟื้นฟูรัง",
+      "signatureEffect": {
+        "type": "queen_ant_march",
+        "target": "all_allies",
+        "healPercent": 0.24,
+        "shield": 0.15,
+        "sp": 15,
+        "duration": 2
+      },
+      "ability": {
+        "id": "psychic_ant_colony",
+        "name": "ราชินีรังโทรจิตเรียกระดมพล",
+        "description": "ต้านทานสถานะใบ้และสับสน (Silence/Confusion) 100% · เริ่มศึกเสกมด 1 ตัว & ต้นเทิร์นเสกมด +1 ตัว (สูงสุด 3 ตัว) · หากราชินีหรือเพื่อนบาดเจ็บจะสละมด 1 ตัวเพื่อฟื้นฟู +10% Max HP (มดหายทันที) · เมื่อทีมโจมตีโดนศัตรู จะสละมดทหาร 1 ตัวช่วยโจมตีพลังจิต (1v1: 38% ATK, 2v2: 24% ATK; มดหายทันที)"
+      },
+      "defaultSkills": [
+        "psychic_m2",
+        "psychic_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.35,
+      "customSigMult": 0,
+      "size": "L",
+      "tribe": "insect"
+    },
+    {
+      "id": "mantis_shrimp",
+      "name": "กั้งตั๊กแตน",
+      "rarity": "B",
+      "element": "metal",
+      "archetype": "ATK",
+      "role": "Striker",
+      "str": 70,
+      "agi": 45,
+      "sta": 35,
+      "signatureName": "หมัดกระสุนคลื่นกระแทก",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "value": 0.15,
+        "duration": 2
+      },
+      "ability": {
+        "id": "cavitation_punch",
+        "name": "หมัดทลายเปลือก",
+        "description": "พลังหมัดกระแทกความเร็วสูง ทะลวงเกราะและโล่ป้องกันของศัตรูได้อย่างรุนแรง"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "metal_m1",
+        "martial_s",
+        "martial_m1"
+      ],
+      "preferredRow": "front",
+      "size": "S",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "oryx",
+      "name": "ออริกซ์เขาดาบ",
+      "rarity": "A",
+      "element": "metal",
+      "archetype": "ATK",
+      "role": "Striker",
+      "str": 74,
+      "agi": 48,
+      "sta": 38,
+      "signatureName": "เขาดาบคู่ทะลวงศึก",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 2
+      },
+      "ability": {
+        "id": "scimitar_horns",
+        "name": "เขาดาบเจาะเกราะ",
+        "description": "เขายาวแหลมคมดุจใบดาบเหล็ก ช่วยเพิ่มพลังทะลุทะลวงเกราะและทำให้ศัตรูติดเลือดไหล"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "metal_m1",
+        "martial_m1",
+        "catalyst_s"
+      ],
+      "preferredRow": "front",
+      "size": "M",
+      "tribe": "beast"
+    },
+    {
+      "id": "sawfish",
+      "name": "ปลาฉนาก",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "ATK",
+      "role": "Striker",
+      "str": 79,
+      "agi": 52,
+      "sta": 40,
+      "signatureName": "ใบเลื่อยฉีกสมุทร",
+      "signatureEffect": {
+        "type": "armor_break_and_stun",
+        "defDebuff": 0.25,
+        "stunChance": 0.35,
+        "duration": 2
+      },
+      "ability": {
+        "id": "serrated_rostrum",
+        "name": "ฟันเลื่อยเหล็กกล้า",
+        "description": "จะงอยฟันเลื่อยอันคมกริบเฉือนเกราะศัตรูอย่างต่อเนื่องพร้อมสร้างบาดแผลเลือดไหล"
+      },
+      "defaultSkills": [
+        "metal_m1",
+        "metal_l",
+        "martial_m2",
+        "catalyst_m1"
+      ],
+      "preferredRow": "front",
+      "size": "L",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "fafnir",
+      "name": "พญามังกรเกราะทอง ฟาฟเนียร์",
+      "rarity": "SS",
+      "element": "metal",
+      "archetype": "FAFNIR",
+      "role": "Striker",
+      "str": 88,
+      "agi": 50,
+      "sta": 44,
+      "customMultipliers": {
+        "hp": 1.08,
+        "atk": 1.06,
+        "def": 1.05
+      },
+      "signatureName": "เพลิงโลหะทลายปฐพี",
+      "signatureEffect": {
+        "type": "armor_break_and_stun",
+        "defDebuff": 0.3,
+        "stunChance": 0.45,
+        "duration": 2
+      },
+      "ability": {
+        "id": "gilded_metal_scales",
+        "name": "เกล็ดทองคำนิรันดร์",
+        "description": "เกล็ดมังกรโลหะทองคำอันแข็งแกร่ง ต้านทานการกัดกร่อนและเสริมพลังโจมตีเจาะเกราะอย่างมหาศาล"
+      },
+      "defaultSkills": [
+        "metal_l",
+        "metal_aoe",
+        "martial_l",
+        "defense_m1"
+      ],
+      "preferredRow": "front",
+      "size": "XL",
+      "tribe": "mythic"
+    },
+    {
+      "id": "echidna",
+      "name": "อีคิดนา",
+      "rarity": "B",
+      "element": "metal",
+      "archetype": "DEF",
+      "role": "Tank",
+      "str": 36,
+      "agi": 40,
+      "sta": 74,
+      "signatureName": "ม้วนหนามปราการ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.2,
+        "duration": 2
+      },
+      "ability": {
+        "id": "spiny_curl",
+        "name": "หนามป้องกันตัว",
+        "description": "เมื่อตกอยู่ในอันตรายจะม้วนตัวเป็นลูกบอลหนามแข็ง เพิ่มโอกาสบล็อกและลดทอนความเสียหาย"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "metal_m2",
+        "defense_s",
+        "defense_m1"
+      ],
+      "preferredRow": "front",
+      "size": "S",
+      "tribe": "beast"
+    },
+    {
+      "id": "sturgeon",
+      "name": "ปลาสเตอร์เจียน",
+      "rarity": "A",
+      "element": "metal",
+      "archetype": "DEF",
+      "role": "Tank",
+      "str": 39,
+      "agi": 43,
+      "sta": 78,
+      "signatureName": "เกราะเกล็ดกระดูกโบราณ",
+      "signatureEffect": {
+        "type": "taunt",
+        "duration": 2
+      },
+      "ability": {
+        "id": "bony_scutes",
+        "name": "เกล็ดเกราะสะท้อน",
+        "description": "แผ่นเกล็ดกระดูกเรียงตัวดั่งเกราะเหล็กโบราณ ปกป้องแนวหลังและสะท้อนแรงกระแทกกลับศัตรู"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_s",
+        "defense_m1",
+        "defense_m2"
+      ],
+      "preferredRow": "front",
+      "size": "L",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "snapping_turtle",
+      "name": "เต่าสแนปปิ้งเกราะหนาม",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "DEF",
+      "role": "Tank",
+      "str": 41,
+      "agi": 46,
+      "sta": 84,
+      "signatureName": "กรามเหล็กสะบั้นปฐพี",
+      "signatureEffect": {
+        "type": "team_stun_def",
+        "stunChance": 0.45,
+        "buffDef": 0.22,
+        "duration": 2
+      },
+      "ability": {
+        "id": "spiked_iron_carapace",
+        "name": "กระดองหนามเหล็กกล้า",
+        "description": "ลดความเสียหายที่ได้รับลง 10% และลดดาเมจคริติคอลลงอีก 25% · เมื่อบล็อกสำเร็จ มีโอกาส 60% กัดกระแทกสวนกลับ (38% ATK)"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_l",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "customSigMult": 1.55,
+      "size": "L",
+      "tribe": "reptile"
+    },
+    {
+      "id": "talos",
+      "name": "ยักษ์สัมฤทธิ์ ทาลอส",
+      "rarity": "SS",
+      "element": "metal",
+      "archetype": "TALOS",
+      "role": "Tank",
+      "str": 46,
+      "agi": 44,
+      "sta": 92,
+      "customMultipliers": {
+        "hp": 1.16,
+        "def": 1.12
+      },
+      "signatureName": "ปราการสัมฤทธิ์อมตะ",
+      "signatureEffect": {
+        "type": "team_shield",
+        "target": "all_allies",
+        "value": 0.28,
+        "buffDef": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "bronze_aegis_reflect",
+        "name": "เกราะสะท้อนเทวะ",
+        "description": "ร่างกายหล่อจากโลหะสัมฤทธิ์ศักดิ์สิทธิ์ สร้างปราการคุ้มกันทั้งทีมและสะท้อนคมโลหะกลับใส่ผู้โจมตี"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "size": "XL",
+      "tribe": "mythic"
+    },
+    {
+      "id": "shrike",
+      "name": "นกอีเสือ",
+      "rarity": "B",
+      "element": "metal",
+      "archetype": "SPD",
+      "role": "Assassin",
+      "str": 48,
+      "agi": 57,
+      "sta": 45,
+      "signatureName": "จะงอยเพชฌฆาต",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 2
+      },
+      "ability": {
+        "id": "butcher_dive",
+        "name": "โฉบสายฟ้า",
+        "description": "โฉบลงจู่โจมเป้าหมายด้วยความเร็วสูงและใช้จะงอยคมเฉือนสร้างบาดแผลเลือดไหล"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "martial_s",
+        "trick_s",
+        "catalyst_s"
+      ],
+      "preferredRow": "mid",
+      "size": "S",
+      "tribe": "avian"
+    },
+    {
+      "id": "barracuda",
+      "name": "ปลาสากยักษ์",
+      "rarity": "A",
+      "element": "metal",
+      "archetype": "SPD",
+      "role": "Assassin",
+      "str": 51,
+      "agi": 60,
+      "sta": 49,
+      "signatureName": "คมเขี้ยวสีเงินพุ่งฉก",
+      "signatureEffect": {
+        "type": "backline_pierce",
+        "bonusMult": 0.25
+      },
+      "ability": {
+        "id": "silver_torpedo",
+        "name": "กลิ่นคาวโลหิต",
+        "description": "พุ่งทะยานดั่งตอร์ปิโดสีเงิน ลอบจู่โจมแนวหลังและปลิดชีพศัตรูที่บาดเจ็บได้แม่นยำ"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "metal_m1",
+        "martial_m1",
+        "secret_s"
+      ],
+      "preferredRow": "mid",
+      "size": "M",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "secretary_bird",
+      "name": "นกเลขานุการ",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "SPD",
+      "role": "Assassin",
+      "str": 54,
+      "agi": 65,
+      "sta": 52,
+      "signatureName": "ลูกเตะกรงเล็บเหล็ก",
+      "signatureEffect": {
+        "type": "crit_burst",
+        "buffCri": 20,
+        "duration": 2
+      },
+      "ability": {
+        "id": "raptor_stomp",
+        "name": "สายตานักล่า",
+        "description": "ความแม่นยำและลูกเตะอันรวดเร็วปลิดชีพศัตรูได้อย่างเฉียบขาดพร้อมเพิ่มพลังคริติคอล"
+      },
+      "defaultSkills": [
+        "metal_m1",
+        "metal_l",
+        "martial_l",
+        "secret_m1"
+      ],
+      "preferredRow": "mid",
+      "size": "M",
+      "tribe": "avian"
+    },
+    {
+      "id": "stymphalian_bird",
+      "name": "วิหคสัมฤทธิ์ สติมฟาเลียน",
+      "rarity": "SS",
+      "element": "metal",
+      "archetype": "STYMPHALIAN_BIRD",
+      "role": "Assassin",
+      "str": 60,
+      "agi": 74,
+      "sta": 48,
+      "customMultipliers": {
+        "atk": 1.06
+      },
+      "signatureName": "ห่าฝนขนนกสัมฤทธิ์",
+      "signatureEffect": {
+        "type": "crit_burst",
+        "target": "all_enemies",
+        "buffCri": 25,
+        "bleedChance": 0.85,
+        "duration": 2
+      },
+      "ability": {
+        "id": "bronze_feather_volley",
+        "name": "ขนเหล็กปลิดชีพ",
+        "description": "สะบัดปีกยิงขนโลหะสัมฤทธิ์คมกริบดั่งห่าธนู เจาะเกราะและสร้างบาดแผลเลือดไหลทั่วสนาม"
+      },
+      "defaultSkills": [
+        "metal_l",
+        "metal_aoe",
+        "martial_l",
+        "secret_l"
+      ],
+      "preferredRow": "mid",
+      "size": "L",
+      "tribe": "avian"
+    },
+    {
+      "id": "antlion",
+      "name": "แมลงช้าง",
+      "rarity": "B",
+      "element": "metal",
+      "archetype": "BAL",
+      "role": "Controller",
+      "str": 54,
+      "agi": 48,
+      "sta": 48,
+      "signatureName": "หลุมกับดักเขี้ยวคีม",
+      "signatureEffect": {
+        "type": "root",
+        "duration": 2
+      },
+      "ability": {
+        "id": "pitfall_mandibles",
+        "name": "คีมหนีบแน่น",
+        "description": "ดักซุ่มและใช้กรามคีมโค้งตรึงการเคลื่อนไหวของเป้าหมายไม่ให้หลบหนี"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "trick_s",
+        "trick_m1",
+        "defense_s"
+      ],
+      "preferredRow": "mid",
+      "size": "S",
+      "tribe": "insect"
+    },
+    {
+      "id": "archerfish",
+      "name": "ปลาเสือพ่นน้ำ",
+      "rarity": "A",
+      "element": "metal",
+      "archetype": "BAL",
+      "role": "Controller",
+      "str": 58,
+      "agi": 51,
+      "sta": 51,
+      "signatureName": "กระสุนแรงดันเจาะจุดตาย",
+      "signatureEffect": {
+        "type": "debuff_spd",
+        "value": 0.2,
+        "duration": 2
+      },
+      "ability": {
+        "id": "precision_jet",
+        "name": "สไนเปอร์แม่นยำ",
+        "description": "เล็งยิงจุดอ่อนศัตรูจากระยะไกลได้อย่างแม่นยำ ลดความเร็วและขัดจังหวะการออกเทิร์น"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "metal_m1",
+        "trick_m1",
+        "trick_m2"
+      ],
+      "preferredRow": "back",
+      "size": "S",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "shoebill",
+      "name": "นกกระสาปากรองเท้า",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "BAL",
+      "role": "Controller",
+      "str": 62,
+      "agi": 55,
+      "sta": 54,
+      "signatureName": "จะงอยเหล็กสยบนิ่ง",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "stunChance": 0.6,
+        "gaugeDrain": 20,
+        "duration": 1
+      },
+      "ability": {
+        "id": "statue_gaze",
+        "name": "สายตาแช่แข็งเวลา",
+        "description": "ยืนนิ่งดุจรูปปั้นเหล็กก่อนพุ่งขย้ำฉับพลัน ตัดเกจไม้ตายและทำให้ศัตรูชะงักงัน"
+      },
+      "defaultSkills": [
+        "metal_m1",
+        "metal_l",
+        "trick_l",
+        "catalyst_m1"
+      ],
+      "preferredRow": "mid",
+      "size": "L",
+      "tribe": "avian"
+    },
+    {
+      "id": "iron_sphinx",
+      "name": "สฟิงซ์เหล็กกล้า",
+      "rarity": "SS",
+      "element": "metal",
+      "archetype": "IRON_SPHINX",
+      "role": "Controller",
+      "str": 64,
+      "agi": 60,
+      "sta": 58,
+      "customMultipliers": {
+        "hp": 1.08,
+        "def": 1.08
+      },
+      "signatureName": "ปริศนาตรวนเหล็กนิรันดร์",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.55,
+        "gaugeDrain": 25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "metallic_riddle_seal",
+        "name": "ดวงตาพิพากษาโลหะ",
+        "description": "ผู้พิทักษ์ปริศนาโบราณร่างเหล็กกล้า ผนึกจังหวะการออกสกิล ลดความเร็วและเกจไม้ตายของศัตรูทั้งทีม"
+      },
+      "defaultSkills": [
+        "metal_l",
+        "metal_aoe",
+        "trick_l",
+        "trick_aoe"
+      ],
+      "preferredRow": "mid",
+      "size": "XL",
+      "tribe": "mythic"
+    },
+    {
+      "id": "weaver_bird",
+      "name": "นกกระจาบ",
+      "rarity": "B",
+      "element": "metal",
+      "archetype": "BAL",
+      "role": "Supporter",
+      "str": 54,
+      "agi": 48,
+      "sta": 48,
+      "signatureName": "รังเหล็กถักทอคุ้มภัย",
+      "signatureEffect": {
+        "type": "team_heal_buff",
+        "target": "all_allies",
+        "healPercent": 0.14,
+        "buffDef": 0.15,
+        "duration": 2
+      },
+      "ability": {
+        "id": "master_weaver",
+        "name": "ช่างถักเกราะ",
+        "description": "ถักทอเกราะป้องกันอันประณีต ฟื้นฟูพลังชีวิตและเสริมพลังป้องกันให้เพื่อนร่วมทีม"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "medical_s",
+        "medical_m1",
+        "defense_s"
+      ],
+      "preferredRow": "back",
+      "size": "S",
+      "tribe": "avian"
+    },
+    {
+      "id": "beaver",
+      "name": "บีเวอร์",
+      "rarity": "A",
+      "element": "metal",
+      "archetype": "BAL",
+      "role": "Supporter",
+      "str": 58,
+      "agi": 51,
+      "sta": 51,
+      "signatureName": "เขื่อนปราการเหล็กกล้า",
+      "signatureEffect": {
+        "type": "team_heal_shield_sp",
+        "target": "all_allies",
+        "healPercent": 0.16,
+        "shield": 0.15,
+        "sp": 15,
+        "duration": 2
+      },
+      "ability": {
+        "id": "fortress_engineer",
+        "name": "วิศวกรสนามรบ",
+        "description": "ก่อสร้างแนวเขื่อนเหล็กกล้า กางโล่และเติมพลัง SP ให้ทีมยืนหยัดสู้ได้อย่างต่อเนื่อง"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "medical_m1",
+        "catalyst_s",
+        "defense_m1"
+      ],
+      "preferredRow": "back",
+      "size": "M",
+      "tribe": "beast"
+    },
+    {
+      "id": "albatross",
+      "name": "นกอัลบาทรอส",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "BAL",
+      "role": "Supporter",
+      "str": 62,
+      "agi": 55,
+      "sta": 54,
+      "signatureName": "ปีกเงินปัดเป่ามรสุม",
+      "signatureEffect": {
+        "type": "team_heal_shield_cleanse",
+        "target": "all_allies",
+        "healPercent": 0.18,
+        "shield": 0.18,
+        "cleanse": 2,
+        "duration": 2
+      },
+      "ability": {
+        "id": "silver_wingspan",
+        "name": "สายลมชุบแข็ง",
+        "description": "กางปีกสีเงินยวงปัดเป่าดีบัฟและสถานะผิดปกติ พร้อมเสริมเกราะป้องกันให้ทั้งทีม"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "medical_m2",
+        "medical_l",
+        "catalyst_m1"
+      ],
+      "preferredRow": "back",
+      "size": "L",
+      "tribe": "avian"
+    },
+    {
+      "id": "thoth_ibis",
+      "name": "พญาไอบิส ธอธ",
+      "rarity": "SS",
+      "element": "metal",
+      "archetype": "THOTH_IBIS",
+      "role": "Supporter",
+      "str": 58,
+      "agi": 60,
+      "sta": 64,
+      "customMultipliers": {
+        "hp": 1.12,
+        "def": 1.04
+      },
+      "signatureName": "ตราชั่งสมดุลโลหะศักดิ์สิทธิ์",
+      "signatureEffect": {
+        "type": "team_heal_cleanse_shield_def",
+        "target": "all_allies",
+        "healPercent": 0.24,
+        "cleanseAll": true,
+        "shield": 0.22,
+        "buffDef": 0.2,
+        "duration": 2
+      },
+      "ability": {
+        "id": "scales_of_metal_wisdom",
+        "name": "คำพิพากษาคุ้มครอง",
+        "description": "เทพไอบิสแห่งปัญญาและการชั่งสมดุล ชำระล้างมลทินทั้งหมดและกางเกราะโลหะศักดิ์สิทธิ์คุ้มภัยให้ทีม"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      "preferredRow": "back",
+      "size": "L",
+      "tribe": "mythic"
     }
   ]
 }

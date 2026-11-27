@@ -31,12 +31,13 @@ saveManager.reset();
 // ==========================================
 // 1. ตรวจสอบแถวบนกระดานสกิล (Skill Board Rows)
 // ==========================================
-console.log('【 1. ตรวจสอบโครงสร้างแถวบนกระดานสกิล 17 แถว (11 ธาตุ + 6 สายวิชาไร้ธาตุ) 】');
+console.log('【 1. ตรวจสอบโครงสร้างแถวบนกระดานสกิล 18 แถว (12 ธาตุ + 6 สายวิชาไร้ธาตุ) 】');
 const allRows = skillBoardManager.getAllRows();
-assert(allRows.length === 17, `มีแถวสกิลครบถ้วน 17 แถว (พบ ${allRows.length} แถว: 11 ธาตุ + 6 สายวิชาไร้ธาตุ)`);
+assert(allRows.length === 18, `มีแถวสกิลครบถ้วน 18 แถว (พบ ${allRows.length} แถว: 12 ธาตุ + 6 สายวิชาไร้ธาตุ)`);
 
 const starterRows = allRows.filter(r => r.isUnlocked);
-assert(starterRows.length === 17, `แถวเริ่มต้นปลดล็อกครบทั้ง 17 แถว (พบ ${starterRows.length} แถว: 11 ธาตุ + 6 สายไร้ธาตุ)`);
+assert(starterRows.length === 18, `แถวเริ่มต้นปลดล็อกครบทั้ง 18 แถว (พบ ${starterRows.length} แถว: 12 ธาตุ + 6 สายไร้ธาตุ)`);
+assert(starterRows.some(r => r.elementId === 'metal' && r.skills.length === 5), 'แถวธาตุเหล็ก (metal) ปลดล็อกเริ่มต้นพร้อมสกิลครบ 5 ท่า');
 assert(starterRows.some(r => r.elementId === 'fire'), 'แถวธาตุไฟ (fire) ปลดล็อกเริ่มต้น');
 assert(starterRows.some(r => r.elementId === 'wind'), 'แถวธาตุลม (wind) ปลดล็อกเริ่มต้น');
 assert(starterRows.some(r => r.elementId === 'earth'), 'แถวธาตุดิน (earth) ปลดล็อกเริ่มต้น');
@@ -107,34 +108,80 @@ assert(unlockPlantM1Res.success === true, 'ปลดล็อก plant_m1 สำ
 assert(saveManager.getData().unlockedSkills.includes('plant_m1'), 'plant_m1 ปลดล็อกเรียบร้อย');
 
 // ==========================================
-// 3. ตรวจสอบระบบอัปเลเวลสกิล (Skill Leveling Lv.1 -> Lv.5)
+// 3. ตรวจสอบระบบอัปเลเวลสกิล (Skill Leveling Lv.1 -> Lv.5 + หินธาตุ)
 // ==========================================
-console.log('\n【 3. ตรวจสอบระบบอัปเลเวลสกิล Lv.1 ถึง Lv.5 และการสเกลตัวคูณพลัง 】');
+console.log('\n【 3. ตรวจสอบระบบอัปเลเวลสกิล Lv.1 ถึง Lv.5 และการสเกลตัวคูณพลัง + การใช้หินธาตุ 】');
 
-// สกิลเริ่มต้น fire_s อยู่ที่ Lv.1
+// ตรวจสอบตารางสูตรใช้หินธาตุ: 1 -> 2 -> 3 -> 5 ก้อน (รวม 11 ก้อนสำหรับสกิลธาตุ)
+assert(
+  SKILL_LEVEL_UP_COSTS[2].stones === 1 &&
+  SKILL_LEVEL_UP_COSTS[3].stones === 2 &&
+  SKILL_LEVEL_UP_COSTS[4].stones === 3 &&
+  SKILL_LEVEL_UP_COSTS[5].stones === 5,
+  'สูตรหินธาตุสำหรับอัปเกรดสกิลสมดุล 1 -> 2 -> 3 -> 5 ก้อน (รวม 11 ก้อนถึง Lv.5)'
+);
+
+// สกิลเริ่มต้น fire_s อยู่ที่ Lv.1 และเซฟเริ่มต้นมีหินธาตุไฟ 3 ก้อน
 assert(saveManager.getSkillLevel('fire_s') === 1, 'fire_s อยู่ที่ระดับ Level 1');
 assert(skillBoardManager.getSkillLevelDamageMultiplier('fire_s') === 1.0, 'ตัวคูณดาเมจที่ Lv.1 คือ ×1.00');
+const starterFireStones = saveManager.getData().inventory.elementStones.fire || 0;
+assert(starterFireStones >= 3, `เซฟเริ่มต้นมีหินธาตุไฟอย่างน้อย 3 ก้อนสำหรับ Lv.1->3 (มี ${starterFireStones} ก้อน)`);
 
-// อัปจาก Lv.1 -> Lv.2 (ต้องการ คัมภีร์ 1 เล่ม, ทอง 150)
+// อัปจาก Lv.1 -> Lv.2 (ต้องการ คัมภีร์ 1 เล่ม, ทอง 150, หินธาตุไฟ 1 ก้อน)
 saveManager.addSkillBook('fire_s', 1);
 saveManager.addGold(500);
 const lvlUp1To2 = skillBoardManager.levelUpSkill('fire_s');
 assert(lvlUp1To2.success === true, 'อัปเลเวล fire_s จาก Lv.1 เป็น Lv.2 สำเร็จ!');
 assert(saveManager.getSkillLevel('fire_s') === 2, 'ระดับเลเวลในเซฟคือ Lv.2');
 assert(skillBoardManager.getSkillLevelDamageMultiplier('fire_s') === 1.05, 'ตัวคูณดาเมจที่ Lv.2 คือ ×1.05 (+5%)');
+assert(saveManager.getData().inventory.elementStones.fire === starterFireStones - 1, 'หักหินธาตุไฟ 1 ก้อนสำหรับ Lv.2');
 
-// อัปต่อไปจนถึง Lv.5
+// อัปจาก Lv.2 -> Lv.3 (ต้องการ คัมภีร์ 2 เล่ม, ทอง 300, หินธาตุไฟ 2 ก้อน)
 saveManager.addSkillBook('fire_s', 10);
 saveManager.addGold(5000);
-skillBoardManager.levelUpSkill('fire_s'); // Lv.3
+const lvlUp2To3 = skillBoardManager.levelUpSkill('fire_s'); // Lv.3
+assert(lvlUp2To3.success === true, 'อัปเลเวล fire_s จาก Lv.2 เป็น Lv.3 สำเร็จ!');
 assert(skillBoardManager.getSkillLevelDamageMultiplier('fire_s') === 1.10, 'ตัวคูณดาเมจที่ Lv.3 คือ ×1.10');
+assert(saveManager.getData().inventory.elementStones.fire === starterFireStones - 3, 'หักหินธาตุไฟรวม 3 ก้อนถึง Lv.3 (เหลือ 0 ก้อน)');
 
-skillBoardManager.levelUpSkill('fire_s'); // Lv.4
+// เมื่อหินธาตุไฟหมด (0 ก้อน) ต้องป้องกันไม่ให้อัป Lv.4 ได้และแจ้งเหตุผลชัดเจน
+const lackingStoneCheck = skillBoardManager.canLevelUpSkill('fire_s');
+assert(lackingStoneCheck.canLevelUp === false, 'ป้องกันการอัปเลเวล Lv.4 หากหินธาตุไฟไม่พอ');
+assert(Boolean(lackingStoneCheck.reason?.includes('หินธาตุ')), 'แจ้งเหตุผลชัดเจนว่าต้องการหินธาตุไฟเพิ่มเติม');
+
+// เติมหินธาตุไฟให้พอสำหรับ Lv.4 (3 ก้อน) และ Lv.5 (5 ก้อน) = 8 ก้อน
+saveManager.addElementStone('fire', 8);
+const lvlUpTo4 = skillBoardManager.levelUpSkill('fire_s'); // Lv.4
+assert(lvlUpTo4.success === true, 'อัปเลเวล fire_s เป็น Lv.4 สำเร็จเมื่อมีหินธาตุไฟ 3 ก้อน');
 assert(skillBoardManager.getSkillLevelDamageMultiplier('fire_s') === 1.15, 'ตัวคูณดาเมจที่ Lv.4 คือ ×1.15');
+assert(saveManager.getData().inventory.elementStones.fire === 5, 'เหลือหินธาตุไฟ 5 ก้อนสำหรับ Lv.5');
 
 const lvlUpTo5 = skillBoardManager.levelUpSkill('fire_s'); // Lv.5
 assert(lvlUpTo5.success === true && lvlUpTo5.newLevel === 5, 'อัปเลเวล fire_s ถึงระดับสูงสุด Lv.5 สำเร็จ!');
 assert(skillBoardManager.getSkillLevelDamageMultiplier('fire_s') === 1.25, 'ตัวคูณดาเมจที่ Lv.5 คือ ×1.25 (+25% Max Bonus)');
+assert(saveManager.getData().inventory.elementStones.fire === 0, 'หักหินธาตุไฟครบ 5 ก้อนพอดีสำหรับ Lv.5');
+
+// ทดสอบสกิลสายไร้ธาตุ (martial_s): ใช้หินไร้ธาตุ ('neutral') ตามสูตร 1 -> 2 -> 3 -> 5 ก้อน
+const martialCost = skillBoardManager.getSkill('martial_s')?.levelUpCost;
+assert(martialCost?.stones === 1 && martialCost?.stoneElement === 'neutral', 'สกิลสายไร้ธาตุ (martial_s) ใช้หินไร้ธาตุ 1 ก้อนสำหรับ Lv.2');
+const starterNeutralStones = saveManager.getData().inventory.elementStones.neutral || 0;
+assert(starterNeutralStones >= 3, `เซฟเริ่มต้นมีหินไร้ธาตุอย่างน้อย 3 ก้อนสำหรับ Lv.1->3 (มี ${starterNeutralStones} ก้อน)`);
+saveManager.addSkillBook('martial_s', 3);
+const lvlUpNeutral = skillBoardManager.levelUpSkill('martial_s');
+assert(lvlUpNeutral.success === true && lvlUpNeutral.newLevel === 2, 'อัปเลเวลสกิลสายไร้ธาตุ (martial_s) จาก Lv.1 -> Lv.2 สำเร็จด้วยหินไร้ธาตุ');
+assert(saveManager.getData().inventory.elementStones.neutral === starterNeutralStones - 1, 'หักหินไร้ธาตุ 1 ก้อนหลังอัปเลเวล Lv.2');
+
+// ทดสอบป้องกันการอัปสกิลไร้ธาตุเมื่อหินไร้ธาตุไม่พอ
+saveManager.getData().inventory.elementStones.neutral = 0;
+const lackingNeutralCheck = skillBoardManager.canLevelUpSkill('martial_s');
+assert(lackingNeutralCheck.canLevelUp === false, 'ป้องกันการอัปเลเวลสกิลไร้ธาตุเมื่อหินไร้ธาตุหมด');
+assert(Boolean(lackingNeutralCheck.reason?.includes('หินไร้ธาตุ')), 'แจ้งเหตุผลชัดเจนว่าต้องการหินไร้ธาตุเพิ่มเติม');
+
+// เติมหินไร้ธาตุแล้วอัปต่อถึง Lv.3 สำเร็จ
+saveManager.addElementStone('neutral', 2);
+const lvlUpNeutral3 = skillBoardManager.levelUpSkill('martial_s');
+assert(lvlUpNeutral3.success === true && lvlUpNeutral3.newLevel === 3, 'อัปเลเวลสกิลสายไร้ธาตุถึง Lv.3 สำเร็จเมื่อเติมหินไร้ธาตุ 2 ก้อน');
+assert(saveManager.getData().inventory.elementStones.neutral === 0, 'หักหินไร้ธาตุครบ 2 ก้อนสำหรับ Lv.3');
 
 // ตรวจสอบการป้องกันเมื่ออัปเกิน Lv.5
 const overMaxCheck = skillBoardManager.canLevelUpSkill('fire_s');

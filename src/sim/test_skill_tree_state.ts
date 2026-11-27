@@ -177,7 +177,7 @@ console.log('  -> ผ่านการตรวจสอบ Branch Visuals\n');
 
 // 9. ทดสอบการ Render Skill Branch Navigation (Phase 2 Left Panel)
 console.log('【 9. ทดสอบการ Render Skill Branch Navigation (Left Panel) 】');
-const save = saveManager.getData();
+let save = saveManager.getData();
 
 // 9.1 Filter: All (ทั้งหมด 17 สาย)
 const navHtmlAll = renderSkillBranchNavHtml(allRows, 'fire', 'all', save);
@@ -208,6 +208,64 @@ if (countNeutralItems !== 6) {
   throw new Error(`จำนวนรายการ Branch Nav หมวด 'neutral' ไม่ตรง (พบ ${countNeutralItems}, คาดหวัง 6)`);
 }
 console.log(`  ✓ กรอง 'ไร้ธาตุ' แสดงครบ 6 สายวิชา`);
+
+// 9.4 ทดสอบสถานะ Active ตามธาตุเมื่อมีสกิลที่สามารถเรียนรู้/ปลดล็อคได้ (has-unlockable + --branch-color)
+const extractBranchCardHtml = (html: string, branchId: string): string => {
+  const idx = html.indexOf(`data-branch-id="${branchId}"`);
+  if (idx === -1) throw new Error(`ไม่พบการ์ดสายวิชา [${branchId}]`);
+  const start = html.lastIndexOf('<div', idx);
+  const nextCard = html.indexOf('data-branch-id="', idx + 1);
+  return nextCard === -1 ? html.slice(start) : html.slice(start, nextCard);
+};
+
+saveManager.reset();
+const activeSave = saveManager.getData();
+activeSave.inventory.gold = 5000;
+activeSave.inventory.skillBooks = {};
+saveManager.addSkillBook('plant_m1', 1);
+saveManager.addSkillBook('martial_m1', 1);
+
+const rowsForNotice = skillBoardManager.getAllRows();
+const navHtmlActive = renderSkillBranchNavHtml(rowsForNotice, 'fire', 'all', activeSave);
+
+const plantCardHtml = extractBranchCardHtml(navHtmlActive, 'plant');
+if (
+  !plantCardHtml.includes('has-unlockable') ||
+  !plantCardHtml.includes('data-unlockable-count="1"') ||
+  !plantCardHtml.includes('--branch-color: #43A047') ||
+  !plantCardHtml.includes('badge-branch-unlockable') ||
+  !plantCardHtml.includes('branch-unlock-dot')
+) {
+  throw new Error('สายธาตุพืชที่พร้อมปลดสกิล plant_m1 ไม่แสดง active ตามสีธาตุพืช (#43A047)');
+}
+
+const martialCardHtml = extractBranchCardHtml(navHtmlActive, 'martial');
+if (
+  !martialCardHtml.includes('has-unlockable') ||
+  !martialCardHtml.includes('--branch-color: #ea580c') ||
+  !martialCardHtml.includes('✨ 1')
+) {
+  throw new Error('สายกระบวนท่าที่พร้อมปลด martial_m1 ไม่แสดง active ตามสีสายวิชา');
+}
+
+const waterCardHtml = extractBranchCardHtml(navHtmlActive, 'water');
+if (waterCardHtml.includes('has-unlockable') || waterCardHtml.includes('badge-branch-unlockable')) {
+  throw new Error('สายธาตุน้ำที่ยังปลดสกิลไม่ได้ไม่ควรแสดงสถานะ has-unlockable');
+}
+
+// ปลดล็อค plant_m1 แล้วตรวจว่า active state หายไปจากสายธาตุพืชทันที
+const unlockPlantRes = skillBoardManager.unlockSkill('plant_m1');
+if (!unlockPlantRes.success) {
+  throw new Error(`ไม่สามารถปลดล็อก plant_m1 ระหว่างทดสอบ: ${unlockPlantRes.error}`);
+}
+const navHtmlAfterPlantUnlock = renderSkillBranchNavHtml(skillBoardManager.getAllRows(), 'fire', 'all', saveManager.getData());
+const plantCardAfter = extractBranchCardHtml(navHtmlAfterPlantUnlock, 'plant');
+if (plantCardAfter.includes('has-unlockable') || plantCardAfter.includes('badge-branch-unlockable')) {
+  throw new Error('หลังปลดล็อค plant_m1 แล้ว สายธาตุพืชควรกลับสู่สถานะปกติ');
+}
+console.log(`  ✓ แสดงสถานะ Active ตามสีประจำธาตุ/สายวิชา เมื่อมีสกิลพร้อมเรียนรู้ และรีเซ็ตหลังปลดล็อคสำเร็จ`);
+saveManager.reset();
+save = saveManager.getData();
 console.log('  -> ผ่านการทดสอบ Render Branch Navigation\n');
 
 // 10. ทดสอบการ Render Center Panel & 3-Panel Main Layout (Phase 2)
@@ -220,13 +278,13 @@ if (!centerHtml.includes('class="skill-tree-center-panel"') || !centerHtml.inclu
 console.log('  ✓ Center Panel แสดงโครงสร้างต้นไม้และป้ายกำกับ Tier S/M/L ถูกต้อง');
 
 const fullViewHtml = renderSkillBoardViewHtml();
-if (!fullViewHtml.includes('mastery-3panel')) {
-  throw new Error('โครงสร้าง 3-Panel Mastery Layout ไม่พบในหน้าจอหลัก');
+if (!fullViewHtml.includes('sb-board-shell') || !fullViewHtml.includes('sb-side-cat-menu') || !fullViewHtml.includes('sb-rows-board-panel')) {
+  throw new Error('โครงสร้างบอร์ดสกิลใหม่ (sb-board-shell) ไม่ครบถ้วนในหน้าจอหลัก');
 }
-if (!fullViewHtml.includes('skill-branch-nav-panel') || !fullViewHtml.includes('skill-tree-center-panel') || !fullViewHtml.includes('loadout-preset-sidebar')) {
-  throw new Error('Panel A, B หรือ C ขาดหายไปจาก 3-Panel Layout');
+if (fullViewHtml.includes('board-top-summary')) {
+  throw new Error('หน้าจอหลักยังคงแสดงกล่องสรุป board-top-summary ที่ถูกตัดออกแล้ว');
 }
-console.log('  ✓ หน้าจอหลักเชื่อมต่อ 3 Panels (Navigation, Tree, Loadout) ครบถ้วน');
+console.log('  ✓ หน้าจอหลักแสดงผลแบบ Compact Matrix Board (แถบหมวดหมู่ด้านข้าง + ตารางสกิลรายแถว) และตัด summary bar ออกแล้ว');
 console.log('  -> ผ่านการทดสอบ Render Center Panel & 3-Panel Main Layout\n');
 
 // 11. ทดสอบการจัดโครงสร้าง 3 Tiers ของทั้ง 16 สายวิชา (Phase 3)
@@ -248,23 +306,22 @@ for (const r of allRows) {
 console.log('  ✓ ตรวจสอบโครงสร้าง 1 -> 2 -> 2 ของต้นไม้สกิลครบถ้วนทั้ง 16 สายวิชา (80 สกิล)');
 console.log('  -> ผ่านการทดสอบโครงสร้าง 3 Tiers\n');
 
-// 12. ทดสอบการ Render MMORPG Skill Tree Stage, Nodes และ SVG Connectors (Phase 3)
-console.log('【 12. ทดสอบ Render MMORPG Skill Tree View & Visual Connectors 】');
+// 12. ทดสอบการ Render Skill Icon Grid แบบกระชับ (ตัดเส้นเชื่อมและช่องความเชี่ยวชาญออก)
+console.log('【 12. ทดสอบ Render Compact Skill Icon Grid (No Connectors) 】');
 const fireRow = allRows.find(r => r.elementId === 'fire')!;
 const treeHtml = renderSkillTreeCenterHtml(fireRow, ['fire_s'], 'fire_s');
 
-// 12.1 ตรวจสอบ Stage และ SVG
-if (!treeHtml.includes('class="skill-tree-stage"')) {
-  throw new Error('ไม่พบคลาส .skill-tree-stage');
+// 12.1 ตรวจสอบ Stage และไม่มี SVG Connector Lines / ไม่มีช่องความเชี่ยวชาญสายวิชา
+if (!treeHtml.includes('class="skill-tree-stage is-icon-grid-stage"')) {
+  throw new Error('ไม่พบคลาส .skill-tree-stage.is-icon-grid-stage');
 }
-if (!treeHtml.includes('class="skill-tree-connections"') || !treeHtml.includes('<svg') || !treeHtml.includes('tree-connector-line')) {
-  throw new Error('ไม่พบ SVG Connector Lines หรือคลาสเชื่อมโยงเส้น');
+if (treeHtml.includes('skill-tree-connections') || treeHtml.includes('tree-connector-line')) {
+  throw new Error('ยังคงพบเส้นเชื่อม SVG ที่ต้องตัดออก');
 }
-const lineCount = (treeHtml.match(/class="tree-connector-line/g) || []).length;
-if (lineCount !== 4) {
-  throw new Error(`จำนวนเส้นเชื่อมโยงใน Skill Tree ไม่ถูกต้อง (พบ ${lineCount}, คาดหวัง 4 เส้น)`);
+if (treeHtml.includes('ความเชี่ยวชาญสายวิชา') || treeHtml.includes('tree-progress-summary')) {
+  throw new Error('ยังคงพบส่วนความเชี่ยวชาญสายวิชาด้านบนที่ต้องตัดออก');
 }
-console.log(`  ✓ พบ SVG Canvas พร้อมเส้นเชื่อมโยงลำดับขั้นครบ 4 เส้น (S->M1, S->M2, M1->L, M2->AOE)`);
+console.log('  ✓ ไม่มีเส้นเชื่อม SVG และตัดช่องความเชี่ยวชาญสายวิชาด้านบนออกเรียบร้อย');
 
 // 12.2 ตรวจสอบ Grid และ Nodes
 if (!treeHtml.includes('col-tier-1') || !treeHtml.includes('col-tier-2') || !treeHtml.includes('col-tier-3')) {
@@ -291,7 +348,7 @@ console.log('【 13. ทดสอบ Render Skill Detail Panel & Dynamic Actions
 
 // 13.1 รายละเอียดสกิลที่ปลดล็อกแล้ว (fire_s)
 const detailHtmlUnlocked = renderSkillDetailPanelHtml('fire_s', 'rooster', save);
-if (!detailHtmlUnlocked.includes('class="skill-detail-panel-card"') || !detailHtmlUnlocked.includes('data-skill-id="fire_s"')) {
+if (!detailHtmlUnlocked.includes('skill-detail-panel-card') || !detailHtmlUnlocked.includes('data-skill-id="fire_s"')) {
   throw new Error('ไม่พบคลาส .skill-detail-panel-card หรือ data-skill-id');
 }
 if (!detailHtmlUnlocked.includes('ลูกไฟ') || !detailHtmlUnlocked.includes('ธาตุไฟ')) {
@@ -300,11 +357,18 @@ if (!detailHtmlUnlocked.includes('ลูกไฟ') || !detailHtmlUnlocked.inclu
 if (!detailHtmlUnlocked.includes('ใช้ SP') || !detailHtmlUnlocked.includes('ตัวคูณดาเมจ')) {
   throw new Error('ตารางสเตตัสใน Detail Panel ไม่สมบูรณ์');
 }
-// สกิล fire_s ปลดล็อกแล้ว ต้องมีปุ่มอัปเลเวล หรือติดตั้ง
+// สกิล fire_s ปลดล็อกแล้ว ต้องมีปุ่มอัปเลเวล และแสดงแท็กหินธาตุสำหรับอัปเกรด
 if (!detailHtmlUnlocked.includes('btn-panel-levelup-skill') && !detailHtmlUnlocked.includes('MAX')) {
   throw new Error('ไม่พบปุ่มอัปเลเวลในสกิลที่ปลดล็อกแล้ว');
 }
-console.log('  ✓ Detail Panel สำหรับสกิลที่ปลดล็อกแล้วแสดงข้อมูล สเตตัส และปุ่มอัปเกรด/ติดตั้งถูกต้อง');
+if (!detailHtmlUnlocked.includes('หินธาตุไฟ')) {
+  throw new Error('Detail Panel ของสกิลธาตุไฟไม่แสดงรายการใช้หินธาตุไฟในการอัปเกรด');
+}
+const detailHtmlNeutral = renderSkillDetailPanelHtml('martial_s', 'rooster', save);
+if (!detailHtmlNeutral.includes('หินไร้ธาตุ')) {
+  throw new Error('Detail Panel ของสกิลสายไร้ธาตุไม่แสดงรายการใช้หินไร้ธาตุในการอัปเกรด');
+}
+console.log('  ✓ Detail Panel สำหรับสกิลที่ปลดล็อกแล้วแสดงข้อมูล สเตตัส หินธาตุ และปุ่มอัปเกรด/ติดตั้งถูกต้อง');
 
 // 13.2 รายละเอียดสกิลที่ยังล็อกอยู่แต่แถวปลดแล้ว (เช่น fire_m2)
 const detailHtmlLockedSkill = renderSkillDetailPanelHtml('fire_m2', 'rooster', save);
@@ -328,12 +392,12 @@ if (!detailHtmlLockedRow.includes('ยังถูกล็อกอยู่') 
 }
 console.log('  ✓ Detail Panel สำหรับสกิลในแถวที่ล็อกอยู่ แสดงคำเตือนและปุ่มปลดล็อกแถววิชาถูกต้อง');
 
-// 13.4 ตรวจสอบว่าหน้าจอหลัก renderSkillBoardViewHtml รวม Detail Panel ไว้ในแผงขวา
+// 13.4 ตรวจสอบว่าหน้าจอหลัก renderSkillBoardViewHtml แสดงตารางบอร์ดสกิลเรียงแถว (และเปิด Detail Modal เมื่อคลิก)
 const mainViewHtml = renderSkillBoardViewHtml('rooster');
-if (!mainViewHtml.includes('skill-detail-panel-card')) {
-  throw new Error('หน้าจอหลักไม่พบ Skill Detail Panel ในแผงด้านขวา');
+if (!mainViewHtml.includes('sb-matrix-row') || !mainViewHtml.includes('sb-mini-skill-tile')) {
+  throw new Error('หน้าจอหลักไม่พบตารางบอร์ดสกิล .sb-matrix-row หรือ .sb-mini-skill-tile');
 }
-console.log('  ✓ หน้าจอหลักเชื่อมโยง Skill Detail Panel เข้าสู่ Right Panel สำเร็จ');
+console.log('  ✓ หน้าจอหลักแสดงผลตารางบอร์ดสกิลรายแถวและรองรับ Detail Modal สำเร็จ');
 console.log('  -> ผ่านการทดสอบ Render Skill Detail Panel & Dynamic Actions\n');
 
 // 14. ทดสอบการ Render Skill Loadout Panel & Presets Integration (Phase 5)
@@ -380,13 +444,16 @@ if (!loadoutHtml.includes('btn-apply-preset')) {
 }
 console.log('  ✓ ระบบพรีเซตสกิล (Presets) พร้อมปุ่มบันทึกและสวมใส่ 1-Click แสดงผลถูกต้อง');
 
-// 14.6 ตรวจสอบการผสานรวมทั้ง Detail Panel และ Loadout Panel ใน Right Panel ของ Main View
-const fullViewWithBoth = renderSkillBoardViewHtml('rooster');
-if (!fullViewWithBoth.includes('skill-detail-panel-card') || !fullViewWithBoth.includes('loadout-editor-card')) {
-  throw new Error('Right Panel ขาด Detail Panel หรือ Loadout Panel');
+// 14.6 ตรวจสอบว่าหน้าจอหลัก renderSkillBoardViewHtml แสดงตารางสกิลแบบบอร์ดและไม่มีกล่อง Loadout Editor
+const fullViewWithoutLoadout = renderSkillBoardViewHtml('rooster');
+if (!fullViewWithoutLoadout.includes('sb-matrix-row') || !fullViewWithoutLoadout.includes('sb-mini-skill-tile')) {
+  throw new Error('ไม่พบแถวตารางสกิล .sb-matrix-row หรือไอคอน .sb-mini-skill-tile');
 }
-console.log('  ✓ Right Panel ผสานรวมทั้ง Skill Detail Panel ด้านบน และ Loadout Editor ด้านล่างได้อย่างสมบูรณ์');
-console.log('  -> ผ่านการทดสอบ Render Skill Loadout Panel & Presets Integration\n');
+if (fullViewWithoutLoadout.includes('loadout-editor-card') || fullViewWithoutLoadout.includes('สวมใส่สกิล 4 ช่อง')) {
+  throw new Error('หน้าจอหลักยังคงแสดงกล่อง Loadout Editor ที่ถูกลบออกไปแล้ว');
+}
+console.log('  ✓ หน้าจอหลักแสดงตารางไอคอนสกิลรายแถวและนำกล่องสวมใส่สกิล 4 ช่องออกเรียบร้อย');
+console.log('  -> ผ่านการทดสอบ Render Skill Detail & Loadout Removal\n');
 
 console.log('\n======================================================================');
 console.log('  ✅ การทดสอบสถาปัตยกรรมและระบบ Phase 1, 2, 3, 4 & 5 ผ่านครบ 100%!   ');

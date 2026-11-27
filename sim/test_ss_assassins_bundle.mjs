@@ -19,6 +19,8 @@ var heroes_default = {
     abPerSTR: 0.31,
     blockPerSTA: 0.38,
     abCap: 50,
+    blockCap: 60,
+    blockDmgReductionPct: 0.35,
     defConstantK: 100,
     spBase: 70,
     spPerSTA: 0.8,
@@ -222,6 +224,111 @@ var heroes_default = {
       0.3626,
       0.3846,
       0.2528
+    ],
+    CATOBLEPAS: [
+      0.3407,
+      0.3077,
+      0.3516
+    ],
+    CHARYBDIS: [
+      0.3516,
+      0.3187,
+      0.3297
+    ],
+    PEGASUS: [
+      0.3462,
+      0.3791,
+      0.2747
+    ],
+    CHIMERA: [
+      0.3736,
+      0.3242,
+      0.3022
+    ],
+    KUI: [
+      0.3571,
+      0.3462,
+      0.2967
+    ],
+    HRAESVELGR: [
+      0.3516,
+      0.3572,
+      0.2912
+    ],
+    BAKEDANUKI: [
+      0.3407,
+      0.3516,
+      0.3077
+    ],
+    QUEEN_BEE: [
+      0.2637,
+      0.4066,
+      0.3297
+    ],
+    APOPHIS: [
+      0.3736,
+      0.3297,
+      0.2967
+    ],
+    BAI_ZE: [
+      0.3462,
+      0.3352,
+      0.3186
+    ],
+    SCARAB: [
+      0.2857,
+      0.2967,
+      0.4176
+    ],
+    MAKARA: [
+      0.2967,
+      0.3077,
+      0.3956
+    ],
+    SIMURGH: [
+      0.2747,
+      0.3626,
+      0.3627
+    ],
+    YATAGARASU: [
+      0.3077,
+      0.3516,
+      0.3407
+    ],
+    PIXIU: [
+      0.2857,
+      0.3077,
+      0.4066
+    ],
+    CALADRIUS: [
+      0.2637,
+      0.3297,
+      0.4066
+    ],
+    BAROMETZ: [
+      0.2637,
+      0.3077,
+      0.4286
+    ],
+    JIN_CHAN: [
+      0.2967,
+      0.3077,
+      0.3956
+    ],
+    BEELZEBUB: [
+      0.2308,
+      0.4396,
+      0.3296
+    ],
+    UNICORN: [
+      0.2747,
+      0.3297,
+      0.3956
+    ],
+    QUEEN_ANT: [
+      0.3077,
+      0.3077,
+      0.3846
     ]
   },
   signatureByClass: {
@@ -282,7 +389,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "cat",
@@ -312,7 +421,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "buffalo",
@@ -341,7 +452,9 @@ var heroes_default = {
         "medical_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "dog",
@@ -372,7 +485,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "pig",
@@ -405,7 +520,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "horse",
@@ -434,7 +551,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "rat",
@@ -463,7 +582,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "squirrel",
@@ -496,7 +617,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 1.8
+      customSigMult: 1.8,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "snail",
@@ -529,7 +652,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 1.8
+      customSigMult: 1.8,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "rabbit",
@@ -558,7 +683,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "bat",
@@ -591,7 +718,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 1.2
+      customSigMult: 1.2,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "porcupine",
@@ -624,7 +753,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 1.25
+      customSigMult: 1.25,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "frog",
@@ -653,7 +784,9 @@ var heroes_default = {
         "medical_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.4
+      backlineChance: 0.4,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "wolf",
@@ -682,7 +815,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "turtle",
@@ -715,7 +850,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2
+      customSigMult: 2,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "tiger",
@@ -744,7 +881,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "snake",
@@ -773,7 +912,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "penguin",
@@ -802,7 +943,9 @@ var heroes_default = {
         "medical_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "owl",
@@ -833,7 +976,9 @@ var heroes_default = {
         "secret_m2"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "firefly",
@@ -863,7 +1008,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.4
+      backlineChance: 0.4,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "leopard",
@@ -892,7 +1039,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "pangolin",
@@ -925,7 +1074,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 1.65
+      customSigMult: 1.65,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "deer",
@@ -959,7 +1110,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "eagle",
@@ -988,7 +1141,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "rhino",
@@ -1018,7 +1173,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "lion",
@@ -1052,7 +1209,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.6
+      customSigMult: 2.6,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "fox",
@@ -1081,7 +1240,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "grizzly",
@@ -1112,7 +1273,9 @@ var heroes_default = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "mantis",
@@ -1142,7 +1305,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "hornet",
@@ -1172,7 +1337,9 @@ var heroes_default = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "peacock",
@@ -1205,7 +1372,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 1.8
+      customSigMult: 1.8,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "sea_lion",
@@ -1238,7 +1407,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 1.85
+      customSigMult: 1.85,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "black_panther",
@@ -1267,7 +1438,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "shark",
@@ -1296,7 +1469,9 @@ var heroes_default = {
         "catalyst_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "falcon",
@@ -1326,7 +1501,9 @@ var heroes_default = {
         "catalyst_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "azure_dragon",
@@ -1360,7 +1537,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.6,
-      customSigMult: 3.5
+      customSigMult: 3.5,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "naga",
@@ -1397,7 +1576,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2
+      customSigMult: 2,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "behemoth",
@@ -1434,7 +1615,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.5
+      customSigMult: 4.5,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "leviathan",
@@ -1471,7 +1654,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "garuda",
@@ -1506,13 +1691,15 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "thunderbird",
       name: "\u0E18\u0E31\u0E19\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E40\u0E1A\u0E34\u0E23\u0E4C\u0E14",
       rarity: "SS",
-      element: "electric",
+      element: "lightning",
       archetype: "THUNDERBIRD",
       role: "Striker",
       str: 90,
@@ -1535,14 +1722,16 @@ var heroes_default = {
         description: "\u0E17\u0E38\u0E01\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E40\u0E01\u0E34\u0E14\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E41\u0E09\u0E25\u0E1A\u0E1C\u0E48\u0E32\u0E0B\u0E49\u0E33\u0E17\u0E33\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32 30% ATK \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E04\u0E48\u0E19\u0E28\u0E31\u0E15\u0E23\u0E39\u0E25\u0E07\u0E44\u0E14\u0E49 \u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22\u0E17\u0E31\u0E19\u0E17\u0E35 +25"
       },
       defaultSkills: [
-        "electric_l",
-        "electric_m1",
+        "lightning_l",
+        "lightning_m1",
         "martial_l",
         "catalyst_l"
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.5
+      customSigMult: 4.5,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "fenrir",
@@ -1577,7 +1766,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.6
+      customSigMult: 4.6,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "verdant_hydra",
@@ -1612,7 +1803,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.2
+      customSigMult: 4.2,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "king_basilisk",
@@ -1648,7 +1841,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.5
+      customSigMult: 4.5,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "cerberus",
@@ -1683,7 +1878,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.7
+      customSigMult: 4.7,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "solar_griffin",
@@ -1718,7 +1915,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "nine_tailed_fox",
@@ -1753,7 +1952,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "phoenix",
@@ -1790,7 +1991,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.3
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "bull",
@@ -1820,7 +2023,9 @@ var heroes_default = {
         "medical_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "beetle",
@@ -1851,7 +2056,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "wild_boar",
@@ -1881,7 +2088,9 @@ var heroes_default = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "mongoose",
@@ -1912,7 +2121,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.35
+      backlineChance: 0.35,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "monkey",
@@ -1942,7 +2153,9 @@ var heroes_default = {
         "trick_m2"
       ],
       preferredRow: "mid",
-      backlineChance: 0.4
+      backlineChance: 0.4,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "bullet_ant",
@@ -1972,7 +2185,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.45
+      backlineChance: 0.45,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "goat",
@@ -2002,7 +2217,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "parrot",
@@ -2032,7 +2249,9 @@ var heroes_default = {
         "trick_l"
       ],
       preferredRow: "mid",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "komodo",
@@ -2062,7 +2281,9 @@ var heroes_default = {
         "secret_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "flamingo",
@@ -2094,7 +2315,9 @@ var heroes_default = {
         "medical_s"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "capybara",
@@ -2127,7 +2350,9 @@ var heroes_default = {
         "medical_m2"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "sun_stag",
@@ -2160,7 +2385,9 @@ var heroes_default = {
         "catalyst_l"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "crab",
@@ -2191,7 +2418,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 100
+      backlineChance: 100,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "piranha",
@@ -2222,7 +2451,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 100
+      backlineChance: 100,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "flying_fish",
@@ -2253,7 +2484,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "front",
-      backlineChance: 90
+      backlineChance: 90,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "starfish",
@@ -2286,7 +2519,9 @@ var heroes_default = {
         "medical_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "crocodile",
@@ -2316,7 +2551,9 @@ var heroes_default = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 100
+      backlineChance: 100,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "swordfish",
@@ -2347,7 +2584,9 @@ var heroes_default = {
         "secret_m1"
       ],
       preferredRow: "front",
-      backlineChance: 90
+      backlineChance: 90,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "octopus",
@@ -2377,7 +2616,9 @@ var heroes_default = {
         "trick_m2"
       ],
       preferredRow: "back",
-      backlineChance: 30
+      backlineChance: 30,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "sea_otter",
@@ -2410,7 +2651,9 @@ var heroes_default = {
         "catalyst_m2"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "hippo",
@@ -2440,7 +2683,9 @@ var heroes_default = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 100
+      backlineChance: 100,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "orca",
@@ -2471,7 +2716,9 @@ var heroes_default = {
         "trick_l"
       ],
       preferredRow: "front",
-      backlineChance: 85
+      backlineChance: 85,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "jellyfish",
@@ -2501,7 +2748,9 @@ var heroes_default = {
         "secret_l"
       ],
       preferredRow: "back",
-      backlineChance: 20
+      backlineChance: 20,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "dolphin",
@@ -2534,7 +2783,9 @@ var heroes_default = {
         "catalyst_l"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "bighorn",
@@ -2565,7 +2816,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "woodpecker",
@@ -2597,7 +2850,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "seagull",
@@ -2628,7 +2883,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "dove",
@@ -2661,7 +2918,9 @@ var heroes_default = {
         "medical_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "yak",
@@ -2693,7 +2952,9 @@ var heroes_default = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "kangaroo",
@@ -2724,7 +2985,9 @@ var heroes_default = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "swan",
@@ -2757,7 +3020,9 @@ var heroes_default = {
         "catalyst_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "ostrich",
@@ -2788,7 +3053,9 @@ var heroes_default = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "cassowary",
@@ -2819,7 +3086,9 @@ var heroes_default = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "condor",
@@ -2851,7 +3120,9 @@ var heroes_default = {
         "secret_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "quetzal",
@@ -2884,7 +3155,9 @@ var heroes_default = {
         "catalyst_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "cheetah",
@@ -2916,7 +3189,9 @@ var heroes_default = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "honey_badger",
@@ -2948,7 +3223,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "gorilla",
@@ -2979,7 +3256,9 @@ var heroes_default = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "mole",
@@ -3011,7 +3290,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "cougar",
@@ -3042,7 +3323,9 @@ var heroes_default = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "perentie",
@@ -3074,7 +3357,9 @@ var heroes_default = {
         "trick_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "prairie_dog",
@@ -3105,7 +3390,9 @@ var heroes_default = {
         "secret_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.75
+      backlineChance: 0.75,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "anteater",
@@ -3136,7 +3423,9 @@ var heroes_default = {
         "secret_m2"
       ],
       preferredRow: "back",
-      backlineChance: 0.75
+      backlineChance: 0.75,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "elephant",
@@ -3167,7 +3456,9 @@ var heroes_default = {
         "secret_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "wombat",
@@ -3200,7 +3491,9 @@ var heroes_default = {
         "catalyst_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "giraffe",
@@ -3233,7 +3526,9 @@ var heroes_default = {
         "catalyst_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "sloth",
@@ -3265,7 +3560,9 @@ var heroes_default = {
         "medical_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "tapir",
@@ -3296,7 +3593,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "panda",
@@ -3328,7 +3627,9 @@ var heroes_default = {
         "medical_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "moose",
@@ -3359,7 +3660,9 @@ var heroes_default = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "leaf_insect",
@@ -3391,7 +3694,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "ocelot",
@@ -3422,7 +3727,9 @@ var heroes_default = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "clouded_leopard",
@@ -3454,7 +3761,9 @@ var heroes_default = {
         "trick_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "chameleon",
@@ -3485,7 +3794,9 @@ var heroes_default = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "gibbon",
@@ -3516,7 +3827,9 @@ var heroes_default = {
         "trick_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "orangutan",
@@ -3547,7 +3860,9 @@ var heroes_default = {
         "trick_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "koala",
@@ -3580,7 +3895,9 @@ var heroes_default = {
         "medical_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.35
+      backlineChance: 0.35,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "hornbill",
@@ -3613,7 +3930,9 @@ var heroes_default = {
         "medical_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "toad",
@@ -3644,7 +3963,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "centipede",
@@ -3675,7 +3996,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "butterfly",
@@ -3706,7 +4029,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "bee",
@@ -3739,7 +4064,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "gila_monster",
@@ -3770,7 +4097,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "black_widow",
@@ -3802,7 +4131,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "pitohui",
@@ -3833,7 +4164,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "salamander",
@@ -3864,7 +4197,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "stonefish",
@@ -3896,7 +4231,9 @@ var heroes_default = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "deathstalker",
@@ -3927,7 +4264,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "cone_snail",
@@ -3958,7 +4297,9 @@ var heroes_default = {
         "catalyst_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "horseshoe_crab",
@@ -3991,7 +4332,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "walrus",
@@ -4022,7 +4365,9 @@ var heroes_default = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "leopard_seal",
@@ -4053,7 +4398,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "wolverine",
@@ -4084,7 +4431,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "polar_bear",
@@ -4115,7 +4464,9 @@ var heroes_default = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "ermine",
@@ -4147,7 +4498,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "lynx",
@@ -4178,7 +4531,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "snow_leopard",
@@ -4210,7 +4565,9 @@ var heroes_default = {
         "martial_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "puffin",
@@ -4241,7 +4598,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "narwhal",
@@ -4272,7 +4631,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "krill",
@@ -4305,7 +4666,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "beluga",
@@ -4336,7 +4699,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "reindeer",
@@ -4369,7 +4734,9 @@ var heroes_default = {
         "catalyst_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "armadillo",
@@ -4400,7 +4767,9 @@ var heroes_default = {
         "medical_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "hyena",
@@ -4431,7 +4800,9 @@ var heroes_default = {
         "medical_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "sperm_whale",
@@ -4463,7 +4834,9 @@ var heroes_default = {
         "medical_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "tasmanian_devil",
@@ -4495,7 +4868,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "black_vulture",
@@ -4527,7 +4902,9 @@ var heroes_default = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.4
+      backlineChance: 0.4,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "jaguar",
@@ -4558,7 +4935,9 @@ var heroes_default = {
         "catalyst_l"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "aye_aye",
@@ -4589,7 +4968,9 @@ var heroes_default = {
         "catalyst_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "crow",
@@ -4621,7 +5002,9 @@ var heroes_default = {
         "secret_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "vampire_squid",
@@ -4652,7 +5035,9 @@ var heroes_default = {
         "secret_l"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "cockroach",
@@ -4683,7 +5068,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "tokay_gecko",
@@ -4714,7 +5101,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "axolotl",
@@ -4745,7 +5134,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.85,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "sand_frog",
@@ -4776,7 +5167,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "camel",
@@ -4809,7 +5202,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.4
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "white_bison",
@@ -4842,7 +5237,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.6
+      customSigMult: 2.6,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "sand_cat",
@@ -4872,7 +5269,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0.2,
-      customSigMult: 2.8
+      customSigMult: 2.8,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "sidewinder",
@@ -4904,7 +5303,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 3
+      customSigMult: 3,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "akhal_teke",
@@ -4935,7 +5336,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0.25,
-      customSigMult: 3.2
+      customSigMult: 3.2,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "caracal",
@@ -4966,7 +5369,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.6,
-      customSigMult: 3
+      customSigMult: 3,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "gyrfalcon",
@@ -4997,7 +5402,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 3.3
+      customSigMult: 3.3,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "frilled_lizard",
@@ -5027,7 +5434,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.35,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "alpaca",
@@ -5061,7 +5470,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.2,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "white_elephant",
@@ -5095,7 +5506,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.2,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "electric_ray",
@@ -5126,7 +5539,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.4
+      customSigMult: 2.4,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "african_buffalo",
@@ -5158,7 +5573,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.6
+      customSigMult: 2.6,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "pistol_shrimp",
@@ -5188,7 +5605,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0.2,
-      customSigMult: 2.8
+      customSigMult: 2.8,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "tiger_beetle",
@@ -5218,7 +5637,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.6,
-      customSigMult: 2.8
+      customSigMult: 2.8,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "black_mamba",
@@ -5249,7 +5670,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.6,
-      customSigMult: 3
+      customSigMult: 3,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "electric_catfish",
@@ -5279,7 +5702,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.35,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "zebra",
@@ -5309,7 +5734,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.35,
-      customSigMult: 2.4
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "electric_eel",
@@ -5341,7 +5768,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 2.6
+      customSigMult: 2.6,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "star_nosed_mole",
@@ -5373,7 +5802,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "mouflon",
@@ -5407,7 +5838,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "okapi",
@@ -5442,7 +5875,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.2,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "platypus",
@@ -5472,7 +5907,9 @@ var heroes_default = {
         "medical_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "lemur",
@@ -5502,7 +5939,9 @@ var heroes_default = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "sphynx_cat",
@@ -5532,7 +5971,9 @@ var heroes_default = {
         "trick_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "basilisk",
@@ -5562,7 +6003,9 @@ var heroes_default = {
         "secret_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "hamster",
@@ -5595,7 +6038,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.85,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "giant_tortoise",
@@ -5625,7 +6070,9 @@ var heroes_default = {
         "medical_l"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "serow",
@@ -5655,7 +6102,9 @@ var heroes_default = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "slow_loris",
@@ -5685,7 +6134,9 @@ var heroes_default = {
         "secret_l"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "crane",
@@ -5718,7 +6169,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "mammoth",
@@ -5750,7 +6203,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 1.6
+      customSigMult: 1.6,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "harpy_eagle",
@@ -5781,7 +6236,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "anaconda",
@@ -5812,7 +6269,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 2
+      customSigMult: 2,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "blue_whale",
@@ -5845,7 +6304,9 @@ var heroes_default = {
       ],
       preferredRow: "back",
       backlineChance: 0.9,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "qilin",
@@ -5877,7 +6338,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.5,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "giant_dragonfly",
@@ -5907,7 +6370,9 @@ var heroes_default = {
         "secret_m2"
       ],
       preferredRow: "mid",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "white_lion",
@@ -5940,7 +6405,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.3,
-      customSigMult: 1.8
+      customSigMult: 1.8,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "xuanwu",
@@ -5977,7 +6444,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "ziz",
@@ -6013,7 +6482,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.3
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "khalkotauroi",
@@ -6050,7 +6521,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.5
+      customSigMult: 2.5,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "erawan",
@@ -6080,14 +6553,16 @@ var heroes_default = {
         description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E15\u0E31\u0E49\u0E19 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22 \u0E08\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 SP +10 \u0E41\u0E25\u0E30\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E14\u0E32\u0E40\u0E21\u0E08 30% \u0E43\u0E2B\u0E49\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19"
       },
       defaultSkills: [
-        "electric_l",
-        "electric_m1",
+        "lightning_l",
+        "lightning_m1",
         "catalyst_l",
         "medical_l"
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "yeti",
@@ -6124,7 +6599,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "tarasque",
@@ -6161,7 +6638,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "karkinos",
@@ -6197,7 +6676,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.3
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "ammut",
@@ -6234,7 +6715,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.5
+      customSigMult: 2.5,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "nemean_lion",
@@ -6270,7 +6753,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.4
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "baku",
@@ -6307,7 +6792,9 @@ var heroes_default = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "tsuchigumo",
@@ -6345,7 +6832,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.7,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "M",
+      tribe: "insect"
     },
     {
       id: "kraken",
@@ -6382,7 +6871,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.2
+      customSigMult: 4.2,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "kamaitachi",
@@ -6419,7 +6910,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.7,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "M",
+      tribe: "spirit"
     },
     {
       id: "skoll",
@@ -6457,7 +6950,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "raiju",
@@ -6487,14 +6982,16 @@ var heroes_default = {
         description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E21\u0E36\u0E19\u0E07\u0E07 (Stun) \u0E41\u0E25\u0E30\u0E2A\u0E42\u0E25\u0E27\u0E4C (Slow) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22\u0E17\u0E35\u0E48\u0E21\u0E35\u0E04\u0E48\u0E32 SPD \u0E15\u0E48\u0E33\u0E01\u0E27\u0E48\u0E32\u0E15\u0E19 \u0E08\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 +15% \u0E41\u0E25\u0E30\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E42\u0E1A\u0E19\u0E31\u0E2A\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E02\u0E36\u0E49\u0E19\u0E2D\u0E35\u0E01 +25%"
       },
       defaultSkills: [
-        "electric_l",
-        "electric_m1",
+        "lightning_l",
+        "lightning_m1",
         "martial_l",
         "trick_l"
       ],
       preferredRow: "mid",
       backlineChance: 0.7,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "M",
+      tribe: "spirit"
     },
     {
       id: "wendigo",
@@ -6532,7 +7029,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.5
+      customSigMult: 4.5,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "weretiger_saming",
@@ -6569,7 +7068,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "manticore",
@@ -6608,7 +7109,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.7,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "camazotz",
@@ -6646,7 +7149,9 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.75,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "nue",
@@ -6683,7 +7188,841 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "M",
+      tribe: "spirit"
+    },
+    {
+      id: "catoblepas",
+      name: "\u0E04\u0E32\u0E42\u0E15\u0E40\u0E1A\u0E25\u0E1B\u0E31\u0E2A",
+      rarity: "SS",
+      element: "earth",
+      archetype: "CATOBLEPAS",
+      role: "Controller",
+      str: 62,
+      agi: 56,
+      sta: 64,
+      customMultipliers: {
+        hp: 1.08,
+        def: 0.95
+      },
+      signatureName: "\u0E21\u0E2B\u0E32\u0E40\u0E19\u0E15\u0E23\u0E28\u0E34\u0E25\u0E32\u0E2A\u0E32\u0E1B\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C",
+      signatureEffect: {
+        type: "catoblepas_petrify",
+        target: "enemy",
+        duration: 1,
+        chance: 0.8
+      },
+      ability: {
+        id: "petrifying_earth_gaze",
+        name: "\u0E40\u0E19\u0E15\u0E23\u0E28\u0E34\u0E25\u0E32\u0E2A\u0E32\u0E1B\u0E1B\u0E10\u0E1E\u0E35",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 (Stone Curse) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +15 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E07\u0E0A\u0E49\u0E32 (Slow 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E25\u0E14 HIT -12"
+      },
+      defaultSkills: [
+        "earth_l",
+        "earth_m1",
+        "trick_m2",
+        "trick_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.55,
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "beast"
+    },
+    {
+      id: "charybdis",
+      name: "\u0E04\u0E32\u0E23\u0E34\u0E1A\u0E14\u0E34\u0E2A",
+      rarity: "SS",
+      element: "water",
+      archetype: "CHARYBDIS",
+      role: "Controller",
+      str: 64,
+      agi: 58,
+      sta: 60,
+      customMultipliers: {
+        hp: 1.06,
+        atk: 1.03
+      },
+      signatureName: "\u0E27\u0E31\u0E07\u0E27\u0E19\u0E04\u0E32\u0E23\u0E34\u0E1A\u0E14\u0E34\u0E2A\u0E01\u0E25\u0E37\u0E19\u0E2B\u0E49\u0E27\u0E07\u0E2A\u0E21\u0E38\u0E17\u0E23",
+      signatureEffect: {
+        type: "charybdis_whirlpool",
+        target: "all_enemies",
+        duration: 2,
+        chance: 0.85
+      },
+      ability: {
+        id: "abyssal_maelstrom_pull",
+        name: "\u0E27\u0E31\u0E07\u0E27\u0E19\u0E21\u0E2B\u0E32\u0E2A\u0E21\u0E38\u0E17\u0E23\u0E14\u0E36\u0E07\u0E01\u0E25\u0E37\u0E19",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +12 \u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E17\u0E19\u0E17\u0E32\u0E19 Block +10% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35\u0E14\u0E49\u0E27\u0E22\u0E2A\u0E01\u0E34\u0E25 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E14\u0E39\u0E14\u0E01\u0E25\u0E37\u0E19 SP \u0E28\u0E31\u0E15\u0E23\u0E39 -10 \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 -10 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "water_aoe",
+        "water_l",
+        "water_m2",
+        "trick_m1"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.6,
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "aquatic"
+    },
+    {
+      id: "pegasus",
+      name: "\u0E40\u0E1E\u0E01\u0E32\u0E0B\u0E31\u0E2A",
+      rarity: "SS",
+      element: "wind",
+      archetype: "PEGASUS",
+      role: "Controller",
+      str: 63,
+      agi: 69,
+      sta: 50,
+      customMultipliers: {
+        atk: 1.04,
+        spd: 1.05
+      },
+      signatureName: "\u0E1E\u0E32\u0E22\u0E38\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1B\u0E35\u0E01\u0E40\u0E1E\u0E01\u0E32\u0E0B\u0E31\u0E2A\u0E2A\u0E25\u0E32\u0E22\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25",
+      signatureEffect: {
+        type: "pegasus_tempest",
+        target: "all_enemies",
+        duration: 2,
+        chance: 0.8
+      },
+      ability: {
+        id: "celestial_gale_tempo",
+        name: "\u0E1B\u0E35\u0E01\u0E40\u0E17\u0E27\u0E32\u0E27\u0E32\u0E22\u0E38\u0E04\u0E38\u0E21\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27 SPD +10 \u0E41\u0E25\u0E30\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01 Flee +12% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08\u0E15\u0E19\u0E40\u0E2D\u0E07 +10 \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08\u0E28\u0E31\u0E15\u0E23\u0E39 -8 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "wind_aoe",
+        "wind_l",
+        "wind_m2",
+        "trick_m1"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.6,
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "beast"
+    },
+    {
+      id: "chimera",
+      name: "\u0E44\u0E04\u0E40\u0E21\u0E23\u0E32",
+      rarity: "SS",
+      element: "fire",
+      archetype: "CHIMERA",
+      role: "Controller",
+      str: 68,
+      agi: 59,
+      sta: 55,
+      customMultipliers: {
+        atk: 1.05,
+        hp: 1.04
+      },
+      signatureName: "\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E01\u0E31\u0E25\u0E1B\u0E4C\u0E2A\u0E32\u0E21\u0E40\u0E28\u0E35\u0E22\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2A\u0E21\u0E23\u0E20\u0E39\u0E21\u0E34",
+      signatureEffect: {
+        type: "chimera_tri_curse",
+        target: "enemy",
+        duration: 2,
+        chance: 0.85
+      },
+      ability: {
+        id: "trihead_discord_roar",
+        name: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E04\u0E33\u0E23\u0E32\u0E21\u0E2A\u0E32\u0E21\u0E40\u0E28\u0E35\u0E22\u0E23\u0E1B\u0E31\u0E48\u0E19\u0E1B\u0E48\u0E27\u0E19",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Confusion) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +12 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35\u0E43\u0E2A\u0E48\u0E28\u0E31\u0E15\u0E23\u0E39\u0E17\u0E35\u0E48\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E2B\u0E23\u0E37\u0E2D\u0E14\u0E35\u0E1A\u0E31\u0E1F \u0E08\u0E30\u0E17\u0E33\u0E14\u0E32\u0E40\u0E21\u0E08\u0E41\u0E23\u0E07\u0E02\u0E36\u0E49\u0E19 +20% \u0E41\u0E25\u0E30\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 15%"
+      },
+      defaultSkills: [
+        "fire_l",
+        "fire_m1",
+        "trick_l",
+        "trick_m2"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.5,
+      customSigMult: 2.5,
+      size: "L",
+      tribe: "spirit"
+    },
+    {
+      id: "kui",
+      name: "\u0E1E\u0E0D\u0E32\u0E02\u0E38\u0E22",
+      rarity: "SS",
+      element: "lightning",
+      archetype: "KUI",
+      role: "Controller",
+      str: 65,
+      agi: 63,
+      sta: 54,
+      customMultipliers: {
+        atk: 1.04,
+        hp: 1.05
+      },
+      signatureName: "\u0E21\u0E2B\u0E32\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E01\u0E25\u0E2D\u0E07\u0E2D\u0E2A\u0E39\u0E23\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E1A\u0E32\u0E15\u0E2A\u0E30\u0E01\u0E14\u0E17\u0E31\u0E1E",
+      signatureEffect: {
+        type: "kui_thunder_drum",
+        target: "all_enemies",
+        duration: 2,
+        chance: 0.8
+      },
+      ability: {
+        id: "thunder_drum_resonance",
+        name: "\u0E01\u0E25\u0E2D\u0E07\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E2A\u0E30\u0E17\u0E49\u0E32\u0E19\u0E40\u0E27\u0E2B\u0E32",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E15\u0E31\u0E19\u0E41\u0E25\u0E30\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (Stun/Paralysis) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E2A\u0E48\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (Paralysis 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "lightning_aoe",
+        "lightning_l",
+        "lightning_m1",
+        "trick_l"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.55,
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "spirit"
+    },
+    {
+      id: "hraesvelgr",
+      name: "\u0E2E\u0E23\u0E32\u0E40\u0E2D\u0E2A\u0E40\u0E27\u0E25\u0E01\u0E4C",
+      rarity: "SS",
+      element: "ice",
+      archetype: "HRAESVELGR",
+      role: "Controller",
+      str: 64,
+      agi: 65,
+      sta: 53,
+      customMultipliers: {
+        atk: 1.03,
+        spd: 1.04
+      },
+      signatureName: "\u0E1E\u0E0D\u0E32\u0E1B\u0E35\u0E01\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E01\u0E32\u0E25\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C\u0E2A\u0E30\u0E01\u0E14\u0E0A\u0E35\u0E1E",
+      signatureEffect: {
+        type: "hraesvelgr_blizzard",
+        target: "all_enemies",
+        duration: 1,
+        chance: 0.75
+      },
+      ability: {
+        id: "arctic_gale_dominion",
+        name: "\u0E1E\u0E0D\u0E32\u0E1B\u0E35\u0E01\u0E1E\u0E32\u0E22\u0E38\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C\u0E2A\u0E38\u0E14\u0E02\u0E2D\u0E1A\u0E1F\u0E49\u0E32",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 (Freeze) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +15 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E41\u0E1C\u0E48\u0E25\u0E21\u0E2B\u0E19\u0E32\u0E27\u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "ice_aoe",
+        "ice_l",
+        "ice_m1",
+        "trick_m2"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.65,
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "avian"
+    },
+    {
+      id: "bakedanuki",
+      name: "\u0E1E\u0E0D\u0E32\u0E17\u0E32\u0E19\u0E39\u0E01\u0E34",
+      rarity: "SS",
+      element: "plant",
+      archetype: "BAKEDANUKI",
+      role: "Controller",
+      str: 62,
+      agi: 64,
+      sta: 56,
+      customMultipliers: {
+        hp: 1.05,
+        atk: 1.03
+      },
+      signatureName: "\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25\u0E44\u0E1E\u0E23\u0E2A\u0E13\u0E11\u0E4C\u0E43\u0E1A\u0E44\u0E21\u0E49\u0E2A\u0E30\u0E01\u0E14\u0E19\u0E34\u0E17\u0E23\u0E32",
+      signatureEffect: {
+        type: "bakedanuki_illusion",
+        target: "enemy",
+        duration: 2,
+        chance: 0.85
+      },
+      ability: {
+        id: "illusive_leaf_trickery",
+        name: "\u0E43\u0E1A\u0E44\u0E21\u0E49\u0E21\u0E32\u0E22\u0E32\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E25\u0E27\u0E07\u0E08\u0E34\u0E15",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01 Flee +12% \u0E41\u0E25\u0E30 HIT +12 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E23\u0E48\u0E32\u0E22\u0E20\u0E32\u0E1E\u0E25\u0E27\u0E07\u0E15\u0E32\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Confusion 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E2B\u0E23\u0E37\u0E2D\u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 (Root 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+      },
+      defaultSkills: [
+        "plant_l",
+        "plant_m1",
+        "trick_l",
+        "secret_l"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.6,
+      customSigMult: 2.4,
+      size: "M",
+      tribe: "beast"
+    },
+    {
+      id: "queen_bee",
+      name: "\u0E1E\u0E0D\u0E32\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E1C\u0E36\u0E49\u0E07",
+      rarity: "SS",
+      element: "poison",
+      archetype: "QUEEN_BEE",
+      role: "Controller",
+      str: 48,
+      agi: 74,
+      sta: 60,
+      customMultipliers: {
+        hp: 1.08,
+        def: 1.04
+      },
+      signatureName: "\u0E1E\u0E32\u0E22\u0E38\u0E21\u0E48\u0E32\u0E19\u0E1C\u0E36\u0E49\u0E07\u0E04\u0E25\u0E31\u0E48\u0E07\u0E2A\u0E31\u0E1A\u0E2A\u0E19\u0E21\u0E23\u0E13\u0E30",
+      signatureEffect: {
+        type: "queen_bee_confusion_swarm",
+        target: "all_enemies",
+        duration: 3,
+        chance: 1
+      },
+      ability: {
+        id: "venomous_bee_hive",
+        name: "\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E23\u0E31\u0E07\u0E2D\u0E2A\u0E23\u0E1E\u0E34\u0E29\u0E40\u0E23\u0E35\u0E22\u0E01\u0E1D\u0E39\u0E07\u0E1C\u0E36\u0E49\u0E07",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E29 (Poison) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +15 \xB7 \u0E40\u0E23\u0E34\u0E48\u0E21\u0E28\u0E36\u0E01\u0E40\u0E2A\u0E01\u0E1C\u0E36\u0E49\u0E07 3 \u0E15\u0E31\u0E27 (\u0E15\u0E49\u0E19\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19\u0E40\u0E2A\u0E01\u0E43\u0E2B\u0E21\u0E48 +2~3 \u0E15\u0E31\u0E27, \u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 3 \u0E15\u0E31\u0E27) \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1E\u0E0D\u0E32\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E1C\u0E36\u0E49\u0E07\u0E2D\u0E2D\u0E01\u0E17\u0E48\u0E32 \u0E1C\u0E36\u0E49\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14\u0E08\u0E30\u0E1A\u0E34\u0E19\u0E23\u0E38\u0E21\u0E15\u0E48\u0E2D\u0E22\u0E2D\u0E31\u0E14\u0E1E\u0E34\u0E29\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07\u0E42\u0E14\u0E22\u0E44\u0E21\u0E48\u0E17\u0E33\u0E14\u0E32\u0E40\u0E21\u0E08\u0E15\u0E23\u0E07 (\u0E2B\u0E32\u0E01\u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29\u0E40\u0E15\u0E47\u0E21 2 \u0E0A\u0E31\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E08\u0E30\u0E01\u0E23\u0E30\u0E15\u0E38\u0E49\u0E19\u0E1E\u0E34\u0E29\u0E0B\u0E36\u0E21\u0E17\u0E31\u0E19\u0E17\u0E35 4% Max HP [2v2: 3%] + \u0E25\u0E14 HIT/SPD \u0E41\u0E25\u0E30\u0E1C\u0E36\u0E49\u0E07\u0E17\u0E35\u0E48\u0E15\u0E48\u0E2D\u0E22\u0E08\u0E30\u0E2B\u0E32\u0E22\u0E44\u0E1B\u0E17\u0E31\u0E19\u0E17\u0E35)"
+      },
+      defaultSkills: [
+        "poison_aoe",
+        "poison_l",
+        "trick_aoe",
+        "trick_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.7,
+      customSigMult: 0,
+      size: "M",
+      tribe: "insect"
+    },
+    {
+      id: "apophis",
+      name: "\u0E2D\u0E30\u0E42\u0E1E\u0E1F\u0E34\u0E2A",
+      rarity: "SS",
+      element: "dark",
+      archetype: "APOPHIS",
+      role: "Controller",
+      str: 68,
+      agi: 60,
+      sta: 54,
+      customMultipliers: {
+        atk: 1.06,
+        hp: 1.04
+      },
+      signatureName: "\u0E2D\u0E40\u0E27\u0E08\u0E35\u0E04\u0E23\u0E32\u0E2A\u0E1E\u0E0D\u0E32\u0E07\u0E39\u0E2A\u0E32\u0E1B\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C",
+      signatureEffect: {
+        type: "apophis_eclipse",
+        target: "enemy",
+        duration: 2,
+        chance: 0.85
+      },
+      ability: {
+        id: "eternal_eclipse_coil",
+        name: "\u0E23\u0E31\u0E15\u0E15\u0E34\u0E01\u0E32\u0E25\u0E04\u0E23\u0E32\u0E2A\u0E01\u0E25\u0E37\u0E19\u0E41\u0E2A\u0E07",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E15\u0E32\u0E1A\u0E2D\u0E14\u0E41\u0E25\u0E30\u0E04\u0E33\u0E2A\u0E32\u0E1B (Blind/Curse) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +12 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E01\u0E25\u0E37\u0E19\u0E41\u0E2A\u0E07\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E32\u0E1A\u0E2D\u0E14 (Blind 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8"
+      },
+      defaultSkills: [
+        "dark_l",
+        "dark_aoe",
+        "dark_m1",
+        "trick_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.65,
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "reptile"
+    },
+    {
+      id: "bai_ze",
+      name: "\u0E1E\u0E0D\u0E32\u0E44\u0E1B\u0E4B\u0E40\u0E08\u0E4B\u0E2D",
+      rarity: "SS",
+      element: "light",
+      archetype: "BAI_ZE",
+      role: "Controller",
+      str: 63,
+      agi: 61,
+      sta: 58,
+      customMultipliers: {
+        hp: 1.06,
+        atk: 1.03
+      },
+      signatureName: "\u0E21\u0E2B\u0E32\u0E1C\u0E19\u0E36\u0E01\u0E40\u0E01\u0E49\u0E32\u0E40\u0E19\u0E15\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2B\u0E21\u0E37\u0E48\u0E19\u0E2D\u0E2A\u0E39\u0E23",
+      signatureEffect: {
+        type: "bai_ze_seal",
+        target: "all_enemies",
+        duration: 2,
+        chance: 0.9
+      },
+      ability: {
+        id: "sacred_bestiary_seal",
+        name: "\u0E04\u0E31\u0E21\u0E20\u0E35\u0E23\u0E4C\u0E40\u0E01\u0E49\u0E32\u0E40\u0E19\u0E15\u0E23\u0E1C\u0E19\u0E36\u0E01\u0E2A\u0E23\u0E23\u0E1E\u0E2D\u0E2A\u0E39\u0E23",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E43\u0E1A\u0E49\u0E41\u0E25\u0E30\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Silence/Confusion) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +15 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E25\u0E1A\u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E19\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07 \u0E41\u0E25\u0E30\u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+      },
+      defaultSkills: [
+        "light_aoe",
+        "light_l",
+        "light_m2",
+        "catalyst_m1"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.55,
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
+    },
+    {
+      id: "scarab",
+      name: "\u0E1E\u0E0D\u0E32\u0E2A\u0E04\u0E32\u0E23\u0E31\u0E1A",
+      rarity: "SS",
+      element: "earth",
+      archetype: "SCARAB",
+      role: "Supporter",
+      str: 52,
+      agi: 54,
+      sta: 76,
+      customMultipliers: {
+        hp: 1.12,
+        def: 0.92
+      },
+      signatureName: "\u0E1B\u0E10\u0E1E\u0E35\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E2A\u0E04\u0E32\u0E23\u0E31\u0E1A\u0E04\u0E37\u0E19\u0E0A\u0E35\u0E1E",
+      signatureEffect: {
+        type: "team_heal_shield_def",
+        target: "all_allies",
+        healPercent: 0.28,
+        shield: 0.2,
+        buffDef: 0.25,
+        duration: 2
+      },
+      ability: {
+        id: "eternal_scarab_carapace",
+        name: "\u0E1B\u0E35\u0E01\u0E17\u0E2D\u0E07\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E40\u0E17\u0E1E\u0E04\u0E38\u0E49\u0E21\u0E1B\u0E10\u0E1E\u0E35",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 (Stone Curse) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 Block +10% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E01\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E10\u0E1E\u0E35 5% Max HP"
+      },
+      defaultSkills: [
+        "earth_m2",
+        "earth_aoe",
+        "medical_l",
+        "defense_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "M",
+      tribe: "insect"
+    },
+    {
+      id: "makara",
+      name: "\u0E1E\u0E0D\u0E32\u0E21\u0E01\u0E23",
+      rarity: "SS",
+      element: "water",
+      archetype: "MAKARA",
+      role: "Supporter",
+      str: 54,
+      agi: 56,
+      sta: 72,
+      customMultipliers: {
+        hp: 1.1,
+        def: 0.9
+      },
+      signatureName: "\u0E18\u0E32\u0E23\u0E32\u0E19\u0E49\u0E33\u0E2D\u0E21\u0E24\u0E15\u0E21\u0E01\u0E23\u0E0A\u0E33\u0E23\u0E30\u0E25\u0E49\u0E32\u0E07",
+      signatureEffect: {
+        type: "team_heal_cleanse_sp",
+        target: "all_allies",
+        healPercent: 0.3,
+        cleanseAll: true,
+        sp: 20,
+        duration: 2
+      },
+      ability: {
+        id: "sacred_amrita_spout",
+        name: "\u0E2A\u0E32\u0E22\u0E19\u0E49\u0E33\u0E2D\u0E21\u0E24\u0E15\u0E04\u0E38\u0E49\u0E21\u0E27\u0E34\u0E2B\u0E32\u0E23",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01 Flee +10% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E0A\u0E33\u0E23\u0E30\u0E14\u0E35\u0E1A\u0E31\u0E1F 1 \u0E2D\u0E22\u0E48\u0E32\u0E07\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4% Max HP"
+      },
+      defaultSkills: [
+        "water_m2",
+        "water_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.25,
+      customSigMult: 0,
+      size: "L",
+      tribe: "aquatic"
+    },
+    {
+      id: "simurgh",
+      name: "\u0E1E\u0E0D\u0E32\u0E19\u0E01\u0E0B\u0E35\u0E21\u0E39\u0E23\u0E4C\u0E01",
+      rarity: "SS",
+      element: "wind",
+      archetype: "SIMURGH",
+      role: "Supporter",
+      str: 50,
+      agi: 66,
+      sta: 66,
+      customMultipliers: {
+        hp: 1.08,
+        spd: 1.05
+      },
+      signatureName: "\u0E02\u0E19\u0E19\u0E01\u0E27\u0E34\u0E40\u0E28\u0E29\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E42\u0E2D\u0E2A\u0E16\u0E41\u0E2B\u0E48\u0E07\u0E0B\u0E35\u0E21\u0E39\u0E23\u0E4C\u0E01",
+      signatureEffect: {
+        type: "team_heal_cleanse_spd_flee",
+        target: "all_allies",
+        healPercent: 0.28,
+        cleanseAll: true,
+        buffSpd: 0.25,
+        buffFlee: 15,
+        duration: 2
+      },
+      ability: {
+        id: "sacred_simurgh_feathers",
+        name: "\u0E02\u0E19\u0E19\u0E01\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E42\u0E2D\u0E2A\u0E16",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27 SPD +12 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4% Max HP \u0E41\u0E25\u0E30 +8 SP"
+      },
+      defaultSkills: [
+        "wind_m2",
+        "wind_aoe",
+        "medical_l",
+        "catalyst_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.25,
+      customSigMult: 0,
+      size: "L",
+      tribe: "avian"
+    },
+    {
+      id: "yatagarasu",
+      name: "\u0E22\u0E32\u0E15\u0E30\u0E01\u0E32\u0E23\u0E32\u0E2A\u0E38",
+      rarity: "SS",
+      element: "fire",
+      archetype: "YATAGARASU",
+      role: "Supporter",
+      str: 56,
+      agi: 64,
+      sta: 62,
+      customMultipliers: {
+        hp: 1.08,
+        atk: 1.04
+      },
+      signatureName: "\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E31\u0E19\u0E2A\u0E32\u0E21\u0E44\u0E15\u0E23\u0E20\u0E1E\u0E19\u0E33\u0E17\u0E31\u0E1E\u0E2A\u0E39\u0E48\u0E0A\u0E31\u0E22",
+      signatureEffect: {
+        type: "team_heal_atk_cri_gauge",
+        target: "all_allies",
+        healPercent: 0.25,
+        buffAtk: 0.25,
+        buffCri: 15,
+        gauge: 15,
+        duration: 2
+      },
+      ability: {
+        id: "solar_crow_guidance",
+        name: "\u0E27\u0E34\u0E16\u0E35\u0E41\u0E2B\u0E48\u0E07\u0E41\u0E2A\u0E07\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E40\u0E17\u0E1E",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33 HIT +15 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08 +10 \u0E41\u0E15\u0E49\u0E21 \u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 +8 SP"
+      },
+      defaultSkills: [
+        "fire_m2",
+        "fire_l",
+        "catalyst_l",
+        "medical_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.3,
+      customSigMult: 0,
+      size: "M",
+      tribe: "avian"
+    },
+    {
+      id: "pixiu",
+      name: "\u0E1E\u0E0D\u0E32\u0E1B\u0E35\u0E48\u0E40\u0E0B\u0E35\u0E4A\u0E22\u0E30",
+      rarity: "SS",
+      element: "lightning",
+      archetype: "PIXIU",
+      role: "Supporter",
+      str: 52,
+      agi: 56,
+      sta: 74,
+      customMultipliers: {
+        hp: 1.12,
+        def: 0.9
+      },
+      signatureName: "\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1B\u0E31\u0E14\u0E40\u0E1B\u0E48\u0E32\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C",
+      signatureEffect: {
+        type: "team_heal_shield_sp_cleanse",
+        target: "all_allies",
+        healPercent: 0.26,
+        shield: 0.18,
+        sp: 25,
+        cleanseAll: true,
+        duration: 2
+      },
+      ability: {
+        id: "imperial_pixiu_ward",
+        name: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E14\u0E39\u0E14\u0E17\u0E23\u0E31\u0E1E\u0E22\u0E4C\u0E1B\u0E23\u0E32\u0E13\u0E2D\u0E31\u0E2A\u0E19\u0E35",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E1A\u0E25\u0E47\u0E2D\u0E01 Block +12% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E16\u0E39\u0E01\u0E42\u0E08\u0E21\u0E15\u0E35\u0E14\u0E49\u0E27\u0E22\u0E2A\u0E01\u0E34\u0E25\u0E2B\u0E23\u0E37\u0E2D\u0E17\u0E48\u0E32\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 \u0E08\u0E30\u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E1E\u0E25\u0E31\u0E07 +6 SP \u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E43\u0E2B\u0E49\u0E15\u0E19\u0E40\u0E2D\u0E07"
+      },
+      defaultSkills: [
+        "lightning_m2",
+        "lightning_aoe",
+        "medical_l",
+        "catalyst_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "L",
+      tribe: "spirit"
+    },
+    {
+      id: "caladrius",
+      name: "\u0E04\u0E32\u0E25\u0E32\u0E14\u0E23\u0E34\u0E2D\u0E31\u0E2A",
+      rarity: "SS",
+      element: "ice",
+      archetype: "CALADRIUS",
+      role: "Supporter",
+      str: 48,
+      agi: 60,
+      sta: 74,
+      customMultipliers: {
+        hp: 1.14,
+        def: 0.88
+      },
+      signatureName: "\u0E1B\u0E35\u0E01\u0E2B\u0E34\u0E21\u0E30\u0E1E\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E21\u0E25\u0E17\u0E34\u0E19\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C",
+      signatureEffect: {
+        type: "team_super_heal_cleanse_regen",
+        target: "all_allies",
+        healPercent: 0.32,
+        cleanseAll: true,
+        regen: 0.08,
+        duration: 2
+      },
+      ability: {
+        id: "plague_absorbing_plumage",
+        name: "\u0E02\u0E19\u0E02\u0E32\u0E27\u0E1E\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E02\u0E08\u0E31\u0E14\u0E42\u0E23\u0E04\u0E20\u0E31\u0E22",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E29\u0E41\u0E25\u0E30\u0E04\u0E33\u0E2A\u0E32\u0E1B (Poison/Curse) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F 1 \u0E2D\u0E22\u0E48\u0E32\u0E07\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4%"
+      },
+      defaultSkills: [
+        "ice_m2",
+        "ice_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "M",
+      tribe: "avian"
+    },
+    {
+      id: "barometz",
+      name: "\u0E1A\u0E32\u0E23\u0E2D\u0E40\u0E21\u0E15\u0E0B\u0E4C",
+      rarity: "SS",
+      element: "plant",
+      archetype: "BAROMETZ",
+      role: "Supporter",
+      str: 48,
+      agi: 56,
+      sta: 78,
+      customMultipliers: {
+        hp: 1.15,
+        def: 0.92
+      },
+      signatureName: "\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E0A\u0E35\u0E1E\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E41\u0E2B\u0E48\u0E07\u0E41\u0E01\u0E30\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C",
+      signatureEffect: {
+        type: "team_heal_regen_cleanse_def",
+        target: "all_allies",
+        healPercent: 0.3,
+        regen: 0.08,
+        cleanseAll: true,
+        buffDef: 0.2,
+        duration: 2
+      },
+      ability: {
+        id: "living_fleece_sanctuary",
+        name: "\u0E1B\u0E38\u0E22\u0E02\u0E19\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E42\u0E2D\u0E2A\u0E16",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 (Root) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +5% Max HP \u0E41\u0E25\u0E30\u0E01\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30 5%"
+      },
+      defaultSkills: [
+        "plant_m2",
+        "plant_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
+    },
+    {
+      id: "jin_chan",
+      name: "\u0E08\u0E34\u0E19\u0E09\u0E32\u0E19",
+      rarity: "SS",
+      element: "poison",
+      archetype: "JIN_CHAN",
+      role: "Supporter",
+      str: 54,
+      agi: 56,
+      sta: 72,
+      customMultipliers: {
+        hp: 1.1,
+        def: 0.88
+      },
+      signatureName: "\u0E42\u0E2D\u0E2A\u0E16\u0E17\u0E2D\u0E07\u0E01\u0E25\u0E31\u0E48\u0E19\u0E1E\u0E34\u0E29\u0E04\u0E37\u0E19\u0E2D\u0E32\u0E22\u0E38\u0E27\u0E31\u0E12\u0E19\u0E30",
+      signatureEffect: {
+        type: "team_heal_cleanse_sp_elixir",
+        target: "all_allies",
+        healPercent: 0.28,
+        cleanseAll: true,
+        sp: 20,
+        buffAtk: 0.18,
+        buffDef: 0.18,
+        duration: 2
+      },
+      ability: {
+        id: "elixir_alchemy_glands",
+        name: "\u0E15\u0E48\u0E2D\u0E21\u0E42\u0E2D\u0E2A\u0E16\u0E41\u0E1B\u0E23\u0E18\u0E32\u0E15\u0E38\u0E1E\u0E34\u0E29",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E29 (Poison) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4% Max HP \u0E41\u0E25\u0E30 +10 SP"
+      },
+      defaultSkills: [
+        "poison_m1",
+        "poison_aoe",
+        "medical_l",
+        "catalyst_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.3,
+      customSigMult: 0,
+      size: "M",
+      tribe: "reptile"
+    },
+    {
+      id: "beelzebub",
+      name: "\u0E40\u0E1A\u0E25\u0E40\u0E0B\u0E1A\u0E31\u0E1A",
+      rarity: "SS",
+      element: "dark",
+      archetype: "BEELZEBUB",
+      role: "Supporter",
+      str: 42,
+      agi: 80,
+      sta: 60,
+      customMultipliers: {
+        hp: 1.12,
+        spd: 1.04
+      },
+      signatureName: "\u0E07\u0E32\u0E19\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E1D\u0E39\u0E07\u0E41\u0E21\u0E25\u0E07\u0E27\u0E31\u0E19\u0E2D\u0E40\u0E27\u0E08\u0E35",
+      signatureEffect: {
+        type: "beelzebub_abyssal_feast",
+        target: "all_allies",
+        healPercent: 0.26,
+        shield: 0.16,
+        cleanse: 2,
+        buffAtk: 0.2,
+        buffSpd: 0.15,
+        sp: 12,
+        drainSp: 12,
+        blindChance: 0.75,
+        duration: 2
+      },
+      ability: {
+        id: "lord_of_flies_feast",
+        name: "\u0E1B\u0E35\u0E01\u0E08\u0E49\u0E32\u0E27\u0E41\u0E21\u0E25\u0E07\u0E27\u0E31\u0E19\u0E01\u0E25\u0E37\u0E19\u0E21\u0E25\u0E17\u0E34\u0E19",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E41\u0E25\u0E30\u0E1E\u0E34\u0E29 (Curse/Poison) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 Flee +12% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E2A\u0E48\u0E07\u0E1D\u0E39\u0E07\u0E41\u0E21\u0E25\u0E07\u0E27\u0E31\u0E19\u0E01\u0E25\u0E37\u0E19\u0E21\u0E25\u0E17\u0E34\u0E19 \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F 1 \u0E2D\u0E22\u0E48\u0E32\u0E07 \u0E1F\u0E37\u0E49\u0E19 +8 SP \u0E41\u0E25\u0E30\u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08\u0E15\u0E19\u0E40\u0E2D\u0E07 +6 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "dark_m2",
+        "dark_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.35,
+      customSigMult: 0,
+      size: "M",
+      tribe: "insect"
+    },
+    {
+      id: "unicorn",
+      name: "\u0E1E\u0E0D\u0E32\u0E22\u0E39\u0E19\u0E34\u0E04\u0E2D\u0E23\u0E4C\u0E19",
+      rarity: "SS",
+      element: "light",
+      archetype: "UNICORN",
+      role: "Supporter",
+      str: 50,
+      agi: 60,
+      sta: 72,
+      customMultipliers: {
+        hp: 1.14,
+        def: 0.92
+      },
+      signatureName: "\u0E40\u0E02\u0E32\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C\u0E20\u0E1E",
+      signatureEffect: {
+        type: "team_heal_cleanse_shield_def",
+        target: "all_allies",
+        healPercent: 0.32,
+        cleanseAll: true,
+        shield: 0.2,
+        buffDef: 0.25,
+        duration: 2
+      },
+      ability: {
+        id: "alicorn_purity_aura",
+        name: "\u0E23\u0E31\u0E28\u0E21\u0E35\u0E40\u0E02\u0E32\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E29\u0E41\u0E25\u0E30\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Poison/Confusion) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F 1 \u0E2D\u0E22\u0E48\u0E32\u0E07\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4%"
+      },
+      defaultSkills: [
+        "light_m2",
+        "light_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "L",
+      tribe: "beast"
+    },
+    {
+      id: "queen_ant",
+      name: "\u0E1E\u0E0D\u0E32\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E21\u0E14",
+      rarity: "SS",
+      element: "psychic",
+      archetype: "QUEEN_ANT",
+      role: "Supporter",
+      str: 56,
+      agi: 56,
+      sta: 70,
+      customMultipliers: {
+        hp: 1.12,
+        def: 0.92
+      },
+      signatureName: "\u0E1A\u0E31\u0E0D\u0E0A\u0E32\u0E19\u0E32\u0E07\u0E1E\u0E0D\u0E32\u0E21\u0E14\u0E23\u0E38\u0E21\u0E17\u0E31\u0E1E\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E23\u0E31\u0E07",
+      signatureEffect: {
+        type: "queen_ant_march",
+        target: "all_allies",
+        healPercent: 0.24,
+        shield: 0.15,
+        sp: 15,
+        duration: 2
+      },
+      ability: {
+        id: "psychic_ant_colony",
+        name: "\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E23\u0E31\u0E07\u0E42\u0E17\u0E23\u0E08\u0E34\u0E15\u0E40\u0E23\u0E35\u0E22\u0E01\u0E23\u0E30\u0E14\u0E21\u0E1E\u0E25",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E43\u0E1A\u0E49\u0E41\u0E25\u0E30\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Silence/Confusion) 100% \xB7 \u0E40\u0E23\u0E34\u0E48\u0E21\u0E28\u0E36\u0E01\u0E40\u0E2A\u0E01\u0E21\u0E14 1 \u0E15\u0E31\u0E27 & \u0E15\u0E49\u0E19\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19\u0E40\u0E2A\u0E01\u0E21\u0E14 +1 \u0E15\u0E31\u0E27 (\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 3 \u0E15\u0E31\u0E27) \xB7 \u0E2B\u0E32\u0E01\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E1A\u0E32\u0E14\u0E40\u0E08\u0E47\u0E1A\u0E08\u0E30\u0E2A\u0E25\u0E30\u0E21\u0E14 1 \u0E15\u0E31\u0E27\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 +10% Max HP (\u0E21\u0E14\u0E2B\u0E32\u0E22\u0E17\u0E31\u0E19\u0E17\u0E35) \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E17\u0E35\u0E21\u0E42\u0E08\u0E21\u0E15\u0E35\u0E42\u0E14\u0E19\u0E28\u0E31\u0E15\u0E23\u0E39 \u0E08\u0E30\u0E2A\u0E25\u0E30\u0E21\u0E14\u0E17\u0E2B\u0E32\u0E23 1 \u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22\u0E42\u0E08\u0E21\u0E15\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 (1v1: 38% ATK, 2v2: 24% ATK; \u0E21\u0E14\u0E2B\u0E32\u0E22\u0E17\u0E31\u0E19\u0E17\u0E35)"
+      },
+      defaultSkills: [
+        "psychic_m2",
+        "psychic_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.35,
+      customSigMult: 0,
+      size: "L",
+      tribe: "insect"
     }
   ]
 };
@@ -6832,6 +8171,8 @@ var heroes_default2 = {
     abPerSTR: 0.31,
     blockPerSTA: 0.38,
     abCap: 50,
+    blockCap: 60,
+    blockDmgReductionPct: 0.35,
     defConstantK: 100,
     spBase: 70,
     spPerSTA: 0.8,
@@ -7035,6 +8376,111 @@ var heroes_default2 = {
       0.3626,
       0.3846,
       0.2528
+    ],
+    CATOBLEPAS: [
+      0.3407,
+      0.3077,
+      0.3516
+    ],
+    CHARYBDIS: [
+      0.3516,
+      0.3187,
+      0.3297
+    ],
+    PEGASUS: [
+      0.3462,
+      0.3791,
+      0.2747
+    ],
+    CHIMERA: [
+      0.3736,
+      0.3242,
+      0.3022
+    ],
+    KUI: [
+      0.3571,
+      0.3462,
+      0.2967
+    ],
+    HRAESVELGR: [
+      0.3516,
+      0.3572,
+      0.2912
+    ],
+    BAKEDANUKI: [
+      0.3407,
+      0.3516,
+      0.3077
+    ],
+    QUEEN_BEE: [
+      0.2637,
+      0.4066,
+      0.3297
+    ],
+    APOPHIS: [
+      0.3736,
+      0.3297,
+      0.2967
+    ],
+    BAI_ZE: [
+      0.3462,
+      0.3352,
+      0.3186
+    ],
+    SCARAB: [
+      0.2857,
+      0.2967,
+      0.4176
+    ],
+    MAKARA: [
+      0.2967,
+      0.3077,
+      0.3956
+    ],
+    SIMURGH: [
+      0.2747,
+      0.3626,
+      0.3627
+    ],
+    YATAGARASU: [
+      0.3077,
+      0.3516,
+      0.3407
+    ],
+    PIXIU: [
+      0.2857,
+      0.3077,
+      0.4066
+    ],
+    CALADRIUS: [
+      0.2637,
+      0.3297,
+      0.4066
+    ],
+    BAROMETZ: [
+      0.2637,
+      0.3077,
+      0.4286
+    ],
+    JIN_CHAN: [
+      0.2967,
+      0.3077,
+      0.3956
+    ],
+    BEELZEBUB: [
+      0.2308,
+      0.4396,
+      0.3296
+    ],
+    UNICORN: [
+      0.2747,
+      0.3297,
+      0.3956
+    ],
+    QUEEN_ANT: [
+      0.3077,
+      0.3077,
+      0.3846
     ]
   },
   signatureByClass: {
@@ -7095,7 +8541,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "cat",
@@ -7125,7 +8573,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "buffalo",
@@ -7154,7 +8604,9 @@ var heroes_default2 = {
         "medical_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "dog",
@@ -7185,7 +8637,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "pig",
@@ -7218,7 +8672,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "horse",
@@ -7247,7 +8703,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "rat",
@@ -7276,7 +8734,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "squirrel",
@@ -7309,7 +8769,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 1.8
+      customSigMult: 1.8,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "snail",
@@ -7342,7 +8804,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 1.8
+      customSigMult: 1.8,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "rabbit",
@@ -7371,7 +8835,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "bat",
@@ -7404,7 +8870,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 1.2
+      customSigMult: 1.2,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "porcupine",
@@ -7437,7 +8905,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 1.25
+      customSigMult: 1.25,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "frog",
@@ -7466,7 +8936,9 @@ var heroes_default2 = {
         "medical_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.4
+      backlineChance: 0.4,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "wolf",
@@ -7495,7 +8967,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "turtle",
@@ -7528,7 +9002,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2
+      customSigMult: 2,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "tiger",
@@ -7557,7 +9033,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "snake",
@@ -7586,7 +9064,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "penguin",
@@ -7615,7 +9095,9 @@ var heroes_default2 = {
         "medical_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "owl",
@@ -7646,7 +9128,9 @@ var heroes_default2 = {
         "secret_m2"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "firefly",
@@ -7676,7 +9160,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.4
+      backlineChance: 0.4,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "leopard",
@@ -7705,7 +9191,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "pangolin",
@@ -7738,7 +9226,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 1.65
+      customSigMult: 1.65,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "deer",
@@ -7772,7 +9262,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "eagle",
@@ -7801,7 +9293,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "rhino",
@@ -7831,7 +9325,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "lion",
@@ -7865,7 +9361,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.6
+      customSigMult: 2.6,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "fox",
@@ -7894,7 +9392,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "grizzly",
@@ -7925,7 +9425,9 @@ var heroes_default2 = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "mantis",
@@ -7955,7 +9457,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "hornet",
@@ -7985,7 +9489,9 @@ var heroes_default2 = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "peacock",
@@ -8018,7 +9524,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 1.8
+      customSigMult: 1.8,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "sea_lion",
@@ -8051,7 +9559,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 1.85
+      customSigMult: 1.85,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "black_panther",
@@ -8080,7 +9590,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "shark",
@@ -8109,7 +9621,9 @@ var heroes_default2 = {
         "catalyst_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "falcon",
@@ -8139,7 +9653,9 @@ var heroes_default2 = {
         "catalyst_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "azure_dragon",
@@ -8173,7 +9689,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.6,
-      customSigMult: 3.5
+      customSigMult: 3.5,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "naga",
@@ -8210,7 +9728,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2
+      customSigMult: 2,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "behemoth",
@@ -8247,7 +9767,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.5
+      customSigMult: 4.5,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "leviathan",
@@ -8284,7 +9806,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "garuda",
@@ -8319,13 +9843,15 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "thunderbird",
       name: "\u0E18\u0E31\u0E19\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E40\u0E1A\u0E34\u0E23\u0E4C\u0E14",
       rarity: "SS",
-      element: "electric",
+      element: "lightning",
       archetype: "THUNDERBIRD",
       role: "Striker",
       str: 90,
@@ -8348,14 +9874,16 @@ var heroes_default2 = {
         description: "\u0E17\u0E38\u0E01\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E40\u0E01\u0E34\u0E14\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E41\u0E09\u0E25\u0E1A\u0E1C\u0E48\u0E32\u0E0B\u0E49\u0E33\u0E17\u0E33\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32 30% ATK \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E04\u0E48\u0E19\u0E28\u0E31\u0E15\u0E23\u0E39\u0E25\u0E07\u0E44\u0E14\u0E49 \u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22\u0E17\u0E31\u0E19\u0E17\u0E35 +25"
       },
       defaultSkills: [
-        "electric_l",
-        "electric_m1",
+        "lightning_l",
+        "lightning_m1",
         "martial_l",
         "catalyst_l"
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.5
+      customSigMult: 4.5,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "fenrir",
@@ -8390,7 +9918,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.6
+      customSigMult: 4.6,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "verdant_hydra",
@@ -8425,7 +9955,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.2
+      customSigMult: 4.2,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "king_basilisk",
@@ -8461,7 +9993,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.5
+      customSigMult: 4.5,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "cerberus",
@@ -8496,7 +10030,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.7
+      customSigMult: 4.7,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "solar_griffin",
@@ -8531,7 +10067,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "nine_tailed_fox",
@@ -8566,7 +10104,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "phoenix",
@@ -8603,7 +10143,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.3
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "bull",
@@ -8633,7 +10175,9 @@ var heroes_default2 = {
         "medical_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "beetle",
@@ -8664,7 +10208,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "wild_boar",
@@ -8694,7 +10240,9 @@ var heroes_default2 = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "mongoose",
@@ -8725,7 +10273,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.35
+      backlineChance: 0.35,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "monkey",
@@ -8755,7 +10305,9 @@ var heroes_default2 = {
         "trick_m2"
       ],
       preferredRow: "mid",
-      backlineChance: 0.4
+      backlineChance: 0.4,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "bullet_ant",
@@ -8785,7 +10337,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.45
+      backlineChance: 0.45,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "goat",
@@ -8815,7 +10369,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "parrot",
@@ -8845,7 +10401,9 @@ var heroes_default2 = {
         "trick_l"
       ],
       preferredRow: "mid",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "komodo",
@@ -8875,7 +10433,9 @@ var heroes_default2 = {
         "secret_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "flamingo",
@@ -8907,7 +10467,9 @@ var heroes_default2 = {
         "medical_s"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "capybara",
@@ -8940,7 +10502,9 @@ var heroes_default2 = {
         "medical_m2"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "sun_stag",
@@ -8973,7 +10537,9 @@ var heroes_default2 = {
         "catalyst_l"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "crab",
@@ -9004,7 +10570,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 100
+      backlineChance: 100,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "piranha",
@@ -9035,7 +10603,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 100
+      backlineChance: 100,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "flying_fish",
@@ -9066,7 +10636,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "front",
-      backlineChance: 90
+      backlineChance: 90,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "starfish",
@@ -9099,7 +10671,9 @@ var heroes_default2 = {
         "medical_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "crocodile",
@@ -9129,7 +10703,9 @@ var heroes_default2 = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 100
+      backlineChance: 100,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "swordfish",
@@ -9160,7 +10736,9 @@ var heroes_default2 = {
         "secret_m1"
       ],
       preferredRow: "front",
-      backlineChance: 90
+      backlineChance: 90,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "octopus",
@@ -9190,7 +10768,9 @@ var heroes_default2 = {
         "trick_m2"
       ],
       preferredRow: "back",
-      backlineChance: 30
+      backlineChance: 30,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "sea_otter",
@@ -9223,7 +10803,9 @@ var heroes_default2 = {
         "catalyst_m2"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "hippo",
@@ -9253,7 +10835,9 @@ var heroes_default2 = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 100
+      backlineChance: 100,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "orca",
@@ -9284,7 +10868,9 @@ var heroes_default2 = {
         "trick_l"
       ],
       preferredRow: "front",
-      backlineChance: 85
+      backlineChance: 85,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "jellyfish",
@@ -9314,7 +10900,9 @@ var heroes_default2 = {
         "secret_l"
       ],
       preferredRow: "back",
-      backlineChance: 20
+      backlineChance: 20,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "dolphin",
@@ -9347,7 +10935,9 @@ var heroes_default2 = {
         "catalyst_l"
       ],
       preferredRow: "back",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "bighorn",
@@ -9378,7 +10968,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "woodpecker",
@@ -9410,7 +11002,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "seagull",
@@ -9441,7 +11035,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "dove",
@@ -9474,7 +11070,9 @@ var heroes_default2 = {
         "medical_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "yak",
@@ -9506,7 +11104,9 @@ var heroes_default2 = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "kangaroo",
@@ -9537,7 +11137,9 @@ var heroes_default2 = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "swan",
@@ -9570,7 +11172,9 @@ var heroes_default2 = {
         "catalyst_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "ostrich",
@@ -9601,7 +11205,9 @@ var heroes_default2 = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "cassowary",
@@ -9632,7 +11238,9 @@ var heroes_default2 = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "condor",
@@ -9664,7 +11272,9 @@ var heroes_default2 = {
         "secret_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "quetzal",
@@ -9697,7 +11307,9 @@ var heroes_default2 = {
         "catalyst_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "cheetah",
@@ -9729,7 +11341,9 @@ var heroes_default2 = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "honey_badger",
@@ -9761,7 +11375,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "gorilla",
@@ -9792,7 +11408,9 @@ var heroes_default2 = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "mole",
@@ -9824,7 +11442,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "cougar",
@@ -9855,7 +11475,9 @@ var heroes_default2 = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "perentie",
@@ -9887,7 +11509,9 @@ var heroes_default2 = {
         "trick_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "prairie_dog",
@@ -9918,7 +11542,9 @@ var heroes_default2 = {
         "secret_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.75
+      backlineChance: 0.75,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "anteater",
@@ -9949,7 +11575,9 @@ var heroes_default2 = {
         "secret_m2"
       ],
       preferredRow: "back",
-      backlineChance: 0.75
+      backlineChance: 0.75,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "elephant",
@@ -9980,7 +11608,9 @@ var heroes_default2 = {
         "secret_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "wombat",
@@ -10013,7 +11643,9 @@ var heroes_default2 = {
         "catalyst_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "giraffe",
@@ -10046,7 +11678,9 @@ var heroes_default2 = {
         "catalyst_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.85
+      backlineChance: 0.85,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "sloth",
@@ -10078,7 +11712,9 @@ var heroes_default2 = {
         "medical_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "tapir",
@@ -10109,7 +11745,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "panda",
@@ -10141,7 +11779,9 @@ var heroes_default2 = {
         "medical_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "moose",
@@ -10172,7 +11812,9 @@ var heroes_default2 = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "leaf_insect",
@@ -10204,7 +11846,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "ocelot",
@@ -10235,7 +11879,9 @@ var heroes_default2 = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "clouded_leopard",
@@ -10267,7 +11913,9 @@ var heroes_default2 = {
         "trick_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "chameleon",
@@ -10298,7 +11946,9 @@ var heroes_default2 = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "gibbon",
@@ -10329,7 +11979,9 @@ var heroes_default2 = {
         "trick_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "orangutan",
@@ -10360,7 +12012,9 @@ var heroes_default2 = {
         "trick_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "koala",
@@ -10393,7 +12047,9 @@ var heroes_default2 = {
         "medical_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.35
+      backlineChance: 0.35,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "hornbill",
@@ -10426,7 +12082,9 @@ var heroes_default2 = {
         "medical_l"
       ],
       preferredRow: "back",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "toad",
@@ -10457,7 +12115,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "centipede",
@@ -10488,7 +12148,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "butterfly",
@@ -10519,7 +12181,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "bee",
@@ -10552,7 +12216,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "gila_monster",
@@ -10583,7 +12249,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "black_widow",
@@ -10615,7 +12283,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "pitohui",
@@ -10646,7 +12316,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "salamander",
@@ -10677,7 +12349,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "stonefish",
@@ -10709,7 +12383,9 @@ var heroes_default2 = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "deathstalker",
@@ -10740,7 +12416,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "cone_snail",
@@ -10771,7 +12449,9 @@ var heroes_default2 = {
         "catalyst_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "horseshoe_crab",
@@ -10804,7 +12484,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "walrus",
@@ -10835,7 +12517,9 @@ var heroes_default2 = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "leopard_seal",
@@ -10866,7 +12550,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "wolverine",
@@ -10897,7 +12583,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "polar_bear",
@@ -10928,7 +12616,9 @@ var heroes_default2 = {
         "martial_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.2
+      backlineChance: 0.2,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "ermine",
@@ -10960,7 +12650,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "lynx",
@@ -10991,7 +12683,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "snow_leopard",
@@ -11023,7 +12717,9 @@ var heroes_default2 = {
         "martial_m1"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "puffin",
@@ -11054,7 +12750,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "narwhal",
@@ -11085,7 +12783,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "krill",
@@ -11118,7 +12818,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "beluga",
@@ -11149,7 +12851,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "reindeer",
@@ -11182,7 +12886,9 @@ var heroes_default2 = {
         "catalyst_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.8
+      backlineChance: 0.8,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "armadillo",
@@ -11213,7 +12919,9 @@ var heroes_default2 = {
         "medical_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "hyena",
@@ -11244,7 +12952,9 @@ var heroes_default2 = {
         "medical_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "sperm_whale",
@@ -11276,7 +12986,9 @@ var heroes_default2 = {
         "medical_l"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "tasmanian_devil",
@@ -11308,7 +13020,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "front",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "black_vulture",
@@ -11340,7 +13054,9 @@ var heroes_default2 = {
         "trick_m1"
       ],
       preferredRow: "front",
-      backlineChance: 0.4
+      backlineChance: 0.4,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "jaguar",
@@ -11371,7 +13087,9 @@ var heroes_default2 = {
         "catalyst_l"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "aye_aye",
@@ -11402,7 +13120,9 @@ var heroes_default2 = {
         "catalyst_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "crow",
@@ -11434,7 +13154,9 @@ var heroes_default2 = {
         "secret_m1"
       ],
       preferredRow: "back",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "avian"
     },
     {
       id: "vampire_squid",
@@ -11465,7 +13187,9 @@ var heroes_default2 = {
         "secret_l"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "cockroach",
@@ -11496,7 +13220,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "tokay_gecko",
@@ -11527,7 +13253,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "axolotl",
@@ -11558,7 +13286,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.85,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "sand_frog",
@@ -11589,7 +13319,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "camel",
@@ -11622,7 +13354,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.4
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "white_bison",
@@ -11655,7 +13389,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.6
+      customSigMult: 2.6,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "sand_cat",
@@ -11685,7 +13421,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0.2,
-      customSigMult: 2.8
+      customSigMult: 2.8,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "sidewinder",
@@ -11717,7 +13455,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 3
+      customSigMult: 3,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "akhal_teke",
@@ -11748,7 +13488,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0.25,
-      customSigMult: 3.2
+      customSigMult: 3.2,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "caracal",
@@ -11779,7 +13521,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.6,
-      customSigMult: 3
+      customSigMult: 3,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "gyrfalcon",
@@ -11810,7 +13554,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 3.3
+      customSigMult: 3.3,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "frilled_lizard",
@@ -11840,7 +13586,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.35,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "alpaca",
@@ -11874,7 +13622,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.2,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "white_elephant",
@@ -11908,7 +13658,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.2,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "electric_ray",
@@ -11939,7 +13691,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.4
+      customSigMult: 2.4,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "african_buffalo",
@@ -11971,7 +13725,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.6
+      customSigMult: 2.6,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "pistol_shrimp",
@@ -12001,7 +13757,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0.2,
-      customSigMult: 2.8
+      customSigMult: 2.8,
+      size: "S",
+      tribe: "aquatic"
     },
     {
       id: "tiger_beetle",
@@ -12031,7 +13789,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.6,
-      customSigMult: 2.8
+      customSigMult: 2.8,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "black_mamba",
@@ -12062,7 +13822,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.6,
-      customSigMult: 3
+      customSigMult: 3,
+      size: "M",
+      tribe: "reptile"
     },
     {
       id: "electric_catfish",
@@ -12092,7 +13854,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.35,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "zebra",
@@ -12122,7 +13886,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.35,
-      customSigMult: 2.4
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "electric_eel",
@@ -12154,7 +13920,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 2.6
+      customSigMult: 2.6,
+      size: "M",
+      tribe: "aquatic"
     },
     {
       id: "star_nosed_mole",
@@ -12186,7 +13954,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "mouflon",
@@ -12220,7 +13990,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.25,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "okapi",
@@ -12255,7 +14027,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.2,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "platypus",
@@ -12285,7 +14059,9 @@ var heroes_default2 = {
         "medical_s"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "lemur",
@@ -12315,7 +14091,9 @@ var heroes_default2 = {
         "martial_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.3
+      backlineChance: 0.3,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "sphynx_cat",
@@ -12345,7 +14123,9 @@ var heroes_default2 = {
         "trick_s"
       ],
       preferredRow: "mid",
-      backlineChance: 0.5
+      backlineChance: 0.5,
+      size: "S",
+      tribe: "predator"
     },
     {
       id: "basilisk",
@@ -12375,7 +14155,9 @@ var heroes_default2 = {
         "secret_s"
       ],
       preferredRow: "back",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "reptile"
     },
     {
       id: "hamster",
@@ -12408,7 +14190,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.85,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "giant_tortoise",
@@ -12438,7 +14222,9 @@ var heroes_default2 = {
         "medical_l"
       ],
       preferredRow: "front",
-      backlineChance: 0
+      backlineChance: 0,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "serow",
@@ -12468,7 +14254,9 @@ var heroes_default2 = {
         "martial_m2"
       ],
       preferredRow: "front",
-      backlineChance: 0.1
+      backlineChance: 0.1,
+      size: "M",
+      tribe: "beast"
     },
     {
       id: "slow_loris",
@@ -12498,7 +14286,9 @@ var heroes_default2 = {
         "secret_l"
       ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      size: "S",
+      tribe: "beast"
     },
     {
       id: "crane",
@@ -12531,7 +14321,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.8,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "mammoth",
@@ -12563,7 +14355,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 1.6
+      customSigMult: 1.6,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "harpy_eagle",
@@ -12594,7 +14388,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0.1,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "M",
+      tribe: "avian"
     },
     {
       id: "anaconda",
@@ -12625,7 +14421,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.4,
-      customSigMult: 2
+      customSigMult: 2,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "blue_whale",
@@ -12658,7 +14456,9 @@ var heroes_default2 = {
       ],
       preferredRow: "back",
       backlineChance: 0.9,
-      customSigMult: 0
+      customSigMult: 0,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "qilin",
@@ -12690,7 +14490,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.5,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "giant_dragonfly",
@@ -12720,7 +14522,9 @@ var heroes_default2 = {
         "secret_m2"
       ],
       preferredRow: "mid",
-      backlineChance: 0.7
+      backlineChance: 0.7,
+      size: "S",
+      tribe: "insect"
     },
     {
       id: "white_lion",
@@ -12753,7 +14557,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.3,
-      customSigMult: 1.8
+      customSigMult: 1.8,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "xuanwu",
@@ -12790,7 +14596,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "reptile"
     },
     {
       id: "ziz",
@@ -12826,7 +14634,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.3
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "avian"
     },
     {
       id: "khalkotauroi",
@@ -12863,7 +14673,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.5
+      customSigMult: 2.5,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "erawan",
@@ -12893,14 +14705,16 @@ var heroes_default2 = {
         description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E15\u0E31\u0E49\u0E19 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22 \u0E08\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 SP +10 \u0E41\u0E25\u0E30\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E14\u0E32\u0E40\u0E21\u0E08 30% \u0E43\u0E2B\u0E49\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19"
       },
       defaultSkills: [
-        "electric_l",
-        "electric_m1",
+        "lightning_l",
+        "lightning_m1",
         "catalyst_l",
         "medical_l"
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "beast"
     },
     {
       id: "yeti",
@@ -12937,7 +14751,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "tarasque",
@@ -12974,7 +14790,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "karkinos",
@@ -13010,7 +14828,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.3
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "ammut",
@@ -13047,7 +14867,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.5
+      customSigMult: 2.5,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "nemean_lion",
@@ -13083,7 +14905,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.4
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "baku",
@@ -13120,7 +14944,9 @@ var heroes_default2 = {
       ],
       preferredRow: "front",
       backlineChance: 0,
-      customSigMult: 2.2
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "tsuchigumo",
@@ -13158,7 +14984,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.7,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "M",
+      tribe: "insect"
     },
     {
       id: "kraken",
@@ -13195,7 +15023,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.2
+      customSigMult: 4.2,
+      size: "L",
+      tribe: "aquatic"
     },
     {
       id: "kamaitachi",
@@ -13232,7 +15062,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.7,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "M",
+      tribe: "spirit"
     },
     {
       id: "skoll",
@@ -13270,7 +15102,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "raiju",
@@ -13300,14 +15134,16 @@ var heroes_default2 = {
         description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E21\u0E36\u0E19\u0E07\u0E07 (Stun) \u0E41\u0E25\u0E30\u0E2A\u0E42\u0E25\u0E27\u0E4C (Slow) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22\u0E17\u0E35\u0E48\u0E21\u0E35\u0E04\u0E48\u0E32 SPD \u0E15\u0E48\u0E33\u0E01\u0E27\u0E48\u0E32\u0E15\u0E19 \u0E08\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 +15% \u0E41\u0E25\u0E30\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E42\u0E1A\u0E19\u0E31\u0E2A\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E02\u0E36\u0E49\u0E19\u0E2D\u0E35\u0E01 +25%"
       },
       defaultSkills: [
-        "electric_l",
-        "electric_m1",
+        "lightning_l",
+        "lightning_m1",
         "martial_l",
         "trick_l"
       ],
       preferredRow: "mid",
       backlineChance: 0.7,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "M",
+      tribe: "spirit"
     },
     {
       id: "wendigo",
@@ -13345,7 +15181,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.5
+      customSigMult: 4.5,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "weretiger_saming",
@@ -13382,7 +15220,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "L",
+      tribe: "predator"
     },
     {
       id: "manticore",
@@ -13421,7 +15261,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.7,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "L",
+      tribe: "spirit"
     },
     {
       id: "camazotz",
@@ -13459,7 +15301,9 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.75,
-      customSigMult: 4.4
+      customSigMult: 4.4,
+      size: "M",
+      tribe: "predator"
     },
     {
       id: "nue",
@@ -13496,7 +15340,841 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       backlineChance: 0.65,
-      customSigMult: 4.3
+      customSigMult: 4.3,
+      size: "M",
+      tribe: "spirit"
+    },
+    {
+      id: "catoblepas",
+      name: "\u0E04\u0E32\u0E42\u0E15\u0E40\u0E1A\u0E25\u0E1B\u0E31\u0E2A",
+      rarity: "SS",
+      element: "earth",
+      archetype: "CATOBLEPAS",
+      role: "Controller",
+      str: 62,
+      agi: 56,
+      sta: 64,
+      customMultipliers: {
+        hp: 1.08,
+        def: 0.95
+      },
+      signatureName: "\u0E21\u0E2B\u0E32\u0E40\u0E19\u0E15\u0E23\u0E28\u0E34\u0E25\u0E32\u0E2A\u0E32\u0E1B\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C",
+      signatureEffect: {
+        type: "catoblepas_petrify",
+        target: "enemy",
+        duration: 1,
+        chance: 0.8
+      },
+      ability: {
+        id: "petrifying_earth_gaze",
+        name: "\u0E40\u0E19\u0E15\u0E23\u0E28\u0E34\u0E25\u0E32\u0E2A\u0E32\u0E1B\u0E1B\u0E10\u0E1E\u0E35",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 (Stone Curse) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +15 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E07\u0E0A\u0E49\u0E32 (Slow 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E25\u0E14 HIT -12"
+      },
+      defaultSkills: [
+        "earth_l",
+        "earth_m1",
+        "trick_m2",
+        "trick_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.55,
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "beast"
+    },
+    {
+      id: "charybdis",
+      name: "\u0E04\u0E32\u0E23\u0E34\u0E1A\u0E14\u0E34\u0E2A",
+      rarity: "SS",
+      element: "water",
+      archetype: "CHARYBDIS",
+      role: "Controller",
+      str: 64,
+      agi: 58,
+      sta: 60,
+      customMultipliers: {
+        hp: 1.06,
+        atk: 1.03
+      },
+      signatureName: "\u0E27\u0E31\u0E07\u0E27\u0E19\u0E04\u0E32\u0E23\u0E34\u0E1A\u0E14\u0E34\u0E2A\u0E01\u0E25\u0E37\u0E19\u0E2B\u0E49\u0E27\u0E07\u0E2A\u0E21\u0E38\u0E17\u0E23",
+      signatureEffect: {
+        type: "charybdis_whirlpool",
+        target: "all_enemies",
+        duration: 2,
+        chance: 0.85
+      },
+      ability: {
+        id: "abyssal_maelstrom_pull",
+        name: "\u0E27\u0E31\u0E07\u0E27\u0E19\u0E21\u0E2B\u0E32\u0E2A\u0E21\u0E38\u0E17\u0E23\u0E14\u0E36\u0E07\u0E01\u0E25\u0E37\u0E19",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +12 \u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E17\u0E19\u0E17\u0E32\u0E19 Block +10% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35\u0E14\u0E49\u0E27\u0E22\u0E2A\u0E01\u0E34\u0E25 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E14\u0E39\u0E14\u0E01\u0E25\u0E37\u0E19 SP \u0E28\u0E31\u0E15\u0E23\u0E39 -10 \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 -10 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "water_aoe",
+        "water_l",
+        "water_m2",
+        "trick_m1"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.6,
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "aquatic"
+    },
+    {
+      id: "pegasus",
+      name: "\u0E40\u0E1E\u0E01\u0E32\u0E0B\u0E31\u0E2A",
+      rarity: "SS",
+      element: "wind",
+      archetype: "PEGASUS",
+      role: "Controller",
+      str: 63,
+      agi: 69,
+      sta: 50,
+      customMultipliers: {
+        atk: 1.04,
+        spd: 1.05
+      },
+      signatureName: "\u0E1E\u0E32\u0E22\u0E38\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1B\u0E35\u0E01\u0E40\u0E1E\u0E01\u0E32\u0E0B\u0E31\u0E2A\u0E2A\u0E25\u0E32\u0E22\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25",
+      signatureEffect: {
+        type: "pegasus_tempest",
+        target: "all_enemies",
+        duration: 2,
+        chance: 0.8
+      },
+      ability: {
+        id: "celestial_gale_tempo",
+        name: "\u0E1B\u0E35\u0E01\u0E40\u0E17\u0E27\u0E32\u0E27\u0E32\u0E22\u0E38\u0E04\u0E38\u0E21\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27 SPD +10 \u0E41\u0E25\u0E30\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01 Flee +12% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08\u0E15\u0E19\u0E40\u0E2D\u0E07 +10 \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08\u0E28\u0E31\u0E15\u0E23\u0E39 -8 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "wind_aoe",
+        "wind_l",
+        "wind_m2",
+        "trick_m1"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.6,
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "beast"
+    },
+    {
+      id: "chimera",
+      name: "\u0E44\u0E04\u0E40\u0E21\u0E23\u0E32",
+      rarity: "SS",
+      element: "fire",
+      archetype: "CHIMERA",
+      role: "Controller",
+      str: 68,
+      agi: 59,
+      sta: 55,
+      customMultipliers: {
+        atk: 1.05,
+        hp: 1.04
+      },
+      signatureName: "\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E01\u0E31\u0E25\u0E1B\u0E4C\u0E2A\u0E32\u0E21\u0E40\u0E28\u0E35\u0E22\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2A\u0E21\u0E23\u0E20\u0E39\u0E21\u0E34",
+      signatureEffect: {
+        type: "chimera_tri_curse",
+        target: "enemy",
+        duration: 2,
+        chance: 0.85
+      },
+      ability: {
+        id: "trihead_discord_roar",
+        name: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E04\u0E33\u0E23\u0E32\u0E21\u0E2A\u0E32\u0E21\u0E40\u0E28\u0E35\u0E22\u0E23\u0E1B\u0E31\u0E48\u0E19\u0E1B\u0E48\u0E27\u0E19",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Confusion) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +12 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35\u0E43\u0E2A\u0E48\u0E28\u0E31\u0E15\u0E23\u0E39\u0E17\u0E35\u0E48\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E2B\u0E23\u0E37\u0E2D\u0E14\u0E35\u0E1A\u0E31\u0E1F \u0E08\u0E30\u0E17\u0E33\u0E14\u0E32\u0E40\u0E21\u0E08\u0E41\u0E23\u0E07\u0E02\u0E36\u0E49\u0E19 +20% \u0E41\u0E25\u0E30\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 15%"
+      },
+      defaultSkills: [
+        "fire_l",
+        "fire_m1",
+        "trick_l",
+        "trick_m2"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.5,
+      customSigMult: 2.5,
+      size: "L",
+      tribe: "spirit"
+    },
+    {
+      id: "kui",
+      name: "\u0E1E\u0E0D\u0E32\u0E02\u0E38\u0E22",
+      rarity: "SS",
+      element: "lightning",
+      archetype: "KUI",
+      role: "Controller",
+      str: 65,
+      agi: 63,
+      sta: 54,
+      customMultipliers: {
+        atk: 1.04,
+        hp: 1.05
+      },
+      signatureName: "\u0E21\u0E2B\u0E32\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E01\u0E25\u0E2D\u0E07\u0E2D\u0E2A\u0E39\u0E23\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E1A\u0E32\u0E15\u0E2A\u0E30\u0E01\u0E14\u0E17\u0E31\u0E1E",
+      signatureEffect: {
+        type: "kui_thunder_drum",
+        target: "all_enemies",
+        duration: 2,
+        chance: 0.8
+      },
+      ability: {
+        id: "thunder_drum_resonance",
+        name: "\u0E01\u0E25\u0E2D\u0E07\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E2A\u0E30\u0E17\u0E49\u0E32\u0E19\u0E40\u0E27\u0E2B\u0E32",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E15\u0E31\u0E19\u0E41\u0E25\u0E30\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (Stun/Paralysis) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E2A\u0E48\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (Paralysis 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "lightning_aoe",
+        "lightning_l",
+        "lightning_m1",
+        "trick_l"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.55,
+      customSigMult: 2.3,
+      size: "L",
+      tribe: "spirit"
+    },
+    {
+      id: "hraesvelgr",
+      name: "\u0E2E\u0E23\u0E32\u0E40\u0E2D\u0E2A\u0E40\u0E27\u0E25\u0E01\u0E4C",
+      rarity: "SS",
+      element: "ice",
+      archetype: "HRAESVELGR",
+      role: "Controller",
+      str: 64,
+      agi: 65,
+      sta: 53,
+      customMultipliers: {
+        atk: 1.03,
+        spd: 1.04
+      },
+      signatureName: "\u0E1E\u0E0D\u0E32\u0E1B\u0E35\u0E01\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E01\u0E32\u0E25\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C\u0E2A\u0E30\u0E01\u0E14\u0E0A\u0E35\u0E1E",
+      signatureEffect: {
+        type: "hraesvelgr_blizzard",
+        target: "all_enemies",
+        duration: 1,
+        chance: 0.75
+      },
+      ability: {
+        id: "arctic_gale_dominion",
+        name: "\u0E1E\u0E0D\u0E32\u0E1B\u0E35\u0E01\u0E1E\u0E32\u0E22\u0E38\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C\u0E2A\u0E38\u0E14\u0E02\u0E2D\u0E1A\u0E1F\u0E49\u0E32",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 (Freeze) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +15 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E41\u0E1C\u0E48\u0E25\u0E21\u0E2B\u0E19\u0E32\u0E27\u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "ice_aoe",
+        "ice_l",
+        "ice_m1",
+        "trick_m2"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.65,
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "avian"
+    },
+    {
+      id: "bakedanuki",
+      name: "\u0E1E\u0E0D\u0E32\u0E17\u0E32\u0E19\u0E39\u0E01\u0E34",
+      rarity: "SS",
+      element: "plant",
+      archetype: "BAKEDANUKI",
+      role: "Controller",
+      str: 62,
+      agi: 64,
+      sta: 56,
+      customMultipliers: {
+        hp: 1.05,
+        atk: 1.03
+      },
+      signatureName: "\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25\u0E44\u0E1E\u0E23\u0E2A\u0E13\u0E11\u0E4C\u0E43\u0E1A\u0E44\u0E21\u0E49\u0E2A\u0E30\u0E01\u0E14\u0E19\u0E34\u0E17\u0E23\u0E32",
+      signatureEffect: {
+        type: "bakedanuki_illusion",
+        target: "enemy",
+        duration: 2,
+        chance: 0.85
+      },
+      ability: {
+        id: "illusive_leaf_trickery",
+        name: "\u0E43\u0E1A\u0E44\u0E21\u0E49\u0E21\u0E32\u0E22\u0E32\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E25\u0E27\u0E07\u0E08\u0E34\u0E15",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01 Flee +12% \u0E41\u0E25\u0E30 HIT +12 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E23\u0E48\u0E32\u0E22\u0E20\u0E32\u0E1E\u0E25\u0E27\u0E07\u0E15\u0E32\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Confusion 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E2B\u0E23\u0E37\u0E2D\u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 (Root 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+      },
+      defaultSkills: [
+        "plant_l",
+        "plant_m1",
+        "trick_l",
+        "secret_l"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.6,
+      customSigMult: 2.4,
+      size: "M",
+      tribe: "beast"
+    },
+    {
+      id: "queen_bee",
+      name: "\u0E1E\u0E0D\u0E32\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E1C\u0E36\u0E49\u0E07",
+      rarity: "SS",
+      element: "poison",
+      archetype: "QUEEN_BEE",
+      role: "Controller",
+      str: 48,
+      agi: 74,
+      sta: 60,
+      customMultipliers: {
+        hp: 1.08,
+        def: 1.04
+      },
+      signatureName: "\u0E1E\u0E32\u0E22\u0E38\u0E21\u0E48\u0E32\u0E19\u0E1C\u0E36\u0E49\u0E07\u0E04\u0E25\u0E31\u0E48\u0E07\u0E2A\u0E31\u0E1A\u0E2A\u0E19\u0E21\u0E23\u0E13\u0E30",
+      signatureEffect: {
+        type: "queen_bee_confusion_swarm",
+        target: "all_enemies",
+        duration: 3,
+        chance: 1
+      },
+      ability: {
+        id: "venomous_bee_hive",
+        name: "\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E23\u0E31\u0E07\u0E2D\u0E2A\u0E23\u0E1E\u0E34\u0E29\u0E40\u0E23\u0E35\u0E22\u0E01\u0E1D\u0E39\u0E07\u0E1C\u0E36\u0E49\u0E07",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E29 (Poison) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +15 \xB7 \u0E40\u0E23\u0E34\u0E48\u0E21\u0E28\u0E36\u0E01\u0E40\u0E2A\u0E01\u0E1C\u0E36\u0E49\u0E07 3 \u0E15\u0E31\u0E27 (\u0E15\u0E49\u0E19\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19\u0E40\u0E2A\u0E01\u0E43\u0E2B\u0E21\u0E48 +2~3 \u0E15\u0E31\u0E27, \u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 3 \u0E15\u0E31\u0E27) \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1E\u0E0D\u0E32\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E1C\u0E36\u0E49\u0E07\u0E2D\u0E2D\u0E01\u0E17\u0E48\u0E32 \u0E1C\u0E36\u0E49\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14\u0E08\u0E30\u0E1A\u0E34\u0E19\u0E23\u0E38\u0E21\u0E15\u0E48\u0E2D\u0E22\u0E2D\u0E31\u0E14\u0E1E\u0E34\u0E29\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07\u0E42\u0E14\u0E22\u0E44\u0E21\u0E48\u0E17\u0E33\u0E14\u0E32\u0E40\u0E21\u0E08\u0E15\u0E23\u0E07 (\u0E2B\u0E32\u0E01\u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29\u0E40\u0E15\u0E47\u0E21 2 \u0E0A\u0E31\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E08\u0E30\u0E01\u0E23\u0E30\u0E15\u0E38\u0E49\u0E19\u0E1E\u0E34\u0E29\u0E0B\u0E36\u0E21\u0E17\u0E31\u0E19\u0E17\u0E35 4% Max HP [2v2: 3%] + \u0E25\u0E14 HIT/SPD \u0E41\u0E25\u0E30\u0E1C\u0E36\u0E49\u0E07\u0E17\u0E35\u0E48\u0E15\u0E48\u0E2D\u0E22\u0E08\u0E30\u0E2B\u0E32\u0E22\u0E44\u0E1B\u0E17\u0E31\u0E19\u0E17\u0E35)"
+      },
+      defaultSkills: [
+        "poison_aoe",
+        "poison_l",
+        "trick_aoe",
+        "trick_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.7,
+      customSigMult: 0,
+      size: "M",
+      tribe: "insect"
+    },
+    {
+      id: "apophis",
+      name: "\u0E2D\u0E30\u0E42\u0E1E\u0E1F\u0E34\u0E2A",
+      rarity: "SS",
+      element: "dark",
+      archetype: "APOPHIS",
+      role: "Controller",
+      str: 68,
+      agi: 60,
+      sta: 54,
+      customMultipliers: {
+        atk: 1.06,
+        hp: 1.04
+      },
+      signatureName: "\u0E2D\u0E40\u0E27\u0E08\u0E35\u0E04\u0E23\u0E32\u0E2A\u0E1E\u0E0D\u0E32\u0E07\u0E39\u0E2A\u0E32\u0E1B\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C",
+      signatureEffect: {
+        type: "apophis_eclipse",
+        target: "enemy",
+        duration: 2,
+        chance: 0.85
+      },
+      ability: {
+        id: "eternal_eclipse_coil",
+        name: "\u0E23\u0E31\u0E15\u0E15\u0E34\u0E01\u0E32\u0E25\u0E04\u0E23\u0E32\u0E2A\u0E01\u0E25\u0E37\u0E19\u0E41\u0E2A\u0E07",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E15\u0E32\u0E1A\u0E2D\u0E14\u0E41\u0E25\u0E30\u0E04\u0E33\u0E2A\u0E32\u0E1B (Blind/Curse) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +12 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E01\u0E25\u0E37\u0E19\u0E41\u0E2A\u0E07\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E32\u0E1A\u0E2D\u0E14 (Blind 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8"
+      },
+      defaultSkills: [
+        "dark_l",
+        "dark_aoe",
+        "dark_m1",
+        "trick_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.65,
+      customSigMult: 2.4,
+      size: "L",
+      tribe: "reptile"
+    },
+    {
+      id: "bai_ze",
+      name: "\u0E1E\u0E0D\u0E32\u0E44\u0E1B\u0E4B\u0E40\u0E08\u0E4B\u0E2D",
+      rarity: "SS",
+      element: "light",
+      archetype: "BAI_ZE",
+      role: "Controller",
+      str: 63,
+      agi: 61,
+      sta: 58,
+      customMultipliers: {
+        hp: 1.06,
+        atk: 1.03
+      },
+      signatureName: "\u0E21\u0E2B\u0E32\u0E1C\u0E19\u0E36\u0E01\u0E40\u0E01\u0E49\u0E32\u0E40\u0E19\u0E15\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2B\u0E21\u0E37\u0E48\u0E19\u0E2D\u0E2A\u0E39\u0E23",
+      signatureEffect: {
+        type: "bai_ze_seal",
+        target: "all_enemies",
+        duration: 2,
+        chance: 0.9
+      },
+      ability: {
+        id: "sacred_bestiary_seal",
+        name: "\u0E04\u0E31\u0E21\u0E20\u0E35\u0E23\u0E4C\u0E40\u0E01\u0E49\u0E32\u0E40\u0E19\u0E15\u0E23\u0E1C\u0E19\u0E36\u0E01\u0E2A\u0E23\u0E23\u0E1E\u0E2D\u0E2A\u0E39\u0E23",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E43\u0E1A\u0E49\u0E41\u0E25\u0E30\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Silence/Confusion) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 HIT +15 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E25\u0E1A\u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E19\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07 \u0E41\u0E25\u0E30\u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+      },
+      defaultSkills: [
+        "light_aoe",
+        "light_l",
+        "light_m2",
+        "catalyst_m1"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.55,
+      customSigMult: 2.2,
+      size: "L",
+      tribe: "spirit"
+    },
+    {
+      id: "scarab",
+      name: "\u0E1E\u0E0D\u0E32\u0E2A\u0E04\u0E32\u0E23\u0E31\u0E1A",
+      rarity: "SS",
+      element: "earth",
+      archetype: "SCARAB",
+      role: "Supporter",
+      str: 52,
+      agi: 54,
+      sta: 76,
+      customMultipliers: {
+        hp: 1.12,
+        def: 0.92
+      },
+      signatureName: "\u0E1B\u0E10\u0E1E\u0E35\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E2A\u0E04\u0E32\u0E23\u0E31\u0E1A\u0E04\u0E37\u0E19\u0E0A\u0E35\u0E1E",
+      signatureEffect: {
+        type: "team_heal_shield_def",
+        target: "all_allies",
+        healPercent: 0.28,
+        shield: 0.2,
+        buffDef: 0.25,
+        duration: 2
+      },
+      ability: {
+        id: "eternal_scarab_carapace",
+        name: "\u0E1B\u0E35\u0E01\u0E17\u0E2D\u0E07\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E40\u0E17\u0E1E\u0E04\u0E38\u0E49\u0E21\u0E1B\u0E10\u0E1E\u0E35",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 (Stone Curse) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 Block +10% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E01\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E10\u0E1E\u0E35 5% Max HP"
+      },
+      defaultSkills: [
+        "earth_m2",
+        "earth_aoe",
+        "medical_l",
+        "defense_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "M",
+      tribe: "insect"
+    },
+    {
+      id: "makara",
+      name: "\u0E1E\u0E0D\u0E32\u0E21\u0E01\u0E23",
+      rarity: "SS",
+      element: "water",
+      archetype: "MAKARA",
+      role: "Supporter",
+      str: 54,
+      agi: 56,
+      sta: 72,
+      customMultipliers: {
+        hp: 1.1,
+        def: 0.9
+      },
+      signatureName: "\u0E18\u0E32\u0E23\u0E32\u0E19\u0E49\u0E33\u0E2D\u0E21\u0E24\u0E15\u0E21\u0E01\u0E23\u0E0A\u0E33\u0E23\u0E30\u0E25\u0E49\u0E32\u0E07",
+      signatureEffect: {
+        type: "team_heal_cleanse_sp",
+        target: "all_allies",
+        healPercent: 0.3,
+        cleanseAll: true,
+        sp: 20,
+        duration: 2
+      },
+      ability: {
+        id: "sacred_amrita_spout",
+        name: "\u0E2A\u0E32\u0E22\u0E19\u0E49\u0E33\u0E2D\u0E21\u0E24\u0E15\u0E04\u0E38\u0E49\u0E21\u0E27\u0E34\u0E2B\u0E32\u0E23",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01 Flee +10% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E0A\u0E33\u0E23\u0E30\u0E14\u0E35\u0E1A\u0E31\u0E1F 1 \u0E2D\u0E22\u0E48\u0E32\u0E07\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4% Max HP"
+      },
+      defaultSkills: [
+        "water_m2",
+        "water_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.25,
+      customSigMult: 0,
+      size: "L",
+      tribe: "aquatic"
+    },
+    {
+      id: "simurgh",
+      name: "\u0E1E\u0E0D\u0E32\u0E19\u0E01\u0E0B\u0E35\u0E21\u0E39\u0E23\u0E4C\u0E01",
+      rarity: "SS",
+      element: "wind",
+      archetype: "SIMURGH",
+      role: "Supporter",
+      str: 50,
+      agi: 66,
+      sta: 66,
+      customMultipliers: {
+        hp: 1.08,
+        spd: 1.05
+      },
+      signatureName: "\u0E02\u0E19\u0E19\u0E01\u0E27\u0E34\u0E40\u0E28\u0E29\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E42\u0E2D\u0E2A\u0E16\u0E41\u0E2B\u0E48\u0E07\u0E0B\u0E35\u0E21\u0E39\u0E23\u0E4C\u0E01",
+      signatureEffect: {
+        type: "team_heal_cleanse_spd_flee",
+        target: "all_allies",
+        healPercent: 0.28,
+        cleanseAll: true,
+        buffSpd: 0.25,
+        buffFlee: 15,
+        duration: 2
+      },
+      ability: {
+        id: "sacred_simurgh_feathers",
+        name: "\u0E02\u0E19\u0E19\u0E01\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E42\u0E2D\u0E2A\u0E16",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27 SPD +12 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4% Max HP \u0E41\u0E25\u0E30 +8 SP"
+      },
+      defaultSkills: [
+        "wind_m2",
+        "wind_aoe",
+        "medical_l",
+        "catalyst_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.25,
+      customSigMult: 0,
+      size: "L",
+      tribe: "avian"
+    },
+    {
+      id: "yatagarasu",
+      name: "\u0E22\u0E32\u0E15\u0E30\u0E01\u0E32\u0E23\u0E32\u0E2A\u0E38",
+      rarity: "SS",
+      element: "fire",
+      archetype: "YATAGARASU",
+      role: "Supporter",
+      str: 56,
+      agi: 64,
+      sta: 62,
+      customMultipliers: {
+        hp: 1.08,
+        atk: 1.04
+      },
+      signatureName: "\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E31\u0E19\u0E2A\u0E32\u0E21\u0E44\u0E15\u0E23\u0E20\u0E1E\u0E19\u0E33\u0E17\u0E31\u0E1E\u0E2A\u0E39\u0E48\u0E0A\u0E31\u0E22",
+      signatureEffect: {
+        type: "team_heal_atk_cri_gauge",
+        target: "all_allies",
+        healPercent: 0.25,
+        buffAtk: 0.25,
+        buffCri: 15,
+        gauge: 15,
+        duration: 2
+      },
+      ability: {
+        id: "solar_crow_guidance",
+        name: "\u0E27\u0E34\u0E16\u0E35\u0E41\u0E2B\u0E48\u0E07\u0E41\u0E2A\u0E07\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E40\u0E17\u0E1E",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33 HIT +15 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08 +10 \u0E41\u0E15\u0E49\u0E21 \u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 +8 SP"
+      },
+      defaultSkills: [
+        "fire_m2",
+        "fire_l",
+        "catalyst_l",
+        "medical_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.3,
+      customSigMult: 0,
+      size: "M",
+      tribe: "avian"
+    },
+    {
+      id: "pixiu",
+      name: "\u0E1E\u0E0D\u0E32\u0E1B\u0E35\u0E48\u0E40\u0E0B\u0E35\u0E4A\u0E22\u0E30",
+      rarity: "SS",
+      element: "lightning",
+      archetype: "PIXIU",
+      role: "Supporter",
+      str: 52,
+      agi: 56,
+      sta: 74,
+      customMultipliers: {
+        hp: 1.12,
+        def: 0.9
+      },
+      signatureName: "\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1B\u0E31\u0E14\u0E40\u0E1B\u0E48\u0E32\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C",
+      signatureEffect: {
+        type: "team_heal_shield_sp_cleanse",
+        target: "all_allies",
+        healPercent: 0.26,
+        shield: 0.18,
+        sp: 25,
+        cleanseAll: true,
+        duration: 2
+      },
+      ability: {
+        id: "imperial_pixiu_ward",
+        name: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E14\u0E39\u0E14\u0E17\u0E23\u0E31\u0E1E\u0E22\u0E4C\u0E1B\u0E23\u0E32\u0E13\u0E2D\u0E31\u0E2A\u0E19\u0E35",
+        description: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E1A\u0E25\u0E47\u0E2D\u0E01 Block +12% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E16\u0E39\u0E01\u0E42\u0E08\u0E21\u0E15\u0E35\u0E14\u0E49\u0E27\u0E22\u0E2A\u0E01\u0E34\u0E25\u0E2B\u0E23\u0E37\u0E2D\u0E17\u0E48\u0E32\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 \u0E08\u0E30\u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E1E\u0E25\u0E31\u0E07 +6 SP \u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E43\u0E2B\u0E49\u0E15\u0E19\u0E40\u0E2D\u0E07"
+      },
+      defaultSkills: [
+        "lightning_m2",
+        "lightning_aoe",
+        "medical_l",
+        "catalyst_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "L",
+      tribe: "spirit"
+    },
+    {
+      id: "caladrius",
+      name: "\u0E04\u0E32\u0E25\u0E32\u0E14\u0E23\u0E34\u0E2D\u0E31\u0E2A",
+      rarity: "SS",
+      element: "ice",
+      archetype: "CALADRIUS",
+      role: "Supporter",
+      str: 48,
+      agi: 60,
+      sta: 74,
+      customMultipliers: {
+        hp: 1.14,
+        def: 0.88
+      },
+      signatureName: "\u0E1B\u0E35\u0E01\u0E2B\u0E34\u0E21\u0E30\u0E1E\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E21\u0E25\u0E17\u0E34\u0E19\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C",
+      signatureEffect: {
+        type: "team_super_heal_cleanse_regen",
+        target: "all_allies",
+        healPercent: 0.32,
+        cleanseAll: true,
+        regen: 0.08,
+        duration: 2
+      },
+      ability: {
+        id: "plague_absorbing_plumage",
+        name: "\u0E02\u0E19\u0E02\u0E32\u0E27\u0E1E\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E02\u0E08\u0E31\u0E14\u0E42\u0E23\u0E04\u0E20\u0E31\u0E22",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E29\u0E41\u0E25\u0E30\u0E04\u0E33\u0E2A\u0E32\u0E1B (Poison/Curse) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F 1 \u0E2D\u0E22\u0E48\u0E32\u0E07\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4%"
+      },
+      defaultSkills: [
+        "ice_m2",
+        "ice_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "M",
+      tribe: "avian"
+    },
+    {
+      id: "barometz",
+      name: "\u0E1A\u0E32\u0E23\u0E2D\u0E40\u0E21\u0E15\u0E0B\u0E4C",
+      rarity: "SS",
+      element: "plant",
+      archetype: "BAROMETZ",
+      role: "Supporter",
+      str: 48,
+      agi: 56,
+      sta: 78,
+      customMultipliers: {
+        hp: 1.15,
+        def: 0.92
+      },
+      signatureName: "\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E0A\u0E35\u0E1E\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E41\u0E2B\u0E48\u0E07\u0E41\u0E01\u0E30\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C",
+      signatureEffect: {
+        type: "team_heal_regen_cleanse_def",
+        target: "all_allies",
+        healPercent: 0.3,
+        regen: 0.08,
+        cleanseAll: true,
+        buffDef: 0.2,
+        duration: 2
+      },
+      ability: {
+        id: "living_fleece_sanctuary",
+        name: "\u0E1B\u0E38\u0E22\u0E02\u0E19\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E42\u0E2D\u0E2A\u0E16",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 (Root) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +5% Max HP \u0E41\u0E25\u0E30\u0E01\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30 5%"
+      },
+      defaultSkills: [
+        "plant_m2",
+        "plant_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "M",
+      tribe: "beast"
+    },
+    {
+      id: "jin_chan",
+      name: "\u0E08\u0E34\u0E19\u0E09\u0E32\u0E19",
+      rarity: "SS",
+      element: "poison",
+      archetype: "JIN_CHAN",
+      role: "Supporter",
+      str: 54,
+      agi: 56,
+      sta: 72,
+      customMultipliers: {
+        hp: 1.1,
+        def: 0.88
+      },
+      signatureName: "\u0E42\u0E2D\u0E2A\u0E16\u0E17\u0E2D\u0E07\u0E01\u0E25\u0E31\u0E48\u0E19\u0E1E\u0E34\u0E29\u0E04\u0E37\u0E19\u0E2D\u0E32\u0E22\u0E38\u0E27\u0E31\u0E12\u0E19\u0E30",
+      signatureEffect: {
+        type: "team_heal_cleanse_sp_elixir",
+        target: "all_allies",
+        healPercent: 0.28,
+        cleanseAll: true,
+        sp: 20,
+        buffAtk: 0.18,
+        buffDef: 0.18,
+        duration: 2
+      },
+      ability: {
+        id: "elixir_alchemy_glands",
+        name: "\u0E15\u0E48\u0E2D\u0E21\u0E42\u0E2D\u0E2A\u0E16\u0E41\u0E1B\u0E23\u0E18\u0E32\u0E15\u0E38\u0E1E\u0E34\u0E29",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E29 (Poison) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4% Max HP \u0E41\u0E25\u0E30 +10 SP"
+      },
+      defaultSkills: [
+        "poison_m1",
+        "poison_aoe",
+        "medical_l",
+        "catalyst_l"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.3,
+      customSigMult: 0,
+      size: "M",
+      tribe: "reptile"
+    },
+    {
+      id: "beelzebub",
+      name: "\u0E40\u0E1A\u0E25\u0E40\u0E0B\u0E1A\u0E31\u0E1A",
+      rarity: "SS",
+      element: "dark",
+      archetype: "BEELZEBUB",
+      role: "Supporter",
+      str: 42,
+      agi: 80,
+      sta: 60,
+      customMultipliers: {
+        hp: 1.12,
+        spd: 1.04
+      },
+      signatureName: "\u0E07\u0E32\u0E19\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E1D\u0E39\u0E07\u0E41\u0E21\u0E25\u0E07\u0E27\u0E31\u0E19\u0E2D\u0E40\u0E27\u0E08\u0E35",
+      signatureEffect: {
+        type: "beelzebub_abyssal_feast",
+        target: "all_allies",
+        healPercent: 0.26,
+        shield: 0.16,
+        cleanse: 2,
+        buffAtk: 0.2,
+        buffSpd: 0.15,
+        sp: 12,
+        drainSp: 12,
+        blindChance: 0.75,
+        duration: 2
+      },
+      ability: {
+        id: "lord_of_flies_feast",
+        name: "\u0E1B\u0E35\u0E01\u0E08\u0E49\u0E32\u0E27\u0E41\u0E21\u0E25\u0E07\u0E27\u0E31\u0E19\u0E01\u0E25\u0E37\u0E19\u0E21\u0E25\u0E17\u0E34\u0E19",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E41\u0E25\u0E30\u0E1E\u0E34\u0E29 (Curse/Poison) 100% \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 Flee +12% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E2A\u0E48\u0E07\u0E1D\u0E39\u0E07\u0E41\u0E21\u0E25\u0E07\u0E27\u0E31\u0E19\u0E01\u0E25\u0E37\u0E19\u0E21\u0E25\u0E17\u0E34\u0E19 \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F 1 \u0E2D\u0E22\u0E48\u0E32\u0E07 \u0E1F\u0E37\u0E49\u0E19 +8 SP \u0E41\u0E25\u0E30\u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08\u0E15\u0E19\u0E40\u0E2D\u0E07 +6 \u0E41\u0E15\u0E49\u0E21"
+      },
+      defaultSkills: [
+        "dark_m2",
+        "dark_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.35,
+      customSigMult: 0,
+      size: "M",
+      tribe: "insect"
+    },
+    {
+      id: "unicorn",
+      name: "\u0E1E\u0E0D\u0E32\u0E22\u0E39\u0E19\u0E34\u0E04\u0E2D\u0E23\u0E4C\u0E19",
+      rarity: "SS",
+      element: "light",
+      archetype: "UNICORN",
+      role: "Supporter",
+      str: 50,
+      agi: 60,
+      sta: 72,
+      customMultipliers: {
+        hp: 1.14,
+        def: 0.92
+      },
+      signatureName: "\u0E40\u0E02\u0E32\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C\u0E20\u0E1E",
+      signatureEffect: {
+        type: "team_heal_cleanse_shield_def",
+        target: "all_allies",
+        healPercent: 0.32,
+        cleanseAll: true,
+        shield: 0.2,
+        buffDef: 0.25,
+        duration: 2
+      },
+      ability: {
+        id: "alicorn_purity_aura",
+        name: "\u0E23\u0E31\u0E28\u0E21\u0E35\u0E40\u0E02\u0E32\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E29\u0E41\u0E25\u0E30\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Poison/Confusion) 100% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F 1 \u0E2D\u0E22\u0E48\u0E32\u0E07\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +4%"
+      },
+      defaultSkills: [
+        "light_m2",
+        "light_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.2,
+      customSigMult: 0,
+      size: "L",
+      tribe: "beast"
+    },
+    {
+      id: "queen_ant",
+      name: "\u0E1E\u0E0D\u0E32\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E21\u0E14",
+      rarity: "SS",
+      element: "psychic",
+      archetype: "QUEEN_ANT",
+      role: "Supporter",
+      str: 56,
+      agi: 56,
+      sta: 70,
+      customMultipliers: {
+        hp: 1.12,
+        def: 0.92
+      },
+      signatureName: "\u0E1A\u0E31\u0E0D\u0E0A\u0E32\u0E19\u0E32\u0E07\u0E1E\u0E0D\u0E32\u0E21\u0E14\u0E23\u0E38\u0E21\u0E17\u0E31\u0E1E\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E23\u0E31\u0E07",
+      signatureEffect: {
+        type: "queen_ant_march",
+        target: "all_allies",
+        healPercent: 0.24,
+        shield: 0.15,
+        sp: 15,
+        duration: 2
+      },
+      ability: {
+        id: "psychic_ant_colony",
+        name: "\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E23\u0E31\u0E07\u0E42\u0E17\u0E23\u0E08\u0E34\u0E15\u0E40\u0E23\u0E35\u0E22\u0E01\u0E23\u0E30\u0E14\u0E21\u0E1E\u0E25",
+        description: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E43\u0E1A\u0E49\u0E41\u0E25\u0E30\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (Silence/Confusion) 100% \xB7 \u0E40\u0E23\u0E34\u0E48\u0E21\u0E28\u0E36\u0E01\u0E40\u0E2A\u0E01\u0E21\u0E14 1 \u0E15\u0E31\u0E27 & \u0E15\u0E49\u0E19\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19\u0E40\u0E2A\u0E01\u0E21\u0E14 +1 \u0E15\u0E31\u0E27 (\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 3 \u0E15\u0E31\u0E27) \xB7 \u0E2B\u0E32\u0E01\u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E1A\u0E32\u0E14\u0E40\u0E08\u0E47\u0E1A\u0E08\u0E30\u0E2A\u0E25\u0E30\u0E21\u0E14 1 \u0E15\u0E31\u0E27\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 +10% Max HP (\u0E21\u0E14\u0E2B\u0E32\u0E22\u0E17\u0E31\u0E19\u0E17\u0E35) \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E17\u0E35\u0E21\u0E42\u0E08\u0E21\u0E15\u0E35\u0E42\u0E14\u0E19\u0E28\u0E31\u0E15\u0E23\u0E39 \u0E08\u0E30\u0E2A\u0E25\u0E30\u0E21\u0E14\u0E17\u0E2B\u0E32\u0E23 1 \u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22\u0E42\u0E08\u0E21\u0E15\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 (1v1: 38% ATK, 2v2: 24% ATK; \u0E21\u0E14\u0E2B\u0E32\u0E22\u0E17\u0E31\u0E19\u0E17\u0E35)"
+      },
+      defaultSkills: [
+        "psychic_m2",
+        "psychic_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.35,
+      customSigMult: 0,
+      size: "L",
+      tribe: "insect"
     }
   ]
 };
@@ -13625,7 +16303,7 @@ var skills_default = {
     },
     iron_body: {
       defBonusPct: 0.5,
-      finalDmgRedPct: 0.3,
+      selfDmgRedPct: 0.3,
       criBonus: 40,
       spdRedPct: 0.5,
       immuneStun: true,
@@ -15092,7 +17770,7 @@ var skills_default = {
           duration: 5
         }
       ],
-      description: "\u0E44\u0E21\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35 \xB7 \u0E08\u0E34\u0E15\u0E41\u0E2B\u0E48\u0E07\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E01\u0E25\u0E49\u0E32 \u0E40\u0E1E\u0E34\u0E48\u0E21 DEF +50%, \u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E25\u0E14\u0E25\u0E07 30%, \u0E40\u0E1E\u0E34\u0E48\u0E21 CRI +40%, \u0E25\u0E14 SPD 50% \u0E41\u0E25\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% (5 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E37\u0E48\u0E19\u0E46 \u0E44\u0E14\u0E49)"
+      description: "\u0E44\u0E21\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35 \xB7 \u0E08\u0E34\u0E15\u0E41\u0E2B\u0E48\u0E07\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E01\u0E25\u0E49\u0E32 \u0E40\u0E1E\u0E34\u0E48\u0E21 DEF +50%, \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E02\u0E2D\u0E07\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E2D\u0E07\u0E25\u0E07 30%, \u0E40\u0E1E\u0E34\u0E48\u0E21 CRI +40%, \u0E25\u0E14 SPD 50% \u0E41\u0E25\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% (5 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E37\u0E48\u0E19\u0E46 \u0E44\u0E14\u0E49)"
     },
     {
       id: "fire_aoe",
@@ -15553,9 +18231,15 @@ var enemies_default = {
         description: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35\u0E42\u0E14\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E1E\u0E25\u0E31\u0E07\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 4% Max HP \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14 SP \u0E28\u0E31\u0E15\u0E23\u0E39 -4 \u0E41\u0E15\u0E49\u0E21",
         procChance: 0.6
       },
-      defaultSkills: ["plant_s", "plant_m1", "martial_s", "trick_s"],
+      defaultSkills: [
+        "plant_s",
+        "plant_m1",
+        "martial_s",
+        "trick_s"
+      ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      tribe: "spirit"
     },
     {
       id: "toxic_sporeling",
@@ -15579,9 +18263,15 @@ var enemies_default = {
         description: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E16\u0E39\u0E01\u0E42\u0E08\u0E21\u0E15\u0E35 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E1B\u0E25\u0E48\u0E2D\u0E22\u0E25\u0E30\u0E2D\u0E2D\u0E07\u0E1E\u0E34\u0E29\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E43\u0E2A\u0E48\u0E1C\u0E39\u0E49\u0E42\u0E08\u0E21\u0E15\u0E35 \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)",
         procChance: 0.65
       },
-      defaultSkills: ["poison_s", "poison_m1", "trick_s", "earth_s"],
+      defaultSkills: [
+        "poison_s",
+        "poison_m1",
+        "trick_s",
+        "earth_s"
+      ],
       preferredRow: "mid",
-      backlineChance: 0.4
+      backlineChance: 0.4,
+      tribe: "spirit"
     },
     {
       id: "putrid_slime",
@@ -15605,9 +18295,15 @@ var enemies_default = {
         description: "\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A Block Rate +10% \u0E41\u0E25\u0E30\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E25\u0E14\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E25\u0E07 20%",
         procChance: 0.6
       },
-      defaultSkills: ["earth_s", "earth_m2", "martial_s", "trick_s"],
+      defaultSkills: [
+        "earth_s",
+        "earth_m2",
+        "martial_s",
+        "trick_s"
+      ],
       preferredRow: "front",
-      backlineChance: 0.05
+      backlineChance: 0.05,
+      tribe: "spirit"
     },
     {
       id: "mist_droplet_blob",
@@ -15631,9 +18327,15 @@ var enemies_default = {
         description: "\u0E15\u0E49\u0E19\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 5% Max HP \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 FLEE +15 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)",
         procChance: 0.6
       },
-      defaultSkills: ["water_s", "water_m1", "medical_s", "trick_s"],
+      defaultSkills: [
+        "water_s",
+        "water_m1",
+        "medical_s",
+        "trick_s"
+      ],
       preferredRow: "back",
-      backlineChance: 0.25
+      backlineChance: 0.25,
+      tribe: "aquatic"
     },
     {
       id: "cursed_wisp",
@@ -15657,9 +18359,15 @@ var enemies_default = {
         description: "CRI Rate +10% \u0E04\u0E07\u0E17\u0E35\u0E48 \u0E41\u0E25\u0E30\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E15\u0E35\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 70% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)",
         procChance: 0.7
       },
-      defaultSkills: ["fire_s", "fire_m1", "trick_s", "martial_s"],
+      defaultSkills: [
+        "fire_s",
+        "fire_m1",
+        "trick_s",
+        "martial_s"
+      ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      tribe: "spirit"
     },
     {
       id: "anomalous_rockling",
@@ -15683,9 +18391,15 @@ var enemies_default = {
         description: "\u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 5% \u0E04\u0E07\u0E17\u0E35\u0E48 \u0E41\u0E25\u0E30\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E16\u0E39\u0E01\u0E42\u0E08\u0E21\u0E15\u0E35 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E14\u0E32\u0E40\u0E21\u0E08\u0E01\u0E25\u0E31\u0E1A 15%",
         procChance: 0.6
       },
-      defaultSkills: ["earth_s", "earth_m2", "martial_s", "catalyst_s"],
+      defaultSkills: [
+        "earth_s",
+        "earth_m2",
+        "martial_s",
+        "catalyst_s"
+      ],
       preferredRow: "front",
-      backlineChance: 0.05
+      backlineChance: 0.05,
+      tribe: "spirit"
     },
     {
       id: "phantom_mandrake",
@@ -15709,9 +18423,15 @@ var enemies_default = {
         description: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E2B\u0E23\u0E37\u0E2D\u0E2A\u0E15\u0E31\u0E19 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)",
         procChance: 0.55
       },
-      defaultSkills: ["plant_s", "plant_m1", "secret_s", "trick_s"],
+      defaultSkills: [
+        "plant_s",
+        "plant_m1",
+        "secret_s",
+        "trick_s"
+      ],
       preferredRow: "mid",
-      backlineChance: 0.45
+      backlineChance: 0.45,
+      tribe: "spirit"
     },
     {
       id: "shadow_parasite",
@@ -15735,9 +18455,15 @@ var enemies_default = {
         description: "\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 AB +15% \u0E41\u0E25\u0E30\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)",
         procChance: 0.6
       },
-      defaultSkills: ["dark_s", "dark_m1", "trick_s", "martial_s"],
+      defaultSkills: [
+        "dark_s",
+        "dark_m1",
+        "trick_s",
+        "martial_s"
+      ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      tribe: "insect"
     },
     {
       id: "caustic_acid_jelly",
@@ -15761,9 +18487,15 @@ var enemies_default = {
         description: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35\u0E42\u0E14\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E14 DEF \u0E28\u0E31\u0E15\u0E23\u0E39\u0E25\u0E07 20% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E15\u0E34\u0E14\u0E40\u0E1B\u0E23\u0E32\u0E30\u0E1A\u0E32\u0E07 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)",
         procChance: 0.65
       },
-      defaultSkills: ["poison_s", "poison_m1", "trick_m1", "martial_s"],
+      defaultSkills: [
+        "poison_s",
+        "poison_m1",
+        "trick_m1",
+        "martial_s"
+      ],
       preferredRow: "front",
-      backlineChance: 0.15
+      backlineChance: 0.15,
+      tribe: "aquatic"
     },
     {
       id: "gale_swarm_orb",
@@ -15787,9 +18519,469 @@ var enemies_default = {
         description: "SPD +8 \u0E2B\u0E19\u0E48\u0E27\u0E22\u0E04\u0E07\u0E17\u0E35\u0E48 \u0E41\u0E25\u0E30\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E01\u0E23\u0E35\u0E14\u0E41\u0E1C\u0E25\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25 (Bleed 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)",
         procChance: 0.6
       },
-      defaultSkills: ["wind_s", "wind_m1", "martial_s", "trick_s"],
+      defaultSkills: [
+        "wind_s",
+        "wind_m1",
+        "martial_s",
+        "trick_s"
+      ],
       preferredRow: "mid",
-      backlineChance: 0.6
+      backlineChance: 0.6,
+      tribe: "spirit"
+    },
+    {
+      id: "void_coral_golem",
+      name: "\u0E42\u0E01\u0E40\u0E25\u0E21\u0E1B\u0E30\u0E01\u0E32\u0E23\u0E31\u0E07 Void",
+      rarity: "B",
+      element: "water",
+      archetype: "VOID_DEF",
+      role: "Tank",
+      str: 36,
+      agi: 34,
+      sta: 68,
+      signatureName: "\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E1B\u0E30\u0E01\u0E32\u0E23\u0E31\u0E07\u0E27\u0E2D\u0E22\u0E14\u0E4C",
+      signatureEffect: {
+        type: "shield",
+        value: 0.22,
+        duration: 2
+      },
+      ability: {
+        id: "coral_fortress_shell",
+        name: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2B\u0E34\u0E19\u0E1B\u0E30\u0E01\u0E32\u0E23\u0E31\u0E07\u0E2A\u0E21\u0E38\u0E17\u0E23",
+        description: "BLOCK +10% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E16\u0E39\u0E01\u0E42\u0E08\u0E21\u0E15\u0E35 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E25\u0E07 15% \u0E41\u0E25\u0E30\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30 [\u0E0A\u0E49\u0E32] 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19"
+      },
+      defaultSkills: [
+        "water_s",
+        "water_m1",
+        "defense_s",
+        "defense_m1"
+      ],
+      preferredRow: "front",
+      backlineChance: 0,
+      tribe: "aquatic"
+    },
+    {
+      id: "abyssal_leech",
+      name: "\u0E1B\u0E25\u0E34\u0E07\u0E01\u0E49\u0E19\u0E1A\u0E36\u0E49\u0E07\u0E14\u0E39\u0E14\u0E42\u0E25\u0E2B\u0E34\u0E15 Void",
+      rarity: "B",
+      element: "dark",
+      archetype: "VOID_SPD",
+      role: "Assassin",
+      str: 54,
+      agi: 50,
+      sta: 34,
+      signatureName: "\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E1B\u0E25\u0E34\u0E07\u0E2A\u0E39\u0E1A\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13",
+      signatureEffect: {
+        type: "bleed",
+        duration: 2
+      },
+      ability: {
+        id: "abyssal_blood_siphon",
+        name: "\u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E42\u0E25\u0E2B\u0E34\u0E15\u0E01\u0E49\u0E19\u0E40\u0E2B\u0E27",
+        description: "\u0E14\u0E39\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14 +18% \u0E02\u0E2D\u0E07\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E17\u0E33\u0E44\u0E14\u0E49 \u0E41\u0E25\u0E30\u0E42\u0E08\u0E21\u0E15\u0E35\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 35% \u0E15\u0E31\u0E14 SP \u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22 -8"
+      },
+      defaultSkills: [
+        "dark_s",
+        "dark_m1",
+        "poison_s",
+        "trick_s"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.7,
+      tribe: "aquatic"
+    },
+    {
+      id: "siren_jelly",
+      name: "\u0E41\u0E21\u0E07\u0E01\u0E30\u0E1E\u0E23\u0E38\u0E19\u0E44\u0E0B\u0E40\u0E23\u0E19 Void",
+      rarity: "B",
+      element: "poison",
+      archetype: "VOID_BAL",
+      role: "Controller",
+      str: 44,
+      agi: 48,
+      sta: 47,
+      signatureName: "\u0E1E\u0E34\u0E29\u0E40\u0E22\u0E49\u0E32\u0E22\u0E27\u0E19\u0E41\u0E2B\u0E48\u0E07\u0E17\u0E49\u0E2D\u0E07\u0E17\u0E30\u0E40\u0E25",
+      signatureEffect: {
+        type: "poison",
+        duration: 3
+      },
+      ability: {
+        id: "siren_toxin_veil",
+        name: "\u0E21\u0E48\u0E32\u0E19\u0E1E\u0E34\u0E29\u0E25\u0E27\u0E07\u0E15\u0E32\u0E44\u0E0B\u0E40\u0E23\u0E19",
+        description: "FLEE +10 \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E16\u0E39\u0E01\u0E42\u0E08\u0E21\u0E15\u0E35 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E1C\u0E39\u0E49\u0E42\u0E08\u0E21\u0E15\u0E35\u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E2B\u0E23\u0E37\u0E2D\u0E15\u0E32\u0E1A\u0E2D\u0E14 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+      },
+      defaultSkills: [
+        "poison_s",
+        "poison_m1",
+        "trick_s",
+        "trick_m1"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.55,
+      tribe: "aquatic"
+    },
+    {
+      id: "storm_barnacle",
+      name: "\u0E40\u0E1E\u0E23\u0E35\u0E22\u0E07\u0E1E\u0E32\u0E22\u0E38\u0E04\u0E25\u0E31\u0E48\u0E07 Void",
+      rarity: "A",
+      element: "lightning",
+      archetype: "VOID_DEF",
+      role: "Tank",
+      str: 42,
+      agi: 35,
+      sta: 71,
+      signatureName: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E44\u0E1F\u0E1F\u0E49\u0E32\u0E2A\u0E21\u0E38\u0E17\u0E23",
+      signatureEffect: {
+        type: "paralysis",
+        duration: 2
+      },
+      ability: {
+        id: "barnacle_static_carapace",
+        name: "\u0E40\u0E1B\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E1E\u0E23\u0E35\u0E22\u0E07\u0E2A\u0E16\u0E34\u0E15\u0E44\u0E1F\u0E1F\u0E49\u0E32",
+        description: "BLOCK +12% \xB7 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E16\u0E39\u0E01\u0E42\u0E08\u0E21\u0E15\u0E35 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E44\u0E1F\u0E1F\u0E49\u0E32\u0E0A\u0E47\u0E2D\u0E15\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E1C\u0E39\u0E49\u0E42\u0E08\u0E21\u0E15\u0E35\u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -6"
+      },
+      defaultSkills: [
+        "lightning_s",
+        "lightning_m1",
+        "defense_s",
+        "defense_m2"
+      ],
+      preferredRow: "front",
+      backlineChance: 0,
+      tribe: "aquatic"
+    },
+    {
+      id: "frost_sea_urchin",
+      name: "\u0E40\u0E21\u0E48\u0E19\u0E17\u0E30\u0E40\u0E25\u0E2B\u0E19\u0E32\u0E21\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C Void",
+      rarity: "A",
+      element: "ice",
+      archetype: "VOID_ATK",
+      role: "Striker",
+      str: 64,
+      agi: 42,
+      sta: 39,
+      signatureName: "\u0E1E\u0E32\u0E22\u0E38\u0E2B\u0E19\u0E32\u0E21\u0E19\u0E49\u0E33\u0E41\u0E02\u0E47\u0E07\u0E1A\u0E32\u0E14\u0E25\u0E36\u0E01",
+      signatureEffect: {
+        type: "slow",
+        duration: 2
+      },
+      ability: {
+        id: "frost_spine_chill",
+        name: "\u0E2B\u0E19\u0E32\u0E21\u0E40\u0E22\u0E37\u0E2D\u0E01\u0E41\u0E02\u0E47\u0E07\u0E17\u0E34\u0E48\u0E21\u0E41\u0E17\u0E07",
+        description: "\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 (Armor Break) +12% \xB7 \u0E42\u0E08\u0E21\u0E15\u0E35\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 40% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22\u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30 [\u0E0A\u0E49\u0E32] 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19"
+      },
+      defaultSkills: [
+        "ice_s",
+        "ice_m1",
+        "ice_m2",
+        "martial_m1"
+      ],
+      preferredRow: "front",
+      backlineChance: 0.15,
+      tribe: "aquatic"
+    },
+    {
+      id: "cursed_piranha_swarm",
+      name: "\u0E1D\u0E39\u0E07\u0E1B\u0E34\u0E23\u0E31\u0E19\u0E22\u0E32\u0E15\u0E49\u0E2D\u0E07\u0E2A\u0E32\u0E1B Void",
+      rarity: "A",
+      element: "water",
+      archetype: "VOID_ATK",
+      role: "Striker",
+      str: 62,
+      agi: 51,
+      sta: 33,
+      signatureName: "\u0E1D\u0E39\u0E07\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E09\u0E35\u0E01\u0E01\u0E23\u0E30\u0E0A\u0E32\u0E01",
+      signatureEffect: {
+        type: "bleed",
+        duration: 2
+      },
+      ability: {
+        id: "frenzy_bleed_swarm",
+        name: "\u0E04\u0E25\u0E31\u0E48\u0E07\u0E04\u0E32\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E01\u0E49\u0E19\u0E2A\u0E21\u0E38\u0E17\u0E23",
+        description: "SPD +8 & CRI +10% \xB7 \u0E42\u0E08\u0E21\u0E15\u0E35\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E09\u0E35\u0E01\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22\u0E43\u0E2B\u0E49\u0E15\u0E34\u0E14 [\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E2D\u0E2D\u0E01] 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19"
+      },
+      defaultSkills: [
+        "water_s",
+        "water_m1",
+        "martial_s",
+        "martial_m1"
+      ],
+      preferredRow: "front",
+      backlineChance: 0.25,
+      tribe: "aquatic"
+    },
+    {
+      id: "trench_angler",
+      name: "\u0E1B\u0E25\u0E32\u0E19\u0E31\u0E01\u0E15\u0E01\u0E40\u0E1A\u0E47\u0E14\u0E23\u0E48\u0E2D\u0E07\u0E25\u0E36\u0E01 Void",
+      rarity: "A",
+      element: "dark",
+      archetype: "VOID_BAL",
+      role: "Controller",
+      str: 54,
+      agi: 46,
+      sta: 47,
+      signatureName: "\u0E41\u0E2A\u0E07\u0E25\u0E27\u0E07\u0E01\u0E25\u0E37\u0E19\u0E2A\u0E15\u0E34\u0E40\u0E2B\u0E27\u0E25\u0E36\u0E01",
+      signatureEffect: {
+        type: "confusion",
+        duration: 2
+      },
+      ability: {
+        id: "abyssal_lure_drain",
+        name: "\u0E42\u0E04\u0E21\u0E41\u0E2A\u0E07\u0E25\u0E27\u0E07\u0E41\u0E2B\u0E48\u0E07\u0E23\u0E48\u0E2D\u0E07\u0E2A\u0E21\u0E38\u0E17\u0E23",
+        description: "\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33 (HIT) +12 \xB7 \u0E42\u0E08\u0E21\u0E15\u0E35\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E2A\u0E39\u0E1A\u0E40\u0E01\u0E08\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22 -10 \u0E41\u0E25\u0E30\u0E25\u0E14\u0E1E\u0E25\u0E31\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+      },
+      defaultSkills: [
+        "dark_s",
+        "dark_m1",
+        "trick_s",
+        "catalyst_s"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.5,
+      tribe: "aquatic"
+    },
+    {
+      id: "maelstrom_wisp",
+      name: "\u0E14\u0E27\u0E07\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13\u0E19\u0E49\u0E33\u0E27\u0E19\u0E04\u0E25\u0E31\u0E48\u0E07 Void",
+      rarity: "A",
+      element: "water",
+      archetype: "VOID_BAL",
+      role: "Supporter",
+      str: 43,
+      agi: 52,
+      sta: 50,
+      signatureName: "\u0E01\u0E23\u0E30\u0E41\u0E2A\u0E19\u0E49\u0E33\u0E27\u0E19\u0E04\u0E38\u0E49\u0E21\u0E04\u0E23\u0E2D\u0E07",
+      signatureEffect: {
+        type: "shield",
+        value: 0.2,
+        duration: 2
+      },
+      ability: {
+        id: "whirlpool_mist_regen",
+        name: "\u0E2B\u0E21\u0E2D\u0E01\u0E27\u0E19\u0E2A\u0E21\u0E38\u0E17\u0E23\u0E40\u0E22\u0E35\u0E22\u0E27\u0E22\u0E32",
+        description: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 4% Max HP \u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19 +5 SP \u0E43\u0E2B\u0E49\u0E15\u0E19\u0E40\u0E2D\u0E07"
+      },
+      defaultSkills: [
+        "water_s",
+        "water_m1",
+        "medical_s",
+        "medical_m1"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.75,
+      tribe: "spirit"
+    },
+    {
+      id: "ember_beetle",
+      name: "\u0E14\u0E49\u0E27\u0E07\u0E16\u0E48\u0E32\u0E19\u0E20\u0E39\u0E40\u0E02\u0E32\u0E44\u0E1F Void",
+      rarity: "B",
+      element: "fire",
+      archetype: "VOID_ATK",
+      role: "Striker",
+      str: 55,
+      agi: 42,
+      sta: 44,
+      signatureName: "\u0E01\u0E49\u0E32\u0E21\u0E16\u0E48\u0E32\u0E19\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E1B\u0E30\u0E17\u0E38",
+      signatureEffect: {
+        type: "burn",
+        duration: 2
+      },
+      ability: {
+        id: "ember_shell_heat",
+        name: "\u0E01\u0E23\u0E30\u0E14\u0E2D\u0E07\u0E16\u0E48\u0E32\u0E19\u0E04\u0E38\u0E01\u0E23\u0E38\u0E48\u0E19",
+        description: "CRI +8% \xB7 \u0E40\u0E1B\u0E25\u0E37\u0E2D\u0E01\u0E41\u0E02\u0E47\u0E07\u0E2A\u0E30\u0E2A\u0E21\u0E04\u0E27\u0E32\u0E21\u0E23\u0E49\u0E2D\u0E19\u0E02\u0E2D\u0E07\u0E20\u0E39\u0E40\u0E02\u0E32\u0E44\u0E1F \u0E40\u0E2A\u0E23\u0E34\u0E21\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E41\u0E25\u0E30\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49"
+      },
+      defaultSkills: [
+        "fire_s",
+        "fire_m1",
+        "defense_s",
+        "martial_s"
+      ],
+      preferredRow: "front",
+      backlineChance: 0.1,
+      tribe: "insect"
+    },
+    {
+      id: "magma_ooze",
+      name: "\u0E2A\u0E44\u0E25\u0E21\u0E4C\u0E25\u0E32\u0E27\u0E32\u0E2B\u0E25\u0E2D\u0E21\u0E40\u0E2B\u0E25\u0E27 Void",
+      rarity: "B",
+      element: "fire",
+      archetype: "VOID_DEF",
+      role: "Tank",
+      str: 40,
+      agi: 36,
+      sta: 66,
+      signatureName: "\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2B\u0E34\u0E19\u0E2B\u0E19\u0E37\u0E14\u0E01\u0E25\u0E37\u0E19\u0E40\u0E01\u0E23\u0E32\u0E30",
+      signatureEffect: {
+        type: "burn",
+        duration: 2
+      },
+      ability: {
+        id: "molten_ooze_body",
+        name: "\u0E01\u0E32\u0E22\u0E32\u0E2B\u0E34\u0E19\u0E2B\u0E19\u0E37\u0E14\u0E2B\u0E25\u0E2D\u0E21\u0E25\u0E30\u0E25\u0E32\u0E22",
+        description: "BLOCK +10% \xB7 \u0E40\u0E19\u0E37\u0E49\u0E2D\u0E15\u0E31\u0E27\u0E40\u0E1B\u0E47\u0E19\u0E25\u0E32\u0E27\u0E32\u0E2B\u0E19\u0E37\u0E14\u0E0A\u0E48\u0E27\u0E22\u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E41\u0E23\u0E07\u0E01\u0E23\u0E30\u0E41\u0E17\u0E01\u0E08\u0E32\u0E01\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35"
+      },
+      defaultSkills: [
+        "fire_s",
+        "fire_m2",
+        "defense_m1",
+        "trick_s"
+      ],
+      preferredRow: "front",
+      backlineChance: 0.1,
+      tribe: "spirit"
+    },
+    {
+      id: "cinder_bat",
+      name: "\u0E04\u0E49\u0E32\u0E07\u0E04\u0E32\u0E27\u0E04\u0E27\u0E31\u0E19\u0E2D\u0E40\u0E27\u0E08\u0E35 Void",
+      rarity: "B",
+      element: "dark",
+      archetype: "VOID_SPD",
+      role: "Assassin",
+      str: 50,
+      agi: 58,
+      sta: 34,
+      signatureName: "\u0E21\u0E48\u0E32\u0E19\u0E40\u0E16\u0E49\u0E32\u0E16\u0E48\u0E32\u0E19\u0E1E\u0E23\u0E32\u0E07\u0E15\u0E32",
+      signatureEffect: {
+        type: "blind",
+        duration: 2
+      },
+      ability: {
+        id: "ash_cloud_wing",
+        name: "\u0E1B\u0E35\u0E01\u0E04\u0E27\u0E31\u0E19\u0E40\u0E16\u0E49\u0E32\u0E16\u0E48\u0E32\u0E19",
+        description: "FLEE +12 \xB7 \u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27\u0E43\u0E19\u0E21\u0E48\u0E32\u0E19\u0E04\u0E27\u0E31\u0E19\u0E44\u0E14\u0E49\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E09\u0E31\u0E1A\u0E44\u0E27\u0E41\u0E25\u0E30\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E44\u0E14\u0E49\u0E14\u0E35"
+      },
+      defaultSkills: [
+        "dark_s",
+        "dark_m1",
+        "trick_s",
+        "martial_m1"
+      ],
+      preferredRow: "mid",
+      backlineChance: 0.6,
+      tribe: "predator"
+    },
+    {
+      id: "basalt_forge_golem",
+      name: "\u0E42\u0E01\u0E40\u0E25\u0E47\u0E21\u0E2B\u0E34\u0E19\u0E2B\u0E25\u0E2D\u0E21\u0E40\u0E15\u0E32\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 Void",
+      rarity: "A",
+      element: "earth",
+      archetype: "VOID_DEF",
+      role: "Tank",
+      str: 46,
+      agi: 33,
+      sta: 74,
+      signatureName: "\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E28\u0E34\u0E25\u0E32\u0E1A\u0E30\u0E0B\u0E2D\u0E25\u0E15\u0E4C\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C",
+      signatureEffect: {
+        type: "shield",
+        value: 0.24,
+        duration: 2
+      },
+      ability: {
+        id: "basalt_molten_core",
+        name: "\u0E41\u0E01\u0E19\u0E2B\u0E34\u0E19\u0E1A\u0E30\u0E0B\u0E2D\u0E25\u0E15\u0E4C\u0E17\u0E19\u0E17\u0E32\u0E19",
+        description: "BLOCK +12% \xB7 \u0E42\u0E04\u0E23\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E2B\u0E34\u0E19\u0E20\u0E39\u0E40\u0E02\u0E32\u0E44\u0E1F\u0E41\u0E02\u0E47\u0E07\u0E41\u0E01\u0E23\u0E48\u0E07\u0E0A\u0E48\u0E27\u0E22\u0E1B\u0E31\u0E14\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07"
+      },
+      defaultSkills: [
+        "earth_s",
+        "earth_m2",
+        "defense_s",
+        "defense_m2"
+      ],
+      preferredRow: "front",
+      backlineChance: 0,
+      tribe: "spirit"
+    },
+    {
+      id: "pyre_wisp",
+      name: "\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13\u0E2A\u0E30\u0E40\u0E01\u0E47\u0E14\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E1E\u0E34\u0E42\u0E23\u0E18 Void",
+      rarity: "A",
+      element: "fire",
+      archetype: "VOID_BAL",
+      role: "Supporter",
+      str: 45,
+      agi: 54,
+      sta: 48,
+      signatureName: "\u0E40\u0E1B\u0E25\u0E27\u0E44\u0E1F\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E15\u0E49\u0E2D\u0E07\u0E2A\u0E32\u0E1B",
+      signatureEffect: {
+        type: "burn",
+        duration: 3
+      },
+      ability: {
+        id: "caldera_ember_regen",
+        name: "\u0E44\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E23\u0E49\u0E2D\u0E19\u0E2B\u0E25\u0E48\u0E2D\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E0A\u0E35\u0E1E",
+        description: "HIT +10 \xB7 \u0E40\u0E1B\u0E25\u0E27\u0E44\u0E1F\u0E41\u0E2B\u0E48\u0E07\u0E1B\u0E25\u0E48\u0E2D\u0E07\u0E20\u0E39\u0E40\u0E02\u0E32\u0E44\u0E1F\u0E0A\u0E48\u0E27\u0E22\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E04\u0E27\u0E32\u0E21\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33\u0E41\u0E25\u0E30\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19\u0E04\u0E39\u0E48\u0E2B\u0E39\u0E43\u0E19\u0E41\u0E19\u0E27\u0E23\u0E1A"
+      },
+      defaultSkills: [
+        "fire_s",
+        "fire_aoe",
+        "medical_s",
+        "catalyst_s"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.8,
+      tribe: "spirit"
+    },
+    {
+      id: "lava_scorpion",
+      name: "\u0E41\u0E21\u0E07\u0E1B\u0E48\u0E2D\u0E07\u0E2B\u0E34\u0E19\u0E2B\u0E19\u0E37\u0E14\u0E1E\u0E34\u0E29\u0E23\u0E49\u0E2D\u0E19 Void",
+      rarity: "A",
+      element: "poison",
+      archetype: "VOID_ATK",
+      role: "Assassin",
+      str: 62,
+      agi: 52,
+      sta: 39,
+      signatureName: "\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E44\u0E19\u0E1E\u0E34\u0E29\u0E2B\u0E25\u0E2D\u0E21\u0E25\u0E30\u0E25\u0E32\u0E22",
+      signatureEffect: {
+        type: "poison",
+        duration: 3
+      },
+      ability: {
+        id: "magma_venom_sting",
+        name: "\u0E1E\u0E34\u0E29\u0E23\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E14\u0E01\u0E23\u0E48\u0E2D\u0E19\u0E40\u0E01\u0E23\u0E32\u0E30",
+        description: "\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 (Armor Break) +12% \xB7 \u0E40\u0E2B\u0E25\u0E47\u0E01\u0E44\u0E19\u0E40\u0E04\u0E25\u0E37\u0E2D\u0E1A\u0E2B\u0E34\u0E19\u0E2B\u0E19\u0E37\u0E14\u0E41\u0E17\u0E23\u0E01\u0E0B\u0E36\u0E21\u0E17\u0E33\u0E25\u0E32\u0E22\u0E40\u0E01\u0E23\u0E32\u0E30\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22"
+      },
+      defaultSkills: [
+        "poison_s",
+        "poison_m1",
+        "fire_m1",
+        "trick_m1"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.7,
+      tribe: "insect"
+    },
+    {
+      id: "obsidian_warden",
+      name: "\u0E1C\u0E39\u0E49\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C\u0E40\u0E2A\u0E32\u0E2B\u0E34\u0E19\u0E20\u0E39\u0E40\u0E02\u0E32\u0E44\u0E1F Void",
+      rarity: "S",
+      element: "earth",
+      archetype: "VOID_BAL",
+      role: "Supporter",
+      str: 48,
+      agi: 46,
+      sta: 66,
+      signatureName: "\u0E42\u0E25\u0E48\u0E28\u0E34\u0E25\u0E32\u0E1C\u0E2A\u0E32\u0E19\u0E40\u0E1B\u0E25\u0E27\u0E1E\u0E34\u0E20\u0E1E",
+      signatureEffect: {
+        type: "shield",
+        value: 0.25,
+        duration: 2
+      },
+      ability: {
+        id: "obsidian_ward_aura",
+        name: "\u0E2D\u0E2D\u0E23\u0E48\u0E32\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E2D\u0E2D\u0E1A\u0E0B\u0E34\u0E40\u0E14\u0E35\u0E22\u0E19",
+        description: "BLOCK +10% & HIT +10 \xB7 \u0E40\u0E2A\u0E32\u0E2B\u0E34\u0E19\u0E21\u0E35\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E17\u0E35\u0E48\u0E04\u0E2D\u0E22\u0E23\u0E31\u0E01\u0E29\u0E32\u0E41\u0E25\u0E30\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E40\u0E01\u0E23\u0E32\u0E30\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E43\u0E2B\u0E49\u0E40\u0E2A\u0E27\u0E35\u0E22\u0E19\u0E2D\u0E39\u0E48\u0E01\u0E25\u0E32\u0E07\u0E1B\u0E25\u0E48\u0E2D\u0E07\u0E20\u0E39\u0E40\u0E02\u0E32\u0E44\u0E1F"
+      },
+      defaultSkills: [
+        "earth_aoe",
+        "medical_aoe",
+        "defense_m2",
+        "catalyst_m1"
+      ],
+      preferredRow: "back",
+      backlineChance: 0.85,
+      tribe: "spirit"
     }
   ]
 };
@@ -15918,7 +19110,7 @@ var skills_default2 = {
     },
     iron_body: {
       defBonusPct: 0.5,
-      finalDmgRedPct: 0.3,
+      selfDmgRedPct: 0.3,
       criBonus: 40,
       spdRedPct: 0.5,
       immuneStun: true,
@@ -17385,7 +20577,7 @@ var skills_default2 = {
           duration: 5
         }
       ],
-      description: "\u0E44\u0E21\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35 \xB7 \u0E08\u0E34\u0E15\u0E41\u0E2B\u0E48\u0E07\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E01\u0E25\u0E49\u0E32 \u0E40\u0E1E\u0E34\u0E48\u0E21 DEF +50%, \u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E25\u0E14\u0E25\u0E07 30%, \u0E40\u0E1E\u0E34\u0E48\u0E21 CRI +40%, \u0E25\u0E14 SPD 50% \u0E41\u0E25\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% (5 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E37\u0E48\u0E19\u0E46 \u0E44\u0E14\u0E49)"
+      description: "\u0E44\u0E21\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35 \xB7 \u0E08\u0E34\u0E15\u0E41\u0E2B\u0E48\u0E07\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E01\u0E25\u0E49\u0E32 \u0E40\u0E1E\u0E34\u0E48\u0E21 DEF +50%, \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E02\u0E2D\u0E07\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E2D\u0E07\u0E25\u0E07 30%, \u0E40\u0E1E\u0E34\u0E48\u0E21 CRI +40%, \u0E25\u0E14 SPD 50% \u0E41\u0E25\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% (5 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E37\u0E48\u0E19\u0E46 \u0E44\u0E14\u0E49)"
     },
     {
       id: "fire_aoe",
@@ -17822,6 +21014,2458 @@ var skills_default2 = {
   ]
 };
 
+// src/engine/pet_tribe.ts
+var ALL_ANIMAL_TRIBES = [
+  "predator",
+  "beast",
+  "avian",
+  "aquatic",
+  "reptile",
+  "insect",
+  "spirit"
+];
+var TRIBE_INFO_MAP = {
+  predator: {
+    tribe: "predator",
+    label: "\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E25\u0E47\u0E1A\u0E19\u0E31\u0E01\u0E25\u0E48\u0E32",
+    shortName: "\u0E19\u0E31\u0E01\u0E25\u0E48\u0E32",
+    name: "\u0E40\u0E1C\u0E48\u0E32\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E25\u0E47\u0E1A\u0E19\u0E31\u0E01\u0E25\u0E48\u0E32 (Predator)",
+    icon: "\u{1F43A}",
+    color: "#ef5350",
+    description: "\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E25\u0E39\u0E01\u0E14\u0E49\u0E27\u0E22\u0E19\u0E21\u0E2A\u0E32\u0E22\u0E19\u0E31\u0E01\u0E25\u0E48\u0E32 \u0E01\u0E34\u0E19\u0E40\u0E19\u0E37\u0E49\u0E2D \u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E25\u0E47\u0E1A\u0E41\u0E2B\u0E25\u0E21\u0E04\u0E21 \u0E27\u0E48\u0E2D\u0E07\u0E44\u0E27\u0E41\u0E25\u0E30\u0E14\u0E38\u0E14\u0E31\u0E19 (\u0E15\u0E23\u0E30\u0E01\u0E39\u0E25\u0E40\u0E2A\u0E37\u0E2D \u0E2A\u0E34\u0E07\u0E42\u0E15 \u0E2B\u0E21\u0E32\u0E1B\u0E48\u0E32 \u0E2B\u0E21\u0E35 \u0E04\u0E49\u0E32\u0E07\u0E04\u0E32\u0E27)",
+    resonanceTitle: "\u0E2A\u0E31\u0E0D\u0E0A\u0E32\u0E15\u0E0D\u0E32\u0E13\u0E1D\u0E39\u0E07\u0E19\u0E31\u0E01\u0E25\u0E48\u0E32 (Predator \xD72)",
+    resonanceDesc: "CRI Rate +6%, \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 (Armor Break) +6%",
+    badgeHtml: '<span class="pet-tribe-badge tribe-predator" title="\u0E40\u0E1C\u0E48\u0E32\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E25\u0E47\u0E1A\u0E19\u0E31\u0E01\u0E25\u0E48\u0E32 (Predator)">\u{1F43A} \u0E19\u0E31\u0E01\u0E25\u0E48\u0E32</span>'
+  },
+  beast: {
+    tribe: "beast",
+    label: "\u0E08\u0E15\u0E38\u0E1A\u0E32\u0E17\u0E1E\u0E07\u0E44\u0E1E\u0E23",
+    shortName: "\u0E08\u0E15\u0E38\u0E1A\u0E32\u0E17\u0E44\u0E1E\u0E23",
+    name: "\u0E40\u0E1C\u0E48\u0E32\u0E08\u0E15\u0E38\u0E1A\u0E32\u0E17\u0E1E\u0E07\u0E44\u0E1E\u0E23 (Wild Beast)",
+    icon: "\u{1F98C}",
+    color: "#8bc34a",
+    description: "\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E1A\u0E01\u0E21\u0E35\u0E01\u0E35\u0E1A-\u0E40\u0E02\u0E32-\u0E07\u0E32 \u0E27\u0E32\u0E19\u0E23 \u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E1F\u0E31\u0E19\u0E41\u0E17\u0E30 \u0E41\u0E25\u0E30\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E1B\u0E48\u0E32\u0E01\u0E34\u0E19\u0E1E\u0E37\u0E0A\u0E1C\u0E39\u0E49\u0E17\u0E23\u0E07\u0E1E\u0E25\u0E31\u0E07\u0E41\u0E2B\u0E48\u0E07\u0E17\u0E38\u0E48\u0E07\u0E01\u0E27\u0E49\u0E32\u0E07\u0E41\u0E25\u0E30\u0E1B\u0E48\u0E32\u0E14\u0E07 (\u0E0A\u0E49\u0E32\u0E07 \u0E27\u0E31\u0E27 \u0E21\u0E49\u0E32 \u0E01\u0E27\u0E32\u0E07 \u0E01\u0E2D\u0E23\u0E34\u0E25\u0E25\u0E32 \u0E01\u0E23\u0E30\u0E15\u0E48\u0E32\u0E22)",
+    resonanceTitle: "\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E41\u0E2B\u0E48\u0E07\u0E1E\u0E07\u0E44\u0E1E\u0E23 (Wild Beast \xD72)",
+    resonanceDesc: "Max HP +8%, DEF +6%",
+    badgeHtml: '<span class="pet-tribe-badge tribe-beast" title="\u0E40\u0E1C\u0E48\u0E32\u0E08\u0E15\u0E38\u0E1A\u0E32\u0E17\u0E1E\u0E07\u0E44\u0E1E\u0E23 (Wild Beast)">\u{1F98C} \u0E08\u0E15\u0E38\u0E1A\u0E32\u0E17\u0E44\u0E1E\u0E23</span>'
+  },
+  avian: {
+    tribe: "avian",
+    label: "\u0E27\u0E34\u0E2B\u0E04\u0E40\u0E27\u0E2B\u0E32",
+    shortName: "\u0E27\u0E34\u0E2B\u0E04",
+    name: "\u0E40\u0E1C\u0E48\u0E32\u0E27\u0E34\u0E2B\u0E04\u0E40\u0E27\u0E2B\u0E32 (Avian)",
+    icon: "\u{1F985}",
+    color: "#26a69a",
+    description: "\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E1B\u0E35\u0E01\u0E21\u0E35\u0E02\u0E19\u0E1C\u0E39\u0E49\u0E04\u0E23\u0E2D\u0E07\u0E19\u0E48\u0E32\u0E19\u0E1F\u0E49\u0E32\u0E41\u0E25\u0E30\u0E2B\u0E38\u0E1A\u0E40\u0E02\u0E32 \u0E1E\u0E25\u0E34\u0E49\u0E27\u0E44\u0E2B\u0E27 \u0E2A\u0E32\u0E22\u0E15\u0E32\u0E40\u0E09\u0E35\u0E22\u0E1A\u0E04\u0E21 (\u0E2D\u0E34\u0E19\u0E17\u0E23\u0E35 \u0E40\u0E2B\u0E22\u0E35\u0E48\u0E22\u0E27 \u0E19\u0E01\u0E2E\u0E39\u0E01 \u0E19\u0E01\u0E01\u0E23\u0E30\u0E08\u0E2D\u0E01\u0E40\u0E17\u0E28 \u0E1E\u0E0D\u0E32\u0E04\u0E23\u0E38\u0E11 \u0E1F\u0E35\u0E19\u0E34\u0E01\u0E0B\u0E4C)",
+    resonanceTitle: "\u0E2A\u0E32\u0E22\u0E25\u0E21\u0E40\u0E08\u0E49\u0E32\u0E40\u0E27\u0E2B\u0E32 (Avian \xD72)",
+    resonanceDesc: "SPD +8, \u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01 (FLEE) +6%",
+    badgeHtml: '<span class="pet-tribe-badge tribe-avian" title="\u0E40\u0E1C\u0E48\u0E32\u0E27\u0E34\u0E2B\u0E04\u0E40\u0E27\u0E2B\u0E32 (Avian)">\u{1F985} \u0E27\u0E34\u0E2B\u0E04</span>'
+  },
+  aquatic: {
+    tribe: "aquatic",
+    label: "\u0E27\u0E32\u0E23\u0E35\u0E2A\u0E21\u0E38\u0E17\u0E23",
+    shortName: "\u0E27\u0E32\u0E23\u0E35\u0E2A\u0E21\u0E38\u0E17\u0E23",
+    name: "\u0E40\u0E1C\u0E48\u0E32\u0E27\u0E32\u0E23\u0E35\u0E2A\u0E21\u0E38\u0E17\u0E23 (Aquatic)",
+    icon: "\u{1F988}",
+    color: "#29b6f6",
+    description: "\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E19\u0E49\u0E33\u0E41\u0E25\u0E30\u0E2D\u0E2A\u0E39\u0E23\u0E43\u0E15\u0E49\u0E17\u0E30\u0E40\u0E25\u0E25\u0E36\u0E01 \u0E1B\u0E25\u0E32 \u0E09\u0E25\u0E32\u0E21 \u0E27\u0E32\u0E2C \u0E42\u0E25\u0E21\u0E32 \u0E1B\u0E39 \u0E2B\u0E21\u0E36\u0E01 \u0E41\u0E21\u0E07\u0E01\u0E30\u0E1E\u0E23\u0E38\u0E19 \u0E23\u0E27\u0E21\u0E16\u0E36\u0E07\u0E40\u0E08\u0E49\u0E32\u0E2A\u0E21\u0E38\u0E17\u0E23\u0E41\u0E25\u0E30\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E17\u0E30\u0E40\u0E25 Void",
+    resonanceTitle: "\u0E01\u0E23\u0E30\u0E41\u0E2A\u0E19\u0E49\u0E33\u0E44\u0E23\u0E49\u0E2A\u0E34\u0E49\u0E19\u0E2A\u0E38\u0E14 (Aquatic \xD72)",
+    resonanceDesc: "Max SP +12, \u0E1F\u0E37\u0E49\u0E19 SP \u0E15\u0E49\u0E19\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 +2",
+    badgeHtml: '<span class="pet-tribe-badge tribe-aquatic" title="\u0E40\u0E1C\u0E48\u0E32\u0E27\u0E32\u0E23\u0E35\u0E2A\u0E21\u0E38\u0E17\u0E23 (Aquatic)">\u{1F988} \u0E27\u0E32\u0E23\u0E35\u0E2A\u0E21\u0E38\u0E17\u0E23</span>'
+  },
+  reptile: {
+    tribe: "reptile",
+    label: "\u0E40\u0E25\u0E37\u0E49\u0E2D\u0E22\u0E04\u0E25\u0E32\u0E19\u0E41\u0E25\u0E30\u0E21\u0E31\u0E07\u0E01\u0E23",
+    shortName: "\u0E40\u0E25\u0E37\u0E49\u0E2D\u0E22\u0E04\u0E25\u0E32\u0E19/\u0E21\u0E31\u0E07\u0E01\u0E23",
+    name: "\u0E40\u0E1C\u0E48\u0E32\u0E40\u0E25\u0E37\u0E49\u0E2D\u0E22\u0E04\u0E25\u0E32\u0E19\u0E41\u0E25\u0E30\u0E21\u0E31\u0E07\u0E01\u0E23 (Reptile & Dragon)",
+    icon: "\u{1F409}",
+    color: "#66bb6a",
+    description: "\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E37\u0E49\u0E2D\u0E22\u0E04\u0E25\u0E32\u0E19 \u0E40\u0E01\u0E25\u0E47\u0E14\u0E41\u0E02\u0E47\u0E07 \u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E04\u0E23\u0E36\u0E48\u0E07\u0E1A\u0E01\u0E04\u0E23\u0E36\u0E48\u0E07\u0E19\u0E49\u0E33 \u0E41\u0E25\u0E30\u0E2A\u0E32\u0E22\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E21\u0E31\u0E07\u0E01\u0E23\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (\u0E07\u0E39 \u0E08\u0E23\u0E30\u0E40\u0E02\u0E49 \u0E40\u0E15\u0E48\u0E32 \u0E01\u0E1A \u0E21\u0E31\u0E07\u0E01\u0E23\u0E1F\u0E49\u0E32 \u0E1E\u0E0D\u0E32\u0E19\u0E32\u0E04 \u0E44\u0E2E\u0E14\u0E23\u0E32)",
+    resonanceTitle: "\u0E40\u0E01\u0E25\u0E47\u0E14\u0E21\u0E31\u0E07\u0E01\u0E23\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Reptile \xD72)",
+    resonanceDesc: "CRI DMG +12%, \u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30 +10%",
+    badgeHtml: '<span class="pet-tribe-badge tribe-reptile" title="\u0E40\u0E1C\u0E48\u0E32\u0E40\u0E25\u0E37\u0E49\u0E2D\u0E22\u0E04\u0E25\u0E32\u0E19\u0E41\u0E25\u0E30\u0E21\u0E31\u0E07\u0E01\u0E23 (Reptile & Dragon)">\u{1F409} \u0E40\u0E25\u0E37\u0E49\u0E2D\u0E22\u0E04\u0E25\u0E32\u0E19</span>'
+  },
+  insect: {
+    tribe: "insect",
+    label: "\u0E41\u0E21\u0E25\u0E07\u0E41\u0E25\u0E30\u0E41\u0E21\u0E07",
+    shortName: "\u0E41\u0E21\u0E25\u0E07/\u0E41\u0E21\u0E07",
+    name: "\u0E40\u0E1C\u0E48\u0E32\u0E41\u0E21\u0E25\u0E07\u0E41\u0E25\u0E30\u0E41\u0E21\u0E07 (Insect & Arachnid)",
+    icon: "\u{1F982}",
+    color: "#ab47bc",
+    description: "\u0E41\u0E21\u0E25\u0E07\u0E21\u0E35\u0E1B\u0E35\u0E01-\u0E40\u0E01\u0E23\u0E32\u0E30\u0E44\u0E04\u0E15\u0E34\u0E19 \u0E41\u0E21\u0E07\u0E21\u0E38\u0E21 \u0E41\u0E21\u0E07\u0E1B\u0E48\u0E2D\u0E07 \u0E15\u0E30\u0E02\u0E32\u0E1A \u0E41\u0E25\u0E30\u0E23\u0E32\u0E0A\u0E31\u0E19\u0E22\u0E4C\u0E41\u0E2B\u0E48\u0E07\u0E23\u0E31\u0E07 (\u0E41\u0E21\u0E19\u0E15\u0E34\u0E2A \u0E1C\u0E36\u0E49\u0E07 \u0E41\u0E21\u0E07\u0E21\u0E38\u0E21 \u0E14\u0E49\u0E27\u0E07 \u0E23\u0E32\u0E0A\u0E34\u0E19\u0E35\u0E21\u0E14 \u0E40\u0E1A\u0E25\u0E40\u0E0B\u0E1A\u0E31\u0E1A)",
+    resonanceTitle: "\u0E08\u0E34\u0E15\u0E2A\u0E33\u0E19\u0E36\u0E01\u0E23\u0E31\u0E07\u0E23\u0E27\u0E21\u0E1E\u0E25 (Insect \xD72)",
+    resonanceDesc: "\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33 (HIT) +10, \u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30 +6%",
+    badgeHtml: '<span class="pet-tribe-badge tribe-insect" title="\u0E40\u0E1C\u0E48\u0E32\u0E41\u0E21\u0E25\u0E07\u0E41\u0E25\u0E30\u0E41\u0E21\u0E07 (Insect & Arachnid)">\u{1F982} \u0E41\u0E21\u0E25\u0E07/\u0E41\u0E21\u0E07</span>'
+  },
+  spirit: {
+    tribe: "spirit",
+    label: "\u0E2D\u0E2A\u0E39\u0E23\u0E15\u0E33\u0E19\u0E32\u0E19\u0E41\u0E25\u0E30\u0E20\u0E39\u0E15 Void",
+    shortName: "\u0E2D\u0E2A\u0E39\u0E23/\u0E20\u0E39\u0E15 Void",
+    name: "\u0E40\u0E1C\u0E48\u0E32\u0E2D\u0E2A\u0E39\u0E23\u0E15\u0E33\u0E19\u0E32\u0E19\u0E41\u0E25\u0E30\u0E20\u0E39\u0E15 Void (Mythic & Void Spirit)",
+    icon: "\u{1F52E}",
+    color: "#ba68c8",
+    description: "\u0E2D\u0E2A\u0E39\u0E23\u0E25\u0E39\u0E01\u0E1C\u0E2A\u0E21\u0E02\u0E49\u0E32\u0E21\u0E40\u0E1C\u0E48\u0E32\u0E1E\u0E31\u0E19\u0E18\u0E38\u0E4C\u0E43\u0E19\u0E15\u0E33\u0E19\u0E32\u0E19 \u0E41\u0E25\u0E30\u0E20\u0E39\u0E15\u0E18\u0E32\u0E15\u0E38/\u0E42\u0E01\u0E40\u0E25\u0E21/\u0E2A\u0E44\u0E25\u0E21\u0E4C/\u0E1E\u0E24\u0E01\u0E29\u0E32 Void (\u0E01\u0E34\u0E40\u0E25\u0E19 \u0E44\u0E04\u0E40\u0E21\u0E23\u0E32 \u0E41\u0E21\u0E19\u0E15\u0E34\u0E04\u0E2D\u0E23\u0E4C \u0E40\u0E1A\u0E2E\u0E35\u0E21\u0E2D\u0E18 \u0E2D\u0E31\u0E21\u0E21\u0E34\u0E15 \u0E2A\u0E44\u0E25\u0E21\u0E4C \u0E27\u0E34\u0E2A\u0E1B\u0E4C)",
+    resonanceTitle: "\u0E21\u0E19\u0E15\u0E23\u0E32\u0E2D\u0E2A\u0E39\u0E23\u0E21\u0E32\u0E22\u0E32 (Spirit \xD72)",
+    resonanceDesc: "\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22\u0E40\u0E23\u0E34\u0E48\u0E21\u0E15\u0E49\u0E19 +10, \u0E14\u0E32\u0E40\u0E21\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 +8%",
+    badgeHtml: '<span class="pet-tribe-badge tribe-spirit" title="\u0E40\u0E1C\u0E48\u0E32\u0E2D\u0E2A\u0E39\u0E23\u0E15\u0E33\u0E19\u0E32\u0E19\u0E41\u0E25\u0E30\u0E20\u0E39\u0E15 Void (Mythic & Void Spirit)">\u{1F52E} \u0E2D\u0E2A\u0E39\u0E23/\u0E20\u0E39\u0E15</span>'
+  }
+};
+function getTribeInfo(tribe) {
+  const key = tribe?.toLowerCase();
+  if (key && key in TRIBE_INFO_MAP) {
+    return TRIBE_INFO_MAP[key];
+  }
+  return TRIBE_INFO_MAP.beast;
+}
+var DEFAULT_RESONANCE_BASE = {
+  hpMult: 1,
+  atkMult: 1,
+  defMult: 1,
+  spdMult: 1,
+  spdBonus: 0,
+  spBonus: 0,
+  spRegenPerTurn: 0,
+  criBonus: 0,
+  criDmgBonus: 0,
+  abBonus: 0,
+  fleeBonus: 0,
+  hitBonus: 0,
+  statusResistPct: 0,
+  statusChanceBonus: 0,
+  startGaugeBonus: 0,
+  signatureDmgMult: 1
+};
+var SAME_TRIBE_MODIFIERS = {
+  predator: { criBonus: 6, abBonus: 6 },
+  beast: { hpMult: 1.08, defMult: 1.06 },
+  avian: { spdBonus: 8, fleeBonus: 6 },
+  aquatic: { spBonus: 12, spRegenPerTurn: 2 },
+  reptile: { criDmgBonus: 0.12, statusResistPct: 0.1 },
+  insect: { hitBonus: 10, statusChanceBonus: 0.06 },
+  spirit: { startGaugeBonus: 10, signatureDmgMult: 1.08 }
+};
+function computeTeamTribeResonance(tribeA, tribeB) {
+  if (!tribeA || !tribeB) return null;
+  const infoA = getTribeInfo(tribeA);
+  const infoB = getTribeInfo(tribeB);
+  if (infoA.tribe === infoB.tribe) {
+    const mods = SAME_TRIBE_MODIFIERS[infoA.tribe];
+    return {
+      ...DEFAULT_RESONANCE_BASE,
+      ...mods,
+      mode: "same_tribe",
+      tribe: infoA.tribe,
+      title: infoA.resonanceTitle,
+      description: infoA.resonanceDesc,
+      icon: infoA.icon
+    };
+  }
+  return {
+    ...DEFAULT_RESONANCE_BASE,
+    mode: "mixed_tribe",
+    title: "\u0E1C\u0E2A\u0E32\u0E19\u0E15\u0E48\u0E32\u0E07\u0E40\u0E1C\u0E48\u0E32 (Mixed Synergy)",
+    description: "HP +3%, ATK +3%, DEF +3%, SPD +3%",
+    icon: "\u{1F310}",
+    hpMult: 1.03,
+    atkMult: 1.03,
+    defMult: 1.03,
+    spdMult: 1.03
+  };
+}
+
+// src/engine/equipment_manager.ts
+var HERO_NAME_MAP = new Map(
+  heroes_default.heroes.map((h) => [h.id, h.name])
+);
+var TRIBE_DMG_BONUS_CAP_PCT = 50;
+var TRIBE_DMG_RED_CAP_PCT = 45;
+var SIZE_DMG_BONUS_CAP_PCT = 40;
+var SIZE_DMG_RED_CAP_PCT = 40;
+var ACCESSORY_SETS = {
+  roaring_beast: {
+    setId: "roaring_beast",
+    name: "\u0E40\u0E0B\u0E47\u0E15\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C\u0E04\u0E33\u0E23\u0E32\u0E21 (Roaring Beast)",
+    description2pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 CRI Rate +15%",
+    description4pc: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E42\u0E08\u0E21\u0E15\u0E35\u0E15\u0E34\u0E14\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 (Ignore DEF) \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E35\u0E01 25% (\u0E1E\u0E23\u0E49\u0E2D\u0E21 ATK +30, \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 +25%)",
+    stats2pc: { cri: 15 },
+    stats4pc: { armorBreak: 25, atk: 30 }
+  },
+  forest_guardian: {
+    setId: "forest_guardian",
+    name: "\u0E40\u0E0B\u0E47\u0E15\u0E1C\u0E39\u0E49\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C\u0E1B\u0E48\u0E32\u0E25\u0E36\u0E01 (Forest Guardian)",
+    description2pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 Max HP +200",
+    description4pc: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E2A\u0E19\u0E32\u0E21\u0E23\u0E1A \u0E01\u0E32\u0E07\u0E21\u0E48\u0E32\u0E19\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19 25% Max HP \u0E19\u0E32\u0E19 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 (\u0E1E\u0E23\u0E49\u0E2D\u0E21 DEF +40, \u0E1A\u0E25\u0E47\u0E2D\u0E01 +20%)",
+    stats2pc: { maxHp: 200 },
+    stats4pc: { def: 40, block: 20 }
+  },
+  zephyr_swift: {
+    setId: "zephyr_swift",
+    name: "\u0E40\u0E0B\u0E47\u0E15\u0E27\u0E32\u0E22\u0E38\u0E1E\u0E23\u0E34\u0E1A\u0E15\u0E32 (Zephyr Swift)",
+    description2pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27 SPD +18",
+    description4pc: "\u0E40\u0E1B\u0E34\u0E14\u0E09\u0E32\u0E01\u0E15\u0E48\u0E2D\u0E2A\u0E39\u0E49 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E01\u0E08\u0E17\u0E48\u0E32\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 Signature \u0E17\u0E31\u0E19\u0E17\u0E35 +25% (\u0E1E\u0E23\u0E49\u0E2D\u0E21 SPD +25, \u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01 +20)",
+    stats2pc: { spd: 18 },
+    stats4pc: { spd: 25, flee: 20 }
+  },
+  titan_granite: {
+    setId: "titan_granite",
+    name: "\u0E40\u0E0B\u0E47\u0E15\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E28\u0E34\u0E25\u0E32\u0E44\u0E17\u0E17\u0E31\u0E19 (Titan Granite)",
+    description2pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19 DEF +25",
+    description4pc: "\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E04\u0E27\u0E1A\u0E04\u0E38\u0E21\u0E1C\u0E34\u0E14\u0E1B\u0E01\u0E15\u0E34 (CC Resistance) +35% (\u0E1E\u0E23\u0E49\u0E2D\u0E21 DEF +50, \u0E1A\u0E25\u0E47\u0E2D\u0E01 +25%)",
+    stats2pc: { def: 25 },
+    stats4pc: { def: 50, block: 25 }
+  },
+  abyssal_leviathan: {
+    setId: "abyssal_leviathan",
+    name: "\u0E40\u0E0B\u0E47\u0E15\u0E40\u0E25\u0E40\u0E27\u0E35\u0E22\u0E18\u0E32\u0E19\u0E2A\u0E21\u0E38\u0E17\u0E23\u0E25\u0E36\u0E01 (Abyssal Leviathan)",
+    description2pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 Max SP +30 \u0E41\u0E25\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19 DEF +20",
+    description4pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35 ATK +35, Max SP +40 \u0E41\u0E25\u0E30\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 CRI Rate +12%",
+    stats2pc: { maxSp: 30, def: 20 },
+    stats4pc: { atk: 35, maxSp: 40, cri: 12 }
+  },
+  celestial_dragon: {
+    setId: "celestial_dragon",
+    name: "\u0E40\u0E0B\u0E47\u0E15\u0E21\u0E31\u0E07\u0E01\u0E23\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Celestial Dragon)",
+    description2pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35 ATK +45 \u0E41\u0E25\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 Max HP +250",
+    description4pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 CRI Rate +20%, CRI DMG +40% \u0E41\u0E25\u0E30\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 Armor Break +20%",
+    stats2pc: { atk: 45, maxHp: 250 },
+    stats4pc: { cri: 20, criDmg: 40, armorBreak: 20 }
+  },
+  primordial_behemoth: {
+    setId: "primordial_behemoth",
+    name: "\u0E40\u0E0B\u0E47\u0E15\u0E40\u0E1A\u0E2E\u0E35\u0E21\u0E2D\u0E18\u0E1E\u0E2A\u0E38\u0E18\u0E32\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Primordial Behemoth)",
+    description2pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 Max HP +350 \u0E41\u0E25\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19 DEF +40",
+    description4pc: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1A\u0E25\u0E47\u0E2D\u0E01 Block +30%, Max HP +300 \u0E41\u0E25\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19 DEF +50",
+    stats2pc: { maxHp: 350, def: 40 },
+    stats4pc: { block: 30, maxHp: 300, def: 50 }
+  }
+};
+var ACCESSORY_TEMPLATES = {
+  // --- Starter Standalone Accessories ---
+  acc_bracelet_leather: {
+    defId: "acc_bracelet_leather",
+    name: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E14\u0E34\u0E1A",
+    slotType: "bracelet",
+    rarity: "B",
+    baseStats: { atk: 12, def: 5 },
+    icon: "\u{1F9BE}",
+    description: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E1E\u0E37\u0E49\u0E19\u0E10\u0E32\u0E19 \u0E21\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E01\u0E23\u0E30\u0E0A\u0E31\u0E1A\u0E41\u0E25\u0E30\u0E1E\u0E25\u0E30\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E1A\u0E37\u0E49\u0E2D\u0E07\u0E15\u0E49\u0E19"
+  },
+  acc_necklace_wood: {
+    defId: "acc_necklace_wood",
+    name: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E23\u0E49\u0E2D\u0E22\u0E25\u0E39\u0E01\u0E1B\u0E31\u0E14\u0E44\u0E21\u0E49\u0E1E\u0E07\u0E44\u0E1E\u0E23",
+    slotType: "necklace",
+    rarity: "B",
+    baseStats: { maxHp: 100, maxSp: 10 },
+    icon: "\u{1F4FF}",
+    description: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E23\u0E49\u0E2D\u0E22\u0E25\u0E39\u0E01\u0E1B\u0E31\u0E14\u0E44\u0E21\u0E49\u0E0A\u0E48\u0E27\u0E22\u0E43\u0E2B\u0E49\u0E08\u0E34\u0E15\u0E43\u0E08\u0E2A\u0E07\u0E1A\u0E19\u0E34\u0E48\u0E07\u0E41\u0E25\u0E30\u0E2B\u0E25\u0E48\u0E2D\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15"
+  },
+  acc_ring_copper_left: {
+    defId: "acc_ring_copper_left",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E17\u0E2D\u0E07\u0E41\u0E14\u0E07\u0E2A\u0E31\u0E0D\u0E0A\u0E32\u0E15\u0E0D\u0E32\u0E13",
+    slotType: "ring",
+    rarity: "B",
+    baseStats: { spd: 6, hit: 8 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E17\u0E2D\u0E07\u0E41\u0E14\u0E07\u0E40\u0E01\u0E48\u0E32\u0E2A\u0E25\u0E31\u0E01\u0E25\u0E32\u0E22\u0E0A\u0E48\u0E27\u0E22\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E04\u0E27\u0E32\u0E21\u0E27\u0E48\u0E2D\u0E07\u0E44\u0E27\u0E41\u0E25\u0E30\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33"
+  },
+  acc_ring_copper_right: {
+    defId: "acc_ring_copper_right",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E17\u0E2D\u0E07\u0E41\u0E14\u0E07\u0E04\u0E27\u0E32\u0E21\u0E2D\u0E14\u0E17\u0E19",
+    slotType: "ring",
+    rarity: "B",
+    baseStats: { def: 10, flee: 6 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E17\u0E2D\u0E07\u0E41\u0E14\u0E07\u0E2B\u0E19\u0E31\u0E01\u0E41\u0E19\u0E48\u0E19\u0E0A\u0E48\u0E27\u0E22\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E01\u0E32\u0E23\u0E15\u0E31\u0E49\u0E07\u0E23\u0E31\u0E1A\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01"
+  },
+  // --- Set 1: Roaring Beast (Rank S) ---
+  acc_bracelet_beast: {
+    defId: "acc_bracelet_beast",
+    name: "\u0E01\u0E33\u0E44\u0E25\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C",
+    slotType: "bracelet",
+    rarity: "S",
+    setId: "roaring_beast",
+    baseStats: { atk: 35, armorBreak: 10 },
+    icon: "\u{1F9BE}",
+    description: "\u0E01\u0E33\u0E44\u0E25\u0E02\u0E49\u0E2D\u0E40\u0E17\u0E49\u0E32\u0E2A\u0E25\u0E31\u0E01\u0E25\u0E27\u0E14\u0E25\u0E32\u0E22\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C \u0E21\u0E2D\u0E1A\u0E1E\u0E25\u0E31\u0E07\u0E17\u0E33\u0E25\u0E32\u0E22\u0E25\u0E49\u0E32\u0E07\u0E09\u0E35\u0E01\u0E01\u0E23\u0E30\u0E0A\u0E32\u0E01"
+  },
+  acc_necklace_beast: {
+    defId: "acc_necklace_beast",
+    name: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C\u0E04\u0E33\u0E23\u0E32\u0E21",
+    slotType: "necklace",
+    rarity: "S",
+    setId: "roaring_beast",
+    baseStats: { maxHp: 180, def: 15 },
+    icon: "\u{1F4FF}",
+    description: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E23\u0E49\u0E2D\u0E22\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E2A\u0E37\u0E2D\u0E2A\u0E21\u0E34\u0E07\u0E04\u0E33\u0E23\u0E32\u0E21 \u0E04\u0E2D\u0E22\u0E1B\u0E25\u0E38\u0E01\u0E40\u0E23\u0E49\u0E32\u0E2A\u0E31\u0E0D\u0E0A\u0E32\u0E15\u0E0D\u0E32\u0E13\u0E14\u0E34\u0E1A\u0E43\u0E2B\u0E49\u0E15\u0E37\u0E48\u0E19\u0E15\u0E31\u0E27"
+  },
+  acc_ring_beast_1: {
+    defId: "acc_ring_beast_1",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E15\u0E32\u0E40\u0E2A\u0E37\u0E2D\u0E17\u0E2D\u0E07\u0E04\u0E33",
+    slotType: "ring",
+    rarity: "S",
+    setId: "roaring_beast",
+    baseStats: { spd: 8, cri: 12 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E1D\u0E31\u0E07\u0E2D\u0E31\u0E0D\u0E21\u0E13\u0E35\u0E15\u0E32\u0E40\u0E2A\u0E37\u0E2D \u0E40\u0E1B\u0E25\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E22\u0E21\u0E2D\u0E07\u0E17\u0E30\u0E25\u0E38\u0E08\u0E38\u0E14\u0E15\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E40\u0E2B\u0E22\u0E37\u0E48\u0E2D"
+  },
+  acc_ring_beast_2: {
+    defId: "acc_ring_beast_2",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C\u0E02\u0E32\u0E27",
+    slotType: "ring",
+    rarity: "S",
+    setId: "roaring_beast",
+    baseStats: { criDmg: 20, hit: 10 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C\u0E02\u0E32\u0E27\u0E2B\u0E34\u0E21\u0E32\u0E25\u0E31\u0E22 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E23\u0E38\u0E19\u0E41\u0E23\u0E07\u0E02\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25"
+  },
+  // --- Set 2: Forest Guardian (Rank A) ---
+  acc_bracelet_guardian: {
+    defId: "acc_bracelet_guardian",
+    name: "\u0E01\u0E33\u0E44\u0E25\u0E40\u0E16\u0E32\u0E27\u0E31\u0E25\u0E22\u0E4C\u0E1E\u0E24\u0E01\u0E29\u0E32",
+    slotType: "bracelet",
+    rarity: "A",
+    setId: "forest_guardian",
+    baseStats: { atk: 20, block: 15 },
+    icon: "\u{1F9BE}",
+    description: "\u0E01\u0E33\u0E44\u0E25\u0E2A\u0E32\u0E19\u0E08\u0E32\u0E01\u0E40\u0E16\u0E32\u0E27\u0E31\u0E25\u0E22\u0E4C\u0E1E\u0E31\u0E19\u0E1B\u0E35 \u0E40\u0E2B\u0E19\u0E35\u0E22\u0E27\u0E41\u0E19\u0E48\u0E19\u0E41\u0E25\u0E30\u0E0A\u0E48\u0E27\u0E22\u0E1B\u0E31\u0E14\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35"
+  },
+  acc_necklace_guardian: {
+    defId: "acc_necklace_guardian",
+    name: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E21\u0E23\u0E01\u0E15\u0E44\u0E1E\u0E23\u0E2A\u0E13\u0E11\u0E4C",
+    slotType: "necklace",
+    rarity: "A",
+    setId: "forest_guardian",
+    baseStats: { maxHp: 250, def: 25 },
+    icon: "\u{1F4FF}",
+    description: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E04\u0E2D\u0E1D\u0E31\u0E07\u0E1C\u0E25\u0E36\u0E01\u0E21\u0E23\u0E01\u0E15\u0E41\u0E2B\u0E48\u0E07\u0E1B\u0E48\u0E32\u0E14\u0E36\u0E01\u0E14\u0E33\u0E1A\u0E23\u0E23\u0E1E\u0E4C \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E21\u0E2B\u0E32\u0E28\u0E32\u0E25"
+  },
+  acc_ring_guardian_1: {
+    defId: "acc_ring_guardian_1",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E28\u0E34\u0E25\u0E32\u0E1E\u0E24\u0E01\u0E29\u0E32",
+    slotType: "ring",
+    rarity: "A",
+    setId: "forest_guardian",
+    baseStats: { def: 20, flee: 10 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E2B\u0E34\u0E19\u0E41\u0E01\u0E30\u0E2A\u0E25\u0E31\u0E01\u0E25\u0E27\u0E14\u0E25\u0E32\u0E22\u0E15\u0E49\u0E19\u0E44\u0E21\u0E49\u0E43\u0E2B\u0E0D\u0E48 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E21\u0E31\u0E48\u0E19\u0E04\u0E07\u0E43\u0E19\u0E01\u0E32\u0E23\u0E22\u0E37\u0E19\u0E2B\u0E22\u0E31\u0E14"
+  },
+  acc_ring_guardian_2: {
+    defId: "acc_ring_guardian_2",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E2B\u0E22\u0E14\u0E19\u0E49\u0E33\u0E04\u0E49\u0E32\u0E07\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C",
+    slotType: "ring",
+    rarity: "A",
+    setId: "forest_guardian",
+    baseStats: { maxSp: 25, block: 10 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E41\u0E01\u0E30\u0E2A\u0E25\u0E31\u0E01\u0E23\u0E39\u0E1B\u0E2B\u0E22\u0E14\u0E19\u0E49\u0E33\u0E04\u0E49\u0E32\u0E07 \u0E04\u0E2D\u0E22\u0E1F\u0E37\u0E49\u0E19\u0E04\u0E37\u0E19\u0E1E\u0E25\u0E31\u0E07\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13\u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19"
+  },
+  // --- Set 3: Zephyr Swift (Rank A) ---
+  acc_bracelet_zephyr: {
+    defId: "acc_bracelet_zephyr",
+    name: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E02\u0E19\u0E19\u0E01\u0E27\u0E32\u0E22\u0E38",
+    slotType: "bracelet",
+    rarity: "A",
+    setId: "zephyr_swift",
+    baseStats: { atk: 22, spd: 10 },
+    icon: "\u{1F9BE}",
+    description: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E02\u0E19\u0E19\u0E01\u0E2D\u0E34\u0E19\u0E17\u0E23\u0E35\u0E1E\u0E32\u0E22\u0E38 \u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27\u0E44\u0E14\u0E49\u0E23\u0E27\u0E14\u0E40\u0E23\u0E47\u0E27\u0E14\u0E31\u0E48\u0E07\u0E2A\u0E32\u0E22\u0E25\u0E21"
+  },
+  acc_necklace_zephyr: {
+    defId: "acc_necklace_zephyr",
+    name: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E2A\u0E32\u0E22\u0E25\u0E21\u0E01\u0E39\u0E48\u0E23\u0E49\u0E2D\u0E07",
+    slotType: "necklace",
+    rarity: "A",
+    setId: "zephyr_swift",
+    baseStats: { maxHp: 150, spd: 8 },
+    icon: "\u{1F4FF}",
+    description: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E04\u0E2D\u0E23\u0E49\u0E2D\u0E22\u0E25\u0E39\u0E01\u0E1B\u0E31\u0E14\u0E2A\u0E32\u0E22\u0E25\u0E21 \u0E1C\u0E2A\u0E32\u0E19\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30\u0E01\u0E49\u0E32\u0E27\u0E27\u0E34\u0E48\u0E07\u0E43\u0E2B\u0E49\u0E40\u0E1A\u0E32\u0E2B\u0E27\u0E34\u0E27"
+  },
+  acc_ring_zephyr_1: {
+    defId: "acc_ring_zephyr_1",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E1E\u0E32\u0E22\u0E38\u0E2B\u0E21\u0E38\u0E19\u0E27\u0E19",
+    slotType: "ring",
+    rarity: "A",
+    setId: "zephyr_swift",
+    baseStats: { spd: 14, flee: 15 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E2A\u0E25\u0E31\u0E01\u0E2D\u0E31\u0E01\u0E02\u0E23\u0E30\u0E1E\u0E32\u0E22\u0E38 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E04\u0E25\u0E48\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01"
+  },
+  acc_ring_zephyr_2: {
+    defId: "acc_ring_zephyr_2",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E04\u0E30\u0E19\u0E2D\u0E07",
+    slotType: "ring",
+    rarity: "A",
+    setId: "zephyr_swift",
+    baseStats: { spd: 12, hit: 15 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E2A\u0E16\u0E34\u0E15 \u0E0A\u0E48\u0E27\u0E22\u0E43\u0E2B\u0E49\u0E2A\u0E32\u0E22\u0E15\u0E32\u0E09\u0E31\u0E1A\u0E44\u0E27\u0E41\u0E25\u0E30\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33\u0E2A\u0E39\u0E07"
+  },
+  // --- Set 4: Titan Granite (Rank B) ---
+  acc_bracelet_titan: {
+    defId: "acc_bracelet_titan",
+    name: "\u0E01\u0E33\u0E44\u0E25\u0E2B\u0E34\u0E19\u0E1C\u0E32\u0E1E\u0E31\u0E19\u0E1B\u0E35",
+    slotType: "bracelet",
+    rarity: "B",
+    setId: "titan_granite",
+    baseStats: { def: 18, block: 10 },
+    icon: "\u{1F9BE}",
+    description: "\u0E01\u0E33\u0E44\u0E25\u0E28\u0E34\u0E25\u0E32\u0E41\u0E01\u0E23\u0E19\u0E34\u0E15\u0E2B\u0E19\u0E31\u0E01\u0E41\u0E19\u0E48\u0E19 \u0E17\u0E19\u0E17\u0E32\u0E19\u0E15\u0E48\u0E2D\u0E41\u0E23\u0E07\u0E01\u0E23\u0E30\u0E41\u0E17\u0E01"
+  },
+  acc_necklace_titan: {
+    defId: "acc_necklace_titan",
+    name: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E28\u0E34\u0E25\u0E32\u0E17\u0E21\u0E34\u0E2C",
+    slotType: "necklace",
+    rarity: "B",
+    setId: "titan_granite",
+    baseStats: { maxHp: 160, def: 15 },
+    icon: "\u{1F4FF}",
+    description: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E04\u0E2D\u0E2B\u0E34\u0E19\u0E20\u0E39\u0E40\u0E02\u0E32\u0E44\u0E1F \u0E40\u0E2A\u0E23\u0E34\u0E21\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E19\u0E32\u0E17\u0E19\u0E17\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E18\u0E23\u0E23\u0E21\u0E0A\u0E32\u0E15\u0E34"
+  },
+  acc_ring_titan_1: {
+    defId: "acc_ring_titan_1",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E41\u0E01\u0E48\u0E19\u0E1B\u0E10\u0E1E\u0E35",
+    slotType: "ring",
+    rarity: "B",
+    setId: "titan_granite",
+    baseStats: { def: 12, block: 8 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E2B\u0E34\u0E19\u0E41\u0E23\u0E48\u0E14\u0E34\u0E1A \u0E0A\u0E48\u0E27\u0E22\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E01\u0E33\u0E25\u0E31\u0E07\u0E43\u0E19\u0E01\u0E32\u0E23\u0E15\u0E31\u0E49\u0E07\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E1B\u0E31\u0E14\u0E1B\u0E49\u0E2D\u0E07"
+  },
+  acc_ring_titan_2: {
+    defId: "acc_ring_titan_2",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E41\u0E23\u0E48\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E44\u0E2B\u0E25",
+    slotType: "ring",
+    rarity: "B",
+    setId: "titan_granite",
+    baseStats: { maxHp: 120, def: 10 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E42\u0E25\u0E2B\u0E30\u0E18\u0E23\u0E23\u0E21\u0E0A\u0E32\u0E15\u0E34\u0E43\u0E15\u0E49\u0E1E\u0E34\u0E20\u0E1E \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E16\u0E36\u0E01\u0E17\u0E19"
+  },
+  // --- Set 5: Abyssal Leviathan (Rank S) ---
+  acc_bracelet_leviathan: {
+    defId: "acc_bracelet_leviathan",
+    name: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E40\u0E01\u0E25\u0E47\u0E14\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E21\u0E38\u0E17\u0E23",
+    slotType: "bracelet",
+    rarity: "S",
+    setId: "abyssal_leviathan",
+    baseStats: { atk: 32, maxSp: 20 },
+    icon: "\u{1F9BE}",
+    description: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E2A\u0E25\u0E31\u0E01\u0E40\u0E01\u0E25\u0E47\u0E14\u0E2D\u0E2A\u0E39\u0E23\u0E43\u0E15\u0E49\u0E2A\u0E21\u0E38\u0E17\u0E23\u0E25\u0E36\u0E01 \u0E0A\u0E48\u0E27\u0E22\u0E1F\u0E37\u0E49\u0E19\u0E04\u0E37\u0E19\u0E41\u0E25\u0E30\u0E2B\u0E25\u0E48\u0E2D\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19 SP"
+  },
+  acc_necklace_leviathan: {
+    defId: "acc_necklace_leviathan",
+    name: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E1C\u0E25\u0E36\u0E01\u0E27\u0E32\u0E23\u0E35\u0E2D\u0E40\u0E27\u0E08\u0E35",
+    slotType: "necklace",
+    rarity: "S",
+    setId: "abyssal_leviathan",
+    baseStats: { maxHp: 220, maxSp: 35 },
+    icon: "\u{1F4FF}",
+    description: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E04\u0E2D\u0E2B\u0E49\u0E2D\u0E22\u0E1C\u0E25\u0E36\u0E01\u0E19\u0E49\u0E33\u0E41\u0E02\u0E47\u0E07\u0E2D\u0E40\u0E27\u0E08\u0E35\u0E43\u0E15\u0E49\u0E01\u0E49\u0E19\u0E21\u0E2B\u0E32\u0E2A\u0E21\u0E38\u0E17\u0E23 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E41\u0E25\u0E30\u0E2A\u0E21\u0E32\u0E18\u0E34\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14"
+  },
+  acc_ring_leviathan_1: {
+    defId: "acc_ring_leviathan_1",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E01\u0E23\u0E30\u0E41\u0E2A\u0E19\u0E49\u0E33\u0E27\u0E19",
+    slotType: "ring",
+    rarity: "S",
+    setId: "abyssal_leviathan",
+    baseStats: { spd: 10, hit: 15, flee: 12 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E2A\u0E30\u0E01\u0E14\u0E1E\u0E25\u0E31\u0E07\u0E19\u0E49\u0E33\u0E27\u0E19 \u0E0A\u0E48\u0E27\u0E22\u0E43\u0E2B\u0E49\u0E01\u0E32\u0E23\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27\u0E44\u0E2B\u0E25\u0E25\u0E37\u0E48\u0E19\u0E41\u0E25\u0E30\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01\u0E04\u0E21\u0E0A\u0E31\u0E14"
+  },
+  acc_ring_leviathan_2: {
+    defId: "acc_ring_leviathan_2",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E44\u0E02\u0E48\u0E21\u0E38\u0E01\u0E14\u0E33\u0E21\u0E2B\u0E32\u0E1E\u0E32\u0E22\u0E38",
+    slotType: "ring",
+    rarity: "S",
+    setId: "abyssal_leviathan",
+    baseStats: { cri: 12, maxSp: 15, criDmg: 15 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E44\u0E02\u0E48\u0E21\u0E38\u0E01\u0E14\u0E33\u0E14\u0E36\u0E01\u0E14\u0E33\u0E1A\u0E23\u0E23\u0E1E\u0E4C \u0E40\u0E2A\u0E23\u0E34\u0E21\u0E04\u0E27\u0E32\u0E21\u0E41\u0E23\u0E07\u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E16\u0E35\u0E48\u0E43\u0E19\u0E01\u0E32\u0E23\u0E08\u0E39\u0E48\u0E42\u0E08\u0E21\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25"
+  },
+  // --- Set 6: Celestial Dragon (Rank SS - Mythical) ---
+  acc_bracelet_dragon: {
+    defId: "acc_bracelet_dragon",
+    name: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E40\u0E01\u0E25\u0E47\u0E14\u0E21\u0E31\u0E07\u0E01\u0E23\u0E17\u0E2D\u0E07",
+    slotType: "bracelet",
+    rarity: "SS",
+    setId: "celestial_dragon",
+    baseStats: { atk: 55, armorBreak: 15, block: 10 },
+    icon: "\u{1F9BE}",
+    description: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E40\u0E01\u0E25\u0E47\u0E14\u0E21\u0E31\u0E07\u0E01\u0E23\u0E17\u0E2D\u0E07\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C \u0E1E\u0E25\u0E31\u0E07\u0E17\u0E33\u0E25\u0E32\u0E22\u0E25\u0E49\u0E32\u0E07\u0E17\u0E30\u0E25\u0E27\u0E07\u0E17\u0E30\u0E25\u0E38\u0E17\u0E38\u0E01\u0E41\u0E19\u0E27\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19"
+  },
+  acc_necklace_dragon: {
+    defId: "acc_necklace_dragon",
+    name: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E21\u0E38\u0E01\u0E14\u0E27\u0E07\u0E15\u0E32\u0E21\u0E31\u0E07\u0E01\u0E23\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C",
+    slotType: "necklace",
+    rarity: "SS",
+    setId: "celestial_dragon",
+    baseStats: { maxHp: 400, maxSp: 30, def: 35 },
+    icon: "\u{1F4FF}",
+    description: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E23\u0E49\u0E2D\u0E22\u0E28\u0E34\u0E25\u0E32\u0E14\u0E27\u0E07\u0E15\u0E32\u0E21\u0E31\u0E07\u0E01\u0E23\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 \u0E2A\u0E48\u0E2D\u0E07\u0E2A\u0E27\u0E48\u0E32\u0E07\u0E1B\u0E01\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E22\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E21\u0E2B\u0E32\u0E28\u0E32\u0E25"
+  },
+  acc_ring_dragon_1: {
+    defId: "acc_ring_dragon_1",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E31\u0E19\u0E40\u0E17\u0E27\u0E30",
+    slotType: "ring",
+    rarity: "SS",
+    setId: "celestial_dragon",
+    baseStats: { spd: 20, cri: 18, hit: 20 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E31\u0E19 \u0E1E\u0E25\u0E38\u0E48\u0E07\u0E1E\u0E25\u0E48\u0E32\u0E19\u0E14\u0E49\u0E27\u0E22\u0E1E\u0E25\u0E31\u0E07\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E41\u0E25\u0E30\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E15\u0E33\u0E19\u0E32\u0E19"
+  },
+  acc_ring_dragon_2: {
+    defId: "acc_ring_dragon_2",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E2D\u0E21\u0E15\u0E30\u0E21\u0E31\u0E07\u0E01\u0E23",
+    slotType: "ring",
+    rarity: "SS",
+    setId: "celestial_dragon",
+    baseStats: { criDmg: 35, def: 25, flee: 15 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E2D\u0E21\u0E15\u0E30\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E23\u0E38\u0E19\u0E41\u0E23\u0E07\u0E02\u0E2D\u0E07\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E21\u0E2B\u0E32\u0E28\u0E32\u0E25"
+  },
+  // --- Set 7: Primordial Behemoth (Rank SS - Mythical) ---
+  acc_bracelet_behemoth: {
+    defId: "acc_bracelet_behemoth",
+    name: "\u0E01\u0E33\u0E44\u0E25\u0E28\u0E34\u0E25\u0E32\u0E42\u0E25\u0E01\u0E31\u0E19\u0E15\u0E23\u0E4C\u0E40\u0E1A\u0E2E\u0E35\u0E21\u0E2D\u0E18",
+    slotType: "bracelet",
+    rarity: "SS",
+    setId: "primordial_behemoth",
+    baseStats: { atk: 40, block: 25, def: 20 },
+    icon: "\u{1F9BE}",
+    description: "\u0E01\u0E33\u0E44\u0E25\u0E2B\u0E25\u0E2D\u0E21\u0E08\u0E32\u0E01\u0E41\u0E01\u0E48\u0E19\u0E28\u0E34\u0E25\u0E32\u0E40\u0E1A\u0E2E\u0E35\u0E21\u0E2D\u0E18 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E30\u0E01\u0E33\u0E25\u0E31\u0E07\u0E41\u0E25\u0E30\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E01\u0E32\u0E23\u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14"
+  },
+  acc_necklace_behemoth: {
+    defId: "acc_necklace_behemoth",
+    name: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E2B\u0E31\u0E27\u0E43\u0E08\u0E41\u0E1C\u0E48\u0E19\u0E14\u0E34\u0E19\u0E40\u0E1A\u0E2E\u0E35\u0E21\u0E2D\u0E18",
+    slotType: "necklace",
+    rarity: "SS",
+    setId: "primordial_behemoth",
+    baseStats: { maxHp: 550, def: 55 },
+    icon: "\u{1F4FF}",
+    description: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E1C\u0E25\u0E36\u0E01\u0E41\u0E01\u0E48\u0E19\u0E42\u0E25\u0E01 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E17\u0E19\u0E17\u0E32\u0E19\u0E1B\u0E23\u0E30\u0E14\u0E38\u0E08\u0E20\u0E39\u0E1C\u0E32\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E2A\u0E31\u0E48\u0E19\u0E04\u0E25\u0E2D\u0E19"
+  },
+  acc_ring_behemoth_1: {
+    defId: "acc_ring_behemoth_1",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E41\u0E01\u0E19\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E1B\u0E10\u0E1E\u0E35",
+    slotType: "ring",
+    rarity: "SS",
+    setId: "primordial_behemoth",
+    baseStats: { def: 35, block: 15, maxSp: 25 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E41\u0E23\u0E48\u0E18\u0E32\u0E15\u0E38\u0E42\u0E1A\u0E23\u0E32\u0E13\u0E43\u0E15\u0E49\u0E1E\u0E34\u0E20\u0E1E \u0E40\u0E2A\u0E23\u0E34\u0E21\u0E04\u0E27\u0E32\u0E21\u0E41\u0E01\u0E23\u0E48\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E1F\u0E37\u0E49\u0E19\u0E1E\u0E25\u0E31\u0E07"
+  },
+  acc_ring_behemoth_2: {
+    defId: "acc_ring_behemoth_2",
+    name: "\u0E41\u0E2B\u0E27\u0E19\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E28\u0E34\u0E25\u0E32\u0E14\u0E36\u0E01\u0E14\u0E33\u0E1A\u0E23\u0E23\u0E1E\u0E4C",
+    slotType: "ring",
+    rarity: "SS",
+    setId: "primordial_behemoth",
+    baseStats: { maxHp: 300, def: 30, flee: 10 },
+    icon: "\u{1F48D}",
+    description: "\u0E41\u0E2B\u0E27\u0E19\u0E2B\u0E34\u0E19\u0E2B\u0E25\u0E2D\u0E21\u0E40\u0E2B\u0E25\u0E27\u0E41\u0E01\u0E23\u0E48\u0E07 \u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E22\u0E37\u0E19\u0E2B\u0E22\u0E31\u0E14\u0E43\u0E19\u0E2A\u0E19\u0E32\u0E21\u0E23\u0E1A\u0E22\u0E32\u0E27\u0E19\u0E32\u0E19"
+  }
+};
+function getAccessoryTotalStats(item) {
+  const result = {};
+  const enhanceMult = 1 + Math.max(0, item.enhanceLevel || 0) * 0.08;
+  if (item.baseStats) {
+    for (const [k, v] of Object.entries(item.baseStats)) {
+      if (typeof v === "number") {
+        const key = k;
+        result[key] = Math.round(v * enhanceMult);
+      }
+    }
+  }
+  if (Array.isArray(item.enchants)) {
+    for (const af of item.enchants) {
+      if (!af || typeof af.value !== "number") continue;
+      if (af.statKey === "bonusDmgAgainstTribe" && af.tribeTarget) {
+        if (!result.tribeDamageBonus) result.tribeDamageBonus = {};
+        result.tribeDamageBonus[af.tribeTarget] = (result.tribeDamageBonus[af.tribeTarget] || 0) + af.value;
+        continue;
+      }
+      if (af.statKey === "dmgRedFromTribe" && af.tribeTarget) {
+        if (!result.tribeDamageReduction) result.tribeDamageReduction = {};
+        result.tribeDamageReduction[af.tribeTarget] = (result.tribeDamageReduction[af.tribeTarget] || 0) + af.value;
+        continue;
+      }
+      if (af.statKey === "bonusDmgAgainstSize" && af.sizeTarget) {
+        if (!result.sizeDamageBonus) result.sizeDamageBonus = {};
+        result.sizeDamageBonus[af.sizeTarget] = (result.sizeDamageBonus[af.sizeTarget] || 0) + af.value;
+        continue;
+      }
+      if (af.statKey === "dmgRedFromSize" && af.sizeTarget) {
+        if (!result.sizeDamageReduction) result.sizeDamageReduction = {};
+        result.sizeDamageReduction[af.sizeTarget] = (result.sizeDamageReduction[af.sizeTarget] || 0) + af.value;
+        continue;
+      }
+      if (af.sizeTarget || af.tribeTarget) continue;
+      const statKey = isAccessoryStatKey(af.statKey);
+      if (statKey) {
+        result[statKey] = (result[statKey] || 0) + af.value;
+      }
+    }
+  }
+  return result;
+}
+function isAccessoryStatKey(key) {
+  const validKeys = [
+    "maxHp",
+    "maxSp",
+    "atk",
+    "def",
+    "spd",
+    "hit",
+    "flee",
+    "cri",
+    "criDmg",
+    "armorBreak",
+    "block"
+  ];
+  return validKeys.includes(key) ? key : false;
+}
+function mergePctMap(a, b) {
+  if (!a && !b) return void 0;
+  const out = {};
+  if (a) {
+    for (const [k, v] of Object.entries(a)) {
+      if (typeof v === "number") out[k] = (out[k] || 0) + v;
+    }
+  }
+  if (b) {
+    for (const [k, v] of Object.entries(b)) {
+      if (typeof v === "number") out[k] = (out[k] || 0) + v;
+    }
+  }
+  return out;
+}
+function combineAccessoryStats(target, source) {
+  const combined = { ...target };
+  for (const [k, v] of Object.entries(source)) {
+    if (typeof v === "number") {
+      const key = k;
+      combined[key] = (combined[key] || 0) + v;
+    }
+  }
+  if (source.activeSet2pc || target.activeSet2pc) {
+    combined.activeSet2pc = Array.from(/* @__PURE__ */ new Set([...target.activeSet2pc || [], ...source.activeSet2pc || []]));
+  }
+  if (source.activeSet4pc || target.activeSet4pc) {
+    combined.activeSet4pc = Array.from(/* @__PURE__ */ new Set([...target.activeSet4pc || [], ...source.activeSet4pc || []]));
+  }
+  const tribeBonus = mergePctMap(target.tribeDamageBonus, source.tribeDamageBonus);
+  if (tribeBonus) combined.tribeDamageBonus = tribeBonus;
+  const tribeRed = mergePctMap(target.tribeDamageReduction, source.tribeDamageReduction);
+  if (tribeRed) combined.tribeDamageReduction = tribeRed;
+  const sizeBonus = mergePctMap(target.sizeDamageBonus, source.sizeDamageBonus);
+  if (sizeBonus) combined.sizeDamageBonus = sizeBonus;
+  const sizeRed = mergePctMap(target.sizeDamageReduction, source.sizeDamageReduction);
+  if (sizeRed) combined.sizeDamageReduction = sizeRed;
+  return combined;
+}
+function getHeroEquippedAccessories(heroId, save) {
+  const result = {
+    bracelet: null,
+    necklace: null,
+    ring_left: null,
+    ring_right: null
+  };
+  if (!save || !save.ownedHeroes || !save.ownedHeroes[heroId]) {
+    return result;
+  }
+  const eq = save.ownedHeroes[heroId].equippedAccessories || {};
+  const accInventory = save.inventory.accessories || {};
+  if (eq.bracelet && accInventory[eq.bracelet]) {
+    result.bracelet = accInventory[eq.bracelet];
+  }
+  if (eq.necklace && accInventory[eq.necklace]) {
+    result.necklace = accInventory[eq.necklace];
+  }
+  if (eq.ring_left && accInventory[eq.ring_left]) {
+    result.ring_left = accInventory[eq.ring_left];
+  }
+  if (eq.ring_right && accInventory[eq.ring_right]) {
+    result.ring_right = accInventory[eq.ring_right];
+  }
+  return result;
+}
+function computeActiveSetBonuses(heroEquipped) {
+  const counts = {};
+  for (const slot of Object.values(heroEquipped)) {
+    if (slot && slot.setId) {
+      counts[slot.setId] = (counts[slot.setId] || 0) + 1;
+    }
+  }
+  const activeSets = [];
+  for (const [setId, count] of Object.entries(counts)) {
+    const setCfg = ACCESSORY_SETS[setId];
+    if (setCfg && count >= 2) {
+      activeSets.push({
+        setConfig: setCfg,
+        piecesCount: count,
+        active2pc: count >= 2,
+        active4pc: count >= 4
+      });
+    }
+  }
+  return activeSets;
+}
+function computeHeroEquippedAccessoryStats(heroId, save) {
+  if (!save) return {};
+  const equipped = getHeroEquippedAccessories(heroId, save);
+  let totalStats = {};
+  const heroMeta = heroes_default.heroes.find((h) => h.id === heroId);
+  const heroSize = heroMeta?.size || "M";
+  for (const item of Object.values(equipped)) {
+    if (item) {
+      const itemStats = getAccessoryTotalStats(item);
+      totalStats = combineAccessoryStats(totalStats, itemStats);
+      if (Array.isArray(item.enchants)) {
+        for (const af of item.enchants) {
+          if (af && af.sizeTarget && af.sizeTarget === heroSize) {
+            const statKey = isAccessoryStatKey(af.statKey);
+            if (statKey) {
+              totalStats[statKey] = (totalStats[statKey] || 0) + af.value;
+            }
+            if (af.secondaryStatKey && af.secondaryValue) {
+              const secKey = isAccessoryStatKey(af.secondaryStatKey);
+              if (secKey) {
+                totalStats[secKey] = (totalStats[secKey] || 0) + af.secondaryValue;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  const activeSets = computeActiveSetBonuses(equipped);
+  for (const setInfo of activeSets) {
+    if (setInfo.active2pc && setInfo.setConfig.stats2pc) {
+      totalStats = combineAccessoryStats(totalStats, setInfo.setConfig.stats2pc);
+      if (!totalStats.activeSet2pc) totalStats.activeSet2pc = [];
+      if (!totalStats.activeSet2pc.includes(setInfo.setConfig.setId)) {
+        totalStats.activeSet2pc.push(setInfo.setConfig.setId);
+      }
+    }
+    if (setInfo.active4pc && setInfo.setConfig.stats4pc) {
+      totalStats = combineAccessoryStats(totalStats, setInfo.setConfig.stats4pc);
+      if (!totalStats.activeSet4pc) totalStats.activeSet4pc = [];
+      if (!totalStats.activeSet4pc.includes(setInfo.setConfig.setId)) {
+        totalStats.activeSet4pc.push(setInfo.setConfig.setId);
+      }
+    }
+  }
+  if (totalStats.tribeDamageBonus) {
+    for (const k of Object.keys(totalStats.tribeDamageBonus)) {
+      totalStats.tribeDamageBonus[k] = Math.min(TRIBE_DMG_BONUS_CAP_PCT, Math.max(0, totalStats.tribeDamageBonus[k] || 0));
+    }
+  }
+  if (totalStats.tribeDamageReduction) {
+    for (const k of Object.keys(totalStats.tribeDamageReduction)) {
+      totalStats.tribeDamageReduction[k] = Math.min(TRIBE_DMG_RED_CAP_PCT, Math.max(0, totalStats.tribeDamageReduction[k] || 0));
+    }
+  }
+  if (totalStats.sizeDamageBonus) {
+    for (const k of Object.keys(totalStats.sizeDamageBonus)) {
+      totalStats.sizeDamageBonus[k] = Math.min(SIZE_DMG_BONUS_CAP_PCT, Math.max(0, totalStats.sizeDamageBonus[k] || 0));
+    }
+  }
+  if (totalStats.sizeDamageReduction) {
+    for (const k of Object.keys(totalStats.sizeDamageReduction)) {
+      totalStats.sizeDamageReduction[k] = Math.min(SIZE_DMG_RED_CAP_PCT, Math.max(0, totalStats.sizeDamageReduction[k] || 0));
+    }
+  }
+  return totalStats;
+}
+function computeHeroSizeEnchantModifiers(heroId, targetSize = "M", save) {
+  let bonusDmg = 0;
+  let dmgRed = 0;
+  if (!save) return { bonusDmgMultiplier: 1, damageReductionMultiplier: 1 };
+  const equipped = getHeroEquippedAccessories(heroId, save);
+  for (const item of Object.values(equipped)) {
+    if (!item || !Array.isArray(item.enchants)) continue;
+    for (const af of item.enchants) {
+      if (af.statKey === "bonusDmgAgainstSize" && af.sizeTarget === targetSize) {
+        bonusDmg += af.value;
+      }
+      if (af.statKey === "dmgRedFromSize" && af.sizeTarget === targetSize) {
+        dmgRed += af.value;
+      }
+    }
+  }
+  const cappedBonus = Math.min(SIZE_DMG_BONUS_CAP_PCT, Math.max(0, bonusDmg));
+  const cappedRed = Math.min(SIZE_DMG_RED_CAP_PCT, Math.max(0, dmgRed));
+  return {
+    bonusDmgMultiplier: 1 + cappedBonus / 100,
+    damageReductionMultiplier: Math.max(0.1, 1 - cappedRed / 100)
+  };
+}
+function computeHeroTribeEnchantModifiers(heroId, targetTribe = "beast", save) {
+  if (!save) {
+    return { bonusDmgPct: 0, dmgRedPct: 0, bonusDmgMultiplier: 1, damageReductionMultiplier: 1 };
+  }
+  const stats = computeHeroEquippedAccessoryStats(heroId, save);
+  const bonusDmgPct = Math.min(TRIBE_DMG_BONUS_CAP_PCT, Math.max(0, stats.tribeDamageBonus?.[targetTribe] || 0));
+  const dmgRedPct = Math.min(TRIBE_DMG_RED_CAP_PCT, Math.max(0, stats.tribeDamageReduction?.[targetTribe] || 0));
+  return {
+    bonusDmgPct,
+    dmgRedPct,
+    bonusDmgMultiplier: 1 + bonusDmgPct / 100,
+    damageReductionMultiplier: Math.max(0.1, 1 - dmgRedPct / 100)
+  };
+}
+function computeEquipmentCombatModifiers(attackerStats, defenderTribe, defenderSize, defenderStats, attackerTribe, attackerSize) {
+  const defTribe = defenderTribe || "beast";
+  const defSize = defenderSize || "M";
+  const attTribe = attackerTribe || "beast";
+  const attSize = attackerSize || "M";
+  const tribeBonusPct = Math.min(TRIBE_DMG_BONUS_CAP_PCT, Math.max(0, attackerStats?.tribeDamageBonus?.[defTribe] || 0));
+  const sizeBonusPct = Math.min(SIZE_DMG_BONUS_CAP_PCT, Math.max(0, attackerStats?.sizeDamageBonus?.[defSize] || 0));
+  const tribeReductionPct = Math.min(TRIBE_DMG_RED_CAP_PCT, Math.max(0, defenderStats?.tribeDamageReduction?.[attTribe] || 0));
+  const sizeReductionPct = Math.min(SIZE_DMG_RED_CAP_PCT, Math.max(0, defenderStats?.sizeDamageReduction?.[attSize] || 0));
+  const offMult = (1 + tribeBonusPct / 100) * (1 + sizeBonusPct / 100);
+  const defMult = Math.max(0.1, (1 - tribeReductionPct / 100) * (1 - sizeReductionPct / 100));
+  const notes = [];
+  if (tribeBonusPct > 0) {
+    const info = getTribeInfo(defTribe);
+    notes.push(`${info.icon} \u0E21\u0E19\u0E15\u0E23\u0E32\u0E15\u0E35\u0E40\u0E1C\u0E48\u0E32${info.shortName} +${tribeBonusPct}% DMG`);
+  }
+  if (sizeBonusPct > 0) {
+    notes.push(`\u2694\uFE0F \u0E21\u0E19\u0E15\u0E23\u0E32\u0E15\u0E35\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E02\u0E19\u0E32\u0E14 ${defSize} +${sizeBonusPct}% DMG`);
+  }
+  if (tribeReductionPct > 0) {
+    const info = getTribeInfo(attTribe);
+    notes.push(`${info.icon} \u0E21\u0E19\u0E15\u0E23\u0E32\u0E01\u0E31\u0E19\u0E40\u0E1C\u0E48\u0E32${info.shortName} -${tribeReductionPct}% DMG`);
+  }
+  if (sizeReductionPct > 0) {
+    notes.push(`\u{1F6E1}\uFE0F \u0E21\u0E19\u0E15\u0E23\u0E32\u0E01\u0E31\u0E19\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E02\u0E19\u0E32\u0E14 ${attSize} -${sizeReductionPct}% DMG`);
+  }
+  return {
+    damageMultiplier: offMult * defMult,
+    tribeBonusPct,
+    tribeReductionPct,
+    sizeBonusPct,
+    sizeReductionPct,
+    notes
+  };
+}
+function createAccessoryInstance(templateIdOrTemplate, customEnhance = 0, customEnchants = []) {
+  const tpl = typeof templateIdOrTemplate === "string" ? ACCESSORY_TEMPLATES[templateIdOrTemplate] : templateIdOrTemplate;
+  if (!tpl) {
+    throw new Error(`\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E41\u0E21\u0E48\u0E41\u0E1A\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A: ${templateIdOrTemplate}`);
+  }
+  const timestamp = Date.now();
+  const randSuffix = Math.floor(Math.random() * 9e3 + 1e3);
+  const instanceId = `acc_${tpl.defId}_${timestamp}_${randSuffix}`;
+  return {
+    instanceId,
+    defId: tpl.defId,
+    name: tpl.name,
+    slotType: tpl.slotType,
+    rarity: tpl.rarity,
+    enhanceLevel: Math.max(0, Math.min(12, customEnhance)),
+    baseStats: { ...tpl.baseStats },
+    enchants: [...customEnchants],
+    setId: tpl.setId,
+    icon: tpl.icon,
+    description: tpl.description,
+    createdAt: timestamp
+  };
+}
+var EquipmentManager = class _EquipmentManager {
+  static instance;
+  static getInstance() {
+    if (!_EquipmentManager.instance) {
+      _EquipmentManager.instance = new _EquipmentManager();
+    }
+    return _EquipmentManager.instance;
+  }
+  getTemplate(defId) {
+    return ACCESSORY_TEMPLATES[defId];
+  }
+  getAllTemplates() {
+    return Object.values(ACCESSORY_TEMPLATES);
+  }
+  getSetBonus(setId) {
+    return ACCESSORY_SETS[setId];
+  }
+  getAllSetBonuses() {
+    return Object.values(ACCESSORY_SETS);
+  }
+  createItem(defId, enhanceLevel = 0, enchants = []) {
+    return createAccessoryInstance(defId, enhanceLevel, enchants);
+  }
+  getHeroEquipped(heroId, save) {
+    return getHeroEquippedAccessories(heroId, save);
+  }
+  getHeroEquippedStats(heroId, save) {
+    return computeHeroEquippedAccessoryStats(heroId, save);
+  }
+  getHeroSizeModifiers(heroId, targetSize, save) {
+    return computeHeroSizeEnchantModifiers(heroId, targetSize, save);
+  }
+  getHeroTribeModifiers(heroId, targetTribe, save) {
+    return computeHeroTribeEnchantModifiers(heroId, targetTribe, save);
+  }
+  /**
+   * ตรวจสอบว่าช่องสวมใส่และประเภทเครื่องประดับเข้ากันได้หรือไม่
+   */
+  isValidSlotForType(slot, type) {
+    if (slot === "bracelet") return type === "bracelet";
+    if (slot === "necklace") return type === "necklace";
+    if (slot === "ring_left" || slot === "ring_right") return type === "ring";
+    return false;
+  }
+  /**
+   * สวมใส่เครื่องประดับลงช่องของฮีโร่
+   */
+  equip(heroId, slot, instanceId, save) {
+    if (!save.ownedHeroes[heroId]) {
+      return { success: false, message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07" };
+    }
+    const item = save.inventory.accessories?.[instanceId];
+    if (!item) {
+      return { success: false, message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E0A\u0E34\u0E49\u0E19\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07" };
+    }
+    if (!this.isValidSlotForType(slot, item.slotType)) {
+      return { success: false, message: `\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E2A\u0E27\u0E21\u0E43\u0E2A\u0E48 ${item.name} \u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07 ${slot} \u0E44\u0E14\u0E49 (\u0E1B\u0E23\u0E30\u0E40\u0E20\u0E17\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07)` };
+    }
+    const hero = save.ownedHeroes[heroId];
+    if (!hero.equippedAccessories) {
+      hero.equippedAccessories = {};
+    }
+    for (const otherHeroId in save.ownedHeroes) {
+      const otherHero = save.ownedHeroes[otherHeroId];
+      if (otherHero && otherHero.equippedAccessories) {
+        for (const s of ["bracelet", "necklace", "ring_left", "ring_right"]) {
+          if (otherHero.equippedAccessories[s] === instanceId) {
+            delete otherHero.equippedAccessories[s];
+          }
+        }
+      }
+    }
+    hero.equippedAccessories[slot] = instanceId;
+    return { success: true, message: `\u0E2A\u0E27\u0E21\u0E43\u0E2A\u0E48 ${item.name} \u0E40\u0E23\u0E35\u0E22\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E41\u0E25\u0E49\u0E27` };
+  }
+  /**
+   * ถอดเครื่องประดับออกจากช่องของฮีโร่
+   */
+  unequip(heroId, slot, save) {
+    if (!save.ownedHeroes[heroId]) {
+      return { success: false, message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07" };
+    }
+    const hero = save.ownedHeroes[heroId];
+    if (!hero.equippedAccessories || !hero.equippedAccessories[slot]) {
+      return { success: false, message: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2A\u0E27\u0E21\u0E43\u0E2A\u0E48\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E19\u0E35\u0E49" };
+    }
+    delete hero.equippedAccessories[slot];
+    return { success: true, message: "\u0E16\u0E2D\u0E14\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E23\u0E35\u0E22\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E41\u0E25\u0E49\u0E27" };
+  }
+  /**
+   * ถอดเครื่องประดับทั้งหมดทุกช่องออกจากสัตว์เลี้ยง
+   */
+  unequipAll(heroId, save) {
+    if (!save.ownedHeroes[heroId]) {
+      return { success: false, unequippedCount: 0, message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07" };
+    }
+    const hero = save.ownedHeroes[heroId];
+    if (!hero.equippedAccessories) {
+      return { success: true, unequippedCount: 0, message: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E17\u0E35\u0E48\u0E2A\u0E27\u0E21\u0E43\u0E2A\u0E48\u0E2D\u0E22\u0E39\u0E48" };
+    }
+    let count = 0;
+    const slots = ["bracelet", "necklace", "ring_left", "ring_right"];
+    for (const slot of slots) {
+      if (hero.equippedAccessories[slot]) {
+        delete hero.equippedAccessories[slot];
+        count++;
+      }
+    }
+    return {
+      success: true,
+      unequippedCount: count,
+      message: count > 0 ? `\u0E16\u0E2D\u0E14\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 ${count} \u0E0A\u0E34\u0E49\u0E19\u0E40\u0E23\u0E35\u0E22\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E41\u0E25\u0E49\u0E27` : "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E17\u0E35\u0E48\u0E2A\u0E27\u0E21\u0E43\u0E2A\u0E48\u0E2D\u0E22\u0E39\u0E48"
+    };
+  }
+  /**
+   * สลับแหวนซ้ายและขวา
+   */
+  swapRings(heroId, save) {
+    if (!save.ownedHeroes[heroId]) {
+      return { success: false, message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07" };
+    }
+    const hero = save.ownedHeroes[heroId];
+    if (!hero.equippedAccessories) {
+      hero.equippedAccessories = {};
+    }
+    const left = hero.equippedAccessories.ring_left;
+    const right = hero.equippedAccessories.ring_right;
+    if (!left && !right) {
+      return { success: false, message: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E41\u0E2B\u0E27\u0E19\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E0B\u0E49\u0E32\u0E22\u0E2B\u0E23\u0E37\u0E2D\u0E02\u0E27\u0E32\u0E43\u0E2B\u0E49\u0E2A\u0E25\u0E31\u0E1A" };
+    }
+    if (left) hero.equippedAccessories.ring_right = left;
+    else delete hero.equippedAccessories.ring_right;
+    if (right) hero.equippedAccessories.ring_left = right;
+    else delete hero.equippedAccessories.ring_left;
+    return { success: true, message: "\u0E2A\u0E25\u0E31\u0E1A\u0E41\u0E2B\u0E27\u0E19\u0E0B\u0E49\u0E32\u0E22-\u0E02\u0E27\u0E32\u0E40\u0E23\u0E35\u0E22\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E41\u0E25\u0E49\u0E27" };
+  }
+  /**
+   * สลับเซ็ตเครื่องประดับทั้งหมดระหว่างฮีโร่สองตัว (Zero-Friction Loadout Swap)
+   * ไม่มีค่าใช้จ่าย (0 Gold, 0 Crystals)
+   */
+  swapHeroLoadouts(heroAId, heroBId, save) {
+    if (!save.ownedHeroes[heroAId] || !save.ownedHeroes[heroBId]) {
+      return { success: false, heroACount: 0, heroBCount: 0, message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E15\u0E31\u0E27\u0E43\u0E14\u0E15\u0E31\u0E27\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07" };
+    }
+    if (heroAId === heroBId) {
+      return { success: false, heroACount: 0, heroBCount: 0, message: "\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E2A\u0E25\u0E31\u0E1A\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E01\u0E31\u0E1A\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07\u0E44\u0E14\u0E49" };
+    }
+    const heroA = save.ownedHeroes[heroAId];
+    const heroB = save.ownedHeroes[heroBId];
+    const loadoutA = { ...heroA.equippedAccessories || {} };
+    const loadoutB = { ...heroB.equippedAccessories || {} };
+    const slots = ["bracelet", "necklace", "ring_left", "ring_right"];
+    const countA = slots.filter((s) => loadoutA[s]).length;
+    const countB = slots.filter((s) => loadoutB[s]).length;
+    if (countA === 0 && countB === 0) {
+      return { success: false, heroACount: 0, heroBCount: 0, message: "\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E17\u0E35\u0E48\u0E2A\u0E27\u0E21\u0E43\u0E2A\u0E48\u0E2D\u0E22\u0E39\u0E48" };
+    }
+    heroA.equippedAccessories = loadoutB;
+    heroB.equippedAccessories = loadoutA;
+    const heroAName = HERO_NAME_MAP.get(heroAId) || heroAId;
+    const heroBName = HERO_NAME_MAP.get(heroBId) || heroBId;
+    return {
+      success: true,
+      heroACount: countA,
+      heroBCount: countB,
+      message: `\u0E2A\u0E25\u0E31\u0E1A\u0E40\u0E0B\u0E47\u0E15\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07 ${heroAName} (${countA} \u0E0A\u0E34\u0E49\u0E19) \u0E41\u0E25\u0E30 ${heroBName} (${countB} \u0E0A\u0E34\u0E49\u0E19) \u0E40\u0E23\u0E35\u0E22\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E41\u0E25\u0E49\u0E27 (\u0E1F\u0E23\u0E35 0 Gold)`
+    };
+  }
+  /**
+   * โยกย้ายเครื่องประดับทั้งหมดจากฮีโร่ต้นทางไปยังฮีโร่ปลายทาง (Zero-Friction Gear Transfer)
+   * หากฮีโร่ปลายทางมีอุปกรณ์อยู่แล้ว ระบบจะทำการสลับชุดอุปกรณ์ให้โดยอัตโนมัติ
+   */
+  transferAllAccessories(fromHeroId, toHeroId, save) {
+    if (!save.ownedHeroes[fromHeroId] || !save.ownedHeroes[toHeroId]) {
+      return { success: false, transferredCount: 0, isSwapped: false, message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E15\u0E31\u0E27\u0E43\u0E14\u0E15\u0E31\u0E27\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07" };
+    }
+    if (fromHeroId === toHeroId) {
+      return { success: false, transferredCount: 0, isSwapped: false, message: "\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E42\u0E22\u0E01\u0E22\u0E49\u0E32\u0E22\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E43\u0E2B\u0E49\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07\u0E44\u0E14\u0E49" };
+    }
+    const fromHero = save.ownedHeroes[fromHeroId];
+    const toHero = save.ownedHeroes[toHeroId];
+    const loadoutFrom = { ...fromHero.equippedAccessories || {} };
+    const loadoutTo = { ...toHero.equippedAccessories || {} };
+    const slots = ["bracelet", "necklace", "ring_left", "ring_right"];
+    const fromCount = slots.filter((s) => loadoutFrom[s]).length;
+    const toCount = slots.filter((s) => loadoutTo[s]).length;
+    if (fromCount === 0) {
+      return { success: false, transferredCount: 0, isSwapped: false, message: "\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E15\u0E49\u0E19\u0E17\u0E32\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E43\u0E2B\u0E49\u0E42\u0E22\u0E01\u0E22\u0E49\u0E32\u0E22" };
+    }
+    const fromName = HERO_NAME_MAP.get(fromHeroId) || fromHeroId;
+    const toName = HERO_NAME_MAP.get(toHeroId) || toHeroId;
+    if (toCount > 0) {
+      fromHero.equippedAccessories = loadoutTo;
+      toHero.equippedAccessories = loadoutFrom;
+      return {
+        success: true,
+        transferredCount: fromCount,
+        isSwapped: true,
+        message: `\u0E2A\u0E25\u0E31\u0E1A\u0E40\u0E0B\u0E47\u0E15\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07 ${fromName} (${fromCount} \u0E0A\u0E34\u0E49\u0E19) \u0E41\u0E25\u0E30 ${toName} (${toCount} \u0E0A\u0E34\u0E49\u0E19) \u0E40\u0E23\u0E35\u0E22\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E41\u0E25\u0E49\u0E27 (\u0E1F\u0E23\u0E35 0 Gold)`
+      };
+    } else {
+      toHero.equippedAccessories = loadoutFrom;
+      fromHero.equippedAccessories = {};
+      return {
+        success: true,
+        transferredCount: fromCount,
+        isSwapped: false,
+        message: `\u0E42\u0E22\u0E01\u0E22\u0E49\u0E32\u0E22\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E17\u0E31\u0E49\u0E07 ${fromCount} \u0E0A\u0E34\u0E49\u0E19\u0E08\u0E32\u0E01 ${fromName} \u0E44\u0E1B\u0E22\u0E31\u0E07 ${toName} \u0E40\u0E23\u0E35\u0E22\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E41\u0E25\u0E49\u0E27 (\u0E1F\u0E23\u0E35 0 Gold)`
+      };
+    }
+  }
+  /**
+   * คำนวณคะแนนประสิทธิภาพของไอเทม (Item Score) สำหรับจัดเรียงและ Auto-Equip
+   */
+  calculateItemScore(item) {
+    const rarityWeights = {
+      SS: 4e3,
+      S: 3e3,
+      A: 2e3,
+      B: 1e3
+    };
+    let score = rarityWeights[item.rarity] || 0;
+    score += (item.enhanceLevel || 0) * 120;
+    const stats = getAccessoryTotalStats(item);
+    score += (stats.maxHp || 0) * 0.2;
+    score += (stats.maxSp || 0) * 0.5;
+    score += (stats.atk || 0) * 2;
+    score += (stats.def || 0) * 1.5;
+    score += (stats.spd || 0) * 3;
+    score += (stats.cri || 0) * 5;
+    score += (stats.criDmg || 0) * 3;
+    score += (stats.armorBreak || 0) * 4;
+    score += (stats.block || 0) * 4;
+    score += (stats.hit || 0) * 2;
+    score += (stats.flee || 0) * 2;
+    if (stats.tribeDamageBonus) {
+      for (const v of Object.values(stats.tribeDamageBonus)) score += (v || 0) * 4;
+    }
+    if (stats.tribeDamageReduction) {
+      for (const v of Object.values(stats.tribeDamageReduction)) score += (v || 0) * 4;
+    }
+    if (stats.sizeDamageBonus) {
+      for (const v of Object.values(stats.sizeDamageBonus)) score += (v || 0) * 4;
+    }
+    if (stats.sizeDamageReduction) {
+      for (const v of Object.values(stats.sizeDamageReduction)) score += (v || 0) * 4;
+    }
+    if (item.setId) score += 200;
+    return Math.round(score);
+  }
+  /**
+   * ดึงรายการเครื่องประดับทั้งหมดในคลังที่สามารถสวมใส่ในช่องที่กำหนดได้
+   * พร้อมข้อมูลว่าสวมใส่อยู่ในช่องนี้ หรือตัวละครอื่น พร้อมจัดเรียงตามลำดับความเหมาะสม
+   */
+  getEquippableItemsForSlot(slot, currentHeroId, save) {
+    const accessories = save.inventory.accessories || {};
+    const results = [];
+    const equippedMap = /* @__PURE__ */ new Map();
+    if (save.ownedHeroes) {
+      for (const [hId, hData] of Object.entries(save.ownedHeroes)) {
+        if (!hData || !hData.equippedAccessories) continue;
+        const heroName = HERO_NAME_MAP.get(hId) || hId;
+        for (const s of ["bracelet", "necklace", "ring_left", "ring_right"]) {
+          const instId = hData.equippedAccessories[s];
+          if (instId) {
+            equippedMap.set(instId, { heroId: hId, heroName, slot: s });
+          }
+        }
+      }
+    }
+    for (const item of Object.values(accessories)) {
+      if (!item) continue;
+      if (!this.isValidSlotForType(slot, item.slotType)) continue;
+      const eqInfo = equippedMap.get(item.instanceId);
+      const isEquippedInThisSlot = Boolean(eqInfo && eqInfo.heroId === currentHeroId && eqInfo.slot === slot);
+      const isEquippedInOtherSlot = Boolean(eqInfo && eqInfo.heroId === currentHeroId && eqInfo.slot !== slot);
+      results.push({
+        item,
+        isEquippedInThisSlot,
+        isEquippedInOtherSlot,
+        equippedHeroId: eqInfo?.heroId,
+        equippedHeroName: eqInfo?.heroName,
+        equippedSlot: eqInfo?.slot,
+        score: this.calculateItemScore(item)
+      });
+    }
+    results.sort((a, b) => {
+      if (a.isEquippedInThisSlot && !b.isEquippedInThisSlot) return -1;
+      if (!a.isEquippedInThisSlot && b.isEquippedInThisSlot) return 1;
+      const aFree = !a.equippedHeroId;
+      const bFree = !b.equippedHeroId;
+      if (aFree && !bFree) return -1;
+      if (!aFree && bFree) return 1;
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.item.enhanceLevel !== a.item.enhanceLevel) return b.item.enhanceLevel - a.item.enhanceLevel;
+      return (b.item.createdAt || 0) - (a.item.createdAt || 0);
+    });
+    return results;
+  }
+  /**
+   * ติดตั้งเครื่องประดับอัตโนมัติ (Auto-Equip): ค้นหาเครื่องประดับที่ดีที่สุดในคลังที่ยังว่างอยู่มาใส่ในช่องที่ยังว่าง
+   */
+  autoEquip(heroId, save) {
+    if (!save.ownedHeroes[heroId]) {
+      return { success: false, equippedCount: 0, message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07" };
+    }
+    const hero = save.ownedHeroes[heroId];
+    if (!hero.equippedAccessories) {
+      hero.equippedAccessories = {};
+    }
+    const slots = ["bracelet", "necklace", "ring_left", "ring_right"];
+    const emptySlots = slots.filter((s) => !hero.equippedAccessories?.[s]);
+    if (emptySlots.length === 0) {
+      return { success: false, equippedCount: 0, message: "\u0E2A\u0E27\u0E21\u0E43\u0E2A\u0E48\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E04\u0E23\u0E1A\u0E17\u0E31\u0E49\u0E07 4 \u0E0A\u0E48\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27" };
+    }
+    const equippedInstanceIds = /* @__PURE__ */ new Set();
+    for (const h of Object.values(save.ownedHeroes)) {
+      if (h && h.equippedAccessories) {
+        for (const s of slots) {
+          const instId = h.equippedAccessories[s];
+          if (instId) equippedInstanceIds.add(instId);
+        }
+      }
+    }
+    let equippedCount = 0;
+    const usedInThisPass = /* @__PURE__ */ new Set();
+    for (const slot of emptySlots) {
+      const candidates = [];
+      for (const item of Object.values(save.inventory.accessories || {})) {
+        if (!item) continue;
+        if (equippedInstanceIds.has(item.instanceId) || usedInThisPass.has(item.instanceId)) continue;
+        if (this.isValidSlotForType(slot, item.slotType)) {
+          candidates.push(item);
+        }
+      }
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => this.calculateItemScore(b) - this.calculateItemScore(a));
+        const best = candidates[0];
+        hero.equippedAccessories[slot] = best.instanceId;
+        usedInThisPass.add(best.instanceId);
+        equippedInstanceIds.add(best.instanceId);
+        equippedCount++;
+      }
+    }
+    if (equippedCount === 0) {
+      return {
+        success: false,
+        equippedCount: 0,
+        message: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E27\u0E48\u0E32\u0E07\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07\u0E17\u0E35\u0E48\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07"
+      };
+    }
+    return {
+      success: true,
+      equippedCount,
+      message: `\u0E15\u0E34\u0E14\u0E15\u0E31\u0E49\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 ${equippedCount} \u0E0A\u0E48\u0E2D\u0E07`
+    };
+  }
+  /**
+   * ดึงรายการเซ็ตโบนัสที่เปิดใช้งานสำหรับสัตว์เลี้ยง
+   */
+  getHeroActiveSetBonuses(heroId, save) {
+    const equipped = this.getHeroEquipped(heroId, save);
+    const counts = {};
+    for (const slotItem of Object.values(equipped)) {
+      if (slotItem && slotItem.setId) {
+        counts[slotItem.setId] = (counts[slotItem.setId] || 0) + 1;
+      }
+    }
+    const result = [];
+    for (const [setId, count] of Object.entries(counts)) {
+      const cfg = ACCESSORY_SETS[setId];
+      if (cfg) {
+        result.push({
+          setId,
+          config: cfg,
+          count,
+          active2pc: count >= 2,
+          active4pc: count >= 4
+        });
+      }
+    }
+    return result;
+  }
+  // ============================================================================
+  // Phase 3: เวิร์กช็อปตีบวก เสริมพลัง และลงอาคม (Enhance & Enchant Workshop)
+  // ============================================================================
+  /**
+   * คำนวณค่าใช้จ่ายและอัตราความสำเร็จในการเสริมพลัง (+1 ถึง +12)
+   */
+  getEnhanceCostAndRate(item) {
+    return getEnhanceCostAndRate(item);
+  }
+  /**
+   * ดำเนินการเสริมพลังเครื่องประดับ (+1 ถึง +12) พร้อมจุดปลอดภัยและระบบ Pity Stack
+   */
+  enhance(instanceId, save, options) {
+    return enhanceAccessory(instanceId, save, options);
+  }
+  enhanceAccessory(instanceId, save, options) {
+    return enhanceAccessory(instanceId, save, options);
+  }
+  /**
+   * ดึงค่าใช้จ่ายในการลงอาคมสลักมนตราตามระดับความหายาก
+   */
+  getEnchantCost(rarity) {
+    return getEnchantCost(rarity);
+  }
+  /**
+   * คำนวณจำนวนช่องสลักมนตราที่ปลดล็อกตามระดับเสริมพลัง (+0..+12)
+   */
+  getMaxEnchantSlots(enhanceLevel) {
+    return getMaxEnchantSlots(enhanceLevel);
+  }
+  /**
+   * คำนวณระดับเสริมพลังเป้าหมายถัดไปที่จะปลดล็อกช่องมนตราเพิ่ม
+   */
+  getNextEnchantMilestone(enhanceLevel) {
+    return getNextEnchantMilestone(enhanceLevel);
+  }
+  /**
+   * สุ่มออปชั่นรอง (Enchant Affixes) ตามกฎของเกรดไอเทม และ Slot Affinity
+   */
+  rollEnchantAffixes(rarity, existingLockedAffixes = [], slotType, targetSlotCount) {
+    return rollEnchantAffixes(rarity, existingLockedAffixes, slotType, targetSlotCount);
+  }
+  /**
+   * ลงอาคม/รีโรลออปชั่นรองใหม่ให้กับเครื่องประดับ (รองรับการล็อกออปชั่นรอง)
+   */
+  enchant(instanceId, save, options) {
+    return enchantAccessory(instanceId, save, options);
+  }
+  enchantAccessory(instanceId, save, options) {
+    return enchantAccessory(instanceId, save, options);
+  }
+  /**
+   * คำนวณวัตถุดิบและทรัพยากรที่จะได้รับจากการย่อยสลาย
+   */
+  getSalvageYield(item) {
+    return getSalvageYield(item);
+  }
+  /**
+   * ย่อยสลายเครื่องประดับ 1 ชิ้น คืนเป็นเหรียญทอง หินเสริมพลัง และผงมนตรา
+   */
+  salvage(instanceId, save, options) {
+    return salvageAccessory(instanceId, save, options);
+  }
+  salvageAccessory(instanceId, save, options) {
+    return salvageAccessory(instanceId, save, options);
+  }
+  /**
+   * ย่อยสลายเครื่องประดับแบบกลุ่ม (Batch Salvage) โดยข้ามไอเทมที่ถูกล็อกโดยอัตโนมัติ
+   */
+  batchSalvage(instanceIds, save) {
+    return batchSalvageAccessories(instanceIds, save);
+  }
+  batchSalvageAccessories(instanceIds, save) {
+    return batchSalvageAccessories(instanceIds, save);
+  }
+};
+var ENHANCE_BASE_RATES = {
+  0: 1,
+  // +0 -> +1: 100%
+  1: 1,
+  // +1 -> +2: 100%
+  2: 1,
+  // +2 -> +3: 100%
+  3: 0.85,
+  // +3 -> +4: 85%
+  4: 0.7,
+  // +4 -> +5: 70%
+  5: 0.6,
+  // +5 -> +6: 60%
+  6: 0.5,
+  // +6 -> +7: 50%
+  7: 0.4,
+  // +7 -> +8: 40%
+  8: 0.3,
+  // +8 -> +9: 30%
+  9: 0.25,
+  // +9 -> +10: 25%
+  10: 0.2,
+  // +10 -> +11: 20%
+  11: 0.15
+  // +11 -> +12: 15%
+};
+function getEnhanceCostAndRate(item) {
+  const currentLevel = Math.max(0, Math.min(12, item.enhanceLevel || 0));
+  if (currentLevel >= 12) {
+    return {
+      currentLevel: 12,
+      targetLevel: 12,
+      baseSuccessRate: 0,
+      pityBonusRate: 0,
+      effectiveSuccessRate: 0,
+      goldCost: 0,
+      stonesCost: 0,
+      safetyCheckpoint: 9,
+      isMaxLevel: true
+    };
+  }
+  const targetLevel = currentLevel + 1;
+  const baseSuccessRate = ENHANCE_BASE_RATES[currentLevel] ?? 0.15;
+  const pityBonusRate = item.pityBonusRate || 0;
+  const effectiveSuccessRate = Math.min(1, baseSuccessRate + pityBonusRate);
+  let stonesCost = 1;
+  if (currentLevel >= 9) {
+    stonesCost = item.rarity === "SS" ? 8 : item.rarity === "S" ? 6 : 5;
+  } else if (currentLevel >= 6) {
+    stonesCost = item.rarity === "SS" ? 5 : item.rarity === "S" ? 4 : 3;
+  } else if (currentLevel >= 3) {
+    stonesCost = item.rarity === "SS" ? 3 : 2;
+  }
+  const baseGold = item.rarity === "SS" ? 400 : item.rarity === "S" ? 250 : item.rarity === "A" ? 120 : 60;
+  const goldCost = Math.round(baseGold * (1 + currentLevel * 0.45));
+  const safetyCheckpoint = currentLevel >= 9 ? 9 : currentLevel >= 6 ? 6 : currentLevel >= 3 ? 3 : 0;
+  return {
+    currentLevel,
+    targetLevel,
+    baseSuccessRate,
+    pityBonusRate,
+    effectiveSuccessRate,
+    goldCost,
+    stonesCost,
+    safetyCheckpoint,
+    isMaxLevel: false
+  };
+}
+function enhanceAccessory(instanceId, save, options) {
+  const item = save.inventory.accessories?.[instanceId];
+  if (!item) {
+    return {
+      success: false,
+      error: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E0A\u0E34\u0E49\u0E19\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07",
+      previousLevel: 0,
+      newLevel: 0,
+      dropped: false,
+      safetyProtected: false,
+      pityBonusRate: 0,
+      message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E0A\u0E34\u0E49\u0E19\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07"
+    };
+  }
+  const prevLevel = item.enhanceLevel || 0;
+  if (prevLevel >= 12) {
+    return {
+      success: false,
+      error: "\u0E44\u0E2D\u0E40\u0E17\u0E21\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E16\u0E36\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 (+12) \u0E41\u0E25\u0E49\u0E27",
+      previousLevel: prevLevel,
+      newLevel: prevLevel,
+      dropped: false,
+      safetyProtected: true,
+      pityBonusRate: 0,
+      message: "\u0E44\u0E2D\u0E40\u0E17\u0E21\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E16\u0E36\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 (+12) \u0E41\u0E25\u0E49\u0E27 \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E15\u0E48\u0E2D\u0E44\u0E14\u0E49"
+    };
+  }
+  const costInfo = getEnhanceCostAndRate(item);
+  const inv = save.inventory;
+  if (inv.gold < costInfo.goldCost) {
+    return {
+      success: false,
+      error: `\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E17\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${costInfo.goldCost.toLocaleString()} Gold, \u0E21\u0E35 ${inv.gold.toLocaleString()} Gold)`,
+      previousLevel: prevLevel,
+      newLevel: prevLevel,
+      dropped: false,
+      safetyProtected: false,
+      pityBonusRate: item.pityBonusRate || 0,
+      message: `\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E17\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${costInfo.goldCost.toLocaleString()} Gold)`
+    };
+  }
+  if ((inv.enhanceStones || 0) < costInfo.stonesCost) {
+    return {
+      success: false,
+      error: `\u0E2B\u0E34\u0E19\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${costInfo.stonesCost} \u0E01\u0E49\u0E2D\u0E19, \u0E21\u0E35 ${inv.enhanceStones || 0} \u0E01\u0E49\u0E2D\u0E19)`,
+      previousLevel: prevLevel,
+      newLevel: prevLevel,
+      dropped: false,
+      safetyProtected: false,
+      pityBonusRate: item.pityBonusRate || 0,
+      message: `\u0E2B\u0E34\u0E19\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${costInfo.stonesCost} \u0E01\u0E49\u0E2D\u0E19)`
+    };
+  }
+  inv.gold -= costInfo.goldCost;
+  inv.enhanceStones = (inv.enhanceStones || 0) - costInfo.stonesCost;
+  const roll = Math.random();
+  const isSuccess = options?.forceSuccess ? true : options?.forceFail ? false : roll < costInfo.effectiveSuccessRate;
+  if (isSuccess) {
+    item.enhanceLevel = prevLevel + 1;
+    item.pityBonusRate = 0;
+    return {
+      success: true,
+      previousLevel: prevLevel,
+      newLevel: item.enhanceLevel,
+      dropped: false,
+      safetyProtected: false,
+      pityBonusRate: 0,
+      cost: { gold: costInfo.goldCost, stones: costInfo.stonesCost },
+      message: `\u{1F389} \u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08! ${item.name} \u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E1B\u0E47\u0E19 +${item.enhanceLevel}`
+    };
+  } else {
+    item.pityBonusRate = (item.pityBonusRate || 0) + 0.05;
+    const checkpoint = prevLevel >= 9 ? 9 : prevLevel >= 6 ? 6 : prevLevel >= 3 ? 3 : 0;
+    const newLvl = Math.max(checkpoint, prevLevel - 1);
+    const dropped = newLvl < prevLevel;
+    const safetyProtected = prevLevel === checkpoint || dropped && newLvl === checkpoint;
+    item.enhanceLevel = newLvl;
+    const pityPercent = Math.round((item.pityBonusRate || 0) * 100);
+    const safetyMsg = safetyProtected ? ` (\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E04\u0E38\u0E49\u0E21\u0E04\u0E23\u0E2D\u0E07\u0E42\u0E14\u0E22\u0E08\u0E38\u0E14\u0E1B\u0E25\u0E2D\u0E14\u0E20\u0E31\u0E22 +${checkpoint} \u0E23\u0E30\u0E14\u0E31\u0E1A\u0E44\u0E21\u0E48\u0E25\u0E14)` : dropped ? ` (\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E25\u0E14\u0E25\u0E07\u0E40\u0E2B\u0E25\u0E37\u0E2D +${newLvl})` : "";
+    return {
+      success: false,
+      previousLevel: prevLevel,
+      newLevel: newLvl,
+      dropped,
+      safetyProtected,
+      pityBonusRate: item.pityBonusRate,
+      cost: { gold: costInfo.goldCost, stones: costInfo.stonesCost },
+      message: `\u{1F494} \u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E25\u0E49\u0E21\u0E40\u0E2B\u0E25\u0E27!${safetyMsg} \u0E2A\u0E30\u0E2A\u0E21 Pity \u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 +5% (\u0E2A\u0E30\u0E2A\u0E21\u0E23\u0E27\u0E21: +${pityPercent}%)`
+    };
+  }
+}
+function getEnchantCost(rarity, lockedCount = 0) {
+  let baseGold = 80;
+  let baseDust = 5;
+  switch (rarity) {
+    case "SS":
+      baseGold = 800;
+      baseDust = 35;
+      break;
+    case "S":
+      baseGold = 450;
+      baseDust = 20;
+      break;
+    case "A":
+      baseGold = 200;
+      baseDust = 10;
+      break;
+    case "B":
+    default:
+      baseGold = 80;
+      baseDust = 5;
+      break;
+  }
+  const extraGold = Math.max(0, lockedCount) * (rarity === "SS" ? 300 : rarity === "S" ? 200 : 100);
+  const extraDust = Math.max(0, lockedCount) * (rarity === "SS" ? 15 : rarity === "S" ? 10 : 5);
+  return {
+    goldCost: baseGold + extraGold,
+    dustCost: baseDust + extraDust
+  };
+}
+function getMaxEnchantSlots(enhanceLevel) {
+  const lvl = Math.max(0, Math.floor(enhanceLevel || 0));
+  if (lvl >= 12) return 4;
+  if (lvl >= 9) return 3;
+  if (lvl >= 6) return 2;
+  if (lvl >= 3) return 1;
+  return 0;
+}
+function getNextEnchantMilestone(enhanceLevel) {
+  const lvl = Math.max(0, Math.floor(enhanceLevel || 0));
+  if (lvl >= 12) return null;
+  if (lvl >= 9) return { nextLevel: 12, nextSlots: 4 };
+  if (lvl >= 6) return { nextLevel: 9, nextSlots: 3 };
+  if (lvl >= 3) return { nextLevel: 6, nextSlots: 2 };
+  return { nextLevel: 3, nextSlots: 1 };
+}
+var TRIBE_AFFIX_TITLES = {
+  predator: {
+    atkName: "\u0E1E\u0E23\u0E32\u0E19\u0E2A\u0E22\u0E1A\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E25\u0E47\u0E1A (Predator Bane)",
+    defName: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E49\u0E32\u0E19\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E25\u0E47\u0E1A (Predator Ward)"
+  },
+  beast: {
+    atkName: "\u0E1E\u0E34\u0E0A\u0E34\u0E15\u0E40\u0E08\u0E49\u0E32\u0E17\u0E38\u0E48\u0E07\u0E44\u0E1E\u0E23 (Wild Herd Breaker)",
+    defName: "\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E15\u0E49\u0E32\u0E19\u0E1E\u0E2A\u0E38\u0E18\u0E32 (Stampede Guard)"
+  },
+  avian: {
+    atkName: "\u0E28\u0E23\u0E2A\u0E2D\u0E22\u0E1B\u0E35\u0E01\u0E40\u0E27\u0E2B\u0E32 (Sky Piercer)",
+    defName: "\u0E21\u0E48\u0E32\u0E19\u0E42\u0E25\u0E48\u0E15\u0E49\u0E32\u0E19\u0E25\u0E21\u0E40\u0E27\u0E2B\u0E32 (Gale Canopy)"
+  },
+  aquatic: {
+    atkName: "\u0E09\u0E21\u0E27\u0E01\u0E1B\u0E23\u0E32\u0E1A\u0E40\u0E08\u0E49\u0E32\u0E2A\u0E21\u0E38\u0E17\u0E23 (Abyssal Harpoon)",
+    defName: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E49\u0E32\u0E19\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E21\u0E38\u0E17\u0E23 (Tidal Aegis)"
+  },
+  reptile: {
+    atkName: "\u0E04\u0E21\u0E14\u0E32\u0E1A\u0E2A\u0E31\u0E07\u0E2B\u0E32\u0E23\u0E21\u0E31\u0E07\u0E01\u0E23 (Wyrm Slayer)",
+    defName: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E40\u0E01\u0E25\u0E47\u0E14\u0E15\u0E49\u0E32\u0E19\u0E21\u0E31\u0E07\u0E01\u0E23 (Scale Ward)"
+  },
+  insect: {
+    atkName: "\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E01\u0E27\u0E32\u0E14\u0E25\u0E49\u0E32\u0E07\u0E1D\u0E39\u0E07\u0E41\u0E21\u0E25\u0E07 (Swarm Bane)",
+    defName: "\u0E15\u0E32\u0E02\u0E48\u0E32\u0E22\u0E40\u0E01\u0E23\u0E32\u0E30\u0E01\u0E31\u0E19\u0E41\u0E21\u0E25\u0E07 (Chitin Mesh)"
+  },
+  spirit: {
+    atkName: "\u0E21\u0E19\u0E15\u0E23\u0E32\u0E0A\u0E33\u0E23\u0E30\u0E25\u0E49\u0E32\u0E07\u0E20\u0E39\u0E15\u0E2D\u0E2A\u0E39\u0E23 (Void Exorcist)",
+    defName: "\u0E22\u0E31\u0E19\u0E15\u0E4C\u0E04\u0E38\u0E49\u0E21\u0E20\u0E31\u0E22\u0E20\u0E39\u0E15 Void (Abyssal Ward)"
+  }
+};
+function buildTribeEnchantAffixes() {
+  const list = [];
+  for (const tribe of ALL_ANIMAL_TRIBES) {
+    const info = TRIBE_INFO_MAP[tribe];
+    const titles = TRIBE_AFFIX_TITLES[tribe];
+    list.push({
+      id: `affix_tribe_atk_${tribe}`,
+      name: titles.atkName,
+      statKey: "bonusDmgAgainstTribe",
+      tribeTarget: tribe,
+      isPercentage: true,
+      categoryWeight: 1,
+      preferredSlots: ["bracelet", "ring"],
+      rollRange: { B: [6, 9], A: [9, 13], S: [13, 16], SS: [16, 22] },
+      descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22\u0E15\u0E48\u0E2D${info.name} +${v}%`
+    });
+    list.push({
+      id: `affix_tribe_def_${tribe}`,
+      name: titles.defName,
+      statKey: "dmgRedFromTribe",
+      tribeTarget: tribe,
+      isPercentage: true,
+      categoryWeight: 1,
+      preferredSlots: ["necklace", "ring"],
+      rollRange: { B: [5, 8], A: [8, 11], S: [11, 14], SS: [14, 18] },
+      descriptionFn: (v) => `\u0E25\u0E14\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E08\u0E32\u0E01${info.name} \u0E25\u0E07 ${v}%`
+    });
+  }
+  return list;
+}
+var ENCHANT_AFFIX_POOL = [
+  {
+    id: "affix_atk",
+    name: "\u0E1E\u0E25\u0E31\u0E07\u0E2A\u0E31\u0E07\u0E2B\u0E32\u0E23 (Might)",
+    statKey: "atk",
+    categoryWeight: 3,
+    preferredSlots: ["bracelet"],
+    rollRange: { B: [5, 10], A: [10, 18], S: [18, 28], SS: [28, 40] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35 ATK +${v}`
+  },
+  {
+    id: "affix_def",
+    name: "\u0E28\u0E34\u0E25\u0E32\u0E04\u0E38\u0E49\u0E21\u0E20\u0E31\u0E22 (Bastion)",
+    statKey: "def",
+    categoryWeight: 3,
+    preferredSlots: ["necklace"],
+    rollRange: { B: [5, 10], A: [10, 18], S: [18, 28], SS: [28, 38] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19 DEF +${v}`
+  },
+  {
+    id: "affix_hp",
+    name: "\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E22\u0E37\u0E19\u0E22\u0E07 (Vitality)",
+    statKey: "maxHp",
+    categoryWeight: 3,
+    preferredSlots: ["necklace"],
+    rollRange: { B: [40, 80], A: [80, 150], S: [150, 250], SS: [250, 360] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 Max HP +${v}`
+  },
+  {
+    id: "affix_sp",
+    name: "\u0E18\u0E32\u0E23\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19 (Arcane Well)",
+    statKey: "maxSp",
+    categoryWeight: 3,
+    preferredSlots: ["necklace"],
+    rollRange: { B: [8, 15], A: [15, 25], S: [25, 35], SS: [35, 48] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 Max SP +${v}`
+  },
+  {
+    id: "affix_spd",
+    name: "\u0E2A\u0E32\u0E22\u0E25\u0E21\u0E40\u0E23\u0E48\u0E07\u0E23\u0E38\u0E14 (Swiftness)",
+    statKey: "spd",
+    categoryWeight: 3,
+    preferredSlots: ["ring"],
+    rollRange: { B: [2, 5], A: [5, 8], S: [8, 12], SS: [12, 18] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27 SPD +${v}`
+  },
+  {
+    id: "affix_cri",
+    name: "\u0E08\u0E38\u0E14\u0E15\u0E32\u0E22\u0E2D\u0E33\u0E21\u0E2B\u0E34\u0E15 (Precision)",
+    statKey: "cri",
+    isPercentage: true,
+    categoryWeight: 3,
+    preferredSlots: ["ring"],
+    rollRange: { B: [2, 4], A: [4, 6], S: [6, 8], SS: [8, 12] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 CRI Rate +${v}%`
+  },
+  {
+    id: "affix_cri_dmg",
+    name: "\u0E17\u0E33\u0E25\u0E32\u0E22\u0E25\u0E49\u0E32\u0E07\u0E23\u0E38\u0E19\u0E41\u0E23\u0E07 (Devastation)",
+    statKey: "criDmg",
+    isPercentage: true,
+    categoryWeight: 3,
+    preferredSlots: ["ring"],
+    rollRange: { B: [5, 10], A: [10, 15], S: [15, 20], SS: [20, 30] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E41\u0E23\u0E07\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 CRI DMG +${v}%`
+  },
+  {
+    id: "affix_ab",
+    name: "\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E17\u0E25\u0E32\u0E22\u0E17\u0E31\u0E1E (Sunder)",
+    statKey: "armorBreak",
+    isPercentage: true,
+    categoryWeight: 3,
+    preferredSlots: ["bracelet"],
+    rollRange: { B: [2, 5], A: [5, 8], S: [8, 12], SS: [12, 18] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 Armor Break +${v}%`
+  },
+  {
+    id: "affix_block",
+    name: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E31\u0E14\u0E1B\u0E49\u0E2D\u0E07 (Aegis)",
+    statKey: "block",
+    isPercentage: true,
+    categoryWeight: 3,
+    preferredSlots: ["bracelet"],
+    rollRange: { B: [2, 5], A: [5, 8], S: [8, 12], SS: [12, 18] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E15\u0E23\u0E32\u0E1A\u0E25\u0E47\u0E2D\u0E01 Block +${v}%`
+  },
+  {
+    id: "affix_hit",
+    name: "\u0E15\u0E32\u0E2D\u0E34\u0E19\u0E17\u0E23\u0E35 (Eagle Eye)",
+    statKey: "hit",
+    categoryWeight: 3,
+    preferredSlots: ["ring"],
+    rollRange: { B: [4, 8], A: [8, 12], S: [12, 16], SS: [16, 24] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33 HIT +${v}`
+  },
+  {
+    id: "affix_flee",
+    name: "\u0E40\u0E07\u0E32\u0E25\u0E48\u0E2D\u0E07\u0E2B\u0E19 (Mirage)",
+    statKey: "flee",
+    categoryWeight: 3,
+    preferredSlots: ["ring"],
+    rollRange: { B: [4, 8], A: [8, 12], S: [12, 16], SS: [16, 22] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E01\u0E32\u0E23\u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01 FLEE +${v}`
+  },
+  // Pet Size Synergy Affixes (Section 4 GDD)
+  {
+    id: "affix_colossus_hunter",
+    name: "\u0E1E\u0E23\u0E32\u0E19\u0E25\u0E48\u0E32\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E43\u0E2B\u0E0D\u0E48 (Colossus Hunter)",
+    statKey: "bonusDmgAgainstSize",
+    sizeTarget: "L",
+    isPercentage: true,
+    categoryWeight: 2,
+    preferredSlots: ["bracelet", "ring"],
+    rollRange: { B: [5, 8], A: [8, 12], S: [12, 14], SS: [14, 18] },
+    descriptionFn: (v) => `\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22\u0E15\u0E48\u0E2D\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E02\u0E19\u0E32\u0E14\u0E43\u0E2B\u0E0D\u0E48 (L) +${v}%`
+  },
+  {
+    id: "affix_small_bulwark",
+    name: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E04\u0E38\u0E49\u0E21\u0E20\u0E31\u0E22\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E47\u0E01 (Small Bulwark)",
+    statKey: "dmgRedFromSize",
+    sizeTarget: "S",
+    isPercentage: true,
+    categoryWeight: 2,
+    preferredSlots: ["necklace"],
+    rollRange: { B: [6, 8], A: [8, 10], S: [10, 11], SS: [11, 15] },
+    descriptionFn: (v) => `\u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E08\u0E32\u0E01\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E02\u0E19\u0E32\u0E14\u0E40\u0E25\u0E47\u0E01 (S) \u0E25\u0E07 ${v}%`
+  },
+  {
+    id: "affix_nimble_agility",
+    name: "\u0E2A\u0E23\u0E35\u0E23\u0E30\u0E04\u0E25\u0E48\u0E2D\u0E07\u0E15\u0E31\u0E27 (Nimble Agility)",
+    statKey: "spd",
+    secondaryStatKey: "flee",
+    secondaryValue: 8,
+    sizeTarget: "S",
+    categoryWeight: 2,
+    preferredSlots: ["ring"],
+    rollRange: { B: [5, 7], A: [7, 9], S: [9, 11], SS: [11, 15] },
+    descriptionFn: (v) => `\u0E2B\u0E32\u0E01\u0E1C\u0E39\u0E49\u0E2A\u0E27\u0E21\u0E43\u0E2A\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E02\u0E19\u0E32\u0E14\u0E40\u0E25\u0E47\u0E01 (S) \u0E40\u0E1E\u0E34\u0E48\u0E21 SPD +${v} \u0E41\u0E25\u0E30 FLEE +8`
+  },
+  {
+    id: "affix_gigantic_might",
+    name: "\u0E1E\u0E25\u0E31\u0E07\u0E17\u0E33\u0E25\u0E32\u0E22\u0E21\u0E2B\u0E36\u0E21\u0E32 (Gigantic Might)",
+    statKey: "armorBreak",
+    sizeTarget: "L",
+    isPercentage: true,
+    categoryWeight: 2,
+    preferredSlots: ["bracelet"],
+    rollRange: { B: [5, 7], A: [7, 9], S: [9, 11], SS: [11, 15] },
+    descriptionFn: (v) => `\u0E2B\u0E32\u0E01\u0E1C\u0E39\u0E49\u0E2A\u0E27\u0E21\u0E43\u0E2A\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E02\u0E19\u0E32\u0E14\u0E43\u0E2B\u0E0D\u0E48 (L) \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 +${v}%`
+  },
+  // Pet Tribe Combat Modifiers (เพิ่ม/ลดความเสียหายเฉพาะเผ่าทั้ง 7 เผ่า)
+  ...buildTribeEnchantAffixes()
+];
+function rollEnchantAffixes(rarity, existingLockedAffixes = [], slotType, targetSlotCount) {
+  let targetCount = targetSlotCount !== void 0 ? targetSlotCount : 4;
+  if (targetSlotCount === void 0) {
+    if (rarity === "SS") targetCount = 4;
+    else if (rarity === "S") targetCount = Math.random() < 0.5 ? 3 : 4;
+    else if (rarity === "A") targetCount = Math.random() < 0.5 ? 2 : 3;
+    else targetCount = Math.random() < 0.5 ? 1 : 2;
+  }
+  targetCount = Math.min(4, Math.max(0, targetCount));
+  const lockedToKeep = existingLockedAffixes.slice(0, targetCount);
+  const neededRolls = Math.max(0, targetCount - lockedToKeep.length);
+  if (neededRolls === 0) {
+    return lockedToKeep;
+  }
+  const lockedPoolIds = new Set(
+    lockedToKeep.map((af) => {
+      const match = ENCHANT_AFFIX_POOL.find((p) => p.name === af.name);
+      return match ? match.id : af.id;
+    })
+  );
+  const availablePool = ENCHANT_AFFIX_POOL.filter((p) => !lockedPoolIds.has(p.id));
+  const weightedPool = [];
+  for (const def of availablePool) {
+    const baseW = def.categoryWeight ?? 1;
+    const isPreferred = Boolean(slotType && def.preferredSlots && def.preferredSlots.includes(slotType));
+    const slotMult = isPreferred ? def.tribeTarget ? 2 : 3 : 1;
+    const weight = baseW * slotMult;
+    for (let w = 0; w < weight; w++) {
+      weightedPool.push(def);
+    }
+  }
+  const pickedDefs = [];
+  const chosenDefIds = /* @__PURE__ */ new Set();
+  while (pickedDefs.length < neededRolls && chosenDefIds.size < availablePool.length) {
+    const randomIndex = Math.floor(Math.random() * weightedPool.length);
+    const candidate = weightedPool[randomIndex];
+    if (!chosenDefIds.has(candidate.id)) {
+      chosenDefIds.add(candidate.id);
+      pickedDefs.push(candidate);
+    }
+  }
+  const rolledAffixes = pickedDefs.map((tpl, idx) => {
+    const [minVal, maxVal] = tpl.rollRange[rarity] || [5, 10];
+    const val = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+    return {
+      id: `${tpl.id}_${Date.now()}_${idx}`,
+      name: tpl.name,
+      statKey: tpl.statKey,
+      secondaryStatKey: tpl.secondaryStatKey,
+      secondaryValue: tpl.secondaryValue,
+      value: val,
+      minValue: minVal,
+      maxValue: maxVal,
+      isPercentage: tpl.isPercentage,
+      sizeTarget: tpl.sizeTarget,
+      tribeTarget: tpl.tribeTarget,
+      description: tpl.descriptionFn(val, minVal, maxVal)
+    };
+  });
+  return [...lockedToKeep, ...rolledAffixes];
+}
+function enchantAccessory(instanceId, save, options) {
+  const item = save.inventory.accessories?.[instanceId];
+  if (!item) {
+    return {
+      success: false,
+      error: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E0A\u0E34\u0E49\u0E19\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07",
+      previousEnchants: [],
+      newEnchants: [],
+      message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E0A\u0E34\u0E49\u0E19\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07"
+    };
+  }
+  const maxSlots = getMaxEnchantSlots(item.enhanceLevel || 0);
+  if (maxSlots === 0) {
+    const nextMs = getNextEnchantMilestone(item.enhanceLevel || 0);
+    const msg = `\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E15\u0E49\u0E2D\u0E07\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E49\u0E2D\u0E22 +${nextMs?.nextLevel ?? 3} \u0E01\u0E48\u0E2D\u0E19 \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E0A\u0E48\u0E2D\u0E07\u0E2A\u0E25\u0E31\u0E01\u0E21\u0E19\u0E15\u0E23\u0E32 (\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01 1 \u0E0A\u0E48\u0E2D\u0E07\u0E17\u0E38\u0E01\u0E46 +3)`;
+    return {
+      success: false,
+      error: msg,
+      previousEnchants: [...item.enchants || []],
+      newEnchants: [...item.enchants || []],
+      message: msg
+    };
+  }
+  const rawLockedIds = options?.lockedAffixIds || [];
+  const lockedAffixes = (item.enchants || []).filter((af) => rawLockedIds.includes(af.id));
+  if (lockedAffixes.length >= maxSlots && (item.enchants?.length || 0) >= maxSlots) {
+    return {
+      success: false,
+      error: "\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E25\u0E47\u0E2D\u0E01\u0E2D\u0E2D\u0E1B\u0E0A\u0E31\u0E48\u0E19\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14\u0E44\u0E14\u0E49 (\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E49\u0E2D\u0E22 1 \u0E0A\u0E48\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E2A\u0E38\u0E48\u0E21\u0E21\u0E19\u0E15\u0E23\u0E32)",
+      previousEnchants: [...item.enchants],
+      newEnchants: [...item.enchants],
+      message: "\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E25\u0E47\u0E2D\u0E01\u0E2D\u0E2D\u0E1B\u0E0A\u0E31\u0E48\u0E19\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14\u0E44\u0E14\u0E49 (\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E49\u0E2D\u0E22 1 \u0E0A\u0E48\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E2A\u0E38\u0E48\u0E21\u0E21\u0E19\u0E15\u0E23\u0E32)"
+    };
+  }
+  const cost = getEnchantCost(item.rarity, lockedAffixes.length);
+  const inv = save.inventory;
+  if (inv.gold < cost.goldCost) {
+    return {
+      success: false,
+      error: `\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E17\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${cost.goldCost.toLocaleString()} Gold, \u0E21\u0E35 ${inv.gold.toLocaleString()} Gold)`,
+      previousEnchants: [...item.enchants],
+      newEnchants: [...item.enchants],
+      message: `\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E17\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${cost.goldCost.toLocaleString()} Gold)`
+    };
+  }
+  if ((inv.arcaneDust || 0) < cost.dustCost) {
+    return {
+      success: false,
+      error: `\u0E1C\u0E07\u0E21\u0E19\u0E15\u0E23\u0E32\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${cost.dustCost} \u0E2B\u0E19\u0E48\u0E27\u0E22, \u0E21\u0E35 ${inv.arcaneDust || 0} \u0E2B\u0E19\u0E48\u0E27\u0E22)`,
+      previousEnchants: [...item.enchants],
+      newEnchants: [...item.enchants],
+      message: `\u0E1C\u0E07\u0E21\u0E19\u0E15\u0E23\u0E32\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${cost.dustCost} \u0E2B\u0E19\u0E48\u0E27\u0E22)`
+    };
+  }
+  inv.gold -= cost.goldCost;
+  inv.arcaneDust = (inv.arcaneDust || 0) - cost.dustCost;
+  const prevEnchants = [...item.enchants];
+  const newEnchants = rollEnchantAffixes(item.rarity, lockedAffixes, item.slotType, maxSlots);
+  item.enchants = newEnchants;
+  const lockedMsg = lockedAffixes.length > 0 ? ` (\u0E04\u0E07\u0E44\u0E27\u0E49 ${lockedAffixes.length} \u0E41\u0E16\u0E27)` : "";
+  return {
+    success: true,
+    previousEnchants: prevEnchants,
+    newEnchants,
+    cost,
+    message: `\u2728 \u0E2A\u0E25\u0E31\u0E01\u0E21\u0E19\u0E15\u0E23\u0E32\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08! ${item.name} \u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E2D\u0E2D\u0E1B\u0E0A\u0E31\u0E48\u0E19\u0E23\u0E2D\u0E07 (${newEnchants.length}/${maxSlots} \u0E0A\u0E48\u0E2D\u0E07)${lockedMsg}`
+  };
+}
+function getSalvageYield(item, options) {
+  const baseYield = {
+    B: { gold: 60, enhanceStones: 2, arcaneDust: 5 },
+    A: { gold: 180, enhanceStones: 5, arcaneDust: 15 },
+    S: { gold: 450, enhanceStones: 10, arcaneDust: 30 },
+    SS: { gold: 1200, enhanceStones: 20, arcaneDust: 60 }
+  };
+  const base = baseYield[item.rarity] || baseYield.B;
+  const enhance = Math.max(0, item.enhanceLevel || 0);
+  const stoneMult = item.rarity === "SS" ? 3 : item.rarity === "S" ? 2 : 1;
+  const bonusStones = enhance * stoneMult;
+  const bonusGold = enhance * 60;
+  const shardMap = {
+    B: "shard_accessory_b",
+    A: "shard_accessory_a",
+    S: "shard_accessory_s",
+    SS: "shard_accessory_s"
+  };
+  const baseShards = {
+    B: 3,
+    A: 6,
+    S: 12,
+    SS: 20
+  };
+  const shardId = shardMap[item.rarity] || "shard_accessory_b";
+  const shardCount = (baseShards[item.rarity] || 3) + Math.floor(enhance * 0.5);
+  const bpTier = item.rarity.toLowerCase();
+  const bpId = `bp_${item.slotType}_${bpTier}`;
+  const bpRate = item.rarity === "SS" ? 0.4 : item.rarity === "S" ? 0.35 : item.rarity === "A" ? 0.3 : 0.25;
+  const isRefunded = options?.forceBlueprintRefund ? true : options?.forceNoBlueprintRefund ? false : Math.random() < bpRate;
+  return {
+    gold: base.gold + bonusGold,
+    enhanceStones: base.enhanceStones + bonusStones,
+    arcaneDust: base.arcaneDust,
+    shards: { shardId, count: shardCount },
+    refundedBlueprintId: isRefunded ? bpId : void 0
+  };
+}
+function salvageAccessory(instanceId, save, options) {
+  const item = save.inventory.accessories?.[instanceId];
+  if (!item) {
+    return {
+      success: false,
+      error: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E0A\u0E34\u0E49\u0E19\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07",
+      message: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E0A\u0E34\u0E49\u0E19\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07"
+    };
+  }
+  if (item.isLocked) {
+    return {
+      success: false,
+      error: "\u0E44\u0E2D\u0E40\u0E17\u0E21\u0E16\u0E39\u0E01\u0E25\u0E47\u0E2D\u0E01\u0E44\u0E27\u0E49 \u{1F512} \u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E01\u0E32\u0E23\u0E22\u0E48\u0E2D\u0E22\u0E2A\u0E25\u0E32\u0E22 \u0E01\u0E23\u0E38\u0E13\u0E32\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E01\u0E48\u0E2D\u0E19",
+      message: "\u0E44\u0E2D\u0E40\u0E17\u0E21\u0E16\u0E39\u0E01\u0E25\u0E47\u0E2D\u0E01\u0E44\u0E27\u0E49 \u{1F512} \u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E01\u0E32\u0E23\u0E22\u0E48\u0E2D\u0E22\u0E2A\u0E25\u0E32\u0E22 \u0E01\u0E23\u0E38\u0E13\u0E32\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E01\u0E48\u0E2D\u0E19"
+    };
+  }
+  const yieldRes = getSalvageYield(item, options);
+  const itemName = item.name;
+  if (save.ownedHeroes) {
+    for (const hId in save.ownedHeroes) {
+      const eq = save.ownedHeroes[hId]?.equippedAccessories;
+      if (eq) {
+        for (const slot of ["bracelet", "necklace", "ring_left", "ring_right"]) {
+          if (eq[slot] === instanceId) {
+            delete eq[slot];
+          }
+        }
+      }
+    }
+  }
+  delete save.inventory.accessories[instanceId];
+  save.inventory.gold += yieldRes.gold;
+  save.inventory.enhanceStones = (save.inventory.enhanceStones || 0) + yieldRes.enhanceStones;
+  save.inventory.arcaneDust = (save.inventory.arcaneDust || 0) + yieldRes.arcaneDust;
+  if (yieldRes.shards) {
+    if (!save.inventory.accessoryShards) save.inventory.accessoryShards = {};
+    save.inventory.accessoryShards[yieldRes.shards.shardId] = (save.inventory.accessoryShards[yieldRes.shards.shardId] || 0) + yieldRes.shards.count;
+  }
+  if (yieldRes.refundedBlueprintId) {
+    if (!save.inventory.blueprints) save.inventory.blueprints = {};
+    save.inventory.blueprints[yieldRes.refundedBlueprintId] = (save.inventory.blueprints[yieldRes.refundedBlueprintId] || 0) + 1;
+  }
+  const shardNote = yieldRes.shards ? `, \u0E40\u0E28\u0E29\u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A ${yieldRes.shards.count} \u0E0A\u0E34\u0E49\u0E19` : "";
+  const bpNote = yieldRes.refundedBlueprintId ? ` \u{1F4DC} [\u0E01\u0E39\u0E49\u0E04\u0E37\u0E19\u0E43\u0E1A\u0E04\u0E23\u0E32\u0E1F\u0E17\u0E4C\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08!]` : "";
+  return {
+    success: true,
+    salvagedItemName: itemName,
+    yielded: yieldRes,
+    message: `\u267B\uFE0F \u0E22\u0E48\u0E2D\u0E22\u0E2A\u0E25\u0E32\u0E22 ${itemName} \u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08! \u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A ${yieldRes.gold.toLocaleString()} Gold, \u0E2B\u0E34\u0E19\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07 ${yieldRes.enhanceStones} \u0E01\u0E49\u0E2D\u0E19, \u0E1C\u0E07\u0E21\u0E19\u0E15\u0E23\u0E32 ${yieldRes.arcaneDust} \u0E2B\u0E19\u0E48\u0E27\u0E22${shardNote}${bpNote}`
+  };
+}
+function batchSalvageAccessories(instanceIds, save) {
+  let salvagedCount = 0;
+  let skippedLockedCount = 0;
+  const totalYield = { gold: 0, enhanceStones: 0, arcaneDust: 0 };
+  for (const id of instanceIds) {
+    const item = save.inventory.accessories?.[id];
+    if (!item) continue;
+    if (item.isLocked) {
+      skippedLockedCount++;
+      continue;
+    }
+    const res = salvageAccessory(id, save);
+    if (res.success && res.yielded) {
+      salvagedCount++;
+      totalYield.gold += res.yielded.gold;
+      totalYield.enhanceStones += res.yielded.enhanceStones;
+      totalYield.arcaneDust += res.yielded.arcaneDust;
+    }
+  }
+  return {
+    success: salvagedCount > 0,
+    salvagedCount,
+    skippedLockedCount,
+    totalYield,
+    message: salvagedCount > 0 ? `\u267B\uFE0F \u0E22\u0E48\u0E2D\u0E22\u0E2A\u0E25\u0E32\u0E22\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 ${salvagedCount} \u0E0A\u0E34\u0E49\u0E19 (\u0E02\u0E49\u0E32\u0E21\u0E44\u0E2D\u0E40\u0E17\u0E21\u0E25\u0E47\u0E2D\u0E01 ${skippedLockedCount} \u0E0A\u0E34\u0E49\u0E19) \u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A ${totalYield.gold.toLocaleString()} Gold, \u0E2B\u0E34\u0E19\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E1E\u0E25\u0E31\u0E07 ${totalYield.enhanceStones} \u0E01\u0E49\u0E2D\u0E19, \u0E1C\u0E07\u0E21\u0E19\u0E15\u0E23\u0E32 ${totalYield.arcaneDust} \u0E2B\u0E19\u0E48\u0E27\u0E22` : "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E44\u0E2D\u0E40\u0E17\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E22\u0E48\u0E2D\u0E22\u0E2A\u0E25\u0E32\u0E22\u0E44\u0E14\u0E49"
+  };
+}
+var equipmentManager = EquipmentManager.getInstance();
+
+// src/engine/crafting_manager.ts
+var ACCESSORY_BLUEPRINTS = {
+  // --- Tier B Blueprints ---
+  bp_bracelet_b: {
+    id: "bp_bracelet_b",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E01\u0E33\u0E44\u0E25\u0E1E\u0E07\u0E44\u0E1E\u0E23\u0E42\u0E1A\u0E23\u0E32\u0E13 (Rank B)",
+    slotType: "bracelet",
+    tier: "B",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E42\u0E1A\u0E23\u0E32\u0E13\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E02\u0E36\u0E49\u0E19\u0E23\u0E39\u0E1B\u0E01\u0E33\u0E44\u0E25\u0E41\u0E25\u0E30\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E2B\u0E23\u0E37\u0E2D\u0E28\u0E34\u0E25\u0E32\u0E18\u0E23\u0E23\u0E21\u0E0A\u0E32\u0E15\u0E34\u0E23\u0E30\u0E14\u0E31\u0E1A B"
+  },
+  bp_necklace_b: {
+    id: "bp_necklace_b",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E1E\u0E07\u0E44\u0E1E\u0E23\u0E42\u0E1A\u0E23\u0E32\u0E13 (Rank B)",
+    slotType: "necklace",
+    tier: "B",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E42\u0E1A\u0E23\u0E32\u0E13\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E40\u0E23\u0E35\u0E22\u0E07\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E04\u0E2D\u0E2B\u0E34\u0E19\u0E2B\u0E23\u0E37\u0E2D\u0E25\u0E39\u0E01\u0E1B\u0E31\u0E14\u0E28\u0E34\u0E25\u0E32\u0E04\u0E38\u0E49\u0E21\u0E20\u0E31\u0E22\u0E23\u0E30\u0E14\u0E31\u0E1A B"
+  },
+  bp_ring_b: {
+    id: "bp_ring_b",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E41\u0E2B\u0E27\u0E19\u0E1E\u0E07\u0E44\u0E1E\u0E23\u0E42\u0E1A\u0E23\u0E32\u0E13 (Rank B)",
+    slotType: "ring",
+    tier: "B",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E42\u0E1A\u0E23\u0E32\u0E13\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E2B\u0E25\u0E48\u0E2D\u0E41\u0E2B\u0E27\u0E19\u0E42\u0E25\u0E2B\u0E30\u0E41\u0E23\u0E48\u0E18\u0E23\u0E23\u0E21\u0E0A\u0E32\u0E15\u0E34\u0E23\u0E30\u0E14\u0E31\u0E1A B"
+  },
+  // --- Tier A Blueprints ---
+  bp_bracelet_a: {
+    id: "bp_bracelet_a",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E2D\u0E32\u0E23\u0E31\u0E01\u0E29\u0E4C (Rank A)",
+    slotType: "bracelet",
+    tier: "A",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E27\u0E34\u0E0A\u0E32\u0E0A\u0E48\u0E32\u0E07\u0E2B\u0E25\u0E27\u0E07\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E16\u0E31\u0E01\u0E17\u0E2D\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E02\u0E19\u0E19\u0E01\u0E41\u0E25\u0E30\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C\u0E23\u0E30\u0E14\u0E31\u0E1A A"
+  },
+  bp_necklace_a: {
+    id: "bp_necklace_a",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E04\u0E2D\u0E2D\u0E32\u0E23\u0E31\u0E01\u0E29\u0E4C (Rank A)",
+    slotType: "necklace",
+    tier: "A",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E27\u0E34\u0E0A\u0E32\u0E0A\u0E48\u0E32\u0E07\u0E2B\u0E25\u0E27\u0E07\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E40\u0E08\u0E35\u0E22\u0E23\u0E30\u0E44\u0E19\u0E21\u0E23\u0E01\u0E15\u0E41\u0E25\u0E30\u0E2A\u0E32\u0E22\u0E25\u0E21\u0E01\u0E39\u0E48\u0E23\u0E49\u0E2D\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A A"
+  },
+  bp_ring_a: {
+    id: "bp_ring_a",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E41\u0E2B\u0E27\u0E19\u0E21\u0E19\u0E15\u0E23\u0E32\u0E2D\u0E32\u0E23\u0E31\u0E01\u0E29\u0E4C (Rank A)",
+    slotType: "ring",
+    tier: "A",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E27\u0E34\u0E0A\u0E32\u0E0A\u0E48\u0E32\u0E07\u0E2B\u0E25\u0E27\u0E07\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E2A\u0E25\u0E31\u0E01\u0E2D\u0E31\u0E01\u0E02\u0E23\u0E30\u0E1E\u0E32\u0E22\u0E38\u0E41\u0E25\u0E30\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E04\u0E30\u0E19\u0E2D\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A A"
+  },
+  // --- Tier S Blueprints ---
+  bp_bracelet_s: {
+    id: "bp_bracelet_s",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E01\u0E33\u0E44\u0E25\u0E40\u0E01\u0E35\u0E22\u0E23\u0E15\u0E34\u0E22\u0E28\u0E40\u0E17\u0E27\u0E30 (Rank S)",
+    slotType: "bracelet",
+    tier: "S",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E2B\u0E25\u0E2D\u0E21\u0E01\u0E33\u0E44\u0E25\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C\u0E41\u0E25\u0E30\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E40\u0E01\u0E25\u0E47\u0E14\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E21\u0E38\u0E17\u0E23\u0E23\u0E30\u0E14\u0E31\u0E1A S"
+  },
+  bp_necklace_s: {
+    id: "bp_necklace_s",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E08\u0E35\u0E49\u0E40\u0E01\u0E35\u0E22\u0E23\u0E15\u0E34\u0E22\u0E28\u0E40\u0E17\u0E27\u0E30 (Rank S)",
+    slotType: "necklace",
+    tier: "S",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E2A\u0E25\u0E31\u0E01\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C\u0E41\u0E25\u0E30\u0E1C\u0E25\u0E36\u0E01\u0E27\u0E32\u0E23\u0E35\u0E2D\u0E40\u0E27\u0E08\u0E35\u0E23\u0E30\u0E14\u0E31\u0E1A S"
+  },
+  bp_ring_s: {
+    id: "bp_ring_s",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E41\u0E2B\u0E27\u0E19\u0E40\u0E01\u0E35\u0E22\u0E23\u0E15\u0E34\u0E22\u0E28\u0E40\u0E17\u0E27\u0E30 (Rank S)",
+    slotType: "ring",
+    tier: "S",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E15\u0E35\u0E41\u0E2B\u0E27\u0E19\u0E15\u0E32\u0E40\u0E2A\u0E37\u0E2D\u0E17\u0E2D\u0E07\u0E04\u0E33\u0E41\u0E25\u0E30\u0E44\u0E02\u0E48\u0E21\u0E38\u0E01\u0E14\u0E33\u0E21\u0E2B\u0E32\u0E1E\u0E32\u0E22\u0E38\u0E23\u0E30\u0E14\u0E31\u0E1A S"
+  },
+  // --- Tier SS Blueprints (Mythical) ---
+  bp_bracelet_ss: {
+    id: "bp_bracelet_ss",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E15\u0E33\u0E19\u0E32\u0E19\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Rank SS)",
+    slotType: "bracelet",
+    tier: "SS",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E21\u0E32\u0E22\u0E32\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E2B\u0E25\u0E2D\u0E21\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E40\u0E01\u0E25\u0E47\u0E14\u0E21\u0E31\u0E07\u0E01\u0E23\u0E17\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E01\u0E33\u0E44\u0E25\u0E28\u0E34\u0E25\u0E32\u0E42\u0E25\u0E01\u0E31\u0E19\u0E15\u0E23\u0E4C\u0E40\u0E1A\u0E2E\u0E35\u0E21\u0E2D\u0E18\u0E23\u0E30\u0E14\u0E31\u0E1A SS"
+  },
+  bp_necklace_ss: {
+    id: "bp_necklace_ss",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E2B\u0E31\u0E27\u0E43\u0E08\u0E15\u0E33\u0E19\u0E32\u0E19\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Rank SS)",
+    slotType: "necklace",
+    tier: "SS",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E21\u0E32\u0E22\u0E32\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E21\u0E38\u0E01\u0E14\u0E27\u0E07\u0E15\u0E32\u0E21\u0E31\u0E07\u0E01\u0E23\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E41\u0E25\u0E30\u0E2B\u0E31\u0E27\u0E43\u0E08\u0E41\u0E1C\u0E48\u0E19\u0E14\u0E34\u0E19\u0E40\u0E1A\u0E2E\u0E35\u0E21\u0E2D\u0E18\u0E23\u0E30\u0E14\u0E31\u0E1A SS"
+  },
+  bp_ring_ss: {
+    id: "bp_ring_ss",
+    name: "\u0E43\u0E1A\u0E41\u0E1B\u0E25\u0E19\u0E41\u0E2B\u0E27\u0E19\u0E08\u0E31\u0E01\u0E23\u0E1E\u0E23\u0E23\u0E14\u0E34\u0E15\u0E33\u0E19\u0E32\u0E19\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Rank SS)",
+    slotType: "ring",
+    tier: "SS",
+    icon: "\u{1F4DC}",
+    description: "\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E21\u0E32\u0E22\u0E32\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E15\u0E35\u0E41\u0E2B\u0E27\u0E19\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E31\u0E19 \u0E40\u0E1E\u0E25\u0E34\u0E07\u0E2D\u0E21\u0E15\u0E30 \u0E41\u0E25\u0E30\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E28\u0E34\u0E25\u0E32\u0E14\u0E36\u0E01\u0E14\u0E33\u0E1A\u0E23\u0E23\u0E1E\u0E4C\u0E23\u0E30\u0E14\u0E31\u0E1A SS"
+  }
+};
+var ACCESSORY_SHARDS = {
+  shard_accessory_b: {
+    id: "shard_accessory_b",
+    name: "\u0E40\u0E28\u0E29\u0E28\u0E34\u0E25\u0E32\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A (Common Relic Shard)",
+    tier: "B",
+    icon: "\u{1FAA8}",
+    description: "\u0E40\u0E28\u0E29\u0E28\u0E34\u0E25\u0E32\u0E41\u0E23\u0E48\u0E18\u0E23\u0E23\u0E21\u0E0A\u0E32\u0E15\u0E34\u0E17\u0E35\u0E48\u0E2B\u0E25\u0E38\u0E14\u0E23\u0E48\u0E2D\u0E19 \u0E43\u0E0A\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A\u0E2B\u0E25\u0E31\u0E01\u0E43\u0E19\u0E01\u0E32\u0E23\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E23\u0E30\u0E14\u0E31\u0E1A B"
+  },
+  shard_accessory_a: {
+    id: "shard_accessory_a",
+    name: "\u0E40\u0E28\u0E29\u0E1C\u0E25\u0E36\u0E01\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E27\u0E34\u0E40\u0E28\u0E29 (Magic Relic Shard)",
+    tier: "A",
+    icon: "\u{1F52E}",
+    description: "\u0E0A\u0E34\u0E49\u0E19\u0E2A\u0E48\u0E27\u0E19\u0E1C\u0E25\u0E36\u0E01\u0E41\u0E01\u0E49\u0E27\u0E40\u0E27\u0E17\u0E21\u0E19\u0E15\u0E23\u0E4C\u0E40\u0E1B\u0E25\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E22\u0E2A\u0E35\u0E40\u0E02\u0E35\u0E22\u0E27-\u0E1F\u0E49\u0E32 \u0E43\u0E0A\u0E49\u0E2B\u0E25\u0E2D\u0E21\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E23\u0E30\u0E14\u0E31\u0E1A A"
+  },
+  shard_accessory_s: {
+    id: "shard_accessory_s",
+    name: "\u0E40\u0E28\u0E29\u0E41\u0E01\u0E19\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E40\u0E17\u0E27\u0E30 (Divine Relic Shard)",
+    tier: "S",
+    icon: "\u{1F48E}",
+    description: "\u0E0A\u0E34\u0E49\u0E19\u0E2A\u0E48\u0E27\u0E19\u0E41\u0E01\u0E19\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19\u0E42\u0E1A\u0E23\u0E32\u0E13\u0E17\u0E35\u0E48\u0E2D\u0E31\u0E14\u0E41\u0E19\u0E48\u0E19\u0E14\u0E49\u0E27\u0E22\u0E44\u0E2D\u0E1E\u0E25\u0E31\u0E07\u0E40\u0E17\u0E27\u0E30 \u0E43\u0E0A\u0E49\u0E2B\u0E25\u0E2D\u0E21\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E23\u0E30\u0E14\u0E31\u0E1A S"
+  }
+};
+var CRAFTING_RECIPES = {
+  // --- Tier B Recipes ---
+  recipe_bracelet_b: {
+    recipeId: "recipe_bracelet_b",
+    name: "\u0E2B\u0E25\u0E2D\u0E21\u0E01\u0E33\u0E44\u0E25\u0E1E\u0E07\u0E44\u0E1E\u0E23\u0E42\u0E1A\u0E23\u0E32\u0E13 (Rank B)",
+    slotType: "bracelet",
+    baseRarity: "B",
+    blueprintId: "bp_bracelet_b",
+    blueprintCount: 1,
+    shardId: "shard_accessory_b",
+    shardCount: 10,
+    goldCost: 500,
+    gemUpgradeCost: 30,
+    gemUpgradeChance: 0.35,
+    // 35% โอกาสอัปเกรดเป็น Rank A
+    blueprintRefundChance: 0.2,
+    // 20% โอกาสคืนใบคราฟท์
+    possibleOutcomeDefs: ["acc_bracelet_titan", "acc_bracelet_leather"],
+    upgradedOutcomeDefs: ["acc_bracelet_guardian", "acc_bracelet_zephyr"]
+  },
+  recipe_necklace_b: {
+    recipeId: "recipe_necklace_b",
+    name: "\u0E23\u0E49\u0E2D\u0E22\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E1E\u0E07\u0E44\u0E1E\u0E23\u0E42\u0E1A\u0E23\u0E32\u0E13 (Rank B)",
+    slotType: "necklace",
+    baseRarity: "B",
+    blueprintId: "bp_necklace_b",
+    blueprintCount: 1,
+    shardId: "shard_accessory_b",
+    shardCount: 10,
+    goldCost: 500,
+    gemUpgradeCost: 30,
+    gemUpgradeChance: 0.35,
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_necklace_titan", "acc_necklace_wood"],
+    upgradedOutcomeDefs: ["acc_necklace_guardian", "acc_necklace_zephyr"]
+  },
+  recipe_ring_b: {
+    recipeId: "recipe_ring_b",
+    name: "\u0E02\u0E36\u0E49\u0E19\u0E23\u0E39\u0E1B\u0E41\u0E2B\u0E27\u0E19\u0E1E\u0E07\u0E44\u0E1E\u0E23\u0E42\u0E1A\u0E23\u0E32\u0E13 (Rank B)",
+    slotType: "ring",
+    baseRarity: "B",
+    blueprintId: "bp_ring_b",
+    blueprintCount: 1,
+    shardId: "shard_accessory_b",
+    shardCount: 10,
+    goldCost: 500,
+    gemUpgradeCost: 30,
+    gemUpgradeChance: 0.35,
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_ring_titan_1", "acc_ring_titan_2", "acc_ring_copper_left", "acc_ring_copper_right"],
+    upgradedOutcomeDefs: ["acc_ring_guardian_1", "acc_ring_guardian_2", "acc_ring_zephyr_1", "acc_ring_zephyr_2"]
+  },
+  // --- Tier A Recipes ---
+  recipe_bracelet_a: {
+    recipeId: "recipe_bracelet_a",
+    name: "\u0E2B\u0E25\u0E2D\u0E21\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E2D\u0E32\u0E23\u0E31\u0E01\u0E29\u0E4C (Rank A)",
+    slotType: "bracelet",
+    baseRarity: "A",
+    blueprintId: "bp_bracelet_a",
+    blueprintCount: 1,
+    shardId: "shard_accessory_a",
+    shardCount: 20,
+    goldCost: 1500,
+    gemUpgradeCost: 60,
+    gemUpgradeChance: 0.3,
+    // 30% โอกาสอัปเกรดเป็น Rank S
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_bracelet_guardian", "acc_bracelet_zephyr"],
+    upgradedOutcomeDefs: ["acc_bracelet_beast", "acc_bracelet_leviathan"]
+  },
+  recipe_necklace_a: {
+    recipeId: "recipe_necklace_a",
+    name: "\u0E23\u0E49\u0E2D\u0E22\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E04\u0E2D\u0E2D\u0E32\u0E23\u0E31\u0E01\u0E29\u0E4C (Rank A)",
+    slotType: "necklace",
+    baseRarity: "A",
+    blueprintId: "bp_necklace_a",
+    blueprintCount: 1,
+    shardId: "shard_accessory_a",
+    shardCount: 20,
+    goldCost: 1500,
+    gemUpgradeCost: 60,
+    gemUpgradeChance: 0.3,
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_necklace_guardian", "acc_necklace_zephyr"],
+    upgradedOutcomeDefs: ["acc_necklace_beast", "acc_necklace_leviathan"]
+  },
+  recipe_ring_a: {
+    recipeId: "recipe_ring_a",
+    name: "\u0E02\u0E36\u0E49\u0E19\u0E23\u0E39\u0E1B\u0E41\u0E2B\u0E27\u0E19\u0E21\u0E19\u0E15\u0E23\u0E32\u0E2D\u0E32\u0E23\u0E31\u0E01\u0E29\u0E4C (Rank A)",
+    slotType: "ring",
+    baseRarity: "A",
+    blueprintId: "bp_ring_a",
+    blueprintCount: 1,
+    shardId: "shard_accessory_a",
+    shardCount: 20,
+    goldCost: 1500,
+    gemUpgradeCost: 60,
+    gemUpgradeChance: 0.3,
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_ring_guardian_1", "acc_ring_guardian_2", "acc_ring_zephyr_1", "acc_ring_zephyr_2"],
+    upgradedOutcomeDefs: ["acc_ring_beast_1", "acc_ring_beast_2", "acc_ring_leviathan_1", "acc_ring_leviathan_2"]
+  },
+  // --- Tier S Recipes ---
+  recipe_bracelet_s: {
+    recipeId: "recipe_bracelet_s",
+    name: "\u0E2B\u0E25\u0E2D\u0E21\u0E01\u0E33\u0E44\u0E25\u0E40\u0E01\u0E35\u0E22\u0E23\u0E15\u0E34\u0E22\u0E28\u0E40\u0E17\u0E27\u0E30 (Rank S)",
+    slotType: "bracelet",
+    baseRarity: "S",
+    blueprintId: "bp_bracelet_s",
+    blueprintCount: 1,
+    shardId: "shard_accessory_s",
+    shardCount: 40,
+    goldCost: 4e3,
+    gemUpgradeCost: 120,
+    gemUpgradeChance: 0.25,
+    // 25% โชคพิเศษ (การันตีสเตตัสสูงสุด/โบนัสพิเศษ)
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_bracelet_beast", "acc_bracelet_leviathan"],
+    upgradedOutcomeDefs: ["acc_bracelet_beast", "acc_bracelet_leviathan"]
+  },
+  recipe_necklace_s: {
+    recipeId: "recipe_necklace_s",
+    name: "\u0E23\u0E49\u0E2D\u0E22\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E08\u0E35\u0E49\u0E40\u0E01\u0E35\u0E22\u0E23\u0E15\u0E34\u0E22\u0E28\u0E40\u0E17\u0E27\u0E30 (Rank S)",
+    slotType: "necklace",
+    baseRarity: "S",
+    blueprintId: "bp_necklace_s",
+    blueprintCount: 1,
+    shardId: "shard_accessory_s",
+    shardCount: 40,
+    goldCost: 4e3,
+    gemUpgradeCost: 120,
+    gemUpgradeChance: 0.25,
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_necklace_beast", "acc_necklace_leviathan"],
+    upgradedOutcomeDefs: ["acc_necklace_beast", "acc_necklace_leviathan"]
+  },
+  recipe_ring_s: {
+    recipeId: "recipe_ring_s",
+    name: "\u0E02\u0E36\u0E49\u0E19\u0E23\u0E39\u0E1B\u0E41\u0E2B\u0E27\u0E19\u0E40\u0E01\u0E35\u0E22\u0E23\u0E15\u0E34\u0E22\u0E28\u0E40\u0E17\u0E27\u0E30 (Rank S)",
+    slotType: "ring",
+    baseRarity: "S",
+    blueprintId: "bp_ring_s",
+    blueprintCount: 1,
+    shardId: "shard_accessory_s",
+    shardCount: 40,
+    goldCost: 4e3,
+    gemUpgradeCost: 120,
+    gemUpgradeChance: 0.25,
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_ring_beast_1", "acc_ring_beast_2", "acc_ring_leviathan_1", "acc_ring_leviathan_2"],
+    upgradedOutcomeDefs: ["acc_ring_beast_1", "acc_ring_beast_2", "acc_ring_leviathan_1", "acc_ring_leviathan_2"]
+  },
+  // --- Tier SS Recipes (Mythical) ---
+  recipe_bracelet_ss: {
+    recipeId: "recipe_bracelet_ss",
+    name: "\u0E2B\u0E25\u0E2D\u0E21\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E15\u0E33\u0E19\u0E32\u0E19\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Rank SS)",
+    slotType: "bracelet",
+    baseRarity: "SS",
+    blueprintId: "bp_bracelet_ss",
+    blueprintCount: 1,
+    shardId: "shard_accessory_s",
+    shardCount: 75,
+    goldCost: 9e3,
+    gemUpgradeCost: 0,
+    gemUpgradeChance: 0,
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_bracelet_dragon", "acc_bracelet_behemoth"]
+  },
+  recipe_necklace_ss: {
+    recipeId: "recipe_necklace_ss",
+    name: "\u0E23\u0E49\u0E2D\u0E22\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E2B\u0E31\u0E27\u0E43\u0E08\u0E15\u0E33\u0E19\u0E32\u0E19\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Rank SS)",
+    slotType: "necklace",
+    baseRarity: "SS",
+    blueprintId: "bp_necklace_ss",
+    blueprintCount: 1,
+    shardId: "shard_accessory_s",
+    shardCount: 75,
+    goldCost: 9e3,
+    gemUpgradeCost: 0,
+    gemUpgradeChance: 0,
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_necklace_dragon", "acc_necklace_behemoth"]
+  },
+  recipe_ring_ss: {
+    recipeId: "recipe_ring_ss",
+    name: "\u0E15\u0E35\u0E41\u0E2B\u0E27\u0E19\u0E08\u0E31\u0E01\u0E23\u0E1E\u0E23\u0E23\u0E14\u0E34\u0E15\u0E33\u0E19\u0E32\u0E19\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Rank SS)",
+    slotType: "ring",
+    baseRarity: "SS",
+    blueprintId: "bp_ring_ss",
+    blueprintCount: 1,
+    shardId: "shard_accessory_s",
+    shardCount: 75,
+    goldCost: 9e3,
+    gemUpgradeCost: 0,
+    gemUpgradeChance: 0,
+    blueprintRefundChance: 0.2,
+    possibleOutcomeDefs: ["acc_ring_dragon_1", "acc_ring_dragon_2", "acc_ring_behemoth_1", "acc_ring_behemoth_2"]
+  }
+};
+function checkCraftingAvailability(recipeId, save, options) {
+  const recipe = CRAFTING_RECIPES[recipeId];
+  if (!recipe) {
+    return {
+      available: false,
+      canAffordGold: false,
+      canAffordShards: false,
+      canAffordBlueprint: false,
+      canAffordGems: false,
+      hasCapacity: false,
+      currentBlueprints: 0,
+      currentShards: 0,
+      currentGold: 0,
+      currentGems: 0,
+      reason: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E2A\u0E39\u0E15\u0E23\u0E01\u0E32\u0E23\u0E04\u0E23\u0E32\u0E1F\u0E17\u0E4C\u0E19\u0E35\u0E49\u0E43\u0E19\u0E2A\u0E32\u0E23\u0E1A\u0E1A"
+    };
+  }
+  const inv = save.inventory;
+  const currentBlueprints = inv.blueprints?.[recipe.blueprintId] || 0;
+  const currentShards = inv.accessoryShards?.[recipe.shardId] || 0;
+  const currentGold = inv.gold || 0;
+  const currentGems = inv.crystals || 0;
+  const canAffordBlueprint = currentBlueprints >= recipe.blueprintCount;
+  const canAffordShards = currentShards >= recipe.shardCount;
+  const canAffordGold = currentGold >= recipe.goldCost;
+  const needGems = Boolean(options?.useGems);
+  const canAffordGems = !needGems || currentGems >= (recipe.gemUpgradeCost || 0);
+  const currentAccCount = Object.keys(inv.accessories || {}).length;
+  const maxCap = inv.maxAccessorySlots || 60;
+  const hasCapacity = currentAccCount < maxCap;
+  let reason = "";
+  if (!hasCapacity) reason = `\u0E04\u0E25\u0E31\u0E07\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E15\u0E47\u0E21\u0E41\u0E25\u0E49\u0E27 (${currentAccCount}/${maxCap} \u0E0A\u0E48\u0E2D\u0E07) \u0E01\u0E23\u0E38\u0E13\u0E32\u0E02\u0E22\u0E32\u0E22\u0E04\u0E25\u0E31\u0E07\u0E2B\u0E23\u0E37\u0E2D\u0E22\u0E48\u0E2D\u0E22\u0E2A\u0E25\u0E32\u0E22\u0E44\u0E2D\u0E40\u0E17\u0E21\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E49`;
+  else if (!canAffordBlueprint) reason = `\u0E43\u0E1A\u0E04\u0E23\u0E32\u0E1F\u0E17\u0E4C\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${recipe.blueprintCount} \u0E43\u0E1A, \u0E21\u0E35 ${currentBlueprints} \u0E43\u0E1A)`;
+  else if (!canAffordShards) reason = `\u0E40\u0E28\u0E29\u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${recipe.shardCount} \u0E0A\u0E34\u0E49\u0E19, \u0E21\u0E35 ${currentShards} \u0E0A\u0E34\u0E49\u0E19)`;
+  else if (!canAffordGold) reason = `\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E17\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${recipe.goldCost.toLocaleString()} Gold, \u0E21\u0E35 ${currentGold.toLocaleString()} Gold)`;
+  else if (!canAffordGems) reason = `\u0E04\u0E23\u0E34\u0E2A\u0E15\u0E31\u0E25\u0E44\u0E21\u0E48\u0E40\u0E1E\u0E35\u0E22\u0E07\u0E1E\u0E2D\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E42\u0E0A\u0E04 (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${recipe.gemUpgradeCost} Crystals, \u0E21\u0E35 ${currentGems} Crystals)`;
+  const available = canAffordBlueprint && canAffordShards && canAffordGold && canAffordGems && hasCapacity;
+  return {
+    available,
+    canAffordGold,
+    canAffordShards,
+    canAffordBlueprint,
+    canAffordGems,
+    hasCapacity,
+    currentBlueprints,
+    currentShards,
+    currentGold,
+    currentGems,
+    recipe,
+    reason: available ? void 0 : reason
+  };
+}
+function craftAccessory(recipeId, save, options) {
+  const check = checkCraftingAvailability(recipeId, save, options);
+  if (!check.available || !check.recipe) {
+    return {
+      success: false,
+      error: check.reason,
+      message: check.reason || "\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E14\u0E33\u0E40\u0E19\u0E34\u0E19\u0E01\u0E32\u0E23\u0E04\u0E23\u0E32\u0E1F\u0E17\u0E4C\u0E44\u0E14\u0E49"
+    };
+  }
+  const recipe = check.recipe;
+  const inv = save.inventory;
+  inv.gold -= recipe.goldCost;
+  inv.accessoryShards[recipe.shardId] = (inv.accessoryShards[recipe.shardId] || 0) - recipe.shardCount;
+  let crystalsSpent = 0;
+  let isUpgraded = false;
+  if (options?.useGems) {
+    crystalsSpent = recipe.gemUpgradeCost || 0;
+    inv.crystals -= crystalsSpent;
+    const roll = Math.random();
+    const upgradeThreshold = recipe.gemUpgradeChance;
+    isUpgraded = options.forceUpgradeSuccess ? true : options.forceUpgradeFail ? false : roll < upgradeThreshold;
+  }
+  const refundRoll = Math.random();
+  const shouldRefund = options?.forceBlueprintRefund !== void 0 ? options.forceBlueprintRefund : refundRoll < recipe.blueprintRefundChance;
+  let blueprintConsumed = true;
+  if (shouldRefund) {
+    blueprintConsumed = false;
+  } else {
+    inv.blueprints[recipe.blueprintId] = (inv.blueprints[recipe.blueprintId] || 0) - recipe.blueprintCount;
+  }
+  const candidatePool = isUpgraded && recipe.upgradedOutcomeDefs && recipe.upgradedOutcomeDefs.length > 0 ? recipe.upgradedOutcomeDefs : recipe.possibleOutcomeDefs;
+  const chosenTplId = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+  const tpl = ACCESSORY_TEMPLATES[chosenTplId] || ACCESSORY_TEMPLATES[recipe.possibleOutcomeDefs[0]];
+  const newItem = createAccessoryInstance(tpl, 0, []);
+  inv.accessories[newItem.instanceId] = newItem;
+  const upgradeNotice = isUpgraded ? " \u{1F31F} \u0E21\u0E2B\u0E32\u0E42\u0E0A\u0E04\u0E04\u0E23\u0E34\u0E2A\u0E15\u0E31\u0E25! \u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E02\u0E31\u0E49\u0E19\u0E40\u0E01\u0E23\u0E14\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E40\u0E1B\u0E47\u0E19\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2A\u0E39\u0E07\u0E02\u0E36\u0E49\u0E19!" : "";
+  const refundNotice = shouldRefund ? " \u267B\uFE0F \u0E1E\u0E25\u0E31\u0E07\u0E18\u0E23\u0E23\u0E21\u0E0A\u0E32\u0E15\u0E34\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E01\u0E25\u0E31\u0E1A! \u0E43\u0E1A\u0E04\u0E23\u0E32\u0E1F\u0E17\u0E4C\u0E44\u0E21\u0E48\u0E2A\u0E39\u0E0D\u0E2A\u0E25\u0E32\u0E22\u0E41\u0E25\u0E30\u0E16\u0E39\u0E01\u0E19\u0E33\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E43\u0E0A\u0E49\u0E43\u0E2B\u0E21\u0E48\u0E44\u0E14\u0E49!" : "";
+  return {
+    success: true,
+    craftedItem: newItem,
+    isUpgraded,
+    blueprintRefunded: shouldRefund,
+    consumedResources: {
+      gold: recipe.goldCost,
+      crystals: crystalsSpent > 0 ? crystalsSpent : void 0,
+      blueprintId: recipe.blueprintId,
+      blueprintConsumed,
+      shardId: recipe.shardId,
+      shardCount: recipe.shardCount
+    },
+    message: `\u{1F389} \u0E04\u0E23\u0E32\u0E1F\u0E17\u0E4C\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08! \u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A [${newItem.rarity}] ${newItem.name}${upgradeNotice}${refundNotice}`
+  };
+}
+var CraftingManager = class _CraftingManager {
+  static instance;
+  static getInstance() {
+    if (!_CraftingManager.instance) {
+      _CraftingManager.instance = new _CraftingManager();
+    }
+    return _CraftingManager.instance;
+  }
+  getBlueprint(id) {
+    return ACCESSORY_BLUEPRINTS[id];
+  }
+  getAllBlueprints() {
+    return Object.values(ACCESSORY_BLUEPRINTS);
+  }
+  getShard(id) {
+    return ACCESSORY_SHARDS[id];
+  }
+  getAllShards() {
+    return Object.values(ACCESSORY_SHARDS);
+  }
+  getRecipe(recipeId) {
+    return CRAFTING_RECIPES[recipeId];
+  }
+  getAllRecipes() {
+    return Object.values(CRAFTING_RECIPES);
+  }
+  getRecipesBySlot(slotType) {
+    return Object.values(CRAFTING_RECIPES).filter((r) => r.slotType === slotType);
+  }
+  getRecipesByRarity(rarity) {
+    return Object.values(CRAFTING_RECIPES).filter((r) => r.baseRarity === rarity);
+  }
+  checkAvailability(recipeId, save, options) {
+    return checkCraftingAvailability(recipeId, save, options);
+  }
+  craft(recipeId, save, options) {
+    return craftAccessory(recipeId, save, options);
+  }
+};
+var craftingManager = CraftingManager.getInstance();
+
 // src/engine/save_manager.ts
 function getDefaultElementalSkillS(element) {
   const map = {
@@ -17928,6 +23572,8 @@ var SaveManager = class {
    * ดึงชุดข้อมูลเริ่มต้นสำหรับผู้เล่นใหม่ (Starter Kit)
    */
   getStarterData() {
+    const starterBraceletInstanceId = "acc_starter_bracelet_rooster";
+    const starterNecklaceInstanceId = "acc_starter_necklace_rooster";
     const initialHeroes = {
       rooster: {
         heroId: "rooster",
@@ -17935,7 +23581,11 @@ var SaveManager = class {
         stars: 1,
         exp: 0,
         customSkills: ["fire_s"],
-        preferredRow: "front"
+        preferredRow: "front",
+        equippedAccessories: {
+          bracelet: starterBraceletInstanceId,
+          necklace: starterNecklaceInstanceId
+        }
       },
       cat: {
         heroId: "cat",
@@ -17943,7 +23593,8 @@ var SaveManager = class {
         stars: 1,
         exp: 0,
         customSkills: ["wind_s"],
-        preferredRow: "mid"
+        preferredRow: "mid",
+        equippedAccessories: {}
       },
       buffalo: {
         heroId: "buffalo",
@@ -17951,7 +23602,8 @@ var SaveManager = class {
         stars: 1,
         exp: 0,
         customSkills: ["earth_s"],
-        preferredRow: "front"
+        preferredRow: "front",
+        equippedAccessories: {}
       }
     };
     return {
@@ -17975,9 +23627,51 @@ var SaveManager = class {
           wind: 3,
           earth: 3,
           water: 1,
-          plant: 1
+          plant: 1,
+          neutral: 3
         },
-        skillBooks: {}
+        skillBooks: {},
+        accessories: {
+          [starterBraceletInstanceId]: {
+            instanceId: starterBraceletInstanceId,
+            defId: "acc_bracelet_leather",
+            name: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E14\u0E34\u0E1A",
+            slotType: "bracelet",
+            rarity: "B",
+            enhanceLevel: 1,
+            baseStats: { atk: 12, def: 5 },
+            enchants: [],
+            icon: "\u{1F9BE}",
+            description: "\u0E1B\u0E25\u0E2D\u0E01\u0E41\u0E02\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E1E\u0E37\u0E49\u0E19\u0E10\u0E32\u0E19 \u0E21\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E01\u0E23\u0E30\u0E0A\u0E31\u0E1A\u0E41\u0E25\u0E30\u0E1E\u0E25\u0E30\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E1A\u0E37\u0E49\u0E2D\u0E07\u0E15\u0E49\u0E19",
+            createdAt: Date.now()
+          },
+          [starterNecklaceInstanceId]: {
+            instanceId: starterNecklaceInstanceId,
+            defId: "acc_necklace_wood",
+            name: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E23\u0E49\u0E2D\u0E22\u0E25\u0E39\u0E01\u0E1B\u0E31\u0E14\u0E44\u0E21\u0E49\u0E1E\u0E07\u0E44\u0E1E\u0E23",
+            slotType: "necklace",
+            rarity: "B",
+            enhanceLevel: 0,
+            baseStats: { maxHp: 100, maxSp: 10 },
+            enchants: [],
+            icon: "\u{1F4FF}",
+            description: "\u0E2A\u0E23\u0E49\u0E2D\u0E22\u0E23\u0E49\u0E2D\u0E22\u0E25\u0E39\u0E01\u0E1B\u0E31\u0E14\u0E44\u0E21\u0E49\u0E0A\u0E48\u0E27\u0E22\u0E43\u0E2B\u0E49\u0E08\u0E34\u0E15\u0E43\u0E08\u0E2A\u0E07\u0E1A\u0E19\u0E34\u0E48\u0E07\u0E41\u0E25\u0E30\u0E2B\u0E25\u0E48\u0E2D\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15",
+            createdAt: Date.now()
+          }
+        },
+        enhanceStones: 25,
+        arcaneDust: 50,
+        maxAccessorySlots: 60,
+        blueprints: {
+          bp_bracelet_b: 2,
+          bp_necklace_b: 2,
+          bp_ring_b: 2,
+          bp_bracelet_a: 1
+        },
+        accessoryShards: {
+          shard_accessory_b: 30,
+          shard_accessory_a: 20
+        }
       },
       ownedHeroes: initialHeroes,
       activeTeam1v1: {
@@ -18050,6 +23744,9 @@ var SaveManager = class {
       claimedBondRewards: [],
       battleSpeed: 1,
       autoCastSignature: true,
+      tutorialFlags: {
+        tribeGuideSeen: false
+      },
       lastSavedAt: Date.now()
     };
   }
@@ -18098,6 +23795,33 @@ var SaveManager = class {
           parsed.skillLevels[skId] = 1;
         }
       }
+      if (parsed.ownedHeroes && parsed.ownedHeroes["cait_sith"]) {
+        const oldHero = parsed.ownedHeroes["cait_sith"];
+        if (!parsed.ownedHeroes["beelzebub"]) {
+          parsed.ownedHeroes["beelzebub"] = { ...oldHero, heroId: "beelzebub" };
+        }
+        delete parsed.ownedHeroes["cait_sith"];
+      }
+      if (parsed.inventory?.shards && parsed.inventory.shards["cait_sith"]) {
+        parsed.inventory.shards["beelzebub"] = (parsed.inventory.shards["beelzebub"] || 0) + parsed.inventory.shards["cait_sith"];
+        delete parsed.inventory.shards["cait_sith"];
+      }
+      if (parsed.seenHeroes && parsed.seenHeroes["cait_sith"]) {
+        parsed.seenHeroes["beelzebub"] = parsed.seenHeroes["beelzebub"] || parsed.seenHeroes["cait_sith"];
+        delete parsed.seenHeroes["cait_sith"];
+      }
+      if (parsed.claimedHeroResearch && parsed.claimedHeroResearch["cait_sith"]) {
+        parsed.claimedHeroResearch["beelzebub"] = parsed.claimedHeroResearch["beelzebub"] || parsed.claimedHeroResearch["cait_sith"];
+        delete parsed.claimedHeroResearch["cait_sith"];
+      }
+      if (parsed.activeTeam1v1) {
+        if (parsed.activeTeam1v1.mainHeroId === "cait_sith") parsed.activeTeam1v1.mainHeroId = "beelzebub";
+        if (parsed.activeTeam1v1.backupHeroId === "cait_sith") parsed.activeTeam1v1.backupHeroId = "beelzebub";
+      }
+      if (parsed.activeTeam2v2) {
+        if (parsed.activeTeam2v2.slot0?.heroId === "cait_sith") parsed.activeTeam2v2.slot0.heroId = "beelzebub";
+        if (parsed.activeTeam2v2.slot1?.heroId === "cait_sith") parsed.activeTeam2v2.slot1.heroId = "beelzebub";
+      }
       if (parsed.ownedHeroes) {
         for (const hId in parsed.ownedHeroes) {
           const hero = parsed.ownedHeroes[hId];
@@ -18128,6 +23852,70 @@ var SaveManager = class {
       }
       if (!parsed.claimedBondRewards) {
         parsed.claimedBondRewards = [];
+      }
+      if (!parsed.tutorialFlags) {
+        parsed.tutorialFlags = { tribeGuideSeen: false };
+      }
+      if (!parsed.inventory.accessories) {
+        parsed.inventory.accessories = {};
+      }
+      if (parsed.inventory.enhanceStones === void 0) {
+        parsed.inventory.enhanceStones = 25;
+      }
+      if (parsed.inventory.arcaneDust === void 0) {
+        parsed.inventory.arcaneDust = 50;
+      }
+      if (!parsed.inventory.maxAccessorySlots) {
+        parsed.inventory.maxAccessorySlots = 60;
+      }
+      if (!parsed.inventory.blueprints) {
+        parsed.inventory.blueprints = {
+          bp_bracelet_b: 2,
+          bp_necklace_b: 2,
+          bp_ring_b: 2,
+          bp_bracelet_a: 1
+        };
+      }
+      if (!parsed.inventory.accessoryShards) {
+        parsed.inventory.accessoryShards = {
+          shard_accessory_b: 30,
+          shard_accessory_a: 20
+        };
+      }
+      if (parsed.ownedHeroes) {
+        for (const hId in parsed.ownedHeroes) {
+          if (!parsed.ownedHeroes[hId].equippedAccessories) {
+            parsed.ownedHeroes[hId].equippedAccessories = {};
+          }
+        }
+      }
+      if (!parsed.activeTeam1v1 || !parsed.ownedHeroes[parsed.activeTeam1v1.mainHeroId] || !parsed.ownedHeroes[parsed.activeTeam1v1.backupHeroId]) {
+        const ownedIds = Object.keys(parsed.ownedHeroes);
+        parsed.activeTeam1v1 = {
+          mainHeroId: ownedIds[0] || "rooster",
+          backupHeroId: ownedIds[1] || ownedIds[0] || "cat"
+        };
+      }
+      if (!parsed.activeTeam2v2 || !parsed.activeTeam2v2.slot0 || !parsed.activeTeam2v2.slot1 || !parsed.ownedHeroes[parsed.activeTeam2v2.slot0.heroId] || !parsed.ownedHeroes[parsed.activeTeam2v2.slot1.heroId] || parsed.activeTeam2v2.slot0.heroId === parsed.activeTeam2v2.slot1.heroId) {
+        const ownedIds = Object.keys(parsed.ownedHeroes);
+        const h0 = parsed.ownedHeroes[parsed.activeTeam1v1.mainHeroId] ? parsed.activeTeam1v1.mainHeroId : ownedIds[0] || "buffalo";
+        const h1 = ownedIds.find((id) => id !== h0) || parsed.activeTeam1v1.backupHeroId || "cat";
+        parsed.activeTeam2v2 = {
+          slot0: { heroId: h0, row: "front", col: 1 },
+          slot1: { heroId: h1, row: "mid", col: 1 }
+        };
+      }
+      if (!Array.isArray(parsed.unlockedStages)) {
+        parsed.unlockedStages = ["stage_1_1"];
+      }
+      if (!parsed.clearedStages) {
+        parsed.clearedStages = {};
+      }
+      if (parsed.clearedStages["stage_1_10"] && !parsed.unlockedStages.includes("stage_2_1")) {
+        parsed.unlockedStages.push("stage_2_1");
+      }
+      if (parsed.clearedStages["stage_2_10"] && !parsed.unlockedStages.includes("stage_3_1")) {
+        parsed.unlockedStages.push("stage_3_1");
       }
       return parsed;
     } catch (err) {
@@ -18208,6 +23996,8 @@ var SaveManager = class {
     if ((costs.normalEggs ?? 0) > inv.normalEggs) return false;
     if ((costs.goldEggs ?? 0) > inv.goldEggs) return false;
     if ((costs.mythicEggs ?? 0) > inv.mythicEggs) return false;
+    if ((costs.enhanceStones ?? 0) > (inv.enhanceStones || 0)) return false;
+    if ((costs.arcaneDust ?? 0) > (inv.arcaneDust || 0)) return false;
     if (costs.gold) inv.gold -= costs.gold;
     if (costs.crystals) inv.crystals -= costs.crystals;
     if (costs.food) inv.food -= costs.food;
@@ -18215,8 +24005,147 @@ var SaveManager = class {
     if (costs.normalEggs) inv.normalEggs -= costs.normalEggs;
     if (costs.goldEggs) inv.goldEggs -= costs.goldEggs;
     if (costs.mythicEggs) inv.mythicEggs -= costs.mythicEggs;
+    if (costs.enhanceStones) inv.enhanceStones = (inv.enhanceStones || 0) - costs.enhanceStones;
+    if (costs.arcaneDust) inv.arcaneDust = (inv.arcaneDust || 0) - costs.arcaneDust;
     this.save();
     return true;
+  }
+  addEnhanceStones(amount) {
+    if (amount <= 0) return;
+    this.data.inventory.enhanceStones = Math.max(0, (this.data.inventory.enhanceStones || 0) + amount);
+    this.save();
+  }
+  addArcaneDust(amount) {
+    if (amount <= 0) return;
+    this.data.inventory.arcaneDust = Math.max(0, (this.data.inventory.arcaneDust || 0) + amount);
+    this.save();
+  }
+  addAccessory(item) {
+    if (!this.data.inventory.accessories) {
+      this.data.inventory.accessories = {};
+    }
+    this.data.inventory.accessories[item.instanceId] = item;
+    this.save();
+  }
+  removeAccessory(instanceId) {
+    if (!this.data.inventory.accessories) return;
+    delete this.data.inventory.accessories[instanceId];
+    for (const hId in this.data.ownedHeroes) {
+      const eq = this.data.ownedHeroes[hId].equippedAccessories;
+      if (eq) {
+        if (eq.bracelet === instanceId) delete eq.bracelet;
+        if (eq.necklace === instanceId) delete eq.necklace;
+        if (eq.ring_left === instanceId) delete eq.ring_left;
+        if (eq.ring_right === instanceId) delete eq.ring_right;
+      }
+    }
+    this.save();
+  }
+  setHeroEquippedAccessory(heroId, slot, instanceId) {
+    const hero = this.data.ownedHeroes[heroId];
+    if (!hero) return;
+    if (!hero.equippedAccessories) {
+      hero.equippedAccessories = {};
+    }
+    if (instanceId) {
+      for (const otherHeroId in this.data.ownedHeroes) {
+        const otherEq = this.data.ownedHeroes[otherHeroId]?.equippedAccessories;
+        if (otherEq) {
+          if (otherEq.bracelet === instanceId) delete otherEq.bracelet;
+          if (otherEq.necklace === instanceId) delete otherEq.necklace;
+          if (otherEq.ring_left === instanceId) delete otherEq.ring_left;
+          if (otherEq.ring_right === instanceId) delete otherEq.ring_right;
+        }
+      }
+      hero.equippedAccessories[slot] = instanceId;
+    } else {
+      delete hero.equippedAccessories[slot];
+    }
+    this.save();
+  }
+  unequipAccessory(heroId, slot) {
+    this.setHeroEquippedAccessory(heroId, slot, void 0);
+  }
+  unequipAllAccessories(heroId) {
+    const hero = this.data.ownedHeroes[heroId];
+    if (!hero || !hero.equippedAccessories) return 0;
+    let count = 0;
+    const slots = ["bracelet", "necklace", "ring_left", "ring_right"];
+    for (const slot of slots) {
+      if (hero.equippedAccessories[slot]) {
+        delete hero.equippedAccessories[slot];
+        count++;
+      }
+    }
+    if (count > 0) this.save();
+    return count;
+  }
+  swapHeroRings(heroId) {
+    const hero = this.data.ownedHeroes[heroId];
+    if (!hero) return false;
+    if (!hero.equippedAccessories) hero.equippedAccessories = {};
+    const left = hero.equippedAccessories.ring_left;
+    const right = hero.equippedAccessories.ring_right;
+    if (!left && !right) return false;
+    hero.equippedAccessories.ring_left = right;
+    hero.equippedAccessories.ring_right = left;
+    this.save();
+    return true;
+  }
+  swapHeroLoadouts(heroAId, heroBId) {
+    const res = equipmentManager.swapHeroLoadouts(heroAId, heroBId, this.data);
+    if (res.success) this.save();
+    return res;
+  }
+  transferAllAccessories(fromHeroId, toHeroId) {
+    const res = equipmentManager.transferAllAccessories(fromHeroId, toHeroId, this.data);
+    if (res.success) this.save();
+    return res;
+  }
+  // ==========================================
+  // เวิร์กช็อปเครื่องประดับ (Accessory Workshop: Enhance, Enchant & Salvage)
+  // ==========================================
+  enhanceAccessory(instanceId, options) {
+    const res = equipmentManager.enhance(instanceId, this.data, options);
+    this.save();
+    return res;
+  }
+  enchantAccessory(instanceId, options) {
+    const res = equipmentManager.enchant(instanceId, this.data, options);
+    if (res.success) this.save();
+    return res;
+  }
+  salvageAccessory(instanceId) {
+    const res = equipmentManager.salvage(instanceId, this.data);
+    if (res.success) this.save();
+    return res;
+  }
+  batchSalvageAccessories(instanceIds) {
+    const res = equipmentManager.batchSalvage(instanceIds, this.data);
+    if (res.success) this.save();
+    return res;
+  }
+  // ==========================================
+  // Phase 2: ระบบคราฟท์เครื่องประดับ (Accessory Crafting Engine)
+  // ==========================================
+  craftAccessory(recipeId, options) {
+    const res = craftingManager.craft(recipeId, this.data, options);
+    if (res.success) this.save();
+    return res;
+  }
+  addBlueprint(bpId, count = 1) {
+    if (!this.data.inventory.blueprints) {
+      this.data.inventory.blueprints = {};
+    }
+    this.data.inventory.blueprints[bpId] = (this.data.inventory.blueprints[bpId] || 0) + count;
+    this.save();
+  }
+  addAccessoryShard(shardId, count = 1) {
+    if (!this.data.inventory.accessoryShards) {
+      this.data.inventory.accessoryShards = {};
+    }
+    this.data.inventory.accessoryShards[shardId] = (this.data.inventory.accessoryShards[shardId] || 0) + count;
+    this.save();
   }
   // ==========================================
   // การพัฒนาสัตว์เลี้ยง (Progression: Level & Stars)
@@ -18448,6 +24377,18 @@ var SaveManager = class {
     if (rewards.crystals) this.addCrystals(rewards.crystals);
     if (rewards.warmth) this.addWarmth(rewards.warmth);
     if (rewards.egg) this.addEggs(rewards.egg, 1);
+    if (rewards.enhanceStones) this.addEnhanceStones(rewards.enhanceStones);
+    if (rewards.arcaneDust) this.addArcaneDust(rewards.arcaneDust);
+    if (rewards.blueprints) {
+      for (const [bpId, count] of Object.entries(rewards.blueprints)) {
+        if (count > 0) this.addBlueprint(bpId, count);
+      }
+    }
+    if (rewards.accessoryShards) {
+      for (const [shardId, count] of Object.entries(rewards.accessoryShards)) {
+        if (count > 0) this.addAccessoryShard(shardId, count);
+      }
+    }
     if (rewards.unlockedNextStageId && !this.data.unlockedStages.includes(rewards.unlockedNextStageId)) {
       this.data.unlockedStages.push(rewards.unlockedNextStageId);
     }
@@ -19066,7 +25007,7 @@ function getSkillSpCost(tier, skillId) {
   if (!tier) return 0;
   return costs[tier] ?? 20;
 }
-function computeHeroStats(heroId, level = 1, stars = 1, applyCodexBuffs = true) {
+function computeHeroStats(heroId, level = 1, stars = 1, applyCodexBuffs = true, accessoryStats) {
   const h = HERO_MAP.get(heroId);
   if (!h) throw new Error(`Unknown hero: ${heroId}`);
   const C = heroes_default2.statFormula;
@@ -19086,22 +25027,34 @@ function computeHeroStats(heroId, level = 1, stars = 1, applyCodexBuffs = true) 
   const codexCriBonus = codex ? codex.criBonus : 0;
   const codexBlockBonus = codex ? codex.blockBonus : 0;
   const codexMaxSpBonus = codex ? codex.maxSpBonus : 0;
+  const safeAcc = (val) => typeof val === "number" && Number.isFinite(val) ? val : 0;
+  const accHp = safeAcc(accessoryStats?.maxHp);
+  const accSp = safeAcc(accessoryStats?.maxSp);
+  const accAtk = safeAcc(accessoryStats?.atk);
+  const accDef = safeAcc(accessoryStats?.def);
+  const accSpd = safeAcc(accessoryStats?.spd);
+  const accHit = safeAcc(accessoryStats?.hit);
+  const accFlee = safeAcc(accessoryStats?.flee);
+  const accCri = safeAcc(accessoryStats?.cri);
+  const accCriDmg = Math.max(0, safeAcc(accessoryStats?.criDmg)) / 100;
+  const accAb = safeAcc(accessoryStats?.armorBreak);
+  const accBlock = safeAcc(accessoryStats?.block);
   return {
     str: Math.round(str * progMult),
     agi: Math.round(agi * (1 + (progMult - 1) * 0.5)),
     sta: Math.round(sta * progMult),
-    maxHp: Math.round((C.hpBase + sta * C.hpPerSTA) * (mults.hp ?? 1) * progMult * (1 + codexHpPct)),
-    maxSp: maxSp + codexMaxSpBonus,
+    maxHp: Math.max(1, Math.round((C.hpBase + sta * C.hpPerSTA) * (mults.hp ?? 1) * progMult * (1 + codexHpPct)) + accHp),
+    maxSp: Math.max(0, maxSp + codexMaxSpBonus + accSp),
     spRegen,
-    atk: Math.round(str * C.atkPerSTR * (mults.atk ?? 1) * progMult * (1 + codexAtkPct)),
-    def: Math.round((10 + sta * C.defPerSTA) * (mults.def ?? 1) * progMult * (1 + codexDefPct)),
-    spd: C.spdBase + agi * C.spdPerAGI * (1 + (progMult - 1) * 0.2),
-    hit: C.hitBase + agi * C.hitPerAGI,
-    flee: agi * C.fleePerAGI,
-    cri: Math.min(C.criCap, C.criBase + agi * C.criPerAGI + codexCriBonus),
-    criDmg: C.criDmgBase + str * C.criDmgPerSTR,
-    ab: Math.min(C.abCap, str * C.abPerSTR),
-    block: sta * C.blockPerSTA + codexBlockBonus
+    atk: Math.max(1, Math.round(str * C.atkPerSTR * (mults.atk ?? 1) * progMult * (1 + codexAtkPct)) + accAtk),
+    def: Math.max(0, Math.round((10 + sta * C.defPerSTA) * (mults.def ?? 1) * progMult * (1 + codexDefPct)) + accDef),
+    spd: Math.max(10, C.spdBase + agi * C.spdPerAGI * (1 + (progMult - 1) * 0.2) + accSpd),
+    hit: Math.max(0, C.hitBase + agi * C.hitPerAGI + accHit),
+    flee: agi * C.fleePerAGI + accFlee,
+    cri: Math.max(0, Math.min(C.criCap, C.criBase + agi * C.criPerAGI + codexCriBonus + accCri)),
+    criDmg: Math.max(1, Number((C.criDmgBase + str * C.criDmgPerSTR + accCriDmg).toFixed(4))),
+    ab: Math.max(0, Math.min(C.abCap, str * C.abPerSTR + accAb)),
+    block: Math.max(0, Math.min(C.blockCap ?? 60, sta * C.blockPerSTA + codexBlockBonus + accBlock))
   };
 }
 var MAX_SKILLS_PER_BRANCH = 2;
@@ -19150,25 +25103,40 @@ function sanitizeSkillLoadout(skillIds, defaultSkills = [], fillEmptyWithDefault
   }
   return result;
 }
-function createFighter(heroId, customSkills, level = 1, stars = 1) {
+function createFighter(heroId, customSkills, level = 1, stars = 1, accessoryStats) {
   const h = HERO_MAP.get(heroId);
   if (!h) throw new Error(`Unknown hero: ${heroId}`);
-  const baseStats = computeHeroStats(heroId, level, stars);
+  const baseStats = computeHeroStats(heroId, level, stars, true, accessoryStats);
   const sigCfg = heroes_default2.signatureByClass[h.rarity];
   const hasCustom = customSkills !== void 0;
   const rawSkills = hasCustom ? customSkills : h.defaultSkills;
   const validSkills = sanitizeSkillLoadout(rawSkills, hasCustom ? [] : h.defaultSkills, !hasCustom);
+  let startGauge = sigCfg.startGauge;
+  if (accessoryStats?.activeSet4pc?.includes("zephyr_swift")) {
+    startGauge = Math.min(100, startGauge + 25);
+  }
+  let initialShield = 0;
+  const initialEffects = h.ability?.id === "rebirth_ashes" || h.id === "phoenix" ? [{ type: "fire_skin", duration: 9999 }] : [];
+  if (accessoryStats?.activeSet4pc?.includes("forest_guardian")) {
+    const fgShield = Math.round(baseStats.maxHp * 0.25);
+    initialShield = fgShield;
+    initialEffects.push({ type: "shield", value: 0.25, duration: 2 });
+  }
   return {
     id: h.id,
     name: h.name,
     rarity: h.rarity,
     element: h.element,
     role: h.role,
+    size: h.size || "M",
+    tribe: getTribeInfo(h.tribe).tribe,
+    level: Math.max(1, Math.round(level)),
+    stars: Math.max(1, Math.min(5, Math.round(stars))),
     baseStats,
     hp: baseStats.maxHp,
     sp: baseStats.maxSp,
-    shield: 0,
-    gauge: sigCfg.startGauge,
+    shield: initialShield,
+    gauge: startGauge,
     skillSlots: validSkills,
     signatureName: h.signatureName,
     signatureEffect: h.signatureEffect,
@@ -19177,10 +25145,11 @@ function createFighter(heroId, customSkills, level = 1, stars = 1) {
     abilityDescription: h.ability?.description ?? "",
     reviveUsed: false,
     firstTurnDone: false,
-    effects: h.ability?.id === "rebirth_ashes" || h.id === "phoenix" ? [{ type: "fire_skin", duration: 9999 }] : [],
+    effects: initialEffects,
     ccResistStacks: 0,
     ccResistTurns: 0,
-    sigUsedCount: 0
+    sigUsedCount: 0,
+    accessoryStats: accessoryStats ?? null
   };
 }
 function getElementMultiplier(attElem, defElem, attSide, mode = "actual") {
@@ -19358,6 +25327,98 @@ function getEffectiveStats(f, enableAbilities = true) {
     if (f.abilityId === "phantom_chimera_shroud") {
       s.flee += 15;
     }
+    if (f.abilityId === "coral_fortress_shell") {
+      s.block += 10;
+    }
+    if (f.abilityId === "viscous_elastic_body") {
+      s.block += 10;
+    }
+    if (f.abilityId === "siren_toxin_veil") {
+      s.flee += 10;
+    }
+    if (f.abilityId === "barnacle_static_carapace") {
+      s.block += 12;
+    }
+    if (f.abilityId === "frost_spine_chill") {
+      s.ab += 12;
+    }
+    if (f.abilityId === "frenzy_bleed_swarm") {
+      s.spd += 8;
+      s.cri += 10;
+    }
+    if (f.abilityId === "abyssal_lure_drain") {
+      s.hit += 12;
+    }
+    if (f.abilityId === "ember_shell_heat") {
+      s.cri += 8;
+    }
+    if (f.abilityId === "molten_ooze_body") {
+      s.block += 10;
+    }
+    if (f.abilityId === "ash_cloud_wing") {
+      s.flee += 12;
+    }
+    if (f.abilityId === "basalt_molten_core") {
+      s.block += 12;
+    }
+    if (f.abilityId === "caldera_ember_regen") {
+      s.hit += 10;
+    }
+    if (f.abilityId === "magma_venom_sting") {
+      s.ab += 12;
+    }
+    if (f.abilityId === "obsidian_ward_aura") {
+      s.block += 10;
+      s.hit += 10;
+    }
+    if (f.abilityId === "petrifying_earth_gaze") {
+      s.hit += 15;
+    }
+    if (f.abilityId === "abyssal_maelstrom_pull") {
+      s.hit += 12;
+      s.block += 10;
+    }
+    if (f.abilityId === "celestial_gale_tempo") {
+      s.spd += 10;
+      s.flee += 12;
+    }
+    if (f.abilityId === "trihead_discord_roar") {
+      s.hit += 12;
+    }
+    if (f.abilityId === "arctic_gale_dominion") {
+      s.hit += 15;
+    }
+    if (f.abilityId === "illusive_leaf_trickery") {
+      s.flee += 12;
+      s.hit += 12;
+    }
+    if (f.abilityId === "venomous_bee_hive") {
+      s.hit += 15;
+    }
+    if (f.abilityId === "eternal_eclipse_coil") {
+      s.hit += 12;
+    }
+    if (f.abilityId === "sacred_bestiary_seal") {
+      s.hit += 15;
+    }
+    if (f.abilityId === "eternal_scarab_carapace") {
+      s.block += 10;
+    }
+    if (f.abilityId === "sacred_amrita_spout") {
+      s.flee += 10;
+    }
+    if (f.abilityId === "sacred_simurgh_feathers") {
+      s.spd += 12;
+    }
+    if (f.abilityId === "solar_crow_guidance") {
+      s.hit += 15;
+    }
+    if (f.abilityId === "imperial_pixiu_ward") {
+      s.block += 12;
+    }
+    if (f.abilityId === "lord_of_flies_feast") {
+      s.flee += 12;
+    }
   }
   let atkMult = 1, defMult = 1, spdMult = 1;
   for (const ef of f.effects) {
@@ -19410,22 +25471,355 @@ function getEffectiveStats(f, enableAbilities = true) {
       s.cri += ib?.criBonus ?? 40;
     }
   }
-  s.atk = Math.max(1, s.atk * Math.max(0.3, atkMult));
-  s.def = Math.max(0, s.def * Math.max(0.2, defMult));
-  s.spd = Math.max(10, s.spd * Math.max(0.3, spdMult));
+  s.atk = Math.max(1, Number.isFinite(s.atk) && Number.isFinite(atkMult) ? s.atk * Math.max(0.3, atkMult) : 1);
+  s.def = Math.max(0, Number.isFinite(s.def) && Number.isFinite(defMult) ? s.def * Math.max(0.2, defMult) : 0);
+  s.spd = Math.max(10, Number.isFinite(s.spd) && Number.isFinite(spdMult) ? s.spd * Math.max(0.3, spdMult) : 10);
   if (f.effects.some((e) => e.type === "root")) s.flee = 0;
-  s.cri = Math.max(0, Math.min(80, s.cri));
-  s.ab = Math.max(0, Math.min(70, s.ab));
+  s.hit = Math.max(0, Number.isFinite(s.hit) ? s.hit : heroes_default2.statFormula.hitBase);
+  s.cri = Math.max(0, Math.min(80, Number.isFinite(s.cri) ? s.cri : 0));
+  s.ab = Math.max(0, Math.min(70, Number.isFinite(s.ab) ? s.ab : 0));
+  s.block = Math.max(0, Math.min(75, Number.isFinite(s.block) ? s.block : 0));
+  s.criDmg = Math.max(1, Math.min(8, Number.isFinite(s.criDmg) ? s.criDmg : heroes_default2.statFormula.criDmgBase));
   return s;
 }
 function hasStatus(f, type) {
   return f.effects.some((e) => e.type === type);
 }
+var BLOCK_CAP_PCT = heroes_default2.statFormula.blockCap ?? 60;
+var BLOCK_DAMAGE_REDUCTION_PCT = heroes_default2.statFormula.blockDmgReductionPct ?? 0.35;
+function canDefenderBlock(def) {
+  return !hasStatus(def, "stun") && !hasStatus(def, "freeze") && !hasStatus(def, "sleep") && !hasStatus(def, "stone_curse");
+}
+function computeEffectiveBlockChance(attAb, defBlock) {
+  const diff = (Number.isFinite(defBlock) ? defBlock : 0) - (Number.isFinite(attAb) ? attAb : 0);
+  return Math.max(0, Math.min(BLOCK_CAP_PCT, diff));
+}
+function computeArmorPierce(attAb, defBlock, defAbilityId, enableAbilities = true) {
+  let pierce = Math.max(0, Math.min(0.7, ((Number.isFinite(attAb) ? attAb : 0) - (Number.isFinite(defBlock) ? defBlock : 0)) / 100));
+  if (enableAbilities && defAbilityId === "toxic_carapace_spikes") {
+    pierce *= 0.6;
+  }
+  return pierce;
+}
+function resolveBlockAndPierce(attAb, defBlock, options) {
+  const canBlock = options?.canBlock ?? true;
+  const pierce = computeArmorPierce(attAb, defBlock, options?.defAbilityId, options?.enableAbilities ?? true);
+  const isArmorBreak = pierce >= 0.08;
+  const blockChance = canBlock ? computeEffectiveBlockChance(attAb, defBlock) : 0;
+  const roll = options?.roll ?? Math.random() * 100;
+  const isBlocked = blockChance > 0 && roll < blockChance;
+  const blockDmgMult = isBlocked ? Math.max(0, 1 - BLOCK_DAMAGE_REDUCTION_PCT) : 1;
+  return {
+    pierce: isBlocked ? 0 : pierce,
+    isArmorBreak: isBlocked ? false : isArmorBreak,
+    blockChance,
+    isBlocked,
+    blockDmgMult
+  };
+}
+function applyOnBlockAbilities(att, def, attStats, defStats, appliedEffects, hooks) {
+  const K = heroes_default2.statFormula.defConstantK;
+  if (def.abilityId === "xuanwu_bastion" && Math.random() < 0.6) {
+    const pRes = hooks.applyEffect(att, { type: "stone_curse", duration: 1 }, true);
+    if (pRes) appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E2A\u0E32\u0E1B ${att.name} \u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19!`);
+  }
+  if (def.abilityId === "abominable_resilience" && Math.random() < 0.5) {
+    const fRes = hooks.applyEffect(att, { type: "freeze", duration: 1 }, true);
+    if (fRes) appliedEffects.push(`${def.name} [${def.abilityName}] (50%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E1B\u0E25\u0E14\u0E1B\u0E25\u0E48\u0E2D\u0E22\u0E44\u0E2D\u0E40\u0E22\u0E47\u0E19\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 ${att.name} 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19!`);
+  }
+  if (def.abilityId === "toxic_carapace_spikes") {
+    const poiRes = hooks.applyEffect(att, { type: "poison", stacks: 1, duration: 3 }, true);
+    if (poiRes) appliedEffects.push(`${def.name} [${def.abilityName}] \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E25\u0E30\u0E2D\u0E2D\u0E07\u0E1E\u0E34\u0E29\u0E40\u0E01\u0E32\u0E30\u0E01\u0E38\u0E21 ${att.name}!`);
+  }
+  if (def.abilityId === "fire_chitin_shell" && Math.random() < 0.65) {
+    const bRes = hooks.applyEffect(att, { type: "burn", duration: 2 }, true);
+    if (bRes) appliedEffects.push(`${def.name} [${def.abilityName}] (65%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E43\u0E2A\u0E48 ${att.name}`);
+  }
+  if (def.abilityId === "iron_crab_pincer" && Math.random() < 0.6) {
+    const cDmg = Math.max(1, defStats.atk * 0.35 * (K / (K + attStats.def)) * (0.95 + Math.random() * 0.1));
+    hooks.applyCounterDamage(att, cDmg);
+    appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E2B\u0E19\u0E35\u0E1A\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A ${Math.round(cDmg)} \u0E14\u0E32\u0E40\u0E21\u0E08\u0E43\u0E2A\u0E48 ${att.name}`);
+  }
+  if (def.abilityId === "stand_against_gale" && Math.random() < 0.6) {
+    hooks.applyEffect(def, { type: "buff_def", value: 0.2, duration: 2 }, true);
+    appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E1A\u0E31\u0E1F DEF+20%`);
+  }
+  if (def.abilityId === "ancient_forest_hide" && Math.random() < 0.6) {
+    const h = def.baseStats.maxHp * 0.04;
+    def.hp = Math.min(def.baseStats.maxHp, def.hp + h);
+    hooks.applyEffect(def, { type: "shield", value: 0.06, duration: 2 }, true);
+    appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP & \u0E40\u0E01\u0E23\u0E32\u0E30 6%`);
+  }
+  if (def.abilityId === "osteoderm_toxic_armor" && Math.random() < 0.65) {
+    hooks.applyEffect(att, { type: "poison", duration: 3, stacks: 1 }, true);
+    hooks.applyEffect(att, { type: "debuff_atk", value: 0.15, duration: 2 }, true);
+    appliedEffects.push(`${def.name} [${def.abilityName}] (65%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E41\u0E1E\u0E23\u0E48\u0E1E\u0E34\u0E29 & \u0E25\u0E14 ATK ${att.name} 15%`);
+  }
+  if (def.abilityId === "sand_burrow_puff" && Math.random() < 0.6) {
+    const h = def.baseStats.maxHp * 0.04;
+    def.hp = Math.min(def.baseStats.maxHp, def.hp + h);
+    appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP`);
+  }
+  if (def.abilityId === "cape_boss_charge" && Math.random() < 0.65) {
+    const cDmg = Math.max(1, defStats.atk * 0.4 * (K / (K + attStats.def)) * (0.95 + Math.random() * 0.1));
+    hooks.applyCounterDamage(att, cDmg);
+    appliedEffects.push(`${def.name} [${def.abilityName}] (65%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E02\u0E27\u0E34\u0E14\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A ${Math.round(cDmg)} \u0E14\u0E32\u0E40\u0E21\u0E08\u0E43\u0E2A\u0E48 ${att.name}`);
+  }
+}
 var EXCLUSIVE_SHIELD_TYPES = ["shield", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body"];
 function hasActiveExclusiveShield(f) {
   return f.effects.some((e) => EXCLUSIVE_SHIELD_TYPES.includes(e.type));
 }
+var MAX_ANT_SWARM = 3;
+var MAX_BEE_SWARM = 3;
+function getSwarmCount(f, type, max = 3) {
+  return Math.max(0, Math.min(max, f.effects.find((e) => e.type === type)?.stacks ?? 0));
+}
+function addSwarmStacks(f, type, count, max = 3) {
+  if (count <= 0) return 0;
+  const ex = f.effects.find((e) => e.type === type);
+  const prev = ex ? Math.max(0, ex.stacks ?? 1) : 0;
+  const next = Math.min(max, prev + count);
+  const added = Math.max(0, next - prev);
+  if (ex) {
+    ex.stacks = next;
+    ex.duration = 999;
+  } else if (next > 0) {
+    f.effects.push({ type, stacks: next, duration: 999 });
+  }
+  return added;
+}
+function consumeSwarmStacks(f, type, count = 1) {
+  if (count <= 0) return 0;
+  const idx = f.effects.findIndex((e) => e.type === type);
+  if (idx < 0) return 0;
+  const cur = Math.max(1, f.effects[idx].stacks ?? 1);
+  const consumed = Math.min(cur, count);
+  const rem = cur - consumed;
+  if (rem <= 0) {
+    f.effects.splice(idx, 1);
+  } else {
+    f.effects[idx].stacks = rem;
+  }
+  return consumed;
+}
+function getAntSwarmCount(f) {
+  return getSwarmCount(f, "ant_swarm", MAX_ANT_SWARM);
+}
+function addAntSwarmStacks(f, count) {
+  return addSwarmStacks(f, "ant_swarm", count, MAX_ANT_SWARM);
+}
+function consumeAntSwarmStacks(f, count = 1) {
+  return consumeSwarmStacks(f, "ant_swarm", count);
+}
+function getBeeSwarmCount(f) {
+  return getSwarmCount(f, "bee_swarm", MAX_BEE_SWARM);
+}
+function addBeeSwarmStacks(f, count) {
+  return addSwarmStacks(f, "bee_swarm", count, MAX_BEE_SWARM);
+}
+function consumeBeeSwarmStacks(f, count = 1) {
+  return consumeSwarmStacks(f, "bee_swarm", count);
+}
+function executeBeeSwarmStings(att, targets, opts) {
+  const living = targets.filter((t) => t.hp > 0);
+  const beeCount = getBeeSwarmCount(att);
+  if (!opts.enableAbilities || beeCount <= 0 || living.length === 0) {
+    return { totalBurstDmg: 0, stungCount: 0 };
+  }
+  consumeBeeSwarmStacks(att, beeCount);
+  const applyFn = opts.applyEffect ?? applyEffectToTarget;
+  const maxStacks = skills_default.statusRules.poison.maxStacks;
+  let totalBurstDmg = 0;
+  let burstHits = 0;
+  let stackedHits = 0;
+  let immuneSeen = false;
+  for (let i = 0; i < beeCount; i++) {
+    const tgt = living[i % living.length];
+    if (tgt.hp <= 0) continue;
+    const prevPoison = tgt.effects.find((e) => e.type === "poison");
+    const wasMaxPoison = Boolean(prevPoison && (prevPoison.stacks ?? 1) >= maxStacks);
+    const res = applyFn(tgt, { type: "poison", stacks: 1, duration: 3 }, opts.enableAbilities);
+    if (res?.includes("\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29")) {
+      immuneSeen = true;
+      continue;
+    }
+    if (wasMaxPoison) {
+      const burst = Math.max(1, Math.round(tgt.baseStats.maxHp * opts.burstPct));
+      tgt.hp = Math.max(0, tgt.hp - burst);
+      totalBurstDmg += burst;
+      burstHits++;
+      applyFn(tgt, { type: "debuff_spd", value: 0.08, duration: 2 }, opts.enableAbilities);
+      applyFn(tgt, { type: "debuff_hit", value: 8, duration: 2 }, opts.enableAbilities);
+    } else {
+      stackedHits++;
+    }
+  }
+  const notes = [];
+  if (stackedHits > 0) notes.push(`\u0E2D\u0E31\u0E14\u0E1E\u0E34\u0E29 +${stackedHits} \u0E04\u0E23\u0E31\u0E49\u0E07 (\u0E44\u0E21\u0E48\u0E17\u0E33\u0E14\u0E32\u0E40\u0E21\u0E08\u0E15\u0E23\u0E07)`);
+  if (burstHits > 0) notes.push(`\u2620\uFE0F \u0E01\u0E23\u0E30\u0E15\u0E38\u0E49\u0E19\u0E1E\u0E34\u0E29\u0E0B\u0E36\u0E21\u0E17\u0E31\u0E19\u0E17\u0E35 -${totalBurstDmg} HP & \u0E25\u0E14 SPD/HIT`);
+  if (immuneSeen && stackedHits === 0 && burstHits === 0) notes.push("\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E1E\u0E34\u0E29 100%");
+  opts.appliedEffects.push(
+    `\u{1F41D} \u0E1D\u0E39\u0E07\u0E1C\u0E36\u0E49\u0E07 ${beeCount} \u0E15\u0E31\u0E27\u0E23\u0E38\u0E21\u0E15\u0E48\u0E2D\u0E22 (${notes.join(", ")}) \u0E41\u0E25\u0E49\u0E27\u0E2B\u0E32\u0E22\u0E44\u0E1B\u0E17\u0E31\u0E19\u0E17\u0E35 (${getBeeSwarmCount(att)}/3)`
+  );
+  return { totalBurstDmg, stungCount: beeCount };
+}
+function executeQueenBeeSignature(att, enemies, opts) {
+  addBeeSwarmStacks(att, 3);
+  const launchedBees = consumeBeeSwarmStacks(att, getBeeSwarmCount(att));
+  const applyFn = opts.applyEffect ?? applyEffectToTarget;
+  const maxStacks = skills_default.statusRules.poison.maxStacks;
+  let totalBurstDmg = 0;
+  for (const tgt of enemies) {
+    if (tgt.hp <= 0) continue;
+    const prevPoison = tgt.effects.find((e) => e.type === "poison");
+    const wasMaxPoison = Boolean(prevPoison && (prevPoison.stacks ?? 1) >= maxStacks);
+    const pRes = applyFn(tgt, { type: "poison", stacks: 2, duration: 3 }, opts.enableAbilities);
+    if (!pRes?.includes("\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29") && wasMaxPoison) {
+      const burst = Math.max(1, Math.round(tgt.baseStats.maxHp * opts.burstPct));
+      tgt.hp = Math.max(0, tgt.hp - burst);
+      totalBurstDmg += burst;
+    }
+    applyFn(tgt, { type: "confusion", duration: 2 }, opts.enableAbilities);
+    applyFn(tgt, { type: "debuff_spd", value: 0.2, duration: 2 }, opts.enableAbilities);
+    tgt.gauge = Math.max(0, tgt.gauge - 20);
+  }
+  const burstTag = totalBurstDmg > 0 ? `, \u2620\uFE0F \u0E01\u0E23\u0E30\u0E15\u0E38\u0E49\u0E19\u0E1E\u0E34\u0E29\u0E0B\u0E36\u0E21\u0E17\u0E31\u0E19\u0E17\u0E35 -${totalBurstDmg} HP` : "";
+  opts.appliedEffects.push(
+    `\u0E1E\u0E32\u0E22\u0E38\u0E21\u0E48\u0E32\u0E19\u0E1C\u0E36\u0E49\u0E07\u0E04\u0E25\u0E31\u0E48\u0E07\u0E2A\u0E31\u0E1A\u0E2A\u0E19\u0E21\u0E23\u0E13\u0E30: \u0E2A\u0E48\u0E07\u0E1C\u0E36\u0E49\u0E07 ${launchedBees} \u0E15\u0E31\u0E27\u0E23\u0E38\u0E21\u0E2D\u0E31\u0E14\u0E1E\u0E34\u0E29\u0E40\u0E15\u0E47\u0E21 2 \u0E0A\u0E31\u0E49\u0E19 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)${burstTag}, \u0E2A\u0E31\u0E1A\u0E2A\u0E19 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E25\u0E14 SPD -20% & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -20 (\u0E44\u0E21\u0E48\u0E17\u0E33\u0E14\u0E32\u0E40\u0E21\u0E08\u0E15\u0E23\u0E07 \xB7 \u0E1C\u0E36\u0E49\u0E07\u0E2B\u0E32\u0E22\u0E44\u0E1B\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 0/3)`
+  );
+  return { totalBurstDmg, launchedBees };
+}
+function replenishBeeSwarmAtTurnStart(f) {
+  const cur = getBeeSwarmCount(f);
+  if (cur >= MAX_BEE_SWARM) return 0;
+  let added = addBeeSwarmStacks(f, 2);
+  if (getBeeSwarmCount(f) < MAX_BEE_SWARM && Math.random() < 0.6) {
+    added += addBeeSwarmStacks(f, 1);
+  }
+  return added;
+}
+function computeAntSwarmDamage(queenAtk, targetDef, mult, elemMult = 1) {
+  const K = heroes_default2.statFormula.defConstantK;
+  return Math.max(1, Math.round(queenAtk * mult * (K / (K + targetDef)) * elemMult * (0.95 + Math.random() * 0.1)));
+}
+function applyShieldedDirectDamage(target, dmg) {
+  let rem = dmg;
+  if (target.shield > 0) {
+    const abs = Math.min(target.shield, rem);
+    target.shield -= abs;
+    rem -= abs;
+  }
+  target.hp = Math.max(0, target.hp - rem);
+}
+var activeSelfBuffActor1v1 = null;
+function isSelfBuffStatusType(type) {
+  return type.startsWith("buff_") || type === "shield" || type === "regen" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "raging_thunder" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress" || type === "evasion" || type === "invincible";
+}
+function isNegativeStatusType(type, value) {
+  if (isSelfBuffStatusType(type)) return false;
+  if (type === "cleanse" || type === "heal_pct") return false;
+  if ((type === "sp_change" || type === "gauge_change") && (value ?? 0) >= 0) return false;
+  return true;
+}
+function getSkillLevelDamageMultiplier(skillId, skillLevels) {
+  const lvl = skillLevels?.[skillId] ?? 1;
+  if (lvl <= 1) return 1;
+  return lvl >= 5 ? 1.25 : 1 + (lvl - 1) * 0.05;
+}
+function applyPostHitStatusReactions(att, def, attStats, defStats, appliedEffects, options) {
+  const K = heroes_default2.statFormula.defConstantK;
+  if (hasStatus(def, "yata_mirror") && Math.random() < 0.55 && !hasStatus(att, "blind")) {
+    options.applyEffect(att, { type: "blind", duration: 2 }, options.enableAbilities);
+    appliedEffects.push(`${def.name} [\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30] (55%) \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E41\u0E2A\u0E07\u0E08\u0E49\u0E32! ${att.name} \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`);
+  }
+  if (hasStatus(def, "counter_stance") && def.hp > 0 && !hasStatus(def, "stun") && !hasStatus(def, "freeze") && !hasStatus(def, "sleep") && !hasStatus(def, "stone_curse") && Math.random() < 0.55) {
+    const counterDmg = Math.max(1, defStats.atk * 0.45 * (K / (K + attStats.def)) * (0.95 + Math.random() * 0.1));
+    options.applyDamage(att, counterDmg);
+    appliedEffects.push(`${def.name} [\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A] (55%) \u0E1F\u0E31\u0E19\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A ${Math.round(counterDmg)} \u0E14\u0E32\u0E40\u0E21\u0E08\u0E43\u0E2A\u0E48 ${att.name}`);
+  }
+  if (hasStatus(att, "shadow_clone") && def.hp > 0) {
+    const shadowDmg = Math.max(1, attStats.atk * 0.5 * (K / (K + defStats.def)) * (0.95 + Math.random() * 0.1));
+    options.applyDamage(def, shadowDmg);
+    appliedEffects.push(`\u{1F465} \u0E40\u0E07\u0E32\u0E21\u0E32\u0E22\u0E32\u0E1F\u0E31\u0E19\u0E0B\u0E49\u0E33 +${Math.round(shadowDmg)} \u0E14\u0E32\u0E40\u0E21\u0E08`);
+  }
+  if (options.includeSkinThorns) {
+    if (hasStatus(def, "fire_skin") && Math.random() < 0.4) {
+      const bRes = options.applyEffect(att, { type: "burn", duration: 2 }, true);
+      if (bRes) appliedEffects.push(`${def.name} \u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E1E\u0E25\u0E34\u0E07 \u{1F525} (40%) \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E43\u0E2A\u0E48 ${att.name}${bRes.includes("Ignite Burst") ? ` [${bRes}]` : ""}`);
+    }
+    if (hasStatus(def, "ice_skin") && Math.random() < 0.4) {
+      if (!hasStatus(att, "freeze")) {
+        const fRes = options.applyEffect(att, { type: "freeze", duration: 1 }, true);
+        if (fRes) appliedEffects.push(`${def.name} \u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C \u{1F9CA} (40%) \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07\u0E43\u0E2A\u0E48 ${att.name}`);
+      }
+    }
+  }
+}
+function cloneCleanEffects(effects) {
+  return effects.map(({ skipNextTurnTick: _skip, ...rest }) => rest);
+}
+function runWithSelfBuffProtection(actor, setActiveActor, actionFn) {
+  const beforeBuffDurations = /* @__PURE__ */ new Map();
+  for (const ef of actor.effects) {
+    if (isSelfBuffStatusType(ef.type)) {
+      beforeBuffDurations.set(ef, ef.duration);
+    }
+  }
+  setActiveActor(actor);
+  try {
+    actionFn();
+  } finally {
+    setActiveActor(null);
+    for (const ef of actor.effects) {
+      if (!isSelfBuffStatusType(ef.type)) continue;
+      const prevDur = beforeBuffDurations.get(ef);
+      if (prevDur === void 0 || ef.duration > prevDur) {
+        ef.skipNextTurnTick = true;
+      }
+    }
+  }
+}
+function applyEffectWithSelfBuffTracking(target, type, currentActor, applyInner) {
+  const result = applyInner();
+  if (target === currentActor && isSelfBuffStatusType(type) && !result?.includes("\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16") && !result?.includes("\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19")) {
+    for (let i = target.effects.length - 1; i >= 0; i--) {
+      if (target.effects[i].type === type) {
+        target.effects[i].skipNextTurnTick = true;
+        break;
+      }
+    }
+  }
+  return result;
+}
+function tickFighterEndOfTurnEffects(effects, options = {}) {
+  for (const ef of effects) {
+    if (ef.type === "curse" || ef.type === "spirit_orb" || ef.type === "ant_swarm" || ef.type === "bee_swarm") {
+      continue;
+    }
+    if (ef.skipNextTurnTick) {
+      ef.skipNextTurnTick = false;
+      continue;
+    }
+    if (options.forceZeroHardCc && (ef.type === "stun" || ef.type === "freeze" || ef.type === "stone_curse")) {
+      ef.duration = 0;
+    } else if (ef.duration > 0) {
+      ef.duration--;
+    }
+  }
+  return effects.filter(
+    (ef) => ef.type === "curse" || ef.type === "spirit_orb" || ef.type === "ant_swarm" || ef.type === "bee_swarm" || ef.duration > 0
+  );
+}
 function applyEffectToTarget(target, ef, enableAbilities = true) {
+  return applyEffectWithSelfBuffTracking(
+    target,
+    ef.type,
+    activeSelfBuffActor1v1,
+    () => applyEffectToTargetCore(target, ef, enableAbilities)
+  );
+}
+function applyEffectToTargetCore(target, ef, enableAbilities = true) {
   if ((ef.type === "stun" || ef.type === "paralysis") && hasStatus(target, "iron_body")) {
     return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% (\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01)`;
   }
@@ -19456,9 +25850,56 @@ function applyEffectToTarget(target, ef, enableAbilities = true) {
   if (enableAbilities && (ef.type === "confusion" || ef.type === "silence") && target.abilityId === "phantom_chimera_shroud") {
     return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E31\u0E1A\u0E2A\u0E19/\u0E43\u0E1A\u0E49 (${target.abilityName})`;
   }
-  if (enableAbilities && target.abilityId === "zen_mind" && !ef.type.startsWith("buff_") && ef.type !== "shield" && ef.type !== "cleanse" && ef.type !== "heal_pct" && ef.type !== "energy_coat" && ef.type !== "golden_bell_shield" && ef.type !== "elemental_ward" && ef.type !== "iron_body" && ef.type !== "iron_fortress") {
+  if (enableAbilities && ef.type === "stone_curse" && target.abilityId === "petrifying_earth_gaze") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && ef.type === "confusion" && target.abilityId === "trihead_discord_roar") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && (ef.type === "stun" || ef.type === "paralysis") && target.abilityId === "thunder_drum_resonance") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (${target.abilityName})`;
+  }
+  if (enableAbilities && ef.type === "freeze" && target.abilityId === "arctic_gale_dominion") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 (${target.abilityName})`;
+  }
+  if (enableAbilities && ef.type === "poison" && target.abilityId === "venomous_bee_hive") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29 (${target.abilityName})`;
+  }
+  if (enableAbilities && (ef.type === "blind" || ef.type === "curse") && target.abilityId === "eternal_eclipse_coil") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E15\u0E32\u0E1A\u0E2D\u0E14/\u0E04\u0E33\u0E2A\u0E32\u0E1B (${target.abilityName})`;
+  }
+  if (enableAbilities && (ef.type === "silence" || ef.type === "confusion") && target.abilityId === "sacred_bestiary_seal") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E43\u0E1A\u0E49/\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && ef.type === "stone_curse" && target.abilityId === "eternal_scarab_carapace") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && (ef.type === "poison" || ef.type === "curse") && target.abilityId === "plague_absorbing_plumage") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29/\u0E04\u0E33\u0E2A\u0E32\u0E1B (${target.abilityName})`;
+  }
+  if (enableAbilities && ef.type === "root" && target.abilityId === "living_fleece_sanctuary") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 (${target.abilityName})`;
+  }
+  if (enableAbilities && ef.type === "poison" && target.abilityId === "elixir_alchemy_glands") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29 (${target.abilityName})`;
+  }
+  if (enableAbilities && (ef.type === "poison" || ef.type === "confusion") && target.abilityId === "alicorn_purity_aura") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29/\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && (ef.type === "silence" || ef.type === "confusion") && target.abilityId === "psychic_ant_colony") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E43\u0E1A\u0E49/\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && (ef.type === "poison" || ef.type === "curse") && target.abilityId === "lord_of_flies_feast") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29/\u0E04\u0E33\u0E2A\u0E32\u0E1B (${target.abilityName})`;
+  }
+  if (enableAbilities && target.abilityId === "zen_mind" && isNegativeStatusType(ef.type, ef.value)) {
     if (Math.random() < 0.25) {
       return `\u0E08\u0E34\u0E15\u0E2A\u0E07\u0E1A\u0E19\u0E34\u0E48\u0E07 \u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E25\u0E1A (${target.abilityName})`;
+    }
+  }
+  if ((ef.type === "stun" || ef.type === "paralysis" || ef.type === "freeze" || ef.type === "root" || ef.type === "sleep" || ef.type === "stone_curse") && target.accessoryStats?.activeSet4pc?.includes("titan_granite")) {
+    if (Math.random() < 0.35) {
+      return `\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30 [${ef.type}] 35% (\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E28\u0E34\u0E25\u0E32\u0E44\u0E17\u0E17\u0E31\u0E19 4 \u0E0A\u0E34\u0E49\u0E19)`;
     }
   }
   const isHardCC = ef.type === "stun" || ef.type === "freeze" || ef.type === "root" || ef.type === "sleep" || ef.type === "stone_curse";
@@ -19558,6 +25999,9 @@ function applyEffectToTarget(target, ef, enableAbilities = true) {
     return delta >= 0 ? `\u0E1F\u0E37\u0E49\u0E19 SP +${delta}` : `\u0E15\u0E31\u0E14 SP ${delta}`;
   }
   if (ef.type === "heal_pct") {
+    if (hasStatus(target, "stone_curse")) {
+      return `\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 \u{1F5FF} \u0E23\u0E30\u0E07\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP!`;
+    }
     const heal = target.baseStats.maxHp * (ef.value ?? 0.15);
     target.hp = Math.min(target.baseStats.maxHp, target.hp + heal);
     return `\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 +${Math.round(heal)} HP`;
@@ -19794,7 +26238,7 @@ function applyEffectToTarget(target, ef, enableAbilities = true) {
     const dur = ef.duration ?? 5;
     target.effects = target.effects.filter((e) => e.type !== "stun" && e.type !== "paralysis");
     target.effects.push({ type: "iron_body", duration: dur });
-    return `\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E2A\u0E20\u0E32\u0E27\u0E30\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01 \u{1F9BE} (DEF+50%, \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22 30%, CRI+40, SPD-50%, \u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% \u0E19\u0E32\u0E19 ${dur} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
+    return `\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E2A\u0E20\u0E32\u0E27\u0E30\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01 \u{1F9BE} (DEF+50%, \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E2D\u0E07\u0E25\u0E07 30%, CRI+40, SPD-50%, \u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% \u0E19\u0E32\u0E19 ${dur} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
   }
   if (ef.type === "iron_fortress") {
     const ratio = ef.value ?? skills_default.statusRules.iron_fortress?.dmgRedPct ?? 0.15;
@@ -19839,12 +26283,14 @@ var BattleSession = class {
       teamBLevels: options.teamBLevels,
       teamBStars: options.teamBStars,
       skillLevelsA: options.skillLevelsA,
-      skillLevelsB: options.skillLevelsB
+      skillLevelsB: options.skillLevelsB,
+      accessoryStatsA: options.accessoryStatsA,
+      accessoryStatsB: options.accessoryStatsB
     };
     this.teamA = {
       side: "A",
       fighters: teamAHeroIds.map(
-        (id, idx) => createFighter(id, options.customSkillsA?.[idx], options.teamALevels?.[idx] ?? 1, options.teamAStars?.[idx] ?? 1)
+        (id, idx) => createFighter(id, options.customSkillsA?.[idx], options.teamALevels?.[idx] ?? 1, options.teamAStars?.[idx] ?? 1, options.accessoryStatsA?.[idx])
       ),
       activeIndex: 0,
       swapCooldown: 0,
@@ -19855,7 +26301,7 @@ var BattleSession = class {
     this.teamB = {
       side: "B",
       fighters: teamBHeroIds.map(
-        (id, idx) => createFighter(id, options.customSkillsB?.[idx], options.teamBLevels?.[idx] ?? 1, options.teamBStars?.[idx] ?? 1)
+        (id, idx) => createFighter(id, options.customSkillsB?.[idx], options.teamBLevels?.[idx] ?? 1, options.teamBStars?.[idx] ?? 1, options.accessoryStatsB?.[idx])
       ),
       activeIndex: 0,
       swapCooldown: 0,
@@ -19882,6 +26328,12 @@ var BattleSession = class {
             f.shield = f.baseStats.maxHp * 0.25;
             f.effects.push({ type: "shield", value: 0.25, duration: 2 });
           }
+          if (f.abilityId === "psychic_ant_colony") {
+            addAntSwarmStacks(f, 1);
+          }
+          if (f.abilityId === "venomous_bee_hive") {
+            addBeeSwarmStacks(f, 3);
+          }
         }
       }
     }
@@ -19900,13 +26352,17 @@ var BattleSession = class {
         rarity: f.rarity,
         element: f.element,
         role: f.role,
-        hp: f.hp,
+        size: f.size || "M",
+        tribe: f.tribe || getTribeInfo(HERO_MAP.get(f.id)?.tribe).tribe,
+        level: f.level ?? 1,
+        stars: f.stars ?? 1,
+        hp: Math.max(0, f.hp),
         maxHp: f.baseStats.maxHp,
         sp: f.sp,
         maxSp: f.baseStats.maxSp,
         shield: f.shield,
         gauge: f.gauge,
-        effects: f.effects.map((e) => ({ ...e })),
+        effects: cloneCleanEffects(f.effects),
         reviveUsed: f.reviveUsed
       }))
     });
@@ -20078,7 +26534,13 @@ var BattleSession = class {
           this.recordEvent(events, confEv);
         }
       }
-      this.executeAction(attTeam, defTeam, events);
+      runWithSelfBuffProtection(
+        att,
+        (actor) => {
+          activeSelfBuffActor1v1 = actor;
+        },
+        () => this.executeAction(attTeam, defTeam, events)
+      );
       this.tickEndOfTurnStatuses(att);
       this.checkKoAndBackup(defTeam, events);
       if (!this.winner) this.checkKoAndBackup(attTeam, events);
@@ -20099,7 +26561,7 @@ var BattleSession = class {
     let dotDmg = 0;
     let regenHeal = 0;
     const notes = [];
-    if (f.sp < f.baseStats.maxSp) {
+    if (!hasStatus(f, "silence") && f.sp < f.baseStats.maxSp) {
       const spGain = Math.min(f.baseStats.maxSp - f.sp, f.baseStats.spRegen);
       f.sp += spGain;
     }
@@ -20396,6 +26858,14 @@ var BattleSession = class {
           notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (60%) \u0E01\u0E32\u0E22\u0E32\u0E07\u0E2D\u0E01\u0E40\u0E0B\u0E25\u0E25\u0E4C\u0E2D\u0E31\u0E28\u0E08\u0E23\u0E23\u0E22\u0E4C \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP & \u0E40\u0E01\u0E08 +10`);
         }
       }
+      if (f.abilityId === "whirlpool_mist_regen") {
+        if (Math.random() < 0.55) {
+          const h = f.baseStats.maxHp * 0.04;
+          regenHeal += h;
+          f.sp = Math.min(f.baseStats.maxSp, f.sp + 5);
+          notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (55%) \u0E2B\u0E21\u0E2D\u0E01\u0E27\u0E19\u0E2A\u0E21\u0E38\u0E17\u0E23 \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP & +5 SP`);
+        }
+      }
       if (f.abilityId === "frilled_sun_flare" && enemy.hp > 0) {
         if (Math.random() < 0.55) {
           applyEffectToTarget(enemy, { type: "blind", duration: 1 }, true);
@@ -20462,6 +26932,111 @@ var BattleSession = class {
         const h = f.baseStats.maxHp * 0.04;
         regenHeal += h;
         notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 \u0E23\u0E32\u0E01\u0E44\u0E21\u0E49\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E1F\u0E37\u0E49\u0E19\u0E0A\u0E35\u0E1E +${Math.round(h)} HP`);
+      }
+      if (f.abilityId === "petrifying_earth_gaze" && enemy.hp > 0 && Math.random() < 0.5) {
+        applyEffectToTarget(enemy, { type: "slow", duration: 2 }, true);
+        applyEffectToTarget(enemy, { type: "debuff_hit", value: 12, duration: 2 }, true);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (50%) \u0E40\u0E19\u0E15\u0E23\u0E28\u0E34\u0E25\u0E32\u0E17\u0E33\u0E43\u0E2B\u0E49 ${enemy.name} \u0E15\u0E34\u0E14 Slow & \u0E25\u0E14 HIT -12`);
+      }
+      if (f.abilityId === "celestial_gale_tempo" && enemy.hp > 0 && Math.random() < 0.55) {
+        f.gauge = Math.min(100, f.gauge + 10);
+        enemy.gauge = Math.max(0, enemy.gauge - 8);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (55%) \u0E1B\u0E35\u0E01\u0E40\u0E17\u0E27\u0E32\u0E27\u0E32\u0E22\u0E38 \u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08 +10 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 ${enemy.name} -8`);
+      }
+      if (f.abilityId === "thunder_drum_resonance" && enemy.hp > 0 && Math.random() < 0.55) {
+        applyEffectToTarget(enemy, { type: "paralysis", duration: 2 }, true);
+        enemy.gauge = Math.max(0, enemy.gauge - 8);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (55%) \u0E01\u0E25\u0E2D\u0E07\u0E2D\u0E31\u0E2A\u0E19\u0E35 \u0E17\u0E33\u0E43\u0E2B\u0E49 ${enemy.name} \u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8`);
+      }
+      if (f.abilityId === "arctic_gale_dominion" && enemy.hp > 0 && Math.random() < 0.55) {
+        applyEffectToTarget(enemy, { type: "debuff_spd", value: 0.15, duration: 2 }, true);
+        enemy.gauge = Math.max(0, enemy.gauge - 8);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (55%) \u0E25\u0E21\u0E2B\u0E19\u0E32\u0E27\u0E02\u0E2D\u0E1A\u0E1F\u0E49\u0E32 \u0E25\u0E14 SPD ${enemy.name} 15% & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8`);
+      }
+      if (f.abilityId === "illusive_leaf_trickery" && enemy.hp > 0 && Math.random() < 0.55) {
+        const picked = Math.random() < 0.55 ? "confusion" : "root";
+        applyEffectToTarget(enemy, { type: picked, duration: picked === "confusion" ? 2 : 1 }, true);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (55%) \u0E43\u0E1A\u0E44\u0E21\u0E49\u0E21\u0E32\u0E22\u0E32 \u0E17\u0E33\u0E43\u0E2B\u0E49 ${enemy.name} \u0E15\u0E34\u0E14 ${picked === "confusion" ? "\u0E2A\u0E31\u0E1A\u0E2A\u0E19 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19" : "\u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19"}`);
+      }
+      if (f.abilityId === "eternal_eclipse_coil" && enemy.hp > 0 && Math.random() < 0.5) {
+        applyEffectToTarget(enemy, { type: "blind", duration: 1 }, true);
+        enemy.gauge = Math.max(0, enemy.gauge - 8);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (50%) \u0E23\u0E31\u0E15\u0E15\u0E34\u0E01\u0E32\u0E25\u0E04\u0E23\u0E32\u0E2A \u0E17\u0E33\u0E43\u0E2B\u0E49 ${enemy.name} \u0E15\u0E32\u0E1A\u0E2D\u0E14 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8`);
+      }
+      if (f.abilityId === "sacred_bestiary_seal" && enemy.hp > 0 && Math.random() < 0.6) {
+        const cl = applyEffectToTarget(f, { type: "cleanse", count: 1 }, true);
+        applyEffectToTarget(enemy, { type: "debuff_atk", value: 0.15, duration: 2 }, true);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (60%) \u0E1C\u0E19\u0E36\u0E01\u0E40\u0E01\u0E49\u0E32\u0E40\u0E19\u0E15\u0E23 \u0E25\u0E14 ATK ${enemy.name} 15%${cl ? ` & ${cl}` : ""}`);
+      }
+      if (f.abilityId === "eternal_scarab_carapace" && Math.random() < 0.6) {
+        applyEffectToTarget(f, { type: "shield", value: 0.05, duration: 2 }, true);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (60%) \u0E01\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E10\u0E1E\u0E35 5% Max HP`);
+      }
+      if (f.abilityId === "sacred_amrita_spout" && Math.random() < 0.6) {
+        const cl = applyEffectToTarget(f, { type: "cleanse", count: 1 }, true);
+        const h = f.baseStats.maxHp * 0.04;
+        regenHeal += h;
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (60%) \u0E2A\u0E32\u0E22\u0E19\u0E49\u0E33\u0E2D\u0E21\u0E24\u0E15 \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP${cl ? ` & ${cl}` : ""}`);
+      }
+      if (f.abilityId === "sacred_simurgh_feathers" && Math.random() < 0.6) {
+        const h = f.baseStats.maxHp * 0.04;
+        regenHeal += h;
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 8);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (60%) \u0E02\u0E19\u0E19\u0E01\u0E0B\u0E35\u0E21\u0E39\u0E23\u0E4C\u0E01 \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP & +8 SP`);
+      }
+      if (f.abilityId === "solar_crow_guidance" && Math.random() < 0.6) {
+        f.gauge = Math.min(100, f.gauge + 10);
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 8);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (60%) \u0E41\u0E2A\u0E07\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E40\u0E17\u0E1E \u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08 +10 & \u0E1F\u0E37\u0E49\u0E19 +8 SP`);
+      }
+      if (f.abilityId === "plague_absorbing_plumage" && Math.random() < 0.65) {
+        const cl = applyEffectToTarget(f, { type: "cleanse", count: 1 }, true);
+        const h = f.baseStats.maxHp * 0.04;
+        regenHeal += h;
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (65%) \u0E02\u0E19\u0E02\u0E32\u0E27\u0E1E\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP${cl ? ` & ${cl}` : ""}`);
+      }
+      if (f.abilityId === "living_fleece_sanctuary" && Math.random() < 0.6) {
+        const h = f.baseStats.maxHp * 0.05;
+        regenHeal += h;
+        applyEffectToTarget(f, { type: "shield", value: 0.05, duration: 2 }, true);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (60%) \u0E1B\u0E38\u0E22\u0E02\u0E19\u0E1E\u0E24\u0E01\u0E29\u0E32 \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP & \u0E40\u0E01\u0E23\u0E32\u0E30 5%`);
+      }
+      if (f.abilityId === "elixir_alchemy_glands" && Math.random() < 0.6) {
+        const h = f.baseStats.maxHp * 0.04;
+        regenHeal += h;
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 10);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (60%) \u0E15\u0E48\u0E2D\u0E21\u0E42\u0E2D\u0E2A\u0E16\u0E17\u0E2D\u0E07 \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP & +10 SP`);
+      }
+      if (f.abilityId === "lord_of_flies_feast" && Math.random() < 0.65) {
+        const cl = applyEffectToTarget(f, { type: "cleanse", count: 1 }, true);
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 8);
+        f.gauge = Math.min(100, f.gauge + 6);
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (65%) \u0E1D\u0E39\u0E07\u0E41\u0E21\u0E25\u0E07\u0E27\u0E31\u0E19\u0E01\u0E25\u0E37\u0E19\u0E21\u0E25\u0E17\u0E34\u0E19 \u0E1F\u0E37\u0E49\u0E19 +8 SP, \u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08 +6${cl ? ` & ${cl}` : ""}`);
+      }
+      if (f.abilityId === "alicorn_purity_aura" && Math.random() < 0.65) {
+        const cl = applyEffectToTarget(f, { type: "cleanse", count: 1 }, true);
+        const h = f.baseStats.maxHp * 0.04;
+        regenHeal += h;
+        notes.push(`Ability [${f.abilityName}] \u0E17\u0E33\u0E07\u0E32\u0E19 (65%) \u0E23\u0E31\u0E28\u0E21\u0E35\u0E40\u0E02\u0E32\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP${cl ? ` & ${cl}` : ""}`);
+      }
+      if (f.abilityId === "psychic_ant_colony") {
+        const curAnts = getAntSwarmCount(f);
+        if (curAnts < 3 && (curAnts === 0 || Math.random() < 0.75)) {
+          addAntSwarmStacks(f, 1);
+          notes.push(`\u{1F41C} Ability [${f.abilityName}] \u0E40\u0E23\u0E35\u0E22\u0E01\u0E21\u0E14\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C +1 \u0E15\u0E31\u0E27 (${getAntSwarmCount(f)}/3)`);
+        }
+        if (!hasStatus(f, "stone_curse") && f.hp < f.baseStats.maxHp * 0.9 && getAntSwarmCount(f) >= 1) {
+          consumeAntSwarmStacks(f, 1);
+          const h = f.baseStats.maxHp * 0.1;
+          regenHeal += h;
+          notes.push(`\u{1F41C} \u0E21\u0E14\u0E07\u0E32\u0E19\u0E2A\u0E25\u0E30\u0E15\u0E19\u0E23\u0E31\u0E01\u0E29\u0E32 +${Math.round(h)} HP (\u0E21\u0E14\u0E2B\u0E32\u0E22\u0E44\u0E1B 1 \u0E15\u0E31\u0E27, \u0E40\u0E2B\u0E25\u0E37\u0E2D ${getAntSwarmCount(f)}/3)`);
+        }
+      }
+      if (f.abilityId === "venomous_bee_hive") {
+        const addedBees = replenishBeeSwarmAtTurnStart(f);
+        if (addedBees > 0) {
+          notes.push(`\u{1F41D} Ability [${f.abilityName}] \u0E40\u0E2A\u0E01\u0E1C\u0E36\u0E49\u0E07\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C +${addedBees} \u0E15\u0E31\u0E27 (${getBeeSwarmCount(f)}/3)`);
+        }
       }
     }
     if (this.options.enableSkillEffects) {
@@ -20542,12 +27117,7 @@ var BattleSession = class {
       f.ccResistTurns--;
       if (f.ccResistTurns <= 0) f.ccResistStacks = 0;
     }
-    for (const ef of f.effects) {
-      if (ef.type === "curse" || ef.type === "spirit_orb") continue;
-      if (ef.type !== "stun" && ef.type !== "freeze" && ef.type !== "stone_curse") ef.duration--;
-      else ef.duration = 0;
-    }
-    f.effects = f.effects.filter((e) => e.type === "curse" || e.type === "spirit_orb" || e.duration > 0);
+    f.effects = tickFighterEndOfTurnEffects(f.effects, { forceZeroHardCc: true });
     if (!hasStatus(f, "shield") && !hasStatus(f, "golden_bell_shield")) f.shield = 0;
   }
   executeAction(attTeam, defTeam, events) {
@@ -20891,6 +27461,155 @@ var BattleSession = class {
         applyEffectToTarget(att, { type: "buff_spd", value: 0.2, duration: 2 }, this.options.enableAbilities);
         appliedEffects.push(`\u0E21\u0E2B\u0E32\u0E01\u0E23\u0E30\u0E15\u0E38\u0E49\u0E19\u0E0A\u0E35\u0E1E\u0E08\u0E23\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14${cl ? ` (${cl})` : ""} & \u0E1A\u0E31\u0E1F ATK/SPD +20%`);
       }
+      if (actionType === "signature" && att.id === "scarab") {
+        const h = att.baseStats.maxHp * 0.28;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        applyEffectToTarget(att, { type: "shield", value: 0.2, duration: 2 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "buff_def", value: 0.25, duration: 2 }, this.options.enableAbilities);
+        shieldGained += att.shield;
+        appliedEffects.push(`\u0E1B\u0E10\u0E1E\u0E35\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E2A\u0E04\u0E32\u0E23\u0E31\u0E1A\u0E04\u0E37\u0E19\u0E0A\u0E35\u0E1E: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E40\u0E01\u0E23\u0E32\u0E30 20% & \u0E1A\u0E31\u0E1F DEF +25%`);
+      }
+      if (actionType === "signature" && att.id === "makara") {
+        const h = att.baseStats.maxHp * 0.3;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        const cl = applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
+        att.sp = Math.min(att.baseStats.maxSp, att.sp + 20);
+        spChanged += 20;
+        appliedEffects.push(`\u0E18\u0E32\u0E23\u0E32\u0E19\u0E49\u0E33\u0E2D\u0E21\u0E24\u0E15\u0E21\u0E01\u0E23\u0E0A\u0E33\u0E23\u0E30\u0E25\u0E49\u0E32\u0E07: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14${cl ? ` (${cl})` : ""} & +20 SP`);
+      }
+      if (actionType === "signature" && att.id === "simurgh") {
+        const h = att.baseStats.maxHp * 0.28;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        const cl = applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "buff_spd", value: 0.25, duration: 2 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "buff_flee", value: 15, duration: 2 }, this.options.enableAbilities);
+        appliedEffects.push(`\u0E02\u0E19\u0E19\u0E01\u0E27\u0E34\u0E40\u0E28\u0E29\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E42\u0E2D\u0E2A\u0E16\u0E41\u0E2B\u0E48\u0E07\u0E0B\u0E35\u0E21\u0E39\u0E23\u0E4C\u0E01: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F${cl ? ` (${cl})` : ""} & \u0E1A\u0E31\u0E1F SPD+25%/Flee+15%`);
+      }
+      if (actionType === "signature" && att.id === "yatagarasu") {
+        const h = att.baseStats.maxHp * 0.25;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        applyEffectToTarget(att, { type: "buff_atk", value: 0.25, duration: 2 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "buff_cri", value: 15, duration: 2 }, this.options.enableAbilities);
+        att.gauge = Math.min(100, att.gauge + 15);
+        appliedEffects.push(`\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E31\u0E19\u0E2A\u0E32\u0E21\u0E44\u0E15\u0E23\u0E20\u0E1E\u0E19\u0E33\u0E17\u0E31\u0E1E\u0E2A\u0E39\u0E48\u0E0A\u0E31\u0E22: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E1A\u0E31\u0E1F ATK+25%/CRI+15% & \u0E40\u0E01\u0E08 +15`);
+      }
+      if (actionType === "signature" && att.id === "pixiu") {
+        const h = att.baseStats.maxHp * 0.26;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        applyEffectToTarget(att, { type: "shield", value: 0.18, duration: 2 }, this.options.enableAbilities);
+        const cl = applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
+        att.sp = Math.min(att.baseStats.maxSp, att.sp + 25);
+        spChanged += 25;
+        shieldGained += att.shield;
+        appliedEffects.push(`\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1B\u0E31\u0E14\u0E40\u0E1B\u0E48\u0E32\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E40\u0E01\u0E23\u0E32\u0E30 18%, +25 SP & \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F${cl ? ` (${cl})` : ""}`);
+      }
+      if (actionType === "signature" && att.id === "caladrius") {
+        const h = att.baseStats.maxHp * 0.32;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        const cl = applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "regen", value: 0.08, duration: 2 }, this.options.enableAbilities);
+        appliedEffects.push(`\u0E1B\u0E35\u0E01\u0E2B\u0E34\u0E21\u0E30\u0E1E\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E21\u0E25\u0E17\u0E34\u0E19\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14${cl ? ` (${cl})` : ""} & Regen 8%`);
+      }
+      if (actionType === "signature" && att.id === "barometz") {
+        const h = att.baseStats.maxHp * 0.3;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        const cl = applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "regen", value: 0.08, duration: 2 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "buff_def", value: 0.2, duration: 2 }, this.options.enableAbilities);
+        appliedEffects.push(`\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E0A\u0E35\u0E1E\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E41\u0E2B\u0E48\u0E07\u0E41\u0E01\u0E30\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, Regen 8%, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F${cl ? ` (${cl})` : ""} & \u0E1A\u0E31\u0E1F DEF+20%`);
+      }
+      if (actionType === "signature" && att.id === "jin_chan") {
+        const h = att.baseStats.maxHp * 0.28;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        const cl = applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
+        att.sp = Math.min(att.baseStats.maxSp, att.sp + 20);
+        spChanged += 20;
+        applyEffectToTarget(att, { type: "buff_atk", value: 0.18, duration: 2 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "buff_def", value: 0.18, duration: 2 }, this.options.enableAbilities);
+        appliedEffects.push(`\u0E42\u0E2D\u0E2A\u0E16\u0E17\u0E2D\u0E07\u0E01\u0E25\u0E31\u0E48\u0E19\u0E1E\u0E34\u0E29\u0E04\u0E37\u0E19\u0E2D\u0E32\u0E22\u0E38\u0E27\u0E31\u0E12\u0E19\u0E30: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F${cl ? ` (${cl})` : ""}, +20 SP & \u0E1A\u0E31\u0E1F ATK/DEF +18%`);
+      }
+      if (actionType === "signature" && att.id === "beelzebub") {
+        const h = att.baseStats.maxHp * 0.26;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        const shBefore = att.shield;
+        applyEffectToTarget(att, { type: "shield", value: 0.16, duration: 2 }, this.options.enableAbilities);
+        shieldGained += Math.max(0, att.shield - shBefore);
+        const cl = applyEffectToTarget(att, { type: "cleanse", count: 2 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "buff_atk", value: 0.2, duration: 2 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "buff_spd", value: 0.15, duration: 2 }, this.options.enableAbilities);
+        att.sp = Math.min(att.baseStats.maxSp, att.sp + 12);
+        spChanged += 12;
+        let enemyDisruptTag = "";
+        if (def.hp > 0) {
+          const spDrained = Math.min(def.sp, 12);
+          def.sp = Math.max(0, def.sp - 12);
+          let blindTag = "";
+          if (Math.random() < 0.75) {
+            const bRes = applyEffectToTarget(def, { type: "blind", duration: 1 }, this.options.enableAbilities);
+            if (bRes) blindTag = ` & ${bRes}`;
+          }
+          enemyDisruptTag = ` \xB7 \u0E2A\u0E39\u0E1A ${def.name} -${spDrained} SP${blindTag}`;
+        }
+        appliedEffects.push(`\u0E07\u0E32\u0E19\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E1D\u0E39\u0E07\u0E41\u0E21\u0E25\u0E07\u0E27\u0E31\u0E19\u0E2D\u0E40\u0E27\u0E08\u0E35: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E40\u0E01\u0E23\u0E32\u0E30 16%, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F${cl ? ` (${cl})` : ""}, \u0E1A\u0E31\u0E1F ATK+20%/SPD+15% & +12 SP${enemyDisruptTag}`);
+      }
+      if (actionType === "signature" && att.id === "unicorn") {
+        const h = att.baseStats.maxHp * 0.32;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        const cl = applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "shield", value: 0.2, duration: 2 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: "buff_def", value: 0.25, duration: 2 }, this.options.enableAbilities);
+        shieldGained += att.shield;
+        appliedEffects.push(`\u0E40\u0E02\u0E32\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C\u0E20\u0E1E: \u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14${cl ? ` (${cl})` : ""}, \u0E40\u0E01\u0E23\u0E32\u0E30 20% & \u0E1A\u0E31\u0E1F DEF+25%`);
+      }
+      let sigExtraDmg = 0;
+      let sigExtraElemMult = 1;
+      if (actionType === "signature" && att.id === "queen_ant") {
+        const summoned = addAntSwarmStacks(att, 2);
+        const h = att.baseStats.maxHp * 0.24;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        const cl = applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
+        const shBefore = att.shield;
+        applyEffectToTarget(att, { type: "shield", value: 0.15, duration: 2 }, this.options.enableAbilities);
+        shieldGained += Math.max(0, att.shield - shBefore);
+        att.sp = Math.min(att.baseStats.maxSp, att.sp + 15);
+        spChanged += 15;
+        const activeAnts = getAntSwarmCount(att);
+        let antChargeTag = "";
+        if (activeAnts > 0 && def.hp > 0) {
+          consumeAntSwarmStacks(att, activeAnts);
+          sigExtraElemMult = getElementMultiplier(att.element, getEffectiveElement(def), attTeam.side, this.options.forcedElementAdvantage);
+          sigExtraDmg = computeAntSwarmDamage(attStats.atk, defStats.def, 0.65 * activeAnts, sigExtraElemMult);
+          applyShieldedDirectDamage(def, sigExtraDmg);
+          applyEffectToTarget(def, { type: "debuff_spd", value: 0.15, duration: 2 }, this.options.enableAbilities);
+          antChargeTag = ` & \u0E2A\u0E48\u0E07\u0E1D\u0E39\u0E07\u0E21\u0E14 ${activeAnts} \u0E15\u0E31\u0E27\u0E23\u0E38\u0E21\u0E42\u0E08\u0E21\u0E15\u0E35 -${sigExtraDmg} HP & \u0E25\u0E14 SPD 15% (\u0E21\u0E14\u0E17\u0E35\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35\u0E2B\u0E32\u0E22\u0E44\u0E1B\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14)`;
+        }
+        const sumTag = summoned > 0 ? `\u0E40\u0E2A\u0E01\u0E21\u0E14 +${summoned} \u0E15\u0E31\u0E27, ` : "";
+        appliedEffects.push(`\u0E1A\u0E31\u0E0D\u0E0A\u0E32\u0E19\u0E32\u0E07\u0E1E\u0E0D\u0E32\u0E21\u0E14\u0E23\u0E38\u0E21\u0E17\u0E31\u0E1E\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E23\u0E31\u0E07: ${sumTag}\u0E2E\u0E35\u0E25 +${Math.round(h)} HP, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14${cl ? ` (${cl})` : ""}, \u0E40\u0E01\u0E23\u0E32\u0E30 15%, +15 SP${antChargeTag}`);
+      }
+      if (actionType === "signature" && att.id === "queen_bee") {
+        executeQueenBeeSignature(att, [def], {
+          enableAbilities: this.options.enableAbilities,
+          burstPct: 0.05,
+          appliedEffects
+        });
+      } else if (actionType !== "signature" && this.options.enableAbilities && att.abilityId === "venomous_bee_hive" && def.hp > 0) {
+        executeBeeSwarmStings(att, [def], {
+          enableAbilities: true,
+          burstPct: 0.04,
+          appliedEffects
+        });
+      }
       const spCostTag = spCost > 0 ? ` (-${spCost} SP)` : "";
       const ev2 = {
         turn: this.turn,
@@ -20899,15 +27618,17 @@ var BattleSession = class {
         targetName: def.name,
         actionType,
         actionName,
+        skillId: sk?.id,
+        skillElement,
         skillTier: sk?.tier,
-        damage: 0,
+        damage: Math.round(sigExtraDmg),
         healed: Math.round(healed),
         shieldGained: Math.round(shieldGained),
         spCost,
         spChanged: Math.round(spChanged),
         isCrit: false,
         isMiss: false,
-        elementMult: 1,
+        elementMult: sigExtraDmg > 0 ? sigExtraElemMult : 1,
         appliedEffects,
         message: `[\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 ${this.turn}] ${att.name} \u0E43\u0E0A\u0E49 [${actionName}]${spCostTag} \u2192 ${appliedEffects.join(", ")} (SP ${Math.round(att.sp)}/${att.baseStats.maxSp})`
       };
@@ -20921,14 +27642,20 @@ var BattleSession = class {
     const zizDeflect = this.options.enableAbilities && def.abilityId === "ziz_aegis_wings" && Math.random() < 0.45;
     if (Math.random() > hitChance || zizDeflect) {
       let dodgeNote = "";
+      const defenderHeals = [];
       if (this.options.enableAbilities && def.abilityId === "ziz_aegis_wings") {
         applyEffectToTarget(att, { type: "debuff_hit", value: 15, duration: 2 }, true);
         dodgeNote += ` (${def.name} Ability [${def.abilityName}] \u0E1B\u0E35\u0E01\u0E04\u0E49\u0E33\u0E1F\u0E49\u0E32\u0E1B\u0E31\u0E14\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08! & \u0E25\u0E14 HIT ${att.name} 15 \u0E41\u0E15\u0E49\u0E21)`;
       }
       if (this.options.enableAbilities && def.abilityId === "nine_lives") {
-        const h = def.baseStats.maxHp * 0.08;
+        const h = Math.round(def.baseStats.maxHp * 0.08);
         def.hp = Math.min(def.baseStats.maxHp, def.hp + h);
-        dodgeNote = ` (${def.name} Ability [${def.abilityName}] \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP)`;
+        defenderHeals.push({
+          targetName: def.name,
+          healed: h,
+          label: `\u{1F49A} ${def.abilityName}`
+        });
+        dodgeNote = ` (${def.name} Ability [${def.abilityName}] \u0E1F\u0E37\u0E49\u0E19 +${h} HP)`;
       }
       if (this.options.enableAbilities && def.abilityId === "solar_stash" && Math.random() < 0.55) {
         const h = def.baseStats.maxHp * 0.03;
@@ -21005,9 +27732,12 @@ var BattleSession = class {
         targetName: def.name,
         actionType,
         actionName,
+        skillId: sk?.id,
+        skillElement,
         skillTier: sk?.tier,
         damage: 0,
         healed: 0,
+        defenderHeals: defenderHeals.length ? defenderHeals : void 0,
         shieldGained: 0,
         isCrit: false,
         isMiss: true,
@@ -21249,6 +27979,23 @@ var BattleSession = class {
       const res = applyEffectToTarget(def, { type: "root", duration: 2 }, true);
       if (res) appliedEffects.push(`Ability [${att.abilityName}] (50%) \u0E27\u0E31\u0E07\u0E27\u0E19\u0E17\u0E23\u0E32\u0E22\u0E14\u0E39\u0E14\u0E01\u0E25\u0E37\u0E19 (${res})`);
     }
+    if (this.options.enableAbilities && att.abilityId === "frost_spine_chill" && Math.random() < 0.4) {
+      const res = applyEffectToTarget(def, { type: "slow", duration: 2 }, true);
+      if (res) appliedEffects.push(`Ability [${att.abilityName}] (40%) \u0E2B\u0E19\u0E32\u0E21\u0E40\u0E22\u0E37\u0E2D\u0E01\u0E41\u0E02\u0E47\u0E07\u0E17\u0E34\u0E48\u0E21\u0E41\u0E17\u0E07 (${res})`);
+    }
+    if (this.options.enableAbilities && att.abilityId === "frenzy_bleed_swarm" && Math.random() < 0.45) {
+      const res = applyEffectToTarget(def, { type: "bleed", duration: 2 }, true);
+      if (res) appliedEffects.push(`Ability [${att.abilityName}] (45%) \u0E1D\u0E39\u0E07\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E04\u0E25\u0E31\u0E48\u0E07 (${res})`);
+    }
+    if (this.options.enableAbilities && att.abilityId === "abyssal_lure_drain" && Math.random() < 0.45) {
+      def.gauge = Math.max(0, def.gauge - 10);
+      applyEffectToTarget(def, { type: "debuff_atk", value: 0.15, duration: 2 }, true);
+      appliedEffects.push(`Ability [${att.abilityName}] (45%) \u0E42\u0E04\u0E21\u0E41\u0E2A\u0E07\u0E25\u0E27\u0E07\u0E14\u0E39\u0E14\u0E40\u0E01\u0E08 -10 & \u0E25\u0E14 ATK ${def.name} 15%`);
+    }
+    if (this.options.enableAbilities && att.abilityId === "abyssal_blood_siphon" && Math.random() < 0.35) {
+      def.sp = Math.max(0, def.sp - 8);
+      appliedEffects.push(`Ability [${att.abilityName}] (35%) \u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E42\u0E25\u0E2B\u0E34\u0E15\u0E15\u0E31\u0E14 SP ${def.name} -8`);
+    }
     if (this.options.enableAbilities && att.abilityId === "loyal_guardian" && Math.random() < 0.6) {
       mult *= 1.15;
       const h = att.baseStats.maxHp * 0.04;
@@ -21445,18 +28192,42 @@ var BattleSession = class {
         appliedEffects.push(`Ability [${att.abilityName}] \u0E2A\u0E30\u0E2A\u0E21\u0E25\u0E39\u0E01\u0E41\u0E01\u0E49\u0E27\u0E08\u0E34\u0E15\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13 (1/4 \u0E25\u0E39\u0E01, ATK +5%)`);
       }
     }
-    let isCrit = Math.random() * 100 < attStats.cri + bonusCri;
-    if (actionType === "signature" && att.id === "garuda") {
-      isCrit = true;
+    const isGarudaGuaranteedCrit = actionType === "signature" && att.id === "garuda";
+    const wasTargetAsleep = hasStatus(def, "sleep");
+    const isGuaranteedCrit = isGarudaGuaranteedCrit || wasTargetAsleep;
+    let preBlockBonusAb = sk?.bonusAb ?? 0;
+    if (this.options.enableAbilities && att.abilityId === "twin_scythe_strike") {
+      preBlockBonusAb += 8;
     }
-    if (hasStatus(def, "sleep")) {
+    if (this.options.enableAbilities && att.abilityId === "shadow_predator") {
+      preBlockBonusAb += 10;
+    }
+    if (sharkAbProc) preBlockBonusAb += 15;
+    if (falconAbProc) preBlockBonusAb += 12;
+    if (this.options.enableAbilities && att.abilityId === "neurotoxic_stinger" && hasStatus(def, "poison")) {
+      preBlockBonusAb += 15;
+    }
+    if (this.options.enableAbilities && att.abilityId === "solar_apex_dive" && this.turn <= 2) {
+      preBlockBonusAb += 25;
+    }
+    if (this.options.enableAbilities && att.abilityId === "crimson_scorpion_barbs" && hasStatus(def, "poison")) {
+      preBlockBonusAb += 20;
+    }
+    const blockRes = resolveBlockAndPierce(attStats.ab + preBlockBonusAb, defStats.block, {
+      canBlock: !isGuaranteedCrit && canDefenderBlock(def),
+      defAbilityId: def.abilityId,
+      enableAbilities: this.options.enableAbilities
+    });
+    const isBlocked = blockRes.isBlocked;
+    let isCrit = isBlocked ? false : isGuaranteedCrit || Math.random() * 100 < attStats.cri + bonusCri;
+    if (wasTargetAsleep) {
       isCrit = true;
       mult *= skills_default.statusRules.sleep.wakeDmgMult;
       def.effects = def.effects.filter((e) => e.type !== "sleep");
       appliedEffects.push("\u{1F4A4} \u0E15\u0E37\u0E48\u0E19\u0E08\u0E32\u0E01\u0E19\u0E34\u0E17\u0E23\u0E32! (Wake-up Strike: \u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 100% & \u0E14\u0E32\u0E40\u0E21\u0E08 +30%)");
     }
     if (isCrit && this.options.enableAbilities && def.abilityId === "nine_lives" && Math.random() < 0.2) {
-      const h = def.baseStats.maxHp * 0.08;
+      const h = Math.round(def.baseStats.maxHp * 0.08);
       def.hp = Math.min(def.baseStats.maxHp, def.hp + h);
       const ev2 = {
         turn: this.turn,
@@ -21465,15 +28236,24 @@ var BattleSession = class {
         targetName: def.name,
         actionType,
         actionName,
+        skillId: sk?.id,
+        skillElement,
         skillTier: sk?.tier,
         damage: 0,
-        healed: Math.round(h),
+        healed: 0,
+        defenderHeals: [
+          {
+            targetName: def.name,
+            healed: h,
+            label: `\u{1F49A} \u0E2B\u0E25\u0E1A\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 (${def.abilityName})`
+          }
+        ],
         shieldGained: 0,
         isCrit: false,
         isMiss: true,
         elementMult: 1,
-        appliedEffects: [`Ability [${def.abilityName}] \u0E2B\u0E25\u0E1A\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25!`],
-        message: `[\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 ${this.turn}] ${def.name} \u0E41\u0E2A\u0E14\u0E07\u0E1C\u0E25 Ability [${def.abilityName}] \u0E2B\u0E25\u0E1A\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E02\u0E2D\u0E07 ${att.name} \u0E44\u0E14\u0E49\u0E1E\u0E23\u0E34\u0E49\u0E27\u0E44\u0E2B\u0E27 (+${Math.round(h)} HP)!`
+        appliedEffects: [],
+        message: `[\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 ${this.turn}] ${def.name} \u0E41\u0E2A\u0E14\u0E07\u0E1C\u0E25 Ability [${def.abilityName}] \u0E2B\u0E25\u0E1A\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E02\u0E2D\u0E07 ${att.name} \u0E44\u0E14\u0E49\u0E1E\u0E23\u0E34\u0E49\u0E27\u0E44\u0E2B\u0E27 (+${h} HP)!`
       };
       this.recordEvent(events, ev2);
       return;
@@ -21559,6 +28339,17 @@ var BattleSession = class {
         appliedEffects.push(`Ability [${att.abilityName}] \u0E41\u0E17\u0E23\u0E01\u0E0B\u0E36\u0E21\u0E21\u0E48\u0E32\u0E19\u0E2B\u0E21\u0E2D\u0E01 (+28% \u0E14\u0E32\u0E40\u0E21\u0E08 & \u0E14\u0E39\u0E14 SP +10)`);
       }
     }
+    if (this.options.enableAbilities && att.abilityId === "trihead_discord_roar") {
+      const hasBad = hasStatus(def, "burn") || def.effects.some((e) => !e.type.startsWith("buff_") && e.type !== "shield");
+      if (hasBad) {
+        mult *= 1.2;
+        appliedEffects.push(`Ability [${att.abilityName}] \u0E02\u0E22\u0E49\u0E33\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49/\u0E14\u0E35\u0E1A\u0E31\u0E1F (+20% \u0E14\u0E32\u0E40\u0E21\u0E08)`);
+      }
+      if (Math.random() < 0.5) {
+        applyEffectToTarget(def, { type: "debuff_atk", value: 0.15, duration: 2 }, true);
+        appliedEffects.push(`Ability [${att.abilityName}] (50%) \u0E40\u0E2A\u0E35\u0E22\u0E07\u0E04\u0E33\u0E23\u0E32\u0E21\u0E25\u0E14 ATK -15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`);
+      }
+    }
     if (this.options.enableAbilities && att.abilityId === "ambush_predator" && (isCrit || hasStatus(def, "burn")) && Math.random() < 0.65) {
       mult *= 1.18;
       bonusAb += 15;
@@ -21622,14 +28413,15 @@ var BattleSession = class {
       applyEffectToTarget(def, { type: "poison", stacks: 1, duration: 3 }, true);
       appliedEffects.push(`Ability [${att.abilityName}] (60%) \u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E2D\u0E2A\u0E23\u0E1E\u0E34\u0E29\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32 \u0E14\u0E32\u0E40\u0E21\u0E08+20%, \u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25 3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 & \u0E14\u0E39\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14 12%`);
     }
-    let pierce = Math.max(0, Math.min(0.7, (attStats.ab + bonusAb - defStats.block) / 100));
-    if (this.options.enableAbilities && def.abilityId === "toxic_carapace_spikes") {
-      pierce *= 0.6;
-    }
+    const pierce = isBlocked ? 0 : computeArmorPierce(attStats.ab + bonusAb, defStats.block, def.abilityId, this.options.enableAbilities);
     let effDef = defStats.def * (1 - pierce);
     if (actionType === "signature" && att.id === "nine_tailed_fox") {
       effDef *= 0.75;
       appliedEffects.push("\u0E17\u0E30\u0E25\u0E27\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30 25% (Ignore DEF 25%)");
+    }
+    if (isCrit && att.accessoryStats?.activeSet4pc?.includes("roaring_beast")) {
+      effDef *= 0.75;
+      appliedEffects.push("\u0E04\u0E33\u0E23\u0E32\u0E21\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C 4 \u0E0A\u0E34\u0E49\u0E19: \u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E17\u0E30\u0E25\u0E38\u0E40\u0E01\u0E23\u0E32\u0E30 25% (Ignore DEF 25%)");
     }
     const K = heroes_default2.statFormula.defConstantK;
     const elemMult = skillElement === "neutral" ? 1 : getElementMultiplier(att.element, getEffectiveElement(def), attTeam.side, this.options.forcedElementAdvantage);
@@ -21637,25 +28429,41 @@ var BattleSession = class {
     if (sk && sk.useDefForAtk) {
       appliedEffects.push(`\u{1F6E1}\uFE0F \u0E40\u0E01\u0E23\u0E32\u0E30\u0E01\u0E23\u0E30\u0E41\u0E17\u0E01: \u0E43\u0E0A\u0E49\u0E04\u0E48\u0E32 DEF (${attStats.def}) \u0E04\u0E33\u0E19\u0E27\u0E13\u0E1E\u0E25\u0E31\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35\u0E41\u0E17\u0E19 ATK`);
     }
-    let dmg = baseAtkStat * mult * (K / (K + effDef)) * elemMult * (0.95 + Math.random() * 0.1);
+    let dmg = baseAtkStat * mult * (K / (K + Math.max(0, effDef))) * elemMult * (0.95 + Math.random() * 0.1);
     if (isCrit) {
       let critDmgMult = attStats.criDmg + (cheetahProc || cougarProc || ocelotProc || lynxProc ? 0.2 : 0) + (blackWidowProc ? 0.25 : 0) + (this.options.enableAbilities && att.abilityId === "mind_focus" && def.effects.length > 0 ? 0.2 : 0);
       if (this.options.enableAbilities && def.abilityId === "abominable_resilience") {
         critDmgMult *= 0.65;
         appliedEffects.push(`${def.name} [${def.abilityName}] \u0E01\u0E32\u0E22\u0E32\u0E2D\u0E2A\u0E39\u0E23\u0E2B\u0E34\u0E21\u0E30 \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E40\u0E2B\u0E25\u0E37\u0E2D 65%`);
       }
+      critDmgMult = Number.isFinite(critDmgMult) ? Math.max(0.5, Math.min(8.5, critDmgMult)) : attStats.criDmg;
       dmg *= critDmgMult;
     }
+    if (isBlocked) {
+      dmg *= blockRes.blockDmgMult;
+      appliedEffects.push(`\u{1F6E1}\uFE0F \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 (-${Math.round(BLOCK_DAMAGE_REDUCTION_PCT * 100)}% \u0E14\u0E32\u0E40\u0E21\u0E08)`);
+    }
+    if (!Number.isFinite(dmg) || dmg < 0) dmg = 0;
     const isSameElemSkill = actionType === "skill" && this.options.enableSameElementBonus && sk && sk.element === att.element;
     if (isSameElemSkill) {
       dmg *= 1 + elements_default.multipliers.sameElementDamageBonus;
     }
     if (actionType === "skill" && sk) {
       const skillLevels = attTeam.side === "A" ? this.options.skillLevelsA : this.options.skillLevelsB;
-      const lvl = skillLevels?.[sk.id] ?? 1;
-      if (lvl > 1) {
-        const lvlBonus = lvl === 5 ? 1.25 : 1 + (lvl - 1) * 0.05;
-        dmg *= lvlBonus;
+      dmg *= getSkillLevelDamageMultiplier(sk.id, skillLevels);
+    }
+    const equipCombatMod = computeEquipmentCombatModifiers(
+      att.accessoryStats,
+      def.tribe,
+      def.size,
+      def.accessoryStats,
+      att.tribe,
+      att.size
+    );
+    if (equipCombatMod.damageMultiplier !== 1) {
+      dmg *= equipCombatMod.damageMultiplier;
+      for (const note of equipCombatMod.notes) {
+        appliedEffects.push(note);
       }
     }
     if (this.options.enableSkillEffects && hasStatus(def, "wine_mist") && (skillElement === "fire" || att.element === "fire")) {
@@ -21705,6 +28513,10 @@ var BattleSession = class {
       if (def.abilityId === "mud_hide" && Math.random() < 0.5) {
         dmg *= 0.75;
         appliedEffects.push(`${def.name} [${def.abilityName}] (50%) \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 25%`);
+      }
+      if (def.abilityId === "viscous_elastic_body" && Math.random() < 0.6) {
+        dmg *= 0.8;
+        appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E01\u0E32\u0E22\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E2B\u0E22\u0E38\u0E48\u0E19\u0E15\u0E31\u0E27\u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 20%`);
       }
       if (def.abilityId === "thick_fat" && Math.random() < 0.45) {
         dmg *= 0.85;
@@ -21808,6 +28620,10 @@ var BattleSession = class {
         applyEffectToTarget(att, { type: "debuff_hit", value: 10, duration: 2 }, true);
         appliedEffects.push(`${def.name} [${def.abilityName}] (45%) \u0E2A\u0E31\u0E21\u0E1C\u0E31\u0E2A\u0E01\u0E23\u0E30\u0E41\u0E2A\u0E08\u0E34\u0E15\u0E04\u0E38\u0E49\u0E21\u0E20\u0E31\u0E22 \u0E01\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19 (Energy Coat 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) & \u0E25\u0E14 HIT ${att.name} 10 \u0E41\u0E15\u0E49\u0E21`);
       }
+      if (def.abilityId === "imperial_pixiu_ward" && (actionType === "skill" || actionType === "signature")) {
+        def.sp = Math.min(def.baseStats.maxSp, def.sp + 6);
+        appliedEffects.push(`${def.name} [${def.abilityName}] \u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E1B\u0E23\u0E32\u0E13\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E1F\u0E37\u0E49\u0E19 +6 SP`);
+      }
       if (def.abilityId === "immortal_serpent" && def.hp < def.baseStats.maxHp * 0.5 && Math.random() < 0.75) {
         dmg *= 0.82;
         appliedEffects.push(`${def.name} [${def.abilityName}] (75%) \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 18%`);
@@ -21874,6 +28690,22 @@ var BattleSession = class {
         applyEffectToTarget(att, { type: "paralysis", duration: 2 }, true);
         att.gauge = Math.max(0, att.gauge - 8);
         appliedEffects.push(`${def.name} [${def.abilityName}] (50%) \u0E2A\u0E31\u0E21\u0E1C\u0E31\u0E2A\u0E01\u0E31\u0E25\u0E1B\u0E31\u0E07\u0E2B\u0E32\u0E1E\u0E34\u0E29\u0E0A\u0E32 \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E40\u0E02\u0E47\u0E21\u0E1E\u0E34\u0E29\u0E40\u0E19\u0E21\u0E32\u0E42\u0E17\u0E0B\u0E34\u0E2A\u0E15\u0E4C \u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 ${att.name} -8`);
+      }
+      if (def.abilityId === "coral_fortress_shell" && Math.random() < 0.45) {
+        dmg *= 0.85;
+        applyEffectToTarget(att, { type: "slow", duration: 1 }, true);
+        appliedEffects.push(`${def.name} [${def.abilityName}] (45%) \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 15% & \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E0A\u0E49\u0E32\u0E43\u0E2A\u0E48 ${att.name}`);
+      }
+      if (def.abilityId === "siren_toxin_veil" && Math.random() < 0.45) {
+        const efType = Math.random() < 0.5 ? "poison" : "blind";
+        const dur = efType === "poison" ? 2 : 1;
+        applyEffectToTarget(att, { type: efType, duration: dur }, true);
+        appliedEffects.push(`${def.name} [${def.abilityName}] (45%) \u0E21\u0E48\u0E32\u0E19\u0E1E\u0E34\u0E29\u0E44\u0E0B\u0E40\u0E23\u0E19\u0E17\u0E33\u0E43\u0E2B\u0E49 ${att.name} \u0E15\u0E34\u0E14${efType === "poison" ? "\u0E1E\u0E34\u0E29" : "\u0E15\u0E32\u0E1A\u0E2D\u0E14"}`);
+      }
+      if (def.abilityId === "barnacle_static_carapace" && Math.random() < 0.45) {
+        applyEffectToTarget(att, { type: "paralysis", duration: 2 }, true);
+        att.gauge = Math.max(0, att.gauge - 6);
+        appliedEffects.push(`${def.name} [${def.abilityName}] (45%) \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E44\u0E1F\u0E1F\u0E49\u0E32\u0E2A\u0E16\u0E34\u0E15 ${att.name} \u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -6`);
       }
       if (def.abilityId === "thick_fur_gale_shield") {
         dmg *= 0.92;
@@ -21969,6 +28801,11 @@ var BattleSession = class {
       dmg *= 1 - skills_default.statusRules.taunt.dmgReductionPct;
       appliedEffects.push("\u{1F4A2} \u0E22\u0E31\u0E48\u0E27\u0E22\u0E38: \u0E14\u0E32\u0E40\u0E21\u0E08\u0E25\u0E14\u0E25\u0E07 10%");
     }
+    if (hasStatus(att, "iron_body")) {
+      const redPct = skills_default.statusRules.iron_body?.selfDmgRedPct ?? 0.3;
+      dmg *= 1 - redPct;
+      appliedEffects.push(`\u{1F9BE} \u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E2D\u0E07\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
+    }
     if (hasStatus(def, "bleed")) {
       const bHit = Math.round(def.baseStats.maxHp * skills_default.statusRules.bleed.onHitDamageHpPct);
       def.hp = Math.max(0, def.hp - bHit);
@@ -21985,11 +28822,6 @@ var BattleSession = class {
       const redPct = fortEf?.value ?? skills_default.statusRules.iron_fortress?.dmgRedPct ?? 0.15;
       dmg *= 1 - redPct;
       appliedEffects.push(`\u{1F3F0} \u0E04\u0E48\u0E32\u0E22\u0E01\u0E25\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
-    }
-    if (hasStatus(def, "iron_body")) {
-      const redPct = skills_default.statusRules.iron_body?.finalDmgRedPct ?? 0.3;
-      dmg *= 1 - redPct;
-      appliedEffects.push(`\u{1F9BE} \u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
     }
     let remainingDmg = dmg;
     if (def.shield > 0) {
@@ -22049,7 +28881,7 @@ var BattleSession = class {
       const defSigCfg = heroes_default2.signatureByClass[def.rarity];
       def.gauge += defSigCfg.gainOnHit;
     }
-    const abilityLs = this.options.enableAbilities && att.abilityId === "glacial_fang_hunt" ? 0.12 : this.options.enableAbilities && att.abilityId === "duat_soul_eater" ? 0.12 : this.options.enableAbilities && shadowProc ? 0.12 : this.options.enableAbilities && orcaLs ? 0.15 : this.options.enableAbilities && perentieLs ? 0.15 : this.options.enableAbilities && cloudedLs ? 0.15 : this.options.enableAbilities && deathstalkerLs ? 0.15 : this.options.enableAbilities && snowLeopardLs ? 0.15 : this.options.enableAbilities && jaguarLs ? 0.15 : this.options.enableAbilities && mambaLs ? 0.12 : this.options.enableAbilities && krakenLs ? 0.18 : this.options.enableAbilities && wendigoLs ? 0.2 : this.options.enableAbilities && camazotzLs ? 0.15 : 0;
+    const abilityLs = this.options.enableAbilities && att.abilityId === "glacial_fang_hunt" ? 0.12 : this.options.enableAbilities && att.abilityId === "duat_soul_eater" ? 0.12 : this.options.enableAbilities && shadowProc ? 0.12 : this.options.enableAbilities && orcaLs ? 0.15 : this.options.enableAbilities && perentieLs ? 0.15 : this.options.enableAbilities && cloudedLs ? 0.15 : this.options.enableAbilities && deathstalkerLs ? 0.15 : this.options.enableAbilities && snowLeopardLs ? 0.15 : this.options.enableAbilities && jaguarLs ? 0.15 : this.options.enableAbilities && mambaLs ? 0.12 : this.options.enableAbilities && krakenLs ? 0.18 : this.options.enableAbilities && wendigoLs ? 0.2 : this.options.enableAbilities && camazotzLs ? 0.15 : this.options.enableAbilities && att.abilityId === "abyssal_blood_siphon" ? 0.18 : 0;
     const lifestealPct = hasStatus(att, "stone_curse") ? 0 : (sk?.lifestealPct ?? 0) + abilityLs;
     if ((this.options.enableSkillEffects || abilityLs > 0) && lifestealPct > 0 && remainingDmg > 0) {
       const ls = remainingDmg * lifestealPct;
@@ -22073,6 +28905,11 @@ var BattleSession = class {
         shieldGained += sh;
         appliedEffects.push(`\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2B\u0E19\u0E32\u0E21\u0E1E\u0E24\u0E01\u0E29\u0E32 +${sh}`);
       }
+    }
+    if (this.options.enableAbilities && actionType === "skill" && att.abilityId === "abyssal_maelstrom_pull" && Math.random() < 0.55) {
+      def.sp = Math.max(0, def.sp - 10);
+      def.gauge = Math.max(0, def.gauge - 10);
+      appliedEffects.push(`Ability [${att.abilityName}] (55%) \u0E27\u0E31\u0E07\u0E27\u0E19\u0E14\u0E39\u0E14 SP -10 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -10`);
     }
     if (this.options.enableSkillEffects) {
       if (sk && sk.effects) {
@@ -22720,33 +29557,104 @@ var BattleSession = class {
           applyEffectToTarget(def, { type: "confusion", duration: 2 }, this.options.enableAbilities);
           appliedEffects.push(`\u0E04\u0E25\u0E37\u0E48\u0E19\u0E08\u0E34\u0E15\u0E2D\u0E2A\u0E39\u0E23\u0E40\u0E21\u0E06\u0E32\u0E17\u0E21\u0E34\u0E2C\u0E2A\u0E30\u0E01\u0E14\u0E0A\u0E35\u0E1E: \u0E40\u0E1C\u0E32 SP -25, \u0E15\u0E34\u0E14\u0E43\u0E1A\u0E49\u0E2A\u0E01\u0E34\u0E25 & \u0E2A\u0E31\u0E1A\u0E2A\u0E19 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19`);
         }
+        if (actionType === "signature" && att.id === "catoblepas") {
+          applyEffectToTarget(def, { type: "stone_curse", duration: 1 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "debuff_def", value: 0.25, duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "slow", duration: 2 }, this.options.enableAbilities);
+          appliedEffects.push(`\u0E21\u0E2B\u0E32\u0E40\u0E19\u0E15\u0E23\u0E28\u0E34\u0E25\u0E32\u0E2A\u0E32\u0E1B\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C: \u0E2A\u0E32\u0E1B\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E25\u0E14 DEF 25% & \u0E2A\u0E42\u0E25\u0E27\u0E4C 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19`);
+        }
+        if (actionType === "signature" && att.id === "charybdis") {
+          applyEffectToTarget(def, { type: "root", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "slow", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "dispel", count: 1 }, this.options.enableAbilities);
+          def.sp = Math.max(0, def.sp - 15);
+          appliedEffects.push(`\u0E27\u0E31\u0E07\u0E27\u0E19\u0E04\u0E32\u0E23\u0E34\u0E1A\u0E14\u0E34\u0E2A\u0E01\u0E25\u0E37\u0E19\u0E2B\u0E49\u0E27\u0E07\u0E2A\u0E21\u0E38\u0E17\u0E23: \u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 & \u0E2A\u0E42\u0E25\u0E27\u0E4C 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E2A\u0E25\u0E32\u0E22 1 \u0E1A\u0E31\u0E1F & \u0E14\u0E39\u0E14 SP -15`);
+        }
+        if (actionType === "signature" && att.id === "pegasus") {
+          applyEffectToTarget(def, { type: "confusion", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "debuff_spd", value: 0.2, duration: 2 }, this.options.enableAbilities);
+          att.gauge = Math.min(100, att.gauge + 15);
+          appliedEffects.push(`\u0E1E\u0E32\u0E22\u0E38\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1B\u0E35\u0E01\u0E40\u0E1E\u0E01\u0E32\u0E0B\u0E31\u0E2A\u0E2A\u0E25\u0E32\u0E22\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25: \u0E2A\u0E31\u0E1A\u0E2A\u0E19 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E25\u0E14 SPD 20% & \u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08\u0E15\u0E19\u0E40\u0E2D\u0E07 +15`);
+        }
+        if (actionType === "signature" && att.id === "chimera") {
+          applyEffectToTarget(def, { type: "burn", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "confusion", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "silence", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "debuff_atk", value: 0.2, duration: 2 }, this.options.enableAbilities);
+          appliedEffects.push(`\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E01\u0E31\u0E25\u0E1B\u0E4C\u0E2A\u0E32\u0E21\u0E40\u0E28\u0E35\u0E22\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2A\u0E21\u0E23\u0E20\u0E39\u0E21\u0E34: \u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49, \u0E2A\u0E31\u0E1A\u0E2A\u0E19, \u0E43\u0E1A\u0E49\u0E2A\u0E01\u0E34\u0E25 & \u0E25\u0E14 ATK 20% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`);
+        }
+        if (actionType === "signature" && att.id === "kui") {
+          applyEffectToTarget(def, { type: "paralysis", duration: 2 }, this.options.enableAbilities);
+          if (Math.random() < 0.55) {
+            applyEffectToTarget(def, { type: "stun", duration: 1 }, this.options.enableAbilities);
+          }
+          def.gauge = Math.max(0, def.gauge - 20);
+          appliedEffects.push(`\u0E21\u0E2B\u0E32\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E01\u0E25\u0E2D\u0E07\u0E2D\u0E2A\u0E39\u0E23\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E1A\u0E32\u0E15\u0E2A\u0E30\u0E01\u0E14\u0E17\u0E31\u0E1E: \u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E0A\u0E47\u0E2D\u0E15\u0E2A\u0E15\u0E31\u0E19 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -20`);
+        }
+        if (actionType === "signature" && att.id === "hraesvelgr") {
+          if (Math.random() < 0.65) {
+            applyEffectToTarget(def, { type: "freeze", duration: 1 }, this.options.enableAbilities);
+          }
+          applyEffectToTarget(def, { type: "slow", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "debuff_spd", value: 0.2, duration: 2 }, this.options.enableAbilities);
+          appliedEffects.push(`\u0E1E\u0E0D\u0E32\u0E1B\u0E35\u0E01\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E01\u0E32\u0E25\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C\u0E2A\u0E30\u0E01\u0E14\u0E0A\u0E35\u0E1E: \u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E2A\u0E42\u0E25\u0E27\u0E4C & \u0E25\u0E14 SPD 20% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`);
+        }
+        if (actionType === "signature" && att.id === "bakedanuki") {
+          applyEffectToTarget(def, { type: "root", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "sleep", duration: 1 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "debuff_atk", value: 0.2, duration: 2 }, this.options.enableAbilities);
+          appliedEffects.push(`\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25\u0E44\u0E1E\u0E23\u0E2A\u0E13\u0E11\u0E4C\u0E43\u0E1A\u0E44\u0E21\u0E49\u0E2A\u0E30\u0E01\u0E14\u0E19\u0E34\u0E17\u0E23\u0E32: \u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E2B\u0E25\u0E31\u0E1A 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 & \u0E25\u0E14 ATK 20%`);
+        }
+        if (actionType === "signature" && att.id === "apophis") {
+          applyEffectToTarget(def, { type: "curse", duration: 999 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "silence", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "blind", duration: 2 }, this.options.enableAbilities);
+          def.sp = Math.max(0, def.sp - 20);
+          def.gauge = Math.max(0, def.gauge - 20);
+          appliedEffects.push(`\u0E2D\u0E40\u0E27\u0E08\u0E35\u0E04\u0E23\u0E32\u0E2A\u0E1E\u0E0D\u0E32\u0E07\u0E39\u0E2A\u0E32\u0E1B\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C: \u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E16\u0E32\u0E27\u0E23, \u0E43\u0E1A\u0E49, \u0E15\u0E32\u0E1A\u0E2D\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E40\u0E1C\u0E32 SP -20 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -20`);
+        }
+        if (actionType === "signature" && att.id === "bai_ze") {
+          applyEffectToTarget(def, { type: "silence", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "blind", duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: "dispel", count: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
+          appliedEffects.push(`\u0E21\u0E2B\u0E32\u0E1C\u0E19\u0E36\u0E01\u0E40\u0E01\u0E49\u0E32\u0E40\u0E19\u0E15\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2B\u0E21\u0E37\u0E48\u0E19\u0E2D\u0E2A\u0E39\u0E23: \u0E43\u0E1A\u0E49 & \u0E15\u0E32\u0E1A\u0E2D\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E2A\u0E25\u0E32\u0E22\u0E1A\u0E31\u0E1F 2 \u0E2D\u0E22\u0E48\u0E32\u0E07 & \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E19\u0E40\u0E2D\u0E07`);
+        }
       }
     }
-    if (this.options.enableSkillEffects && hasStatus(def, "yata_mirror") && Math.random() < 0.55 && !hasStatus(att, "blind")) {
-      applyEffectToTarget(att, { type: "blind", duration: 2 }, this.options.enableAbilities);
-      appliedEffects.push(`${def.name} [\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30] (55%) \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E41\u0E2A\u0E07\u0E08\u0E49\u0E32! ${att.name} \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`);
+    if (this.options.enableSkillEffects) {
+      applyPostHitStatusReactions(att, def, attStats, defStats, appliedEffects, {
+        enableAbilities: this.options.enableAbilities,
+        applyEffect: (target, ef, en) => applyEffectToTarget(target, ef, en),
+        applyDamage: (target, rawDmg) => {
+          let rem = rawDmg;
+          if (target.shield > 0) {
+            const abs = Math.min(target.shield, rem);
+            target.shield -= abs;
+            rem -= abs;
+          }
+          target.hp -= rem;
+        },
+        includeSkinThorns: false
+      });
     }
-    if (this.options.enableSkillEffects && hasStatus(def, "counter_stance") && def.hp > 0 && !hasStatus(def, "stun") && !hasStatus(def, "freeze") && Math.random() < 0.55) {
-      const counterDmg = Math.max(1, defStats.atk * 0.45 * (K / (K + attStats.def)) * (0.95 + Math.random() * 0.1));
-      let remCounter = counterDmg;
-      if (att.shield > 0) {
-        const abs = Math.min(att.shield, remCounter);
-        att.shield -= abs;
-        remCounter -= abs;
+    if (this.options.enableAbilities && att.abilityId === "psychic_ant_colony" && def.hp > 0 && getAntSwarmCount(att) >= 1) {
+      consumeAntSwarmStacks(att, 1);
+      const antDmg = computeAntSwarmDamage(attStats.atk, defStats.def, 0.38);
+      applyShieldedDirectDamage(def, antDmg);
+      let drainTag = "";
+      if (def.hp > 0 && Math.random() < 0.35) {
+        def.gauge = Math.max(0, def.gauge - 8);
+        drainTag = " & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8";
       }
-      att.hp -= remCounter;
-      appliedEffects.push(`${def.name} [\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A] (55%) \u0E1F\u0E31\u0E19\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A ${Math.round(counterDmg)} \u0E14\u0E32\u0E40\u0E21\u0E08\u0E43\u0E2A\u0E48 ${att.name}`);
+      appliedEffects.push(`\u{1F41C} \u0E21\u0E14\u0E17\u0E2B\u0E32\u0E23\u0E0A\u0E48\u0E27\u0E22\u0E42\u0E08\u0E21\u0E15\u0E35 -${antDmg} \u0E14\u0E32\u0E40\u0E21\u0E08${drainTag} (\u0E21\u0E14\u0E2B\u0E32\u0E22\u0E44\u0E1B 1 \u0E15\u0E31\u0E27, \u0E40\u0E2B\u0E25\u0E37\u0E2D ${getAntSwarmCount(att)}/3)`);
     }
-    if (this.options.enableSkillEffects && hasStatus(att, "shadow_clone") && def.hp > 0) {
-      const shadowDmg = Math.max(1, attStats.atk * 0.5 * (K / (K + defStats.def)) * (0.95 + Math.random() * 0.1));
-      let remShadow = shadowDmg;
-      if (def.shield > 0) {
-        const abs = Math.min(def.shield, remShadow);
-        def.shield -= abs;
-        remShadow -= abs;
-      }
-      def.hp -= remShadow;
-      appliedEffects.push(`\u{1F465} \u0E40\u0E07\u0E32\u0E21\u0E32\u0E22\u0E32\u0E1F\u0E31\u0E19\u0E0B\u0E49\u0E33 +${Math.round(shadowDmg)} \u0E14\u0E32\u0E40\u0E21\u0E08`);
+    if (this.options.enableAbilities && att.abilityId === "venomous_bee_hive" && def.hp > 0 && getBeeSwarmCount(att) >= 1) {
+      executeBeeSwarmStings(att, [def], {
+        enableAbilities: true,
+        burstPct: 0.04,
+        appliedEffects
+      });
     }
     if (this.options.enableAbilities && att.abilityId === "tartarus_three_fangs" && def.hp > 0) {
       if (Math.random() < 0.35) {
@@ -22767,65 +29675,20 @@ var BattleSession = class {
         }
       }
     }
-    const isArmorBreak = pierce >= 0.08;
-    const isBlocked = defStats.block > attStats.ab + bonusAb + 5;
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "xuanwu_bastion" && Math.random() < 0.6) {
-      const pRes = applyEffectToTarget(att, { type: "stone_curse", duration: 1 }, true);
-      if (pRes) appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E2A\u0E32\u0E1B ${att.name} \u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19!`);
-    }
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "abominable_resilience" && Math.random() < 0.5) {
-      const fRes = applyEffectToTarget(att, { type: "freeze", duration: 1 }, true);
-      if (fRes) appliedEffects.push(`${def.name} [${def.abilityName}] (50%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E1B\u0E25\u0E14\u0E1B\u0E25\u0E48\u0E2D\u0E22\u0E44\u0E2D\u0E40\u0E22\u0E47\u0E19\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 ${att.name} 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19!`);
-    }
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "toxic_carapace_spikes") {
-      const poiRes = applyEffectToTarget(att, { type: "poison", stacks: 1, duration: 3 }, true);
-      if (poiRes) appliedEffects.push(`${def.name} [${def.abilityName}] \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E25\u0E30\u0E2D\u0E2D\u0E07\u0E1E\u0E34\u0E29\u0E40\u0E01\u0E32\u0E30\u0E01\u0E38\u0E21 ${att.name}!`);
-    }
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "fire_chitin_shell" && Math.random() < 0.65) {
-      const bRes = applyEffectToTarget(att, { type: "burn", duration: 2 }, true);
-      if (bRes) appliedEffects.push(`${def.name} [${def.abilityName}] (65%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E43\u0E2A\u0E48 ${att.name}`);
-    }
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "iron_crab_pincer" && Math.random() < 0.6) {
-      const cDmg = Math.max(1, defStats.atk * 0.35 * (K / (K + attStats.def)) * (0.95 + Math.random() * 0.1));
-      let remC = cDmg;
-      if (att.shield > 0) {
-        const abs = Math.min(att.shield, remC);
-        att.shield -= abs;
-        remC -= abs;
-      }
-      att.hp -= remC;
-      appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E2B\u0E19\u0E35\u0E1A\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A ${Math.round(cDmg)} \u0E14\u0E32\u0E40\u0E21\u0E08\u0E43\u0E2A\u0E48 ${att.name}`);
-    }
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "stand_against_gale" && Math.random() < 0.6) {
-      applyEffectToTarget(def, { type: "buff_def", value: 0.2, duration: 2 }, true);
-      appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E1A\u0E31\u0E1F DEF+20%`);
-    }
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "ancient_forest_hide" && Math.random() < 0.6) {
-      const h = def.baseStats.maxHp * 0.04;
-      def.hp = Math.min(def.baseStats.maxHp, def.hp + h);
-      applyEffectToTarget(def, { type: "shield", value: 0.06, duration: 2 }, true);
-      appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP & \u0E40\u0E01\u0E23\u0E32\u0E30 6%`);
-    }
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "osteoderm_toxic_armor" && Math.random() < 0.65) {
-      applyEffectToTarget(att, { type: "poison", duration: 3, stacks: 1 }, true);
-      applyEffectToTarget(att, { type: "debuff_atk", value: 0.15, duration: 2 }, true);
-      appliedEffects.push(`${def.name} [${def.abilityName}] (65%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E41\u0E1E\u0E23\u0E48\u0E1E\u0E34\u0E29 & \u0E25\u0E14 ATK ${att.name} 15%`);
-    }
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "sand_burrow_puff" && Math.random() < 0.6) {
-      const h = def.baseStats.maxHp * 0.04;
-      def.hp = Math.min(def.baseStats.maxHp, def.hp + h);
-      appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E1F\u0E37\u0E49\u0E19 +${Math.round(h)} HP`);
-    }
-    if (this.options.enableAbilities && isBlocked && def.abilityId === "cape_boss_charge" && Math.random() < 0.65) {
-      const cDmg = Math.max(1, defStats.atk * 0.4 * (K / (K + attStats.def)) * (0.95 + Math.random() * 0.1));
-      let remC = cDmg;
-      if (att.shield > 0) {
-        const abs = Math.min(att.shield, remC);
-        att.shield -= abs;
-        remC -= abs;
-      }
-      att.hp -= remC;
-      appliedEffects.push(`${def.name} [${def.abilityName}] (65%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E02\u0E27\u0E34\u0E14\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A ${Math.round(cDmg)} \u0E14\u0E32\u0E40\u0E21\u0E08\u0E43\u0E2A\u0E48 ${att.name}`);
+    const isArmorBreak = !isBlocked && pierce >= 0.08;
+    if (this.options.enableAbilities && isBlocked) {
+      applyOnBlockAbilities(att, def, attStats, defStats, appliedEffects, {
+        applyEffect: (target, ef, en) => applyEffectToTarget(target, ef, en),
+        applyCounterDamage: (target, rawDamage) => {
+          let remC = rawDamage;
+          if (target.shield > 0) {
+            const abs = Math.min(target.shield, remC);
+            target.shield -= abs;
+            remC -= abs;
+          }
+          target.hp -= remC;
+        }
+      });
     }
     if (this.options.enableSkillEffects && hasStatus(def, "fire_skin") && Math.random() < 0.4) {
       const bRes = applyEffectToTarget(att, { type: "burn", duration: 2 }, true);
@@ -22860,6 +29723,8 @@ var BattleSession = class {
       targetName: def.name,
       actionType,
       actionName,
+      skillId: sk?.id,
+      skillElement,
       skillTier: sk?.tier,
       damage: Math.round(dmg),
       healed: Math.round(healed),
@@ -22956,31 +29821,100 @@ function applyRoleAffinityBonus(f) {
   const row = f.pos.row;
   f.roleAffinityActive = false;
   f.roleAffinityDesc = "";
+  f.roleStatusChanceBonus = 0;
+  f.roleHealShieldMult = 1;
   if (role === "Tank" && row === "front") {
     f.roleAffinityActive = true;
     f.baseStats.def = Math.round(f.baseStats.def * 1.05);
+    f.baseStats.block += 5;
     f.roleAffinityDesc = "Tank \u0E41\u0E19\u0E27\u0E2B\u0E19\u0E49\u0E32 (DEF +5%, Block +5%)";
   } else if (role === "Striker" && row === "front") {
     f.roleAffinityActive = true;
     f.baseStats.atk = Math.round(f.baseStats.atk * 1.04);
+    f.baseStats.ab += 4;
     f.roleAffinityDesc = "Striker \u0E41\u0E19\u0E27\u0E2B\u0E19\u0E49\u0E32 (ATK +4%, AB +4%)";
   } else if (role === "Assassin" && row === "mid") {
     f.roleAffinityActive = true;
+    f.baseStats.cri += 4;
     f.baseStats.spd += 3;
     f.roleAffinityDesc = "Assassin \u0E41\u0E16\u0E27\u0E01\u0E25\u0E32\u0E07 (CRI +4%, SPD +3)";
   } else if (role === "Controller" && (row === "mid" || row === "back")) {
     f.roleAffinityActive = true;
     f.baseStats.hit += 6;
+    f.roleStatusChanceBonus = 0.05;
     f.roleAffinityDesc = `Controller \u0E41\u0E16\u0E27${row === "mid" ? "\u0E01\u0E25\u0E32\u0E07" : "\u0E2B\u0E25\u0E31\u0E07"} (HIT +6, \u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E2A\u0E16\u0E32\u0E19\u0E30 +5%)`;
   } else if (role === "Supporter" && row === "back") {
     f.roleAffinityActive = true;
+    f.roleHealShieldMult = 1.08;
     f.baseStats.maxSp += 5;
     f.sp = f.baseStats.maxSp;
     f.roleAffinityDesc = "Supporter \u0E41\u0E16\u0E27\u0E2B\u0E25\u0E31\u0E07 (\u0E2E\u0E35\u0E25/\u0E40\u0E01\u0E23\u0E32\u0E30 +8%, Max SP +5)";
   }
 }
-function createTeamFighter(heroId, side, slotIndex, customPos, customSkills, level = 1, stars = 1) {
-  const baseF = createFighter(heroId, customSkills, level, stars);
+function applyTribeResonanceToSquad(squad) {
+  if (squad.fighters.length < 2) {
+    squad.tribeResonance = null;
+    return null;
+  }
+  const res = computeTeamTribeResonance(squad.fighters[0]?.tribe, squad.fighters[1]?.tribe);
+  squad.tribeResonance = res;
+  if (!res) return null;
+  for (const f of squad.fighters) {
+    if (res.hpMult !== 1) {
+      f.baseStats.maxHp = Math.round(f.baseStats.maxHp * res.hpMult);
+      f.hp = f.baseStats.maxHp;
+    }
+    if (res.atkMult !== 1) {
+      f.baseStats.atk = Math.round(f.baseStats.atk * res.atkMult);
+    }
+    if (res.defMult !== 1) {
+      f.baseStats.def = Math.round(f.baseStats.def * res.defMult);
+    }
+    if (res.spdMult !== 1) {
+      f.baseStats.spd = Math.round(f.baseStats.spd * res.spdMult * 10) / 10;
+    }
+    if (res.spdBonus) {
+      f.baseStats.spd += res.spdBonus;
+    }
+    if (res.spBonus) {
+      f.baseStats.maxSp += res.spBonus;
+      f.sp = f.baseStats.maxSp;
+    }
+    if (res.spRegenPerTurn) {
+      f.baseStats.spRegen += res.spRegenPerTurn;
+    }
+    if (res.criBonus) {
+      f.baseStats.cri += res.criBonus;
+    }
+    if (res.criDmgBonus) {
+      f.baseStats.criDmg += res.criDmgBonus;
+    }
+    if (res.abBonus) {
+      f.baseStats.ab += res.abBonus;
+    }
+    if (res.fleeBonus) {
+      f.baseStats.flee += res.fleeBonus;
+    }
+    if (res.hitBonus) {
+      f.baseStats.hit += res.hitBonus;
+    }
+    if (res.startGaugeBonus) {
+      f.gauge = Math.min(100, f.gauge + res.startGaugeBonus);
+    }
+    if (res.statusResistPct > 0) {
+      f.tribeStatusResistPct = (f.tribeStatusResistPct || 0) + res.statusResistPct;
+    }
+    if (res.statusChanceBonus > 0) {
+      f.tribeStatusChanceBonus = (f.tribeStatusChanceBonus || 0) + res.statusChanceBonus;
+    }
+    if (res.signatureDmgMult !== 1) {
+      f.tribeSignatureDmgMult = (f.tribeSignatureDmgMult ?? 1) * res.signatureDmgMult;
+    }
+  }
+  return res;
+}
+function createTeamFighter(heroId, side, slotIndex, customPos, customSkills, level = 1, stars = 1, accessoryStats) {
+  const baseF = createFighter(heroId, customSkills, level, stars, accessoryStats);
   const heroMeta = HERO_MAP2.get(heroId);
   const defaultRow = heroMeta?.preferredRow || "mid";
   const pos = customPos || {
@@ -23001,7 +29935,16 @@ function createTeamFighter(heroId, side, slotIndex, customPos, customSkills, lev
 function hasStatus2(f, type) {
   return f.effects.some((e) => e.type === type);
 }
+var activeSelfBuffActor2v2 = null;
 function applyEffectToTarget2(target, effect, enableAbilities = true) {
+  return applyEffectWithSelfBuffTracking(
+    target,
+    effect.type,
+    activeSelfBuffActor2v2,
+    () => applyEffectToTargetCore2(target, effect, enableAbilities)
+  );
+}
+function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
   if (enableAbilities && target.abilityId === "omniscient_gaze" && !effect.type.startsWith("buff_") && effect.type !== "shield" && effect.type !== "cleanse" && effect.type !== "heal_pct") {
     return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E25\u0E1A\u0E2A\u0E21\u0E1A\u0E39\u0E23\u0E13\u0E4C\u0E41\u0E1A\u0E1A (${target.abilityName})`;
   }
@@ -23023,6 +29966,48 @@ function applyEffectToTarget2(target, effect, enableAbilities = true) {
   if (enableAbilities && (effect.type === "root" || effect.type === "slow") && target.abilityId === "sky_rending_talons") {
     return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07/\u0E2A\u0E42\u0E25\u0E27\u0E4C (${target.abilityName})`;
   }
+  if (enableAbilities && effect.type === "stone_curse" && target.abilityId === "petrifying_earth_gaze") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === "confusion" && target.abilityId === "trihead_discord_roar") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === "stun" || effect.type === "paralysis") && target.abilityId === "thunder_drum_resonance") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === "freeze" && target.abilityId === "arctic_gale_dominion") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === "poison" && target.abilityId === "venomous_bee_hive") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29 (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === "blind" || effect.type === "curse") && target.abilityId === "eternal_eclipse_coil") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E15\u0E32\u0E1A\u0E2D\u0E14/\u0E04\u0E33\u0E2A\u0E32\u0E1B (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === "silence" || effect.type === "confusion") && target.abilityId === "sacred_bestiary_seal") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E43\u0E1A\u0E49/\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === "stone_curse" && target.abilityId === "eternal_scarab_carapace") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === "poison" || effect.type === "curse") && target.abilityId === "plague_absorbing_plumage") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29/\u0E04\u0E33\u0E2A\u0E32\u0E1B (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === "root" && target.abilityId === "living_fleece_sanctuary") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === "poison" && target.abilityId === "elixir_alchemy_glands") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29 (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === "poison" || effect.type === "confusion") && target.abilityId === "alicorn_purity_aura") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29/\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === "silence" || effect.type === "confusion") && target.abilityId === "psychic_ant_colony") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E43\u0E1A\u0E49/\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === "poison" || effect.type === "curse") && target.abilityId === "lord_of_flies_feast") {
+    return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29/\u0E04\u0E33\u0E2A\u0E32\u0E1B (${target.abilityName})`;
+  }
   if (enableAbilities && target.abilityId === "zen_mind" && !effect.type.startsWith("buff_") && effect.type !== "shield" && effect.type !== "cleanse" && effect.type !== "heal_pct" && effect.type !== "energy_coat" && effect.type !== "golden_bell_shield" && effect.type !== "elemental_ward" && effect.type !== "iron_body" && effect.type !== "iron_fortress") {
     if (Math.random() < 0.25) {
       return `\u0E08\u0E34\u0E15\u0E2A\u0E07\u0E1A\u0E19\u0E34\u0E48\u0E07 \u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E25\u0E1A (${target.abilityName})`;
@@ -23031,7 +30016,7 @@ function applyEffectToTarget2(target, effect, enableAbilities = true) {
   if (effect.type === "cleanse") {
     const count = effect.count ?? 1;
     const removed = [];
-    const debuffTypes = ["burn", "poison", "slow", "blind", "stun", "freeze", "root", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "curse", "paralysis", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
+    const debuffTypes = ["burn", "poison", "slow", "blind", "stun", "freeze", "root", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
     for (let i = 0; i < count; i++) {
       const idx = target.effects.findIndex((e) => debuffTypes.includes(e.type));
       if (idx !== -1) {
@@ -23092,7 +30077,22 @@ function applyEffectToTarget2(target, effect, enableAbilities = true) {
     }
     return removedNames.length ? `\u0E2A\u0E25\u0E32\u0E22\u0E1A\u0E31\u0E1F [${removedNames.join(", ")}] \u0E02\u0E2D\u0E07\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22!` : null;
   }
-  const hardCcTypes = ["stun", "freeze", "root", "sleep"];
+  const isNegativeStatus = isNegativeStatusType(effect.type, effect.value);
+  if (enableAbilities && target.abilityId === "zen_mind" && isNegativeStatus) {
+    if (Math.random() < 0.25) {
+      return `\u0E08\u0E34\u0E15\u0E2A\u0E07\u0E1A\u0E19\u0E34\u0E48\u0E07 \u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E25\u0E1A (${target.abilityName})`;
+    }
+  }
+  const tribeResist = target.tribeStatusResistPct || 0;
+  if (isNegativeStatus && tribeResist > 0 && Math.random() < tribeResist) {
+    return `\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30 [${effect.type}] (${Math.round(tribeResist * 100)}% \u0E1E\u0E49\u0E2D\u0E07\u0E40\u0E1C\u0E48\u0E32\u0E40\u0E25\u0E37\u0E49\u0E2D\u0E22\u0E04\u0E25\u0E32\u0E19/\u0E21\u0E31\u0E07\u0E01\u0E23)`;
+  }
+  if ((effect.type === "stun" || effect.type === "paralysis" || effect.type === "freeze" || effect.type === "root" || effect.type === "sleep" || effect.type === "stone_curse") && target.accessoryStats?.activeSet4pc?.includes("titan_granite")) {
+    if (Math.random() < 0.35) {
+      return `\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30 [${effect.type}] \u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 (\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E28\u0E34\u0E25\u0E32\u0E44\u0E17\u0E17\u0E31\u0E19 4 \u0E0A\u0E34\u0E49\u0E19 35%)`;
+    }
+  }
+  const hardCcTypes = ["stun", "freeze", "root", "sleep", "stone_curse"];
   if (hardCcTypes.includes(effect.type)) {
     const resistChance = Math.min(0.9, target.ccResistStacks * skills_default.statusRules.ccResistancePerStack);
     if (Math.random() < resistChance) {
@@ -23101,6 +30101,7 @@ function applyEffectToTarget2(target, effect, enableAbilities = true) {
     target.ccResistStacks = Math.min(2, target.ccResistStacks + 1);
     target.ccResistTurns = skills_default.statusRules.ccResistanceDuration;
   }
+  const activeCasterHealShieldMult = activeSelfBuffActor2v2?.roleHealShieldMult ?? 1;
   if (effect.type === "shield") {
     if (hasStatus2(target, "vulnerable")) {
       return `\u0E40\u0E1B\u0E23\u0E32\u0E30\u0E1A\u0E32\u0E07: \u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E01\u0E32\u0E23\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30!`;
@@ -23109,7 +30110,7 @@ function applyEffectToTarget2(target, effect, enableAbilities = true) {
       return `\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E40\u0E01\u0E23\u0E32\u0E30\u0E27\u0E34\u0E0A\u0E32\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E44\u0E14\u0E49!`;
     }
     const val = effect.value ?? 0.15;
-    const shieldAmt = Math.round(target.baseStats.maxHp * val);
+    const shieldAmt = Math.round(target.baseStats.maxHp * val * activeCasterHealShieldMult);
     target.shield = (target.shield || 0) + shieldAmt;
     target.effects = target.effects.filter((e) => e.type !== "shield");
     target.effects.push({
@@ -23120,8 +30121,11 @@ function applyEffectToTarget2(target, effect, enableAbilities = true) {
     return `\u0E01\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30 +${shieldAmt} (${Math.round(val * 100)}% Max HP, ${effect.duration ?? 2} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
   }
   if (effect.type === "heal_pct") {
+    if (hasStatus2(target, "stone_curse")) {
+      return `\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 \u{1F5FF} \u0E23\u0E30\u0E07\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP!`;
+    }
     const val = effect.value ?? 0.1;
-    const healAmt = Math.round(target.baseStats.maxHp * val);
+    const healAmt = Math.round(target.baseStats.maxHp * val * activeCasterHealShieldMult);
     target.hp = Math.min(target.baseStats.maxHp, target.hp + healAmt);
     return `\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 HP +${healAmt}`;
   }
@@ -23295,7 +30299,7 @@ function applyEffectToTarget2(target, effect, enableAbilities = true) {
       return `\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E37\u0E48\u0E19\u0E46 \u0E44\u0E14\u0E49!`;
     }
     const ratio = effect.value ?? skills_default.statusRules.golden_bell_shield?.shieldHpPct ?? 0.5;
-    const sh = Math.round(target.baseStats.maxHp * ratio);
+    const sh = Math.round(target.baseStats.maxHp * ratio * activeCasterHealShieldMult);
     const dur = Math.min(2, effect.duration ?? 2);
     target.shield = sh;
     target.effects.push({ type: "golden_bell_shield", value: ratio, duration: dur });
@@ -23317,7 +30321,7 @@ function applyEffectToTarget2(target, effect, enableAbilities = true) {
     const dur = effect.duration ?? 5;
     target.effects = target.effects.filter((e) => e.type !== "stun" && e.type !== "paralysis");
     target.effects.push({ type: "iron_body", duration: dur });
-    return `\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E2A\u0E20\u0E32\u0E27\u0E30\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01 \u{1F9BE} (DEF+50%, \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22 30%, CRI+40, SPD-50%, \u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% \u0E19\u0E32\u0E19 ${dur} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
+    return `\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E2A\u0E20\u0E32\u0E27\u0E30\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01 \u{1F9BE} (DEF+50%, \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E2D\u0E07\u0E25\u0E07 30%, CRI+40, SPD-50%, \u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% \u0E19\u0E32\u0E19 ${dur} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
   }
   if (effect.type === "iron_fortress") {
     const ratio = effect.value ?? skills_default.statusRules.iron_fortress?.dmgRedPct ?? 0.15;
@@ -23331,11 +30335,64 @@ function applyEffectToTarget2(target, effect, enableAbilities = true) {
     }
     return `\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E40\u0E2B\u0E25\u0E47\u0E01 \u{1F3F0} (\u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A -${Math.round(ratio * 100)}% \u0E19\u0E32\u0E19 ${dur} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
   }
-  target.effects.push({
-    type: effect.type,
-    duration: effect.duration ?? 2,
-    value: effect.value
-  });
+  if (effect.type === "burn") {
+    const ex = target.effects.find((e) => e.type === "burn");
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 2);
+      const burstDmg = Math.max(1, Math.round(target.baseStats.maxHp * 0.03));
+      target.hp = Math.max(0, target.hp - burstDmg);
+      return `\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E0B\u0E49\u0E33 (Ignite Burst -${burstDmg} HP!)`;
+    }
+    target.effects.push({ type: "burn", duration: effect.duration ?? 2 });
+    return `\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (${effect.duration ?? 2} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
+  }
+  if (effect.type === "stone_curse") {
+    const ex = target.effects.find((e) => e.type === "stone_curse");
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 1);
+    } else {
+      target.effects.push({ type: "stone_curse", duration: effect.duration ?? 1 });
+    }
+    return `\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 \u{1F5FF} (\u0E18\u0E32\u0E15\u0E38\u0E14\u0E34\u0E19 ${effect.duration ?? 1} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
+  }
+  if (effect.type === "fire_skin") {
+    const ex = target.effects.find((e) => e.type === "fire_skin");
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 2);
+    } else {
+      target.effects.push({ type: "fire_skin", duration: effect.duration ?? 2 });
+    }
+    return `\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E1E\u0E25\u0E34\u0E07 \u{1F525} (\u0E14\u0E32\u0E40\u0E21\u0E08\u0E44\u0E1F+20% & \u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19)`;
+  }
+  if (effect.type === "ice_skin") {
+    const ex = target.effects.find((e) => e.type === "ice_skin");
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 2);
+    } else {
+      target.effects.push({ type: "ice_skin", duration: effect.duration ?? 2 });
+    }
+    return `\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C \u{1F9CA} (DEF+20%, SPD-30% & \u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19)`;
+  }
+  if (effect.type === "berserk") {
+    const ex = target.effects.find((e) => e.type === "berserk");
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 2);
+    } else {
+      target.effects.push({ type: "berserk", duration: effect.duration ?? 2 });
+    }
+    return `\u0E04\u0E25\u0E31\u0E48\u0E07\u0E28\u0E36\u0E01 \u{1F4A2} (ATK+30%, SPD+20%, DEF-20%, HIT-10)`;
+  }
+  const existingEf = target.effects.find((e) => e.type === effect.type);
+  if (existingEf) {
+    existingEf.duration = Math.max(existingEf.duration, effect.duration ?? 2);
+    if (effect.value !== void 0) existingEf.value = effect.value;
+  } else {
+    target.effects.push({
+      type: effect.type,
+      duration: effect.duration ?? 2,
+      value: effect.value
+    });
+  }
   return `\u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30 [${effect.type}] (${effect.duration ?? 2} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
 }
 var TeamBattleSession = class {
@@ -23353,6 +30410,7 @@ var TeamBattleSession = class {
       enableSkillEffects,
       enableSameElementBonus: options.enableSameElementBonus ?? enableSkillEffects,
       enableAbilities: options.enableAbilities ?? enableSkillEffects,
+      enableTribeResonance: options.enableTribeResonance ?? true,
       forcedElementAdvantage: options.forcedElementAdvantage ?? "actual",
       teamAPositions: options.teamAPositions,
       teamBPositions: options.teamBPositions,
@@ -23363,7 +30421,9 @@ var TeamBattleSession = class {
       teamBLevels: options.teamBLevels,
       teamBStars: options.teamBStars,
       skillLevelsA: options.skillLevelsA,
-      skillLevelsB: options.skillLevelsB
+      skillLevelsB: options.skillLevelsB,
+      accessoryStatsA: options.accessoryStatsA,
+      accessoryStatsB: options.accessoryStatsB
     };
     this.squadA = {
       side: "A",
@@ -23376,7 +30436,8 @@ var TeamBattleSession = class {
           this.options.teamAPositions?.[idx],
           this.options.customSkillsA?.[idx],
           this.options.teamALevels?.[idx] ?? 1,
-          this.options.teamAStars?.[idx] ?? 1
+          this.options.teamAStars?.[idx] ?? 1,
+          this.options.accessoryStatsA?.[idx]
         )
       )
     };
@@ -23391,10 +30452,27 @@ var TeamBattleSession = class {
           this.options.teamBPositions?.[idx],
           this.options.customSkillsB?.[idx],
           this.options.teamBLevels?.[idx] ?? 1,
-          this.options.teamBStars?.[idx] ?? 1
+          this.options.teamBStars?.[idx] ?? 1,
+          this.options.accessoryStatsB?.[idx]
         )
       )
     };
+    if (this.options.enableTribeResonance) {
+      applyTribeResonanceToSquad(this.squadA);
+      applyTribeResonanceToSquad(this.squadB);
+    }
+    if (this.options.enableAbilities) {
+      for (const sq of [this.squadA, this.squadB]) {
+        for (const f of sq.fighters) {
+          if (f.abilityId === "psychic_ant_colony") {
+            addAntSwarmStacks(f, 1);
+          }
+          if (f.abilityId === "venomous_bee_hive") {
+            addBeeSwarmStacks(f, 3);
+          }
+        }
+      }
+    }
   }
   getLivingFighters(squad) {
     return squad.fighters.filter((f) => f.hp > 0);
@@ -23500,26 +30578,31 @@ var TeamBattleSession = class {
       if (actor.hp <= 0) continue;
       if (this.isSquadWiped(this.squadA)) {
         this.winner = "B";
+        if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
         return true;
       }
       if (this.isSquadWiped(this.squadB)) {
         this.winner = "A";
+        if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
         return true;
       }
       this.executeFighterTurn(actor);
     }
     if (this.isSquadWiped(this.squadA)) {
       this.winner = "B";
+      if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
     }
     if (this.isSquadWiped(this.squadB)) {
       this.winner = "A";
+      if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
     }
     if (this.round >= 30) {
       const hpPctA = this.squadA.fighters.reduce((s, f) => s + f.hp, 0) / this.squadA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
       const hpPctB = this.squadB.fighters.reduce((s, f) => s + f.hp, 0) / this.squadB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
       this.winner = hpPctA > hpPctB ? "A" : hpPctB > hpPctA ? "B" : "DRAW";
+      if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
     }
     return false;
@@ -23664,7 +30747,13 @@ var TeamBattleSession = class {
     if (!isSilenced && f.gauge >= 100) {
       f.gauge = 0;
       f.sigUsedCount++;
-      this.performSignature(f);
+      runWithSelfBuffProtection(
+        f,
+        (actor) => {
+          activeSelfBuffActor2v2 = actor;
+        },
+        () => this.performSignature(f)
+      );
       this.tickStatuses(f);
       return;
     }
@@ -23681,7 +30770,13 @@ var TeamBattleSession = class {
         const procChance = sk.baseChance * (isSameElem ? elements_default.multipliers.sameElementChanceBonus : 1);
         if (Math.random() < procChance) {
           f.sp -= spCost;
-          this.performSkill(f, sk, spCost);
+          runWithSelfBuffProtection(
+            f,
+            (actor) => {
+              activeSelfBuffActor2v2 = actor;
+            },
+            () => this.performSkill(f, sk, spCost)
+          );
           this.tickStatuses(f);
           return;
         }
@@ -23691,11 +30786,18 @@ var TeamBattleSession = class {
     if (breathBonus > 0) {
       f.sp = Math.min(f.baseStats.maxSp, f.sp + breathBonus);
     }
-    this.performNormalAttack(f, breathBonus);
+    runWithSelfBuffProtection(
+      f,
+      (actor) => {
+        activeSelfBuffActor2v2 = actor;
+      },
+      () => this.performNormalAttack(f, breathBonus)
+    );
     this.tickStatuses(f);
   }
   processStartOfTurn(f) {
     let dotDmg = 0;
+    let regenHeal = 0;
     if (this.options.enableSkillEffects) {
       for (const ef of f.effects) {
         if (ef.type === "burn") {
@@ -23706,6 +30808,8 @@ var TeamBattleSession = class {
           dotDmg += f.baseStats.maxHp * skills_default.statusRules.poison.hpLossPctPerTurn * stacks;
         } else if (ef.type === "curse") {
           dotDmg += f.baseStats.maxHp * skills_default.statusRules.curse.hpLossPctPerTurn;
+        } else if (ef.type === "regen") {
+          regenHeal += f.baseStats.maxHp * (ef.value ?? 0.06);
         } else if (ef.type === "raging_thunder") {
           const enemySquad = f.side === "A" ? this.squadB : this.squadA;
           const friendlySquad = f.side === "A" ? this.squadA : this.squadB;
@@ -23760,7 +30864,46 @@ var TeamBattleSession = class {
         message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} \u0E40\u0E2A\u0E35\u0E22 HP \u0E08\u0E32\u0E01\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49/\u0E1E\u0E34\u0E29 -${Math.round(dotDmg)} (HP ${Math.round(f.hp)}/${f.baseStats.maxHp})`
       });
     }
-    if (f.sp < f.baseStats.maxSp) {
+    if (regenHeal > 0 && f.hp > 0) {
+      if (hasStatus2(f, "stone_curse")) {
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: f.name,
+          actionType: "status",
+          actionName: "\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19",
+          damage: 0,
+          healed: 0,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: ["\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 \u{1F5FF} \u0E23\u0E30\u0E07\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14!"],
+          message: `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F5FF} ${f.name} \u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 \u0E23\u0E30\u0E07\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E08\u0E32\u0E01\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07!`
+        });
+      } else {
+        const healedAmt = Math.round(regenHeal);
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + healedAmt);
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: f.name,
+          actionType: "status",
+          actionName: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07",
+          damage: 0,
+          healed: healedAmt,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [`\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 +${healedAmt} HP`],
+          message: `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F49A} ${f.name} \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07 +${healedAmt} HP (HP ${Math.round(f.hp)}/${f.baseStats.maxHp})`
+        });
+      }
+    }
+    if (!hasStatus2(f, "silence") && f.sp < f.baseStats.maxSp) {
       const spGain = Math.min(f.baseStats.maxSp - f.sp, f.baseStats.spRegen);
       f.sp += spGain;
     }
@@ -23832,6 +30975,170 @@ var TeamBattleSession = class {
         });
       }
     }
+    if (this.options.enableAbilities && f.hp > 0) {
+      const enemies = this.getLivingFighters(this.getOpposingSquad(f.side));
+      if (enemies.length > 0) {
+        const randTarget = enemies[Math.floor(Math.random() * enemies.length)];
+        if (f.abilityId === "petrifying_earth_gaze" && Math.random() < 0.5) {
+          applyEffectToTarget2(randTarget, { type: "slow", duration: 2 }, true);
+          applyEffectToTarget2(randTarget, { type: "debuff_hit", value: 12, duration: 2 }, true);
+        } else if (f.abilityId === "celestial_gale_tempo" && Math.random() < 0.55) {
+          f.gauge = Math.min(100, f.gauge + 10);
+          randTarget.gauge = Math.max(0, randTarget.gauge - 8);
+        } else if (f.abilityId === "thunder_drum_resonance" && Math.random() < 0.55) {
+          applyEffectToTarget2(randTarget, { type: "paralysis", duration: 2 }, true);
+          randTarget.gauge = Math.max(0, randTarget.gauge - 8);
+        } else if (f.abilityId === "arctic_gale_dominion" && Math.random() < 0.55) {
+          applyEffectToTarget2(randTarget, { type: "debuff_spd", value: 0.15, duration: 2 }, true);
+          randTarget.gauge = Math.max(0, randTarget.gauge - 8);
+        } else if (f.abilityId === "illusive_leaf_trickery" && Math.random() < 0.55) {
+          const picked = Math.random() < 0.55 ? "confusion" : "root";
+          applyEffectToTarget2(randTarget, { type: picked, duration: picked === "confusion" ? 2 : 1 }, true);
+        } else if (f.abilityId === "eternal_eclipse_coil" && Math.random() < 0.5) {
+          applyEffectToTarget2(randTarget, { type: "blind", duration: 1 }, true);
+          randTarget.gauge = Math.max(0, randTarget.gauge - 8);
+        } else if (f.abilityId === "sacred_bestiary_seal" && Math.random() < 0.6) {
+          applyEffectToTarget2(f, { type: "cleanse", count: 1 }, true);
+          applyEffectToTarget2(randTarget, { type: "debuff_atk", value: 0.15, duration: 2 }, true);
+        }
+      }
+      if (f.abilityId === "eternal_scarab_carapace" && Math.random() < 0.6) {
+        applyEffectToTarget2(f, { type: "shield", value: 0.05, duration: 2 }, true);
+      } else if (f.abilityId === "sacred_amrita_spout" && Math.random() < 0.6) {
+        applyEffectToTarget2(f, { type: "cleanse", count: 1 }, true);
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+      } else if (f.abilityId === "sacred_simurgh_feathers" && Math.random() < 0.6) {
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 8);
+      } else if (f.abilityId === "solar_crow_guidance" && Math.random() < 0.6) {
+        f.gauge = Math.min(100, f.gauge + 10);
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 8);
+      } else if (f.abilityId === "plague_absorbing_plumage" && Math.random() < 0.65) {
+        applyEffectToTarget2(f, { type: "cleanse", count: 1 }, true);
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+      } else if (f.abilityId === "living_fleece_sanctuary" && Math.random() < 0.6) {
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.05));
+        applyEffectToTarget2(f, { type: "shield", value: 0.05, duration: 2 }, true);
+      } else if (f.abilityId === "elixir_alchemy_glands" && Math.random() < 0.6) {
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 10);
+      } else if (f.abilityId === "lord_of_flies_feast" && Math.random() < 0.65) {
+        const allies = this.getLivingFighters(this.getLivingSquad(f.side));
+        const debuffedTarget = allies.find((a) => a.effects.some(
+          (e) => ["burn", "poison", "slow", "blind", "stun", "freeze", "root", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"].includes(e.type)
+        )) || f;
+        applyEffectToTarget2(debuffedTarget, { type: "cleanse", count: 1 }, true);
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 8);
+        f.gauge = Math.min(100, f.gauge + 6);
+      } else if (f.abilityId === "alicorn_purity_aura" && Math.random() < 0.65) {
+        applyEffectToTarget2(f, { type: "cleanse", count: 1 }, true);
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+      }
+    }
+    if (this.options.enableAbilities && f.abilityId === "psychic_ant_colony" && f.hp > 0) {
+      const curAnts = getAntSwarmCount(f);
+      let summoned = 0;
+      if (curAnts < 3 && (curAnts === 0 || Math.random() < 0.75)) {
+        summoned = addAntSwarmStacks(f, 1);
+      }
+      const allies = this.getLivingFighters(this.getLivingSquad(f.side));
+      const hurtAllies = allies.filter((a) => !hasStatus2(a, "stone_curse") && a.hp < a.baseStats.maxHp * 0.9).sort((a, b) => a.hp / a.baseStats.maxHp - b.hp / b.baseStats.maxHp);
+      const hurtAlly = hurtAllies[0];
+      if (hurtAlly && getAntSwarmCount(f) >= 1) {
+        consumeAntSwarmStacks(f, 1);
+        const h = Math.round(hurtAlly.baseStats.maxHp * 0.1);
+        hurtAlly.hp = Math.min(hurtAlly.baseStats.maxHp, hurtAlly.hp + h);
+        const sumTag = summoned > 0 ? "\u0E40\u0E23\u0E35\u0E22\u0E01\u0E21\u0E14 +1 & " : "";
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: hurtAlly.name,
+          actionType: "ability",
+          actionName: "\u{1F41C} \u0E21\u0E14\u0E07\u0E32\u0E19\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E23\u0E31\u0E07",
+          damage: 0,
+          healed: h,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [`\u{1F49A} \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 +${h}`],
+          message: `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F41C} ${f.name} [${f.abilityName}] ${sumTag}\u0E2A\u0E25\u0E30\u0E21\u0E14\u0E07\u0E32\u0E19 1 \u0E15\u0E31\u0E27\u0E23\u0E31\u0E01\u0E29\u0E32 ${hurtAlly.name} +${h} HP (\u0E21\u0E14\u0E2B\u0E32\u0E22\u0E44\u0E1B 1 \u0E15\u0E31\u0E27, \u0E40\u0E2B\u0E25\u0E37\u0E2D ${getAntSwarmCount(f)}/3)!`
+        });
+      } else if (summoned > 0) {
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: f.name,
+          actionType: "ability",
+          actionName: "\u{1F41C} \u0E40\u0E23\u0E35\u0E22\u0E01\u0E21\u0E14\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C",
+          damage: 0,
+          healed: 0,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [],
+          message: `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F41C} ${f.name} [${f.abilityName}] \u0E40\u0E23\u0E35\u0E22\u0E01\u0E21\u0E14\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C +1 \u0E15\u0E31\u0E27 (${getAntSwarmCount(f)}/3)`
+        });
+      }
+    }
+    if (this.options.enableAbilities && f.abilityId === "venomous_bee_hive" && f.hp > 0) {
+      const addedBees = replenishBeeSwarmAtTurnStart(f);
+      if (addedBees > 0) {
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: f.name,
+          actionType: "ability",
+          actionName: "\u{1F41D} \u0E40\u0E23\u0E35\u0E22\u0E01\u0E1D\u0E39\u0E07\u0E1C\u0E36\u0E49\u0E07\u0E1E\u0E34\u0E29",
+          damage: 0,
+          healed: 0,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [],
+          message: `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F41D} ${f.name} [${f.abilityName}] \u0E40\u0E2A\u0E01\u0E1D\u0E39\u0E07\u0E1C\u0E36\u0E49\u0E07 +${addedBees} \u0E15\u0E31\u0E27 (${getBeeSwarmCount(f)}/3)`
+        });
+      }
+    }
+  }
+  applyNineLivesDodgeHeal(def, defenderHeals, isCritDodge = false) {
+    const h = Math.round(def.baseStats.maxHp * 0.08);
+    def.hp = Math.min(def.baseStats.maxHp, def.hp + h);
+    defenderHeals.push({
+      targetName: def.name,
+      healed: h,
+      label: isCritDodge ? `\u{1F49A} \u0E2B\u0E25\u0E1A\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 (${def.abilityName})` : `\u{1F49A} ${def.abilityName}`
+    });
+    return h;
+  }
+  /**
+   * พญาราชินีมด (2v2): เมื่อพญาราชินีหรือเพื่อนร่วมทีมโจมตีโดนศัตรู
+   * จะสละมดทหาร 1 ตัวช่วยโจมตีพลังจิต (24% ATK เพื่อสมดุล 2v2) และมดที่โจมตีหายไปทันที
+   */
+  applyTeamAntSwarmAssist(att, def, appliedEffects) {
+    if (!this.options.enableAbilities || def.hp <= 0) return 0;
+    const queen = this.getLivingFighters(this.getLivingSquad(att.side)).find(
+      (u) => u.abilityId === "psychic_ant_colony" && getAntSwarmCount(u) >= 1
+    );
+    if (!queen) return 0;
+    consumeAntSwarmStacks(queen, 1);
+    const queenStats = getEffectiveStats(queen, true);
+    const defStats = getEffectiveStats(def, true);
+    const antDmg = computeAntSwarmDamage(queenStats.atk, defStats.def, 0.24);
+    this.applyDamageToTarget(def, antDmg);
+    let drainTag = "";
+    if (def.hp > 0 && Math.random() < 0.3) {
+      def.gauge = Math.max(0, def.gauge - 6);
+      drainTag = " & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -6";
+    }
+    const actorTag = att === queen ? "\u{1F41C} \u0E21\u0E14\u0E17\u0E2B\u0E32\u0E23\u0E23\u0E38\u0E21\u0E0A\u0E48\u0E27\u0E22\u0E42\u0E08\u0E21\u0E15\u0E35" : `\u{1F41C} \u0E21\u0E14\u0E17\u0E2B\u0E32\u0E23\u0E02\u0E2D\u0E07 ${queen.name} \u0E1E\u0E38\u0E48\u0E07\u0E0A\u0E48\u0E27\u0E22\u0E42\u0E08\u0E21\u0E15\u0E35`;
+    appliedEffects.push(`${actorTag} -${antDmg} \u0E14\u0E32\u0E40\u0E21\u0E08${drainTag} (\u0E21\u0E14\u0E2B\u0E32\u0E22\u0E44\u0E1B 1 \u0E15\u0E31\u0E27, \u0E40\u0E2B\u0E25\u0E37\u0E2D ${getAntSwarmCount(queen)}/3)`);
+    return antDmg;
   }
   performNormalAttack(att, breathBonus) {
     const targets = this.selectTargets(att, "single_enemy");
@@ -23841,6 +31148,12 @@ var TeamBattleSession = class {
     const defStats = getEffectiveStats(def, this.options.enableAbilities);
     const hitChance = Math.max(0.5, Math.min(1, (attStats.hit - defStats.flee) / 100));
     if (Math.random() > hitChance) {
+      const defenderHeals = [];
+      let dodgeNote = "";
+      if (this.options.enableAbilities && def.abilityId === "nine_lives") {
+        const h = this.applyNineLivesDodgeHeal(def, defenderHeals, false);
+        dodgeNote = ` \xB7 \u{1F43E} ${def.name} [${def.abilityName}] \u0E1F\u0E37\u0E49\u0E19 +${h} HP`;
+      }
       this.recordEvent({
         turn: this.round,
         actorSide: att.side,
@@ -23848,37 +31161,73 @@ var TeamBattleSession = class {
         targetName: def.name,
         actionType: "normal",
         actionName: "\u0E42\u0E08\u0E21\u0E15\u0E35\u0E18\u0E23\u0E23\u0E21\u0E14\u0E32",
+        skillElement: att.element,
         damage: 0,
         healed: 0,
+        defenderHeals: defenderHeals.length ? defenderHeals : void 0,
         shieldGained: 0,
         isCrit: false,
         isMiss: true,
         elementMult: 1,
         appliedEffects: [`\u0E1E\u0E31\u0E01\u0E2B\u0E32\u0E22\u0E43\u0E08 +${breathBonus} SP`],
-        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${att.name} \u0E43\u0E0A\u0E49 [\u0E42\u0E08\u0E21\u0E15\u0E35\u0E18\u0E23\u0E23\u0E21\u0E14\u0E32] \u0E43\u0E2A\u0E48 ${def.name} \u0E41\u0E15\u0E48\u0E1E\u0E25\u0E32\u0E14 (MISS)! (\u0E1E\u0E31\u0E01\u0E2B\u0E32\u0E22\u0E43\u0E08 +${breathBonus} SP)`
+        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${att.name} \u0E43\u0E0A\u0E49 [\u0E42\u0E08\u0E21\u0E15\u0E35\u0E18\u0E23\u0E23\u0E21\u0E14\u0E32] \u0E43\u0E2A\u0E48 ${def.name} \u0E41\u0E15\u0E48\u0E1E\u0E25\u0E32\u0E14 (MISS)!${dodgeNote} (\u0E1E\u0E31\u0E01\u0E2B\u0E32\u0E22\u0E43\u0E08 +${breathBonus} SP)`
       });
       return;
     }
     const elemMult = getElementMultiplier(att.element, getEffectiveElement(def), att.side, this.options.forcedElementAdvantage);
-    let isCrit = Math.random() < attStats.cri / 100;
+    const wasAsleep = hasStatus2(def, "sleep");
+    const blockRes = resolveBlockAndPierce(attStats.ab, defStats.block, {
+      canBlock: !wasAsleep && canDefenderBlock(def),
+      defAbilityId: def.abilityId,
+      enableAbilities: this.options.enableAbilities
+    });
+    let isCrit = blockRes.isBlocked ? false : Math.random() < attStats.cri / 100;
     let critMult = isCrit ? attStats.criDmg : 1;
     const appliedEffects = [`\u0E1E\u0E31\u0E01\u0E2B\u0E32\u0E22\u0E43\u0E08 +${breathBonus} SP`];
-    if (hasStatus2(def, "sleep")) {
+    if (wasAsleep) {
       isCrit = true;
       critMult = attStats.criDmg * skills_default.statusRules.sleep.wakeDmgMult;
       def.effects = def.effects.filter((e) => e.type !== "sleep");
       appliedEffects.push("\u{1F4A4} \u0E1B\u0E25\u0E38\u0E01\u0E08\u0E32\u0E01\u0E19\u0E34\u0E17\u0E23\u0E32! (Wake-up Strike: \u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 100% & \u0E14\u0E32\u0E40\u0E21\u0E08 +30%)");
     }
-    const K = heroes_default2.statFormula.defConstantK;
-    let pierce = Math.max(0, Math.min(0.7, (attStats.ab - defStats.block) / 100));
-    if (this.options.enableAbilities && def.abilityId === "toxic_carapace_spikes") pierce *= 0.6;
-    const effDef = defStats.def * (1 - pierce);
-    const baseDmg = Math.max(1, attStats.atk * (K / (K + effDef)));
-    if (isCrit && this.options.enableAbilities && def.abilityId === "abominable_resilience") {
-      critMult *= 0.65;
-      appliedEffects.push(`${def.name} [${def.abilityName}] \u0E01\u0E32\u0E22\u0E32\u0E2D\u0E2A\u0E39\u0E23\u0E2B\u0E34\u0E21\u0E30 \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E40\u0E2B\u0E25\u0E37\u0E2D 65%`);
+    if (isCrit && this.options.enableAbilities && def.abilityId === "nine_lives" && Math.random() < 0.2) {
+      const defenderHeals = [];
+      const h = this.applyNineLivesDodgeHeal(def, defenderHeals, true);
+      this.recordEvent({
+        turn: this.round,
+        actorSide: att.side,
+        actorName: att.name,
+        targetName: def.name,
+        actionType: "normal",
+        actionName: "\u0E42\u0E08\u0E21\u0E15\u0E35\u0E18\u0E23\u0E23\u0E21\u0E14\u0E32",
+        skillElement: att.element,
+        damage: 0,
+        healed: 0,
+        defenderHeals,
+        shieldGained: 0,
+        isCrit: false,
+        isMiss: true,
+        elementMult: 1,
+        appliedEffects,
+        message: `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F43E} ${def.name} [${def.abilityName}] \u0E2B\u0E25\u0E1A\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E02\u0E2D\u0E07 ${att.name} \u0E44\u0E14\u0E49\u0E1E\u0E23\u0E34\u0E49\u0E27\u0E44\u0E2B\u0E27 (+${h} HP)! (\u0E1E\u0E31\u0E01\u0E2B\u0E32\u0E22\u0E43\u0E08 +${breathBonus} SP)`
+      });
+      return;
     }
-    let finalDmg = Math.round(baseDmg * elemMult * critMult);
+    let { finalDmg } = this.computeTeamHitDamage(
+      att,
+      def,
+      attStats.atk,
+      defStats,
+      attStats,
+      1,
+      elemMult,
+      isCrit,
+      critMult,
+      appliedEffects,
+      void 0,
+      blockRes,
+      att.element
+    );
     if (hasStatus2(def, "vulnerable")) {
       finalDmg = Math.round(finalDmg * (1 + skills_default.statusRules.vulnerable.extraDmgPct));
       appliedEffects.push("\u{1F494} \u0E40\u0E1B\u0E23\u0E32\u0E30\u0E1A\u0E32\u0E07: \u0E23\u0E31\u0E1A\u0E14\u0E32\u0E40\u0E21\u0E08 +25%");
@@ -23886,6 +31235,11 @@ var TeamBattleSession = class {
     if (hasStatus2(att, "taunt")) {
       finalDmg = Math.round(finalDmg * (1 - skills_default.statusRules.taunt.dmgReductionPct));
       appliedEffects.push("\u{1F4A2} \u0E22\u0E31\u0E48\u0E27\u0E22\u0E38: \u0E14\u0E32\u0E40\u0E21\u0E08\u0E25\u0E14\u0E25\u0E07 10%");
+    }
+    if (hasStatus2(att, "iron_body")) {
+      const redPct = skills_default.statusRules.iron_body?.selfDmgRedPct ?? 0.3;
+      finalDmg = Math.round(finalDmg * (1 - redPct));
+      appliedEffects.push(`\u{1F9BE} \u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E2D\u0E07\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
     }
     if (hasStatus2(def, "elemental_ward") && att.element !== "neutral") {
       const wardEf = def.effects.find((e) => e.type === "elemental_ward");
@@ -23899,15 +31253,14 @@ var TeamBattleSession = class {
       finalDmg = Math.round(finalDmg * (1 - redPct));
       appliedEffects.push(`\u{1F3F0} \u0E04\u0E48\u0E32\u0E22\u0E01\u0E25\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
     }
-    if (hasStatus2(def, "iron_body")) {
-      const redPct = skills_default.statusRules.iron_body?.finalDmgRedPct ?? 0.3;
-      finalDmg = Math.round(finalDmg * (1 - redPct));
-      appliedEffects.push(`\u{1F9BE} \u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
-    }
     if (this.options.enableAbilities) {
       if (def.abilityId === "mud_hide" && Math.random() < 0.5) {
         finalDmg = Math.round(finalDmg * 0.75);
         appliedEffects.push(`${def.name} [${def.abilityName}] (50%) \u0E2B\u0E19\u0E31\u0E07\u0E40\u0E2B\u0E19\u0E35\u0E22\u0E27 \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 25%`);
+      }
+      if (def.abilityId === "viscous_elastic_body" && Math.random() < 0.6) {
+        finalDmg = Math.round(finalDmg * 0.8);
+        appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E01\u0E32\u0E22\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E2B\u0E22\u0E38\u0E48\u0E19\u0E15\u0E31\u0E27\u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 20%`);
       }
       if (def.abilityId === "bufotoxin_skin") {
         finalDmg = Math.round(finalDmg * 0.9);
@@ -23985,17 +31338,13 @@ var TeamBattleSession = class {
         def.shield = Math.min(def.baseStats.maxHp * 0.5, def.shield + shieldGained);
         appliedEffects.push(`${def.name} [${def.abilityName}] \u0E40\u0E2A\u0E32\u0E25\u0E48\u0E2D\u0E1F\u0E49\u0E32 \u0E1F\u0E37\u0E49\u0E19 +10 SP & \u0E41\u0E1B\u0E25\u0E07\u0E14\u0E32\u0E40\u0E21\u0E08 30% (+${shieldGained}) \u0E40\u0E1B\u0E47\u0E19\u0E40\u0E01\u0E23\u0E32\u0E30`);
       }
-      if (def.abilityId === "xuanwu_bastion" && defStats.block > attStats.ab && Math.random() < 0.6) {
-        const pRes = applyEffectToTarget2(att, { type: "stone_curse", duration: 1 }, true);
-        if (pRes) appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E2A\u0E32\u0E1B ${att.name} \u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19!`);
-      }
-      if (def.abilityId === "abominable_resilience" && defStats.block > attStats.ab && Math.random() < 0.5) {
-        const fRes = applyEffectToTarget2(att, { type: "freeze", duration: 1 }, true);
-        if (fRes) appliedEffects.push(`${def.name} [${def.abilityName}] (50%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 ${att.name} 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19!`);
-      }
-      if (def.abilityId === "toxic_carapace_spikes" && defStats.block > attStats.ab) {
-        const poiRes = applyEffectToTarget2(att, { type: "poison", stacks: 1, duration: 3 }, true);
-        if (poiRes) appliedEffects.push(`${def.name} [${def.abilityName}] \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E25\u0E30\u0E2D\u0E2D\u0E07\u0E1E\u0E34\u0E29\u0E40\u0E01\u0E32\u0E30\u0E01\u0E38\u0E21 ${att.name}!`);
+      if (blockRes.isBlocked) {
+        applyOnBlockAbilities(att, def, attStats, defStats, appliedEffects, {
+          applyEffect: (target, ef, en) => applyEffectToTarget2(target, ef, en),
+          applyCounterDamage: (target, rawDamage) => {
+            this.applyDamageToTarget(target, Math.round(rawDamage));
+          }
+        });
       }
     }
     this.applyDamageToTarget(def, finalDmg);
@@ -24069,10 +31418,30 @@ var TeamBattleSession = class {
         appliedEffects.push(`${def.name} [${def.abilityName}] (35%) \u0E25\u0E39\u0E01\u0E41\u0E01\u0E49\u0E27\u0E2A\u0E30\u0E01\u0E14\u0E08\u0E34\u0E15\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E43\u0E2A\u0E48 ${att.name} ${confRes}`);
       }
     }
+    this.applyTeamAntSwarmAssist(att, def, appliedEffects);
+    if (this.options.enableAbilities && att.abilityId === "venomous_bee_hive" && getBeeSwarmCount(att) >= 1) {
+      const others = this.getLivingFighters(this.getOpposingSquad(att.side)).filter((e) => e !== def);
+      executeBeeSwarmStings(att, [def, ...others], {
+        enableAbilities: true,
+        burstPct: 0.03,
+        appliedEffects,
+        applyEffect: applyEffectToTarget2
+      });
+    }
     if (hasStatus2(def, "bleed")) {
       const bHit = Math.round(def.baseStats.maxHp * skills_default.statusRules.bleed.onHitDamageHpPct);
       this.applyDamageToTarget(def, bHit);
       appliedEffects.push(`\u{1FA78} \u0E15\u0E34\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25\u0E0B\u0E49\u0E33 -${bHit} HP`);
+    }
+    if (this.options.enableSkillEffects) {
+      applyPostHitStatusReactions(att, def, attStats, defStats, appliedEffects, {
+        enableAbilities: this.options.enableAbilities,
+        applyEffect: (target, ef, en) => applyEffectToTarget2(target, ef, en),
+        applyDamage: (target, rawDmg) => {
+          this.applyDamageToTarget(target, Math.round(rawDmg));
+        },
+        includeSkinThorns: true
+      });
     }
     const critTag = isCrit ? " [CRIT!]" : "";
     const elemTag = elemMult > 1 ? " (\u0E0A\u0E19\u0E30\u0E18\u0E32\u0E15\u0E38 \xD71.3)" : elemMult < 1 ? " (\u0E41\u0E1E\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.85)" : "";
@@ -24083,11 +31452,14 @@ var TeamBattleSession = class {
       targetName: def.name,
       actionType: "normal",
       actionName: "\u0E42\u0E08\u0E21\u0E15\u0E35\u0E18\u0E23\u0E23\u0E21\u0E14\u0E32",
+      skillElement: att.element,
       damage: finalDmg,
       healed: 0,
       shieldGained: 0,
       isCrit,
       isMiss: false,
+      isBlocked: blockRes.isBlocked,
+      isArmorBreak: blockRes.isArmorBreak,
       elementMult: elemMult,
       appliedEffects,
       message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${att.name} \u0E43\u0E0A\u0E49 [\u0E42\u0E08\u0E21\u0E15\u0E35\u0E18\u0E23\u0E23\u0E21\u0E14\u0E32] \u0E42\u0E08\u0E21\u0E15\u0E35 ${def.name} \u0E17\u0E33\u0E14\u0E32\u0E40\u0E21\u0E08 ${finalDmg}${critTag}${elemTag} | \u0E1E\u0E31\u0E01\u0E2B\u0E32\u0E22\u0E43\u0E08 +${breathBonus} SP (HP ${def.name}: ${Math.round(def.hp)}/${def.baseStats.maxHp})`
@@ -24103,7 +31475,10 @@ var TeamBattleSession = class {
       const targetReports = [];
       for (const ef of sk.effects) {
         const efTarget = ef.target;
-        const chance = ef.chance ?? 1;
+        const rawChance = ef.chance ?? 1;
+        const isEnemyEffect = efTarget === "enemy" || efTarget === "all_enemies" || !efTarget && scope !== "self" && scope !== "all_allies";
+        const statusBonus = isEnemyEffect ? (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0) : 0;
+        const chance = Math.min(1, rawChance + statusBonus);
         if (Math.random() > chance) continue;
         let recipients = [];
         if (efTarget === "self") {
@@ -24116,19 +31491,36 @@ var TeamBattleSession = class {
           recipients = targets;
         }
         for (const tgt of recipients) {
+          const hpBefore = tgt.hp;
+          const shBefore = tgt.shield;
           const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
           const res = applyEffectToTarget2(tgt, efPayload);
+          totalHeal += Math.max(0, Math.round(tgt.hp - hpBefore));
+          totalShield += Math.max(0, Math.round(tgt.shield - shBefore));
           if (res) targetReports.push(`${tgt.name}: ${res}`);
         }
       }
+      if (this.options.enableAbilities && att.abilityId === "venomous_bee_hive" && getBeeSwarmCount(att) >= 1) {
+        const enemies = this.getLivingFighters(this.getOpposingSquad(att.side));
+        executeBeeSwarmStings(att, enemies, {
+          enableAbilities: true,
+          burstPct: 0.03,
+          appliedEffects: targetReports,
+          applyEffect: applyEffectToTarget2
+        });
+      }
+      const namedTargets = targetReports.filter((r) => r.includes(":")).map((r) => r.split(":")[0]);
       this.recordEvent({
         turn: this.round,
         actorSide: att.side,
         actorName: att.name,
-        targetName: targetReports.length ? targetReports.map((r) => r.split(":")[0]).join(", ") : att.name,
+        targetName: namedTargets.length ? namedTargets.join(", ") : targets.length ? targets.map((t) => t.name).join(", ") : att.name,
         actionType: "skill",
         actionName: sk.name,
+        skillId: sk.id,
+        skillElement: sk.element,
         skillTier: sk.tier,
+        targetScope: scope,
         damage: 0,
         healed: totalHeal,
         shieldGained: totalShield,
@@ -24155,36 +31547,82 @@ var TeamBattleSession = class {
     }
     const attStats = getEffectiveStats(att, this.options.enableAbilities);
     const hitReports = [];
+    const targetHits = [];
+    const defenderHeals = [];
+    let totalDamage = 0;
+    let totalSkillHeal = 0;
+    let totalSkillShield = 0;
+    let anyCrit = false;
+    let anyBlocked = false;
+    let anyArmorBreak = false;
+    let hitLandedCount = 0;
+    let elemMultSample = 1;
+    let antAssistUsed = false;
+    const skillLevels = att.side === "A" ? this.options.skillLevelsA : this.options.skillLevelsB;
+    const skillLvlMult = getSkillLevelDamageMultiplier(sk.id, skillLevels);
+    const bonusIf = sk.bonusIfTargetHas;
+    const skillLifestealPct = sk.lifestealPct ?? 0;
     for (const def of targets) {
       const defStats = getEffectiveStats(def, this.options.enableAbilities);
       const hitChance = Math.max(0.5, Math.min(1, (attStats.hit - defStats.flee) / 100));
       if (Math.random() > hitChance) {
-        hitReports.push(`${def.name} \u0E2B\u0E25\u0E1A\u0E44\u0E14\u0E49 (MISS)`);
+        if (this.options.enableAbilities && def.abilityId === "nine_lives") {
+          const h = this.applyNineLivesDodgeHeal(def, defenderHeals, false);
+          hitReports.push(`${def.name} \u0E2B\u0E25\u0E1A\u0E44\u0E14\u0E49 (MISS \xB7 \u0E1F\u0E37\u0E49\u0E19 +${h} HP)`);
+        } else {
+          hitReports.push(`${def.name} \u0E2B\u0E25\u0E1A\u0E44\u0E14\u0E49 (MISS)`);
+        }
+        targetHits.push({ targetName: def.name, damage: 0, isCrit: false, isMiss: true });
         continue;
       }
       const elemMult = getElementMultiplier(sk.element, getEffectiveElement(def), att.side, this.options.forcedElementAdvantage);
-      let isCrit = Math.random() < attStats.cri / 100;
+      const wasAsleep = hasStatus2(def, "sleep");
+      const skillBonusAb = sk.bonusAb ?? 0;
+      const blockRes = resolveBlockAndPierce(attStats.ab + skillBonusAb, defStats.block, {
+        canBlock: !wasAsleep && canDefenderBlock(def),
+        defAbilityId: def.abilityId,
+        enableAbilities: this.options.enableAbilities
+      });
+      let isCrit = blockRes.isBlocked ? false : Math.random() < attStats.cri / 100;
       let critMult = isCrit ? attStats.criDmg : 1;
-      if (hasStatus2(def, "sleep")) {
+      if (wasAsleep) {
         isCrit = true;
         critMult = attStats.criDmg * skills_default.statusRules.sleep.wakeDmgMult;
         def.effects = def.effects.filter((e) => e.type !== "sleep");
         appliedEffects.push("\u{1F4A4} \u0E1B\u0E25\u0E38\u0E01\u0E08\u0E32\u0E01\u0E19\u0E34\u0E17\u0E23\u0E32! (Wake-up Strike: \u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 100% & \u0E14\u0E32\u0E40\u0E21\u0E08 +30%)");
       }
-      const K = heroes_default2.statFormula.defConstantK;
-      let pierce = Math.max(0, Math.min(0.7, (attStats.ab - defStats.block) / 100));
-      if (this.options.enableAbilities && def.abilityId === "toxic_carapace_spikes") pierce *= 0.6;
-      const effDef = defStats.def * (1 - pierce);
+      if (isCrit && this.options.enableAbilities && def.abilityId === "nine_lives" && Math.random() < 0.2) {
+        const h = this.applyNineLivesDodgeHeal(def, defenderHeals, true);
+        hitReports.push(`${def.name} \u0E2B\u0E25\u0E1A\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 (+${h} HP)`);
+        targetHits.push({ targetName: def.name, damage: 0, isCrit: false, isMiss: true });
+        continue;
+      }
       const baseAtkStat = sk.useDefForAtk ? attStats.def : attStats.atk;
       if (sk.useDefForAtk) {
         appliedEffects.push(`\u{1F6E1}\uFE0F \u0E40\u0E01\u0E23\u0E32\u0E30\u0E01\u0E23\u0E30\u0E41\u0E17\u0E01: \u0E43\u0E0A\u0E49\u0E04\u0E48\u0E32 DEF (${attStats.def}) \u0E04\u0E33\u0E19\u0E27\u0E13\u0E1E\u0E25\u0E31\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35\u0E41\u0E17\u0E19 ATK`);
       }
-      const baseDmg = Math.max(1, baseAtkStat * sk.damageMult * (K / (K + effDef)));
-      if (isCrit && this.options.enableAbilities && def.abilityId === "abominable_resilience") {
-        critMult *= 0.65;
-        appliedEffects.push(`${def.name} [${def.abilityName}] \u0E01\u0E32\u0E22\u0E32\u0E2D\u0E2A\u0E39\u0E23\u0E2B\u0E34\u0E21\u0E30 \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E40\u0E2B\u0E25\u0E37\u0E2D 65%`);
+      let effectiveSkillMult = sk.damageMult * skillLvlMult;
+      if (this.options.enableSkillEffects && bonusIf) {
+        const condMet = bonusIf.status === "burn_or_poison" ? hasStatus2(def, "burn") || hasStatus2(def, "poison") : hasStatus2(def, bonusIf.status);
+        if (condMet) {
+          effectiveSkillMult *= 1 + bonusIf.extraMult;
+        }
       }
-      let finalDmg = Math.round(baseDmg * elemMult * critMult);
+      let { finalDmg } = this.computeTeamHitDamage(
+        att,
+        def,
+        baseAtkStat,
+        defStats,
+        attStats,
+        effectiveSkillMult,
+        elemMult,
+        isCrit,
+        critMult,
+        appliedEffects,
+        void 0,
+        blockRes,
+        sk.element
+      );
       if (this.options.enableSameElementBonus && sk.element === att.element) {
         finalDmg = Math.round(finalDmg * (1 + elements_default.multipliers.sameElementDamageBonus));
       }
@@ -24200,6 +31638,11 @@ var TeamBattleSession = class {
         finalDmg = Math.round(finalDmg * (1 - skills_default.statusRules.taunt.dmgReductionPct));
         appliedEffects.push("\u{1F4A2} \u0E22\u0E31\u0E48\u0E27\u0E22\u0E38: \u0E14\u0E32\u0E40\u0E21\u0E08\u0E25\u0E14\u0E25\u0E07 10%");
       }
+      if (hasStatus2(att, "iron_body")) {
+        const redPct = skills_default.statusRules.iron_body?.selfDmgRedPct ?? 0.3;
+        finalDmg = Math.round(finalDmg * (1 - redPct));
+        appliedEffects.push(`\u{1F9BE} \u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E2D\u0E07\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
+      }
       if (hasStatus2(def, "elemental_ward") && sk.element !== "neutral") {
         const wardEf = def.effects.find((e) => e.type === "elemental_ward");
         const redPct = wardEf?.value ?? skills_default.statusRules.elemental_ward?.elemDmgRedPct ?? 0.1;
@@ -24212,15 +31655,14 @@ var TeamBattleSession = class {
         finalDmg = Math.round(finalDmg * (1 - redPct));
         appliedEffects.push(`\u{1F3F0} \u0E04\u0E48\u0E32\u0E22\u0E01\u0E25\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
       }
-      if (hasStatus2(def, "iron_body")) {
-        const redPct = skills_default.statusRules.iron_body?.finalDmgRedPct ?? 0.3;
-        finalDmg = Math.round(finalDmg * (1 - redPct));
-        appliedEffects.push(`\u{1F9BE} \u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
-      }
       if (this.options.enableAbilities) {
         if (def.abilityId === "mud_hide" && Math.random() < 0.5) {
           finalDmg = Math.round(finalDmg * 0.75);
           appliedEffects.push(`${def.name} [${def.abilityName}] (50%) \u0E2B\u0E19\u0E31\u0E07\u0E40\u0E2B\u0E19\u0E35\u0E22\u0E27 \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 25%`);
+        }
+        if (def.abilityId === "viscous_elastic_body" && Math.random() < 0.6) {
+          finalDmg = Math.round(finalDmg * 0.8);
+          appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E01\u0E32\u0E22\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E2B\u0E22\u0E38\u0E48\u0E19\u0E15\u0E31\u0E27\u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 20%`);
         }
         if (def.abilityId === "bufotoxin_skin") {
           finalDmg = Math.round(finalDmg * 0.9);
@@ -24271,11 +31713,31 @@ var TeamBattleSession = class {
           def.gauge = Math.max(0, def.gauge - 8);
           appliedEffects.push(`Ability [${att.abilityName}] (50%) \u0E2A\u0E31\u0E21\u0E1C\u0E31\u0E2A\u0E01\u0E31\u0E25\u0E1B\u0E31\u0E07\u0E2B\u0E32\u0E1E\u0E34\u0E29\u0E0A\u0E32 \u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8`);
         }
+        if (att.abilityId === "trihead_discord_roar") {
+          const hasBad = hasStatus2(def, "burn") || def.effects.some((e) => !e.type.startsWith("buff_") && e.type !== "shield");
+          if (hasBad) {
+            finalDmg = Math.round(finalDmg * 1.2);
+            appliedEffects.push(`Ability [${att.abilityName}] \u0E02\u0E22\u0E49\u0E33\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49/\u0E14\u0E35\u0E1A\u0E31\u0E1F \u0E14\u0E32\u0E40\u0E21\u0E08+20%`);
+          }
+          if (Math.random() < 0.5) {
+            applyEffectToTarget2(def, { type: "debuff_atk", value: 0.15, duration: 2 }, true);
+            appliedEffects.push(`Ability [${att.abilityName}] (50%) \u0E40\u0E2A\u0E35\u0E22\u0E07\u0E04\u0E33\u0E23\u0E32\u0E21\u0E25\u0E14 ATK -15%`);
+          }
+        }
+        if (att.abilityId === "abyssal_maelstrom_pull" && Math.random() < 0.55) {
+          def.sp = Math.max(0, def.sp - 10);
+          def.gauge = Math.max(0, def.gauge - 10);
+          appliedEffects.push(`Ability [${att.abilityName}] (55%) \u0E27\u0E31\u0E07\u0E27\u0E19\u0E14\u0E39\u0E14 SP -10 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -10`);
+        }
         if (def.abilityId === "nightmare_eater_barrier") {
           const drain = Math.min(att.sp, 6);
           att.sp -= drain;
           def.sp = Math.min(def.baseStats.maxSp, def.sp + drain);
           appliedEffects.push(`${def.name} [${def.abilityName}] \u0E01\u0E25\u0E37\u0E19\u0E01\u0E34\u0E19\u0E1D\u0E31\u0E19\u0E23\u0E49\u0E32\u0E22 \u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A SP -${drain} \u0E08\u0E32\u0E01 ${att.name} \u0E04\u0E37\u0E19\u0E15\u0E19\u0E40\u0E2D\u0E07`);
+        }
+        if (def.abilityId === "imperial_pixiu_ward") {
+          def.sp = Math.min(def.baseStats.maxSp, def.sp + 6);
+          appliedEffects.push(`${def.name} [${def.abilityName}] \u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E1B\u0E23\u0E32\u0E13\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E1F\u0E37\u0E49\u0E19 +6 SP`);
         }
         if (def.abilityId === "bronze_furnace_hide") {
           if (sk.element === "fire") {
@@ -24304,23 +31766,28 @@ var TeamBattleSession = class {
           def.shield = Math.min(def.baseStats.maxHp * 0.5, def.shield + shieldGained);
           appliedEffects.push(`${def.name} [${def.abilityName}] \u0E40\u0E2A\u0E32\u0E25\u0E48\u0E2D\u0E1F\u0E49\u0E32 \u0E1F\u0E37\u0E49\u0E19 +10 SP & \u0E41\u0E1B\u0E25\u0E07\u0E14\u0E32\u0E40\u0E21\u0E08 30% (+${shieldGained}) \u0E40\u0E1B\u0E47\u0E19\u0E40\u0E01\u0E23\u0E32\u0E30`);
         }
-        if (def.abilityId === "xuanwu_bastion" && defStats.block > attStats.ab && Math.random() < 0.6) {
-          const pRes = applyEffectToTarget2(att, { type: "stone_curse", duration: 1 }, true);
-          if (pRes) appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E2A\u0E32\u0E1B ${att.name} \u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19!`);
-        }
-        if (def.abilityId === "abominable_resilience" && defStats.block > attStats.ab && Math.random() < 0.5) {
-          const fRes = applyEffectToTarget2(att, { type: "freeze", duration: 1 }, true);
-          if (fRes) appliedEffects.push(`${def.name} [${def.abilityName}] (50%) \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 ${att.name} 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19!`);
-        }
-        if (def.abilityId === "toxic_carapace_spikes" && defStats.block > attStats.ab) {
-          const poiRes = applyEffectToTarget2(att, { type: "poison", stacks: 1, duration: 3 }, true);
-          if (poiRes) appliedEffects.push(`${def.name} [${def.abilityName}] \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08\u0E25\u0E30\u0E2D\u0E2D\u0E07\u0E1E\u0E34\u0E29\u0E40\u0E01\u0E32\u0E30\u0E01\u0E38\u0E21 ${att.name}!`);
+        if (blockRes.isBlocked) {
+          applyOnBlockAbilities(att, def, attStats, defStats, appliedEffects, {
+            applyEffect: (target, ef, en) => applyEffectToTarget2(target, ef, en),
+            applyCounterDamage: (target, rawDamage) => {
+              this.applyDamageToTarget(target, Math.round(rawDamage));
+            }
+          });
         }
       }
       this.applyDamageToTarget(def, finalDmg);
+      if (this.options.enableSkillEffects && skillLifestealPct > 0 && finalDmg > 0 && !hasStatus2(att, "stone_curse")) {
+        const ls = Math.round(finalDmg * skillLifestealPct);
+        if (ls > 0) {
+          att.hp = Math.min(att.baseStats.maxHp, att.hp + ls);
+          totalSkillHeal += ls;
+          appliedEffects.push(`\u0E14\u0E39\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14 +${ls} HP`);
+        }
+      }
       if (this.options.enableAbilities && (att.abilityId === "glacial_fang_hunt" || att.abilityId === "duat_soul_eater") && finalDmg > 0 && !hasStatus2(att, "stone_curse")) {
         const ls = Math.round(finalDmg * 0.12);
         att.hp = Math.min(att.baseStats.maxHp, att.hp + ls);
+        totalSkillHeal += ls;
         appliedEffects.push(`\u0E14\u0E39\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14 +${ls} HP`);
       }
       if (this.options.enableAbilities && att.abilityId === "thorn_regrowth" && finalDmg > 0 && !hasStatus2(att, "vulnerable")) {
@@ -24388,22 +31855,68 @@ var TeamBattleSession = class {
           appliedEffects.push(`${def.name} [${def.abilityName}] (35%) \u0E25\u0E39\u0E01\u0E41\u0E01\u0E49\u0E27\u0E2A\u0E30\u0E01\u0E14\u0E08\u0E34\u0E15\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E43\u0E2A\u0E48 ${att.name} ${confRes}`);
         }
       }
+      if (!antAssistUsed && this.applyTeamAntSwarmAssist(att, def, appliedEffects) > 0) {
+        antAssistUsed = true;
+      }
       if (hasStatus2(def, "bleed")) {
         const bHit = Math.round(def.baseStats.maxHp * skills_default.statusRules.bleed.onHitDamageHpPct);
         this.applyDamageToTarget(def, bHit);
         appliedEffects.push(`\u{1FA78} \u0E15\u0E34\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25\u0E0B\u0E49\u0E33 -${bHit} HP`);
       }
+      if (this.options.enableSkillEffects) {
+        applyPostHitStatusReactions(att, def, attStats, defStats, appliedEffects, {
+          enableAbilities: this.options.enableAbilities,
+          applyEffect: (target, ef, en) => applyEffectToTarget2(target, ef, en),
+          applyDamage: (target, rawDmg) => {
+            this.applyDamageToTarget(target, Math.round(rawDmg));
+          },
+          includeSkinThorns: true
+        });
+      }
       for (const ef of sk.effects) {
-        const chance = ef.chance ?? 1;
+        const efTarget = ef.target;
+        const rawChance = ef.chance ?? 1;
+        const slowBonus = ef.bonusChanceIfSlowed && hasStatus2(def, "slow") ? ef.bonusChanceIfSlowed : 0;
+        const statusBonus = efTarget === "self" ? 0 : (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0) + slowBonus;
+        const chance = Math.min(1, rawChance + statusBonus);
         if (Math.random() < chance) {
-          const efTarget = ef.target;
           const recipient = efTarget === "self" ? att : def;
+          const hpBefore = recipient.hp;
+          const shBefore = recipient.shield;
           const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
           const res = applyEffectToTarget2(recipient, efPayload);
+          if (recipient === att) {
+            totalSkillHeal += Math.max(0, Math.round(recipient.hp - hpBefore));
+            totalSkillShield += Math.max(0, Math.round(recipient.shield - shBefore));
+          }
           if (res) appliedEffects.push(res);
         }
       }
-      hitReports.push(`${def.name} \u0E42\u0E14\u0E19\u0E14\u0E32\u0E40\u0E21\u0E08 ${finalDmg}${isCrit ? " [CRIT!]" : ""}`);
+      totalDamage += finalDmg;
+      if (isCrit) anyCrit = true;
+      if (blockRes.isBlocked) anyBlocked = true;
+      if (blockRes.isArmorBreak) anyArmorBreak = true;
+      hitLandedCount++;
+      elemMultSample = elemMult;
+      targetHits.push({
+        targetName: def.name,
+        damage: finalDmg,
+        isCrit,
+        isMiss: false,
+        isBlocked: blockRes.isBlocked,
+        isArmorBreak: blockRes.isArmorBreak,
+        elementMult: elemMult
+      });
+      hitReports.push(`${def.name} \u0E42\u0E14\u0E19\u0E14\u0E32\u0E40\u0E21\u0E08 ${finalDmg}${isCrit ? " [CRIT!]" : ""}${blockRes.isBlocked ? " [BLOCK]" : ""}`);
+    }
+    if (this.options.enableAbilities && att.abilityId === "venomous_bee_hive" && hitLandedCount > 0 && getBeeSwarmCount(att) >= 1) {
+      const others = this.getLivingFighters(this.getOpposingSquad(att.side)).filter((e) => !targets.includes(e));
+      executeBeeSwarmStings(att, [...targets.filter((t) => t.hp > 0), ...others], {
+        enableAbilities: true,
+        burstPct: 0.03,
+        appliedEffects,
+        applyEffect: applyEffectToTarget2
+      });
     }
     this.recordEvent({
       turn: this.round,
@@ -24412,14 +31925,21 @@ var TeamBattleSession = class {
       targetName: targets.map((t) => t.name).join(", "),
       actionType: "skill",
       actionName: sk.name,
+      skillId: sk.id,
+      skillElement: sk.element,
       skillTier: sk.tier,
-      damage: 0,
-      healed: 0,
-      shieldGained: 0,
+      targetScope: scope,
+      targetHits,
+      damage: totalDamage,
+      healed: totalSkillHeal,
+      defenderHeals: defenderHeals.length ? defenderHeals : void 0,
+      shieldGained: totalSkillShield,
       spCost,
-      isCrit: false,
-      isMiss: false,
-      elementMult: 1,
+      isCrit: anyCrit,
+      isMiss: hitLandedCount === 0 && targetHits.some((h) => h.isMiss),
+      isBlocked: anyBlocked,
+      isArmorBreak: anyArmorBreak,
+      elementMult: elemMultSample,
       appliedEffects,
       message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${att.name} \u0E43\u0E0A\u0E49 [${sk.name}] (-${spCost} SP) \u0E42\u0E08\u0E21\u0E15\u0E35 [${hitReports.join(" | ")}]`
     });
@@ -24427,10 +31947,21 @@ var TeamBattleSession = class {
   performSignature(att) {
     const heroMeta = HERO_MAP2.get(att.id);
     const sigCfg = getSignatureConfig(att.rarity);
-    const damageMult = heroMeta?.customSigMult !== void 0 ? heroMeta.customSigMult : sigCfg.damageMult;
+    const baseSigMult = heroMeta?.customSigMult !== void 0 ? heroMeta.customSigMult : sigCfg.damageMult;
+    const damageMult = baseSigMult > 0 ? baseSigMult * (att.tribeSignatureDmgMult ?? 1) : 0;
     const appliedEffects = [];
     const friendlyLiving = this.getLivingFighters(this.getLivingSquad(att.side));
     const enemyLiving = this.getLivingFighters(this.getOpposingSquad(att.side));
+    const allyHpBeforeSig = new Map(friendlyLiving.map((a) => [a, a.hp]));
+    let sigQueenHeal = 0;
+    let sigQueenShield = 0;
+    let sigSpChanged = 0;
+    let sigAntDmg = 0;
+    let sigAntTargetName = "";
+    let sigAntTargets = [];
+    let sigAntElemMult = 1;
+    let sigCustomScope = "all_allies";
+    let sigCustomTargets = "";
     if (att.id === "lion") {
       for (const ally of friendlyLiving) {
         applyEffectToTarget2(ally, { type: "buff_atk", value: 0.2, duration: 2 });
@@ -24708,6 +32239,184 @@ var TeamBattleSession = class {
         applyEffectToTarget2(ally, { type: "buff_def", value: 0.15, duration: 2 });
       }
       appliedEffects.push("\u0E21\u0E2B\u0E32\u0E04\u0E25\u0E37\u0E48\u0E19\u0E07\u0E32\u0E0A\u0E49\u0E32\u0E07\u0E08\u0E34\u0E15\u0E2A\u0E30\u0E17\u0E49\u0E32\u0E19: \u0E1A\u0E31\u0E1F\u0E17\u0E35\u0E21 DEF +15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)");
+    } else if (att.id === "pegasus") {
+      for (const ally of friendlyLiving) {
+        ally.gauge = Math.min(100, ally.gauge + 15);
+      }
+      appliedEffects.push("\u0E1E\u0E32\u0E22\u0E38\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1B\u0E35\u0E01\u0E40\u0E1E\u0E01\u0E32\u0E0B\u0E31\u0E2A\u0E2A\u0E25\u0E32\u0E22\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25: \u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08\u0E1D\u0E48\u0E32\u0E22\u0E15\u0E19\u0E40\u0E2D\u0E07 +15");
+    } else if (att.id === "bai_ze") {
+      for (const ally of friendlyLiving) {
+        applyEffectToTarget2(ally, { type: "cleanse", count: 99 });
+      }
+      appliedEffects.push("\u0E21\u0E2B\u0E32\u0E1C\u0E19\u0E36\u0E01\u0E40\u0E01\u0E49\u0E32\u0E40\u0E19\u0E15\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2B\u0E21\u0E37\u0E48\u0E19\u0E2D\u0E2A\u0E39\u0E23: \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E35\u0E21\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14");
+    } else if (att.id === "scarab") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.28);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "shield", value: 0.2, duration: 2 });
+        applyEffectToTarget2(ally, { type: "buff_def", value: 0.25, duration: 2 });
+      }
+      appliedEffects.push("\u0E1B\u0E10\u0E1E\u0E35\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E2A\u0E04\u0E32\u0E23\u0E31\u0E1A\u0E04\u0E37\u0E19\u0E0A\u0E35\u0E1E: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 28%, \u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E10\u0E1E\u0E35 20% \u0E41\u0E25\u0E30\u0E1A\u0E31\u0E1F DEF +25% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)");
+    } else if (att.id === "makara") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.3);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "cleanse", count: 99 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 20);
+      }
+      appliedEffects.push("\u0E18\u0E32\u0E23\u0E32\u0E19\u0E49\u0E33\u0E2D\u0E21\u0E24\u0E15\u0E21\u0E01\u0E23\u0E0A\u0E33\u0E23\u0E30\u0E25\u0E49\u0E32\u0E07: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 30%, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 \u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19 +20 SP");
+    } else if (att.id === "simurgh") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.28);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "cleanse", count: 99 });
+        applyEffectToTarget2(ally, { type: "buff_spd", value: 0.25, duration: 2 });
+        applyEffectToTarget2(ally, { type: "buff_flee", value: 15, duration: 2 });
+      }
+      appliedEffects.push("\u0E02\u0E19\u0E19\u0E01\u0E27\u0E34\u0E40\u0E28\u0E29\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E42\u0E2D\u0E2A\u0E16\u0E41\u0E2B\u0E48\u0E07\u0E0B\u0E35\u0E21\u0E39\u0E23\u0E4C\u0E01: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 28%, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 \u0E41\u0E25\u0E30\u0E1A\u0E31\u0E1F SPD+25%/Flee+15%");
+    } else if (att.id === "yatagarasu") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.25);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "buff_atk", value: 0.25, duration: 2 });
+        applyEffectToTarget2(ally, { type: "buff_cri", value: 15, duration: 2 });
+        ally.gauge = Math.min(100, ally.gauge + 15);
+      }
+      appliedEffects.push("\u0E2A\u0E38\u0E23\u0E34\u0E22\u0E31\u0E19\u0E2A\u0E32\u0E21\u0E44\u0E15\u0E23\u0E20\u0E1E\u0E19\u0E33\u0E17\u0E31\u0E1E\u0E2A\u0E39\u0E48\u0E0A\u0E31\u0E22: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 25%, \u0E1A\u0E31\u0E1F ATK+25%/CRI+15% \u0E41\u0E25\u0E30\u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08\u0E17\u0E35\u0E21 +15");
+    } else if (att.id === "pixiu") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.26);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "shield", value: 0.18, duration: 2 });
+        applyEffectToTarget2(ally, { type: "cleanse", count: 99 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 25);
+      }
+      appliedEffects.push("\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1B\u0E31\u0E14\u0E40\u0E1B\u0E48\u0E32\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 26%, \u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E31\u0E2A\u0E19\u0E35 18%, +25 SP \u0E41\u0E25\u0E30\u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14");
+    } else if (att.id === "caladrius") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.32);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "cleanse", count: 99 });
+        applyEffectToTarget2(ally, { type: "regen", value: 0.08, duration: 2 });
+      }
+      appliedEffects.push("\u0E1B\u0E35\u0E01\u0E2B\u0E34\u0E21\u0E30\u0E1E\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E21\u0E25\u0E17\u0E34\u0E19\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 32%, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 \u0E41\u0E25\u0E30\u0E21\u0E2D\u0E1A Regen 8% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)");
+    } else if (att.id === "barometz") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.3);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "cleanse", count: 99 });
+        applyEffectToTarget2(ally, { type: "regen", value: 0.08, duration: 2 });
+        applyEffectToTarget2(ally, { type: "buff_def", value: 0.2, duration: 2 });
+      }
+      appliedEffects.push("\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E0A\u0E35\u0E1E\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E41\u0E2B\u0E48\u0E07\u0E41\u0E01\u0E30\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 30%, Regen 8%, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 \u0E41\u0E25\u0E30\u0E1A\u0E31\u0E1F DEF +20%");
+    } else if (att.id === "jin_chan") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.28);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "cleanse", count: 99 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 20);
+        applyEffectToTarget2(ally, { type: "buff_atk", value: 0.18, duration: 2 });
+        applyEffectToTarget2(ally, { type: "buff_def", value: 0.18, duration: 2 });
+      }
+      appliedEffects.push("\u0E42\u0E2D\u0E2A\u0E16\u0E17\u0E2D\u0E07\u0E01\u0E25\u0E31\u0E48\u0E19\u0E1E\u0E34\u0E29\u0E04\u0E37\u0E19\u0E2D\u0E32\u0E22\u0E38\u0E27\u0E31\u0E12\u0E19\u0E30: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 28%, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F, +20 SP \u0E41\u0E25\u0E30\u0E1A\u0E31\u0E1F ATK/DEF +18%");
+    } else if (att.id === "beelzebub") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.26);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        const shBefore = ally.shield;
+        applyEffectToTarget2(ally, { type: "shield", value: 0.16, duration: 2 });
+        applyEffectToTarget2(ally, { type: "cleanse", count: 2 });
+        applyEffectToTarget2(ally, { type: "buff_atk", value: 0.2, duration: 2 });
+        applyEffectToTarget2(ally, { type: "buff_spd", value: 0.15, duration: 2 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 12);
+        if (ally === att) {
+          sigQueenHeal = healAmt;
+          sigQueenShield = Math.max(0, Math.round(ally.shield - shBefore));
+          sigSpChanged = 12;
+        }
+      }
+      const drainedNames = [];
+      for (const en of enemyLiving) {
+        en.sp = Math.max(0, en.sp - 12);
+        let blindNote = "";
+        if (Math.random() < 0.75) {
+          const bRes = applyEffectToTarget2(en, { type: "blind", duration: 1 }, this.options.enableAbilities);
+          if (bRes) blindNote = "+\u0E15\u0E32\u0E1A\u0E2D\u0E14";
+        }
+        drainedNames.push(`${en.name}(-12 SP${blindNote})`);
+      }
+      const disruptStr = drainedNames.length > 0 ? ` \xB7 \u0E01\u0E48\u0E2D\u0E01\u0E27\u0E19 ${drainedNames.join(", ")}` : "";
+      appliedEffects.push(`\u0E07\u0E32\u0E19\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E1D\u0E39\u0E07\u0E41\u0E21\u0E25\u0E07\u0E27\u0E31\u0E19\u0E2D\u0E40\u0E27\u0E08\u0E35: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 26%, \u0E40\u0E01\u0E23\u0E32\u0E30 16%, \u0E25\u0E49\u0E32\u0E07 2 \u0E14\u0E35\u0E1A\u0E31\u0E1F, \u0E1A\u0E31\u0E1F ATK+20%/SPD+15% & +12 SP${disruptStr}`);
+    } else if (att.id === "unicorn") {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.32);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "cleanse", count: 99 });
+        applyEffectToTarget2(ally, { type: "shield", value: 0.2, duration: 2 });
+        applyEffectToTarget2(ally, { type: "buff_def", value: 0.25, duration: 2 });
+      }
+      appliedEffects.push("\u0E40\u0E02\u0E32\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C\u0E1E\u0E34\u0E17\u0E31\u0E01\u0E29\u0E4C\u0E20\u0E1E: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 32%, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14, \u0E40\u0E01\u0E23\u0E32\u0E30 20% \u0E41\u0E25\u0E30\u0E1A\u0E31\u0E1F DEF +25%");
+    } else if (att.id === "queen_ant") {
+      const summoned = addAntSwarmStacks(att, 2);
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.24);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget2(ally, { type: "cleanse", count: 99 });
+        const shBefore = ally.shield;
+        applyEffectToTarget2(ally, { type: "shield", value: 0.15, duration: 2 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 15);
+        if (ally === att) {
+          sigQueenHeal = healAmt;
+          sigQueenShield = Math.max(0, Math.round(ally.shield - shBefore));
+          sigSpChanged = 15;
+        }
+      }
+      const activeAnts = getAntSwarmCount(att);
+      const antEnemies = this.selectTargets(att, "single_enemy");
+      let antChargeTag = "";
+      if (activeAnts > 0 && antEnemies.length > 0) {
+        const enemy = antEnemies[0];
+        consumeAntSwarmStacks(att, activeAnts);
+        const attStats = getEffectiveStats(att, this.options.enableAbilities);
+        const defStats = getEffectiveStats(enemy, this.options.enableAbilities);
+        sigAntElemMult = getElementMultiplier(att.element, getEffectiveElement(enemy), att.side, this.options.forcedElementAdvantage);
+        sigAntDmg = computeAntSwarmDamage(attStats.atk, defStats.def, 0.65 * activeAnts, sigAntElemMult);
+        this.applyDamageToTarget(enemy, sigAntDmg);
+        applyEffectToTarget2(enemy, { type: "debuff_spd", value: 0.15, duration: 2 }, this.options.enableAbilities);
+        sigAntTargetName = enemy.name;
+        sigAntTargets = [{ targetName: enemy.name, damage: sigAntDmg, isCrit: false, isMiss: false, elementMult: sigAntElemMult }];
+        antChargeTag = ` & \u0E2A\u0E48\u0E07\u0E1D\u0E39\u0E07\u0E21\u0E14 ${activeAnts} \u0E15\u0E31\u0E27\u0E23\u0E38\u0E21\u0E42\u0E08\u0E21\u0E15\u0E35 ${enemy.name} -${sigAntDmg} HP & \u0E25\u0E14 SPD 15% (\u0E21\u0E14\u0E17\u0E35\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35\u0E2B\u0E32\u0E22\u0E44\u0E1B\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14)`;
+      }
+      const sumTag = summoned > 0 ? `\u0E40\u0E2A\u0E01\u0E21\u0E14 +${summoned} \u0E15\u0E31\u0E27, ` : "";
+      appliedEffects.push(`\u0E1A\u0E31\u0E0D\u0E0A\u0E32\u0E19\u0E32\u0E07\u0E1E\u0E0D\u0E32\u0E21\u0E14\u0E23\u0E38\u0E21\u0E17\u0E31\u0E1E\u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E23\u0E31\u0E07: ${sumTag}\u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 24%, \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14, \u0E40\u0E01\u0E23\u0E32\u0E30 15% & +15 SP${antChargeTag}`);
+    } else if (att.id === "queen_bee") {
+      sigCustomScope = "all_enemies";
+      sigCustomTargets = enemyLiving.map((t) => t.name).join(", ");
+      executeQueenBeeSignature(att, enemyLiving, {
+        enableAbilities: this.options.enableAbilities,
+        burstPct: 0.03,
+        appliedEffects,
+        applyEffect: applyEffectToTarget2
+      });
+    }
+    const sigHealBonusMult = att.roleHealShieldMult ?? 1;
+    let sigTotalTeamHeal = 0;
+    for (const ally of friendlyLiving) {
+      const before = allyHpBeforeSig.get(ally);
+      if (before === void 0 || ally.hp <= before) continue;
+      if (hasStatus2(ally, "stone_curse")) {
+        ally.hp = before;
+        continue;
+      }
+      const rawHealed = ally.hp - before;
+      if (sigHealBonusMult > 1) {
+        const extraHeal = Math.round(rawHealed * (sigHealBonusMult - 1));
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + extraHeal);
+      }
+      sigTotalTeamHeal += Math.max(0, Math.round(ally.hp - before));
+    }
+    if (sigQueenHeal === 0 && sigTotalTeamHeal > 0) {
+      sigQueenHeal = sigTotalTeamHeal;
     }
     if (damageMult > 0) {
       if (this.options.enableAbilities && att.abilityId === "psionic_spirit_orbs") {
@@ -24726,31 +32435,58 @@ var TeamBattleSession = class {
       const scope = effectTarget === "all_enemies" ? "all_enemies" : effectTarget === "front_enemies" ? "front_enemies" : "single_enemy";
       const targets = scope === "all_enemies" ? enemyLiving : this.selectTargets(att, scope);
       const hitReports = [];
+      const targetHits = [];
+      const defenderHeals = [];
+      let totalDamage = 0;
+      let anyCrit = false;
+      let anyBlocked = false;
+      let anyArmorBreak = false;
+      let elemMultSample = 1;
+      let antAssistUsed = false;
       for (const def of targets) {
         const elemMult = getElementMultiplier(att.element, getEffectiveElement(def), att.side, this.options.forcedElementAdvantage);
         const attStats = getEffectiveStats(att, this.options.enableAbilities);
         const defStats = getEffectiveStats(def, this.options.enableAbilities);
+        const wasAsleep = hasStatus2(def, "sleep");
+        const isGuaranteedCrit = att.id === "garuda" || wasAsleep;
+        const blockRes = resolveBlockAndPierce(attStats.ab, defStats.block, {
+          canBlock: !isGuaranteedCrit && canDefenderBlock(def),
+          defAbilityId: def.abilityId,
+          enableAbilities: this.options.enableAbilities
+        });
         let isCrit = false;
         let critMult = 1;
         if (att.id === "garuda") {
           isCrit = true;
           critMult = attStats.criDmg;
         }
-        if (hasStatus2(def, "sleep")) {
+        if (wasAsleep) {
           isCrit = true;
-          critMult = 1.5 * skills_default.statusRules.sleep.wakeDmgMult;
+          critMult = attStats.criDmg * skills_default.statusRules.sleep.wakeDmgMult;
           def.effects = def.effects.filter((e) => e.type !== "sleep");
           appliedEffects.push("\u{1F4A4} \u0E1B\u0E25\u0E38\u0E01\u0E08\u0E32\u0E01\u0E19\u0E34\u0E17\u0E23\u0E32! (Wake-up Strike: \u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 100% & \u0E14\u0E32\u0E40\u0E21\u0E08 +30%)");
         }
-        const K = heroes_default2.statFormula.defConstantK;
-        const pierce = Math.max(0, Math.min(0.7, (attStats.ab - defStats.block) / 100));
-        let effDef = defStats.def * (1 - pierce);
-        if (att.id === "nine_tailed_fox") {
-          effDef *= 0.75;
-          appliedEffects.push("\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 25% (Ignore DEF 25%)");
+        if (isCrit && this.options.enableAbilities && def.abilityId === "nine_lives" && Math.random() < 0.2) {
+          const h = this.applyNineLivesDodgeHeal(def, defenderHeals, true);
+          hitReports.push(`${def.name} \u0E2B\u0E25\u0E1A\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25 (+${h} HP)`);
+          targetHits.push({ targetName: def.name, damage: 0, isCrit: false, isMiss: true });
+          continue;
         }
-        const baseDmg = Math.max(1, attStats.atk * damageMult * (K / (K + effDef)));
-        let finalDmg = Math.round(baseDmg * elemMult * critMult);
+        let { finalDmg } = this.computeTeamHitDamage(
+          att,
+          def,
+          attStats.atk,
+          defStats,
+          attStats,
+          damageMult,
+          elemMult,
+          isCrit,
+          critMult,
+          appliedEffects,
+          att.id === "nine_tailed_fox" ? { extraIgnoreDefPct: 0.25, label: "\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 25% (Ignore DEF 25%)" } : void 0,
+          blockRes,
+          att.element
+        );
         if (hasStatus2(def, "vulnerable")) {
           finalDmg = Math.round(finalDmg * (1 + skills_default.statusRules.vulnerable.extraDmgPct));
           appliedEffects.push("\u{1F494} \u0E40\u0E1B\u0E23\u0E32\u0E30\u0E1A\u0E32\u0E07: \u0E23\u0E31\u0E1A\u0E14\u0E32\u0E40\u0E21\u0E08 +25%");
@@ -24758,6 +32494,11 @@ var TeamBattleSession = class {
         if (hasStatus2(att, "taunt")) {
           finalDmg = Math.round(finalDmg * (1 - skills_default.statusRules.taunt.dmgReductionPct));
           appliedEffects.push("\u{1F4A2} \u0E22\u0E31\u0E48\u0E27\u0E22\u0E38: \u0E14\u0E32\u0E40\u0E21\u0E08\u0E25\u0E14\u0E25\u0E07 10%");
+        }
+        if (hasStatus2(att, "iron_body")) {
+          const redPct = skills_default.statusRules.iron_body?.selfDmgRedPct ?? 0.3;
+          finalDmg = Math.round(finalDmg * (1 - redPct));
+          appliedEffects.push(`\u{1F9BE} \u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E2D\u0E07\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
         }
         if (hasStatus2(def, "elemental_ward") && att.element !== "neutral") {
           const wardEf = def.effects.find((e) => e.type === "elemental_ward");
@@ -24771,11 +32512,6 @@ var TeamBattleSession = class {
           finalDmg = Math.round(finalDmg * (1 - redPct));
           appliedEffects.push(`\u{1F3F0} \u0E04\u0E48\u0E32\u0E22\u0E01\u0E25\u0E1B\u0E23\u0E32\u0E01\u0E32\u0E23\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
         }
-        if (hasStatus2(def, "iron_body")) {
-          const redPct = skills_default.statusRules.iron_body?.finalDmgRedPct ?? 0.3;
-          finalDmg = Math.round(finalDmg * (1 - redPct));
-          appliedEffects.push(`\u{1F9BE} \u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01: \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22\u0E25\u0E07 ${Math.round(redPct * 100)}%`);
-        }
         if (this.options.enableAbilities && att.abilityId === "oceanic_surge" && att.sp >= att.baseStats.maxSp * 0.5 && att.element === "water") {
           finalDmg = Math.round(finalDmg * 1.2);
           appliedEffects.push(`Ability [${att.abilityName}] \u0E08\u0E49\u0E32\u0E27\u0E04\u0E25\u0E31\u0E48\u0E07\u0E2A\u0E21\u0E38\u0E17\u0E23 (SP\u226550%) \u0E14\u0E32\u0E40\u0E21\u0E08\u0E19\u0E49\u0E33 +20%`);
@@ -24784,6 +32520,10 @@ var TeamBattleSession = class {
           if (def.abilityId === "mud_hide" && Math.random() < 0.5) {
             finalDmg = Math.round(finalDmg * 0.75);
             appliedEffects.push(`${def.name} [${def.abilityName}] (50%) \u0E2B\u0E19\u0E31\u0E07\u0E40\u0E2B\u0E19\u0E35\u0E22\u0E27 \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 25%`);
+          }
+          if (def.abilityId === "viscous_elastic_body" && Math.random() < 0.6) {
+            finalDmg = Math.round(finalDmg * 0.8);
+            appliedEffects.push(`${def.name} [${def.abilityName}] (60%) \u0E01\u0E32\u0E22\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E2B\u0E22\u0E38\u0E48\u0E19\u0E15\u0E31\u0E27\u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08 20%`);
           }
           if (def.abilityId === "bufotoxin_skin") {
             finalDmg = Math.round(finalDmg * 0.9);
@@ -24816,6 +32556,10 @@ var TeamBattleSession = class {
             applyEffectToTarget2(att, { type: "debuff_hit", value: 10, duration: 2 }, true);
             appliedEffects.push(`${def.name} [${def.abilityName}] (45%) \u0E2A\u0E31\u0E21\u0E1C\u0E31\u0E2A\u0E01\u0E23\u0E30\u0E41\u0E2A\u0E08\u0E34\u0E15\u0E04\u0E38\u0E49\u0E21\u0E20\u0E31\u0E22 \u0E01\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19 (Energy Coat 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) & \u0E25\u0E14 HIT ${att.name} 10 \u0E41\u0E15\u0E49\u0E21`);
           }
+          if (def.abilityId === "imperial_pixiu_ward") {
+            def.sp = Math.min(def.baseStats.maxSp, def.sp + 6);
+            appliedEffects.push(`${def.name} [${def.abilityName}] \u0E14\u0E39\u0E14\u0E0B\u0E31\u0E1A\u0E1B\u0E23\u0E32\u0E13\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E1F\u0E37\u0E49\u0E19 +6 SP`);
+          }
           if (def.abilityId === "nematocyst_paralysis" && Math.random() < 0.5) {
             applyEffectToTarget2(att, { type: "paralysis", duration: 2 }, true);
             att.gauge = Math.max(0, att.gauge - 8);
@@ -24833,6 +32577,14 @@ var TeamBattleSession = class {
             applyEffectToTarget2(def, { type: "paralysis", duration: 2 }, true);
             def.gauge = Math.max(0, def.gauge - 8);
             appliedEffects.push(`Ability [${att.abilityName}] (50%) \u0E2A\u0E31\u0E21\u0E1C\u0E31\u0E2A\u0E01\u0E31\u0E25\u0E1B\u0E31\u0E07\u0E2B\u0E32\u0E1E\u0E34\u0E29\u0E0A\u0E32 \u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -8`);
+          }
+          if (blockRes.isBlocked) {
+            applyOnBlockAbilities(att, def, attStats, defStats, appliedEffects, {
+              applyEffect: (target, ef, en) => applyEffectToTarget2(target, ef, en),
+              applyCounterDamage: (target, rawDamage) => {
+                this.applyDamageToTarget(target, Math.round(rawDamage));
+              }
+            });
           }
         }
         this.applyDamageToTarget(def, finalDmg);
@@ -24911,17 +32663,44 @@ var TeamBattleSession = class {
             appliedEffects.push(`${def.name} [${def.abilityName}] (35%) \u0E25\u0E39\u0E01\u0E41\u0E01\u0E49\u0E27\u0E2A\u0E30\u0E01\u0E14\u0E08\u0E34\u0E15\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E43\u0E2A\u0E48 ${att.name} ${confRes}`);
           }
         }
+        if (!antAssistUsed && this.applyTeamAntSwarmAssist(att, def, appliedEffects) > 0) {
+          antAssistUsed = true;
+        }
         if (hasStatus2(def, "bleed")) {
           const bHit = Math.round(def.baseStats.maxHp * skills_default.statusRules.bleed.onHitDamageHpPct);
           this.applyDamageToTarget(def, bHit);
           appliedEffects.push(`\u{1FA78} \u0E15\u0E34\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25\u0E0B\u0E49\u0E33 -${bHit} HP`);
         }
-        hitReports.push(`${def.name} -${finalDmg} HP${isCrit ? " [CRIT!]" : ""}`);
+        if (this.options.enableSkillEffects) {
+          applyPostHitStatusReactions(att, def, attStats, defStats, appliedEffects, {
+            enableAbilities: this.options.enableAbilities,
+            applyEffect: (target, ef, en) => applyEffectToTarget2(target, ef, en),
+            applyDamage: (target, rawDmg) => {
+              this.applyDamageToTarget(target, Math.round(rawDmg));
+            },
+            includeSkinThorns: true
+          });
+        }
+        totalDamage += finalDmg;
+        if (isCrit) anyCrit = true;
+        if (blockRes.isBlocked) anyBlocked = true;
+        if (blockRes.isArmorBreak) anyArmorBreak = true;
+        elemMultSample = elemMult;
+        targetHits.push({
+          targetName: def.name,
+          damage: finalDmg,
+          isCrit,
+          isMiss: false,
+          isBlocked: blockRes.isBlocked,
+          isArmorBreak: blockRes.isArmorBreak,
+          elementMult: elemMult
+        });
+        hitReports.push(`${def.name} -${finalDmg} HP${isCrit ? " [CRIT!]" : ""}${blockRes.isBlocked ? " [BLOCK]" : ""}`);
         if (heroMeta?.signatureEffect) {
           const ef = heroMeta.signatureEffect;
           const isDebuff = !ef.type.startsWith("buff_") && ef.type !== "shield" && !ef.type.startsWith("team_") && ef.type !== "cleanse";
           if (isDebuff) {
-            const chance = ef.chance ?? sigCfg.effectChance;
+            const chance = Math.min(1, (ef.chance ?? sigCfg.effectChance) + (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0));
             if (Math.random() < chance) {
               const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
               const res = applyEffectToTarget2(def, efPayload);
@@ -25331,6 +33110,54 @@ var TeamBattleSession = class {
           applyEffectToTarget2(def, { type: "silence", duration: 2 });
           applyEffectToTarget2(def, { type: "confusion", duration: 2 });
           appliedEffects.push("\u0E04\u0E25\u0E37\u0E48\u0E19\u0E08\u0E34\u0E15\u0E2D\u0E2A\u0E39\u0E23\u0E40\u0E21\u0E06\u0E32\u0E17\u0E21\u0E34\u0E2C\u0E2A\u0E30\u0E01\u0E14\u0E0A\u0E35\u0E1E: \u0E40\u0E1C\u0E32 SP -25, \u0E15\u0E34\u0E14\u0E43\u0E1A\u0E49\u0E2A\u0E01\u0E34\u0E25 & \u0E2A\u0E31\u0E1A\u0E2A\u0E19 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19");
+        } else if (att.id === "catoblepas") {
+          applyEffectToTarget2(def, { type: "stone_curse", duration: 1 });
+          applyEffectToTarget2(def, { type: "debuff_def", value: 0.25, duration: 2 });
+          applyEffectToTarget2(def, { type: "slow", duration: 2 });
+          appliedEffects.push("\u0E21\u0E2B\u0E32\u0E40\u0E19\u0E15\u0E23\u0E28\u0E34\u0E25\u0E32\u0E2A\u0E32\u0E1B\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C: \u0E2A\u0E32\u0E1B\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E25\u0E14 DEF 25% & \u0E2A\u0E42\u0E25\u0E27\u0E4C 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19");
+        } else if (att.id === "charybdis") {
+          applyEffectToTarget2(def, { type: "root", duration: 2 });
+          applyEffectToTarget2(def, { type: "slow", duration: 2 });
+          applyEffectToTarget2(def, { type: "dispel", count: 1 });
+          def.sp = Math.max(0, def.sp - 15);
+          appliedEffects.push("\u0E27\u0E31\u0E07\u0E27\u0E19\u0E04\u0E32\u0E23\u0E34\u0E1A\u0E14\u0E34\u0E2A\u0E01\u0E25\u0E37\u0E19\u0E2B\u0E49\u0E27\u0E07\u0E2A\u0E21\u0E38\u0E17\u0E23: \u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 & \u0E2A\u0E42\u0E25\u0E27\u0E4C 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E2A\u0E25\u0E32\u0E22 1 \u0E1A\u0E31\u0E1F & \u0E14\u0E39\u0E14 SP -15");
+        } else if (att.id === "pegasus") {
+          applyEffectToTarget2(def, { type: "confusion", duration: 2 });
+          applyEffectToTarget2(def, { type: "debuff_spd", value: 0.2, duration: 2 });
+          appliedEffects.push("\u0E1E\u0E32\u0E22\u0E38\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\u0E1B\u0E35\u0E01\u0E40\u0E1E\u0E01\u0E32\u0E0B\u0E31\u0E2A\u0E2A\u0E25\u0E32\u0E22\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25: \u0E2A\u0E31\u0E1A\u0E2A\u0E19 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 & \u0E25\u0E14 SPD 20%");
+        } else if (att.id === "chimera") {
+          applyEffectToTarget2(def, { type: "burn", duration: 2 });
+          applyEffectToTarget2(def, { type: "confusion", duration: 2 });
+          applyEffectToTarget2(def, { type: "silence", duration: 2 });
+          applyEffectToTarget2(def, { type: "debuff_atk", value: 0.2, duration: 2 });
+          appliedEffects.push("\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E01\u0E31\u0E25\u0E1B\u0E4C\u0E2A\u0E32\u0E21\u0E40\u0E28\u0E35\u0E22\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2A\u0E21\u0E23\u0E20\u0E39\u0E21\u0E34: \u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49, \u0E2A\u0E31\u0E1A\u0E2A\u0E19, \u0E43\u0E1A\u0E49\u0E2A\u0E01\u0E34\u0E25 & \u0E25\u0E14 ATK 20% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)");
+        } else if (att.id === "kui") {
+          applyEffectToTarget2(def, { type: "paralysis", duration: 2 });
+          if (Math.random() < 0.55) applyEffectToTarget2(def, { type: "stun", duration: 1 });
+          def.gauge = Math.max(0, def.gauge - 20);
+          appliedEffects.push("\u0E21\u0E2B\u0E32\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E01\u0E25\u0E2D\u0E07\u0E2D\u0E2A\u0E39\u0E23\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E1A\u0E32\u0E15\u0E2A\u0E30\u0E01\u0E14\u0E17\u0E31\u0E1E: \u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E0A\u0E47\u0E2D\u0E15\u0E2A\u0E15\u0E31\u0E19 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -20");
+        } else if (att.id === "hraesvelgr") {
+          if (Math.random() < 0.65) applyEffectToTarget2(def, { type: "freeze", duration: 1 });
+          applyEffectToTarget2(def, { type: "slow", duration: 2 });
+          applyEffectToTarget2(def, { type: "debuff_spd", value: 0.2, duration: 2 });
+          appliedEffects.push("\u0E1E\u0E0D\u0E32\u0E1B\u0E35\u0E01\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C\u0E01\u0E32\u0E25\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C\u0E2A\u0E30\u0E01\u0E14\u0E0A\u0E35\u0E1E: \u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E2A\u0E42\u0E25\u0E27\u0E4C & \u0E25\u0E14 SPD 20%");
+        } else if (att.id === "bakedanuki") {
+          applyEffectToTarget2(def, { type: "root", duration: 2 });
+          applyEffectToTarget2(def, { type: "sleep", duration: 1 });
+          applyEffectToTarget2(def, { type: "debuff_atk", value: 0.2, duration: 2 });
+          appliedEffects.push("\u0E04\u0E48\u0E32\u0E22\u0E01\u0E25\u0E44\u0E1E\u0E23\u0E2A\u0E13\u0E11\u0E4C\u0E43\u0E1A\u0E44\u0E21\u0E49\u0E2A\u0E30\u0E01\u0E14\u0E19\u0E34\u0E17\u0E23\u0E32: \u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E2B\u0E25\u0E31\u0E1A 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 & \u0E25\u0E14 ATK 20%");
+        } else if (att.id === "apophis") {
+          applyEffectToTarget2(def, { type: "curse", duration: 999 });
+          applyEffectToTarget2(def, { type: "silence", duration: 2 });
+          applyEffectToTarget2(def, { type: "blind", duration: 2 });
+          def.sp = Math.max(0, def.sp - 20);
+          def.gauge = Math.max(0, def.gauge - 20);
+          appliedEffects.push("\u0E2D\u0E40\u0E27\u0E08\u0E35\u0E04\u0E23\u0E32\u0E2A\u0E1E\u0E0D\u0E32\u0E07\u0E39\u0E2A\u0E32\u0E1B\u0E19\u0E34\u0E23\u0E31\u0E19\u0E14\u0E23\u0E4C: \u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E16\u0E32\u0E27\u0E23, \u0E43\u0E1A\u0E49, \u0E15\u0E32\u0E1A\u0E2D\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E40\u0E1C\u0E32 SP -20 & \u0E15\u0E31\u0E14\u0E40\u0E01\u0E08 -20");
+        } else if (att.id === "bai_ze") {
+          applyEffectToTarget2(def, { type: "silence", duration: 2 });
+          applyEffectToTarget2(def, { type: "blind", duration: 2 });
+          applyEffectToTarget2(def, { type: "dispel", count: 2 });
+          appliedEffects.push("\u0E21\u0E2B\u0E32\u0E1C\u0E19\u0E36\u0E01\u0E40\u0E01\u0E49\u0E32\u0E40\u0E19\u0E15\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2B\u0E21\u0E37\u0E48\u0E19\u0E2D\u0E2A\u0E39\u0E23: \u0E43\u0E1A\u0E49 & \u0E15\u0E32\u0E1A\u0E2D\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E2A\u0E25\u0E32\u0E22\u0E1A\u0E31\u0E1F\u0E28\u0E31\u0E15\u0E23\u0E39 2 \u0E2D\u0E22\u0E48\u0E32\u0E07");
         }
       }
       if (att.id === "phoenix") {
@@ -25341,6 +33168,7 @@ var TeamBattleSession = class {
         }
         appliedEffects.push("\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E2D\u0E21\u0E15\u0E30: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 +15% HP \u0E41\u0E25\u0E30\u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F");
       }
+      const allMissed = targetHits.length > 0 && targetHits.every((h) => h.isMiss);
       this.recordEvent({
         turn: this.round,
         actorSide: att.side,
@@ -25348,12 +33176,18 @@ var TeamBattleSession = class {
         targetName: targets.map((t) => t.name).join(", "),
         actionType: "signature",
         actionName: att.signatureName,
-        damage: 0,
+        skillElement: att.element,
+        targetScope: scope,
+        targetHits,
+        damage: totalDamage,
         healed: 0,
+        defenderHeals: defenderHeals.length ? defenderHeals : void 0,
         shieldGained: 0,
-        isCrit: hitReports.some((r) => r.includes("[CRIT!]")),
-        isMiss: false,
-        elementMult: 1,
+        isCrit: anyCrit || hitReports.some((r) => r.includes("[CRIT!]")),
+        isMiss: allMissed,
+        isBlocked: anyBlocked,
+        isArmorBreak: anyArmorBreak,
+        elementMult: elemMultSample,
         appliedEffects,
         message: `[\u0E23\u0E2D\u0E1A ${this.round}] \u2605 ${att.name} \u0E1B\u0E25\u0E14\u0E1B\u0E25\u0E48\u0E2D\u0E22\u0E17\u0E48\u0E32\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 [${att.signatureName}]! (${hitReports.join(", ")}) ${appliedEffects.join(" \xB7 ")}`
       });
@@ -25363,20 +33197,90 @@ var TeamBattleSession = class {
       turn: this.round,
       actorSide: att.side,
       actorName: att.name,
-      targetName: friendlyLiving.map((t) => t.name).join(", "),
+      targetName: sigCustomTargets || sigAntTargetName || friendlyLiving.map((t) => t.name).join(", "),
       actionType: "signature",
       actionName: att.signatureName,
-      damage: 0,
-      healed: 0,
-      shieldGained: 0,
+      skillElement: att.element,
+      targetScope: sigCustomScope,
+      targetHits: sigAntTargets.length ? sigAntTargets : void 0,
+      damage: sigAntDmg,
+      healed: sigQueenHeal,
+      shieldGained: sigQueenShield,
+      spChanged: sigSpChanged || void 0,
       isCrit: false,
       isMiss: false,
-      elementMult: 1,
+      elementMult: sigAntDmg > 0 ? sigAntElemMult : 1,
       appliedEffects,
       message: `[\u0E23\u0E2D\u0E1A ${this.round}] \u2605 ${att.name} \u0E1B\u0E25\u0E14\u0E1B\u0E25\u0E48\u0E2D\u0E22\u0E17\u0E48\u0E32\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 [${att.signatureName}]! ${appliedEffects.join(" \xB7 ")}`
     });
   }
+  /**
+   * คำนวณดาเมจหลักร่วมกันสำหรับ Normal / Skill / Signature ในโหมด 2v2 พร้อมตัวกันค่าผิดปกติ (NaN / ค่าติดลบ)
+   */
+  computeTeamHitDamage(att, def, baseAtkStat, defStats, attStats, skillMult, elemMult, isCrit, critMult, appliedEffects, extraIgnore, blockRes, attackElement) {
+    const K = heroes_default2.statFormula.defConstantK;
+    const resolvedBlock = blockRes ?? resolveBlockAndPierce(attStats.ab, defStats.block, {
+      canBlock: false,
+      defAbilityId: def.abilityId,
+      enableAbilities: this.options.enableAbilities
+    });
+    const pierce = resolvedBlock.pierce;
+    let effDef = Math.max(0, defStats.def * (1 - pierce));
+    if (extraIgnore) {
+      effDef *= Math.max(0, 1 - extraIgnore.extraIgnoreDefPct);
+      appliedEffects.push(extraIgnore.label);
+    }
+    if (isCrit && att.accessoryStats?.activeSet4pc?.includes("roaring_beast")) {
+      effDef *= 0.75;
+      appliedEffects.push("\u0E04\u0E33\u0E23\u0E32\u0E21\u0E1E\u0E22\u0E31\u0E04\u0E06\u0E4C 4 \u0E0A\u0E34\u0E49\u0E19: \u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E17\u0E30\u0E25\u0E38\u0E40\u0E01\u0E23\u0E32\u0E30 25% (Ignore DEF 25%)");
+    }
+    const safeAtk = Number.isFinite(baseAtkStat) ? Math.max(1, baseAtkStat) : 1;
+    const safeSkillMult = Number.isFinite(skillMult) ? Math.max(0, skillMult) : 1;
+    const baseDmg = Math.max(1, safeAtk * safeSkillMult * (K / (K + effDef)));
+    let adjCritMult = Number.isFinite(critMult) ? Math.max(0.5, critMult) : 1;
+    if (isCrit && this.options.enableAbilities && def.abilityId === "abominable_resilience") {
+      adjCritMult *= 0.65;
+      appliedEffects.push(`${def.name} [${def.abilityName}] \u0E01\u0E32\u0E22\u0E32\u0E2D\u0E2A\u0E39\u0E23\u0E2B\u0E34\u0E21\u0E30 \u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E04\u0E23\u0E34\u0E15\u0E34\u0E04\u0E2D\u0E25\u0E40\u0E2B\u0E25\u0E37\u0E2D 65%`);
+    }
+    const equipCombatMod = computeEquipmentCombatModifiers(
+      att.accessoryStats,
+      def.tribe,
+      def.size,
+      def.accessoryStats,
+      att.tribe,
+      att.size
+    );
+    if (equipCombatMod.damageMultiplier !== 1) {
+      for (const note of equipCombatMod.notes) {
+        if (!appliedEffects.includes(note)) appliedEffects.push(note);
+      }
+    }
+    let statusFireMult = 1;
+    const isFireHit = (attackElement ?? att.element) === "fire" || att.element === "fire";
+    if (this.options.enableSkillEffects && isFireHit) {
+      if (hasStatus2(def, "wine_mist")) {
+        statusFireMult *= 1.3;
+        if (!appliedEffects.includes("\u0E2A\u0E38\u0E23\u0E32\u0E15\u0E34\u0E14\u0E44\u0E1F (\u0E14\u0E32\u0E40\u0E21\u0E08\u0E44\u0E1F +30%)")) {
+          appliedEffects.push("\u0E2A\u0E38\u0E23\u0E32\u0E15\u0E34\u0E14\u0E44\u0E1F (\u0E14\u0E32\u0E40\u0E21\u0E08\u0E44\u0E1F +30%)");
+        }
+      }
+      if (hasStatus2(att, "fire_skin")) {
+        statusFireMult *= 1.2;
+        if (!appliedEffects.includes("\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E1E\u0E25\u0E34\u0E07 \u{1F525} (\u0E14\u0E32\u0E40\u0E21\u0E08\u0E44\u0E1F +20%)")) {
+          appliedEffects.push("\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E1E\u0E25\u0E34\u0E07 \u{1F525} (\u0E14\u0E32\u0E40\u0E21\u0E08\u0E44\u0E1F +20%)");
+        }
+      }
+    }
+    if (resolvedBlock.isBlocked) {
+      const blockNote = `\u{1F6E1}\uFE0F \u0E1A\u0E25\u0E47\u0E2D\u0E01\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 (-${Math.round(BLOCK_DAMAGE_REDUCTION_PCT * 100)}% \u0E14\u0E32\u0E40\u0E21\u0E08)`;
+      if (!appliedEffects.includes(blockNote)) appliedEffects.push(blockNote);
+    }
+    const rawDmg = baseDmg * (Number.isFinite(elemMult) ? elemMult : 1) * adjCritMult * resolvedBlock.blockDmgMult * statusFireMult * equipCombatMod.damageMultiplier;
+    const finalDmg = Number.isFinite(rawDmg) ? Math.max(0, Math.round(rawDmg)) : 0;
+    return { finalDmg };
+  }
   applyDamageToTarget(target, damage) {
+    if (!Number.isFinite(damage) || damage <= 0) return;
     if (target.shield > 0) {
       if (target.shield >= damage) {
         target.shield -= damage;
@@ -25427,14 +33331,46 @@ var TeamBattleSession = class {
     }
   }
   tickStatuses(f) {
-    for (const ef of f.effects) {
-      if (ef.type === "curse" || ef.type === "spirit_orb") continue;
-      if (ef.duration > 0) ef.duration--;
-    }
-    f.effects = f.effects.filter((ef) => ef.type === "curse" || ef.type === "spirit_orb" || ef.duration > 0);
+    f.effects = tickFighterEndOfTurnEffects(f.effects);
     if (!hasStatus2(f, "shield") && !hasStatus2(f, "golden_bell_shield")) f.shield = 0;
   }
+  captureSnapshot() {
+    const snapSquad = (s) => {
+      const firstLivingIdx = s.fighters.findIndex((f) => f.hp > 0);
+      return {
+        side: s.side,
+        activeIndex: firstLivingIdx >= 0 ? firstLivingIdx : 0,
+        swapCooldown: 0,
+        tribeResonance: s.tribeResonance ?? null,
+        fighters: s.fighters.map((f) => ({
+          id: f.id,
+          name: f.name,
+          rarity: f.rarity,
+          element: f.element,
+          role: f.role,
+          size: f.size || "M",
+          tribe: f.tribe || "beast",
+          level: f.level ?? 1,
+          stars: f.stars ?? 1,
+          hp: Math.max(0, f.hp),
+          maxHp: f.baseStats.maxHp,
+          sp: f.sp,
+          maxSp: f.baseStats.maxSp,
+          shield: f.shield,
+          gauge: f.gauge,
+          effects: cloneCleanEffects(f.effects),
+          reviveUsed: f.reviveUsed
+        }))
+      };
+    };
+    return {
+      teamA: snapSquad(this.squadA),
+      teamB: snapSquad(this.squadB),
+      winner: this.winner === "DRAW" ? "draw" : this.winner
+    };
+  }
   recordEvent(ev) {
+    ev.snapshot = this.captureSnapshot();
     this.logs.push(ev);
   }
   runToEnd() {

@@ -13,17 +13,23 @@
       "signatureName": "แส้ทมิฬสูบวิญญาณ",
       "signatureEffect": {
         "type": "lifesteal_pct",
-        "value": 0.20
+        "value": 0.2
       },
       "ability": {
         "id": "matter_absorbing_vine",
         "name": "เถาวัลย์ดูดกลืนมวลสาร",
         "description": "เมื่อโจมตีโดน มีโอกาส 60% ดูดซับพลังฟื้นฟู 4% Max HP และตัด SP ศัตรู -4 แต้ม",
-        "procChance": 0.60
+        "procChance": 0.6
       },
-      "defaultSkills": ["plant_s", "plant_m1", "martial_s", "trick_s"],
+      "defaultSkills": [
+        "plant_s",
+        "plant_m1",
+        "martial_s",
+        "trick_s"
+      ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "tribe": "spirit"
     },
     {
       "id": "toxic_sporeling",
@@ -39,7 +45,7 @@
       "signatureEffect": {
         "type": "poison",
         "duration": 2,
-        "chance": 0.70
+        "chance": 0.7
       },
       "ability": {
         "id": "spore_dispersion",
@@ -47,9 +53,15 @@
         "description": "เมื่อถูกโจมตี มีโอกาส 65% ปล่อยละอองพิษสะท้อนใส่ผู้โจมตี ทำให้ติดพิษ (2 เทิร์น)",
         "procChance": 0.65
       },
-      "defaultSkills": ["poison_s", "poison_m1", "trick_s", "earth_s"],
+      "defaultSkills": [
+        "poison_s",
+        "poison_m1",
+        "trick_s",
+        "earth_s"
+      ],
       "preferredRow": "mid",
-      "backlineChance": 0.40
+      "backlineChance": 0.4,
+      "tribe": "spirit"
     },
     {
       "id": "putrid_slime",
@@ -71,11 +83,17 @@
         "id": "viscous_elastic_body",
         "name": "กายเนื้อหยุ่นตัวดูดซับแรง",
         "description": "ได้รับ Block Rate +10% และมีโอกาส 60% ลดความเสียหายที่ได้รับลง 20%",
-        "procChance": 0.60
+        "procChance": 0.6
       },
-      "defaultSkills": ["earth_s", "earth_m2", "martial_s", "trick_s"],
+      "defaultSkills": [
+        "earth_s",
+        "earth_m2",
+        "martial_s",
+        "trick_s"
+      ],
       "preferredRow": "front",
-      "backlineChance": 0.05
+      "backlineChance": 0.05,
+      "tribe": "spirit"
     },
     {
       "id": "mist_droplet_blob",
@@ -97,11 +115,17 @@
         "id": "cleansing_water_mist",
         "name": "ไอน้ำชำระล้างจิต",
         "description": "ต้นเทิร์นมีโอกาส 60% ฟื้นฟู 5% Max HP และเพิ่ม FLEE +15 (1 เทิร์น)",
-        "procChance": 0.60
+        "procChance": 0.6
       },
-      "defaultSkills": ["water_s", "water_m1", "medical_s", "trick_s"],
+      "defaultSkills": [
+        "water_s",
+        "water_m1",
+        "medical_s",
+        "trick_s"
+      ],
       "preferredRow": "back",
-      "backlineChance": 0.25
+      "backlineChance": 0.25,
+      "tribe": "aquatic"
     },
     {
       "id": "cursed_wisp",
@@ -117,17 +141,23 @@
       "signatureEffect": {
         "type": "burn",
         "duration": 2,
-        "chance": 0.70
+        "chance": 0.7
       },
       "ability": {
         "id": "floating_spark",
         "name": "ประกายไฟล่องลอย",
         "description": "CRI Rate +10% คงที่ และเมื่อตีคริติคอล มีโอกาส 70% ทำให้ศัตรูติดเผาไหม้ (2 เทิร์น)",
-        "procChance": 0.70
+        "procChance": 0.7
       },
-      "defaultSkills": ["fire_s", "fire_m1", "trick_s", "martial_s"],
+      "defaultSkills": [
+        "fire_s",
+        "fire_m1",
+        "trick_s",
+        "martial_s"
+      ],
       "preferredRow": "mid",
-      "backlineChance": 0.60
+      "backlineChance": 0.6,
+      "tribe": "spirit"
     },
     {
       "id": "anomalous_rockling",
@@ -149,11 +179,17 @@
         "id": "resonance_rock_armor",
         "name": "เกล็ดหินสะท้อนคลื่น",
         "description": "ลดดาเมจ 5% คงที่ และเมื่อถูกโจมตี มีโอกาส 60% สะท้อนดาเมจกลับ 15%",
-        "procChance": 0.60
+        "procChance": 0.6
       },
-      "defaultSkills": ["earth_s", "earth_m2", "martial_s", "catalyst_s"],
+      "defaultSkills": [
+        "earth_s",
+        "earth_m2",
+        "martial_s",
+        "catalyst_s"
+      ],
       "preferredRow": "front",
-      "backlineChance": 0.05
+      "backlineChance": 0.05,
+      "tribe": "spirit"
     },
     {
       "id": "phantom_mandrake",
@@ -169,7 +205,7 @@
       "signatureEffect": {
         "type": "confusion",
         "duration": 2,
-        "chance": 0.60
+        "chance": 0.6
       },
       "ability": {
         "id": "haunting_resonator",
@@ -177,9 +213,15 @@
         "description": "เมื่อโจมตี มีโอกาส 55% ทำให้ศัตรูติดสถานะสับสน (1 เทิร์น) หรือสตัน (1 เทิร์น)",
         "procChance": 0.55
       },
-      "defaultSkills": ["plant_s", "plant_m1", "secret_s", "trick_s"],
+      "defaultSkills": [
+        "plant_s",
+        "plant_m1",
+        "secret_s",
+        "trick_s"
+      ],
       "preferredRow": "mid",
-      "backlineChance": 0.45
+      "backlineChance": 0.45,
+      "tribe": "spirit"
     },
     {
       "id": "shadow_parasite",
@@ -201,11 +243,17 @@
         "id": "shadow_infiltration",
         "name": "แทรกซึมใต้เงา",
         "description": "เจาะเกราะ AB +15% และเมื่อโจมตี มีโอกาส 60% ทำให้ศัตรูติดตาบอด (1 เทิร์น)",
-        "procChance": 0.60
+        "procChance": 0.6
       },
-      "defaultSkills": ["dark_s", "dark_m1", "trick_s", "martial_s"],
+      "defaultSkills": [
+        "dark_s",
+        "dark_m1",
+        "trick_s",
+        "martial_s"
+      ],
       "preferredRow": "mid",
-      "backlineChance": 0.60
+      "backlineChance": 0.6,
+      "tribe": "insect"
     },
     {
       "id": "caustic_acid_jelly",
@@ -221,7 +269,7 @@
       "signatureEffect": {
         "type": "vulnerable",
         "duration": 2,
-        "chance": 0.70
+        "chance": 0.7
       },
       "ability": {
         "id": "armor_melting_bile",
@@ -229,9 +277,15 @@
         "description": "เมื่อโจมตีโดน มีโอกาส 65% ลด DEF ศัตรูลง 20% (2 เทิร์น) และติดเปราะบาง (1 เทิร์น)",
         "procChance": 0.65
       },
-      "defaultSkills": ["poison_s", "poison_m1", "trick_m1", "martial_s"],
+      "defaultSkills": [
+        "poison_s",
+        "poison_m1",
+        "trick_m1",
+        "martial_s"
+      ],
       "preferredRow": "front",
-      "backlineChance": 0.15
+      "backlineChance": 0.15,
+      "tribe": "aquatic"
     },
     {
       "id": "gale_swarm_orb",
@@ -253,12 +307,1999 @@
         "id": "razor_wind_core",
         "name": "กระแสลมหมุนเฉือนเนื้อ",
         "description": "SPD +8 หน่วยคงที่ และเมื่อโจมตี มีโอกาส 60% กรีดแผลเลือดไหล (Bleed 2 เทิร์น)",
-        "procChance": 0.60
+        "procChance": 0.6
       },
-      "defaultSkills": ["wind_s", "wind_m1", "martial_s", "trick_s"],
+      "defaultSkills": [
+        "wind_s",
+        "wind_m1",
+        "martial_s",
+        "trick_s"
+      ],
       "preferredRow": "mid",
-      "backlineChance": 0.60
+      "backlineChance": 0.6,
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_coral_golem",
+      "name": "โกเลมปะการัง Void",
+      "rarity": "B",
+      "element": "water",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 36,
+      "agi": 34,
+      "sta": 68,
+      "signatureName": "ปราการปะการังวอยด์",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.22,
+        "duration": 2
+      },
+      "ability": {
+        "id": "coral_fortress_shell",
+        "name": "เกราะหินปะการังสมุทร",
+        "description": "BLOCK +10% · เมื่อถูกโจมตี มีโอกาส 45% ลดดาเมจที่ได้รับลง 15% และสะท้อนสถานะ [ช้า] 1 เทิร์น"
+      },
+      "defaultSkills": [
+        "water_s",
+        "water_m1",
+        "defense_s",
+        "defense_m1"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0,
+      "tribe": "aquatic"
+    },
+    {
+      "id": "abyssal_leech",
+      "name": "ปลิงก้นบึ้งดูดโลหิต Void",
+      "rarity": "B",
+      "element": "dark",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 54,
+      "agi": 50,
+      "sta": 34,
+      "signatureName": "เขี้ยวปลิงสูบวิญญาณ",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 2
+      },
+      "ability": {
+        "id": "abyssal_blood_siphon",
+        "name": "ดูดซับโลหิตก้นเหว",
+        "description": "ดูดเลือด +18% ของดาเมจที่ทำได้ และโจมตีมีโอกาส 35% ตัด SP เป้าหมาย -8"
+      },
+      "defaultSkills": [
+        "dark_s",
+        "dark_m1",
+        "poison_s",
+        "trick_s"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.7,
+      "tribe": "aquatic"
+    },
+    {
+      "id": "siren_jelly",
+      "name": "แมงกะพรุนไซเรน Void",
+      "rarity": "B",
+      "element": "poison",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 44,
+      "agi": 48,
+      "sta": 47,
+      "signatureName": "พิษเย้ายวนแห่งท้องทะเล",
+      "signatureEffect": {
+        "type": "poison",
+        "duration": 3
+      },
+      "ability": {
+        "id": "siren_toxin_veil",
+        "name": "ม่านพิษลวงตาไซเรน",
+        "description": "FLEE +10 · เมื่อถูกโจมตี มีโอกาส 45% ทำให้ผู้โจมตีติดพิษ (2 เทิร์น) หรือตาบอด (1 เทิร์น)"
+      },
+      "defaultSkills": [
+        "poison_s",
+        "poison_m1",
+        "trick_s",
+        "trick_m1"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.55,
+      "tribe": "aquatic"
+    },
+    {
+      "id": "storm_barnacle",
+      "name": "เพรียงพายุคลั่ง Void",
+      "rarity": "A",
+      "element": "lightning",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 42,
+      "agi": 35,
+      "sta": 71,
+      "signatureName": "เกราะประจุไฟฟ้าสมุทร",
+      "signatureEffect": {
+        "type": "paralysis",
+        "duration": 2
+      },
+      "ability": {
+        "id": "barnacle_static_carapace",
+        "name": "เปลือกเพรียงสถิตไฟฟ้า",
+        "description": "BLOCK +12% · เมื่อถูกโจมตี มีโอกาส 45% สะท้อนไฟฟ้าช็อตทำให้ผู้โจมตีติดอัมพาต (2 เทิร์น) และตัดเกจ -6"
+      },
+      "defaultSkills": [
+        "lightning_s",
+        "lightning_m1",
+        "defense_s",
+        "defense_m2"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0,
+      "tribe": "aquatic"
+    },
+    {
+      "id": "frost_sea_urchin",
+      "name": "เม่นทะเลหนามเหมันต์ Void",
+      "rarity": "A",
+      "element": "ice",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 64,
+      "agi": 42,
+      "sta": 39,
+      "signatureName": "พายุหนามน้ำแข็งบาดลึก",
+      "signatureEffect": {
+        "type": "slow",
+        "duration": 2
+      },
+      "ability": {
+        "id": "frost_spine_chill",
+        "name": "หนามเยือกแข็งทิ่มแทง",
+        "description": "เจาะเกราะ (Armor Break) +12% · โจมตีมีโอกาส 40% ทำให้เป้าหมายติดสถานะ [ช้า] 2 เทิร์น"
+      },
+      "defaultSkills": [
+        "ice_s",
+        "ice_m1",
+        "ice_m2",
+        "martial_m1"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.15,
+      "tribe": "aquatic"
+    },
+    {
+      "id": "cursed_piranha_swarm",
+      "name": "ฝูงปิรันยาต้องสาป Void",
+      "rarity": "A",
+      "element": "water",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 62,
+      "agi": 51,
+      "sta": 33,
+      "signatureName": "ฝูงเขี้ยวฉีกกระชาก",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 2
+      },
+      "ability": {
+        "id": "frenzy_bleed_swarm",
+        "name": "คลั่งคาวเลือดก้นสมุทร",
+        "description": "SPD +8 & CRI +10% · โจมตีมีโอกาส 45% ฉีกเป้าหมายให้ติด [เลือดออก] 2 เทิร์น"
+      },
+      "defaultSkills": [
+        "water_s",
+        "water_m1",
+        "martial_s",
+        "martial_m1"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.25,
+      "tribe": "aquatic"
+    },
+    {
+      "id": "trench_angler",
+      "name": "ปลานักตกเบ็ดร่องลึก Void",
+      "rarity": "A",
+      "element": "dark",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 54,
+      "agi": 46,
+      "sta": 47,
+      "signatureName": "แสงลวงกลืนสติเหวลึก",
+      "signatureEffect": {
+        "type": "confusion",
+        "duration": 2
+      },
+      "ability": {
+        "id": "abyssal_lure_drain",
+        "name": "โคมแสงลวงแห่งร่องสมุทร",
+        "description": "แม่นยำ (HIT) +12 · โจมตีมีโอกาส 45% สูบเกจเป้าหมาย -10 และลดพลังโจมตี 15% (2 เทิร์น)"
+      },
+      "defaultSkills": [
+        "dark_s",
+        "dark_m1",
+        "trick_s",
+        "catalyst_s"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.5,
+      "tribe": "aquatic"
+    },
+    {
+      "id": "maelstrom_wisp",
+      "name": "ดวงวิญญาณน้ำวนคลั่ง Void",
+      "rarity": "A",
+      "element": "water",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 43,
+      "agi": 52,
+      "sta": 50,
+      "signatureName": "กระแสน้ำวนคุ้มครอง",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.2,
+        "duration": 2
+      },
+      "ability": {
+        "id": "whirlpool_mist_regen",
+        "name": "หมอกวนสมุทรเยียวยา",
+        "description": "เมื่อเริ่มเทิร์น มีโอกาส 55% ฟื้นฟู 4% Max HP และฟื้น +5 SP ให้ตนเอง"
+      },
+      "defaultSkills": [
+        "water_s",
+        "water_m1",
+        "medical_s",
+        "medical_m1"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.75,
+      "tribe": "spirit"
+    },
+    {
+      "id": "ember_beetle",
+      "name": "ด้วงถ่านภูเขาไฟ Void",
+      "rarity": "B",
+      "element": "fire",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 55,
+      "agi": 42,
+      "sta": 44,
+      "signatureName": "ก้ามถ่านเพลิงปะทุ",
+      "signatureEffect": {
+        "type": "burn",
+        "duration": 2
+      },
+      "ability": {
+        "id": "ember_shell_heat",
+        "name": "กระดองถ่านคุกรุ่น",
+        "description": "CRI +8% · เปลือกแข็งสะสมความร้อนของภูเขาไฟ เสริมการโจมตีคริติคอลและติดเผาไหม้"
+      },
+      "defaultSkills": [
+        "fire_s",
+        "fire_m1",
+        "defense_s",
+        "martial_s"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "insect"
+    },
+    {
+      "id": "magma_ooze",
+      "name": "สไลม์ลาวาหลอมเหลว Void",
+      "rarity": "B",
+      "element": "fire",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 40,
+      "agi": 36,
+      "sta": 66,
+      "signatureName": "คลื่นหินหนืดกลืนเกราะ",
+      "signatureEffect": {
+        "type": "burn",
+        "duration": 2
+      },
+      "ability": {
+        "id": "molten_ooze_body",
+        "name": "กายาหินหนืดหลอมละลาย",
+        "description": "BLOCK +10% · เนื้อตัวเป็นลาวาหนืดช่วยดูดซับแรงกระแทกจากการโจมตี"
+      },
+      "defaultSkills": [
+        "fire_s",
+        "fire_m2",
+        "defense_m1",
+        "trick_s"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "spirit"
+    },
+    {
+      "id": "cinder_bat",
+      "name": "ค้างคาวควันอเวจี Void",
+      "rarity": "B",
+      "element": "dark",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 50,
+      "agi": 58,
+      "sta": 34,
+      "signatureName": "ม่านเถ้าถ่านพรางตา",
+      "signatureEffect": {
+        "type": "blind",
+        "duration": 2
+      },
+      "ability": {
+        "id": "ash_cloud_wing",
+        "name": "ปีกควันเถ้าถ่าน",
+        "description": "FLEE +12 · เคลื่อนไหวในม่านควันได้อย่างฉับไวและหลบหลีกการโจมตีได้ดี"
+      },
+      "defaultSkills": [
+        "dark_s",
+        "dark_m1",
+        "trick_s",
+        "martial_m1"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.6,
+      "tribe": "predator"
+    },
+    {
+      "id": "basalt_forge_golem",
+      "name": "โกเล็มหินหลอมเตาบรรพกาล Void",
+      "rarity": "A",
+      "element": "metal",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 46,
+      "agi": 33,
+      "sta": 74,
+      "signatureName": "ปราการศิลาบะซอลต์นิรันดร์",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.24,
+        "duration": 2
+      },
+      "ability": {
+        "id": "basalt_molten_core",
+        "name": "แกนหินบะซอลต์ทนทาน",
+        "description": "BLOCK +12% · โครงสร้างหินภูเขาไฟแข็งแกร่งช่วยปัดป้องการโจมตีต่อเนื่อง"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "metal_m2",
+        "defense_s",
+        "defense_m2"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0,
+      "tribe": "spirit"
+    },
+    {
+      "id": "pyre_wisp",
+      "name": "วิญญาณสะเก็ดเพลิงพิโรธ Void",
+      "rarity": "A",
+      "element": "fire",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 45,
+      "agi": 54,
+      "sta": 48,
+      "signatureName": "เปลวไฟศักดิ์สิทธิ์ต้องสาป",
+      "signatureEffect": {
+        "type": "burn",
+        "duration": 3
+      },
+      "ability": {
+        "id": "caldera_ember_regen",
+        "name": "ไอความร้อนหล่อเลี้ยงชีพ",
+        "description": "HIT +10 · เปลวไฟแห่งปล่องภูเขาไฟช่วยเสริมความแม่นยำและสนับสนุนคู่หูในแนวรบ"
+      },
+      "defaultSkills": [
+        "fire_s",
+        "fire_aoe",
+        "medical_s",
+        "catalyst_s"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.8,
+      "tribe": "spirit"
+    },
+    {
+      "id": "lava_scorpion",
+      "name": "แมงป่องหินหนืดพิษร้อน Void",
+      "rarity": "A",
+      "element": "poison",
+      "archetype": "VOID_ATK",
+      "role": "Assassin",
+      "str": 62,
+      "agi": 52,
+      "sta": 39,
+      "signatureName": "เหล็กไนพิษหลอมละลาย",
+      "signatureEffect": {
+        "type": "poison",
+        "duration": 3
+      },
+      "ability": {
+        "id": "magma_venom_sting",
+        "name": "พิษร้อนกัดกร่อนเกราะ",
+        "description": "เจาะเกราะ (Armor Break) +12% · เหล็กไนเคลือบหินหนืดแทรกซึมทำลายเกราะเป้าหมาย"
+      },
+      "defaultSkills": [
+        "poison_s",
+        "poison_m1",
+        "fire_m1",
+        "trick_m1"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.7,
+      "tribe": "insect"
+    },
+    {
+      "id": "obsidian_warden",
+      "name": "ผู้พิทักษ์เสาหินภูเขาไฟ Void",
+      "rarity": "S",
+      "element": "earth",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 48,
+      "agi": 46,
+      "sta": 66,
+      "signatureName": "โล่ศิลาผสานเปลวพิภพ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "obsidian_ward_aura",
+        "name": "ออร่าปราการออบซิเดียน",
+        "description": "BLOCK +10% & HIT +10 · เสาหินมีชีวิตที่คอยรักษาและเสริมเกราะคุ้มกันให้เสวียนอู่กลางปล่องภูเขาไฟ"
+      },
+      "defaultSkills": [
+        "earth_aoe",
+        "medical_aoe",
+        "defense_m2",
+        "catalyst_m1"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "tribe": "spirit"
+    },
+    {
+      "id": "crypt_skeleton_hound",
+      "name": "หมาล่าเนื้อโครงกระดูก Void",
+      "rarity": "A",
+      "element": "dark",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 68,
+      "agi": 52,
+      "sta": 42,
+      "signatureName": "เขี้ยวกระดูกฉีกวิญญาณ",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 2,
+        "chance": 0.75
+      },
+      "ability": {
+        "id": "crypt_hound_rend",
+        "name": "กรงเล็บสุสานกระหายเลือด",
+        "description": "CRI +10% · โจมตีรุนแรงพร้อมโอกาสสร้างบาดแผลเลือดไหล (Bleed) กัดกร่อนศัตรูแนวหน้า"
+      },
+      "defaultSkills": [
+        "dark_m1",
+        "dark_l",
+        "martial_m2",
+        "catalyst_m1"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.2,
+      "tribe": "beast"
+    },
+    {
+      "id": "styx_lantern_wraith",
+      "name": "ภูตตะเกียงแม่น้ำสติกซ์ Void",
+      "rarity": "A",
+      "element": "dark",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 52,
+      "agi": 58,
+      "sta": 50,
+      "signatureName": "โคมวิญญาณดับแสงเนตร",
+      "signatureEffect": {
+        "type": "blind",
+        "duration": 2,
+        "chance": 0.75
+      },
+      "ability": {
+        "id": "styx_lantern_haze",
+        "name": "หมอกตะเกียงสติกซ์",
+        "description": "HIT +12 · ปล่อยแสงตะเกียงลวงตาทำให้ศัตรูติดตาบอดและเสียจังหวะการออกสกิล"
+      },
+      "defaultSkills": [
+        "dark_m2",
+        "dark_aoe",
+        "trick_m2",
+        "catalyst_m1"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.55,
+      "tribe": "spirit"
+    },
+    {
+      "id": "cavern_crystal_golem",
+      "name": "โกเลมผลึกอเมทิสต์ใต้พิภพ Void",
+      "rarity": "A",
+      "element": "earth",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 44,
+      "agi": 38,
+      "sta": 80,
+      "signatureName": "ปราการผลึกม่วงสะท้อนพิภพ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "amethyst_carapace",
+        "name": "เกราะผลึกอเมทิสต์",
+        "description": "BLOCK +12% · โครงสร้างผลึกใต้พิภพช่วยดูดซับแรงปะทะและปกป้องแนวหลัง"
+      },
+      "defaultSkills": [
+        "earth_m2",
+        "earth_aoe",
+        "defense_m2",
+        "martial_m1"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "spirit"
+    },
+    {
+      "id": "underworld_fungus_shaman",
+      "name": "ชาแมนเห็ดเรืองแสงใต้ดิน Void",
+      "rarity": "A",
+      "element": "poison",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 46,
+      "agi": 52,
+      "sta": 62,
+      "signatureName": "ละอองเห็ดวิญญาณเยียวยา",
+      "signatureEffect": {
+        "type": "regen_pct",
+        "value": 0.08,
+        "duration": 2
+      },
+      "ability": {
+        "id": "luminous_spore_chant",
+        "name": "มนต์สปอร์เรืองแสง",
+        "description": "FLEE +8% · ขับขานมนต์ฟื้นฟูพวกพ้องใต้พิภพพร้อมปล่อยพิษสะสมใส่ผู้บุกรุก"
+      },
+      "defaultSkills": [
+        "poison_m1",
+        "poison_aoe",
+        "medical_l",
+        "medical_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.75,
+      "tribe": "spirit"
+    },
+    {
+      "id": "echo_cave_wyvern",
+      "name": "มังกรถ้ำคลื่นสะท้อน Void",
+      "rarity": "S",
+      "element": "psychic",
+      "archetype": "VOID_SPD",
+      "role": "Controller",
+      "str": 54,
+      "agi": 64,
+      "sta": 48,
+      "signatureName": "เสียงกรีดสะท้อนถ้ำทมิฬ",
+      "signatureEffect": {
+        "type": "silence",
+        "duration": 2,
+        "chance": 0.7
+      },
+      "ability": {
+        "id": "cavern_sonic_echo",
+        "name": "คลื่นสะท้อนห้วงลึก",
+        "description": "SPD +10 & HIT +10 · คลื่นเสียงก้องในถ้ำใต้ดินขัดขวางการใช้สกิลและสร้างความสับสน"
+      },
+      "defaultSkills": [
+        "psychic_m2",
+        "psychic_aoe",
+        "trick_l",
+        "catalyst_m2"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.65,
+      "tribe": "reptile"
+    },
+    {
+      "id": "soul_reaper_mantis",
+      "name": "ตั๊กแตนยมทูตเกี่ยววิญญาณ Void",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 66,
+      "agi": 66,
+      "sta": 38,
+      "signatureName": "เคียวเงาพิพากษาวิญญาณ",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "value": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "reaper_scythe_edge",
+        "name": "คมเคียวเกี่ยวจิต",
+        "description": "CRI +14% · ลอบพุ่งโจมตีแนวหลังด้วยความเร็วสูงพร้อมฉีกเกราะป้องกัน"
+      },
+      "defaultSkills": [
+        "metal_s",
+        "metal_m1",
+        "dark_m1",
+        "martial_m2"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.8,
+      "tribe": "insect"
+    },
+    {
+      "id": "tartarus_soul_priest",
+      "name": "นักบวชวิญญาณทาร์ทารัส Void",
+      "rarity": "S",
+      "element": "dark",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 48,
+      "agi": 54,
+      "sta": 68,
+      "signatureName": "พิธีกรรมโลหิตวิญญาณทาร์ทารัส",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.22,
+        "duration": 2
+      },
+      "ability": {
+        "id": "tartarus_ward_chant",
+        "name": "มนตราพิทักษ์ประตูทาร์ทารัส",
+        "description": "BLOCK +10% & FLEE +8% · นักบวชผู้คอยฟื้นฟูและเสริมเกราะคุ้มกันให้เซอร์เบอรัสหน้าประตูขุมนรก"
+      },
+      "defaultSkills": [
+        "dark_aoe",
+        "medical_aoe",
+        "defense_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "tribe": "spirit"
+    },
+    {
+      "id": "crimson_crystal_mite",
+      "name": "ไรคริสตัลแดง Void",
+      "rarity": "A",
+      "element": "earth",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 62,
+      "agi": 68,
+      "sta": 38,
+      "signatureName": "คมผลึกแดงทะลวงจุดตาย",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 2,
+        "chance": 0.75
+      },
+      "ability": {
+        "id": "crimson_shard_skitter",
+        "name": "เปลือกผลึกแดงว่องไว",
+        "description": "CRI +12% & SPD +8 · พุ่งลอบกัดแนวหลังด้วยเขี้ยวคริสตัลแดงพร้อมสร้างบาดแผลเลือดไหล"
+      },
+      "defaultSkills": [
+        "earth_m2",
+        "trick_l",
+        "martial_m2",
+        "catalyst_m1"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.75,
+      "tribe": "insect"
+    },
+    {
+      "id": "quarry_driller_mole",
+      "name": "ตุ่นเจาะหินเหมือง Void",
+      "rarity": "A",
+      "element": "metal",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 70,
+      "agi": 48,
+      "sta": 52,
+      "signatureName": "สว่านปฐพีทลายเหมือง",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "value": 0.22,
+        "duration": 2
+      },
+      "ability": {
+        "id": "quarry_drill_crush",
+        "name": "กรงเล็บสว่านเจาะศิลา",
+        "description": "ATK +10% · เจาะเกราะแนวหน้าด้วยกรงเล็บสว่านเหล็กแห่งเหมืองคริสตัล"
+      },
+      "defaultSkills": [
+        "metal_m1",
+        "metal_l",
+        "martial_l",
+        "catalyst_m1"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.15,
+      "tribe": "beast"
+    },
+    {
+      "id": "acid_sludge_golem",
+      "name": "โกเลมโคลนกรด Void",
+      "rarity": "A",
+      "element": "poison",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 46,
+      "agi": 36,
+      "sta": 84,
+      "signatureName": "บ่อกรดกลืนกินศิลา",
+      "signatureEffect": {
+        "type": "poison",
+        "duration": 3,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "corrosive_sludge_shell",
+        "name": "เปลือกโคลนกรดกัดกร่อน",
+        "description": "BLOCK +12% · โครงสร้างโคลนกรดเหนียวหนึบช่วยซับดาเมจและแพร่พิษใส่ผู้โจมตี"
+      },
+      "defaultSkills": [
+        "poison_m1",
+        "poison_aoe",
+        "defense_l",
+        "medical_m1"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "spirit"
+    },
+    {
+      "id": "crimson_vein_serpent",
+      "name": "อสรพิษสายแร่แดง Void",
+      "rarity": "A",
+      "element": "poison",
+      "archetype": "VOID_SPD",
+      "role": "Controller",
+      "str": 54,
+      "agi": 64,
+      "sta": 48,
+      "signatureName": "เขี้ยวสายแร่พิษสลายพลัง",
+      "signatureEffect": {
+        "type": "poison",
+        "duration": 3,
+        "chance": 0.8
+      },
+      "ability": {
+        "id": "crimson_vein_venom",
+        "name": "พิษสายแร่โลหิต",
+        "description": "HIT +12 & SPD +6 · พ่นหมอกพิษแร่แดงก่อกวนศัตรูจากแนวหลังอย่างต่อเนื่อง"
+      },
+      "defaultSkills": [
+        "poison_l",
+        "poison_aoe",
+        "trick_l",
+        "catalyst_m2"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.75,
+      "tribe": "reptile"
+    },
+    {
+      "id": "void_ore_hauler",
+      "name": "ยักษ์ลากแร่เพลิง Void",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 58,
+      "agi": 40,
+      "sta": 86,
+      "signatureName": "เตาหลอมแร่เพลิงพิโรธ",
+      "signatureEffect": {
+        "type": "burn",
+        "duration": 2,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "furnace_plate_armor",
+        "name": "เกราะเตาหลอมคริสตัล",
+        "description": "BLOCK +14% · แบกเตาหลอมคริสตัลเพลิงไว้บนหลัง ต้านทานการโจมตีแนวหน้าและเผาผลาญศัตรู"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_l",
+        "defense_l",
+        "defense_m2"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "beast"
+    },
+    {
+      "id": "prism_shard_wraith",
+      "name": "ภูตปริซึมคริสตัล Void",
+      "rarity": "S",
+      "element": "psychic",
+      "archetype": "VOID_SPD",
+      "role": "Controller",
+      "str": 56,
+      "agi": 66,
+      "sta": 50,
+      "signatureName": "ลำแสงปริซึมสะกดจิต",
+      "signatureEffect": {
+        "type": "silence",
+        "duration": 2,
+        "chance": 0.75
+      },
+      "ability": {
+        "id": "prismatic_refraction",
+        "name": "หักเหแสงผลึกมายา",
+        "description": "SPD +10 & FLEE +10% · ใช้เศษผลึกแดงหักเหคลื่นจิตเพื่อปิดผนึกสกิลศัตรู"
+      },
+      "defaultSkills": [
+        "psychic_l",
+        "psychic_aoe",
+        "trick_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.8,
+      "tribe": "spirit"
+    },
+    {
+      "id": "basilisk_brood_guard",
+      "name": "องครักษ์เกล็ดบาซิลิสก์ Void",
+      "rarity": "S",
+      "element": "poison",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 74,
+      "agi": 58,
+      "sta": 54,
+      "signatureName": "หอกเกล็ดพิษราชันย์",
+      "signatureEffect": {
+        "type": "poison",
+        "duration": 3,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "basilisk_scale_fury",
+        "name": "เกล็ดพิษองครักษ์",
+        "description": "CRI +14% & ATK +8% · องครักษ์สายเลือดอสรพิษผู้จงรักภักดีต่อราชันย์บาซิลิสก์ โจมตีทะลวงและแพร่พิษรุนแรง"
+      },
+      "defaultSkills": [
+        "poison_l",
+        "poison_m2",
+        "martial_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.45,
+      "tribe": "reptile"
+    },
+    {
+      "id": "dune_stalker_jackal",
+      "name": "หมาในทะเลทรายเงา Void",
+      "rarity": "A",
+      "element": "fire",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 66,
+      "agi": 72,
+      "sta": 40,
+      "signatureName": "เขี้ยวเพลิงทะเลทรายลอบสังหาร",
+      "signatureEffect": {
+        "type": "burn",
+        "duration": 2,
+        "chance": 0.8
+      },
+      "ability": {
+        "id": "dune_stalker_pounce",
+        "name": "ย่างก้าวเงาทราย",
+        "description": "CRI +14% & SPD +10 · นักล่ากลางทะเลทรายผู้พุ่งลอบกัดแนวหลังด้วยเขี้ยวเพลิง"
+      },
+      "defaultSkills": [
+        "fire_l",
+        "fire_m2",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.8,
+      "tribe": "predator"
+    },
+    {
+      "id": "sandstorm_scorpion",
+      "name": "แมงป่องพายุทราย Void",
+      "rarity": "A",
+      "element": "earth",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 74,
+      "agi": 52,
+      "sta": 54,
+      "signatureName": "เหล็กไนพายุทรายทะลวงเกราะ",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "value": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "sandstorm_carapace_sting",
+        "name": "หางศิลาพายุทราย",
+        "description": "ATK +12% · โจมตีแนวหน้าอย่างหนักหน่วงพร้อมเจาะเกราะศัตรูด้วยเหล็กไนทราย"
+      },
+      "defaultSkills": [
+        "earth_l",
+        "earth_aoe",
+        "martial_l",
+        "defense_m2"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.15,
+      "tribe": "insect"
+    },
+    {
+      "id": "mirage_sand_wraith",
+      "name": "ภูตภาพลวงตาทะเลทราย Void",
+      "rarity": "A",
+      "element": "psychic",
+      "archetype": "VOID_SPD",
+      "role": "Controller",
+      "str": 56,
+      "agi": 68,
+      "sta": 48,
+      "signatureName": "พายุภาพลวงตาดับวิสัยทัศน์",
+      "signatureEffect": {
+        "type": "blind",
+        "duration": 2,
+        "chance": 0.8
+      },
+      "ability": {
+        "id": "desert_mirage_veil",
+        "name": "ม่านภาพลวงตาทะเลทราย",
+        "description": "FLEE +12% & HIT +10 · ปั่นป่วนแนวรบด้วยภาพลวงตาทำให้ศัตรูโจมตีพลาดเป้า"
+      },
+      "defaultSkills": [
+        "psychic_l",
+        "psychic_aoe",
+        "trick_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.8,
+      "tribe": "spirit"
+    },
+    {
+      "id": "obsidian_anubis_guard",
+      "name": "องครักษ์ออบซิเดียน Void",
+      "rarity": "A",
+      "element": "metal",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 52,
+      "agi": 42,
+      "sta": 88,
+      "signatureName": "โล่ออบซิเดียนพิทักษ์สุสาน",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.28,
+        "duration": 2
+      },
+      "ability": {
+        "id": "obsidian_tomb_bulwark",
+        "name": "ปราการหินดำแห่งสุสาน",
+        "description": "BLOCK +14% · นักรบหินออบซิเดียนที่ยืนหยัดแนวหน้าและกางเกราะปกป้องกองทัพ"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "predator"
+    },
+    {
+      "id": "sun_scorched_mummy",
+      "name": "มัมมี่เพลิงสุริยัน Void",
+      "rarity": "S",
+      "element": "fire",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 68,
+      "agi": 58,
+      "sta": 60,
+      "signatureName": "ผ้าพันแผลเพลิงสาปสุริยัน",
+      "signatureEffect": {
+        "type": "burn",
+        "duration": 3,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "scorched_linen_curse",
+        "name": "คำสาปเพลิงสุริยันแผดเผา",
+        "description": "HIT +14 & ATK +8% · ปลดปล่อยเพลิงคำสาปเผาผลาญทั้งทีม 3v3 อย่างต่อเนื่อง"
+      },
+      "defaultSkills": [
+        "fire_l",
+        "fire_aoe",
+        "trick_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.6,
+      "tribe": "spirit"
+    },
+    {
+      "id": "sandstone_sphinx_sentinel",
+      "name": "สฟิงซ์ศิลาทราย Void",
+      "rarity": "S",
+      "element": "earth",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 56,
+      "agi": 40,
+      "sta": 92,
+      "signatureName": "ปราการสฟิงซ์พิทักษ์พีระมิด",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.3,
+        "duration": 2
+      },
+      "ability": {
+        "id": "sphinx_monolith_guard",
+        "name": "ศิลาทรายนิรันดร์",
+        "description": "BLOCK +16% · รูปสลักสฟิงซ์ต้องคำสาปผู้ยืนตระหง่านรับการโจมตีทุกทิศทางหน้าวิหาร"
+      },
+      "defaultSkills": [
+        "earth_l",
+        "earth_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "beast"
+    },
+    {
+      "id": "eclipse_solar_priest",
+      "name": "นักบวชสุริยคราส Void",
+      "rarity": "S",
+      "element": "light",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 52,
+      "agi": 60,
+      "sta": 72,
+      "signatureName": "บทสวดแสงสุริยคราสคุ้มภัย",
+      "signatureEffect": {
+        "type": "regen_pct",
+        "value": 0.1,
+        "duration": 2
+      },
+      "ability": {
+        "id": "eclipse_radiance_hymn",
+        "name": "มนต์สุริยคราสเยียวยา",
+        "description": "BLOCK +10% & FLEE +10% · คอยฟื้นฟูและเสริมเกราะคุ้มกันให้พญากริฟฟอนสุริยันและเหล่าองครักษ์"
+      },
+      "defaultSkills": [
+        "light_aoe",
+        "medical_aoe",
+        "defense_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "tribe": "spirit"
+    },
+    {
+      "id": "gale_harpy_raider",
+      "name": "ฮาร์ปีพายุลมกรด Void",
+      "rarity": "A",
+      "element": "wind",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 68,
+      "agi": 78,
+      "sta": 40,
+      "signatureName": "กรงเล็บลมกรดเฉือนเวหา",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 2,
+        "chance": 0.8
+      },
+      "ability": {
+        "id": "gale_harpy_dive",
+        "name": "โฉบเฉี่ยวกระแสลมกรด",
+        "description": "SPD +14 & CRI +12% · โฉบลงจากฟากฟ้าลอบโจมตีแนวหลังด้วยความเร็วเหนือสายลม"
+      },
+      "defaultSkills": [
+        "wind_l",
+        "wind_m2",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.85,
+      "tribe": "avian"
+    },
+    {
+      "id": "volt_imp_sparker",
+      "name": "ภูตประจุสายฟ้า Void",
+      "rarity": "A",
+      "element": "lightning",
+      "archetype": "VOID_SPD",
+      "role": "Controller",
+      "str": 58,
+      "agi": 72,
+      "sta": 48,
+      "signatureName": "คลื่นประจุอัสนีสะกดร่าง",
+      "signatureEffect": {
+        "type": "stun",
+        "duration": 1,
+        "chance": 0.65
+      },
+      "ability": {
+        "id": "volt_spark_discharge",
+        "name": "ประจุสายฟ้าป่วนระบบ",
+        "description": "SPD +10 & HIT +14 · ปลดปล่อยกระแสไฟฟ้ารบกวนแนวรบและทำให้ศัตรูชะงัก"
+      },
+      "defaultSkills": [
+        "lightning_l",
+        "lightning_aoe",
+        "trick_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.8,
+      "tribe": "spirit"
+    },
+    {
+      "id": "sky_golem_turbine",
+      "name": "โกเลมกังหันเวหา Void",
+      "rarity": "A",
+      "element": "metal",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 56,
+      "agi": 48,
+      "sta": 90,
+      "signatureName": "พายุหมุนกังหันเกราะศิลา",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.28,
+        "duration": 2
+      },
+      "ability": {
+        "id": "turbine_cyclone_shell",
+        "name": "เกราะพายุหมุนเวหา",
+        "description": "BLOCK +14% & FLEE +8% · โกเลมศิลาลอยฟ้าที่ใช้ใบพัดกังหันลมสร้างโล่พายุปกป้องทีม"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_aoe",
+        "defense_l",
+        "wind_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "spirit"
+    },
+    {
+      "id": "storm_cloud_wyvern",
+      "name": "มังกรเมฆพายุ Void",
+      "rarity": "A",
+      "element": "lightning",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 78,
+      "agi": 62,
+      "sta": 54,
+      "signatureName": "อัสนีบาตเมฆทมิฬทะลวงเกราะ",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "value": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "storm_wyvern_surge",
+        "name": "คลื่นอัสนีเมฆพายุ",
+        "description": "ATK +12% & CRI +10% · พ่นสายฟ้าแรงสูงเจาะทะลวงเกราะแนวหน้าอย่างดุดัน"
+      },
+      "defaultSkills": [
+        "lightning_l",
+        "lightning_aoe",
+        "martial_l",
+        "catalyst_m2"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.2,
+      "tribe": "reptile"
+    },
+    {
+      "id": "tempest_valkyrie_hawk",
+      "name": "เหยี่ยวอัศวินวายุ Void",
+      "rarity": "S",
+      "element": "wind",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 80,
+      "agi": 74,
+      "sta": 52,
+      "signatureName": "พายุใบมีดวายุพิพากษา",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 3,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "valkyrie_gale_edge",
+        "name": "ปีกคมใบมีดพายุ",
+        "description": "CRI +16% & SPD +10 · นักรบวิหคแห่งดินแดนลอยฟ้าผู้สาดคมวายุโจมตีหมู่รุนแรง"
+      },
+      "defaultSkills": [
+        "wind_l",
+        "wind_aoe",
+        "martial_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.55,
+      "tribe": "avian"
+    },
+    {
+      "id": "void_coil_sentinel",
+      "name": "หุ่นเสาอัสนี Void",
+      "rarity": "S",
+      "element": "lightning",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 60,
+      "agi": 44,
+      "sta": 96,
+      "signatureName": "ปราการขดลวดอัสนีทมิฬ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.32,
+        "duration": 2
+      },
+      "ability": {
+        "id": "void_tesla_barrier",
+        "name": "สนามพลังขดลวด Void",
+        "description": "BLOCK +16% · หุ่นผู้พิทักษ์แกนพลังงานสายฟ้าที่ดูดซับดาเมจและกางเกราะไฟฟ้าให้ทั้งทีม"
+      },
+      "defaultSkills": [
+        "lightning_l",
+        "lightning_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "spirit"
+    },
+    {
+      "id": "aether_wind_oracle",
+      "name": "ผู้หยั่งรู้สายลมเวหา Void",
+      "rarity": "S",
+      "element": "psychic",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 54,
+      "agi": 66,
+      "sta": 74,
+      "signatureName": "พรสายลมเวหาฟื้นคืนพลัง",
+      "signatureEffect": {
+        "type": "regen_pct",
+        "value": 0.1,
+        "duration": 2
+      },
+      "ability": {
+        "id": "aether_breeze_blessing",
+        "name": "มนต์สายลมศักดิ์สิทธิ์",
+        "description": "SPD +10 & FLEE +12% · นักบวชแห่งดินแดนลอยฟ้าผู้คอยฟื้นฟูและหนุนพลังให้ธันเดอร์เบิร์ด"
+      },
+      "defaultSkills": [
+        "psychic_aoe",
+        "medical_aoe",
+        "defense_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "tribe": "spirit"
+    },
+    {
+      "id": "frostbite_dire_wolf",
+      "name": "หมาป่าเหมันต์ Void",
+      "rarity": "A",
+      "element": "ice",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 72,
+      "agi": 80,
+      "sta": 42,
+      "signatureName": "เขี้ยวหิมะกัดกร่อนวิญญาณ",
+      "signatureEffect": {
+        "type": "freeze",
+        "duration": 1,
+        "chance": 0.6
+      },
+      "ability": {
+        "id": "frostbite_pack_fang",
+        "name": "เขี้ยวเหมันต์ลอบสังหาร",
+        "description": "CRI +14% & SPD +12 · พุ่งลอบกัดแนวหลังท่ามกลางหิมะพร้อมโอกาสแช่แข็งเหยื่อ"
+      },
+      "defaultSkills": [
+        "ice_l",
+        "ice_m2",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.85,
+      "tribe": "predator"
+    },
+    {
+      "id": "glacier_shard_crab",
+      "name": "ปูเกราะธารน้ำแข็ง Void",
+      "rarity": "A",
+      "element": "water",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 58,
+      "agi": 44,
+      "sta": 94,
+      "signatureName": "กระดองธารน้ำแข็งสะท้อนคลื่น",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.3,
+        "duration": 2
+      },
+      "ability": {
+        "id": "glacier_carapace_guard",
+        "name": "กระดองน้ำแข็งนิรันดร์",
+        "description": "BLOCK +15% · กางโล่ธารน้ำแข็งหนาแน่นรับการโจมตีแนวหน้าให้กองทัพ"
+      },
+      "defaultSkills": [
+        "water_l",
+        "water_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "aquatic"
+    },
+    {
+      "id": "blizzard_owl_mystic",
+      "name": "นกฮูกพายุหิมะ Void",
+      "rarity": "A",
+      "element": "ice",
+      "archetype": "VOID_SPD",
+      "role": "Controller",
+      "str": 60,
+      "agi": 74,
+      "sta": 50,
+      "signatureName": "พายุหิมะสะกดการเคลื่อนไหว",
+      "signatureEffect": {
+        "type": "freeze",
+        "duration": 1,
+        "chance": 0.65
+      },
+      "ability": {
+        "id": "blizzard_wing_chill",
+        "name": "ปีกพายุหิมะเยือกแข็ง",
+        "description": "HIT +14 & SPD +10 · พัดพายุหิมะแช่แข็งและก่อกวนจังหวะการออกสกิลของศัตรู"
+      },
+      "defaultSkills": [
+        "ice_l",
+        "ice_aoe",
+        "trick_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.8,
+      "tribe": "avian"
+    },
+    {
+      "id": "icicle_fang_boar",
+      "name": "หมูป่าเขี้ยวน้ำแข็ง Void",
+      "rarity": "A",
+      "element": "earth",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 82,
+      "agi": 58,
+      "sta": 60,
+      "signatureName": "เขี้ยวน้ำแข็งพุ่งชนทลายแนวหน้า",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "value": 0.28,
+        "duration": 2
+      },
+      "ability": {
+        "id": "icicle_tusk_charge",
+        "name": "พุ่งชนเขี้ยวน้ำแข็ง",
+        "description": "ATK +14% · พุ่งกระแทกแนวหน้าอย่างดุดันพร้อมทำลายเกราะป้องกัน"
+      },
+      "defaultSkills": [
+        "earth_l",
+        "earth_aoe",
+        "martial_l",
+        "catalyst_m2"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.15,
+      "tribe": "beast"
+    },
+    {
+      "id": "frozen_citadel_knight",
+      "name": "อัศวินเกราะน้ำแข็ง Void",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 64,
+      "agi": 46,
+      "sta": 100,
+      "signatureName": "ปราการเหมันต์พิทักษ์นคร",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.34,
+        "duration": 2
+      },
+      "ability": {
+        "id": "frozen_knight_bastion",
+        "name": "เกราะศิลาน้ำแข็งชั้นยอด",
+        "description": "BLOCK +18% · อัศวินผู้พิทักษ์นครเยือกแข็ง ยืนรับดาเมจแนวหน้าอย่างไม่หวั่นไหว"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_l",
+        "ice_aoe",
+        "defense_l"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "spirit"
+    },
+    {
+      "id": "permafrost_wraith",
+      "name": "ภูตน้ำแข็งนิรันดร์ Void",
+      "rarity": "S",
+      "element": "dark",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 70,
+      "agi": 70,
+      "sta": 58,
+      "signatureName": "คำสาปเหมันต์นิรันดร์ปิดผนึก",
+      "signatureEffect": {
+        "type": "silence",
+        "duration": 2,
+        "chance": 0.75
+      },
+      "ability": {
+        "id": "permafrost_chill_veil",
+        "name": "ม่านเยือกแข็งปิดผนึกสกิล",
+        "description": "HIT +16 & FLEE +10% · แผ่ไอเย็นมืดมิดปิดผนึกการใช้สกิลของทีมตรงข้าม"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "trick_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.65,
+      "tribe": "spirit"
+    },
+    {
+      "id": "glacial_frost_shaman",
+      "name": "ชาแมนเหมันต์ Void",
+      "rarity": "S",
+      "element": "ice",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 56,
+      "agi": 64,
+      "sta": 78,
+      "signatureName": "มนต์เหมันต์ฟื้นฟูและกางเกราะ",
+      "signatureEffect": {
+        "type": "regen_pct",
+        "value": 0.12,
+        "duration": 2
+      },
+      "ability": {
+        "id": "glacial_shaman_blessing",
+        "name": "พรผลึกน้ำแข็งเยียวยา",
+        "description": "BLOCK +12% & FLEE +10% · คอยฟื้นฟู HP และเสริมเกราะน้ำแข็งให้เวนดิโกและเยติ"
+      },
+      "defaultSkills": [
+        "ice_aoe",
+        "medical_aoe",
+        "defense_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_mirror_knight",
+      "name": "อัศวินกระจกสุญญากาศ Void",
+      "rarity": "S",
+      "element": "psychic",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 52,
+      "agi": 54,
+      "sta": 86,
+      "signatureName": "โล่กระจกสะท้อนสุญญากาศ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.28,
+        "duration": 2
+      },
+      "ability": {
+        "id": "mirror_aegis_guard",
+        "name": "เกราะกระจกสะท้อนจิต",
+        "description": "BLOCK +15% · ยืนหยัดแนวหน้าคอยรับความเสียหายแทนร่างแยกราชา Void"
+      },
+      "defaultSkills": [
+        "psychic_m2",
+        "psychic_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "spirit"
+    },
+    {
+      "id": "chronos_void_warden",
+      "name": "ผู้คุมกาลเวลาหยุดนิ่ง Void",
+      "rarity": "S",
+      "element": "dark",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 54,
+      "agi": 56,
+      "sta": 84,
+      "signatureName": "เข็มนาฬิกาสะกดกาลเวลา",
+      "signatureEffect": {
+        "type": "debuff_spd",
+        "value": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "stasis_hourglass",
+        "name": "นาฬิกาทรายหยุดนิ่ง",
+        "description": "DEF +12% · ชะลอความเร็วศัตรูและตัดเกจไม้ตายเพื่อคุมจังหวะสนามรบ"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "defense_l",
+        "trick_l"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.15,
+      "tribe": "spirit"
+    },
+    {
+      "id": "null_reaper_shade",
+      "name": "เงาเคียวไร้ลักษณ์ Void",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 66,
+      "agi": 74,
+      "sta": 54,
+      "signatureName": "เคียวสุญญากาศเฉือนมิติ",
+      "signatureEffect": {
+        "type": "backline_pierce",
+        "bonusMult": 0.3
+      },
+      "ability": {
+        "id": "null_blade_edge",
+        "name": "คมมีดไร้เงา",
+        "description": "CRI +14% & SPD +10% · พุ่งเจาะแนวหลังพร้อมแปะบาดแผลเลือดไหล"
+      },
+      "defaultSkills": [
+        "metal_m1",
+        "metal_l",
+        "metal_aoe",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.35,
+      "tribe": "spirit"
+    },
+    {
+      "id": "astral_rift_drake",
+      "name": "มังกรรอยแยกอวกาศ Void",
+      "rarity": "S",
+      "element": "dark",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 78,
+      "agi": 58,
+      "sta": 60,
+      "signatureName": "ลมหายใจรอยแยกอวกาศ",
+      "signatureEffect": {
+        "type": "curse",
+        "duration": 3
+      },
+      "ability": {
+        "id": "astral_breath_curse",
+        "name": "เปลวไฟรอยแยกมิติ",
+        "description": "ATK +12% · แผ่คำสาปอวกาศกัดกร่อนศัตรูทั้งแนวรบ"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "catalyst_l",
+        "martial_l"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.2,
+      "tribe": "mythic"
+    },
+    {
+      "id": "rift_weaver_mage",
+      "name": "ผู้ทอมนตร์แยกมิติ Void",
+      "rarity": "S",
+      "element": "psychic",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 60,
+      "agi": 68,
+      "sta": 62,
+      "signatureName": "ใยกระจกบิดเบือนสติ",
+      "signatureEffect": {
+        "type": "confusion",
+        "duration": 2
+      },
+      "ability": {
+        "id": "rift_mind_snare",
+        "name": "ม่านกระจกลวงตา",
+        "description": "HIT +15% · ป่วนจังหวะทีมศัตรูด้วยสถานะสับสนและใบ้สกิล"
+      },
+      "defaultSkills": [
+        "psychic_l",
+        "psychic_aoe",
+        "trick_l",
+        "trick_aoe"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.55,
+      "tribe": "spirit"
+    },
+    {
+      "id": "eclipse_void_seraph",
+      "name": "ทูตคราสสุญญากาศ Void",
+      "rarity": "S",
+      "element": "light",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 56,
+      "agi": 64,
+      "sta": 78,
+      "signatureName": "บทสวดสุญญากาศฟื้นฟูเงา",
+      "signatureEffect": {
+        "type": "team_heal_shield_cleanse",
+        "target": "all_allies",
+        "healPercent": 0.16,
+        "shield": 0.16,
+        "cleanse": 1,
+        "duration": 2
+      },
+      "ability": {
+        "id": "eclipse_seraph_choir",
+        "name": "ปีกคราสเยียวยาเงา",
+        "description": "FLEE +12% & BLOCK +10% · คอยฟื้นฟูและกางโล่ให้ร่างแยกราชา Void จากแนวหลัง"
+      },
+      "defaultSkills": [
+        "light_m2",
+        "light_aoe",
+        "medical_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.88,
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_king_echo",
+      "name": "เงาอวตารแห่งราชา Void",
+      "rarity": "SS",
+      "element": "neutral",
+      "archetype": "CERBERUS",
+      "role": "Striker",
+      "str": 88,
+      "agi": 68,
+      "sta": 74,
+      "signatureName": "พิพากษาแห่งความเงียบงัน",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.45,
+        "gaugeDrain": 25,
+        "duration": 1
+      },
+      "ability": {
+        "id": "sovereign_mirror_echo",
+        "name": "เงาสะท้อนจักรพรรดิว่างเปล่า",
+        "description": "ร่างแยกที่บรรจุพลัง 30% ของราชา Void · ทรงพลังทั้งการโจมตีหมู่ การตัดเกจไม้ตาย และคำสาปสุญญากาศ"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "psychic_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.25,
+      "tribe": "mythic"
+    },
+    {
+      "id": "nexus_aegis_colossus",
+      "name": "ยักษ์ศิลาแกนสุญญากาศ Void",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 56,
+      "agi": 52,
+      "sta": 90,
+      "signatureName": "ปราการแกนสุญญากาศสะท้อนภพ",
+      "signatureEffect": {
+        "type": "team_shield",
+        "target": "all_allies",
+        "value": 0.24,
+        "buffDef": 0.22,
+        "duration": 2
+      },
+      "ability": {
+        "id": "nexus_colossus_armor",
+        "name": "เกราะแกนโลหะนิรันดร์",
+        "description": "BLOCK +18% · ยักษ์เกราะเหล็กประจำบัลลังก์ กางโล่คุ้มกันราชา Void และสะท้อนแรงกระแทก"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "mythic"
+    },
+    {
+      "id": "void_abyssal_paladin",
+      "name": "อัศวินทมิฬแห่งบัลลังก์ Void",
+      "rarity": "S",
+      "element": "dark",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 60,
+      "agi": 56,
+      "sta": 86,
+      "signatureName": "โล่คำสาปราชองครักษ์ทมิฬ",
+      "signatureEffect": {
+        "type": "taunt",
+        "duration": 2
+      },
+      "ability": {
+        "id": "abyssal_paladin_oath",
+        "name": "คำสาบานราชองครักษ์",
+        "description": "DEF +15% · ดึงความสนใจศัตรูและแผ่คำสาปมืดใส่ผู้ที่กล้าแตะต้องบัลลังก์"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "defense_l",
+        "defense_m2"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "tribe": "spirit"
+    },
+    {
+      "id": "singularity_assassin",
+      "name": "เพชฌฆาตเอกฐานมิติ Void",
+      "rarity": "S",
+      "element": "psychic",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 68,
+      "agi": 78,
+      "sta": 54,
+      "signatureName": "คมมีดเอกฐานฉีกห้วงจิต",
+      "signatureEffect": {
+        "type": "backline_pierce",
+        "bonusMult": 0.32
+      },
+      "ability": {
+        "id": "singularity_step",
+        "name": "ก้าวข้ามมิติ",
+        "description": "SPD +14% & CRI +15% · ลอบเจาะแนวหลังด้วยความเร็วเหนือสายตาพร้อมแปะสับสน"
+      },
+      "defaultSkills": [
+        "psychic_l",
+        "psychic_aoe",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.35,
+      "tribe": "spirit"
+    },
+    {
+      "id": "eclipse_flame_wyrm",
+      "name": "พญามังกรเพลิงคราส Void",
+      "rarity": "S",
+      "element": "fire",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 82,
+      "agi": 60,
+      "sta": 60,
+      "signatureName": "ลมหายใจเพลิงคราสผลาญมิติ",
+      "signatureEffect": {
+        "type": "burn",
+        "duration": 3
+      },
+      "ability": {
+        "id": "eclipse_wyrm_inferno",
+        "name": "เปลวเพลิงคราสทมิฬ",
+        "description": "ATK +14% · แผดเผาศัตรูทั้งสนามและทลายเกราะป้องกันอย่างต่อเนื่อง"
+      },
+      "defaultSkills": [
+        "fire_l",
+        "fire_aoe",
+        "catalyst_l",
+        "martial_l"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.2,
+      "tribe": "mythic"
+    },
+    {
+      "id": "null_tempest_harbinger",
+      "name": "ผู้นำสารพายุสุญญากาศ Void",
+      "rarity": "S",
+      "element": "lightning",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 64,
+      "agi": 72,
+      "sta": 62,
+      "signatureName": "อัสนีสุญญากาศสยบเวลา",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.45,
+        "gaugeDrain": 18,
+        "duration": 1
+      },
+      "ability": {
+        "id": "harbinger_static_field",
+        "name": "สนามประจุหยุดนิ่ง",
+        "description": "HIT +15% · ป่วนจังหวะทีมศัตรูด้วยสตันและชะลอความเร็วทั้งสนาม"
+      },
+      "defaultSkills": [
+        "lightning_l",
+        "lightning_aoe",
+        "trick_l",
+        "trick_aoe"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.55,
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_oracle_archon",
+      "name": "มหาปุโรหิตสุญญากาศ Void",
+      "rarity": "S",
+      "element": "light",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 58,
+      "agi": 66,
+      "sta": 80,
+      "signatureName": "พรแห่งความเงียบงันนิรันดร์",
+      "signatureEffect": {
+        "type": "team_heal_cleanse_shield_def",
+        "target": "all_allies",
+        "healPercent": 0.18,
+        "cleanseAll": false,
+        "shield": 0.18,
+        "buffDef": 0.18,
+        "duration": 2
+      },
+      "ability": {
+        "id": "archon_void_hymn",
+        "name": "บทสวดแกนสุญญากาศ",
+        "description": "FLEE +12% & BLOCK +12% · คอยฟื้นฟู ล้างสถานะ และเสริมเกราะให้ราชา Void จากแนวหลัง"
+      },
+      "defaultSkills": [
+        "light_m2",
+        "light_aoe",
+        "medical_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.9,
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_king_awakening",
+      "name": "ราชา Void (ร่างจริงยังไม่สมบูรณ์)",
+      "rarity": "SS",
+      "element": "neutral",
+      "archetype": "CERBERUS",
+      "role": "Striker",
+      "str": 92,
+      "agi": 72,
+      "sta": 82,
+      "signatureName": "สุริยคราสลบสรรพสิ่ง",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.5,
+        "gaugeDrain": 30,
+        "duration": 1
+      },
+      "ability": {
+        "id": "unfinished_sovereign_void",
+        "name": "จักรพรรดิไร้ธาตุแห่งความว่างเปล่า",
+        "description": "ร่างจริงที่หลอมรวมพลังแล้ว 70% · เป็นธาตุปกติ (Neutral) ไร้จุดอ่อนแพ้ทางธาตุใดๆ และปลดปล่อยคลื่นสุริยคราสดูดกลืนเกจไม้ตายทั้งสนาม"
+      },
+      "defaultSkills": [
+        "martial_l",
+        "martial_aoe",
+        "trick_aoe",
+        "defense_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.2,
+      "tribe": "mythic"
     }
   ]
 }
-

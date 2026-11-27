@@ -2,6 +2,14 @@ import heroesData from '../data/heroes.json' with { type: 'json' };
 import skillsData from '../data/skills.json' with { type: 'json' };
 import elementsData from '../data/elements.json' with { type: 'json' };
 import enemiesData from '../data/enemies.json' with { type: 'json' };
+import type { BattleItemId } from './battle_items';
+import {
+  computeWandSkillAiMultiplier,
+  getWandDef,
+  getWandScaledStats,
+  shouldAutoTriggerWandCommand,
+  type ActiveWandBattleState,
+} from './wand_manager';
 import {
   type ElementId,
   type Rarity,
@@ -12,13 +20,59 @@ import {
   type TurnEvent,
   type CombatOptions,
   createFighter,
+  applyPlayerProfileCombatBonusesToFighter,
   getElementMultiplier,
   getEffectiveElement,
   getEffectiveStats,
   getSkillSpCost,
   getSignatureConfig,
+  getCleanseSmartProcBonus,
+  getDefenseLowHpProcBonus,
+  getHealSmartProcBonus,
+  computeAntiWasteContextMultiplier,
+  computeTacticalReadMultiplier,
+  applySmartSkillProbCaps,
+  computeBattleStanceMultiplier,
+  computeNatureSkillAiMultiplier,
+  shouldHoldSupportSignature,
+  BATTLE_STANCE_CONFIG,
+  buildSmartSkillReasonTag,
+  rollWeightedSkillSlot,
+  getPetNatureDef,
+  tryTriggerBattleHeldItem,
+  type AiIqTier,
+  type BattleStance,
+  type PetNatureId,
+  type WeightedSkillCandidate,
   hasActiveExclusiveShield,
+  getAntSwarmCount,
+  addAntSwarmStacks,
+  consumeAntSwarmStacks,
+  computeAntSwarmDamage,
+  getBeeSwarmCount,
+  addBeeSwarmStacks,
+  consumeBeeSwarmStacks,
+  executeBeeSwarmStings,
+  executeQueenBeeSignature,
+  replenishBeeSwarmAtTurnStart,
+  cloneCleanEffects,
+  runWithSelfBuffProtection,
+  applyEffectWithSelfBuffTracking,
+  tickFighterEndOfTurnEffects,
+  BLOCK_DAMAGE_REDUCTION_PCT,
+  CAMPAIGN_ENRAGE_WARN_TURN,
+  CAMPAIGN_ENRAGE_TURN,
+  type BlockResolutionResult,
+  canDefenderBlock,
+  resolveBlockAndPierce,
+  applyOnBlockAbilities,
+  isNegativeStatusType,
+  getSkillLevelDamageMultiplier,
+  getSkillLevelProcChanceBonus,
+  applyPostHitStatusReactions,
 } from './combat.ts';
+import { computeEquipmentCombatModifiers, computeEquipmentSkillProcBonus, type AccessoryStats } from './equipment_manager';
+import { computeTeamTribeResonance, type TribeResonanceBonus } from './pet_tribe';
 
 export type GridRow = 'front' | 'mid' | 'back';
 
@@ -33,23 +87,93 @@ export interface TeamFighterState extends FighterState {
   pos: GridCoord;
   roleAffinityActive: boolean;
   roleAffinityDesc: string;
+  roleStatusChanceBonus?: number;
+  roleHealShieldMult?: number;
+  tribeStatusResistPct?: number;
+  tribeStatusChanceBonus?: number;
+  tribeSignatureDmgMult?: number;
+  bossRushStatusImmune?: boolean;
 }
 
 export interface TeamSquadState {
   side: 'A' | 'B';
   fighters: TeamFighterState[];
   autoCastSignature: boolean;
+  queuedSignature?: boolean;
+  tribeResonance?: TribeResonanceBonus | null;
 }
 
 export interface TeamCombatOptions extends CombatOptions {
   teamAPositions?: GridCoord[];
   teamBPositions?: GridCoord[];
+  enableTribeResonance?: boolean;
+  bossRushMode?: boolean;
+  bossRushMaxRounds?: number;
+  bossRushBossHp?: number;
 }
 
 const HERO_MAP = new Map([...heroesData.heroes, ...enemiesData.enemies].map(h => [h.id, h]));
 const SKILL_MAP = new Map(skillsData.skills.map(s => [s.id, s]));
 
 export const ROW_PRIORITY: GridRow[] = ['front', 'mid', 'back'];
+export const ENEMY_VITALS_LOW_HP_RATIO = 0.35;
+export const ENEMY_VITALS_DEBUFF_THRESHOLD = 2;
+
+/** ปรับค่า backlineChance ให้เป็นทศนิยม [0, 1] เสมอ (กันพลาดกรณีใส่เป็นเปอร์เซ็นต์) */
+export function normalizeBacklineChance(raw?: number): number {
+  if (!raw || raw <= 0 || Number.isNaN(raw)) return 0;
+  if (raw > 1) return Math.min(1, raw / 100);
+  return raw;
+}
+
+/** นับจำนวนชนิดดีบัฟลบที่ศัตรูกำลังติดอยู่ */
+export function countEnemyNegativeDebuffs(f: FighterState): number {
+  const types = new Set<string>();
+  for (const eff of f.effects) {
+    if (isNegativeStatusType(eff.type)) {
+      types.add(eff.type);
+    }
+  }
+  return types.size;
+}
+
+/** ระบบจับสัญญาณชีพศัตรู: ค้นหาเป้าหมายที่ใกล้ตาย (HP <= 35%) หรือติดดีบัฟเยอะ (>= 2 ชนิด) */
+export function evaluateEnemyVitals(candidates: TeamFighterState[]): {
+  lowHpTarget: TeamFighterState | null;
+  heavyDebuffTarget: TeamFighterState | null;
+  bothTarget: TeamFighterState | null;
+} {
+  if (!candidates.length) {
+    return { lowHpTarget: null, heavyDebuffTarget: null, bothTarget: null };
+  }
+  const withMetrics = candidates.map((f) => ({
+    fighter: f,
+    hpRatio: f.hp / Math.max(1, f.baseStats.maxHp),
+    debuffCount: countEnemyNegativeDebuffs(f),
+  }));
+
+  const lowHpList = withMetrics
+    .filter((m) => m.hpRatio <= ENEMY_VITALS_LOW_HP_RATIO)
+    .sort((a, b) => a.hpRatio - b.hpRatio);
+
+  const debuffList = withMetrics
+    .filter((m) => m.debuffCount >= ENEMY_VITALS_DEBUFF_THRESHOLD)
+    .sort((a, b) => b.debuffCount - a.debuffCount || a.hpRatio - b.hpRatio);
+
+  const bothList = withMetrics
+    .filter(
+      (m) =>
+        m.hpRatio <= ENEMY_VITALS_LOW_HP_RATIO &&
+        m.debuffCount >= ENEMY_VITALS_DEBUFF_THRESHOLD
+    )
+    .sort((a, b) => a.hpRatio - b.hpRatio || b.debuffCount - a.debuffCount);
+
+  return {
+    lowHpTarget: lowHpList[0]?.fighter ?? null,
+    heavyDebuffTarget: debuffList[0]?.fighter ?? null,
+    bothTarget: bothList[0]?.fighter ?? null,
+  };
+}
 
 /**
  * คำนวณและมอบโบนัส Role Affinity เมื่อวางถูกแถวบนกระดาน 3x3:
@@ -67,29 +191,105 @@ export function applyRoleAffinityBonus(f: TeamFighterState): void {
 
   f.roleAffinityActive = false;
   f.roleAffinityDesc = '';
+  f.roleStatusChanceBonus = 0;
+  f.roleHealShieldMult = 1;
 
   if (role === 'Tank' && row === 'front') {
     f.roleAffinityActive = true;
     f.baseStats.def = Math.round(f.baseStats.def * 1.05);
+    f.baseStats.block += 5;
     f.roleAffinityDesc = 'Tank แนวหน้า (DEF +5%, Block +5%)';
   } else if (role === 'Striker' && row === 'front') {
     f.roleAffinityActive = true;
     f.baseStats.atk = Math.round(f.baseStats.atk * 1.04);
+    f.baseStats.ab += 4;
     f.roleAffinityDesc = 'Striker แนวหน้า (ATK +4%, AB +4%)';
   } else if (role === 'Assassin' && row === 'mid') {
     f.roleAffinityActive = true;
+    f.baseStats.cri += 4;
     f.baseStats.spd += 3;
     f.roleAffinityDesc = 'Assassin แถวกลาง (CRI +4%, SPD +3)';
   } else if (role === 'Controller' && (row === 'mid' || row === 'back')) {
     f.roleAffinityActive = true;
     f.baseStats.hit += 6;
+    f.roleStatusChanceBonus = 0.05;
     f.roleAffinityDesc = `Controller แถว${row === 'mid' ? 'กลาง' : 'หลัง'} (HIT +6, โอกาสสถานะ +5%)`;
   } else if (role === 'Supporter' && row === 'back') {
     f.roleAffinityActive = true;
+    f.roleHealShieldMult = 1.08;
     f.baseStats.maxSp += 5;
     f.sp = f.baseStats.maxSp;
     f.roleAffinityDesc = 'Supporter แถวหลัง (ฮีล/เกราะ +8%, Max SP +5)';
   }
+}
+
+/**
+ * คำนวณและมอบโบนัสพ้องเผ่าพันธุ์ (Tribe Resonance) ให้สมาชิกทีม 2v2:
+ * - Same-Tribe ×2: มอบโบนัสประจำเผ่านั้นทั้งทีม
+ * - Mixed Synergy: มอบ All Core Stats +3% เมื่อจับคู่คนละเผ่า
+ */
+export function applyTribeResonanceToSquad(squad: TeamSquadState): TribeResonanceBonus | null {
+  if (squad.fighters.length < 2) {
+    squad.tribeResonance = null;
+    return null;
+  }
+  const res = computeTeamTribeResonance(...squad.fighters.map(f => f.tribe));
+  squad.tribeResonance = res;
+  if (!res) return null;
+
+  for (const f of squad.fighters) {
+    if (res.hpMult !== 1) {
+      f.baseStats.maxHp = Math.round(f.baseStats.maxHp * res.hpMult);
+      f.hp = f.baseStats.maxHp;
+    }
+    if (res.atkMult !== 1) {
+      f.baseStats.atk = Math.round(f.baseStats.atk * res.atkMult);
+    }
+    if (res.defMult !== 1) {
+      f.baseStats.def = Math.round(f.baseStats.def * res.defMult);
+    }
+    if (res.spdMult !== 1) {
+      f.baseStats.spd = Math.round(f.baseStats.spd * res.spdMult * 10) / 10;
+    }
+    if (res.spdBonus) {
+      f.baseStats.spd += res.spdBonus;
+    }
+    if (res.spBonus) {
+      f.baseStats.maxSp += res.spBonus;
+      f.sp = f.baseStats.maxSp;
+    }
+    if (res.spRegenPerTurn) {
+      f.baseStats.spRegen += res.spRegenPerTurn;
+    }
+    if (res.criBonus) {
+      f.baseStats.cri += res.criBonus;
+    }
+    if (res.criDmgBonus) {
+      f.baseStats.criDmg += res.criDmgBonus;
+    }
+    if (res.abBonus) {
+      f.baseStats.ab += res.abBonus;
+    }
+    if (res.fleeBonus) {
+      f.baseStats.flee += res.fleeBonus;
+    }
+    if (res.hitBonus) {
+      f.baseStats.hit += res.hitBonus;
+    }
+    if (res.startGaugeBonus) {
+      f.gauge = Math.min(100, f.gauge + res.startGaugeBonus);
+    }
+    if (res.statusResistPct > 0) {
+      f.tribeStatusResistPct = (f.tribeStatusResistPct || 0) + res.statusResistPct;
+    }
+    if (res.statusChanceBonus > 0) {
+      f.tribeStatusChanceBonus = (f.tribeStatusChanceBonus || 0) + res.statusChanceBonus;
+    }
+    if (res.signatureDmgMult !== 1) {
+      f.tribeSignatureDmgMult = (f.tribeSignatureDmgMult ?? 1) * res.signatureDmgMult;
+    }
+  }
+  return res;
 }
 
 /**
@@ -102,9 +302,13 @@ export function createTeamFighter(
   customPos?: GridCoord,
   customSkills?: string[],
   level = 1,
-  stars = 1
+  stars = 1,
+  accessoryStats?: AccessoryStats | null,
+  natureId?: PetNatureId | null,
+  natureLevel = 1,
+  abilityLevel = 0
 ): TeamFighterState {
-  const baseF = createFighter(heroId, customSkills, level, stars);
+  const baseF = createFighter(heroId, customSkills, level, stars, accessoryStats, natureId, natureLevel, abilityLevel);
   const heroMeta = HERO_MAP.get(heroId);
 
   // กำหนดตำแหน่งเริ่มต้น หากผู้เล่นไม่ได้ระบุ ให้เลือกตาม preferredRow
@@ -131,6 +335,8 @@ function hasStatus(f: FighterState, type: string): boolean {
   return f.effects.some(e => e.type === type);
 }
 
+let activeSelfBuffActor2v2: FighterState | null = null;
+
 function applyEffectToTarget(
   target: FighterState,
   effect: {
@@ -144,6 +350,28 @@ function applyEffectToTarget(
   },
   enableAbilities = true
 ): string | null {
+  return applyEffectWithSelfBuffTracking(target, effect.type, activeSelfBuffActor2v2, () =>
+    applyEffectToTargetCore(target, effect, enableAbilities)
+  );
+}
+
+function applyEffectToTargetCore(
+  target: FighterState,
+  effect: {
+    type: string;
+    chance?: number;
+    value?: number;
+    duration?: number;
+    stacks?: number;
+    count?: number;
+    sourceId?: string;
+  },
+  enableAbilities = true
+): string | null {
+  // Boss Rush Titan Boss: ป้องกันสถานะผิดปกติและดีบัฟทุกชนิด 100%
+  if ((target as TeamFighterState).bossRushStatusImmune && isNegativeStatusType(effect.type, effect.value)) {
+    return `🛡️ ภูมิคุ้มกันบอสยักษ์: ป้องกันสถานะผิดปกติ [${effect.type}] 100%!`;
+  }
   if (enableAbilities && target.abilityId === 'omniscient_gaze' && !effect.type.startsWith('buff_') && effect.type !== 'shield' && effect.type !== 'cleanse' && effect.type !== 'heal_pct') {
     return `ภูมิคุ้มกันสถานะลบสมบูรณ์แบบ (${target.abilityName})`;
   }
@@ -165,6 +393,51 @@ function applyEffectToTarget(
   if (enableAbilities && (effect.type === 'root' || effect.type === 'slow') && target.abilityId === 'sky_rending_talons') {
     return `ภูมิคุ้มกันตรึงร่าง/สโลว์ (${target.abilityName})`;
   }
+  if (enableAbilities && effect.type === 'stone_curse' && target.abilityId === 'petrifying_earth_gaze') {
+    return `ภูมิคุ้มกันกลายเป็นหิน (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === 'confusion' && target.abilityId === 'trihead_discord_roar') {
+    return `ภูมิคุ้มกันสับสน (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === 'stun' || effect.type === 'paralysis') && target.abilityId === 'thunder_drum_resonance') {
+    return `ภูมิคุ้มกันสตัน/อัมพาต (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === 'freeze' && target.abilityId === 'arctic_gale_dominion') {
+    return `ภูมิคุ้มกันแช่แข็ง (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === 'poison' && target.abilityId === 'venomous_bee_hive') {
+    return `ภูมิคุ้มกันพิษ (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === 'blind' || effect.type === 'curse') && target.abilityId === 'eternal_eclipse_coil') {
+    return `ภูมิคุ้มกันตาบอด/คำสาป (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === 'silence' || effect.type === 'confusion') && target.abilityId === 'sacred_bestiary_seal') {
+    return `ภูมิคุ้มกันใบ้/สับสน (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === 'stone_curse' && target.abilityId === 'eternal_scarab_carapace') {
+    return `ภูมิคุ้มกันกลายเป็นหิน (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === 'silence' || effect.type === 'sleep') && target.abilityId === 'siren_tidal_lullaby') {
+    return `ภูมิคุ้มกันใบ้/หลับ (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === 'poison' || effect.type === 'curse') && target.abilityId === 'plague_absorbing_plumage') {
+    return `ภูมิคุ้มกันพิษ/คำสาป (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === 'root' && target.abilityId === 'living_fleece_sanctuary') {
+    return `ภูมิคุ้มกันตรึงร่าง (${target.abilityName})`;
+  }
+  if (enableAbilities && effect.type === 'poison' && target.abilityId === 'elixir_alchemy_glands') {
+    return `ภูมิคุ้มกันพิษ (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === 'poison' || effect.type === 'confusion') && target.abilityId === 'alicorn_purity_aura') {
+    return `ภูมิคุ้มกันพิษ/สับสน (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === 'silence' || effect.type === 'confusion') && target.abilityId === 'psychic_ant_colony') {
+    return `ภูมิคุ้มกันใบ้/สับสน (${target.abilityName})`;
+  }
+  if (enableAbilities && (effect.type === 'poison' || effect.type === 'curse') && target.abilityId === 'lord_of_flies_feast') {
+    return `ภูมิคุ้มกันพิษ/คำสาป (${target.abilityName})`;
+  }
   if (enableAbilities && target.abilityId === 'zen_mind' && !effect.type.startsWith('buff_') && effect.type !== 'shield' && effect.type !== 'cleanse' && effect.type !== 'heal_pct' && effect.type !== 'energy_coat' && effect.type !== 'golden_bell_shield' && effect.type !== 'elemental_ward' && effect.type !== 'iron_body' && effect.type !== 'iron_fortress') {
     if (Math.random() < 0.25) {
       return `จิตสงบนิ่ง ต้านทานสถานะลบ (${target.abilityName})`;
@@ -173,7 +446,7 @@ function applyEffectToTarget(
   if (effect.type === 'cleanse') {
     const count = effect.count ?? 1;
     const removed: string[] = [];
-    const debuffTypes = ['burn', 'poison', 'slow', 'blind', 'stun', 'freeze', 'root', 'confusion', 'bleed', 'taunt', 'sleep', 'silence', 'vulnerable', 'curse', 'paralysis', 'debuff_atk', 'debuff_def', 'debuff_spd', 'debuff_cri', 'debuff_hit'];
+    const debuffTypes = ['burn', 'poison', 'slow', 'blind', 'stun', 'freeze', 'root', 'confusion', 'bleed', 'taunt', 'sleep', 'silence', 'vulnerable', 'stone_curse', 'curse', 'paralysis', 'debuff_atk', 'debuff_def', 'debuff_spd', 'debuff_cri', 'debuff_hit'];
     for (let i = 0; i < count; i++) {
       const idx = target.effects.findIndex(e => debuffTypes.includes(e.type));
       if (idx !== -1) {
@@ -255,7 +528,34 @@ function applyEffectToTarget(
     return removedNames.length ? `สลายบัฟ [${removedNames.join(', ')}] ของเป้าหมาย!` : null;
   }
 
-  const hardCcTypes = ['stun', 'freeze', 'root', 'sleep'];
+  // Ability zen_mind: ต้านทานสถานะเชิงลบ 25%
+  const isNegativeStatus = isNegativeStatusType(effect.type, effect.value);
+  if (enableAbilities && target.abilityId === 'zen_mind' && isNegativeStatus) {
+    if (Math.random() < 0.25) {
+      return `จิตสงบนิ่ง ต้านทานสถานะลบ (${target.abilityName})`;
+    }
+  }
+
+  // พ้องเผ่าพันธุ์ Reptile ×2: ต้านทานสถานะผิดปกติ/ดีบัฟ +10%
+  const tribeResist = (target as TeamFighterState).tribeStatusResistPct || 0;
+  if (isNegativeStatus && tribeResist > 0 && Math.random() < tribeResist) {
+    return `ต้านทานสถานะ [${effect.type}] (${Math.round(tribeResist * 100)}% พ้องเผ่าเลื้อยคลาน/มังกร)`;
+  }
+
+  // 4-piece Set Bonus: Titan Granite (ต้านทานสถานะควบคุมผิดปกติ CC Resistance 35%)
+  if (
+    (effect.type === 'stun' || effect.type === 'paralysis' || effect.type === 'freeze' || effect.type === 'root' || effect.type === 'sleep' || effect.type === 'stone_curse') &&
+    target.accessoryStats?.activeSet4pc?.includes('titan_granite')
+  ) {
+    if (Math.random() < 0.35) {
+      return `ต้านทานสถานะ [${effect.type}] สำเร็จ (ปราการศิลาไททัน 4 ชิ้น 35%)`;
+    }
+  }
+
+  if (hasStatus(target, 'item_buff_purity') && isNegativeStatusType(effect.type, effect.value)) {
+    return `ต้านทานสถานะ [${effect.type}] ด้วยใบไม้ชำระมลทิน 🌿`;
+  }
+  const hardCcTypes = ['stun', 'freeze', 'root', 'sleep', 'stone_curse'];
   if (hardCcTypes.includes(effect.type)) {
     const resistChance = Math.min(0.9, target.ccResistStacks * skillsData.statusRules.ccResistancePerStack);
     if (Math.random() < resistChance) {
@@ -265,6 +565,10 @@ function applyEffectToTarget(
     target.ccResistTurns = skillsData.statusRules.ccResistanceDuration;
   }
 
+  const activeCasterHealShieldMult =
+    ((activeSelfBuffActor2v2 as TeamFighterState | null)?.roleHealShieldMult ?? 1) *
+    ((activeSelfBuffActor2v2 as TeamFighterState | null)?.natureHealShieldMult ?? 1);
+
   if (effect.type === 'shield') {
     if (hasStatus(target, 'vulnerable')) {
       return `เปราะบาง: ป้องกันการสร้างเกราะ!`;
@@ -273,7 +577,7 @@ function applyEffectToTarget(
       return `ไม่สามารถทับซ้อนกับเกราะวิชาป้องกันได้!`;
     }
     const val = effect.value ?? 0.15;
-    const shieldAmt = Math.round(target.baseStats.maxHp * val);
+    const shieldAmt = Math.round(target.baseStats.maxHp * val * activeCasterHealShieldMult);
     target.shield = (target.shield || 0) + shieldAmt;
     target.effects = target.effects.filter(e => e.type !== 'shield');
     target.effects.push({
@@ -285,8 +589,11 @@ function applyEffectToTarget(
   }
 
   if (effect.type === 'heal_pct') {
+    if (hasStatus(target, 'stone_curse')) {
+      return `กลายเป็นหิน 🗿 ระงับการฟื้นฟู HP!`;
+    }
     const val = effect.value ?? 0.10;
-    const healAmt = Math.round(target.baseStats.maxHp * val);
+    const healAmt = Math.round(target.baseStats.maxHp * val * activeCasterHealShieldMult);
     target.hp = Math.min(target.baseStats.maxHp, target.hp + healAmt);
     return `ฟื้นฟู HP +${healAmt}`;
   }
@@ -480,7 +787,7 @@ function applyEffectToTarget(
       return `ไม่สามารถทับซ้อนกับสกิลเกราะตนเองและเกราะอื่นๆ ได้!`;
     }
     const ratio = effect.value ?? (skillsData.statusRules as any).golden_bell_shield?.shieldHpPct ?? 0.50;
-    const sh = Math.round(target.baseStats.maxHp * ratio);
+    const sh = Math.round(target.baseStats.maxHp * ratio * activeCasterHealShieldMult);
     const dur = Math.min(2, effect.duration ?? 2);
     target.shield = sh;
     target.effects.push({ type: 'golden_bell_shield', value: ratio, duration: dur });
@@ -504,7 +811,7 @@ function applyEffectToTarget(
     const dur = effect.duration ?? 5;
     target.effects = target.effects.filter(e => e.type !== 'stun' && e.type !== 'paralysis');
     target.effects.push({ type: 'iron_body', duration: dur });
-    return `เข้าสู่สภาวะกายาเหล็ก 🦾 (DEF+50%, ลดดาเมจสุดท้าย 30%, CRI+40, SPD-50%, กันสตัน/อัมพาต 100% นาน ${dur} เทิร์น)`;
+    return `เข้าสู่สภาวะกายาเหล็ก 🦾 (DEF+50%, ลดดาเมจผู้ใช้เองลง 30%, CRI+40, SPD-50%, กันสตัน/อัมพาต 100% นาน ${dur} เทิร์น)`;
   }
 
   if (effect.type === 'iron_fortress') {
@@ -520,11 +827,70 @@ function applyEffectToTarget(
     return `ค่ายกลปราการเหล็ก 🏰 (ลดดาเมจที่ได้รับ -${Math.round(ratio * 100)}% นาน ${dur} เทิร์น)`;
   }
 
-  target.effects.push({
-    type: effect.type,
-    duration: effect.duration ?? 2,
-    value: effect.value,
-  });
+  if (effect.type === 'burn') {
+    const ex = target.effects.find(e => e.type === 'burn');
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 2);
+      const dotBaseHp = target.baseStats.maxHp >= 1_000_000 ? 50_000 : target.baseStats.maxHp;
+      const burstDmg = Math.max(1, Math.round(dotBaseHp * 0.03));
+      target.hp = Math.max(0, target.hp - burstDmg);
+      return `ติดเผาไหม้ซ้ำ (Ignite Burst -${burstDmg} HP!)`;
+    }
+    target.effects.push({ type: 'burn', duration: effect.duration ?? 2 });
+    return `ติดเผาไหม้ (${effect.duration ?? 2} เทิร์น)`;
+  }
+
+  if (effect.type === 'stone_curse') {
+    const ex = target.effects.find(e => e.type === 'stone_curse');
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 1);
+    } else {
+      target.effects.push({ type: 'stone_curse', duration: effect.duration ?? 1 });
+    }
+    return `กลายเป็นหิน 🗿 (ธาตุดิน ${effect.duration ?? 1} เทิร์น)`;
+  }
+
+  if (effect.type === 'fire_skin') {
+    const ex = target.effects.find(e => e.type === 'fire_skin');
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 2);
+    } else {
+      target.effects.push({ type: 'fire_skin', duration: effect.duration ?? 2 });
+    }
+    return `ผิวกายเพลิง 🔥 (ดาเมจไฟ+20% & เผาไหม้สะท้อน)`;
+  }
+
+  if (effect.type === 'ice_skin') {
+    const ex = target.effects.find(e => e.type === 'ice_skin');
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 2);
+    } else {
+      target.effects.push({ type: 'ice_skin', duration: effect.duration ?? 2 });
+    }
+    return `ผิวกายเหมันต์ 🧊 (DEF+20%, SPD-30% & แช่แข็งสะท้อน)`;
+  }
+
+  if (effect.type === 'berserk') {
+    const ex = target.effects.find(e => e.type === 'berserk');
+    if (ex) {
+      ex.duration = Math.max(ex.duration, effect.duration ?? 2);
+    } else {
+      target.effects.push({ type: 'berserk', duration: effect.duration ?? 2 });
+    }
+    return `คลั่งศึก 💢 (ATK+30%, SPD+20%, DEF-20%, HIT-10)`;
+  }
+
+  const existingEf = target.effects.find(e => e.type === effect.type);
+  if (existingEf) {
+    existingEf.duration = Math.max(existingEf.duration, effect.duration ?? 2);
+    if (effect.value !== undefined) existingEf.value = effect.value;
+  } else {
+    target.effects.push({
+      type: effect.type,
+      duration: effect.duration ?? 2,
+      value: effect.value,
+    });
+  }
   return `ติดสถานะ [${effect.type}] (${effect.duration ?? 2} เทิร์น)`;
 }
 
@@ -537,9 +903,20 @@ export class TeamBattleSession {
   public squadA: TeamSquadState;
   public squadB: TeamSquadState;
   public logs: TurnEvent[] = [];
+  public consumedHeldItems: Array<{ heroId: string; itemId: BattleItemId }> = [];
   public winner: 'A' | 'B' | 'DRAW' | null = null;
-  public options: Required<Omit<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB'>> &
-    Pick<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB'>;
+  public bossRushTotalDamage = 0;
+  public bossRushStaggerTriggers = 0;
+  public bossRushPhase: 1 | 2 | 3 = 1;
+  private bossRushBaseAtk = 0;
+  private bossRushLastStaggerRound = 0;
+  private bossRushPhaseHitCount = 0;
+  private bossRushStaggerActiveUntilRound = 0;
+  private campaignEnrageWarned = false;
+  private campaignEnrageTriggered = false;
+  public options: Required<Omit<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState'>> &
+    Pick<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState'>;
+  public wandStateA: ActiveWandBattleState | null = null;
 
   constructor(
     teamAHeroIds: string[],
@@ -547,12 +924,28 @@ export class TeamBattleSession {
     options: TeamCombatOptions = {}
   ) {
     const enableSkillEffects = options.enableSkillEffects ?? true;
+    const bossRushMode = Boolean(options.bossRushMode);
+    const bossRushMaxRounds = options.bossRushMaxRounds ?? 10;
+    const bossRushBossHp = options.bossRushBossHp ?? 999_999_999;
     this.options = {
-      maxTurns: options.maxTurns ?? 50,
+      maxTurns: bossRushMode ? bossRushMaxRounds : (options.maxTurns ?? 50),
       enableSkillEffects,
       enableSameElementBonus: options.enableSameElementBonus ?? enableSkillEffects,
       enableAbilities: options.enableAbilities ?? enableSkillEffects,
+      enableTribeResonance: options.enableTribeResonance ?? true,
+      aiIqA: options.aiIqA ?? 3,
+      aiIqB: options.aiIqB ?? (bossRushMode ? 3 : 2),
+      battleStanceA: options.battleStanceA ?? 'balanced',
+      battleStanceB: options.battleStanceB ?? 'balanced',
+      enableSmartSwapA: options.enableSmartSwapA ?? false,
+      enableSmartSwapB: options.enableSmartSwapB ?? false,
+      enableCampaignEnrage: options.enableCampaignEnrage ?? false,
+      campaignEnrageWarnTurn: options.campaignEnrageWarnTurn ?? CAMPAIGN_ENRAGE_WARN_TURN,
+      campaignEnrageTurn: options.campaignEnrageTurn ?? CAMPAIGN_ENRAGE_TURN,
       forcedElementAdvantage: options.forcedElementAdvantage ?? 'actual',
+      bossRushMode,
+      bossRushMaxRounds,
+      bossRushBossHp,
       teamAPositions: options.teamAPositions,
       teamBPositions: options.teamBPositions,
       customSkillsA: options.customSkillsA,
@@ -563,22 +956,40 @@ export class TeamBattleSession {
       teamBStars: options.teamBStars,
       skillLevelsA: options.skillLevelsA,
       skillLevelsB: options.skillLevelsB,
+      accessoryStatsA: options.accessoryStatsA,
+      accessoryStatsB: options.accessoryStatsB,
+      teamANatures: options.teamANatures,
+      teamANatureLevels: options.teamANatureLevels,
+      teamAAbilityLevels: options.teamAAbilityLevels,
+      playerProfileCombatBonuses: options.playerProfileCombatBonuses,
+      teamBNatures: options.teamBNatures,
+      teamAHeldItems: options.teamAHeldItems,
+      teamAWandState: options.teamAWandState,
     };
+    this.wandStateA = options.teamAWandState ? { ...options.teamAWandState } : null;
 
     this.squadA = {
       side: 'A',
       autoCastSignature: true,
-      fighters: teamAHeroIds.map((id, idx) =>
-        createTeamFighter(
+      fighters: teamAHeroIds.map((id, idx) => {
+        const tf = createTeamFighter(
           id,
           'A',
           idx,
           this.options.teamAPositions?.[idx],
           this.options.customSkillsA?.[idx],
           this.options.teamALevels?.[idx] ?? 1,
-          this.options.teamAStars?.[idx] ?? 1
-        )
-      ),
+          this.options.teamAStars?.[idx] ?? 1,
+          this.options.accessoryStatsA?.[idx],
+          this.options.teamANatures?.[idx],
+          this.options.teamANatureLevels?.[idx] ?? 1,
+          this.options.teamAAbilityLevels?.[idx] ?? 0
+        );
+        applyPlayerProfileCombatBonusesToFighter(tf, this.options.playerProfileCombatBonuses);
+        tf.heldItemId = this.options.teamAHeldItems?.[idx] ?? null;
+        tf.heldItemUsed = false;
+        return tf;
+      }),
     };
 
     this.squadB = {
@@ -592,10 +1003,43 @@ export class TeamBattleSession {
           this.options.teamBPositions?.[idx],
           this.options.customSkillsB?.[idx],
           this.options.teamBLevels?.[idx] ?? 1,
-          this.options.teamBStars?.[idx] ?? 1
+          this.options.teamBStars?.[idx] ?? 1,
+          this.options.accessoryStatsB?.[idx],
+          this.options.teamBNatures?.[idx]
         )
       ),
     };
+
+    if (this.options.enableTribeResonance) {
+      applyTribeResonanceToSquad(this.squadA);
+      applyTribeResonanceToSquad(this.squadB);
+    }
+
+    // เริ่มไฟต์: ตรวจสอบลูกอมเปิดจังหวะ (Battle Held Candies)
+    for (const f of this.squadA.fighters) {
+      tryTriggerBattleHeldItem(f, 'battle_start', this.consumedHeldItems);
+    }
+
+    if (this.options.enableAbilities) {
+      for (const sq of [this.squadA, this.squadB]) {
+        for (const f of sq.fighters) {
+          if (f.abilityId === 'psychic_ant_colony') {
+            addAntSwarmStacks(f, 1);
+          }
+          if (f.abilityId === 'venomous_bee_hive') {
+            addBeeSwarmStacks(f, 3);
+          }
+        }
+      }
+    }
+
+    if (this.options.bossRushMode && this.squadB.fighters[0]) {
+      const boss = this.squadB.fighters[0];
+      this.bossRushBaseAtk = boss.baseStats.atk;
+      boss.baseStats.maxHp = this.options.bossRushBossHp;
+      boss.hp = this.options.bossRushBossHp;
+      boss.bossRushStatusImmune = true;
+    }
   }
 
   public getLivingFighters(squad: TeamSquadState): TeamFighterState[] {
@@ -626,18 +1070,27 @@ export class TeamBattleSession {
     return null;
   }
 
+  /** แท็กเหตุผลการเลือกเป้าหมาย (เช่น จับสัญญาณชีพ) สำหรับแนบลง Combat Log */
+  private lastTargetReasonTag = '';
+
+  public getLastTargetReasonTag(): string {
+    return this.lastTargetReasonTag;
+  }
+
   /**
-   * ระบบเลือกเป้าหมายตามกฎ:
-   * 1. Single Target ปกติ: เล็งแถวหน้าสุดที่ยังมีชีวิต
-   * 2. Backline Infiltration: Assassin (60%), Controller (40%), Supporter (25%) มีโอกาสข้ามไปตีแถวหลัง
-   * 3. Row Cleave: เล็งศัตรูทั้งหมดในแถวหน้าสุด
-   * 4. Full AOE: เล็งศัตรูทุกคนในสนาม
-   * 5. Team Support: เล็งพันธมิตรทุกคน
+   * ระบบเลือกเป้าหมายตามกฎแถว + บทบาท + จับสัญญาณชีพศัตรู:
+   * 0. Taunt (ยั่วยุ): บังคับตีผู้ยั่วยุเสมอ (ชนะทุกกฎ)
+   * 1. Tank (โดยเฉพาะแถวหน้า): ตีแถวหน้าสุดที่ยังมีชีวิต (front -> mid -> back) ทุกกรณี
+   * 2. Striker แถวหน้า: ตีแถวหน้าสุด และมีโอกาสโจมตีแถวกลาง (20% พื้นฐาน / จับสัญญาณชีพแถวกลาง: ใกล้ตาย 55%, ดีบัฟเยอะ 40%, ทั้งคู่ 70%)
+   * 3. Assassin แถวกลาง: จับสัญญาณชีพศัตรูทุกแถว (ใกล้ตาย 70%, ดีบัฟเยอะ 45%) ก่อนตกไปใช้ backlineChance เดิม
+   * 4. Controller แถวกลาง/หลัง: จับสัญญาณชีพเฉพาะแถวกลาง+หลัง (ใกล้ตาย 55%, ดีบัฟเยอะ 40%, ทั้งคู่ 65%) ก่อนตกไปใช้ backlineChance เดิม
+   * 5. ตำแหน่งและอาชีพอื่น (กลาง/หลัง): ใช้สัดส่วน backlineChance เดิม -> แถวหน้าสุดที่ยังมีชีวิต
    */
   public selectTargets(
     attacker: TeamFighterState,
     targetScope: string = 'single_enemy'
   ): TeamFighterState[] {
+    this.lastTargetReasonTag = '';
     const opposingSquad = this.getOpposingSquad(attacker.side);
     const friendlySquad = this.getLivingSquad(attacker.side);
     const livingEnemies = this.getLivingFighters(opposingSquad);
@@ -659,7 +1112,7 @@ export class TeamBattleSession {
       return livingEnemies.filter(f => f.pos.row === frontRow);
     }
 
-    // Single Target: ตรวจสอบสถานะยั่วยุ (Taunt) ก่อน
+    // 0. Single Target: ตรวจสอบสถานะยั่วยุ (Taunt) ก่อนเสมอ
     const tauntEff = attacker.effects.find(e => e.type === 'taunt');
     if (tauntEff) {
       if (tauntEff.sourceId) {
@@ -669,9 +1122,144 @@ export class TeamBattleSession {
       if (livingEnemies.length > 0) return [livingEnemies[0]];
     }
 
-    // Single Target: ตรวจสอบโอกาสเจาะแนวหลัง (Backline Infiltration)
+    const pickFrontmostTarget = (): TeamFighterState[] => {
+      const frontRow = this.getFrontmostLivingRow(opposingSquad);
+      const rowEnemies = livingEnemies.filter(f => f.pos.row === frontRow);
+      if (rowEnemies.length > 0) {
+        const sameCol = rowEnemies.find(f => f.pos.col === attacker.pos.col);
+        if (sameCol) return [sameCol];
+        rowEnemies.sort((a, b) => a.hp - b.hp);
+        return [rowEnemies[0]];
+      }
+      return [livingEnemies[0]];
+    };
+
     const heroMeta = HERO_MAP.get(attacker.id);
-    const backlineChance = heroMeta?.backlineChance ?? 0;
+    const role = heroMeta?.role || '';
+    const row = attacker.pos.row;
+    const aiIq: AiIqTier = attacker.side === 'A' ? this.options.aiIqA : this.options.aiIqB;
+    const iqTargetScale = aiIq <= 1 ? 0 : aiIq === 2 ? 0.5 : 1.0;
+    const natureExecBonus = attacker.natureId ? (getPetNatureDef(attacker.natureId).ai.executeTargetBonus ?? 0) : 0;
+
+    const findWeakElementTarget = (pool: TeamFighterState[]): TeamFighterState | null => {
+      if (!attacker.element || attacker.element === 'neutral') return null;
+      const weak = pool.filter(
+        e =>
+          getElementMultiplier(
+            attacker.element,
+            getEffectiveElement(e),
+            attacker.side,
+            this.options.forcedElementAdvantage
+          ) > 1.0
+      );
+      if (weak.length === 0) return null;
+      weak.sort((a, b) => a.hp - b.hp);
+      return weak[0];
+    };
+
+    // 1. Tank (แถวหน้า / ทุกแถว): โจมตีแถวหน้าสุดที่มีชีวิตทุกกรณี
+    if (role === 'Tank') {
+      return pickFrontmostTarget();
+    }
+
+    // 2. Striker แถวหน้า: ตีแถวหน้า และมีโอกาสโจมตีแถวกลาง + จับสัญญาณชีพแถวกลาง + อ่านธาตุ (เฉพาะหน้า/กลาง)
+    if (row === 'front' && role === 'Striker') {
+      const midEnemies = livingEnemies.filter(f => f.pos.row === 'mid');
+      if (midEnemies.length > 0) {
+        const vitals = evaluateEnemyVitals(midEnemies);
+        if (vitals.bothTarget && Math.random() < 0.70) {
+          this.lastTargetReasonTag = '🎯 [จับสัญญาณชีพ: ปิดฉากแนวกลาง]';
+          return [vitals.bothTarget];
+        }
+        if (vitals.lowHpTarget && Math.random() < 0.55) {
+          this.lastTargetReasonTag = '🎯 [จับสัญญาณชีพ: ปิดฉากแนวกลาง]';
+          return [vitals.lowHpTarget];
+        }
+        if (vitals.heavyDebuffTarget && Math.random() < 0.40) {
+          this.lastTargetReasonTag = '🎯 [จับสัญญาณชีพ: ซ้ำเติมแนวกลาง]';
+          return [vitals.heavyDebuffTarget];
+        }
+      }
+      if (iqTargetScale > 0) {
+        const reachablePool = livingEnemies.filter(f => f.pos.row === 'front' || f.pos.row === 'mid');
+        const weakTarget = findWeakElementTarget(reachablePool);
+        if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
+          this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
+          return [weakTarget];
+        }
+      }
+      if (midEnemies.length > 0 && Math.random() < 0.20) {
+        const sameColMid = midEnemies.find(f => f.pos.col === attacker.pos.col);
+        if (sameColMid) return [sameColMid];
+        midEnemies.sort((a, b) => a.hp - b.hp);
+        return [midEnemies[0]];
+      }
+      return pickFrontmostTarget();
+    }
+
+    // 3. Assassin แถวกลาง: จับสัญญาณชีพศัตรูทุกแถว -> ตัดกำลังซัพพอร์ต (25%) -> ล่าธาตุแพ้ทาง (35%)
+    if (row === 'mid' && role === 'Assassin') {
+      const vitals = evaluateEnemyVitals(livingEnemies);
+      const execTarget = vitals.bothTarget || vitals.lowHpTarget;
+      if (execTarget && Math.random() < Math.min(0.95, 0.70 + natureExecBonus)) {
+        this.lastTargetReasonTag = '🩸 [จับสัญญาณชีพ: ล่าปิดฉาก]';
+        return [execTarget];
+      }
+      if (vitals.heavyDebuffTarget && Math.random() < 0.45) {
+        this.lastTargetReasonTag = '🩸 [จับสัญญาณชีพ: ล่าซ้ำเติม]';
+        return [vitals.heavyDebuffTarget];
+      }
+      if (iqTargetScale > 0) {
+        const enemySupporters = livingEnemies.filter(e => HERO_MAP.get(e.id)?.role === 'Supporter');
+        if (enemySupporters.length > 0 && Math.random() < Math.min(0.85, (0.25 + natureExecBonus) * iqTargetScale)) {
+          enemySupporters.sort((a, b) => a.hp - b.hp);
+          this.lastTargetReasonTag = '🗡️ [ตัดกำลัง: ล่าสายซัพพอร์ต]';
+          return [enemySupporters[0]];
+        }
+        const weakTarget = findWeakElementTarget(livingEnemies);
+        if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
+          this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
+          return [weakTarget];
+        }
+      }
+    }
+
+    // 4. Controller แถวกลางหรือหลัง: จับสัญญาณชีพเฉพาะแถวกลาง + แถวหลัง -> ล่าธาตุแพ้ทาง (35%)
+    if ((row === 'mid' || row === 'back') && role === 'Controller') {
+      const midBackEnemies = livingEnemies.filter(f => f.pos.row === 'mid' || f.pos.row === 'back');
+      if (midBackEnemies.length > 0) {
+        const vitals = evaluateEnemyVitals(midBackEnemies);
+        if (vitals.bothTarget && Math.random() < 0.65) {
+          this.lastTargetReasonTag = '🔮 [จับสัญญาณชีพ: ปิดฉากกลาง/หลัง]';
+          return [vitals.bothTarget];
+        }
+        if (vitals.lowHpTarget && Math.random() < 0.55) {
+          this.lastTargetReasonTag = '🔮 [จับสัญญาณชีพ: ปิดฉากกลาง/หลัง]';
+          return [vitals.lowHpTarget];
+        }
+        if (vitals.heavyDebuffTarget && Math.random() < 0.40) {
+          this.lastTargetReasonTag = '🔮 [จับสัญญาณชีพ: ซ้ำเติมกลาง/หลัง]';
+          return [vitals.heavyDebuffTarget];
+        }
+      }
+      if (iqTargetScale > 0) {
+        const weakTarget = findWeakElementTarget(livingEnemies);
+        if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
+          this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
+          return [weakTarget];
+        }
+      }
+    } else if (iqTargetScale > 0 && (role === 'Striker' || role === 'Assassin')) {
+      // Striker/Assassin ที่ยืนแถวอื่น: ล่าธาตุแพ้ทางได้เช่นกัน
+      const weakTarget = findWeakElementTarget(livingEnemies);
+      if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
+        this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
+        return [weakTarget];
+      }
+    }
+
+    // 5. สัดส่วนเจาะแนวหลังเดิม (Backline Infiltration)
+    const backlineChance = normalizeBacklineChance(heroMeta?.backlineChance);
     const canInfiltrate = backlineChance > 0 && Math.random() < backlineChance;
 
     if (canInfiltrate) {
@@ -680,7 +1268,6 @@ export class TeamBattleSession {
       for (const r of reversedRows) {
         const rowEnemies = livingEnemies.filter(f => f.pos.row === r);
         if (rowEnemies.length > 0) {
-          // เล็งตัว HP ต่ำสุดในแถวนั้น
           rowEnemies.sort((a, b) => a.hp - b.hp);
           return [rowEnemies[0]];
         }
@@ -688,17 +1275,7 @@ export class TeamBattleSession {
     }
 
     // เป้าหมายปกติ: เล็งแถวหน้าสุดที่ยังมีชีวิต
-    const frontRow = this.getFrontmostLivingRow(opposingSquad);
-    const rowEnemies = livingEnemies.filter(f => f.pos.row === frontRow);
-    if (rowEnemies.length > 0) {
-      // เล็งตัวเลนตรงกันก่อน หรือตัว HP ต่ำสุด
-      const sameCol = rowEnemies.find(f => f.pos.col === attacker.pos.col);
-      if (sameCol) return [sameCol];
-      rowEnemies.sort((a, b) => a.hp - b.hp);
-      return [rowEnemies[0]];
-    }
-
-    return [livingEnemies[0]];
+    return pickFrontmostTarget();
   }
 
   /**
@@ -706,9 +1283,138 @@ export class TeamBattleSession {
    * 1. นำนักสู้ทุกคนที่ยังมีชีวิตมาจัดคิวตาม SPD (Individual Speed Queue)
    * 2. แต่ละตัวออกแอ็กชันตามลำดับคิว
    */
+  /** ตรวจสอบและอัปเดตเฟส + กลไก Stagger + ภูมิคุ้มกันสถานะของโหมด Boss Rush */
+  private checkBossRushPhaseAndStagger(boss: TeamFighterState, hitOccurred = false): void {
+    if (!this.options.bossRushMode) return;
+
+    // ภูมิคุ้มกันสถานะผิดปกติทุกชนิด 100% (กวาดล้างป้องกันกรณีมีการยัดสถานะลบตรงเข้า effects)
+    if (boss.effects.length > 0) {
+      boss.effects = boss.effects.filter(e => !isNegativeStatusType(e.type, e.value));
+    }
+
+    const prevPhase = this.bossRushPhase;
+    const nextPhase: 1 | 2 | 3 = this.round >= 7 ? 3 : this.round >= 4 ? 2 : 1;
+    if (nextPhase !== prevPhase) {
+      this.bossRushPhase = nextPhase;
+      const mult = nextPhase === 3 ? 1.45 : nextPhase === 2 ? 1.20 : 1.0;
+      boss.baseStats.atk = Math.round(this.bossRushBaseAtk * mult);
+      this.recordEvent({
+        turn: this.round,
+        actorSide: 'B',
+        actorName: boss.name,
+        targetName: '-',
+        actionType: 'status',
+        actionName: `Phase ${nextPhase}`,
+        damage: 0,
+        healed: 0,
+        shieldGained: 0,
+        isCrit: false,
+        isMiss: false,
+        elementMult: 1,
+        appliedEffects: [`ATK +${Math.round((mult - 1) * 100)}%`, '🛡️ ต้านสถานะ 100%'],
+        message:
+          nextPhase === 2
+            ? `[รอบ ${this.round}] 🔥 ${boss.name} เข้าสู่ Phase 2: พิโรธ! (ATK +20% · โจมตีสะสมครบ 6 ครั้งเพื่อทำให้เกราะแตก!)`
+            : `[รอบ ${this.round}] 💀 ${boss.name} เข้าสู่ Phase 3: คลั่งสุดขีด! (ATK +45%)`,
+      });
+    }
+
+    if (hitOccurred && this.round >= 4) {
+      this.bossRushPhaseHitCount++;
+    }
+
+    // กลไก Stagger (ตั้งแต่ Phase 2 / รอบ 4 ขึ้นไป): โจมตีบอสสะสมครบ 6 ครั้ง -> เกราะแตก (รับดาเมจ ×1.35 นาน 1 รอบ โดยไม่ติดสถานะผิดปกติ)
+    if (
+      this.round >= 4 &&
+      this.bossRushLastStaggerRound < this.round &&
+      this.bossRushPhaseHitCount >= 6
+    ) {
+      this.bossRushPhaseHitCount = 0;
+      this.bossRushLastStaggerRound = this.round;
+      this.bossRushStaggerActiveUntilRound = this.round + 1;
+      this.bossRushStaggerTriggers++;
+      this.recordEvent({
+        turn: this.round,
+        actorSide: 'A',
+        actorName: boss.name,
+        targetName: boss.name,
+        actionType: 'status',
+        actionName: 'Stagger เกราะแตก',
+        damage: 0,
+        healed: 0,
+        shieldGained: 0,
+        isCrit: false,
+        isMiss: false,
+        elementMult: 1,
+        appliedEffects: ['💥 Stagger! รับดาเมจ ×1.35 (1 รอบ)'],
+        message: `[รอบ ${this.round}] 💥 เกราะบอสแตก (Stagger)! ทีมระดมโจมตีครบ 6 ครั้งใส่ ${boss.name} รับดาเมจ +35% นาน 1 รอบ!`,
+      });
+    }
+  }
+
   public stepRound(): boolean {
     if (this.winner) return true;
     this.round++;
+
+    const bossRushBoss = this.options.bossRushMode ? this.squadB.fighters[0] ?? null : null;
+    if (bossRushBoss) {
+      this.checkBossRushPhaseAndStagger(bossRushBoss);
+    }
+
+    // โหมดเนื้อเรื่อง: เตือนและเข้าโหมดคลั่ง (ATK ×5) ตามเกณฑ์เทิร์น (ปกติ 25/30 • ยาก 20/25)
+    if (this.options.enableCampaignEnrage && !this.options.bossRushMode) {
+      const warnTurn = this.options.campaignEnrageWarnTurn ?? CAMPAIGN_ENRAGE_WARN_TURN;
+      const enrageTurn = this.options.campaignEnrageTurn ?? CAMPAIGN_ENRAGE_TURN;
+      const livingEnemies = this.getLivingFighters(this.squadB);
+      const leadEnemy = livingEnemies[0];
+      if (this.round === warnTurn && !this.campaignEnrageWarned && leadEnemy) {
+        this.campaignEnrageWarned = true;
+        this.logs.push({
+          turn: this.round,
+          actorSide: 'B',
+          actorName: leadEnemy.name,
+          targetName: '-',
+          actionType: 'ability',
+          actionName: '⚠️ คำเตือน: ศัตรูใกล้เข้าสู่โหมดคลั่ง!',
+          damage: 0,
+          healed: 0,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [],
+          message: `[เทิร์น ${this.round}] ⚠️ คำเตือน! พลังความคลั่งของศัตรูกำลังปะทุ — ศัตรูจะเข้าสู่โหมดคลั่งขีดสุด (ATK ×5) ในเทิร์นที่ ${enrageTurn}! รีบเตรียมรับมือและปิดฉากการต่อสู้!`,
+          snapshot: this.captureSnapshot(),
+        });
+      }
+      if (this.round >= enrageTurn && livingEnemies.length > 0) {
+        for (const enemy of livingEnemies) {
+          if (!enemy.effects.some(e => e.type === 'campaign_enrage')) {
+            enemy.effects.push({ type: 'campaign_enrage', duration: 9999 });
+          }
+        }
+        if (!this.campaignEnrageTriggered && leadEnemy) {
+          this.campaignEnrageTriggered = true;
+          this.logs.push({
+            turn: this.round,
+            actorSide: 'B',
+            actorName: leadEnemy.name,
+            targetName: '-',
+            actionType: 'ability',
+            actionName: '🩸 ศัตรูเข้าสู่โหมดคลั่งขีดสุด! (ATK ×5)',
+            damage: 0,
+            healed: 0,
+            shieldGained: 0,
+            isCrit: false,
+            isMiss: false,
+            elementMult: 1,
+            appliedEffects: ['campaign_enrage'],
+            message: `[เทิร์น ${this.round}] 🩸 ศัตรูเข้าสู่โหมดคลั่งขีดสุด! ร่างกายแผ่ไอสีแดงเลือด พลังโจมตีเพิ่มขึ้น 5 เท่า (ATK ×5)!`,
+            snapshot: this.captureSnapshot(),
+          });
+        }
+      }
+    }
 
     // เก็บรายชื่อนักสู้ที่มีชีวิตจากทั้งสองฝั่ง
     const allLiving = [
@@ -735,13 +1441,22 @@ export class TeamBattleSession {
         if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
         return true;
       }
-      if (this.isSquadWiped(this.squadB)) {
+      if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
         this.winner = 'A';
         if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
         return true;
       }
 
+      const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
       this.executeFighterTurn(actor);
+      if (bossRushBoss) {
+        const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
+        if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
+        if (bossRushBoss.hp <= 1000) {
+          bossRushBoss.hp = this.options.bossRushBossHp;
+        }
+        this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === 'A' && deltaDmg > 0);
+      }
     }
 
     if (this.isSquadWiped(this.squadA)) {
@@ -749,7 +1464,13 @@ export class TeamBattleSession {
       if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
     }
-    if (this.isSquadWiped(this.squadB)) {
+    if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+      this.winner = 'A';
+      if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+      return true;
+    }
+
+    if (this.options.bossRushMode && this.round >= this.options.bossRushMaxRounds) {
       this.winner = 'A';
       if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
@@ -890,7 +1611,8 @@ export class TeamBattleSession {
 
     // 2.7 เลือดไหลจากการเคลื่อนไหว (Bleed Action Damage)
     if (hasStatus(f, 'bleed')) {
-      const bAct = Math.round(f.baseStats.maxHp * skillsData.statusRules.bleed.actionDamageHpPct);
+      const bleedBaseHp = f.baseStats.maxHp >= 1_000_000 ? 50_000 : f.baseStats.maxHp;
+      const bAct = Math.round(bleedBaseHp * skillsData.statusRules.bleed.actionDamageHpPct);
       this.applyDamageToTarget(f, bAct);
       this.recordEvent({
         turn: this.round,
@@ -914,6 +1636,31 @@ export class TeamBattleSession {
       }
     }
 
+    // 3. ตรวจสอบไอเท็มถือต่อสู้ (ล้างสถานะ / ฟื้น HP / ฟื้น SP) ก่อนออกแอ็กชัน
+    if (f.side === 'A' && f.hp > 0) {
+      for (const trig of ['status_check', 'hp_check', 'sp_check'] as const) {
+        const res = tryTriggerBattleHeldItem(f, trig, this.consumedHeldItems);
+        if (res.triggered) {
+          this.recordEvent({
+            turn: this.round,
+            actorSide: 'A',
+            actorName: f.name,
+            targetName: f.name,
+            actionType: 'ability',
+            actionName: `${res.icon || '🎒'} ${res.itemName}`,
+            damage: 0,
+            healed: res.healed ?? 0,
+            shieldGained: res.shieldGained ?? 0,
+            isCrit: false,
+            isMiss: false,
+            elementMult: 1,
+            appliedEffects: [res.summary],
+            message: `[รอบ ${this.round}] 🎒 [ยุทธภัณฑ์ติดตัว] ${f.name} ใช้ [${res.itemName}] → ${res.summary}`,
+          });
+        }
+      }
+    }
+
     // 3. คิดเกจท่าไม้ตาย และตัดสินใจออกท่า (หากไม่ติดใบ้)
     const isSilenced = hasStatus(f, 'silence');
     const sigCfg = getSignatureConfig(f.rarity);
@@ -921,16 +1668,63 @@ export class TeamBattleSession {
       f.gauge = Math.min(100, f.gauge + sigCfg.gainPerTurn);
     }
 
-    if (!isSilenced && f.gauge >= 100) {
-      f.gauge = 0;
-      f.sigUsedCount++;
-      this.performSignature(f);
-      this.tickStatuses(f);
-      return;
+    const mySquadSig = f.side === 'A' ? this.squadA : this.squadB;
+    const isManualSigQueued = f.side === 'A' && Boolean(mySquadSig.queuedSignature);
+    const canCastSig = f.side === 'B' || mySquadSig.autoCastSignature || isManualSigQueued;
+
+    if (!isSilenced && f.gauge >= 100 && canCastSig) {
+      const heroMetaSig = HERO_MAP.get(f.id) as { customSigMult?: number } | undefined;
+      const sigDmgMult = heroMetaSig?.customSigMult !== undefined ? heroMetaSig.customSigMult : sigCfg.damageMult;
+      const aiIqSig: AiIqTier = f.side === 'A' ? this.options.aiIqA : this.options.aiIqB;
+      const curHold = (f as TeamFighterState & { sigHoldTurns?: number }).sigHoldTurns ?? 0;
+      const holdSig = isManualSigQueued
+        ? false
+        : shouldHoldSupportSignature({
+            sigDmgMult,
+            aiIq: aiIqSig,
+            holdTurns: curHold,
+            alliesOnField: this.getLivingFighters(mySquadSig),
+          });
+      if (holdSig) {
+        (f as TeamFighterState & { sigHoldTurns?: number }).sigHoldTurns = curHold + 1;
+      } else {
+        (f as TeamFighterState & { sigHoldTurns?: number }).sigHoldTurns = 0;
+        if (isManualSigQueued) {
+          mySquadSig.queuedSignature = false;
+        }
+        f.gauge = 0;
+        f.sigUsedCount++;
+        runWithSelfBuffProtection(
+          f,
+          actor => {
+            activeSelfBuffActor2v2 = actor;
+          },
+          () => this.performSignature(f)
+        );
+        this.tickStatuses(f);
+        return;
+      }
     }
 
-    // 4. สกิล 4 ช่อง (ไม่สามารถร่ายได้หากติดใบ้)
+    // 4. สกิล 4 ช่อง (ไม่สามารถร่ายได้หากติดใบ้) — Phase 1 & 2: Weighted Proc Roll + Anti-Waste + Tactical Read
     if (!isSilenced) {
+      const mySquad = f.side === 'A' ? this.squadA : this.squadB;
+      const oppSquad = f.side === 'A' ? this.squadB : this.squadA;
+      const livingAllies = this.getLivingFighters(mySquad);
+      const livingEnemies = this.getLivingFighters(oppSquad);
+      const skillLevels = f.side === 'A' ? this.options.skillLevelsA : this.options.skillLevelsB;
+      const aiIq: AiIqTier = f.side === 'A' ? this.options.aiIqA : this.options.aiIqB;
+      const stance: BattleStance = f.side === 'A' ? this.options.battleStanceA : this.options.battleStanceB;
+      const stanceCfg = BATTLE_STANCE_CONFIG[stance];
+      const enemyImmuneToStatus = Boolean(this.options.bossRushMode && f.side === 'A');
+      const frontRow = this.getFrontmostLivingRow(oppSquad);
+      const primaryEnemy =
+        livingEnemies.find(e => e.pos.row === frontRow && e.pos.col === f.pos.col) ||
+        livingEnemies.find(e => e.pos.row === frontRow) ||
+        livingEnemies[0] ||
+        null;
+
+      const eligibleSkills: Array<{ sk: (typeof skillsData.skills)[number]; spCost: number }> = [];
       for (const slotId of f.skillSlots) {
         const sk = SKILL_MAP.get(slotId);
         if (!sk) continue;
@@ -941,15 +1735,112 @@ export class TeamBattleSession {
         if (sk.damageMult === 0 && sk.effects.every((e: any) => e.type === 'shield') && hasActiveExclusiveShield(f)) continue;
         const spCost = getSkillSpCost(sk.tier, sk.id);
         if (f.sp < spCost) continue;
+        eligibleSkills.push({ sk, spCost });
+      }
 
+      const maxAffordableDamageMult = eligibleSkills.reduce(
+        (mx, item) => Math.max(mx, item.sk.damageMult ?? 0),
+        0
+      );
+      const candidates: WeightedSkillCandidate<(typeof skillsData.skills)[number]>[] = [];
+
+      const natureAi = f.natureId ? getPetNatureDef(f.natureId).ai : {};
+      const defLowHpThresh = Math.max(stanceCfg.defenseLowHpThreshold, natureAi.lowHpDefThreshold ?? 0);
+      const healMissingThresh = Math.max(0.10, stanceCfg.healMissingThreshold + (natureAi.healMissingDelta ?? 0));
+      const hasExecuteEnemy = livingEnemies.some(en => en.baseStats.maxHp > 0 && en.hp / en.baseStats.maxHp <= 0.30);
+      const hasInjuredAlly = livingAllies.some(u => u !== f && u.baseStats.maxHp > 0 && u.hp / u.baseStats.maxHp < 0.35);
+
+      for (const { sk, spCost } of eligibleSkills) {
         const isSameElem = this.options.enableSameElementBonus && sk.element === f.element;
-        const procChance = sk.baseChance * (isSameElem ? elementsData.multipliers.sameElementChanceBonus : 1);
-        if (Math.random() < procChance) {
-          f.sp -= spCost;
-          this.performSkill(f, sk, spCost);
-          this.tickStatuses(f);
-          return;
+        const equipSkillProcBonus = computeEquipmentSkillProcBonus(f.accessoryStats, sk.element, f.element);
+        const skillLevelProcBonus = getSkillLevelProcChanceBonus(sk.id, skillLevels);
+        const cleanseSmartBonus = getCleanseSmartProcBonus(sk, f, mySquad.fighters);
+        const defenseLowHpBonus = getDefenseLowHpProcBonus(sk, f, defLowHpThresh);
+        const healSmartBonus = getHealSmartProcBonus(sk, f, mySquad.fighters, healMissingThresh);
+        const rawProcChance = Math.min(
+          1,
+          sk.baseChance * (isSameElem ? elementsData.multipliers.sameElementChanceBonus : 1) +
+            equipSkillProcBonus +
+            skillLevelProcBonus +
+            cleanseSmartBonus +
+            defenseLowHpBonus +
+            healSmartBonus
+        );
+        const antiWasteMult = computeAntiWasteContextMultiplier(sk, {
+          caster: f,
+          alliesOnField: livingAllies,
+          enemiesOnField: livingEnemies,
+          enemyImmuneToStatus,
+        });
+        const tactical = computeTacticalReadMultiplier(sk as any, {
+          caster: f,
+          casterSide: f.side,
+          aiIq,
+          primaryEnemy,
+          alliesOnField: livingAllies,
+          enemiesOnField: livingEnemies,
+          maxAffordableDamageMult,
+          forcedElementAdvantage: this.options.forcedElementAdvantage,
+        });
+        const stanceMult = computeBattleStanceMultiplier(sk, stance);
+        const natureMult = computeNatureSkillAiMultiplier(sk, f.natureId, { hasExecuteEnemy, hasInjuredAlly });
+        // 🪄 ตรวจสอบ Auto-Wand และคำนวณตัวคูณไม้กายสิทธิ์วาทยากร (ฝั่งผู้เล่น A)
+        let wandMult = 1.0;
+        if (f.side === 'A' && this.wandStateA) {
+          const livingA = this.getLivingFighters(this.squadA);
+          const ratios = livingA.map((u) => u.hp / Math.max(1, u.baseStats.maxHp));
+          const avgHp = ratios.length > 0 ? ratios.reduce((s, r) => s + r, 0) / ratios.length : 1;
+          const minHp = ratios.length > 0 ? Math.min(...ratios) : 1;
+          if (
+            this.wandStateA.autoCast &&
+            this.wandStateA.activeTurnsLeft <= 0 &&
+            this.wandStateA.usesLeft > 0 &&
+            this.wandStateA.cooldownLeft <= 0 &&
+            shouldAutoTriggerWandCommand(this.wandStateA.wandId, avgHp, minHp, this.round)
+          ) {
+            this.triggerWandCommand();
+          }
+          if (this.wandStateA.activeTurnsLeft > 0) {
+            wandMult = computeWandSkillAiMultiplier(
+              sk as any,
+              this.wandStateA.wandId,
+              this.wandStateA.level,
+              avgHp,
+              this.wandStateA.targetElement
+            );
+          }
         }
+        const rawCombined = rawProcChance * antiWasteMult * stanceMult * natureMult * wandMult;
+        const wandCap = this.wandStateA?.wandId === 'elemental_prism' && wandMult > 1.2 ? 0.75 : 0.68;
+        const effectiveChance =
+          wandMult > 1.0
+            ? Math.min(wandCap, applySmartSkillProbCaps(rawCombined, tactical.multiplier) * (wandMult > 1.2 ? 1.18 : 1.0))
+            : applySmartSkillProbCaps(rawCombined, tactical.multiplier);
+        candidates.push({
+          skill: sk,
+          spCost,
+          effectiveChance,
+          reasonTag: buildSmartSkillReasonTag({
+            cleanseSmartBonus,
+            defenseLowHpBonus,
+            healSmartBonus,
+            tacticalTag: tactical.tacticalTag,
+          }),
+        });
+      }
+
+      const chosen = rollWeightedSkillSlot(candidates);
+      if (chosen) {
+        f.sp -= chosen.spCost;
+        runWithSelfBuffProtection(
+          f,
+          actor => {
+            activeSelfBuffActor2v2 = actor;
+          },
+          () => this.performSkill(f, chosen.skill, chosen.spCost, chosen.reasonTag)
+        );
+        this.tickStatuses(f);
+        return;
       }
     }
 
@@ -958,23 +1849,33 @@ export class TeamBattleSession {
     if (breathBonus > 0) {
       f.sp = Math.min(f.baseStats.maxSp, f.sp + breathBonus);
     }
-    this.performNormalAttack(f, breathBonus);
+    runWithSelfBuffProtection(
+      f,
+      actor => {
+        activeSelfBuffActor2v2 = actor;
+      },
+      () => this.performNormalAttack(f, breathBonus)
+    );
     this.tickStatuses(f);
   }
 
   private processStartOfTurn(f: TeamFighterState) {
-    // ลด HP จาก Burn และ Poison
+    // ลด HP จาก Burn และ Poison และฟื้นฟูจาก Regen
+    const dotBaseHp = f.baseStats.maxHp >= 1_000_000 ? 50_000 : f.baseStats.maxHp;
     let dotDmg = 0;
+    let regenHeal = 0;
     if (this.options.enableSkillEffects) {
       for (const ef of f.effects) {
         if (ef.type === 'burn') {
           const wineMistMult = hasStatus(f, 'wine_mist') ? 1.5 : 1.0;
-          dotDmg += f.baseStats.maxHp * skillsData.statusRules.burn.hpLossPctPerTurn * wineMistMult;
+          dotDmg += dotBaseHp * skillsData.statusRules.burn.hpLossPctPerTurn * wineMistMult;
         } else if (ef.type === 'poison') {
           const stacks = ef.stacks ?? 1;
-          dotDmg += f.baseStats.maxHp * skillsData.statusRules.poison.hpLossPctPerTurn * stacks;
+          dotDmg += dotBaseHp * skillsData.statusRules.poison.hpLossPctPerTurn * stacks;
         } else if (ef.type === 'curse') {
-          dotDmg += f.baseStats.maxHp * skillsData.statusRules.curse.hpLossPctPerTurn;
+          dotDmg += dotBaseHp * skillsData.statusRules.curse.hpLossPctPerTurn;
+        } else if (ef.type === 'regen') {
+          regenHeal += dotBaseHp * (ef.value ?? 0.06);
         } else if (ef.type === 'raging_thunder') {
           const enemySquad = f.side === 'A' ? this.squadB : this.squadA;
           const friendlySquad = f.side === 'A' ? this.squadA : this.squadB;
@@ -1031,8 +1932,48 @@ export class TeamBattleSession {
       });
     }
 
-    // ฟื้นฟู SP ต้นเทิร์น +6 SP
-    if (f.sp < f.baseStats.maxSp) {
+    if (regenHeal > 0 && f.hp > 0) {
+      if (hasStatus(f, 'stone_curse')) {
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: f.name,
+          actionType: 'status',
+          actionName: 'กลายเป็นหิน',
+          damage: 0,
+          healed: 0,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: ['กลายเป็นหิน 🗿 ระงับการฟื้นฟูทั้งหมด!'],
+          message: `[รอบ ${this.round}] 🗿 ${f.name} ติดสถานะกลายเป็นหิน ระงับการฟื้นฟูจากฟื้นฟูต่อเนื่อง!`,
+        });
+      } else {
+        const healedAmt = Math.round(regenHeal);
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + healedAmt);
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: f.name,
+          actionType: 'status',
+          actionName: 'ฟื้นฟูต่อเนื่อง',
+          damage: 0,
+          healed: healedAmt,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [`ฟื้นฟู +${healedAmt} HP`],
+          message: `[รอบ ${this.round}] 💚 ${f.name} ฟื้นฟูต่อเนื่อง +${healedAmt} HP (HP ${Math.round(f.hp)}/${f.baseStats.maxHp})`,
+        });
+      }
+    }
+
+    // ฟื้นฟู SP ต้นเทิร์น +6 SP (ถูกระงับเมื่อติดใบ้ Silence)
+    if (!hasStatus(f, 'silence') && f.sp < f.baseStats.maxSp) {
       const spGain = Math.min(f.baseStats.maxSp - f.sp, f.baseStats.spRegen);
       f.sp += spGain;
     }
@@ -1107,6 +2048,187 @@ export class TeamBattleSession {
         });
       }
     }
+
+    if (this.options.enableAbilities && f.hp > 0) {
+      const enemies = this.getLivingFighters(this.getOpposingSquad(f.side));
+      if (enemies.length > 0) {
+        const randTarget = enemies[Math.floor(Math.random() * enemies.length)];
+        if (f.abilityId === 'petrifying_earth_gaze' && Math.random() < 0.50) {
+          applyEffectToTarget(randTarget, { type: 'slow', duration: 2 }, true);
+          applyEffectToTarget(randTarget, { type: 'debuff_hit', value: 12, duration: 2 }, true);
+        } else if (f.abilityId === 'celestial_gale_tempo' && Math.random() < 0.55) {
+          f.gauge = Math.min(100, f.gauge + 10);
+          randTarget.gauge = Math.max(0, randTarget.gauge - 8);
+        } else if (f.abilityId === 'thunder_drum_resonance' && Math.random() < 0.55) {
+          applyEffectToTarget(randTarget, { type: 'paralysis', duration: 2 }, true);
+          randTarget.gauge = Math.max(0, randTarget.gauge - 8);
+        } else if (f.abilityId === 'arctic_gale_dominion' && Math.random() < 0.55) {
+          applyEffectToTarget(randTarget, { type: 'debuff_spd', value: 0.15, duration: 2 }, true);
+          randTarget.gauge = Math.max(0, randTarget.gauge - 8);
+        } else if (f.abilityId === 'illusive_leaf_trickery' && Math.random() < 0.55) {
+          const picked = Math.random() < 0.55 ? 'confusion' : 'root';
+          applyEffectToTarget(randTarget, { type: picked, duration: picked === 'confusion' ? 2 : 1 }, true);
+        } else if (f.abilityId === 'eternal_eclipse_coil' && Math.random() < 0.50) {
+          applyEffectToTarget(randTarget, { type: 'blind', duration: 1 }, true);
+          randTarget.gauge = Math.max(0, randTarget.gauge - 8);
+        } else if (f.abilityId === 'sacred_bestiary_seal' && Math.random() < 0.60) {
+          applyEffectToTarget(f, { type: 'cleanse', count: 1 }, true);
+          applyEffectToTarget(randTarget, { type: 'debuff_atk', value: 0.15, duration: 2 }, true);
+        }
+      }
+
+      if (f.abilityId === 'eternal_scarab_carapace' && Math.random() < 0.60) {
+        applyEffectToTarget(f, { type: 'shield', value: 0.05, duration: 2 }, true);
+      } else if ((f.abilityId === 'siren_tidal_lullaby' || f.abilityId === 'sacred_amrita_spout') && Math.random() < 0.60) {
+        applyEffectToTarget(f, { type: 'cleanse', count: 1 }, true);
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 6);
+      } else if (f.abilityId === 'sacred_simurgh_feathers' && Math.random() < 0.60) {
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 8);
+      } else if (f.abilityId === 'solar_crow_guidance' && Math.random() < 0.60) {
+        f.gauge = Math.min(100, f.gauge + 10);
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 8);
+      } else if (f.abilityId === 'plague_absorbing_plumage' && Math.random() < 0.65) {
+        applyEffectToTarget(f, { type: 'cleanse', count: 1 }, true);
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+      } else if (f.abilityId === 'living_fleece_sanctuary' && Math.random() < 0.60) {
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.05));
+        applyEffectToTarget(f, { type: 'shield', value: 0.05, duration: 2 }, true);
+      } else if (f.abilityId === 'elixir_alchemy_glands' && Math.random() < 0.60) {
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 10);
+      } else if (f.abilityId === 'lord_of_flies_feast' && Math.random() < 0.65) {
+        const allies = this.getLivingFighters(this.getLivingSquad(f.side));
+        const debuffedTarget = allies.find(a => a.effects.some(e =>
+          ['burn', 'poison', 'slow', 'blind', 'stun', 'freeze', 'root', 'confusion', 'bleed', 'taunt', 'sleep', 'silence', 'vulnerable', 'stone_curse', 'curse', 'paralysis', 'debuff_atk', 'debuff_def', 'debuff_spd', 'debuff_cri', 'debuff_hit'].includes(e.type)
+        )) || f;
+        applyEffectToTarget(debuffedTarget, { type: 'cleanse', count: 1 }, true);
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 8);
+        f.gauge = Math.min(100, f.gauge + 6);
+      } else if (f.abilityId === 'alicorn_purity_aura' && Math.random() < 0.65) {
+        applyEffectToTarget(f, { type: 'cleanse', count: 1 }, true);
+        f.hp = Math.min(f.baseStats.maxHp, f.hp + Math.round(f.baseStats.maxHp * 0.04));
+      }
+    }
+
+    if (this.options.enableAbilities && f.abilityId === 'psychic_ant_colony' && f.hp > 0) {
+      const curAnts = getAntSwarmCount(f);
+      let summoned = 0;
+      if (curAnts < 3 && (curAnts === 0 || Math.random() < 0.75)) {
+        summoned = addAntSwarmStacks(f, 1);
+      }
+      const allies = this.getLivingFighters(this.getLivingSquad(f.side));
+      const hurtAllies = allies
+        .filter(a => !hasStatus(a, 'stone_curse') && a.hp < a.baseStats.maxHp * 0.90)
+        .sort((a, b) => (a.hp / a.baseStats.maxHp) - (b.hp / b.baseStats.maxHp));
+      const hurtAlly = hurtAllies[0];
+      if (hurtAlly && getAntSwarmCount(f) >= 1) {
+        consumeAntSwarmStacks(f, 1);
+        const h = Math.round(hurtAlly.baseStats.maxHp * 0.10);
+        hurtAlly.hp = Math.min(hurtAlly.baseStats.maxHp, hurtAlly.hp + h);
+        const sumTag = summoned > 0 ? 'เรียกมด +1 & ' : '';
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: hurtAlly.name,
+          actionType: 'ability',
+          actionName: '🐜 มดงานฟื้นฟูรัง',
+          damage: 0,
+          healed: h,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [`💚 ฟื้นฟู +${h}`],
+          message: `[รอบ ${this.round}] 🐜 ${f.name} [${f.abilityName}] ${sumTag}สละมดงาน 1 ตัวรักษา ${hurtAlly.name} +${h} HP (มดหายไป 1 ตัว, เหลือ ${getAntSwarmCount(f)}/3)!`,
+        });
+      } else if (summoned > 0) {
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: f.name,
+          actionType: 'ability',
+          actionName: '🐜 เรียกมดพิทักษ์',
+          damage: 0,
+          healed: 0,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [],
+          message: `[รอบ ${this.round}] 🐜 ${f.name} [${f.abilityName}] เรียกมดพิทักษ์ +1 ตัว (${getAntSwarmCount(f)}/3)`,
+        });
+      }
+    }
+
+    if (this.options.enableAbilities && f.abilityId === 'venomous_bee_hive' && f.hp > 0) {
+      const addedBees = replenishBeeSwarmAtTurnStart(f);
+      if (addedBees > 0) {
+        this.recordEvent({
+          turn: this.round,
+          actorSide: f.side,
+          actorName: f.name,
+          targetName: f.name,
+          actionType: 'ability',
+          actionName: '🐝 เรียกฝูงผึ้งพิษ',
+          damage: 0,
+          healed: 0,
+          shieldGained: 0,
+          isCrit: false,
+          isMiss: false,
+          elementMult: 1,
+          appliedEffects: [],
+          message: `[รอบ ${this.round}] 🐝 ${f.name} [${f.abilityName}] เสกฝูงผึ้ง +${addedBees} ตัว (${getBeeSwarmCount(f)}/3)`,
+        });
+      }
+    }
+  }
+
+  private applyNineLivesDodgeHeal(
+    def: TeamFighterState,
+    defenderHeals: NonNullable<TurnEvent['defenderHeals']>,
+    isCritDodge = false
+  ): number {
+    const h = Math.round(def.baseStats.maxHp * 0.08);
+    def.hp = Math.min(def.baseStats.maxHp, def.hp + h);
+    defenderHeals.push({
+      targetName: def.name,
+      healed: h,
+      label: isCritDodge ? `💚 หลบคริติคอล (${def.abilityName})` : `💚 ${def.abilityName}`,
+    });
+    return h;
+  }
+
+  /**
+   * พญาราชินีมด (2v2): เมื่อพญาราชินีหรือเพื่อนร่วมทีมโจมตีโดนศัตรู
+   * จะสละมดทหาร 1 ตัวช่วยโจมตีพลังจิต (24% ATK เพื่อสมดุล 2v2) และมดที่โจมตีหายไปทันที
+   */
+  private applyTeamAntSwarmAssist(
+    att: TeamFighterState,
+    def: TeamFighterState,
+    appliedEffects: string[]
+  ): number {
+    if (!this.options.enableAbilities || def.hp <= 0) return 0;
+    const queen = this.getLivingFighters(this.getLivingSquad(att.side)).find(
+      u => u.abilityId === 'psychic_ant_colony' && getAntSwarmCount(u) >= 1
+    );
+    if (!queen) return 0;
+    consumeAntSwarmStacks(queen, 1);
+    const queenStats = getEffectiveStats(queen, true);
+    const defStats = getEffectiveStats(def, true);
+    const antDmg = computeAntSwarmDamage(queenStats.atk, defStats.def, 0.24);
+    this.applyDamageToTarget(def, antDmg);
+    let drainTag = '';
+    if (def.hp > 0 && Math.random() < 0.30) {
+      def.gauge = Math.max(0, def.gauge - 6);
+      drainTag = ' & ตัดเกจ -6';
+    }
+    const actorTag = att === queen ? '🐜 มดทหารรุมช่วยโจมตี' : `🐜 มดทหารของ ${queen.name} พุ่งช่วยโจมตี`;
+    appliedEffects.push(`${actorTag} -${antDmg} ดาเมจ${drainTag} (มดหายไป 1 ตัว, เหลือ ${getAntSwarmCount(queen)}/3)`);
+    return antDmg;
   }
 
   private performNormalAttack(att: TeamFighterState, breathBonus: number) {
@@ -1119,6 +2241,12 @@ export class TeamBattleSession {
 
     const hitChance = Math.max(0.5, Math.min(1.0, (attStats.hit - defStats.flee) / 100));
     if (Math.random() > hitChance) {
+      const defenderHeals: NonNullable<TurnEvent['defenderHeals']> = [];
+      let dodgeNote = '';
+      if (this.options.enableAbilities && def.abilityId === 'nine_lives') {
+        const h = this.applyNineLivesDodgeHeal(def, defenderHeals, false);
+        dodgeNote = ` · 🐾 ${def.name} [${def.abilityName}] ฟื้น +${h} HP`;
+      }
       this.recordEvent({
         turn: this.round,
         actorSide: att.side,
@@ -1126,40 +2254,77 @@ export class TeamBattleSession {
         targetName: def.name,
         actionType: 'normal',
         actionName: 'โจมตีธรรมดา',
+        skillElement: att.element,
         damage: 0,
         healed: 0,
+        defenderHeals: defenderHeals.length ? defenderHeals : undefined,
         shieldGained: 0,
         isCrit: false,
         isMiss: true,
         elementMult: 1,
         appliedEffects: [`พักหายใจ +${breathBonus} SP`],
-        message: `[รอบ ${this.round}] ${att.name} ใช้ [โจมตีธรรมดา] ใส่ ${def.name} แต่พลาด (MISS)! (พักหายใจ +${breathBonus} SP)`,
+        message: `[รอบ ${this.round}] ${att.name} ใช้ [โจมตีธรรมดา] ใส่ ${def.name} แต่พลาด (MISS)!${dodgeNote} (พักหายใจ +${breathBonus} SP)`,
       });
       return;
     }
 
     const elemMult = getElementMultiplier(att.element, getEffectiveElement(def), att.side, this.options.forcedElementAdvantage);
-    let isCrit = Math.random() < attStats.cri / 100;
+    const wasAsleep = hasStatus(def, 'sleep');
+    const blockRes = resolveBlockAndPierce(attStats.ab, defStats.block, {
+      canBlock: !wasAsleep && canDefenderBlock(def),
+      defAbilityId: def.abilityId,
+      enableAbilities: this.options.enableAbilities,
+    });
+    let isCrit = blockRes.isBlocked ? false : Math.random() < attStats.cri / 100;
     let critMult = isCrit ? attStats.criDmg : 1.0;
     const appliedEffects: string[] = [`พักหายใจ +${breathBonus} SP`];
 
-    if (hasStatus(def, 'sleep')) {
+    if (wasAsleep) {
       isCrit = true;
       critMult = attStats.criDmg * skillsData.statusRules.sleep.wakeDmgMult;
       def.effects = def.effects.filter(e => e.type !== 'sleep');
       appliedEffects.push('💤 ปลุกจากนิทรา! (Wake-up Strike: คริติคอล 100% & ดาเมจ +30%)');
     }
 
-    const K = heroesData.statFormula.defConstantK;
-    let pierce = Math.max(0, Math.min(0.7, (attStats.ab - defStats.block) / 100));
-    if (this.options.enableAbilities && def.abilityId === 'toxic_carapace_spikes') pierce *= 0.60;
-    const effDef = defStats.def * (1 - pierce);
-    const baseDmg = Math.max(1, attStats.atk * (K / (K + effDef)));
-    if (isCrit && this.options.enableAbilities && def.abilityId === 'abominable_resilience') {
-      critMult *= 0.65;
-      appliedEffects.push(`${def.name} [${def.abilityName}] กายาอสูรหิมะ ลดดาเมจคริติคอลเหลือ 65%`);
+    if (isCrit && this.options.enableAbilities && def.abilityId === 'nine_lives' && Math.random() < 0.20) {
+      const defenderHeals: NonNullable<TurnEvent['defenderHeals']> = [];
+      const h = this.applyNineLivesDodgeHeal(def, defenderHeals, true);
+      this.recordEvent({
+        turn: this.round,
+        actorSide: att.side,
+        actorName: att.name,
+        targetName: def.name,
+        actionType: 'normal',
+        actionName: 'โจมตีธรรมดา',
+        skillElement: att.element,
+        damage: 0,
+        healed: 0,
+        defenderHeals,
+        shieldGained: 0,
+        isCrit: false,
+        isMiss: true,
+        elementMult: 1,
+        appliedEffects,
+        message: `[รอบ ${this.round}] 🐾 ${def.name} [${def.abilityName}] หลบการโจมตีคริติคอลของ ${att.name} ได้พริ้วไหว (+${h} HP)! (พักหายใจ +${breathBonus} SP)`,
+      });
+      return;
     }
-    let finalDmg = Math.round(baseDmg * elemMult * critMult);
+
+    let { finalDmg } = this.computeTeamHitDamage(
+      att,
+      def,
+      attStats.atk,
+      defStats,
+      attStats,
+      1.0,
+      elemMult,
+      isCrit,
+      critMult,
+      appliedEffects,
+      undefined,
+      blockRes,
+      att.element
+    );
 
     if (hasStatus(def, 'vulnerable')) {
       finalDmg = Math.round(finalDmg * (1 + skillsData.statusRules.vulnerable.extraDmgPct));
@@ -1169,6 +2334,12 @@ export class TeamBattleSession {
     if (hasStatus(att, 'taunt')) {
       finalDmg = Math.round(finalDmg * (1 - skillsData.statusRules.taunt.dmgReductionPct));
       appliedEffects.push('💢 ยั่วยุ: ดาเมจลดลง 10%');
+    }
+
+    if (hasStatus(att, 'iron_body')) {
+      const redPct = (skillsData.statusRules as any).iron_body?.selfDmgRedPct ?? 0.30;
+      finalDmg = Math.round(finalDmg * (1 - redPct));
+      appliedEffects.push(`🦾 กายาเหล็ก: ลดดาเมจผู้ใช้เองลง ${Math.round(redPct * 100)}%`);
     }
 
     if (hasStatus(def, 'elemental_ward') && att.element !== 'neutral') {
@@ -1183,16 +2354,15 @@ export class TeamBattleSession {
       finalDmg = Math.round(finalDmg * (1 - redPct));
       appliedEffects.push(`🏰 ค่ายกลปราการเหล็ก: ลดดาเมจที่ได้รับลง ${Math.round(redPct * 100)}%`);
     }
-    if (hasStatus(def, 'iron_body')) {
-      const redPct = (skillsData.statusRules as any).iron_body?.finalDmgRedPct ?? 0.30;
-      finalDmg = Math.round(finalDmg * (1 - redPct));
-      appliedEffects.push(`🦾 กายาเหล็ก: ลดดาเมจสุดท้ายลง ${Math.round(redPct * 100)}%`);
-    }
 
     if (this.options.enableAbilities) {
       if (def.abilityId === 'mud_hide' && Math.random() < 0.50) {
         finalDmg = Math.round(finalDmg * 0.75);
         appliedEffects.push(`${def.name} [${def.abilityName}] (50%) หนังเหนียว ลดดาเมจ 25%`);
+      }
+      if (def.abilityId === 'viscous_elastic_body' && Math.random() < 0.60) {
+        finalDmg = Math.round(finalDmg * 0.80);
+        appliedEffects.push(`${def.name} [${def.abilityName}] (60%) กายเนื้อหยุ่นตัวลดดาเมจ 20%`);
       }
       if (def.abilityId === 'bufotoxin_skin') {
         finalDmg = Math.round(finalDmg * 0.90);
@@ -1254,6 +2424,29 @@ export class TeamBattleSession {
           appliedEffects.push(`${def.name} [${def.abilityName}] (50%) สะท้อนเพลิงโลหะ ${reflect} ดาเมจใส่ ${att.name}`);
         }
       }
+      if (def.abilityId === 'bony_scutes') {
+        finalDmg = Math.round(finalDmg * 0.90);
+        if (Math.random() < 0.55) {
+          const reflect = Math.max(1, Math.round(finalDmg * 0.15));
+          this.applyDamageToTarget(att, reflect);
+          appliedEffects.push(`${def.name} [${def.abilityName}] (55%) ลดดาเมจ 10% & สะท้อน ${reflect}`);
+        }
+      }
+      if (def.abilityId === 'bronze_aegis_reflect') {
+        finalDmg = Math.round(finalDmg * 0.85);
+        if (Math.random() < 0.60) {
+          const reflect = Math.max(1, Math.round(finalDmg * 0.22));
+          this.applyDamageToTarget(att, reflect);
+          appliedEffects.push(`${def.name} [${def.abilityName}] (60%) ลดดาเมจ 15% & สะท้อนคมโลหะ ${reflect}`);
+        }
+      }
+      if (def.abilityId === 'spiked_iron_carapace') {
+        finalDmg = Math.round(finalDmg * 0.90);
+        if (isCrit) {
+          finalDmg = Math.round(finalDmg * 0.75);
+          appliedEffects.push(`${def.name} [${def.abilityName}] กระดองหนามเหล็กกล้าลดดาเมจคริติคอล 25%`);
+        }
+      }
       if (def.abilityId === 'invulnerable_golden_pelt') {
         finalDmg = Math.round(finalDmg * 0.85);
         appliedEffects.push(`${def.name} [${def.abilityName}] ขนทองคำลดดาเมจกายภาพ 15%`);
@@ -1270,17 +2463,13 @@ export class TeamBattleSession {
         def.shield = Math.min(def.baseStats.maxHp * 0.50, def.shield + shieldGained);
         appliedEffects.push(`${def.name} [${def.abilityName}] เสาล่อฟ้า ฟื้น +10 SP & แปลงดาเมจ 30% (+${shieldGained}) เป็นเกราะ`);
       }
-      if (def.abilityId === 'xuanwu_bastion' && defStats.block > attStats.ab && Math.random() < 0.60) {
-        const pRes = applyEffectToTarget(att, { type: 'stone_curse', duration: 1 }, true);
-        if (pRes) appliedEffects.push(`${def.name} [${def.abilityName}] (60%) บล็อกสำเร็จสาป ${att.name} กลายเป็นหิน 1 เทิร์น!`);
-      }
-      if (def.abilityId === 'abominable_resilience' && defStats.block > attStats.ab && Math.random() < 0.50) {
-        const fRes = applyEffectToTarget(att, { type: 'freeze', duration: 1 }, true);
-        if (fRes) appliedEffects.push(`${def.name} [${def.abilityName}] (50%) บล็อกสำเร็จแช่แข็ง ${att.name} 1 เทิร์น!`);
-      }
-      if (def.abilityId === 'toxic_carapace_spikes' && defStats.block > attStats.ab) {
-        const poiRes = applyEffectToTarget(att, { type: 'poison', stacks: 1, duration: 3 }, true);
-        if (poiRes) appliedEffects.push(`${def.name} [${def.abilityName}] บล็อกสำเร็จละอองพิษเกาะกุม ${att.name}!`);
+      if (blockRes.isBlocked) {
+        applyOnBlockAbilities(att, def, attStats, defStats, appliedEffects, {
+          applyEffect: (target, ef, en) => applyEffectToTarget(target, ef, en),
+          applyCounterDamage: (target, rawDamage) => {
+            this.applyDamageToTarget(target as TeamFighterState, Math.round(rawDamage));
+          },
+        });
       }
     }
 
@@ -1365,10 +2554,33 @@ export class TeamBattleSession {
       }
     }
 
+    this.applyTeamAntSwarmAssist(att, def, appliedEffects);
+
+    if (this.options.enableAbilities && att.abilityId === 'venomous_bee_hive' && getBeeSwarmCount(att) >= 1) {
+      const others = this.getLivingFighters(this.getOpposingSquad(att.side)).filter(e => e !== def);
+      executeBeeSwarmStings(att, [def, ...others], {
+        enableAbilities: true,
+        burstPct: 0.03,
+        appliedEffects,
+        applyEffect: applyEffectToTarget,
+      });
+    }
+
     if (hasStatus(def, 'bleed')) {
       const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
       this.applyDamageToTarget(def, bHit);
       appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
+    }
+
+    if (this.options.enableSkillEffects) {
+      applyPostHitStatusReactions(att, def, attStats, defStats, appliedEffects, {
+        enableAbilities: this.options.enableAbilities,
+        applyEffect: (target, ef, en) => applyEffectToTarget(target, ef, en),
+        applyDamage: (target, rawDmg) => {
+          this.applyDamageToTarget(target as TeamFighterState, Math.round(rawDmg));
+        },
+        includeSkinThorns: true,
+      });
     }
 
     const critTag = isCrit ? ' [CRIT!]' : '';
@@ -1381,21 +2593,26 @@ export class TeamBattleSession {
       targetName: def.name,
       actionType: 'normal',
       actionName: 'โจมตีธรรมดา',
+      skillElement: att.element,
       damage: finalDmg,
       healed: 0,
       shieldGained: 0,
       isCrit,
       isMiss: false,
+      isBlocked: blockRes.isBlocked,
+      isArmorBreak: blockRes.isArmorBreak,
       elementMult: elemMult,
       appliedEffects,
       message: `[รอบ ${this.round}] ${att.name} ใช้ [โจมตีธรรมดา] โจมตี ${def.name} ทำดาเมจ ${finalDmg}${critTag}${elemTag} | พักหายใจ +${breathBonus} SP (HP ${def.name}: ${Math.round(def.hp)}/${def.baseStats.maxHp})`,
     });
   }
 
-  private performSkill(att: TeamFighterState, sk: (typeof skillsData.skills)[number], spCost: number) {
+  private performSkill(att: TeamFighterState, sk: (typeof skillsData.skills)[number], spCost: number, smartReasonTag = '') {
     const scope = (sk as { targetScope?: string }).targetScope || 'single_enemy';
     const targets = this.selectTargets(att, scope);
     const appliedEffects: string[] = [];
+    const smartTag = smartReasonTag ? ` ${smartReasonTag}` : '';
+    const targetTag = this.lastTargetReasonTag ? ` ${this.lastTargetReasonTag}` : '';
 
     // สกิลไม่ทำดาเมจ (ฮีล/บัฟ/เกราะ หรือ ดีบัฟสถานะ)
     if (sk.damageMult === 0) {
@@ -1405,7 +2622,15 @@ export class TeamBattleSession {
 
       for (const ef of sk.effects) {
         const efTarget = (ef as { target?: string }).target;
-        const chance = (ef as { chance?: number }).chance ?? 1.0;
+        const rawChance = (ef as { chance?: number }).chance ?? 1.0;
+        const isEnemyEffect =
+          efTarget === 'enemy' ||
+          efTarget === 'all_enemies' ||
+          (!efTarget && scope !== 'self' && scope !== 'all_allies');
+        const statusBonus = isEnemyEffect
+          ? (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0) + (att.natureStatusChanceBonus || 0)
+          : 0;
+        const chance = Math.min(1.0, rawChance + statusBonus);
         if (Math.random() > chance) continue;
 
         let recipients: TeamFighterState[] = [];
@@ -1420,20 +2645,38 @@ export class TeamBattleSession {
         }
 
         for (const tgt of recipients) {
+          const hpBefore = tgt.hp;
+          const shBefore = tgt.shield;
           const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
           const res = applyEffectToTarget(tgt, efPayload as { type: string; value?: number; duration?: number; sourceId?: string });
+          totalHeal += Math.max(0, Math.round(tgt.hp - hpBefore));
+          totalShield += Math.max(0, Math.round(tgt.shield - shBefore));
           if (res) targetReports.push(`${tgt.name}: ${res}`);
         }
       }
 
+      if (this.options.enableAbilities && att.abilityId === 'venomous_bee_hive' && getBeeSwarmCount(att) >= 1) {
+        const enemies = this.getLivingFighters(this.getOpposingSquad(att.side));
+        executeBeeSwarmStings(att, enemies, {
+          enableAbilities: true,
+          burstPct: 0.03,
+          appliedEffects: targetReports,
+          applyEffect: applyEffectToTarget,
+        });
+      }
+
+      const namedTargets = targetReports.filter(r => r.includes(':')).map(r => r.split(':')[0]);
       this.recordEvent({
         turn: this.round,
         actorSide: att.side,
         actorName: att.name,
-        targetName: targetReports.length ? targetReports.map(r => r.split(':')[0]).join(', ') : att.name,
+        targetName: namedTargets.length ? namedTargets.join(', ') : (targets.length ? targets.map(t => t.name).join(', ') : att.name),
         actionType: 'skill',
         actionName: sk.name,
+        skillId: sk.id,
+        skillElement: sk.element,
         skillTier: sk.tier,
+        targetScope: scope as TurnEvent['targetScope'],
         damage: 0,
         healed: totalHeal,
         shieldGained: totalShield,
@@ -1442,7 +2685,7 @@ export class TeamBattleSession {
         isMiss: false,
         elementMult: 1,
         appliedEffects: targetReports,
-        message: `[รอบ ${this.round}] ${att.name} ใช้ [${sk.name}] (-${spCost} SP) → ${targetReports.join(', ')}`,
+        message: `[รอบ ${this.round}] ${att.name} ใช้ [${sk.name}] (-${spCost} SP)${smartTag} → ${targetReports.join(', ')}`,
       });
       return;
     }
@@ -1463,40 +2706,90 @@ export class TeamBattleSession {
 
     const attStats = getEffectiveStats(att, this.options.enableAbilities);
     const hitReports: string[] = [];
+    const targetHits: NonNullable<TurnEvent['targetHits']> = [];
+    const defenderHeals: NonNullable<TurnEvent['defenderHeals']> = [];
+    let totalDamage = 0;
+    let totalSkillHeal = 0;
+    let totalSkillShield = 0;
+    let anyCrit = false;
+    let anyBlocked = false;
+    let anyArmorBreak = false;
+    let hitLandedCount = 0;
+    let elemMultSample = 1;
+    let antAssistUsed = false;
+    const skillLevels = att.side === 'A' ? this.options.skillLevelsA : this.options.skillLevelsB;
+    const skillLvlMult = getSkillLevelDamageMultiplier(sk.id, skillLevels);
+    const bonusIf = (sk as { bonusIfTargetHas?: { status: string; extraMult: number } }).bonusIfTargetHas;
+    const skillLifestealPct = (sk as { lifestealPct?: number }).lifestealPct ?? 0;
 
     for (const def of targets) {
       const defStats = getEffectiveStats(def, this.options.enableAbilities);
       const hitChance = Math.max(0.5, Math.min(1.0, (attStats.hit - defStats.flee) / 100));
       if (Math.random() > hitChance) {
-        hitReports.push(`${def.name} หลบได้ (MISS)`);
+        if (this.options.enableAbilities && def.abilityId === 'nine_lives') {
+          const h = this.applyNineLivesDodgeHeal(def, defenderHeals, false);
+          hitReports.push(`${def.name} หลบได้ (MISS · ฟื้น +${h} HP)`);
+        } else {
+          hitReports.push(`${def.name} หลบได้ (MISS)`);
+        }
+        targetHits.push({ targetName: def.name, damage: 0, isCrit: false, isMiss: true });
         continue;
       }
 
       const elemMult = getElementMultiplier(sk.element, getEffectiveElement(def), att.side, this.options.forcedElementAdvantage);
-      let isCrit = Math.random() < attStats.cri / 100;
+      const wasAsleep = hasStatus(def, 'sleep');
+      const skillBonusAb = (sk as { bonusAb?: number }).bonusAb ?? 0;
+      const blockRes = resolveBlockAndPierce(attStats.ab + skillBonusAb, defStats.block, {
+        canBlock: !wasAsleep && canDefenderBlock(def),
+        defAbilityId: def.abilityId,
+        enableAbilities: this.options.enableAbilities,
+      });
+      let isCrit = blockRes.isBlocked ? false : Math.random() < attStats.cri / 100;
       let critMult = isCrit ? attStats.criDmg : 1.0;
 
-      if (hasStatus(def, 'sleep')) {
+      if (wasAsleep) {
         isCrit = true;
         critMult = attStats.criDmg * skillsData.statusRules.sleep.wakeDmgMult;
         def.effects = def.effects.filter(e => e.type !== 'sleep');
         appliedEffects.push('💤 ปลุกจากนิทรา! (Wake-up Strike: คริติคอล 100% & ดาเมจ +30%)');
       }
 
-      const K = heroesData.statFormula.defConstantK;
-      let pierce = Math.max(0, Math.min(0.7, (attStats.ab - defStats.block) / 100));
-      if (this.options.enableAbilities && def.abilityId === 'toxic_carapace_spikes') pierce *= 0.60;
-      const effDef = defStats.def * (1 - pierce);
+      if (isCrit && this.options.enableAbilities && def.abilityId === 'nine_lives' && Math.random() < 0.20) {
+        const h = this.applyNineLivesDodgeHeal(def, defenderHeals, true);
+        hitReports.push(`${def.name} หลบคริติคอล (+${h} HP)`);
+        targetHits.push({ targetName: def.name, damage: 0, isCrit: false, isMiss: true });
+        continue;
+      }
+
       const baseAtkStat = (sk as any).useDefForAtk ? attStats.def : attStats.atk;
       if ((sk as any).useDefForAtk) {
         appliedEffects.push(`🛡️ เกราะกระแทก: ใช้ค่า DEF (${attStats.def}) คำนวณพลังโจมตีแทน ATK`);
       }
-      const baseDmg = Math.max(1, baseAtkStat * sk.damageMult * (K / (K + effDef)));
-      if (isCrit && this.options.enableAbilities && def.abilityId === 'abominable_resilience') {
-        critMult *= 0.65;
-        appliedEffects.push(`${def.name} [${def.abilityName}] กายาอสูรหิมะ ลดดาเมจคริติคอลเหลือ 65%`);
+      let effectiveSkillMult = sk.damageMult * skillLvlMult;
+      if (this.options.enableSkillEffects && bonusIf) {
+        const condMet =
+          bonusIf.status === 'burn_or_poison'
+            ? hasStatus(def, 'burn') || hasStatus(def, 'poison')
+            : hasStatus(def, bonusIf.status);
+        if (condMet) {
+          effectiveSkillMult *= 1 + bonusIf.extraMult;
+        }
       }
-      let finalDmg = Math.round(baseDmg * elemMult * critMult);
+      let { finalDmg } = this.computeTeamHitDamage(
+        att,
+        def,
+        baseAtkStat,
+        defStats,
+        attStats,
+        effectiveSkillMult,
+        elemMult,
+        isCrit,
+        critMult,
+        appliedEffects,
+        undefined,
+        blockRes,
+        sk.element as ElementId
+      );
 
       if (this.options.enableSameElementBonus && sk.element === att.element) {
         finalDmg = Math.round(finalDmg * (1 + elementsData.multipliers.sameElementDamageBonus));
@@ -1517,6 +2810,12 @@ export class TeamBattleSession {
         appliedEffects.push('💢 ยั่วยุ: ดาเมจลดลง 10%');
       }
 
+      if (hasStatus(att, 'iron_body')) {
+        const redPct = (skillsData.statusRules as any).iron_body?.selfDmgRedPct ?? 0.30;
+        finalDmg = Math.round(finalDmg * (1 - redPct));
+        appliedEffects.push(`🦾 กายาเหล็ก: ลดดาเมจผู้ใช้เองลง ${Math.round(redPct * 100)}%`);
+      }
+
       if (hasStatus(def, 'elemental_ward') && sk.element !== 'neutral') {
         const wardEf = def.effects.find(e => e.type === 'elemental_ward');
         const redPct = wardEf?.value ?? (skillsData.statusRules as any).elemental_ward?.elemDmgRedPct ?? 0.10;
@@ -1529,16 +2828,15 @@ export class TeamBattleSession {
         finalDmg = Math.round(finalDmg * (1 - redPct));
         appliedEffects.push(`🏰 ค่ายกลปราการเหล็ก: ลดดาเมจที่ได้รับลง ${Math.round(redPct * 100)}%`);
       }
-      if (hasStatus(def, 'iron_body')) {
-        const redPct = (skillsData.statusRules as any).iron_body?.finalDmgRedPct ?? 0.30;
-        finalDmg = Math.round(finalDmg * (1 - redPct));
-        appliedEffects.push(`🦾 กายาเหล็ก: ลดดาเมจสุดท้ายลง ${Math.round(redPct * 100)}%`);
-      }
 
       if (this.options.enableAbilities) {
         if (def.abilityId === 'mud_hide' && Math.random() < 0.50) {
           finalDmg = Math.round(finalDmg * 0.75);
           appliedEffects.push(`${def.name} [${def.abilityName}] (50%) หนังเหนียว ลดดาเมจ 25%`);
+        }
+        if (def.abilityId === 'viscous_elastic_body' && Math.random() < 0.60) {
+          finalDmg = Math.round(finalDmg * 0.80);
+          appliedEffects.push(`${def.name} [${def.abilityName}] (60%) กายเนื้อหยุ่นตัวลดดาเมจ 20%`);
         }
         if (def.abilityId === 'bufotoxin_skin') {
           finalDmg = Math.round(finalDmg * 0.90);
@@ -1589,11 +2887,31 @@ export class TeamBattleSession {
           def.gauge = Math.max(0, def.gauge - 8);
           appliedEffects.push(`Ability [${att.abilityName}] (50%) สัมผัสกัลปังหาพิษชา ศัตรูติดอัมพาต 2 เทิร์น & ตัดเกจ -8`);
         }
+        if (att.abilityId === 'trihead_discord_roar') {
+          const hasBad = hasStatus(def, 'burn') || def.effects.some(e => !e.type.startsWith('buff_') && e.type !== 'shield');
+          if (hasBad) {
+            finalDmg = Math.round(finalDmg * 1.20);
+            appliedEffects.push(`Ability [${att.abilityName}] ขย้ำศัตรูติดเผาไหม้/ดีบัฟ ดาเมจ+20%`);
+          }
+          if (Math.random() < 0.50) {
+            applyEffectToTarget(def, { type: 'debuff_atk', value: 0.15, duration: 2 }, true);
+            appliedEffects.push(`Ability [${att.abilityName}] (50%) เสียงคำรามลด ATK -15%`);
+          }
+        }
+        if (att.abilityId === 'abyssal_maelstrom_pull' && Math.random() < 0.55) {
+          def.sp = Math.max(0, def.sp - 10);
+          def.gauge = Math.max(0, def.gauge - 10);
+          appliedEffects.push(`Ability [${att.abilityName}] (55%) วังวนดูด SP -10 & ตัดเกจ -10`);
+        }
         if (def.abilityId === 'nightmare_eater_barrier') {
           const drain = Math.min(att.sp, 6);
           att.sp -= drain;
           def.sp = Math.min(def.baseStats.maxSp, def.sp + drain);
           appliedEffects.push(`${def.name} [${def.abilityName}] กลืนกินฝันร้าย ดูดซับ SP -${drain} จาก ${att.name} คืนตนเอง`);
+        }
+        if (def.abilityId === 'imperial_pixiu_ward') {
+          def.sp = Math.min(def.baseStats.maxSp, def.sp + 6);
+          appliedEffects.push(`${def.name} [${def.abilityName}] ดูดซับปราณอัสนีฟื้น +6 SP`);
         }
         if (def.abilityId === 'bronze_furnace_hide') {
           if (sk.element === 'fire') {
@@ -1622,25 +2940,31 @@ export class TeamBattleSession {
           def.shield = Math.min(def.baseStats.maxHp * 0.50, def.shield + shieldGained);
           appliedEffects.push(`${def.name} [${def.abilityName}] เสาล่อฟ้า ฟื้น +10 SP & แปลงดาเมจ 30% (+${shieldGained}) เป็นเกราะ`);
         }
-        if (def.abilityId === 'xuanwu_bastion' && defStats.block > attStats.ab && Math.random() < 0.60) {
-          const pRes = applyEffectToTarget(att, { type: 'stone_curse', duration: 1 }, true);
-          if (pRes) appliedEffects.push(`${def.name} [${def.abilityName}] (60%) บล็อกสำเร็จสาป ${att.name} กลายเป็นหิน 1 เทิร์น!`);
-        }
-        if (def.abilityId === 'abominable_resilience' && defStats.block > attStats.ab && Math.random() < 0.50) {
-          const fRes = applyEffectToTarget(att, { type: 'freeze', duration: 1 }, true);
-          if (fRes) appliedEffects.push(`${def.name} [${def.abilityName}] (50%) บล็อกสำเร็จแช่แข็ง ${att.name} 1 เทิร์น!`);
-        }
-        if (def.abilityId === 'toxic_carapace_spikes' && defStats.block > attStats.ab) {
-          const poiRes = applyEffectToTarget(att, { type: 'poison', stacks: 1, duration: 3 }, true);
-          if (poiRes) appliedEffects.push(`${def.name} [${def.abilityName}] บล็อกสำเร็จละอองพิษเกาะกุม ${att.name}!`);
+        if (blockRes.isBlocked) {
+          applyOnBlockAbilities(att, def, attStats, defStats, appliedEffects, {
+            applyEffect: (target, ef, en) => applyEffectToTarget(target, ef, en),
+            applyCounterDamage: (target, rawDamage) => {
+              this.applyDamageToTarget(target as TeamFighterState, Math.round(rawDamage));
+            },
+          });
         }
       }
 
       this.applyDamageToTarget(def, finalDmg);
 
+      if (this.options.enableSkillEffects && skillLifestealPct > 0 && finalDmg > 0 && !hasStatus(att, 'stone_curse')) {
+        const ls = Math.round(finalDmg * skillLifestealPct);
+        if (ls > 0) {
+          att.hp = Math.min(att.baseStats.maxHp, att.hp + ls);
+          totalSkillHeal += ls;
+          appliedEffects.push(`ดูดเลือด +${ls} HP`);
+        }
+      }
+
       if (this.options.enableAbilities && (att.abilityId === 'glacial_fang_hunt' || att.abilityId === 'duat_soul_eater') && finalDmg > 0 && !hasStatus(att, 'stone_curse')) {
         const ls = Math.round(finalDmg * 0.12);
         att.hp = Math.min(att.baseStats.maxHp, att.hp + ls);
+        totalSkillHeal += ls;
         appliedEffects.push(`ดูดเลือด +${ls} HP`);
       }
 
@@ -1717,25 +3041,80 @@ export class TeamBattleSession {
         }
       }
 
+      if (!antAssistUsed && this.applyTeamAntSwarmAssist(att, def, appliedEffects) > 0) {
+        antAssistUsed = true;
+      }
+
       if (hasStatus(def, 'bleed')) {
         const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
         this.applyDamageToTarget(def, bHit);
         appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
       }
 
+      if (this.options.enableSkillEffects) {
+        applyPostHitStatusReactions(att, def, attStats, defStats, appliedEffects, {
+          enableAbilities: this.options.enableAbilities,
+          applyEffect: (target, ef, en) => applyEffectToTarget(target, ef, en),
+          applyDamage: (target, rawDmg) => {
+            this.applyDamageToTarget(target as TeamFighterState, Math.round(rawDmg));
+          },
+          includeSkinThorns: true,
+        });
+      }
+
       // แปะเอฟเฟกต์สถานะ (ถ้าเป็น self ส่งให้คนร่าย ถ้าเป็น enemy ส่งให้เป้าหมาย)
       for (const ef of sk.effects) {
-        const chance = (ef as { chance?: number }).chance ?? 1.0;
+        const efTarget = (ef as { target?: string }).target;
+        const rawChance = (ef as { chance?: number }).chance ?? 1.0;
+        const slowBonus =
+          (ef as { bonusChanceIfSlowed?: number }).bonusChanceIfSlowed && hasStatus(def, 'slow')
+            ? (ef as { bonusChanceIfSlowed?: number }).bonusChanceIfSlowed!
+            : 0;
+        const statusBonus =
+          efTarget === 'self'
+            ? 0
+            : (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0) + slowBonus;
+        const chance = Math.min(1.0, rawChance + statusBonus);
         if (Math.random() < chance) {
-          const efTarget = (ef as { target?: string }).target;
           const recipient = efTarget === 'self' ? att : def;
+          const hpBefore = recipient.hp;
+          const shBefore = recipient.shield;
           const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
           const res = applyEffectToTarget(recipient, efPayload as { type: string; value?: number; duration?: number; sourceId?: string });
+          if (recipient === att) {
+            totalSkillHeal += Math.max(0, Math.round(recipient.hp - hpBefore));
+            totalSkillShield += Math.max(0, Math.round(recipient.shield - shBefore));
+          }
           if (res) appliedEffects.push(res);
         }
       }
 
-      hitReports.push(`${def.name} โดนดาเมจ ${finalDmg}${isCrit ? ' [CRIT!]' : ''}`);
+      totalDamage += finalDmg;
+      if (isCrit) anyCrit = true;
+      if (blockRes.isBlocked) anyBlocked = true;
+      if (blockRes.isArmorBreak) anyArmorBreak = true;
+      hitLandedCount++;
+      elemMultSample = elemMult;
+      targetHits.push({
+        targetName: def.name,
+        damage: finalDmg,
+        isCrit,
+        isMiss: false,
+        isBlocked: blockRes.isBlocked,
+        isArmorBreak: blockRes.isArmorBreak,
+        elementMult: elemMult,
+      });
+      hitReports.push(`${def.name} โดนดาเมจ ${finalDmg}${isCrit ? ' [CRIT!]' : ''}${blockRes.isBlocked ? ' [BLOCK]' : ''}`);
+    }
+
+    if (this.options.enableAbilities && att.abilityId === 'venomous_bee_hive' && hitLandedCount > 0 && getBeeSwarmCount(att) >= 1) {
+      const others = this.getLivingFighters(this.getOpposingSquad(att.side)).filter(e => !targets.includes(e));
+      executeBeeSwarmStings(att, [...targets.filter(t => t.hp > 0), ...others], {
+        enableAbilities: true,
+        burstPct: 0.03,
+        appliedEffects,
+        applyEffect: applyEffectToTarget,
+      });
     }
 
     this.recordEvent({
@@ -1745,28 +3124,46 @@ export class TeamBattleSession {
       targetName: targets.map(t => t.name).join(', '),
       actionType: 'skill',
       actionName: sk.name,
+      skillId: sk.id,
+      skillElement: sk.element,
       skillTier: sk.tier,
-      damage: 0,
-      healed: 0,
-      shieldGained: 0,
+      targetScope: scope as TurnEvent['targetScope'],
+      targetHits,
+      damage: totalDamage,
+      healed: totalSkillHeal,
+      defenderHeals: defenderHeals.length ? defenderHeals : undefined,
+      shieldGained: totalSkillShield,
       spCost,
-      isCrit: false,
-      isMiss: false,
-      elementMult: 1,
+      isCrit: anyCrit,
+      isMiss: hitLandedCount === 0 && targetHits.some(h => h.isMiss),
+      isBlocked: anyBlocked,
+      isArmorBreak: anyArmorBreak,
+      elementMult: elemMultSample,
       appliedEffects,
-      message: `[รอบ ${this.round}] ${att.name} ใช้ [${sk.name}] (-${spCost} SP) โจมตี [${hitReports.join(' | ')}]`,
+      message: `[รอบ ${this.round}] ${att.name} ใช้ [${sk.name}] (-${spCost} SP)${smartTag}${targetTag} โจมตี [${hitReports.join(' | ')}]`,
     });
   }
 
   private performSignature(att: TeamFighterState) {
     const heroMeta = HERO_MAP.get(att.id);
     const sigCfg = getSignatureConfig(att.rarity);
-    const damageMult = (heroMeta as { customSigMult?: number })?.customSigMult !== undefined ? (heroMeta as { customSigMult?: number }).customSigMult! : sigCfg.damageMult;
+    const baseSigMult = (heroMeta as { customSigMult?: number })?.customSigMult !== undefined ? (heroMeta as { customSigMult?: number }).customSigMult! : sigCfg.damageMult;
+    const damageMult = baseSigMult > 0 ? baseSigMult * (att.tribeSignatureDmgMult ?? 1.0) : 0;
     const appliedEffects: string[] = [];
 
     // กำหนดกลุ่มเป้าหมายตามชนิดท่าไม้ตาย
     const friendlyLiving = this.getLivingFighters(this.getLivingSquad(att.side));
     const enemyLiving = this.getLivingFighters(this.getOpposingSquad(att.side));
+    const allyHpBeforeSig = new Map<TeamFighterState, number>(friendlyLiving.map(a => [a, a.hp]));
+    let sigQueenHeal = 0;
+    let sigQueenShield = 0;
+    let sigSpChanged = 0;
+    let sigAntDmg = 0;
+    let sigAntTargetName = '';
+    let sigAntTargets: NonNullable<TurnEvent['targetHits']> = [];
+    let sigAntElemMult = 1;
+    let sigCustomScope: TurnEvent['targetScope'] = 'all_allies';
+    let sigCustomTargets = '';
 
     // 1. สกิลบัฟ/ฮีลหมู่ (เช่น สิงโต, กวาง, เต่า, กระรอก)
     if (att.id === 'lion') {
@@ -2041,11 +3438,202 @@ export class TeamBattleSession {
         applyEffectToTarget(ally, { type: 'buff_hit', value: 15, duration: 2 });
       }
       appliedEffects.push('คลื่นโซนาร์จิตมหาสมุทร: ฮีลเพื่อนทุกคน 25%, ฟื้นฟู +20 SP และบัฟ HIT +15 (2 เทิร์น)');
-    } else if (att.id === 'mammoth') {
+    } else if (att.id === 'manatee') {
       for (const ally of friendlyLiving) {
         applyEffectToTarget(ally, { type: 'buff_def', value: 0.15, duration: 2 });
       }
-      appliedEffects.push('มหาคลื่นงาช้างจิตสะท้าน: บัฟทีม DEF +15% (2 เทิร์น)');
+      appliedEffects.push('มหาคลื่นจิตธาราคุ้มภัย: บัฟทีม DEF +15% (2 เทิร์น)');
+    } else if (att.id === 'snapping_turtle') {
+      for (const ally of friendlyLiving) {
+        applyEffectToTarget(ally, { type: 'buff_def', value: 0.22, duration: 2 });
+      }
+      appliedEffects.push('กรามเหล็กสะบั้นปฐพี: บัฟทีม DEF +22% (2 เทิร์น)');
+    } else if (att.id === 'pegasus') {
+      for (const ally of friendlyLiving) {
+        ally.gauge = Math.min(100, ally.gauge + 15);
+      }
+      appliedEffects.push('พายุสวรรค์ปีกเพกาซัสสลายค่ายกล: เร่งเกจฝ่ายตนเอง +15');
+    } else if (att.id === 'bai_ze') {
+      for (const ally of friendlyLiving) {
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+      }
+      appliedEffects.push('มหาผนึกเก้าเนตรสะกดหมื่นอสูร: ล้างดีบัฟทีมตนเองทั้งหมด');
+    } else if (att.id === 'scarab') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.28);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'shield', value: 0.20, duration: 2 });
+        applyEffectToTarget(ally, { type: 'buff_def', value: 0.25, duration: 2 });
+      }
+      appliedEffects.push('ปฐพีนิรันดร์สคารับคืนชีพ: ฮีลทีม 28%, เกราะปฐพี 20% และบัฟ DEF +25% (2 เทิร์น)');
+    } else if (att.id === 'makara') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.28);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 16);
+      }
+      for (const en of enemyLiving) {
+        if (Math.random() < 0.50) {
+          applyEffectToTarget(en, { type: 'confusion', duration: 1 }, this.options.enableAbilities);
+        }
+        applyEffectToTarget(en, { type: 'debuff_atk', value: 0.15, duration: 2 }, this.options.enableAbilities);
+      }
+      appliedEffects.push('มหาบทเพลงไซเรนกล่อมสมุทร: ฮีลทีม 28%, ล้างดีบัฟทั้งหมด, ฟื้น +16 SP พร้อมสะกดศัตรู (สับสน 50% + ลด ATK -15%)');
+    } else if (att.id === 'simurgh') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.28);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+        applyEffectToTarget(ally, { type: 'buff_spd', value: 0.25, duration: 2 });
+        applyEffectToTarget(ally, { type: 'buff_flee', value: 15, duration: 2 });
+      }
+      appliedEffects.push('ขนนกวิเศษพฤกษาโอสถแห่งซีมูร์ก: ฮีลทีม 28%, ล้างดีบัฟทั้งหมด และบัฟ SPD+25%/Flee+15%');
+    } else if (att.id === 'yatagarasu') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.25);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'buff_atk', value: 0.25, duration: 2 });
+        applyEffectToTarget(ally, { type: 'buff_cri', value: 15, duration: 2 });
+        ally.gauge = Math.min(100, ally.gauge + 15);
+      }
+      appliedEffects.push('สุริยันสามไตรภพนำทัพสู่ชัย: ฮีลทีม 25%, บัฟ ATK+25%/CRI+15% และเร่งเกจทีม +15');
+    } else if (att.id === 'pixiu') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.26);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'shield', value: 0.18, duration: 2 });
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 25);
+      }
+      appliedEffects.push('อัสนีสมบัติสวรรค์ปัดเป่าเคราะห์: ฮีลทีม 26%, เกราะอัสนี 18%, +25 SP และล้างดีบัฟทั้งหมด');
+    } else if (att.id === 'caladrius') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.32);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+        applyEffectToTarget(ally, { type: 'regen', value: 0.08, duration: 2 });
+      }
+      appliedEffects.push('ปีกหิมะพิสุทธิ์ดูดซับมลทินนิรันดร์: ฮีลทีม 32%, ล้างดีบัฟทั้งหมด และมอบ Regen 8% (2 เทิร์น)');
+    } else if (att.id === 'barometz') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.30);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+        applyEffectToTarget(ally, { type: 'regen', value: 0.08, duration: 2 });
+        applyEffectToTarget(ally, { type: 'buff_def', value: 0.20, duration: 2 });
+      }
+      appliedEffects.push('พฤกษาชีพนิรันดร์แห่งแกะสวรรค์: ฮีลทีม 30%, Regen 8%, ล้างดีบัฟทั้งหมด และบัฟ DEF +20%');
+    } else if (att.id === 'jin_chan') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.28);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 20);
+        applyEffectToTarget(ally, { type: 'buff_atk', value: 0.18, duration: 2 });
+        applyEffectToTarget(ally, { type: 'buff_def', value: 0.18, duration: 2 });
+      }
+      appliedEffects.push('โอสถทองกลั่นพิษคืนอายุวัฒนะ: ฮีลทีม 28%, ล้างดีบัฟ, +20 SP และบัฟ ATK/DEF +18%');
+    } else if (att.id === 'beelzebub') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.26);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        const shBefore = ally.shield;
+        applyEffectToTarget(ally, { type: 'shield', value: 0.16, duration: 2 });
+        applyEffectToTarget(ally, { type: 'cleanse', count: 2 });
+        applyEffectToTarget(ally, { type: 'buff_atk', value: 0.20, duration: 2 });
+        applyEffectToTarget(ally, { type: 'buff_spd', value: 0.15, duration: 2 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 12);
+        if (ally === att) {
+          sigQueenHeal = healAmt;
+          sigQueenShield = Math.max(0, Math.round(ally.shield - shBefore));
+          sigSpChanged = 12;
+        }
+      }
+      const drainedNames: string[] = [];
+      for (const en of enemyLiving) {
+        en.sp = Math.max(0, en.sp - 12);
+        let blindNote = '';
+        if (Math.random() < 0.75) {
+          const bRes = applyEffectToTarget(en, { type: 'blind', duration: 1 }, this.options.enableAbilities);
+          if (bRes) blindNote = '+ตาบอด';
+        }
+        drainedNames.push(`${en.name}(-12 SP${blindNote})`);
+      }
+      const disruptStr = drainedNames.length > 0 ? ` · ก่อกวน ${drainedNames.join(', ')}` : '';
+      appliedEffects.push(`งานเลี้ยงฝูงแมลงวันอเวจี: ฮีลทีม 26%, เกราะ 16%, ล้าง 2 ดีบัฟ, บัฟ ATK+20%/SPD+15% & +12 SP${disruptStr}`);
+    } else if (att.id === 'unicorn') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.32);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+        applyEffectToTarget(ally, { type: 'shield', value: 0.20, duration: 2 });
+        applyEffectToTarget(ally, { type: 'buff_def', value: 0.25, duration: 2 });
+      }
+      appliedEffects.push('เขาศักดิ์สิทธิ์บริสุทธิ์พิทักษ์ภพ: ฮีลทีม 32%, ล้างดีบัฟทั้งหมด, เกราะ 20% และบัฟ DEF +25%');
+    } else if (att.id === 'queen_ant') {
+      const summoned = addAntSwarmStacks(att, 2);
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.24);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+        const shBefore = ally.shield;
+        applyEffectToTarget(ally, { type: 'shield', value: 0.15, duration: 2 });
+        ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 15);
+        if (ally === att) {
+          sigQueenHeal = healAmt;
+          sigQueenShield = Math.max(0, Math.round(ally.shield - shBefore));
+          sigSpChanged = 15;
+        }
+      }
+      const activeAnts = getAntSwarmCount(att);
+      const antEnemies = this.selectTargets(att, 'single_enemy');
+      let antChargeTag = '';
+      if (activeAnts > 0 && antEnemies.length > 0) {
+        const enemy = antEnemies[0];
+        consumeAntSwarmStacks(att, activeAnts);
+        const attStats = getEffectiveStats(att, this.options.enableAbilities);
+        const defStats = getEffectiveStats(enemy, this.options.enableAbilities);
+        sigAntElemMult = getElementMultiplier(att.element, getEffectiveElement(enemy), att.side, this.options.forcedElementAdvantage);
+        sigAntDmg = computeAntSwarmDamage(attStats.atk, defStats.def, 0.65 * activeAnts, sigAntElemMult);
+        this.applyDamageToTarget(enemy, sigAntDmg);
+        applyEffectToTarget(enemy, { type: 'debuff_spd', value: 0.15, duration: 2 }, this.options.enableAbilities);
+        sigAntTargetName = enemy.name;
+        sigAntTargets = [{ targetName: enemy.name, damage: sigAntDmg, isCrit: false, isMiss: false, elementMult: sigAntElemMult }];
+        antChargeTag = ` & ส่งฝูงมด ${activeAnts} ตัวรุมโจมตี ${enemy.name} -${sigAntDmg} HP & ลด SPD 15% (มดที่โจมตีหายไปทั้งหมด)`;
+      }
+      const sumTag = summoned > 0 ? `เสกมด +${summoned} ตัว, ` : '';
+      appliedEffects.push(`บัญชานางพญามดรุมทัพและฟื้นฟูรัง: ${sumTag}ฮีลทีม 24%, ล้างดีบัฟทั้งหมด, เกราะ 15% & +15 SP${antChargeTag}`);
+    } else if (att.id === 'queen_bee') {
+      sigCustomScope = 'all_enemies';
+      sigCustomTargets = enemyLiving.map(t => t.name).join(', ');
+      executeQueenBeeSignature(att, enemyLiving, {
+        enableAbilities: this.options.enableAbilities,
+        burstPct: 0.03,
+        appliedEffects,
+        applyEffect: applyEffectToTarget,
+      });
+    }
+
+    // ปรับแต่งผลการฮีลหมู่จากท่าไม้ตายสายสนับสนุน (ระงับเมื่อติดกลายเป็นหิน และคูณโบนัส Supporter แถวหลัง +8%)
+    const sigHealBonusMult = (att.roleHealShieldMult ?? 1) * (att.natureHealShieldMult ?? 1);
+    let sigTotalTeamHeal = 0;
+    for (const ally of friendlyLiving) {
+      const before = allyHpBeforeSig.get(ally);
+      if (before === undefined || ally.hp <= before) continue;
+      if (hasStatus(ally, 'stone_curse')) {
+        ally.hp = before;
+        continue;
+      }
+      const rawHealed = ally.hp - before;
+      if (sigHealBonusMult > 1) {
+        const extraHeal = Math.round(rawHealed * (sigHealBonusMult - 1));
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + extraHeal);
+      }
+      sigTotalTeamHeal += Math.max(0, Math.round(ally.hp - before));
+    }
+    if (sigQueenHeal === 0 && sigTotalTeamHeal > 0) {
+      sigQueenHeal = sigTotalTeamHeal;
     }
 
     // 2. ดาเมจ (ถ้ามี)
@@ -2071,11 +3659,27 @@ export class TeamBattleSession {
 
       const targets = scope === 'all_enemies' ? enemyLiving : this.selectTargets(att, scope);
       const hitReports: string[] = [];
+      const targetHits: NonNullable<TurnEvent['targetHits']> = [];
+      const defenderHeals: NonNullable<TurnEvent['defenderHeals']> = [];
+      let totalDamage = 0;
+      let anyCrit = false;
+      let anyBlocked = false;
+      let anyArmorBreak = false;
+      let elemMultSample = 1;
+      let antAssistUsed = false;
 
       for (const def of targets) {
         const elemMult = getElementMultiplier(att.element, getEffectiveElement(def), att.side, this.options.forcedElementAdvantage);
         const attStats = getEffectiveStats(att, this.options.enableAbilities);
         const defStats = getEffectiveStats(def, this.options.enableAbilities);
+
+        const wasAsleep = hasStatus(def, 'sleep');
+        const isGuaranteedCrit = att.id === 'garuda' || wasAsleep;
+        const blockRes = resolveBlockAndPierce(attStats.ab, defStats.block, {
+          canBlock: !isGuaranteedCrit && canDefenderBlock(def),
+          defAbilityId: def.abilityId,
+          enableAbilities: this.options.enableAbilities,
+        });
 
         let isCrit = false;
         let critMult = 1.0;
@@ -2083,22 +3687,34 @@ export class TeamBattleSession {
           isCrit = true;
           critMult = attStats.criDmg;
         }
-        if (hasStatus(def, 'sleep')) {
+        if (wasAsleep) {
           isCrit = true;
-          critMult = 1.5 * skillsData.statusRules.sleep.wakeDmgMult;
+          critMult = attStats.criDmg * skillsData.statusRules.sleep.wakeDmgMult;
           def.effects = def.effects.filter(e => e.type !== 'sleep');
           appliedEffects.push('💤 ปลุกจากนิทรา! (Wake-up Strike: คริติคอล 100% & ดาเมจ +30%)');
         }
-
-        const K = heroesData.statFormula.defConstantK;
-        const pierce = Math.max(0, Math.min(0.7, (attStats.ab - defStats.block) / 100));
-        let effDef = defStats.def * (1 - pierce);
-        if (att.id === 'nine_tailed_fox') {
-          effDef *= 0.75;
-          appliedEffects.push('เจาะเกราะ 25% (Ignore DEF 25%)');
+        if (isCrit && this.options.enableAbilities && def.abilityId === 'nine_lives' && Math.random() < 0.20) {
+          const h = this.applyNineLivesDodgeHeal(def, defenderHeals, true);
+          hitReports.push(`${def.name} หลบคริติคอล (+${h} HP)`);
+          targetHits.push({ targetName: def.name, damage: 0, isCrit: false, isMiss: true });
+          continue;
         }
-        const baseDmg = Math.max(1, attStats.atk * damageMult * (K / (K + effDef)));
-        let finalDmg = Math.round(baseDmg * elemMult * critMult);
+
+        let { finalDmg } = this.computeTeamHitDamage(
+          att,
+          def,
+          attStats.atk,
+          defStats,
+          attStats,
+          damageMult,
+          elemMult,
+          isCrit,
+          critMult,
+          appliedEffects,
+          att.id === 'nine_tailed_fox' ? { extraIgnoreDefPct: 0.25, label: 'เจาะเกราะ 25% (Ignore DEF 25%)' } : undefined,
+          blockRes,
+          att.element
+        );
 
         if (hasStatus(def, 'vulnerable')) {
           finalDmg = Math.round(finalDmg * (1 + skillsData.statusRules.vulnerable.extraDmgPct));
@@ -2108,6 +3724,12 @@ export class TeamBattleSession {
         if (hasStatus(att, 'taunt')) {
           finalDmg = Math.round(finalDmg * (1 - skillsData.statusRules.taunt.dmgReductionPct));
           appliedEffects.push('💢 ยั่วยุ: ดาเมจลดลง 10%');
+        }
+
+        if (hasStatus(att, 'iron_body')) {
+          const redPct = (skillsData.statusRules as any).iron_body?.selfDmgRedPct ?? 0.30;
+          finalDmg = Math.round(finalDmg * (1 - redPct));
+          appliedEffects.push(`🦾 กายาเหล็ก: ลดดาเมจผู้ใช้เองลง ${Math.round(redPct * 100)}%`);
         }
 
         if (hasStatus(def, 'elemental_ward') && att.element !== 'neutral') {
@@ -2122,11 +3744,6 @@ export class TeamBattleSession {
           finalDmg = Math.round(finalDmg * (1 - redPct));
           appliedEffects.push(`🏰 ค่ายกลปราการเหล็ก: ลดดาเมจที่ได้รับลง ${Math.round(redPct * 100)}%`);
         }
-        if (hasStatus(def, 'iron_body')) {
-          const redPct = (skillsData.statusRules as any).iron_body?.finalDmgRedPct ?? 0.30;
-          finalDmg = Math.round(finalDmg * (1 - redPct));
-          appliedEffects.push(`🦾 กายาเหล็ก: ลดดาเมจสุดท้ายลง ${Math.round(redPct * 100)}%`);
-        }
 
         if (this.options.enableAbilities && att.abilityId === 'oceanic_surge' && att.sp >= att.baseStats.maxSp * 0.50 && att.element === 'water') {
           finalDmg = Math.round(finalDmg * 1.20);
@@ -2137,6 +3754,10 @@ export class TeamBattleSession {
           if (def.abilityId === 'mud_hide' && Math.random() < 0.50) {
             finalDmg = Math.round(finalDmg * 0.75);
             appliedEffects.push(`${def.name} [${def.abilityName}] (50%) หนังเหนียว ลดดาเมจ 25%`);
+          }
+          if (def.abilityId === 'viscous_elastic_body' && Math.random() < 0.60) {
+            finalDmg = Math.round(finalDmg * 0.80);
+            appliedEffects.push(`${def.name} [${def.abilityName}] (60%) กายเนื้อหยุ่นตัวลดดาเมจ 20%`);
           }
           if (def.abilityId === 'bufotoxin_skin') {
             finalDmg = Math.round(finalDmg * 0.90);
@@ -2169,6 +3790,10 @@ export class TeamBattleSession {
             applyEffectToTarget(att, { type: 'debuff_hit', value: 10, duration: 2 }, true);
             appliedEffects.push(`${def.name} [${def.abilityName}] (45%) สัมผัสกระแสจิตคุ้มภัย กางเกราะพลังงาน (Energy Coat 2 เทิร์น) & ลด HIT ${att.name} 10 แต้ม`);
           }
+          if (def.abilityId === 'imperial_pixiu_ward') {
+            def.sp = Math.min(def.baseStats.maxSp, def.sp + 6);
+            appliedEffects.push(`${def.name} [${def.abilityName}] ดูดซับปราณอัสนีฟื้น +6 SP`);
+          }
           if (def.abilityId === 'nematocyst_paralysis' && Math.random() < 0.50) {
             applyEffectToTarget(att, { type: 'paralysis', duration: 2 }, true);
             att.gauge = Math.max(0, att.gauge - 8);
@@ -2186,6 +3811,14 @@ export class TeamBattleSession {
             applyEffectToTarget(def, { type: 'paralysis', duration: 2 }, true);
             def.gauge = Math.max(0, def.gauge - 8);
             appliedEffects.push(`Ability [${att.abilityName}] (50%) สัมผัสกัลปังหาพิษชา ศัตรูติดอัมพาต 2 เทิร์น & ตัดเกจ -8`);
+          }
+          if (blockRes.isBlocked) {
+            applyOnBlockAbilities(att, def, attStats, defStats, appliedEffects, {
+              applyEffect: (target, ef, en) => applyEffectToTarget(target, ef, en),
+              applyCounterDamage: (target, rawDamage) => {
+                this.applyDamageToTarget(target as TeamFighterState, Math.round(rawDamage));
+              },
+            });
           }
         }
 
@@ -2276,20 +3909,49 @@ export class TeamBattleSession {
         }
       }
 
+      if (!antAssistUsed && this.applyTeamAntSwarmAssist(att, def, appliedEffects) > 0) {
+        antAssistUsed = true;
+      }
+
         if (hasStatus(def, 'bleed')) {
           const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
           this.applyDamageToTarget(def, bHit);
           appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
         }
 
-        hitReports.push(`${def.name} -${finalDmg} HP${isCrit ? ' [CRIT!]' : ''}`);
+        if (this.options.enableSkillEffects) {
+          applyPostHitStatusReactions(att, def, attStats, defStats, appliedEffects, {
+            enableAbilities: this.options.enableAbilities,
+            applyEffect: (target, ef, en) => applyEffectToTarget(target, ef, en),
+            applyDamage: (target, rawDmg) => {
+              this.applyDamageToTarget(target as TeamFighterState, Math.round(rawDmg));
+            },
+            includeSkinThorns: true,
+          });
+        }
+
+        totalDamage += finalDmg;
+        if (isCrit) anyCrit = true;
+        if (blockRes.isBlocked) anyBlocked = true;
+        if (blockRes.isArmorBreak) anyArmorBreak = true;
+        elemMultSample = elemMult;
+        targetHits.push({
+          targetName: def.name,
+          damage: finalDmg,
+          isCrit,
+          isMiss: false,
+          isBlocked: blockRes.isBlocked,
+          isArmorBreak: blockRes.isArmorBreak,
+          elementMult: elemMult,
+        });
+        hitReports.push(`${def.name} -${finalDmg} HP${isCrit ? ' [CRIT!]' : ''}${blockRes.isBlocked ? ' [BLOCK]' : ''}`);
 
         // เอฟเฟกต์ดีบัฟจากข้อมูล signatureEffect พื้นฐาน (เช่น owl ตาบอด 100%, rat ติดพิษ ฯลฯ)
         if (heroMeta?.signatureEffect) {
           const ef = heroMeta.signatureEffect as { type: string; value?: number; duration?: number; chance?: number; target?: string };
           const isDebuff = !ef.type.startsWith('buff_') && ef.type !== 'shield' && !ef.type.startsWith('team_') && ef.type !== 'cleanse';
           if (isDebuff) {
-            const chance = ef.chance ?? sigCfg.effectChance;
+            const chance = Math.min(1.0, (ef.chance ?? sigCfg.effectChance) + (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0));
             if (Math.random() < chance) {
               const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
               const res = applyEffectToTarget(def, efPayload as { type: string; value?: number; duration?: number; sourceId?: string });
@@ -2568,9 +4230,13 @@ export class TeamBattleSession {
           applyEffectToTarget(def, { type: 'vulnerable', duration: 2 });
           applyEffectToTarget(def, { type: 'slow', duration: 2 });
           appliedEffects.push('มหากัดสะบัดหาง: เปราะบาง 2 เทิร์น & สโลว์ 2 เทิร์น');
-        } else if (att.id === 'mammoth') {
+        } else if (att.id === 'manatee') {
           applyEffectToTarget(def, { type: 'taunt', duration: 2, sourceId: `${att.side}_${att.slotIndex}` });
-          appliedEffects.push('มหาคลื่นงาช้างจิตสะท้าน: ยั่วยุ 2 เทิร์น');
+          appliedEffects.push('มหาคลื่นจิตธาราคุ้มภัย: ยั่วยุ 2 เทิร์น');
+        } else if (att.id === 'snapping_turtle') {
+          if (Math.random() < 0.45 && applyEffectToTarget(def, { type: 'stun', duration: 1 })) {
+            appliedEffects.push('กรามเหล็กสะบั้นปฐพี: ศัตรูติดสตัน 1 เทิร์น');
+          }
         } else if (att.id === 'tiger_beetle') {
           applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 2 });
           att.gauge = Math.min(100, att.gauge + 15);
@@ -2701,6 +4367,54 @@ export class TeamBattleSession {
           applyEffectToTarget(def, { type: 'silence', duration: 2 });
           applyEffectToTarget(def, { type: 'confusion', duration: 2 });
           appliedEffects.push('คลื่นจิตอสูรเมฆาทมิฬสะกดชีพ: เผา SP -25, ติดใบ้สกิล & สับสน 2 เทิร์น');
+        } else if (att.id === 'catoblepas') {
+          applyEffectToTarget(def, { type: 'stone_curse', duration: 1 });
+          applyEffectToTarget(def, { type: 'debuff_def', value: 0.25, duration: 2 });
+          applyEffectToTarget(def, { type: 'slow', duration: 2 });
+          appliedEffects.push('มหาเนตรศิลาสาปนิรันดร์: สาปกลายเป็นหิน 1 เทิร์น, ลด DEF 25% & สโลว์ 2 เทิร์น');
+        } else if (att.id === 'charybdis') {
+          applyEffectToTarget(def, { type: 'root', duration: 2 });
+          applyEffectToTarget(def, { type: 'slow', duration: 2 });
+          applyEffectToTarget(def, { type: 'dispel', count: 1 });
+          def.sp = Math.max(0, def.sp - 15);
+          appliedEffects.push('วังวนคาริบดิสกลืนห้วงสมุทร: ตรึงร่าง & สโลว์ 2 เทิร์น, สลาย 1 บัฟ & ดูด SP -15');
+        } else if (att.id === 'pegasus') {
+          applyEffectToTarget(def, { type: 'confusion', duration: 2 });
+          applyEffectToTarget(def, { type: 'debuff_spd', value: 0.20, duration: 2 });
+          appliedEffects.push('พายุสวรรค์ปีกเพกาซัสสลายค่ายกล: สับสน 2 เทิร์น & ลด SPD 20%');
+        } else if (att.id === 'chimera') {
+          applyEffectToTarget(def, { type: 'burn', duration: 2 });
+          applyEffectToTarget(def, { type: 'confusion', duration: 2 });
+          applyEffectToTarget(def, { type: 'silence', duration: 2 });
+          applyEffectToTarget(def, { type: 'debuff_atk', value: 0.20, duration: 2 });
+          appliedEffects.push('เพลิงกัลป์สามเศียรสะกดสมรภูมิ: เผาไหม้, สับสน, ใบ้สกิล & ลด ATK 20% (2 เทิร์น)');
+        } else if (att.id === 'kui') {
+          applyEffectToTarget(def, { type: 'paralysis', duration: 2 });
+          if (Math.random() < 0.55) applyEffectToTarget(def, { type: 'stun', duration: 1 });
+          def.gauge = Math.max(0, def.gauge - 20);
+          appliedEffects.push('มหาเสียงกลองอสูรอัสนีบาตสะกดทัพ: อัมพาต 2 เทิร์น, ช็อตสตัน & ตัดเกจ -20');
+        } else if (att.id === 'hraesvelgr') {
+          if (Math.random() < 0.65) applyEffectToTarget(def, { type: 'freeze', duration: 1 });
+          applyEffectToTarget(def, { type: 'slow', duration: 2 });
+          applyEffectToTarget(def, { type: 'debuff_spd', value: 0.20, duration: 2 });
+          appliedEffects.push('พญาปีกนิรันดร์กาลเหมันต์สะกดชีพ: แช่แข็ง 1 เทิร์น, สโลว์ & ลด SPD 20%');
+        } else if (att.id === 'bakedanuki') {
+          applyEffectToTarget(def, { type: 'root', duration: 2 });
+          applyEffectToTarget(def, { type: 'sleep', duration: 1 });
+          applyEffectToTarget(def, { type: 'debuff_atk', value: 0.20, duration: 2 });
+          appliedEffects.push('ค่ายกลไพรสณฑ์ใบไม้สะกดนิทรา: ตรึงร่าง 2 เทิร์น, หลับ 1 เทิร์น & ลด ATK 20%');
+        } else if (att.id === 'apophis') {
+          applyEffectToTarget(def, { type: 'curse', duration: 999 });
+          applyEffectToTarget(def, { type: 'silence', duration: 2 });
+          applyEffectToTarget(def, { type: 'blind', duration: 2 });
+          def.sp = Math.max(0, def.sp - 20);
+          def.gauge = Math.max(0, def.gauge - 20);
+          appliedEffects.push('อเวจีคราสพญางูสาปนิรันดร์: คำสาปถาวร, ใบ้, ตาบอด 2 เทิร์น, เผา SP -20 & ตัดเกจ -20');
+        } else if (att.id === 'bai_ze') {
+          applyEffectToTarget(def, { type: 'silence', duration: 2 });
+          applyEffectToTarget(def, { type: 'blind', duration: 2 });
+          applyEffectToTarget(def, { type: 'dispel', count: 2 });
+          appliedEffects.push('มหาผนึกเก้าเนตรสะกดหมื่นอสูร: ใบ้ & ตาบอด 2 เทิร์น, สลายบัฟศัตรู 2 อย่าง');
         }
       }
 
@@ -2713,6 +4427,7 @@ export class TeamBattleSession {
         appliedEffects.push('เพลิงอมตะ: ฮีลทีม +15% HP และล้างดีบัฟ');
       }
 
+      const allMissed = targetHits.length > 0 && targetHits.every(h => h.isMiss);
       this.recordEvent({
         turn: this.round,
         actorSide: att.side,
@@ -2720,12 +4435,18 @@ export class TeamBattleSession {
         targetName: targets.map(t => t.name).join(', '),
         actionType: 'signature',
         actionName: att.signatureName,
-        damage: 0,
+        skillElement: att.element,
+        targetScope: scope as TurnEvent['targetScope'],
+        targetHits,
+        damage: totalDamage,
         healed: 0,
+        defenderHeals: defenderHeals.length ? defenderHeals : undefined,
         shieldGained: 0,
-        isCrit: hitReports.some(r => r.includes('[CRIT!]')),
-        isMiss: false,
-        elementMult: 1,
+        isCrit: anyCrit || hitReports.some(r => r.includes('[CRIT!]')),
+        isMiss: allMissed,
+        isBlocked: anyBlocked,
+        isArmorBreak: anyArmorBreak,
+        elementMult: elemMultSample,
         appliedEffects,
         message: `[รอบ ${this.round}] ★ ${att.name} ปลดปล่อยท่าไม้ตาย [${att.signatureName}]! (${hitReports.join(', ')}) ${appliedEffects.join(' · ')}`,
       });
@@ -2736,21 +4457,115 @@ export class TeamBattleSession {
       turn: this.round,
       actorSide: att.side,
       actorName: att.name,
-      targetName: friendlyLiving.map(t => t.name).join(', '),
+      targetName: sigCustomTargets || sigAntTargetName || friendlyLiving.map(t => t.name).join(', '),
       actionType: 'signature',
       actionName: att.signatureName,
-      damage: 0,
-      healed: 0,
-      shieldGained: 0,
+      skillElement: att.element,
+      targetScope: sigCustomScope,
+      targetHits: sigAntTargets.length ? sigAntTargets : undefined,
+      damage: sigAntDmg,
+      healed: sigQueenHeal,
+      shieldGained: sigQueenShield,
+      spChanged: sigSpChanged || undefined,
       isCrit: false,
       isMiss: false,
-      elementMult: 1,
+      elementMult: sigAntDmg > 0 ? sigAntElemMult : 1,
       appliedEffects,
       message: `[รอบ ${this.round}] ★ ${att.name} ปลดปล่อยท่าไม้ตาย [${att.signatureName}]! ${appliedEffects.join(' · ')}`,
     });
   }
 
+  /**
+   * คำนวณดาเมจหลักร่วมกันสำหรับ Normal / Skill / Signature ในโหมด 2v2 พร้อมตัวกันค่าผิดปกติ (NaN / ค่าติดลบ)
+   */
+  private computeTeamHitDamage(
+    att: TeamFighterState,
+    def: TeamFighterState,
+    baseAtkStat: number,
+    defStats: DerivedStats,
+    attStats: DerivedStats,
+    skillMult: number,
+    elemMult: number,
+    isCrit: boolean,
+    critMult: number,
+    appliedEffects: string[],
+    extraIgnore?: { extraIgnoreDefPct: number; label: string },
+    blockRes?: BlockResolutionResult,
+    attackElement?: ElementId
+  ): { finalDmg: number } {
+    const K = heroesData.statFormula.defConstantK;
+    const resolvedBlock =
+      blockRes ??
+      resolveBlockAndPierce(attStats.ab, defStats.block, {
+        canBlock: false,
+        defAbilityId: def.abilityId,
+        enableAbilities: this.options.enableAbilities,
+      });
+    const pierce = resolvedBlock.pierce;
+    let effDef = Math.max(0, defStats.def * (1 - pierce));
+    if (extraIgnore) {
+      effDef *= Math.max(0, 1 - extraIgnore.extraIgnoreDefPct);
+      appliedEffects.push(extraIgnore.label);
+    }
+    if (isCrit && att.accessoryStats?.activeSet4pc?.includes('roaring_beast')) {
+      effDef *= 0.75;
+      appliedEffects.push('คำรามพยัคฆ์ 4 ชิ้น: คริติคอลทะลุเกราะ 25% (Ignore DEF 25%)');
+    }
+    const safeAtk = Number.isFinite(baseAtkStat) ? Math.max(1, baseAtkStat) : 1;
+    const safeSkillMult = Number.isFinite(skillMult) ? Math.max(0, skillMult) : 1;
+    const baseDmg = Math.max(1, safeAtk * safeSkillMult * (K / (K + effDef)));
+    let adjCritMult = Number.isFinite(critMult) ? Math.max(0.5, critMult) : 1.0;
+    if (isCrit && this.options.enableAbilities && def.abilityId === 'abominable_resilience') {
+      adjCritMult *= 0.65;
+      appliedEffects.push(`${def.name} [${def.abilityName}] กายาอสูรหิมะ ลดดาเมจคริติคอลเหลือ 65%`);
+    }
+    const equipCombatMod = computeEquipmentCombatModifiers(
+      att.accessoryStats,
+      def.tribe,
+      def.size,
+      def.accessoryStats,
+      att.tribe,
+      att.size,
+      attackElement ?? att.element
+    );
+    if (equipCombatMod.damageMultiplier !== 1) {
+      for (const note of equipCombatMod.notes) {
+        if (!appliedEffects.includes(note)) appliedEffects.push(note);
+      }
+    }
+    let statusFireMult = 1.0;
+    const isFireHit = (attackElement ?? att.element) === 'fire' || att.element === 'fire';
+    if (this.options.enableSkillEffects && isFireHit) {
+      if (hasStatus(def, 'wine_mist')) {
+        statusFireMult *= 1.30;
+        if (!appliedEffects.includes('สุราติดไฟ (ดาเมจไฟ +30%)')) {
+          appliedEffects.push('สุราติดไฟ (ดาเมจไฟ +30%)');
+        }
+      }
+      if (hasStatus(att, 'fire_skin')) {
+        statusFireMult *= 1.20;
+        if (!appliedEffects.includes('ผิวกายเพลิง 🔥 (ดาเมจไฟ +20%)')) {
+          appliedEffects.push('ผิวกายเพลิง 🔥 (ดาเมจไฟ +20%)');
+        }
+      }
+    }
+    if (resolvedBlock.isBlocked) {
+      const blockNote = `🛡️ บล็อกสำเร็จ (-${Math.round(BLOCK_DAMAGE_REDUCTION_PCT * 100)}% ดาเมจ)`;
+      if (!appliedEffects.includes(blockNote)) appliedEffects.push(blockNote);
+    }
+    const rawDmg =
+      baseDmg *
+      (Number.isFinite(elemMult) ? elemMult : 1) *
+      adjCritMult *
+      resolvedBlock.blockDmgMult *
+      statusFireMult *
+      equipCombatMod.damageMultiplier;
+    const finalDmg = Number.isFinite(rawDmg) ? Math.max(0, Math.round(rawDmg)) : 0;
+    return { finalDmg };
+  }
+
   private applyDamageToTarget(target: TeamFighterState, damage: number) {
+    if (!Number.isFinite(damage) || damage <= 0) return;
     if (target.shield > 0) {
       if (target.shield >= damage) {
         target.shield -= damage;
@@ -2772,7 +4587,61 @@ export class TeamBattleSession {
       target.sp = Math.max(0, target.sp - spAbsorbed);
       damage -= spAbsorbed;
     }
-    target.hp = Math.max(0, target.hp - damage);
+    if (this.options.bossRushMode && target.side === 'B') {
+      const effectiveDmg =
+        this.round <= this.bossRushStaggerActiveUntilRound
+          ? Math.round(damage * 1.35)
+          : damage;
+      target.hp = Math.max(1, target.hp - effectiveDmg);
+    } else {
+      target.hp = Math.max(0, target.hp - damage);
+    }
+
+    // ตรวจสอบไอเท็มถือต่อสู้หลังรับดาเมจ: เมล็ดพันธุ์คืนชีพ (กันตาย 15% HP) หรือ โอสถฟื้น HP ฉุกเฉิน
+    if (target.side === 'A') {
+      if (target.hp <= 0) {
+        const seedRes = tryTriggerBattleHeldItem(target, 'lethal_save', this.consumedHeldItems);
+        if (seedRes.triggered) {
+          this.recordEvent({
+            turn: this.round,
+            actorSide: 'A',
+            actorName: target.name,
+            targetName: target.name,
+            actionType: 'ability',
+            actionName: `${seedRes.icon || '🌱'} ${seedRes.itemName}`,
+            damage: 0,
+            healed: seedRes.healed ?? 0,
+            shieldGained: 0,
+            isCrit: false,
+            isMiss: false,
+            elementMult: 1,
+            appliedEffects: [seedRes.summary],
+            message: `[รอบ ${this.round}] 🎒 [ยุทธภัณฑ์ติดตัว] ${target.name} ใช้ [${seedRes.itemName}] → ${seedRes.summary}`,
+          });
+          return;
+        }
+      } else {
+        const hpRes = tryTriggerBattleHeldItem(target, 'hp_check', this.consumedHeldItems);
+        if (hpRes.triggered) {
+          this.recordEvent({
+            turn: this.round,
+            actorSide: 'A',
+            actorName: target.name,
+            targetName: target.name,
+            actionType: 'ability',
+            actionName: `${hpRes.icon || '🧪'} ${hpRes.itemName}`,
+            damage: 0,
+            healed: hpRes.healed ?? 0,
+            shieldGained: hpRes.shieldGained ?? 0,
+            isCrit: false,
+            isMiss: false,
+            elementMult: 1,
+            appliedEffects: [hpRes.summary],
+            message: `[รอบ ${this.round}] 🎒 [ยุทธภัณฑ์ติดตัว] ${target.name} ใช้ [${hpRes.itemName}] → ${hpRes.summary}`,
+          });
+        }
+      }
+    }
 
     // Phoenix ability: เมื่อได้รับดาเมจถึงตายครั้งแรกในไฟต์ จะฟื้นคืนชีพ 100% (มีโอกาส 80% ฟื้นคืนชีพด้วย HP เต็มหลอด, หากไม่สำเร็จฟื้น 60% HP)
     if (target.hp <= 0 && this.options.enableAbilities && target.abilityId === 'rebirth_ashes' && !target.reviveUsed) {
@@ -2804,12 +4673,51 @@ export class TeamBattleSession {
   }
 
   private tickStatuses(f: TeamFighterState) {
-    for (const ef of f.effects) {
-      if (ef.type === 'curse' || ef.type === 'spirit_orb') continue; // permanent until cleansed
-      if (ef.duration > 0) ef.duration--;
-    }
-    f.effects = f.effects.filter(ef => ef.type === 'curse' || ef.type === 'spirit_orb' || ef.duration > 0);
+    f.effects = tickFighterEndOfTurnEffects(f.effects);
     if (!hasStatus(f, 'shield') && !hasStatus(f, 'golden_bell_shield')) f.shield = 0;
+  }
+
+  /** สั่งโบกไม้กายสิทธิ์วาทยากรกลางสนามรบ 2v2/3v3 (ไม่เสียเทิร์นสัตว์เลี้ยง) */
+  public triggerWandCommand(): { success: boolean; message: string } {
+    const ws = this.wandStateA;
+    if (!ws) return { success: false, message: 'ยังไม่ได้สวมใส่ไม้กายสิทธิ์' };
+    if (ws.activeTurnsLeft > 0) return { success: false, message: `บทเพลงควบคุมกำลังทำงานอยู่ (เหลือ ${ws.activeTurnsLeft} รอบ)` };
+    if (ws.usesLeft <= 0) return { success: false, message: 'ใช้ไม้กายสิทธิ์ครบจำนวนครั้งของไฟต์นี้แล้ว' };
+    if (ws.cooldownLeft > 0) return { success: false, message: `ไม้กายสิทธิ์ติดคูลดาวน์อีก ${ws.cooldownLeft} รอบ` };
+
+    const def = getWandDef(ws.wandId);
+    const st = getWandScaledStats(ws.wandId, ws.level);
+    ws.activeTurnsLeft = st.durationTurns;
+    ws.usesLeft -= 1;
+    ws.cooldownLeft = st.cooldownTurns;
+
+    if (ws.wandId === 'arcane_tempo') {
+      for (const f of this.squadA.fighters) {
+        if (f.hp > 0) f.sp = Math.min(f.baseStats.maxSp, f.sp + 3);
+      }
+    }
+
+    return {
+      success: true,
+      message: `🪄 ${def?.icon || ''} ${def?.name || 'ไม้กายสิทธิ์'} Lv.${ws.level}: ${def?.commandName || 'เริ่มควบคุมจังหวะ!'} (${st.durationTurns} รอบ)`,
+    };
+  }
+
+  /** นับถอยหลังระยะเวลาและคูลดาวน์ของไม้กายสิทธิ์เมื่อจบรอบ 2v2/3v3 */
+  public tickPlayerWandAfterRound(): void {
+    const ws = this.wandStateA;
+    if (!ws) return;
+    if (ws.activeTurnsLeft > 0) {
+      if (ws.wandId === 'harmony_conductor') {
+        const gain = Math.round(getWandScaledStats(ws.wandId, ws.level).bonusPct);
+        for (const f of this.squadA.fighters) {
+          if (f.hp > 0) f.gauge = Math.min(100, f.gauge + gain);
+        }
+      }
+      ws.activeTurnsLeft = Math.max(0, ws.activeTurnsLeft - 1);
+    } else if (ws.cooldownLeft > 0) {
+      ws.cooldownLeft = Math.max(0, ws.cooldownLeft - 1);
+    }
   }
 
   public captureSnapshot(): { teamA: TeamSnapshot; teamB: TeamSnapshot; winner: 'A' | 'B' | 'draw' | null } {
@@ -2819,19 +4727,24 @@ export class TeamBattleSession {
         side: s.side,
         activeIndex: firstLivingIdx >= 0 ? firstLivingIdx : 0,
         swapCooldown: 0,
+        tribeResonance: s.tribeResonance ?? null,
         fighters: s.fighters.map(f => ({
           id: f.id,
           name: f.name,
           rarity: f.rarity,
           element: f.element,
           role: f.role,
-          hp: f.hp,
+          size: f.size || 'M',
+          tribe: f.tribe || 'beast',
+          level: f.level ?? 1,
+          stars: f.stars ?? 1,
+          hp: Math.max(0, f.hp),
           maxHp: f.baseStats.maxHp,
           sp: f.sp,
           maxSp: f.baseStats.maxSp,
           shield: f.shield,
           gauge: f.gauge,
-          effects: f.effects.map(e => ({ ...e })),
+          effects: cloneCleanEffects(f.effects),
           reviveUsed: f.reviveUsed,
         })),
       };
@@ -2844,6 +4757,13 @@ export class TeamBattleSession {
   }
 
   private recordEvent(ev: TurnEvent) {
+    if (
+      this.lastTargetReasonTag &&
+      (ev.actionType === 'normal' || ev.actionType === 'skill' || ev.actionType === 'signature')
+    ) {
+      ev.message = `${ev.message} · ${this.lastTargetReasonTag}`;
+      this.lastTargetReasonTag = '';
+    }
     ev.snapshot = this.captureSnapshot();
     this.logs.push(ev);
   }

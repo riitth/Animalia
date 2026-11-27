@@ -28,19 +28,136 @@ import {
   applyRoleAffinityBonus,
 } from './engine/team_combat';
 import { saveManager } from './engine/save_manager';
-import { campaignManager } from './engine/campaign_manager';
+import { campaignManager, type CampaignBattleResult, type CampaignDifficulty } from './engine/campaign_manager';
 import { codexManager } from './engine/codex_manager';
-import { renderHeaderHtml, bindHeaderEvents, type NavTab } from './ui/header';
-import { renderCampaignViewHtml, bindCampaignEvents, showStageResultModal } from './ui/campaign_view';
-import { renderHeroesViewHtml, bindHeroesEvents } from './ui/heroes_view';
+import { showToast } from './ui/toast';
+import { computeHeroEquippedAccessoryStats } from './engine/equipment_manager';
+import { getTribeInfo, computeTeamTribeResonance } from './engine/pet_tribe';
+import { openTribeGuideModal } from './ui/tribe_guide_modal';
+import {
+  renderCoreShellHtml,
+  bindHeaderEvents,
+  captureSidebarScrollTop,
+  restoreSidebarScrollTop,
+  navTabToWorkshopTab,
+  workshopTabToNavTab,
+  isWorkshopNavTab,
+  getStoredNavTab,
+  persistActiveNavTab,
+  type NavTab,
+} from './ui/header';
+import {
+  renderCampaignViewHtml,
+  bindCampaignEvents,
+  openStageDetailModal,
+  setActiveCampaignChapter,
+  getActiveCampaignChapter,
+  showStageResultModal,
+  closeStageResultModal,
+} from './ui/campaign_view';
+import {
+  renderDungeonViewHtml,
+  bindDungeonEvents,
+  renderDungeonResultModalHtml,
+  renderExpeditionChoiceModalHtml,
+  type DungeonStartPayload,
+} from './ui/dungeon_view';
+import { dungeonManager, type DungeonBattleResult, type ExpeditionCarryOverVitals } from './engine/dungeon_manager';
+import {
+  renderHeroesViewHtml,
+  bindHeroesEvents,
+  setRosterFilterOpen,
+  setPetViewMode,
+  setPetDetailTab,
+} from './ui/heroes_view';
 import { renderSkillBoardViewHtml, bindSkillBoardEvents } from './ui/skill_board_view';
 import { renderIncubatorViewHtml, bindIncubatorEvents } from './ui/incubator_view';
+import {
+  renderExpeditionViewHtml,
+  bindExpeditionViewEvents,
+  formatExpeditionDurationMs,
+  captureExpeditionScrollState,
+  restoreExpeditionScrollState,
+} from './ui/expedition_view';
+import { expeditionManager } from './engine/expedition_manager';
+import {
+  renderResearchViewHtml,
+  bindResearchViewEvents,
+  formatResearchDurationMs,
+} from './ui/research_view';
+import { researchManager } from './engine/research_manager';
 import { renderElementsViewHtml, bindElementsViewEvents } from './ui/elements_view';
 import { renderCodexViewHtml, bindCodexEvents } from './ui/codex_view';
+import { captureCoreTabScrollSnapshot, restoreCoreTabScrollSnapshot } from './ui/scroll_lock';
+import { openFeatureUnlockModalIfPending } from './ui/feature_unlock_modal';
+import { playerProfileManager } from './engine/player_profile_manager';
+import {
+  renderQuestViewHtml,
+  bindQuestViewEvents,
+  clearQuestCountdownTimer,
+} from './ui/quest_view';
+import { questManager } from './engine/quest_manager';
+import {
+  renderTowerViewHtml,
+  bindTowerViewEvents,
+  renderTowerResultModalHtml,
+  setPendingTowerAutoBriefingFloor,
+  type TowerStartPayload,
+} from './ui/tower_view';
+import { towerManager, type TowerBattleResult } from './engine/tower_manager';
+import {
+  renderBossRushViewHtml,
+  bindBossRushViewEvents,
+  renderBossRushResultModalHtml,
+} from './ui/boss_rush_view';
+import { bossRushManager, BOSS_RUSH_MAX_ROUNDS, type BossRushRunResult } from './engine/boss_rush_manager';
+import {
+  renderInventoryViewHtml,
+  bindInventoryEvents,
+  focusActionableInventoryItem,
+} from './ui/inventory_view';
+import { renderShopViewHtml, bindShopViewEvents } from './ui/shop_view';
+import { authManager } from './engine/auth_manager';
+import {
+  renderStudioSplashHtml,
+  bindStudioSplashEvents,
+  renderTitleScreenHtml,
+  bindTitleScreenEvents,
+  renderStoryPrologueHtml,
+  bindStoryPrologueEvents,
+  renderChapterCutsceneHtml,
+  bindChapterCutsceneEvents,
+  renderOnboardingCoachBarHtml,
+  applyOnboardingSpotlightInDom,
+} from './ui/intro_flow_view';
+import { CHAPTER_ENDING_CUTSCENES } from './data/intro_story';
+import {
+  renderSpriteStudioViewHtml,
+  bindSpriteStudioEvents,
+  captureStudioScrollState,
+  restoreStudioScrollState,
+} from './ui/sprite_studio_view';
+import {
+  renderAudioStudioViewHtml,
+  bindAudioStudioEvents,
+  captureAudioStudioScrollState,
+  restoreAudioStudioScrollState,
+  syncAudioStatusFromServer,
+} from './ui/audio_studio_view';
+import {
+  renderWorkshopPageHtml,
+  bindWorkshopPageEvents,
+  registerWorkshopRouteHandler,
+  clearWorkshopReturnTab,
+  openWorkshopItemForOnboarding,
+} from './ui/workshop_modal';
+import { installMobileOrientationGuard } from './ui/mobile_orientation';
 import {
   renderBattleViewHtml,
+  renderFoxSpiritOrbsHtml,
   adapt1v1BattleData,
   adapt2v2BattleData,
+  clampDisplayHp,
   battleViewState,
   bindBattleViewEvents,
   computeTurnOrderTimeline,
@@ -53,6 +170,8 @@ import {
   renderTargetInfoPanelHtml,
   renderCombatLogPanelHtml,
   renderBattleBottomHudHtml,
+  syncArenaWandVisualEffect,
+  preloadArenaBackground,
   getFighterAvatarEmoji,
   triggerCastWindup,
   triggerBuffWave,
@@ -61,15 +180,53 @@ import {
   triggerShieldShatter,
   triggerHeavyCritShake,
   triggerStatusCCOverlay,
+  syncUnitStatusVisuals,
+  triggerHitImpactSpark,
+  triggerDodgeEvade,
+  triggerUltimateStageFocus,
+  triggerKoDramaticExit,
+  triggerSwapSummonEntry,
+  spawnFloatingCombatNumber,
+  spawnFloatingMissCallout,
+  syncHpBarWithGhost,
+  type FloatingCombatNumberOptions,
+  resolveTurnEventElement,
+  classifyActionVfxProfile,
+  isMeleeAttackEvent,
+  computeDynamicLungeOffset,
+  initArenaCanvas,
+  arenaCanvas,
+  setUnitSpritePose,
+  openBattleRetreatConfirmModal,
+  closeBattleRetreatConfirmModal,
   type BattleLayoutConfig,
   type BattleFighterViewData,
   type CombatSide,
 } from './ui/battle_view';
+import { ELEMENT_CANVAS_COLORS } from './ui/arena_canvas';
+import {
+  RARITY_VFX_TIERS,
+  resolveHeroSignatureVfxProfile,
+  playHeroSignatureVfx,
+  type SignatureVfxProfile,
+} from './ui/signature_vfx_registry';
 import {
   showBattleLoading,
   type BattleLoadingData,
   type LoadingHeroInfo,
 } from './ui/battle_loading_view';
+import {
+  audioManager,
+  resolveChapterHubBgmTrack,
+  resolveElementSkillSfx,
+  resolveStageBgmTrack,
+  resolveStatusCcSfx,
+} from './engine/audio_manager';
+import {
+  openAudioSettingsModal,
+  closeAudioSettingsModal,
+  syncAudioMuteButtonsInDom,
+} from './ui/audio_control_modal';
 
 const HEROES = getAllHeroes();
 const SKILLS = getAllSkills();
@@ -103,10 +260,16 @@ const SKILL_BRANCHES: BranchInfo[] = [
 const BRANCH_MAP = new Map(SKILL_BRANCHES.map(b => [b.id, b]));
 
 interface AppState {
-  screen: 'core_loop' | 'battle';
+  screen: 'splash' | 'title' | 'prologue' | 'chapter_cutscene' | 'core_loop' | 'battle';
+  activeCutsceneChapter?: number | null;
+  activeCutsceneNextStageId?: string | null;
   currentTab: NavTab;
-  battleSource: 'campaign' | 'sandbox';
+  battleSource: 'campaign' | 'dungeon' | 'tower' | 'boss_rush' | 'sandbox';
   activeStageId: string | null;
+  activeStageDifficulty: CampaignDifficulty;
+  activeDungeonRun: DungeonStartPayload | null;
+  activeTowerFloor: number | null;
+  activeBossRushRun: { isPractice: boolean; bossId: string } | null;
   selectedSkillBoardHeroId?: string;
   selectedElementId?: string;
   mode: '1v1_tag' | '2v2_grid';
@@ -128,11 +291,36 @@ const defaultHeroA1 = HERO_MAP.get('cat') ?? HEROES[1];
 const defaultHeroB0 = HERO_MAP.get('wolf') ?? HEROES[2];
 const defaultHeroB1 = HERO_MAP.get('buffalo') ?? HEROES[3];
 
+const INTRO_SESSION_ACTIVE_KEY = 'animalia_intro_session_active';
+
+function initActiveAccountOnBoot(): 'splash' | 'core_loop' {
+  const activeAcc = authManager.getCurrentAccount();
+  if (activeAcc) {
+    saveManager.switchAccountSave(activeAcc.accountId, {
+      isNewAccount: false,
+      playerName: activeAcc.displayName,
+    });
+  }
+  try {
+    const isIntroDoneInSession =
+      typeof window !== 'undefined' &&
+      window.sessionStorage?.getItem(INTRO_SESSION_ACTIVE_KEY) === '1' &&
+      Boolean(activeAcc);
+    return isIntroDoneInSession ? 'core_loop' : 'splash';
+  } catch {
+    return 'splash';
+  }
+}
+
 const state: AppState = {
-  screen: 'core_loop',
-  currentTab: 'campaign',
+  screen: initActiveAccountOnBoot(),
+  currentTab: getStoredNavTab(),
   battleSource: 'campaign',
   activeStageId: null,
+  activeStageDifficulty: 'normal',
+  activeDungeonRun: null,
+  activeTowerFloor: null,
+  activeBossRushRun: null,
   selectedSkillBoardHeroId: undefined,
   selectedElementId: 'fire',
   mode: '1v1_tag',
@@ -159,8 +347,109 @@ let session: BattleSession | null = null;
 let teamSession: TeamBattleSession | null = null;
 let currentSnap: { teamA: TeamSnapshot; teamB: TeamSnapshot; winner: 'A' | 'B' | 'draw' | null } | null = null;
 let displayedLogs: TurnEvent[] = [];
+let currentActiveFighterId: string | null = null;
 let isAnimatingTurn = false;
 let autoPlayTimer: number | null = null;
+let pendingResultModalTimer: number | null = null;
+let deferredStageResult: { stageId: string; result: CampaignBattleResult } | null = null;
+let activeBattleEpoch = 0;
+let lastBattleStartSfxEpoch = -1;
+
+function clearPendingStageResult(): void {
+  if (pendingResultModalTimer !== null) {
+    window.clearTimeout(pendingResultModalTimer);
+    pendingResultModalTimer = null;
+  }
+  deferredStageResult = null;
+  closeStageResultModal();
+}
+
+function getCurrentBattleWinner(): 'A' | 'B' | 'draw' | 'DRAW' | null {
+  if (state.mode === '2v2_grid') {
+    return currentSnap?.winner ?? teamSession?.winner ?? null;
+  }
+  return currentSnap?.winner ?? session?.winner ?? null;
+}
+
+function syncBattlePlayPauseDom(): void {
+  const playPauseBtn = document.getElementById('btn-battle-play-pause') as HTMLButtonElement | null;
+  if (playPauseBtn) {
+    playPauseBtn.textContent = state.isPlaying ? '⏸️ หยุด' : '▶️ เล่นต่อ';
+    playPauseBtn.classList.toggle('is-playing', state.isPlaying);
+    playPauseBtn.classList.toggle('is-paused', !state.isPlaying);
+    playPauseBtn.disabled = Boolean(getCurrentBattleWinner());
+  }
+}
+
+function presentStageResultModal(stageId: string, result: CampaignBattleResult): void {
+  audioManager.stopBattleAudio();
+  audioManager.playSfx(result.isVictory ? 'sfx_victory_fanfare' : 'sfx_defeat_jingle');
+  const app = document.getElementById('app') || document.body;
+  showStageResultModal(
+    app,
+    stageId,
+    result,
+    (nextStageId) => {
+      const nextStage = campaignManager.getStage(nextStageId);
+      if (nextStage) {
+        setActiveCampaignChapter(nextStage.chapter);
+      }
+      state.screen = 'core_loop';
+      state.currentTab = 'campaign';
+      state.activeStageId = null;
+      renderApp();
+      const content = document.querySelector('#core-tab-content') as HTMLElement | null;
+      if (content) {
+        openStageDetailModal(
+          content,
+          nextStageId,
+          (sid, diff) => startCampaignBattle(sid, diff),
+          () => {
+            state.currentTab = 'heroes';
+            renderApp();
+          },
+          () => {
+            state.currentTab = 'elements';
+            renderApp();
+          },
+          result.difficulty
+        );
+      }
+    },
+    () => {
+      state.screen = 'core_loop';
+      state.currentTab = 'campaign';
+      state.activeStageId = null;
+      renderApp();
+    },
+    (retryStageId) => {
+      startCampaignBattle(retryStageId, result.difficulty);
+    },
+    {
+      onWatchChapterCutscene: (chapter, _clearedStageId, nextStageId) => {
+        const cutscene = CHAPTER_ENDING_CUTSCENES[chapter];
+        if (cutscene) {
+          state.activeCutsceneChapter = chapter;
+          state.activeCutsceneNextStageId = nextStageId;
+          state.screen = 'chapter_cutscene';
+          state.activeStageId = null;
+          renderApp();
+          return;
+        }
+        showToast(`🎬 เตรียมเปิดฉากเนื้อเรื่องคัทซีนจบบทที่ ${chapter} (กำลังพัฒนา)`, 'info');
+        saveManager.markChapterEndingCutsceneSeen(chapter);
+        if (nextStageId) {
+          const nextStage = campaignManager.getStage(nextStageId);
+          if (nextStage) setActiveCampaignChapter(nextStage.chapter);
+        }
+        state.screen = 'core_loop';
+        state.currentTab = 'campaign';
+        state.activeStageId = null;
+        renderApp();
+      },
+    }
+  );
+}
 
 function getBranchIdForSkill(skillId: string, element: string): string {
   if (element !== 'neutral') return element;
@@ -173,77 +462,8 @@ function getBranchIdForSkill(skillId: string, element: string): string {
 }
 
 function formatStatusPill(ef: ActiveEffect): { text: string; isBuff: boolean } {
-  const dur = ef.duration > 0 ? ` (${ef.duration})` : '';
-  switch (ef.type) {
-    case 'burn':
-      return { text: `🔥 เผาไหม้${dur}`, isBuff: false };
-    case 'poison':
-      return { text: `☠️ พิษ x${ef.stacks ?? 1}${dur}`, isBuff: false };
-    case 'freeze':
-      return { text: `❄️ แช่แข็ง${dur}`, isBuff: false };
-    case 'stun':
-      return { text: `💫 สตัน${dur}`, isBuff: false };
-    case 'root':
-      return { text: `🌿 ตรึง${dur}`, isBuff: false };
-    case 'slow':
-      return { text: `🐢 สโลว์${dur}`, isBuff: false };
-    case 'blind':
-      return { text: `🌑 ตาบอด${dur}`, isBuff: false };
-    case 'confusion':
-      return { text: `🌀 สับสน${dur}`, isBuff: false };
-    case 'bleed':
-      return { text: `🩸 เลือดไหล${dur}`, isBuff: false };
-    case 'taunt':
-      return { text: `💢 ยั่วยุ${dur}`, isBuff: false };
-    case 'sleep':
-      return { text: `💤 หลับใหล${dur}`, isBuff: false };
-    case 'silence':
-      return { text: `🔕 ใบ้${dur}`, isBuff: false };
-    case 'vulnerable':
-      return { text: `💔 เปราะบาง${dur}`, isBuff: false };
-    case 'wine_mist':
-      return { text: `🍶 ชโลมสุรา${dur}`, isBuff: false };
-    case 'raging_thunder':
-      return { text: `⚡ อัสนีคลั่ง${dur}`, isBuff: false };
-    case 'counter_stance':
-      return { text: `🗡️ สวนกลับ${dur}`, isBuff: true };
-    case 'yata_mirror':
-      return { text: `🪞 กระจกยาตะ${dur}`, isBuff: true };
-    case 'shadow_clone':
-      return { text: `👥 เงามายา${dur}`, isBuff: true };
-    case 'regen':
-      return { text: `💚 ฟื้นฟู${dur}`, isBuff: true };
-    case 'shield':
-      return { text: `🛡️ เกราะ${dur}`, isBuff: true };
-    case 'buff_atk':
-      return { text: `⚔️ ATK+${Math.round((ef.value ?? 0) * 100)}%${dur}`, isBuff: true };
-    case 'debuff_atk':
-      return { text: `🔻 ATK-${Math.round((ef.value ?? 0) * 100)}%${dur}`, isBuff: false };
-    case 'buff_def':
-      return { text: `🛡️ DEF+${Math.round((ef.value ?? 0) * 100)}%${dur}`, isBuff: true };
-    case 'debuff_def':
-      return { text: `💔 DEF-${Math.round((ef.value ?? 0) * 100)}%${dur}`, isBuff: false };
-    case 'buff_spd':
-      return { text: `⚡ SPD+${Math.round((ef.value ?? 0) * 100)}%${dur}`, isBuff: true };
-    case 'debuff_spd':
-      return { text: `🐌 SPD-${Math.round((ef.value ?? 0) * 100)}%${dur}`, isBuff: false };
-    case 'buff_cri':
-      return { text: `🎯 CRI+${ef.value ?? 0}%${dur}`, isBuff: true };
-    case 'debuff_cri':
-      return { text: `🔻 CRI-${ef.value ?? 0}%${dur}`, isBuff: false };
-    case 'buff_flee':
-      return { text: `💨 FLEE+${ef.value ?? 0}${dur}`, isBuff: true };
-    case 'buff_hit':
-      return { text: `👁️ HIT+${ef.value ?? 0}${dur}`, isBuff: true };
-    case 'debuff_hit':
-      return { text: `🌫️ HIT-${ef.value ?? 0}${dur}`, isBuff: false };
-    case 'buff_ab':
-      return { text: `🔨 เจาะเกราะ+${ef.value ?? 0}%${dur}`, isBuff: true };
-    case 'buff_block':
-      return { text: `🧱 บล็อก+${ef.value ?? 0}%${dur}`, isBuff: true };
-    default:
-      return { text: `${ef.type}${dur}`, isBuff: ef.type.startsWith('buff_') };
-  }
+  const badge = formatStatusEffectBadge(ef);
+  return { text: badge.text, isBuff: badge.isBuff };
 }
 
 function getMatchupBadgeHtml(attElem: string, defElem: string): string {
@@ -270,16 +490,25 @@ function startIncubatorTimer() {
     }
     const save = saveManager.getData();
     const now = Date.now();
-    let anyReady = false;
+    let newlyReady = false;
     [0, 1].forEach(slotIdx => {
       const slot = save.incubatorSlots[slotIdx];
       const timerEl = document.getElementById(`slot-timer-${slotIdx}`);
+      const chamberEl = document.querySelector<HTMLElement>(`.incubator-chamber[data-slot-idx="${slotIdx}"]`);
       if (slot && timerEl) {
         const elapsed = now - slot.startTime;
         const rem = Math.max(0, slot.durationMs - elapsed);
+        const progressFill = chamberEl?.querySelector<HTMLElement>('.chamber-progress-bar-fill');
+        if (progressFill && slot.durationMs > 0) {
+          const pct = Math.min(100, (elapsed / slot.durationMs) * 100);
+          progressFill.style.width = `${pct}%`;
+        }
         if (rem === 0) {
-          anyReady = true;
           timerEl.textContent = 'พร้อมกะเทาะฟักแล้ว!';
+          // รีเรนเดอร์เฉพาะจังหวะที่เพิ่งเปลี่ยนสถานะจาก "กำลังฟัก" -> "พร้อมกะเทาะ" ครั้งเดียวเท่านั้น
+          if (chamberEl && !chamberEl.classList.contains('ready-to-hatch')) {
+            newlyReady = true;
+          }
         } else {
           const totalSec = Math.ceil(rem / 1000);
           const min = Math.floor(totalSec / 60);
@@ -288,12 +517,8 @@ function startIncubatorTimer() {
         }
       }
     });
-    if (anyReady) {
-      const content = document.getElementById('core-tab-content');
-      if (content) {
-        content.innerHTML = renderIncubatorViewHtml();
-        bindIncubatorEvents(content, () => renderApp());
-      }
+    if (newlyReady) {
+      renderApp();
     }
   }, 1000);
 }
@@ -305,40 +530,734 @@ function stopIncubatorTimer() {
   }
 }
 
-function startCampaignBattle(stageId: string) {
-  const stage = campaignManager.getStage(stageId);
-  const save = saveManager.getData();
+let expeditionTimer: number | null = null;
+function stopExpeditionTimer() {
+  if (expeditionTimer !== null) {
+    window.clearInterval(expeditionTimer);
+    expeditionTimer = null;
+  }
+}
 
-  const mainHeroId = save.activeTeam1v1.mainHeroId;
-  const backupHeroId = save.activeTeam1v1.backupHeroId;
-  const mainMeta = HERO_MAP.get(mainHeroId);
-  const backupMeta = HERO_MAP.get(backupHeroId);
-  const mainElem = mainMeta ? ELEMENT_MAP.get(mainMeta.element) : null;
-  const backupElem = backupMeta ? ELEMENT_MAP.get(backupMeta.element) : null;
+function startExpeditionTimer() {
+  stopExpeditionTimer();
+  expeditionTimer = window.setInterval(() => {
+    if (state.screen !== 'core_loop' || state.currentTab !== 'expedition') {
+      stopExpeditionTimer();
+      return;
+    }
+    const now = new Date();
+    const prog = expeditionManager.ensureReset(now);
+    let newlyReady = false;
+    prog.activeSlots.forEach((slot, idx) => {
+      if (!slot) return;
+      const statusEl = document.getElementById(`exp-slot-status-${idx}`);
+      const barEl = document.getElementById(`exp-slot-bar-${idx}`);
+      if (!statusEl) return;
+      const rem = expeditionManager.getRemainingMs(slot, now);
+      if (rem <= 0) {
+        if (!statusEl.classList.contains('ready')) newlyReady = true;
+      } else {
+        statusEl.textContent = formatExpeditionDurationMs(rem);
+        if (barEl) {
+          const pct = expeditionManager.getSlotProgressPct(slot, now);
+          barEl.style.width = `${pct}%`;
+        }
+      }
+    });
+    if (newlyReady) renderApp();
+  }, 1000);
+}
 
-  const playerTeam: LoadingHeroInfo[] = [];
-  if (mainMeta) {
-    playerTeam.push({
-      name: mainMeta.name,
-      avatar: getFighterAvatarEmoji(mainHeroId, mainMeta.element),
-      element: mainMeta.element,
-      elementName: mainElem?.name,
-      elementIcon: mainElem?.icon,
-      level: save.ownedHeroes[mainHeroId]?.level || 1,
-      role: mainMeta.role,
-      isMain: true,
+let researchTimer: number | null = null;
+function stopResearchTimer() {
+  if (researchTimer !== null) {
+    window.clearInterval(researchTimer);
+    researchTimer = null;
+  }
+}
+
+function startResearchTimer() {
+  stopResearchTimer();
+  researchTimer = window.setInterval(() => {
+    if (state.screen !== 'core_loop' || state.currentTab !== 'research') {
+      stopResearchTimer();
+      return;
+    }
+    const now = new Date();
+    const prog = researchManager.ensureReset(now);
+    let newlyReady = false;
+    prog.activeSlots.forEach((slot, idx) => {
+      if (!slot) return;
+      const statusEl = document.getElementById(`res-slot-status-${idx}`);
+      const barEl = document.getElementById(`res-slot-bar-${idx}`);
+      if (!statusEl) return;
+      const rem = researchManager.getRemainingMs(slot, now);
+      if (rem <= 0) {
+        if (!statusEl.classList.contains('ready')) newlyReady = true;
+      } else {
+        statusEl.textContent = formatResearchDurationMs(rem);
+        if (barEl) {
+          const pct = Math.min(100, Math.round(((slot.durationMs - rem) / Math.max(1, slot.durationMs)) * 100));
+          barEl.style.width = `${pct}%`;
+        }
+      }
+    });
+    if (newlyReady) renderApp();
+  }, 1000);
+}
+
+function scheduleCampaignVictoryOrDefeat(
+  stageId: string,
+  battleSession: BattleSession | TeamBattleSession,
+  epoch: number
+): void {
+  const result = campaignManager.resolveStageBattle(stageId, battleSession, state.activeStageDifficulty);
+  clearPendingStageResult();
+  deferredStageResult = { stageId, result };
+  pendingResultModalTimer = window.setTimeout(() => {
+    pendingResultModalTimer = null;
+    if (epoch !== activeBattleEpoch || state.screen !== 'battle' || state.battleSource !== 'campaign' || state.activeStageId !== stageId) {
+      return;
+    }
+    // หากผู้เล่นเปิดกล่องยืนยันออก/ยอมแพ้อยู่ ให้รอการตัดสินใจก่อน (onCancel จะเรียกเปิด Result Modal ต่อให้)
+    if (document.getElementById('battle-retreat-confirm-backdrop')) {
+      return;
+    }
+    deferredStageResult = null;
+    presentStageResultModal(stageId, result);
+  }, 600);
+}
+
+function presentDungeonResultModal(result: DungeonBattleResult): void {
+  const existing = document.getElementById('dungeon-result-backdrop');
+  if (existing) existing.remove();
+
+  audioManager.stopBattleAudio({ keepResultJingle: true });
+  if (result.isVictory) audioManager.playSfx('sfx_victory_fanfare');
+  else audioManager.playSfx('sfx_defeat_jingle');
+
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = renderDungeonResultModalHtml(result);
+  const modalEl = wrapper.firstElementChild as HTMLElement | null;
+  if (!modalEl) return;
+  document.body.appendChild(modalEl);
+
+  const retryBtn = modalEl.querySelector('#btn-dungeon-result-retry');
+  if (retryBtn) {
+    retryBtn.addEventListener('click', () => {
+      modalEl.remove();
+      if (state.activeDungeonRun) {
+        startDungeonBattle(state.activeDungeonRun);
+      }
     });
   }
-  if (backupMeta) {
+
+  const backBtn = modalEl.querySelector('#btn-dungeon-result-back');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      modalEl.remove();
+      activeBattleEpoch++;
+      isAnimatingTurn = false;
+      state.isPlaying = false;
+      battleViewState.isPlaying = false;
+      stopAutoPlay();
+      arenaCanvas.stop();
+      state.screen = 'core_loop';
+      state.currentTab = 'dungeon';
+      state.activeDungeonRun = null;
+      renderApp();
+    });
+  }
+}
+
+let activeProtectEggIntegrity = 100;
+
+function presentExpeditionChoiceModal(
+  run: DungeonStartPayload,
+  waveCleared: 1 | 2,
+  vitals: ExpeditionCarryOverVitals
+): void {
+  const existing = document.getElementById('expedition-choice-backdrop');
+  if (existing) existing.remove();
+  const floor = dungeonManager.getFloor(run.dungeonId, run.floorId);
+  if (!floor) return;
+
+  audioManager.stopBattleAudio({ keepResultJingle: true });
+  audioManager.playSfx('sfx_victory_fanfare');
+
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = renderExpeditionChoiceModalHtml({ floor, waveCleared, vitals });
+  const modalEl = wrapper.firstElementChild as HTMLElement | null;
+  if (!modalEl) return;
+  document.body.appendChild(modalEl);
+
+  modalEl.querySelector('#btn-expedition-extract')?.addEventListener('click', () => {
+    modalEl.remove();
+    const res = dungeonManager.finalizeExpeditionExtract(run.dungeonId, run.floorId, waveCleared, {
+      challengeModifiers: run.challengeModifiers,
+    });
+    presentDungeonResultModal(res);
+  });
+
+  modalEl.querySelector('#btn-expedition-push')?.addEventListener('click', () => {
+    modalEl.remove();
+    const nextWave = (waveCleared + 1) as 2 | 3;
+    startDungeonBattle({
+      ...run,
+      expeditionWave: nextWave,
+      carryOverVitals: vitals,
+    });
+  });
+}
+
+function scheduleDungeonVictoryOrDefeat(
+  run: DungeonStartPayload,
+  battleSession: BattleSession | TeamBattleSession,
+  epoch: number
+): void {
+  // โหมด 3 บุกรังลับ 3 ห้อง: หากชนะห้อง 1 หรือ 2 ให้เปิดหน้าต่างตัดสินใจ Push-Your-Luck ก่อน!
+  const isExpeditionMidWin =
+    run.eggHuntMode === 'nest_expedition' &&
+    !run.isBonusRift &&
+    battleSession.winner === 'A' &&
+    (run.expeditionWave || 1) < 3;
+
+  if (isExpeditionMidWin) {
+    const waveCleared = (run.expeditionWave || 1) as 1 | 2;
+    const vitals = dungeonManager.captureAllyVitals(battleSession);
+    clearPendingStageResult();
+    pendingResultModalTimer = window.setTimeout(() => {
+      pendingResultModalTimer = null;
+      if (epoch !== activeBattleEpoch || state.screen !== 'battle' || state.battleSource !== 'dungeon') {
+        return;
+      }
+      presentExpeditionChoiceModal(run, waveCleared, vitals);
+    }, 600);
+    return;
+  }
+
+  const result = dungeonManager.resolveDungeonBattle(run.dungeonId, run.floorId, battleSession, {
+    selectedElement: run.selectedElement,
+    selectedScrollBranch: run.selectedScrollBranch,
+    challengeModifiers: run.challengeModifiers,
+    isBonusRift: run.isBonusRift,
+    eggHuntMode: run.eggHuntMode,
+    eggIntegrityPct: run.eggHuntMode === 'protect_egg' ? activeProtectEggIntegrity : undefined,
+    expeditionWave: run.expeditionWave,
+    carryOverVitals: run.carryOverVitals,
+  });
+  clearPendingStageResult();
+  pendingResultModalTimer = window.setTimeout(() => {
+    pendingResultModalTimer = null;
+    if (epoch !== activeBattleEpoch || state.screen !== 'battle' || state.battleSource !== 'dungeon') {
+      return;
+    }
+    if (document.getElementById('battle-retreat-confirm-backdrop')) {
+      return;
+    }
+    presentDungeonResultModal(result);
+  }, 600);
+}
+
+function presentTowerResultModal(result: TowerBattleResult): void {
+  const existing = document.getElementById('tower-result-modal-backdrop');
+  if (existing) existing.remove();
+
+  audioManager.stopBattleAudio({ keepResultJingle: true });
+  audioManager.playSfx(result.isVictory ? 'sfx_victory_fanfare' : 'sfx_defeat_jingle');
+
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = renderTowerResultModalHtml(result);
+  const modalEl = wrapper.firstElementChild as HTMLElement;
+  document.body.appendChild(modalEl);
+
+  modalEl.querySelector('#btn-tower-result-back')?.addEventListener('click', () => {
+    modalEl.remove();
+    activeBattleEpoch++;
+    isAnimatingTurn = false;
+    state.isPlaying = false;
+    battleViewState.isPlaying = false;
+    stopAutoPlay();
+    arenaCanvas.stop();
+    state.screen = 'core_loop';
+    state.currentTab = 'tower';
+    state.activeTowerFloor = null;
+    renderApp();
+  });
+
+  modalEl.querySelector<HTMLButtonElement>('#btn-tower-result-next')?.addEventListener('click', (e) => {
+    const nextFloor = Number((e.currentTarget as HTMLButtonElement).dataset.nextFloor || 0);
+    modalEl.remove();
+    if (nextFloor > 0) {
+      activeBattleEpoch++;
+      isAnimatingTurn = false;
+      state.isPlaying = false;
+      battleViewState.isPlaying = false;
+      stopAutoPlay();
+      arenaCanvas.stop();
+      state.screen = 'core_loop';
+      state.currentTab = 'tower';
+      state.activeTowerFloor = null;
+      setPendingTowerAutoBriefingFloor(nextFloor);
+      renderApp();
+    }
+  });
+
+  modalEl.querySelector<HTMLButtonElement>('#btn-tower-result-retry')?.addEventListener('click', (e) => {
+    const retryFloor = Number((e.currentTarget as HTMLButtonElement).dataset.retryFloor || state.activeTowerFloor || 1);
+    modalEl.remove();
+    startTowerBattle({ floor: retryFloor });
+  });
+}
+
+function scheduleTowerVictoryOrDefeat(
+  floor: number,
+  battleSession: BattleSession | TeamBattleSession,
+  epoch: number
+): void {
+  clearPendingStageResult();
+  const result = towerManager.resolveTowerBattle(floor, battleSession);
+  pendingResultModalTimer = window.setTimeout(() => {
+    pendingResultModalTimer = null;
+    if (epoch !== activeBattleEpoch || state.screen !== 'battle') return;
+    presentTowerResultModal(result);
+  }, 600);
+}
+
+function presentBossRushResultModal(result: BossRushRunResult): void {
+  const existing = document.getElementById('boss-rush-result-modal-backdrop');
+  if (existing) existing.remove();
+
+  audioManager.stopBattleAudio({ keepResultJingle: true });
+  audioManager.playSfx('sfx_victory_fanfare');
+
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = renderBossRushResultModalHtml(result);
+  const modalEl = wrapper.firstElementChild as HTMLElement;
+  document.body.appendChild(modalEl);
+
+  modalEl.querySelector('#btn-br-result-back')?.addEventListener('click', () => {
+    modalEl.remove();
+    activeBattleEpoch++;
+    isAnimatingTurn = false;
+    state.isPlaying = false;
+    battleViewState.isPlaying = false;
+    stopAutoPlay();
+    arenaCanvas.stop();
+    state.screen = 'core_loop';
+    state.currentTab = 'boss_rush';
+    state.activeBossRushRun = null;
+    renderApp();
+  });
+}
+
+function scheduleBossRushResult(
+  runInfo: { isPractice: boolean; bossId: string },
+  battleSession: TeamBattleSession,
+  epoch: number
+): void {
+  clearPendingStageResult();
+  const result = bossRushManager.recordRunResult(battleSession, { isPractice: runInfo.isPractice });
+  pendingResultModalTimer = window.setTimeout(() => {
+    pendingResultModalTimer = null;
+    if (epoch !== activeBattleEpoch || state.screen !== 'battle') return;
+    presentBossRushResultModal(result);
+  }, 600);
+}
+
+function startBossRushBattle(opts: { isPractice: boolean }): void {
+  clearPendingStageResult();
+  audioManager.stopBattleAudio();
+  if (!bossRushManager.isUnlocked()) return;
+  if (!opts.isPractice) {
+    const chk = bossRushManager.canStartOfficialRun();
+    if (!chk.canStart) {
+      showToast(chk.reason || 'ไม่สามารถท้าทายบอสได้', 'error');
+      return;
+    }
+  }
+
+  const battle = bossRushManager.createBossRushBattleSession({ isPractice: opts.isPractice });
+  const boss = battle.boss;
+  const bossMeta = HERO_MAP.get(boss.id) || ENEMY_MAP.get(boss.id);
+  const bossElem = ELEMENT_MAP.get(boss.element);
+  const playerTeam: LoadingHeroInfo[] = battle.session.squadA.fighters.map((f, idx) => {
+    const el = ELEMENT_MAP.get(f.element);
+    return {
+      name: f.name,
+      avatar: getFighterAvatarEmoji(f.id, f.element),
+      element: f.element,
+      elementName: el?.name,
+      elementIcon: el?.icon,
+      level: f.level,
+      role: f.role,
+      isMain: idx === 0,
+    };
+  });
+
+  const enemyTeam: LoadingHeroInfo[] = [
+    {
+      name: boss.name,
+      avatar: getFighterAvatarEmoji(boss.id, boss.element),
+      element: boss.element,
+      elementName: bossElem?.name,
+      elementIcon: bossElem?.icon,
+      level: boss.level,
+      role: bossMeta?.role || 'Striker',
+      isBoss: true,
+    },
+  ];
+
+  const loadingData: BattleLoadingData = {
+    stageTitle: `🔥 Boss Rush: ${boss.name}`,
+    stageSubtitle: opts.isPractice
+      ? '🧪 โหมดซ้อม (3v3 vs บอสยักษ์อมตะ • 10 รอบ)'
+      : '⚔️ ศึกสะสมดาเมจประจำสัปดาห์ (3v3 vs บอสยักษ์อมตะ • 10 รอบ)',
+    stageBadge: opts.isPractice ? '🔥 BOSS RUSH • PRACTICE' : '🔥 BOSS RUSH • TITAN TRIAL',
+    playerTeam,
+    enemyTeam,
+    durationMs: 1750,
+  };
+
+  showBattleLoading(loadingData, () => {
+    activeBattleEpoch++;
+    deferredStageResult = null;
+    state.activeStageId = null;
+    state.activeDungeonRun = null;
+    state.activeTowerFloor = null;
+    state.activeBossRushRun = { isPractice: opts.isPractice, bossId: boss.id };
+    state.battleSource = 'boss_rush';
+    state.screen = 'battle';
+    state.mode = '2v2_grid';
+
+    teamSession = battle.session;
+    teamSession.squadA.autoCastSignature = state.autoCastSig;
+    session = null;
+    currentSnap = teamSession.captureSnapshot();
+    displayedLogs = [];
+    currentActiveFighterId = null;
+
+    state.isPlaying = true;
+    state.waitingForManualSig = false;
+    battleViewState.isPartyPanelCollapsed = true;
+    battleViewState.isLogPanelCollapsed = true;
+
+    renderApp();
+    startFirstTickWhenArenaBgReady(() => scheduleNextTick2v2());
+  });
+}
+
+function startTowerBattle(payload: TowerStartPayload): void {
+  clearPendingStageResult();
+  audioManager.stopBattleAudio();
+  if (!towerManager.isUnlocked()) return;
+
+  const floorDef = towerManager.getFloor(payload.floor);
+  const save = saveManager.getData();
+  const ownedIds = Object.keys(save.ownedHeroes);
+  if (ownedIds.length < 2) {
+    state.currentTab = 'incubator';
+    renderApp();
+    return;
+  }
+
+  const is3v3 = floorDef.battleMode === '3v3';
+  const is2v2 = floorDef.battleMode === '2v2' || is3v3;
+  const slotPairs = is3v3
+    ? [
+        { heroId: save.activeTeam3v3?.slot0?.heroId || save.activeTeam2v2?.slot0?.heroId || ownedIds[0], isMain: true },
+        { heroId: save.activeTeam3v3?.slot1?.heroId || save.activeTeam2v2?.slot1?.heroId || ownedIds[1] || ownedIds[0], isMain: false },
+        { heroId: save.activeTeam3v3?.slot2?.heroId || ownedIds[2] || ownedIds[0], isMain: false },
+      ]
+    : is2v2
+    ? [
+        { heroId: save.activeTeam2v2.slot0.heroId || ownedIds[0], isMain: true },
+        { heroId: save.activeTeam2v2.slot1.heroId || ownedIds[1] || ownedIds[0], isMain: false },
+      ]
+    : [
+        { heroId: save.activeTeam1v1.mainHeroId || ownedIds[0], isMain: true },
+        { heroId: save.activeTeam1v1.backupHeroId || ownedIds[1] || ownedIds[0], isMain: false },
+      ];
+
+  const playerTeam: LoadingHeroInfo[] = [];
+  for (const sp of slotPairs) {
+    const meta = HERO_MAP.get(sp.heroId);
+    if (!meta) continue;
+    const el = ELEMENT_MAP.get(meta.element);
     playerTeam.push({
-      name: backupMeta.name,
-      avatar: getFighterAvatarEmoji(backupHeroId, backupMeta.element),
-      element: backupMeta.element,
-      elementName: backupElem?.name,
-      elementIcon: backupElem?.icon,
-      level: save.ownedHeroes[backupHeroId]?.level || 1,
-      role: backupMeta.role,
-      isMain: false,
+      name: meta.name,
+      avatar: getFighterAvatarEmoji(sp.heroId, meta.element),
+      element: meta.element,
+      elementName: el?.name,
+      elementIcon: el?.icon,
+      level: save.ownedHeroes[sp.heroId]?.level || 1,
+      role: meta.role,
+      isMain: sp.isMain,
+    });
+  }
+
+  const enemyTeam: LoadingHeroInfo[] = floorDef.enemies.map(en => {
+    const eMeta = HERO_MAP.get(en.heroId) || ENEMY_MAP.get(en.heroId);
+    const eElem = eMeta ? ELEMENT_MAP.get(eMeta.element) : null;
+    return {
+      name: eMeta?.name || en.heroId,
+      avatar: getFighterAvatarEmoji(en.heroId, eMeta?.element),
+      element: eMeta?.element || 'fire',
+      elementName: eElem?.name,
+      elementIcon: eElem?.icon,
+      level: en.level,
+      role: eMeta?.role,
+      isBoss: floorDef.isZoneBoss || floorDef.isMiniBoss,
+    };
+  });
+
+  const loadingData: BattleLoadingData = {
+    stageTitle: `🗼 ${floorDef.name}`,
+    stageSubtitle: `${floorDef.zone.name} (${floorDef.battleMode.toUpperCase()}) • ${floorDef.leylineRule.title}`,
+    stageBadge: `🗼 TOWER ชั้นที่ ${floorDef.floor} • ${floorDef.battleMode.toUpperCase()}`,
+    playerTeam,
+    enemyTeam,
+    durationMs: 1750,
+  };
+
+  showBattleLoading(loadingData, () => {
+    activeBattleEpoch++;
+    deferredStageResult = null;
+    state.activeStageId = null;
+    state.activeDungeonRun = null;
+    state.activeTowerFloor = floorDef.floor;
+    state.battleSource = 'tower';
+    state.screen = 'battle';
+
+    const battle = towerManager.createTowerBattle(floorDef.floor);
+    displayedLogs = [];
+    currentActiveFighterId = null;
+
+    if (battle.is2v2) {
+      state.mode = '2v2_grid';
+      teamSession = battle.session as TeamBattleSession;
+      teamSession.squadA.autoCastSignature = state.autoCastSig;
+      session = null;
+      currentSnap = teamSession.captureSnapshot();
+    } else {
+      state.mode = '1v1_tag';
+      session = battle.session as BattleSession;
+      session.teamA.autoCastSignature = state.autoCastSig;
+      teamSession = null;
+      currentSnap = session.captureSnapshot();
+    }
+
+    state.isPlaying = true;
+    state.waitingForManualSig = false;
+    battleViewState.isPartyPanelCollapsed = true;
+    battleViewState.isLogPanelCollapsed = true;
+
+    renderApp();
+    startFirstTickWhenArenaBgReady(() => {
+      if (battle.is2v2) scheduleNextTick2v2();
+      else scheduleNextTick();
+    });
+  });
+}
+
+function startDungeonBattle(run: DungeonStartPayload): void {
+  clearPendingStageResult();
+  audioManager.stopBattleAudio();
+  const check = dungeonManager.canEnterDungeon(run.dungeonId, run.floorId, new Date(), Boolean(run.isBonusRift));
+  if (!check.canEnter) {
+    showToast(`⚠️ ${check.reason || 'ไม่สามารถเข้าดันเจี้ยนได้'}`, 'error');
+    return;
+  }
+
+  const dungeon = dungeonManager.getDungeon(run.dungeonId);
+  const floor = dungeonManager.getFloor(run.dungeonId, run.floorId);
+  if (!floor) return;
+
+  const save = saveManager.getData();
+  const ownedIds = Object.keys(save.ownedHeroes);
+  if (ownedIds.length < 2) {
+    showToast('🥚 กรุณาฟักไข่สัตว์ฮีโร่ให้ครบ 2 ตัวก่อนลงดันเจี้ยน!', 'gold');
+    state.currentTab = 'incubator';
+    renderApp();
+    return;
+  }
+
+  const is2v2 = floor.battleMode === '2v2';
+  const slotPairs = is2v2
+    ? [
+        { heroId: save.activeTeam2v2.slot0.heroId || ownedIds[0], isMain: true },
+        { heroId: save.activeTeam2v2.slot1.heroId || ownedIds[1], isMain: false },
+      ]
+    : [
+        { heroId: save.activeTeam1v1.mainHeroId || ownedIds[0], isMain: true },
+        { heroId: save.activeTeam1v1.backupHeroId || ownedIds[1], isMain: false },
+      ];
+
+  const playerTeam: LoadingHeroInfo[] = [];
+  for (const sp of slotPairs) {
+    const meta = HERO_MAP.get(sp.heroId);
+    if (!meta) continue;
+    const el = ELEMENT_MAP.get(meta.element);
+    playerTeam.push({
+      name: meta.name,
+      avatar: getFighterAvatarEmoji(sp.heroId, meta.element),
+      element: meta.element,
+      elementName: el?.name,
+      elementIcon: el?.icon,
+      level: save.ownedHeroes[sp.heroId]?.level || 1,
+      role: meta.role,
+      isMain: sp.isMain,
+    });
+  }
+
+  const enemies = dungeonManager.resolveFloorEnemies(run.dungeonId, floor);
+  const enemyTeam: LoadingHeroInfo[] = enemies.map(en => {
+    const eMeta = HERO_MAP.get(en.heroId) || ENEMY_MAP.get(en.heroId);
+    const eElem = eMeta ? ELEMENT_MAP.get(eMeta.element) : null;
+    return {
+      name: eMeta?.name || en.heroId,
+      avatar: getFighterAvatarEmoji(en.heroId, eMeta?.element),
+      element: eMeta?.element || 'fire',
+      elementName: eElem?.name,
+      elementIcon: eElem?.icon,
+      level: en.level,
+      role: eMeta?.role,
+      isBoss: floor.tier >= 4,
+    };
+  });
+
+  const waveTag =
+    run.eggHuntMode === 'nest_expedition' ? ` • 🎲 ห้องที่ ${run.expeditionWave || 1}/3` : '';
+  const loadingData: BattleLoadingData = {
+    stageTitle: `${dungeon.icon} ${dungeon.name}: ${floor.name}${waveTag}`,
+    stageSubtitle: `${floor.tierLabel} (${is2v2 ? '2v2 3×3' : '1v1'}) • ${floor.ruleTag || dungeon.dropSummary}`,
+    stageBadge: `🌀 DUNGEON ${floor.tierLabel}${is2v2 ? ' • 2v2' : ''}${waveTag}`,
+    playerTeam,
+    enemyTeam,
+    durationMs: 1900,
+  };
+
+  showBattleLoading(loadingData, () => {
+    activeBattleEpoch++;
+    deferredStageResult = null;
+    state.activeStageId = null;
+    state.activeDungeonRun = run;
+    activeProtectEggIntegrity = 100;
+    state.battleSource = 'dungeon';
+    state.screen = 'battle';
+
+    const battle = dungeonManager.createDungeonBattle(run.dungeonId, run.floorId, {
+      selectedElement: run.selectedElement,
+      selectedScrollBranch: run.selectedScrollBranch,
+      challengeModifiers: run.challengeModifiers,
+      isBonusRift: run.isBonusRift,
+      eggHuntMode: run.eggHuntMode,
+      expeditionWave: run.expeditionWave || (run.eggHuntMode === 'nest_expedition' ? 1 : undefined),
+      carryOverVitals: run.carryOverVitals,
+    });
+    displayedLogs = [];
+    currentActiveFighterId = null;
+
+    if (battle.is2v2) {
+      state.mode = '2v2_grid';
+      teamSession = battle.session as TeamBattleSession;
+      teamSession.squadA.autoCastSignature = state.autoCastSig;
+      session = null;
+      currentSnap = teamSession.captureSnapshot();
+    } else {
+      state.mode = '1v1_tag';
+      session = battle.session as BattleSession;
+      session.teamA.autoCastSignature = state.autoCastSig;
+      teamSession = null;
+      currentSnap = session.captureSnapshot();
+    }
+
+    state.isPlaying = true;
+    state.waitingForManualSig = false;
+    battleViewState.isPartyPanelCollapsed = true;
+    battleViewState.isLogPanelCollapsed = true;
+
+    renderApp();
+    startFirstTickWhenArenaBgReady(() => {
+      if (battle.is2v2) scheduleNextTick2v2();
+      else scheduleNextTick();
+    });
+  });
+}
+
+function startCampaignBattle(stageId: string, difficulty: CampaignDifficulty = 'normal') {
+  clearPendingStageResult();
+  audioManager.stopBattleAudio();
+  if (difficulty === 'hard' && !campaignManager.isHardStageUnlocked(stageId)) {
+    showToast('🔒 ต้องผ่านด่านนี้ในโหมดปกติครบ 3 ดาว (⭐⭐⭐) ก่อนจึงจะเข้าโหมดยากได้!', 'error');
+    return;
+  }
+  const stage = campaignManager.getStageForDifficulty(stageId, difficulty);
+  const save = saveManager.getData();
+  const ownedIds = Object.keys(save.ownedHeroes);
+
+  if (ownedIds.length < 2) {
+    showToast('🥚 กรุณาฟักไข่สัตว์ฮีโร่ให้ครบ 2 ตัวใน "ตู้ฟักไข่" ก่อนออกผจญภัย!', 'gold');
+    state.currentTab = 'incubator';
+    renderApp();
+    return;
+  }
+
+  if (
+    !save.activeTeam1v1.mainHeroId ||
+    !save.activeTeam1v1.backupHeroId ||
+    save.activeTeam1v1.mainHeroId === save.activeTeam1v1.backupHeroId
+  ) {
+    showToast('⚔️ กรุณาตั้ง "ตัวหลัก (Main)" และ "ตัวสำรอง (Backup)" ในคลังสัตว์เลี้ยงให้ครบก่อนออกผจญภัย!', 'gold');
+    state.currentTab = 'heroes';
+    renderApp();
+    return;
+  }
+
+  const is3v3 = stage?.battleMode === '3v3';
+  const is2v2 = stage?.battleMode === '2v2';
+
+  if (is3v3 && ownedIds.length < 3) {
+    showToast('🥚 ด่านโหมด 3v3 ต้องมีสัตว์ฮีโร่อย่างน้อย 3 ตัว! กรุณาฟักไข่เพิ่มใน "ตู้ฟักไข่"', 'gold');
+    state.currentTab = 'incubator';
+    renderApp();
+    return;
+  }
+
+  const slotPairs = is3v3
+    ? [
+        { heroId: save.activeTeam3v3?.slot0?.heroId || save.activeTeam2v2.slot0.heroId || ownedIds[0], isMain: true },
+        { heroId: save.activeTeam3v3?.slot1?.heroId || save.activeTeam2v2.slot1.heroId || ownedIds[1], isMain: false },
+        { heroId: save.activeTeam3v3?.slot2?.heroId || ownedIds[2], isMain: false },
+      ]
+    : is2v2
+    ? [
+        { heroId: save.activeTeam2v2.slot0.heroId, isMain: true },
+        { heroId: save.activeTeam2v2.slot1.heroId, isMain: false },
+      ]
+    : [
+        { heroId: save.activeTeam1v1.mainHeroId, isMain: true },
+        { heroId: save.activeTeam1v1.backupHeroId, isMain: false },
+      ];
+
+  const mainHeroId = slotPairs[0].heroId;
+  const mainMeta = HERO_MAP.get(mainHeroId);
+  const mainElem = mainMeta ? ELEMENT_MAP.get(mainMeta.element) : null;
+
+  const playerTeam: LoadingHeroInfo[] = [];
+  for (const sp of slotPairs) {
+    const meta = HERO_MAP.get(sp.heroId);
+    if (!meta) continue;
+    const el = ELEMENT_MAP.get(meta.element);
+    playerTeam.push({
+      name: meta.name,
+      avatar: getFighterAvatarEmoji(sp.heroId, meta.element),
+      element: meta.element,
+      elementName: el?.name,
+      elementIcon: el?.icon,
+      level: save.ownedHeroes[sp.heroId]?.level || 1,
+      role: meta.role,
+      isMain: sp.isMain,
     });
   }
 
@@ -360,7 +1279,7 @@ function startCampaignBattle(stageId: string) {
     }
   }
 
-  // คำนวณความได้เปรียบธาตุเทียบกับตัวหลัก
+  // คำนวณความได้เปรียบธาตุเทียบกับตัวหลัก / ตัวหน้าสุด
   let matchupText: string | undefined;
   let matchupType: 'advantage' | 'disadvantage' | 'neutral' = 'neutral';
   const firstEnemy = stage?.enemies[0];
@@ -380,10 +1299,14 @@ function startCampaignBattle(stageId: string) {
     }
   }
 
+  const modeLabelSub = is3v3 ? ' (3v3 SQUAD)' : is2v2 ? ' (2v2 3×3)' : '';
+  const modeLabelBadge = is3v3 ? ' • 3v3' : is2v2 ? ' • 2v2' : '';
+
+  const hardTag = difficulty === 'hard' ? ' 🔥 HARD' : '';
   const loadingData: BattleLoadingData = {
-    stageTitle: stage ? `ศึกด่าน 1-${stage.stageNumber}: ${stage.name}` : `ด่าน ${stageId}`,
-    stageSubtitle: stage ? `บทที่ ${stage.chapter} • 🎓 ${stage.tutorialTopic || stage.description}` : undefined,
-    stageBadge: stage ? `🗺️ CAMPAIGN 1-${stage.stageNumber}` : '🗺️ CAMPAIGN',
+    stageTitle: stage ? `ศึกด่าน ${stage.chapter}-${stage.stageNumber}${hardTag}: ${stage.name}` : `ด่าน ${stageId}`,
+    stageSubtitle: stage ? `บทที่ ${stage.chapter}${modeLabelSub}${difficulty === 'hard' ? ' • 🔥 โหมดยาก (Enrage เทิร์น 25)' : ''} • 🎓 ${stage.tutorialTopic || stage.description}` : undefined,
+    stageBadge: stage ? `${difficulty === 'hard' ? '🔥 HARD' : '🗺️ CAMPAIGN'} ${stage.chapter}-${stage.stageNumber}${modeLabelBadge}` : '🗺️ CAMPAIGN',
     matchupText,
     matchupType,
     playerTeam,
@@ -392,23 +1315,89 @@ function startCampaignBattle(stageId: string) {
   };
 
   showBattleLoading(loadingData, () => {
+    activeBattleEpoch++;
+    deferredStageResult = null;
     state.activeStageId = stageId;
+    state.activeStageDifficulty = difficulty;
     state.battleSource = 'campaign';
-    state.mode = '1v1_tag';
     state.screen = 'battle';
 
-    const battle = campaignManager.createCampaignBattle(stageId);
-    session = battle.session as BattleSession;
-    session.teamA.autoCastSignature = state.autoCastSig;
-    currentSnap = session.captureSnapshot();
+    const battle = campaignManager.createCampaignBattle(stageId, undefined, difficulty);
     displayedLogs = [];
-    teamSession = null;
+    currentActiveFighterId = null;
+
+    if (battle.is2v2) {
+      state.mode = '2v2_grid';
+      teamSession = battle.session as TeamBattleSession;
+      teamSession.squadA.autoCastSignature = state.autoCastSig;
+      session = null;
+      currentSnap = teamSession.captureSnapshot();
+    } else {
+      state.mode = '1v1_tag';
+      session = battle.session as BattleSession;
+      session.teamA.autoCastSignature = state.autoCastSig;
+      teamSession = null;
+      currentSnap = session.captureSnapshot();
+    }
+
     state.isPlaying = true;
     state.waitingForManualSig = false;
+    // Option A (Cinema Focus HUD): ยุบแผงปาร์ตี้และบันทึกการต่อสู้เป็นค่าเริ่มต้นเพื่อให้เวทีกลางเด่นที่สุด
+    battleViewState.isPartyPanelCollapsed = true;
+    battleViewState.isLogPanelCollapsed = true;
 
     renderApp();
-    scheduleNextTick();
+    startFirstTickWhenArenaBgReady(() => scheduleNextTick());
   });
+}
+
+/** รอให้ภาพพื้นหลังสนามรบโหลดและถอดรหัสเสร็จ (สูงสุด 900ms) ก่อนเริ่มเทิร์นแรก */
+function startFirstTickWhenArenaBgReady(startFn: () => void): void {
+  const bgEl = document.querySelector<HTMLElement>('#arena-stage .arena-background-scenery');
+  const bgUrl = bgEl?.getAttribute('data-bg');
+  if (!bgUrl) {
+    startFn();
+    return;
+  }
+  const expectedBattle = session || teamSession;
+  preloadArenaBackground(bgUrl, 900).then(() => {
+    if ((session || teamSession) !== expectedBattle || !state.isPlaying) return;
+    startFn();
+  });
+}
+
+let lastRenderedCoreTab: NavTab | null = null;
+
+function tryActivatePendingChapterCutscene(): boolean {
+  const pending = saveManager.getPendingChapterEndingCutscene();
+  if (!pending) return false;
+  if (!CHAPTER_ENDING_CUTSCENES[pending.chapter]) {
+    saveManager.clearPendingChapterEndingCutscene();
+    return false;
+  }
+  state.activeCutsceneChapter = pending.chapter;
+  state.activeCutsceneNextStageId = pending.nextStageId;
+  state.screen = 'chapter_cutscene';
+  state.activeStageId = null;
+  return true;
+}
+
+function enterCoreLoopFromIntro(): void {
+  try {
+    window.sessionStorage?.setItem(INTRO_SESSION_ACTIVE_KEY, '1');
+  } catch {
+    // Ignore storage issues
+  }
+  if (tryActivatePendingChapterCutscene()) {
+    renderApp();
+    return;
+  }
+  state.screen = 'core_loop';
+  const onboard = saveManager.evaluateOnboardingState(state.currentTab);
+  if (onboard.isActive && onboard.stepId === 'go_incubator') {
+    state.currentTab = 'campaign';
+  }
+  renderApp();
 }
 
 function renderApp() {
@@ -417,22 +1406,177 @@ function renderApp() {
 
   stopAutoPlay();
   stopIncubatorTimer();
+  closeBattleRetreatConfirmModal();
+  closeAudioSettingsModal();
   cleanupBattleEvents?.();
+  if (state.screen !== 'battle') {
+    arenaCanvas.stop();
+  }
+
+  app.classList.toggle('is-core-shell', state.screen === 'core_loop');
+
+  if (state.screen === 'splash') {
+    lastRenderedCoreTab = null;
+    app.innerHTML = renderStudioSplashHtml();
+    bindStudioSplashEvents(app, () => {
+      state.screen = 'title';
+      renderApp();
+    });
+    return;
+  }
+
+  if (state.screen === 'title') {
+    lastRenderedCoreTab = null;
+    audioManager.stopSfx({ exceptIds: ['sfx_ui_click', 'sfx_ui_modal'] });
+    audioManager.playBgm('bgm_hub_sanctuary');
+    app.innerHTML = renderTitleScreenHtml();
+    bindTitleScreenEvents(app, {
+      onEnterGame: ({ playPrologue }) => {
+        if (playPrologue) {
+          state.screen = 'prologue';
+          renderApp();
+        } else {
+          enterCoreLoopFromIntro();
+        }
+      },
+      onRefreshTitle: () => {
+        renderApp();
+      },
+    });
+    return;
+  }
+
+  if (state.screen === 'prologue') {
+    lastRenderedCoreTab = null;
+    audioManager.stopSfx({ exceptIds: ['sfx_ui_click', 'sfx_ui_modal'] });
+    audioManager.playBgm('bgm_hub_sanctuary');
+    const save = saveManager.getData();
+    app.innerHTML = renderStoryPrologueHtml(save.playerName);
+    bindStoryPrologueEvents(app, save.playerName, () => {
+      saveManager.markIntroPrologueSeen();
+      enterCoreLoopFromIntro();
+    });
+    return;
+  }
+
+  const getLatestUnlockedCampaignChapter = (): number => {
+    const unlocked = campaignManager
+      .getChapters()
+      .filter(ch => campaignManager.isChapterUnlocked(ch.chapter));
+    return unlocked.length > 0 ? unlocked[unlocked.length - 1].chapter : 1;
+  };
+
+  if (state.screen === 'chapter_cutscene') {
+    lastRenderedCoreTab = null;
+    audioManager.stopSfx({ exceptIds: ['sfx_ui_click', 'sfx_ui_modal'] });
+    audioManager.playBgm(resolveChapterHubBgmTrack(state.activeCutsceneChapter || getLatestUnlockedCampaignChapter()));
+    const save = saveManager.getData();
+    const ch = state.activeCutsceneChapter || 1;
+    const cutscene = CHAPTER_ENDING_CUTSCENES[ch];
+    if (!cutscene) {
+      saveManager.clearPendingChapterEndingCutscene();
+      state.screen = 'core_loop';
+      state.currentTab = 'campaign';
+      renderApp();
+      return;
+    }
+    app.innerHTML = renderChapterCutsceneHtml(cutscene, save.playerName);
+    bindChapterCutsceneEvents(app, cutscene, save.playerName, () => {
+      saveManager.markChapterEndingCutsceneSeen(ch);
+      const nextStageId = state.activeCutsceneNextStageId;
+      state.activeCutsceneChapter = null;
+      state.activeCutsceneNextStageId = null;
+      if (nextStageId) {
+        const nextStage = campaignManager.getStage(nextStageId);
+        if (nextStage) setActiveCampaignChapter(nextStage.chapter);
+      }
+      state.screen = 'core_loop';
+      state.currentTab = 'campaign';
+      renderApp();
+    });
+    return;
+  }
 
   if (state.screen === 'core_loop') {
-    app.innerHTML = `
-      ${renderHeaderHtml(state.currentTab)}
-      <main id="core-tab-content"></main>
-    `;
+    if (tryActivatePendingChapterCutscene()) {
+      renderApp();
+      return;
+    }
+    const onboardInfo = saveManager.evaluateOnboardingState(state.currentTab);
+    if (onboardInfo.justCompletedReward) {
+      audioManager.playSfx('sfx_victory_fanfare');
+      showToast(
+        '🎓 ผ่านภารกิจด่าน 1-1 สำเร็จ! รับโบนัส +200 Gold และ +100 เสบียงสัตว์ (บทเรียนถัดไป: หลอมสร้าง, ตีบวก & สลักมนตรา)',
+        'success'
+      );
+    }
+    if (onboardInfo.justCompletedWorkshopReward) {
+      audioManager.playSfx('sfx_victory_fanfare');
+      showToast(
+        '⚒️ ยินดีด้วย! จบหลักสูตรหลอมสร้าง ตีบวก และสลักมนตราครบทุกขั้นแล้ว รับ +150 Gold, +5 หินเสริมพลัง และ +15 ผงมนตรา!',
+        'success'
+      );
+    }
+
+    const preserveSameTabScroll = lastRenderedCoreTab !== null && lastRenderedCoreTab === state.currentTab;
+    const preserveSpritesScroll = lastRenderedCoreTab === 'sprites' && state.currentTab === 'sprites';
+    const preserveAudioScroll = lastRenderedCoreTab === 'audio_studio' && state.currentTab === 'audio_studio';
+    const preserveExpeditionScroll = lastRenderedCoreTab === 'expedition' && state.currentTab === 'expedition';
+    if (!preserveAudioScroll) {
+      audioManager.stopSfx({ exceptIds: ['sfx_ui_click', 'sfx_ui_modal'] });
+      const bgmChapter =
+        state.currentTab === 'campaign'
+          ? getActiveCampaignChapter()
+          : getLatestUnlockedCampaignChapter();
+      audioManager.playBgm(resolveChapterHubBgmTrack(bgmChapter));
+    }
+    const coreTabScrollSnapshot = preserveSameTabScroll
+      ? captureCoreTabScrollSnapshot(app.querySelector<HTMLElement>('#core-tab-content'))
+      : null;
+    if (preserveSpritesScroll) {
+      captureStudioScrollState(app.querySelector<HTMLElement>('#core-tab-content'));
+    }
+    if (preserveAudioScroll) {
+      captureAudioStudioScrollState(app.querySelector<HTMLElement>('#core-tab-content'));
+    }
+    if (preserveExpeditionScroll) {
+      captureExpeditionScrollState(app.querySelector<HTMLElement>('#core-tab-content'));
+    }
+    // บันทึกตำแหน่ง scroll ของเมนูด้านซ้ายก่อน re-render shell เพื่อไม่ให้ scrollbar เด้งขึ้นบนสุด
+    captureSidebarScrollTop(app);
+    persistActiveNavTab(state.currentTab);
+    app.innerHTML = renderCoreShellHtml(state.currentTab);
 
     bindHeaderEvents(
       app,
       (newTab) => {
+        clearQuestCountdownTimer();
+        if (!isWorkshopNavTab(newTab) || !isWorkshopNavTab(state.currentTab)) {
+          clearWorkshopReturnTab();
+        }
+        if (newTab === 'inventory') {
+          focusActionableInventoryItem();
+        }
         state.currentTab = newTab;
         renderApp();
       },
       () => {
         renderApp();
+      },
+      {
+        onOpenPrologue: () => {
+          state.screen = 'prologue';
+          renderApp();
+        },
+        onGoTitleScreen: () => {
+          try {
+            window.sessionStorage?.removeItem(INTRO_SESSION_ACTIVE_KEY);
+          } catch {
+            // ignore
+          }
+          state.screen = 'title';
+          renderApp();
+        },
       }
     );
 
@@ -443,7 +1587,43 @@ function renderApp() {
       content.innerHTML = renderCampaignViewHtml();
       bindCampaignEvents(
         content,
-        (stageId) => startCampaignBattle(stageId),
+        (stageId, difficulty) => startCampaignBattle(stageId, difficulty),
+        () => {
+          state.currentTab = 'heroes';
+          renderApp();
+        },
+        () => {
+          state.currentTab = 'elements';
+          renderApp();
+        },
+        (targetTab) => {
+          state.currentTab = targetTab;
+          renderApp();
+        },
+        () => renderApp()
+      );
+    } else if (state.currentTab === 'dungeon') {
+      content.innerHTML = renderDungeonViewHtml();
+      bindDungeonEvents(
+        content,
+        (payload) => startDungeonBattle(payload),
+        () => {
+          state.currentTab = 'campaign';
+          renderApp();
+        },
+        () => renderApp(),
+        (payload) => {
+          try {
+            const res = dungeonManager.sweepDungeonFloor(payload.dungeonId, payload.floorId, {
+              selectedElement: payload.selectedElement,
+              selectedScrollBranch: payload.selectedScrollBranch,
+            });
+            renderApp();
+            presentDungeonResultModal(res);
+          } catch (err) {
+            showToast(`⚠️ ${(err as Error).message || 'กวาดล้างไม่สำเร็จ'}`, 'error');
+          }
+        },
         () => {
           state.currentTab = 'heroes';
           renderApp();
@@ -454,6 +1634,9 @@ function renderApp() {
         }
       );
     } else if (state.currentTab === 'heroes') {
+      if (lastRenderedCoreTab !== 'heroes') {
+        setRosterFilterOpen(false);
+      }
       content.innerHTML = renderHeroesViewHtml();
       bindHeroesEvents(
         content,
@@ -464,6 +1647,62 @@ function renderApp() {
           renderApp();
         }
       );
+    } else if (state.currentTab === 'tower') {
+      content.innerHTML = renderTowerViewHtml();
+      bindTowerViewEvents(
+        content,
+        (payload) => startTowerBattle(payload),
+        () => renderApp(),
+        () => {
+          state.currentTab = 'campaign';
+          renderApp();
+        },
+        () => {
+          state.currentTab = 'heroes';
+          renderApp();
+        },
+        (elementId) => {
+          state.selectedElementId = elementId;
+          state.currentTab = 'elements';
+          renderApp();
+        }
+      );
+    } else if (state.currentTab === 'boss_rush') {
+      content.innerHTML = renderBossRushViewHtml();
+      bindBossRushViewEvents(
+        content,
+        (opts) => startBossRushBattle(opts),
+        () => renderApp(),
+        () => {
+          state.currentTab = 'campaign';
+          renderApp();
+        },
+        () => {
+          state.currentTab = 'heroes';
+          renderApp();
+        },
+        (elementId) => {
+          state.selectedElementId = elementId;
+          state.currentTab = 'elements';
+          renderApp();
+        }
+      );
+    } else if (state.currentTab === 'quests') {
+      content.innerHTML = renderQuestViewHtml();
+      bindQuestViewEvents(
+        content,
+        () => renderApp(),
+        (targetTab) => {
+          state.currentTab = targetTab;
+          renderApp();
+        }
+      );
+    } else if (state.currentTab === 'shop') {
+      content.innerHTML = renderShopViewHtml();
+      bindShopViewEvents(content, () => renderApp());
+    } else if (state.currentTab === 'inventory') {
+      content.innerHTML = renderInventoryViewHtml();
+      bindInventoryEvents(content, () => renderApp());
     } else if (state.currentTab === 'codex') {
       content.innerHTML = renderCodexViewHtml();
       bindCodexEvents(content, () => renderApp());
@@ -482,10 +1721,144 @@ function renderApp() {
       content.innerHTML = renderIncubatorViewHtml();
       bindIncubatorEvents(content, () => renderApp());
       startIncubatorTimer();
+    } else if (state.currentTab === 'expedition') {
+      content.innerHTML = renderExpeditionViewHtml();
+      bindExpeditionViewEvents(
+        content,
+        () => renderApp(),
+        () => {
+          state.currentTab = 'campaign';
+          renderApp();
+        }
+      );
+      startExpeditionTimer();
+    } else if (state.currentTab === 'research') {
+      content.innerHTML = renderResearchViewHtml();
+      bindResearchViewEvents(
+        content,
+        () => renderApp(),
+        () => {
+          state.currentTab = 'campaign';
+          renderApp();
+        }
+      );
+      startResearchTimer();
     } else if (state.currentTab === 'sandbox') {
       renderSetupScreen(content);
+    } else if (state.currentTab === 'sprites') {
+      content.innerHTML = renderSpriteStudioViewHtml();
+      bindSpriteStudioEvents(content, () => renderApp());
+    } else if (state.currentTab === 'audio_studio') {
+      content.innerHTML = renderAudioStudioViewHtml();
+      bindAudioStudioEvents(content, () => renderApp());
+    } else {
+      const wsTab = navTabToWorkshopTab(state.currentTab);
+      if (wsTab) {
+        content.innerHTML = renderWorkshopPageHtml(wsTab);
+        bindWorkshopPageEvents(
+          content,
+          () => renderApp(),
+          (nextWsTab) => {
+            state.currentTab = workshopTabToNavTab(nextWsTab);
+            renderApp();
+          },
+          (backTab) => {
+            state.currentTab = backTab as NavTab;
+            renderApp();
+          }
+        );
+      }
     }
+    if (onboardInfo.isActive) {
+      const coachHtml = renderOnboardingCoachBarHtml(onboardInfo, state.currentTab);
+      if (coachHtml) {
+        content.insertAdjacentHTML('afterbegin', coachHtml);
+      }
+
+      const focusBtn = content.querySelector<HTMLButtonElement>('#btn-onboarding-focus-action');
+      focusBtn?.addEventListener('click', () => {
+        audioManager.playSfx('sfx_ui_click');
+        const save = saveManager.getData();
+        const ownedIds = Object.keys(save.ownedHeroes);
+
+        if (onboardInfo.stepId === 'level_up_hero' && ownedIds.length > 0) {
+          const heroId = save.activeTeam1v1.mainHeroId || ownedIds[0];
+          setPetViewMode('collection', heroId);
+        } else if (onboardInfo.stepId === 'assign_team' && ownedIds.length > 0) {
+          const needMain = !save.activeTeam1v1.mainHeroId || !save.ownedHeroes[save.activeTeam1v1.mainHeroId];
+          const targetId = needMain
+            ? ownedIds[0]
+            : ownedIds.find(id => id !== save.activeTeam1v1.mainHeroId) || ownedIds[0];
+          setPetViewMode('collection', targetId);
+        } else if (onboardInfo.stepId === 'equip_skill' && ownedIds.length > 0) {
+          const heroId = save.activeTeam1v1.mainHeroId || ownedIds[0];
+          setPetViewMode('detail', heroId);
+          setPetDetailTab('skills');
+        } else if (onboardInfo.stepId === 'craft_accessory') {
+          openWorkshopItemForOnboarding('craft');
+        } else if (onboardInfo.stepId === 'enhance_accessory') {
+          openWorkshopItemForOnboarding('enhance');
+        } else if (onboardInfo.stepId === 'enchant_accessory') {
+          openWorkshopItemForOnboarding('enchant');
+        }
+
+        const shouldForceRefreshCurrentTab =
+          onboardInfo.targetTab === 'heroes' ||
+          onboardInfo.targetTab === 'workshop_craft' ||
+          onboardInfo.targetTab === 'workshop_enhance' ||
+          onboardInfo.targetTab === 'workshop_enchant';
+
+        if (state.currentTab !== onboardInfo.targetTab || shouldForceRefreshCurrentTab) {
+          state.currentTab = onboardInfo.targetTab as NavTab;
+          renderApp();
+          setTimeout(() => {
+            const targetEl = app.querySelector<HTMLElement>('.onboarding-spotlight-target');
+            targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+          return;
+        }
+
+        const targetEl = app.querySelector<HTMLElement>('.onboarding-spotlight-target');
+        targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      const skipBtn = content.querySelector<HTMLButtonElement>('#btn-onboarding-skip-all');
+      skipBtn?.addEventListener('click', () => {
+        audioManager.playSfx('sfx_ui_click');
+        saveManager.skipOnboardingTutorial();
+        showToast('⏭️ ข้ามระบบฝึกสอนผู้อัญเชิญแล้ว ขอให้สนุกกับการผจญภัย!', 'info');
+        renderApp();
+      });
+    }
+
+    applyOnboardingSpotlightInDom(app, onboardInfo);
+
+    restoreSidebarScrollTop(app);
+    lastRenderedCoreTab = state.currentTab;
+    if (coreTabScrollSnapshot) {
+      restoreCoreTabScrollSnapshot(coreTabScrollSnapshot, app.querySelector<HTMLElement>('#core-tab-content'));
+    }
+    if (preserveSpritesScroll) {
+      restoreStudioScrollState(app.querySelector<HTMLElement>('#core-tab-content'), {
+        restorePage: true,
+        restoreModal: true,
+      });
+    }
+    if (preserveAudioScroll) {
+      restoreAudioStudioScrollState(app.querySelector<HTMLElement>('#core-tab-content'));
+    }
+    if (preserveExpeditionScroll) {
+      restoreExpeditionScrollState(app.querySelector<HTMLElement>('#core-tab-content'));
+    }
+
+    // แสดง Modal ฉลองปลดล็อกโหมดใหม่เมื่อเพิ่งผ่านด่านเงื่อนไขแล้วกลับสู่หน้าจอหลัก
+    openFeatureUnlockModalIfPending((targetTab) => {
+      audioManager.playSfx('sfx_ui_click');
+      state.currentTab = targetTab;
+      renderApp();
+    });
   } else {
+    lastRenderedCoreTab = null;
     renderBattleScreen(app);
   }
 }
@@ -688,6 +2061,7 @@ function renderSetupScreen(container: HTMLElement) {
               ${el.icon} ธาตุ${el.name} • คลาส ${hero.rarity} • ${hero.role}
             </span>
             <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
+              ${getTribeInfo((hero as any).tribe).badgeHtml}
               ${getMatchupBadgeHtml(hero.element, oppFrontHero.element)}
               ${getMatchupBadgeHtml(hero.element, oppBackHero.element)}
             </div>
@@ -745,11 +2119,12 @@ function renderSetupScreen(container: HTMLElement) {
         <h1>🐾 Wild Heroes: Balance of Beasts — Battle Arena</h1>
         <div class="subtitle">ระบบจัดทีม & ปรับแต่ง Skill Board 4 ช่อง (10 สายธาตุ + 5 สายไร้ธาตุ = 75 สกิล)</div>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <div class="mode-toggle-group">
           <button class="mode-btn ${state.mode === '1v1_tag' ? 'active' : ''}" id="btn-mode-1v1-setup">🥊 1v1 แท็กทีม</button>
           <button class="mode-btn ${state.mode === '2v2_grid' ? 'active' : ''}" id="btn-mode-2v2-setup">⚔️ 2v2 กระดาน 3x3</button>
         </div>
+        <button class="btn" id="btn-sandbox-tribe-guide" title="เปิดคู่มือระบบ 7 เผ่า &amp; พ้องเผ่าพันธุ์">📘 คู่มือ 7 เผ่า</button>
         <button class="btn" id="btn-random-both">🎲 สุ่มทั้งสองทีม</button>
         <button class="btn btn-primary" id="btn-start-battle-top">⚔️ เริ่มการต่อสู้ (Start Battle)</button>
       </div>
@@ -761,6 +2136,10 @@ function renderSetupScreen(container: HTMLElement) {
           <h2 style="font-size:1.1rem; color:#81c784;">🟢 ทีมผู้เล่น (Player Team A)</h2>
           <button class="btn btn-xs" id="btn-random-a">🎲 สุ่มทีมผู้เล่น</button>
         </div>
+        ${state.mode === '2v2_grid' ? (() => {
+          const rA = computeTeamTribeResonance((HERO_MAP.get(state.teamAHeroes[0]) as any)?.tribe, (HERO_MAP.get(state.teamAHeroes[1]) as any)?.tribe);
+          return rA ? `<div class="tribe-resonance-banner ${rA.mode === 'same_tribe' ? 'is-same' : 'is-mixed'}" style="margin-bottom:8px;"><span class="trb-icon">${rA.icon}</span><div class="trb-text"><strong>${rA.title}:</strong> ${rA.description}</div></div>` : '';
+        })() : ''}
         ${renderSlotCard('A', 0)}
         ${renderSlotCard('A', 1)}
       </section>
@@ -770,6 +2149,10 @@ function renderSetupScreen(container: HTMLElement) {
           <h2 style="font-size:1.1rem; color:#e57373;">🔴 ทีมศัตรู (Enemy Team B)</h2>
           <button class="btn btn-xs" id="btn-random-b">🎲 สุ่มทีมศัตรู</button>
         </div>
+        ${state.mode === '2v2_grid' ? (() => {
+          const rB = computeTeamTribeResonance((HERO_MAP.get(state.teamBHeroes[0]) as any)?.tribe, (HERO_MAP.get(state.teamBHeroes[1]) as any)?.tribe);
+          return rB ? `<div class="tribe-resonance-banner ${rB.mode === 'same_tribe' ? 'is-same' : 'is-mixed'}" style="margin-bottom:8px;"><span class="trb-icon">${rB.icon}</span><div class="trb-text"><strong>${rB.title}:</strong> ${rB.description}</div></div>` : '';
+        })() : ''}
         ${renderSlotCard('B', 0)}
         ${renderSlotCard('B', 1)}
       </section>
@@ -875,6 +2258,9 @@ function renderSetupScreen(container: HTMLElement) {
     }
   };
 
+  container.querySelector('#btn-sandbox-tribe-guide')?.addEventListener('click', () => {
+    openTribeGuideModal(true);
+  });
   container.querySelector('#btn-random-a')?.addEventListener('click', () => {
     randomizeTeam('A');
     renderSetupScreen(container);
@@ -923,6 +2309,7 @@ function renderSetupScreen(container: HTMLElement) {
 
   const startBattle = () => {
     state.battleSource = 'sandbox';
+    state.activeStageId = null;
 
     const mainA = HERO_MAP.get(state.teamAHeroes[0]);
     const backA = HERO_MAP.get(state.teamAHeroes[1]);
@@ -1011,7 +2398,12 @@ function renderSetupScreen(container: HTMLElement) {
  * ============================================================================ */
 
 function initBattleSession() {
+  activeBattleEpoch++;
+  deferredStageResult = null;
   stopAutoPlay();
+  const save = saveManager.getData();
+  const accA = state.teamAHeroes.map(id => computeHeroEquippedAccessoryStats(id, save));
+
   if (state.mode === '2v2_grid') {
     teamSession = new TeamBattleSession(state.teamAHeroes, state.teamBHeroes, {
       enableSkillEffects: true,
@@ -1022,7 +2414,10 @@ function initBattleSession() {
       teamBPositions: state.teamBPositions,
       customSkillsA: state.teamASkills,
       customSkillsB: state.teamBSkills,
+      skillLevelsA: save.skillLevels,
+      accessoryStatsA: accA,
     });
+    teamSession.squadA.autoCastSignature = state.autoCastSig;
     session = null;
     currentSnap = teamSession.captureSnapshot();
   } else {
@@ -1033,24 +2428,69 @@ function initBattleSession() {
       forcedElementAdvantage: 'actual',
       customSkillsA: state.teamASkills,
       customSkillsB: state.teamBSkills,
+      skillLevelsA: save.skillLevels,
+      accessoryStatsA: accA,
     });
     session.teamA.autoCastSignature = state.autoCastSig;
     currentSnap = session.captureSnapshot();
     teamSession = null;
   }
   displayedLogs = [];
+  currentActiveFighterId = null;
   isAnimatingTurn = false;
   state.waitingForManualSig = false;
   state.isPlaying = true;
+  // Option A (Cinema Focus HUD): ยุบแผงปาร์ตี้และบันทึกการต่อสู้เป็นค่าเริ่มต้นเพื่อให้เวทีกลางเด่นที่สุด
+  battleViewState.isPartyPanelCollapsed = true;
+  battleViewState.isLogPanelCollapsed = true;
 }
 
 function isPlayerSigReady(): boolean {
+  if (state.mode === '2v2_grid') {
+    if (!teamSession || teamSession.winner) return false;
+    return teamSession.squadA.fighters.some(f => {
+      if (f.hp <= 0 || f.gauge < 100) return false;
+      const blocked = f.effects.some(e => e.type === 'stun' || e.type === 'freeze' || e.type === 'silence' || e.type === 'sleep' || e.type === 'petrify');
+      return !blocked;
+    });
+  }
   if (!session || !currentSnap || currentSnap.winner) return false;
   const activeA = currentSnap.teamA.fighters[currentSnap.teamA.activeIndex];
   if (activeA.hp <= 0) return false;
   const isStunned = activeA.effects.some(e => e.type === 'stun' || e.type === 'freeze');
   if (isStunned) return false;
   return activeA.gauge >= 100;
+}
+
+/**
+ * คืนรายการ heroId ของฝั่งผู้เล่นที่ "ถึงเทิร์นที่ต้องใช้ท่าไม้ตายจริงแล้ว" ในขณะนี้
+ * เพื่อไม่ให้ปุ่มท่าไม้ตาย active ก่อนเทิร์นของตัวเองจะมาถึง
+ */
+function getSigTurnReadyHeroIds(): string[] {
+  if (!currentSnap || currentSnap.winner) return [];
+  if (state.mode === '2v2_grid') {
+    return currentSnap.teamA.fighters
+      .filter(f => {
+        if (f.hp <= 0 || f.gauge < 100) return false;
+        const isStunned = f.effects.some(e => e.type === 'stun' || e.type === 'freeze');
+        if (isStunned) return false;
+        // ใน 2v2: active เฉพาะตอนถึงคิวแอ็กชันของตัวละครนี้ หรือตอนหยุดรอคำสั่งผู้เล่น
+        if (isAnimatingTurn) return currentActiveFighterId === f.id;
+        return !state.isPlaying || currentActiveFighterId === f.id;
+      })
+      .map(f => f.id);
+  }
+
+  const activeA = currentSnap.teamA.fighters[currentSnap.teamA.activeIndex];
+  if (!activeA || activeA.hp <= 0 || activeA.gauge < 100) return [];
+  const isStunned = activeA.effects.some(e => e.type === 'stun' || e.type === 'freeze');
+  if (isStunned) return [];
+
+  // ใน 1v1: ห้าม active ระหว่างอนิเมชันเทิร์นของศัตรู หรือตอนที่ยังไม่ได้เข้าสู่จังหวะรอสั่งใช้ท่าไม้ตาย
+  if (state.waitingForManualSig) return [activeA.id];
+  if (isAnimatingTurn) return currentActiveFighterId === activeA.id ? [activeA.id] : [];
+  if (!state.isPlaying) return [activeA.id];
+  return [];
 }
 
 let cleanupBattleEvents: (() => void) | null = null;
@@ -1066,21 +2506,61 @@ function renderBattleScreen(container: HTMLElement) {
 
   const stageInfo =
     state.battleSource === 'campaign' && state.activeStageId
-      ? campaignManager.getStage(state.activeStageId)
+      ? campaignManager.getStageForDifficulty(state.activeStageId, state.activeStageDifficulty)
+      : null;
+
+  const dungeonInfo =
+    state.battleSource === 'dungeon' && state.activeDungeonRun
+      ? {
+          dungeon: dungeonManager.getDungeon(state.activeDungeonRun.dungeonId),
+          floor: dungeonManager.getFloor(state.activeDungeonRun.dungeonId, state.activeDungeonRun.floorId),
+        }
+      : null;
+
+  const towerFloorInfo =
+    state.battleSource === 'tower' && state.activeTowerFloor
+      ? towerManager.getFloor(state.activeTowerFloor)
+      : null;
+
+  const bossRushInfo =
+    state.battleSource === 'boss_rush' && state.activeBossRushRun
+      ? bossRushManager.getCurrentBoss()
       : null;
 
   const stageTitle = stageInfo
-    ? `ศึกด่าน 1-${stageInfo.stageNumber}: ${stageInfo.name}`
+    ? `ศึกด่าน ${stageInfo.chapter}-${stageInfo.stageNumber}${state.activeStageDifficulty === 'hard' ? ' 🔥 HARD' : ''}: ${stageInfo.name}`
+    : towerFloorInfo
+    ? `🗼 ${towerFloorInfo.name}`
+    : bossRushInfo
+    ? `🔥 Boss Rush: ${bossRushInfo.name}`
+    : dungeonInfo?.floor
+    ? `${dungeonInfo.dungeon.icon} ${dungeonInfo.dungeon.name} (${dungeonInfo.floor.tierLabel})${
+        state.activeDungeonRun?.eggHuntMode === 'nest_expedition'
+          ? ` • ห้องที่ ${state.activeDungeonRun.expeditionWave || 1}/3`
+          : ''
+      }`
     : state.mode === '2v2_grid'
     ? 'สนามรบ 2v2 กระดานยุทธวิธี 3x3 (Tactical Grid Arena)'
     : 'สนามประลอง 1v1 Tag Relay (Wild Heroes Arena)';
 
   const stageSubtitle = stageInfo
     ? `โหมด ${state.mode === '2v2_grid' ? '2v2 Grid' : '1v1 Tag'} • 🎓 ${stageInfo.tutorialTopic}`
+    : towerFloorInfo
+    ? `${towerFloorInfo.zone.name} • ${towerFloorInfo.leylineRule.icon} ${towerFloorInfo.leylineRule.title}`
+    : bossRushInfo
+    ? `${state.activeBossRushRun?.isPractice ? '🧪 โหมดซ้อม' : '⚔️ สะสมดาเมจ'} • ${bossRushInfo.mechanicsSummary}`
+    : dungeonInfo?.floor
+    ? `${dungeonInfo.floor.name} • ${dungeonInfo.floor.ruleTag || dungeonInfo.dungeon.dropSummary}`
     : 'ปาร์ตี้ฝ่ายเรา vs ศัตรู • ทดสอบระบบธาตุ สกิล 4 ช่อง และไม้ตาย';
 
   const stageTypeBadge = stageInfo
-    ? '🗺️ CAMPAIGN'
+    ? (state.activeStageDifficulty === 'hard' ? '🔥 CAMPAIGN HARD' : '🗺️ CAMPAIGN')
+    : towerFloorInfo
+    ? `🗼 TOWER ชั้นที่ ${towerFloorInfo.floor} • ${towerFloorInfo.battleMode.toUpperCase()}`
+    : bossRushInfo
+    ? `🔥 BOSS RUSH • ${state.activeBossRushRun?.isPractice ? 'PRACTICE' : 'TITAN'}`
+    : dungeonInfo?.floor
+    ? `🌀 DUNGEON ${dungeonInfo.floor.tierLabel}`
     : state.mode === '2v2_grid'
     ? '⚔️ 2v2 GRID'
     : '🥊 1v1 TAG';
@@ -1112,6 +2592,7 @@ function renderBattleScreen(container: HTMLElement) {
   const activeHero =
     party.find(p => p.isActive && !p.isKo) ||
     party.find(p => !p.isKo) ||
+    party.find(p => p.isActive) ||
     party[0] ||
     null;
 
@@ -1124,14 +2605,16 @@ function renderBattleScreen(container: HTMLElement) {
   battleViewState.speed = state.speed;
   battleViewState.autoCastSig = state.autoCastSig;
   battleViewState.pauseOnSigReady = state.pauseOnSigReady;
+  battleViewState.wandState = session?.wandStateA ?? teamSession?.wandStateA ?? null;
   battleViewState.battleSource = state.battleSource;
+  battleViewState.activeStageId = state.battleSource === 'campaign' ? state.activeStageId : null;
 
   const config: BattleLayoutConfig = {
     stageTitle,
     stageSubtitle,
     stageTypeBadge,
     roundOrTurn,
-    maxRoundsOrTurns: 100,
+    maxRoundsOrTurns: state.battleSource === 'boss_rush' ? BOSS_RUSH_MAX_ROUNDS : 100,
     party,
     enemies,
     logs,
@@ -1139,9 +2622,64 @@ function renderBattleScreen(container: HTMLElement) {
     activeFighterId: activeHero?.id,
     mode: state.mode,
     swapCooldown,
+    chapter: stageInfo?.chapter || towerFloorInfo?.zone.chapterLink,
+    stageId: state.battleSource === 'campaign' ? state.activeStageId : null,
+    dungeonId:
+      state.battleSource === 'tower'
+        ? 'tower_eclipsed_spire'
+        : state.battleSource === 'boss_rush'
+        ? 'spirit_shrine'
+        : state.battleSource === 'dungeon'
+        ? state.activeDungeonRun?.dungeonId || null
+        : null,
+    isBossRush: state.battleSource === 'boss_rush',
+    bossRushTotalDamage: teamSession?.bossRushTotalDamage ?? 0,
+    bossRushPhase: teamSession?.bossRushPhase ?? 1,
+    teamAResonance: state.mode === '2v2_grid' ? (currentSnap?.teamA.tribeResonance ?? teamSession?.squadA.tribeResonance ?? null) : null,
+    teamBResonance: state.mode === '2v2_grid' ? (currentSnap?.teamB.tribeResonance ?? teamSession?.squadB.tribeResonance ?? null) : null,
   };
 
   container.innerHTML = renderBattleViewHtml(config, battleViewState);
+  initArenaCanvas('arena-stage');
+
+  const activeDungeonFloor =
+    state.battleSource === 'dungeon' && state.activeDungeonRun
+      ? dungeonManager.getFloor(state.activeDungeonRun.dungeonId, state.activeDungeonRun.floorId)
+      : undefined;
+  const isDungeonBoss = Boolean(
+    state.battleSource === 'dungeon' &&
+      (state.activeDungeonRun?.dungeonId === 'spirit_shrine' ||
+        (activeDungeonFloor && activeDungeonFloor.tier >= 4))
+  );
+  const stageBgmTrack = resolveStageBgmTrack({
+    chapter: stageInfo?.chapter || towerFloorInfo?.zone.chapterLink,
+    stageId: state.battleSource === 'campaign' ? state.activeStageId : null,
+    battleSource:
+      state.battleSource === 'tower' || state.battleSource === 'boss_rush'
+        ? 'dungeon'
+        : state.battleSource,
+    isBoss: Boolean(
+      stageInfo?.isBossStage ||
+        isDungeonBoss ||
+        towerFloorInfo?.isZoneBoss ||
+        towerFloorInfo?.isMiniBoss ||
+        state.battleSource === 'boss_rush'
+    ),
+  });
+  if (winner) {
+    audioManager.stopBattleAudio({ keepResultJingle: true });
+  } else {
+    audioManager.playBgm(stageBgmTrack);
+  }
+  if (
+    roundOrTurn <= 1 &&
+    displayedLogs.length === 0 &&
+    !winner &&
+    lastBattleStartSfxEpoch !== activeBattleEpoch
+  ) {
+    lastBattleStartSfxEpoch = activeBattleEpoch;
+    audioManager.playSfx('sfx_battle_start');
+  }
 
   cleanupBattleEvents = bindBattleViewEvents(container, {
     onSpeedChange: (spd) => {
@@ -1175,28 +2713,114 @@ function renderBattleScreen(container: HTMLElement) {
       }
     },
     onRestartBattle: () => {
+      clearPendingStageResult();
       if (state.battleSource === 'campaign' && state.activeStageId) {
-        startCampaignBattle(state.activeStageId);
+        startCampaignBattle(state.activeStageId, state.activeStageDifficulty);
+      } else if (state.battleSource === 'dungeon' && state.activeDungeonRun) {
+        startDungeonBattle(state.activeDungeonRun);
+      } else if (state.battleSource === 'tower' && state.activeTowerFloor) {
+        startTowerBattle({ floor: state.activeTowerFloor });
+      } else if (state.battleSource === 'boss_rush' && state.activeBossRushRun) {
+        startBossRushBattle({ isPractice: state.activeBossRushRun.isPractice });
       } else {
         initBattleSession();
         renderBattleScreen(container);
       }
     },
     onRetreat: () => {
-      stopAutoPlay();
-      if (state.battleSource === 'campaign') {
-        state.screen = 'core_loop';
-        state.currentTab = 'campaign';
-        state.activeStageId = null;
-      } else {
-        state.screen = 'core_loop';
-        state.currentTab = 'sandbox';
+      if (document.getElementById('battle-retreat-confirm-backdrop')) return;
+      const isMatchFinished = Boolean(getCurrentBattleWinner());
+      const wasPlayingBeforePrompt = !isMatchFinished && state.isPlaying && !state.waitingForManualSig;
+
+      if (state.isPlaying) {
+        state.isPlaying = false;
+        battleViewState.isPlaying = false;
       }
-      renderApp();
+      stopAutoPlay();
+      syncBattlePlayPauseDom();
+
+      // ชะลอ Result Modal ที่รอเปิดไว้ชั่วคราว เพื่อไม่ให้เด้งซ้อนทับกล่องยืนยันออกจากสนาม
+      let hadPendingResultTimer = false;
+      if (pendingResultModalTimer !== null) {
+        window.clearTimeout(pendingResultModalTimer);
+        pendingResultModalTimer = null;
+        hadPendingResultTimer = true;
+      }
+
+      const currentTurnOrRound = state.mode === '2v2_grid' ? teamSession?.round : session?.turn;
+      openBattleRetreatConfirmModal(container, {
+        battleSource: state.battleSource,
+        stageTitle,
+        mode: state.mode,
+        isMatchFinished,
+        turnOrRound: currentTurnOrRound,
+        onCancel: () => {
+          if (state.screen !== 'battle') return;
+          if (wasPlayingBeforePrompt && !getCurrentBattleWinner()) {
+            state.isPlaying = true;
+            battleViewState.isPlaying = true;
+            syncBattlePlayPauseDom();
+            if (!isAnimatingTurn) {
+              if (state.mode === '2v2_grid') scheduleNextTick2v2();
+              else scheduleNextTick();
+            }
+            return;
+          }
+          if ((hadPendingResultTimer || deferredStageResult) && state.battleSource === 'campaign' && deferredStageResult) {
+            const pending = deferredStageResult;
+            deferredStageResult = null;
+            presentStageResultModal(pending.stageId, pending.result);
+          }
+        },
+        onConfirm: () => {
+          const surrenderedActiveMatch = !Boolean(getCurrentBattleWinner());
+          if (session && !session.winner) {
+            session.winner = 'B';
+          }
+          if (teamSession && !teamSession.winner) {
+            teamSession.winner = 'B';
+          }
+          activeBattleEpoch++;
+          isAnimatingTurn = false;
+          state.isPlaying = false;
+          battleViewState.isPlaying = false;
+          state.waitingForManualSig = false;
+          clearPendingStageResult();
+          stopAutoPlay();
+          arenaCanvas.stop();
+          if (state.battleSource === 'campaign') {
+            state.screen = 'core_loop';
+            state.currentTab = 'campaign';
+            state.activeStageId = null;
+          } else if (state.battleSource === 'dungeon') {
+            state.screen = 'core_loop';
+            state.currentTab = 'dungeon';
+            state.activeDungeonRun = null;
+          } else if (state.battleSource === 'tower') {
+            state.screen = 'core_loop';
+            state.currentTab = 'tower';
+            state.activeTowerFloor = null;
+          } else if (state.battleSource === 'boss_rush') {
+            state.screen = 'core_loop';
+            state.currentTab = 'boss_rush';
+            state.activeBossRushRun = null;
+          } else {
+            state.screen = 'core_loop';
+            state.currentTab = 'sandbox';
+          }
+          renderApp();
+          if (surrenderedActiveMatch) {
+            showToast('🏳️ ยอมแพ้การต่อสู้และกลับสู่หน้าหลักแล้ว', 'info');
+          }
+        },
+      });
     },
     onModeToggle: (mode) => {
       state.mode = mode;
       renderApp();
+    },
+    onOpenSettings: () => {
+      openAudioSettingsModal();
     },
     onSelectMember: () => {
       updateArenaUI();
@@ -1238,6 +2862,52 @@ function renderBattleScreen(container: HTMLElement) {
           return;
         }
         updateArenaUI();
+      } else if (state.mode === '2v2_grid') {
+        if (!teamSession || teamSession.winner) return;
+        if (!isPlayerSigReady()) return;
+        teamSession.squadA.queuedSignature = !teamSession.squadA.queuedSignature;
+        if (state.waitingForManualSig && teamSession.squadA.queuedSignature) {
+          state.waitingForManualSig = false;
+          state.isPlaying = true;
+          updateArenaUI();
+          if (!isAnimatingTurn) {
+            void executeAndAnimate2v2Round();
+          }
+          return;
+        }
+        updateArenaUI();
+      }
+    },
+    onTriggerWandCommand: () => {
+      if (state.mode === '1v1_tag' && session && !session.winner) {
+        const res = session.triggerWandCommand();
+        showToast(res.message, res.success ? 'success' : 'info');
+        if (res.success) {
+          audioManager.playSfx('sfx_buff');
+          if (session.wandStateA) audioManager.startWandTheme(session.wandStateA.wandId);
+          battleViewState.wandState = session.wandStateA ? { ...session.wandStateA } : null;
+          syncArenaWandVisualEffect(battleViewState.wandState);
+          const aBox = document.getElementById('arena-fighter-A');
+          if (aBox) {
+            triggerBuffWave(aBox, 750, 'item');
+            arenaCanvas.spawnBuffParticles(aBox, 'item');
+          }
+          updateArenaUI();
+        }
+      } else if (state.mode === '2v2_grid' && teamSession && !teamSession.winner) {
+        const res = teamSession.triggerWandCommand();
+        showToast(res.message, res.success ? 'success' : 'info');
+        if (res.success) {
+          audioManager.playSfx('sfx_buff');
+          if (teamSession.wandStateA) audioManager.startWandTheme(teamSession.wandStateA.wandId);
+          battleViewState.wandState = teamSession.wandStateA ? { ...teamSession.wandStateA } : null;
+          syncArenaWandVisualEffect(battleViewState.wandState);
+          document.querySelectorAll<HTMLElement>('.arena-unit-box.side-player:not(.is-ko)').forEach((box) => {
+            triggerBuffWave(box, 750, 'item');
+            arenaCanvas.spawnBuffParticles(box, 'item');
+          });
+          updateArenaUI();
+        }
       }
     },
     onSwapHero: () => {
@@ -1262,6 +2932,7 @@ function renderBattleScreen(container: HTMLElement) {
       state.autoCastSig = en;
       battleViewState.autoCastSig = en;
       if (session) session.teamA.autoCastSignature = en;
+      if (teamSession) teamSession.squadA.autoCastSignature = en;
       if (en && state.waitingForManualSig) {
         state.waitingForManualSig = false;
         state.isPlaying = true;
@@ -1288,6 +2959,19 @@ function scheduleNextTick2v2() {
   stopAutoPlay();
   if (!teamSession || teamSession.winner || !state.isPlaying || isAnimatingTurn) return;
 
+  // หากไม่ได้เปิด Auto-Cast ท่าไม้ตาย และเปิดหยุดรอเมื่อเกจเต็ม ให้หยุดรอผู้เล่นกดใช้ท่าไม้ตายเอง
+  if (
+    !state.autoCastSig &&
+    state.pauseOnSigReady &&
+    !teamSession.squadA.queuedSignature &&
+    isPlayerSigReady()
+  ) {
+    state.isPlaying = false;
+    state.waitingForManualSig = true;
+    updateArenaUI();
+    return;
+  }
+
   const intervalMs = state.speed === 3 ? 120 : state.speed === 2 ? 250 : 400;
   autoPlayTimer = window.setTimeout(() => {
     void executeAndAnimate2v2Round();
@@ -1295,6 +2979,25 @@ function scheduleNextTick2v2() {
 }
 
 function updateArenaUI() {
+  battleViewState.wandState =
+    state.mode === '2v2_grid'
+      ? (teamSession?.wandStateA ? { ...teamSession.wandStateA } : null)
+      : (session?.wandStateA ? { ...session.wandStateA } : null);
+
+  // ซิงก์บทเพลงและเอฟเฟคตัวโน้ตไม้กายสิทธิ์วาทยากรอัตโนมัติ (รองรับทั้งกดมือ, Auto-Wand และการสลับกลับเมื่อหมดเทิร์น)
+  const hasWinner = state.mode === '2v2_grid' ? Boolean(teamSession?.winner) : Boolean(session?.winner);
+  if (!hasWinner) {
+    const activeWand = battleViewState.wandState;
+    syncArenaWandVisualEffect(activeWand);
+    if (activeWand && activeWand.activeTurnsLeft > 0) {
+      audioManager.startWandTheme(activeWand.wandId);
+    } else if (audioManager.isPlayingWandTheme()) {
+      audioManager.stopWandTheme();
+    }
+  } else {
+    syncArenaWandVisualEffect(null);
+  }
+
   if (state.mode === '2v2_grid') {
     updateArena2v2UI();
     return;
@@ -1306,14 +3009,10 @@ function updateArenaUI() {
   const activeHero =
     party.find(p => p.isActive && !p.isKo) ||
     party.find(p => !p.isKo) ||
+    party.find(p => p.isActive) ||
     party[0] ||
     null;
   const backupHero = party.find(p => p.isBackup) || null;
-  const activeEnemy =
-    enemies.find(e => e.isActive && !e.isKo) ||
-    enemies.find(e => !e.isKo) ||
-    enemies[0] ||
-    null;
 
   // 1. Area 1: Top HUD counters
   const roundEl = document.getElementById('hud-round-val');
@@ -1345,11 +3044,13 @@ function updateArenaUI() {
     stepBtn.disabled = Boolean(currentSnap.winner) || isAnimatingTurn;
   }
 
+  const currentActingFighterId = currentActiveFighterId || activeHero?.id;
+
   // Timeline ribbon
   const timelineRibbon = document.getElementById('turn-order-timeline-ribbon');
   if (timelineRibbon) {
-    const timelineItems = computeTurnOrderTimeline([...party, ...enemies], activeHero?.id);
-    timelineRibbon.outerHTML = renderTurnOrderTimelineHtml(timelineItems, activeHero?.id);
+    const timelineItems = computeTurnOrderTimeline([...party, ...enemies], currentActingFighterId);
+    timelineRibbon.outerHTML = renderTurnOrderTimelineHtml(timelineItems, currentActingFighterId);
   }
 
   // 2. Area 2: Party Status Panel
@@ -1363,7 +3064,7 @@ function updateArenaUI() {
   // 3. Area 3: Center Arena & Banner
   const arenaField = document.getElementById('arena-field-grid');
   if (arenaField) {
-    arenaField.innerHTML = render1v1ArenaHtml(party, enemies, activeHero?.id, battleViewState);
+    arenaField.innerHTML = render1v1ArenaHtml(party, enemies, currentActingFighterId, battleViewState);
   }
 
   const bannerArea = document.getElementById('banner-area');
@@ -1373,21 +3074,20 @@ function updateArenaUI() {
       const isDraw = currentSnap.winner === 'draw';
       const winClass = isWin ? 'winner-player' : isDraw ? 'winner-draw' : 'winner-enemy';
       const winText = isWin
-        ? '🏆 ชัยชนะเป็นของผู้เล่น! (VICTORY)'
+        ? '🏆 ชัยชนะ! (VICTORY)'
         : isDraw
-        ? '🤝 การต่อสู้เสมอกัน! (DRAW)'
-        : '💀 ปาร์ตี้พ่ายแพ้! (DEFEAT)';
+        ? '🤝 เสมอ (DRAW)'
+        : '💀 พ่ายแพ้ (DEFEAT)';
       bannerArea.innerHTML = `
-        <div class="arena-winner-banner ${winClass}">
-          <div class="banner-title-text">${winText}</div>
-          <div class="banner-sub-text">จบการต่อสู้ในเทิร์นที่ ${session.turn}</div>
+        <div class="arena-winner-banner is-compact-pill ${winClass}">
+          <span class="banner-title-text">${winText}</span>
+          <span class="banner-sub-text">· เทิร์นที่ ${session.turn}</span>
         </div>
       `;
     } else if (state.waitingForManualSig && activeHero && activeHero.gauge >= 100) {
       bannerArea.innerHTML = `
-        <div class="arena-winner-banner" style="background: rgba(229, 57, 53, 0.25); border: 1px solid #ff7043; cursor:pointer;" id="banner-manual-sig-prompt">
-          <div class="banner-title-text">⚡ ท่าไม้ตายของ ${activeHero.name} เต็ม 100% พร้อมปลดปล่อยแล้ว!</div>
-          <div class="banner-sub-text">กด [Space] หรือคลิกเพื่อปลดปล่อยพลังทันที!</div>
+        <div class="arena-sig-ready-pill" id="banner-manual-sig-prompt" role="button" tabindex="0">
+          ⚡ <strong>${activeHero.name}</strong> พร้อมใช้ท่าไม้ตาย! <span>(แตะเพื่อปลดปล่อย)</span>
         </div>
       `;
       bannerArea.querySelector('#banner-manual-sig-prompt')?.addEventListener('click', () => {
@@ -1411,14 +3111,24 @@ function updateArenaUI() {
     if (logScroll) logScroll.scrollTop = logScroll.scrollHeight;
   }
 
-  // 6. Area 5B: Bottom Skill Hotbar & Battle Controls
+  // 6. Area 5B: Bottom HUD (Option A: Hero | Signature | Enemy)
+  const activeEnemy =
+    enemies.find(e => e.id === battleViewState.selectedTargetId && !e.isKo) ||
+    enemies.find(e => e.isActive && !e.isKo) ||
+    enemies.find(e => !e.isKo) ||
+    enemies[0] ||
+    null;
   const bottomHud = document.getElementById('battle-bottom-hud');
   if (bottomHud) {
     bottomHud.outerHTML = renderBattleBottomHudHtml(
       {
         activeHero,
         backupHero,
+        partyHeroes: party,
+        activeEnemy,
+        enemyHeroes: enemies,
         mode: '1v1_tag',
+        sigReadyTurnHeroIds: getSigTurnReadyHeroIds(),
         swapCooldown: currentSnap.teamA.swapCooldown,
         winner: currentSnap.winner,
       },
@@ -1440,6 +3150,14 @@ function updateArena2v2UI() {
     roundEl.textContent = snapWinner
       ? `จบการต่อสู้ (รอบที่ ${teamSession.round})`
       : `${teamSession.round}`;
+  }
+  if (state.battleSource === 'boss_rush') {
+    const brRound = document.getElementById('br-live-round');
+    if (brRound) brRound.textContent = `${teamSession.round}/${BOSS_RUSH_MAX_ROUNDS}`;
+    const brPhase = document.getElementById('br-live-phase');
+    if (brPhase) brPhase.textContent = `${teamSession.bossRushPhase}`;
+    const brDmg = document.getElementById('br-live-dmg');
+    if (brDmg) brDmg.textContent = Math.round(teamSession.bossRushTotalDamage).toLocaleString();
   }
   const enemyValEl = document.getElementById('hud-enemy-val');
   if (enemyValEl) {
@@ -1464,11 +3182,13 @@ function updateArena2v2UI() {
     stepBtn.disabled = Boolean(snapWinner) || isAnimatingTurn;
   }
 
+  const currentActingFighterId = currentActiveFighterId || activeHero?.id;
+
   // Timeline ribbon
   const timelineRibbon = document.getElementById('turn-order-timeline-ribbon');
   if (timelineRibbon) {
-    const timelineItems = computeTurnOrderTimeline([...party, ...enemies]);
-    timelineRibbon.outerHTML = renderTurnOrderTimelineHtml(timelineItems);
+    const timelineItems = computeTurnOrderTimeline([...party, ...enemies], currentActingFighterId);
+    timelineRibbon.outerHTML = renderTurnOrderTimelineHtml(timelineItems, currentActingFighterId);
   }
 
   // 2. Party panel
@@ -1482,7 +3202,7 @@ function updateArena2v2UI() {
   // 3. Center Arena
   const arenaField = document.getElementById('arena-field-grid');
   if (arenaField) {
-    arenaField.innerHTML = render2v2GridArenaHtml(party, enemies, undefined, battleViewState);
+    arenaField.innerHTML = render2v2GridArenaHtml(party, enemies, currentActingFighterId, battleViewState);
   }
 
   const bannerArea = document.getElementById('banner-area');
@@ -1492,14 +3212,14 @@ function updateArena2v2UI() {
       const isDraw = snapWinner === 'draw';
       const winClass = isWin ? 'winner-player' : isDraw ? 'winner-draw' : 'winner-enemy';
       const winText = isWin
-        ? '🏆 ชัยชนะเป็นของทีมผู้เล่น! (VICTORY)'
+        ? '🏆 ชัยชนะ! (VICTORY)'
         : isDraw
-        ? '🤝 การต่อสู้เสมอกัน! (DRAW)'
-        : '💀 ปาร์ตี้พ่ายแพ้! (DEFEAT)';
+        ? '🤝 เสมอ (DRAW)'
+        : '💀 พ่ายแพ้ (DEFEAT)';
       bannerArea.innerHTML = `
-        <div class="arena-winner-banner ${winClass}">
-          <div class="banner-title-text">${winText}</div>
-          <div class="banner-sub-text">จบการต่อสู้ในรอบที่ ${teamSession.round} (แอ็กชันรวม ${teamSession.totalActions} ครั้ง)</div>
+        <div class="arena-winner-banner is-compact-pill ${winClass}">
+          <span class="banner-title-text">${winText}</span>
+          <span class="banner-sub-text">· รอบที่ ${teamSession.round}</span>
         </div>
       `;
     } else {
@@ -1515,13 +3235,23 @@ function updateArena2v2UI() {
     if (logScroll) logScroll.scrollHeight && (logScroll.scrollTop = logScroll.scrollHeight);
   }
 
-  // 6. Bottom HUD
+  // 6. Bottom HUD (Option A 2v2: Both Heroes | Both Signatures | Both Enemies)
+  const activeEnemy =
+    enemies.find(e => e.id === battleViewState.selectedTargetId && !e.isKo) ||
+    enemies.find(e => !e.isKo) ||
+    enemies[0] ||
+    null;
   const bottomHud = document.getElementById('battle-bottom-hud');
   if (bottomHud) {
     bottomHud.outerHTML = renderBattleBottomHudHtml(
       {
         activeHero,
-        backupHero: null,
+        backupHero: party[1] || null,
+        partyHeroes: party,
+        activeEnemy,
+        enemyHeroes: enemies,
+        activeFighterId: currentActingFighterId,
+        sigReadyTurnHeroIds: getSigTurnReadyHeroIds(),
         mode: '2v2_grid',
         winner: snapWinner,
       },
@@ -1605,6 +3335,37 @@ function getArenaFighterBox(side: 'A' | 'B', nameOrId?: string, snapshot?: { tea
 }
 
 /**
+ * รวบรวม Unit Box เป้าหมายทั้งหมดของแอ็กชัน (รองรับทั้งเป้าหมายเดี่ยวและ AoE 2v2)
+ */
+function getArenaTargetBoxes(
+  side: 'A' | 'B',
+  targetName?: string,
+  targetHits?: TurnEvent['targetHits'],
+  snapshot?: { teamA: TeamSnapshot; teamB: TeamSnapshot }
+): HTMLElement[] {
+  const names = targetHits && targetHits.length > 0
+    ? targetHits.map(h => h.targetName)
+    : targetName
+    ? targetName.split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+
+  const resolved: HTMLElement[] = [];
+  const seen = new Set<HTMLElement>();
+  for (const name of names) {
+    const box = getArenaFighterBox(side, name, snapshot);
+    if (box && !seen.has(box)) {
+      seen.add(box);
+      resolved.push(box);
+    }
+  }
+  if (resolved.length === 0) {
+    const fallback = getArenaFighterBox(side, targetName, snapshot);
+    if (fallback) resolved.push(fallback);
+  }
+  return resolved;
+}
+
+/**
  * ดึงธาตุของนักสู้สำหรับแสดงแสงออร่าร่ายสกิล (Cast Wind-up Aura)
  */
 function getFighterElement(side: 'A' | 'B', nameOrId?: string, snapshot?: { teamA: TeamSnapshot; teamB: TeamSnapshot }): string {
@@ -1616,37 +3377,142 @@ function getFighterElement(side: 'A' | 'B', nameOrId?: string, snapshot?: { team
   return 'neutral';
 }
 
-function updateUnitOverheadDom(side: 'A' | 'B', fighter: FighterSnapshot) {
+/**
+ * ไฮไลต์ตัวละครเจ้าของเทิร์นในสมรภูมิ (Phase 0: Active Turn Golden Beacon)
+ * รองรับทั้ง Unit Box และป้ายใน Turn Order Timeline Ribbon
+ */
+function highlightActiveFighterInArena(
+  side: 'A' | 'B',
+  nameOrId?: string,
+  snapshot?: { teamA: TeamSnapshot; teamB: TeamSnapshot }
+) {
+  // 1. นำคลาส active-turn ออกจากทุก Unit Box ในสนาม
+  document.querySelectorAll<HTMLElement>('.arena-unit-box').forEach(box => {
+    box.classList.remove('active-turn');
+  });
+
+  // 2. ใส่คลาส active-turn ให้กล่องนักสู้ที่กำลังออกแอ็กชัน
+  const activeBox = getArenaFighterBox(side, nameOrId, snapshot);
+  if (activeBox) {
+    activeBox.classList.add('active-turn');
+  }
+
+  // 3. ค้นหา Fighter ID เพื่อระบุตัวตนใน Timeline Ribbon
+  let activeFighterId = activeBox?.getAttribute('data-fighter-id') || nameOrId;
+  if (!activeFighterId && snapshot) {
+    const team = side === 'A' ? snapshot.teamA : snapshot.teamB;
+    const f =
+      team?.fighters?.find(x => x.id === nameOrId || x.name === nameOrId) ||
+      team?.fighters?.[team.activeIndex];
+    if (f) activeFighterId = f.id;
+  }
+  currentActiveFighterId = activeFighterId || null;
+
+  // 4. ไฮไลต์ป้ายใน Turn Order Timeline Ribbon ให้สอดคล้องกัน
+  document.querySelectorAll<HTMLElement>('.timeline-fighter-badge').forEach(badge => {
+    const badgeFid = badge.getAttribute('data-fighter-id');
+    const badgeSide = badge.getAttribute('data-side');
+    const isThisFighter =
+      badgeSide === side &&
+      ((activeFighterId && badgeFid === activeFighterId) ||
+        (!activeFighterId && badgeSide === side));
+    badge.classList.toggle('active-turn', Boolean(isThisFighter));
+  });
+}
+
+function updateUnitOverheadDom(side: 'A' | 'B', fighter: FighterSnapshot, skipOverheadEffects = false) {
   const box = getArenaFighterBox(side, fighter.id, currentSnap || undefined) || document.getElementById(`box-unit-${side}`);
   if (!box) return;
 
   const hpPct = Math.max(0, Math.min(100, Math.round((fighter.hp / Math.max(1, fighter.maxHp)) * 100)));
+  const spPct = Math.max(0, Math.min(100, Math.round((fighter.sp / Math.max(1, fighter.maxSp)) * 100)));
   const shieldPct = Math.max(0, Math.min(100, Math.round((fighter.shield / Math.max(1, fighter.maxHp)) * 100)));
   const hpColor = hpPct > 50 ? '#4caf50' : hpPct > 20 ? '#ffa726' : '#ef5350';
 
-  const hpFill = box.querySelector<HTMLElement>('.overhead-hp-fill');
-  if (hpFill) {
-    hpFill.style.width = `${hpPct}%`;
-    hpFill.style.backgroundColor = hpColor;
+  const lvBadge = box.querySelector<HTMLElement>('.unit-overhead-lv-circle');
+  if (lvBadge && fighter.level !== undefined) {
+    const lv = Math.max(1, Math.round(fighter.level));
+    lvBadge.textContent = `${lv}`;
+    lvBadge.title = `เลเวล ${lv}`;
   }
+  const hpFill = box.querySelector<HTMLElement>('.overhead-hp-fill');
+  const hpGhost = box.querySelector<HTMLElement>('.overhead-hp-ghost');
+  syncHpBarWithGhost(hpFill, hpGhost, hpPct, hpColor, getBattleSpeedDiv());
   const shieldFill = box.querySelector<HTMLElement>('.overhead-shield-fill');
   if (shieldFill) {
     shieldFill.style.width = `${shieldPct}%`;
     shieldFill.style.display = fighter.shield > 0 ? '' : 'none';
   }
+  const spFill = box.querySelector<HTMLElement>('.overhead-sp-fill');
+  if (spFill) {
+    spFill.style.width = `${spPct}%`;
+  }
+  const spBar = box.querySelector<HTMLElement>('.unit-overhead-sp-bar');
+  if (spBar) {
+    spBar.title = `SP: ${Math.round(fighter.sp)}/${Math.round(fighter.maxSp)}`;
+  }
   const hpVal = box.querySelector<HTMLElement>('.hp-val');
   if (hpVal) {
-    hpVal.textContent = `${Math.round(fighter.hp)}`;
+    hpVal.textContent = fighter.maxHp >= 99_999_999 ? '∞' : `${clampDisplayHp(fighter.hp)}`;
   }
   const shieldBadge = box.querySelector<HTMLElement>('.shield-badge');
   if (shieldBadge) {
     shieldBadge.textContent = fighter.shield > 0 ? `+🛡️${Math.round(fighter.shield)}` : '';
     shieldBadge.style.display = fighter.shield > 0 ? '' : 'none';
   }
-  const overheadEffects = box.querySelector<HTMLElement>('.unit-overhead-effects');
-  if (overheadEffects) {
-    overheadEffects.innerHTML = renderOverheadEffectsHtml(fighter.effects);
+  if (!skipOverheadEffects) {
+    const overheadEffects = box.querySelector<HTMLElement>('.unit-overhead-effects');
+    if (overheadEffects) {
+      overheadEffects.innerHTML = renderOverheadEffectsHtml(fighter.effects);
+    }
+    syncUnitStatusVisuals(box, fighter.effects, fighter.hp <= 0);
+    box.classList.toggle(
+      'is-enraged',
+      fighter.hp > 0 && (fighter.effects || []).some(e => e.type === 'campaign_enrage')
+    );
+    const foxOrbsHost = box.querySelector<HTMLElement>('.fox-spirit-orbs-host');
+    if (foxOrbsHost) {
+      const isKo = fighter.hp <= 0;
+      const nextHtml = renderFoxSpiritOrbsHtml(fighter.id, fighter.effects, isKo);
+      const prevOrbCount = foxOrbsHost.querySelector('.fox-spirit-orbs-orbit')?.getAttribute('data-orb-count');
+      const curOrbEf = (fighter.effects || []).find(e => e.type === 'spirit_orb');
+      const curOrbCount = fighter.id === 'nine_tailed_fox' && !isKo ? String(Math.min(3, curOrbEf?.stacks || 0)) : '';
+      if (prevOrbCount !== curOrbCount) {
+        foxOrbsHost.innerHTML = nextHtml;
+        if (curOrbCount && Number(curOrbCount) > Number(prevOrbCount || 0)) {
+          foxOrbsHost.classList.remove('orb-gain-pulse');
+          void foxOrbsHost.offsetWidth;
+          foxOrbsHost.classList.add('orb-gain-pulse');
+        }
+      }
+    }
   }
+}
+
+function findSnapshotFighter(
+  side: 'A' | 'B',
+  nameOrId: string,
+  snap?: { teamA: TeamSnapshot; teamB: TeamSnapshot } | null
+): FighterSnapshot | null {
+  const s = snap || currentSnap;
+  if (!s) return null;
+  const team = side === 'A' ? s.teamA : s.teamB;
+  return (
+    team.fighters.find(f => f.id === nameOrId || f.name === nameOrId) ||
+    team.fighters[team.activeIndex] ||
+    null
+  );
+}
+
+function pulseOverheadStatusPills(box: HTMLElement | null, filterClass: 'buff' | 'debuff' | 'all' = 'all') {
+  if (!box) return;
+  const selector =
+    filterClass === 'all' ? '.overhead-effect-pill' : `.overhead-effect-pill.${filterClass}`;
+  box.querySelectorAll<HTMLElement>(selector).forEach(pill => {
+    pill.classList.remove('pill-pop-in');
+    void pill.offsetWidth;
+    pill.classList.add('pill-pop-in');
+  });
 }
 
 function updatePartyCardBarsDom(fighter: FighterSnapshot) {
@@ -1661,10 +3527,8 @@ function updatePartyCardBarsDom(fighter: FighterSnapshot) {
   const isSigReady = fighter.gauge >= 100;
 
   const hpFill = card.querySelector<HTMLElement>('.hp-group .hp-fill');
-  if (hpFill) {
-    hpFill.style.width = `${hpPct}%`;
-    hpFill.style.backgroundColor = hpColor;
-  }
+  const hpGhost = card.querySelector<HTMLElement>('.hp-group .hp-ghost-fill');
+  syncHpBarWithGhost(hpFill, hpGhost, hpPct, hpColor, getBattleSpeedDiv());
   const shieldFill = card.querySelector<HTMLElement>('.hp-group .shield-fill');
   if (shieldFill) {
     shieldFill.style.width = `${shieldPct}%`;
@@ -1672,7 +3536,7 @@ function updatePartyCardBarsDom(fighter: FighterSnapshot) {
   }
   const hpNums = card.querySelector<HTMLElement>('.hp-group .bar-nums');
   if (hpNums) {
-    hpNums.innerHTML = `<strong>${Math.round(fighter.hp)}</strong> / ${Math.round(fighter.maxHp)} ${
+    hpNums.innerHTML = `<strong>${clampDisplayHp(fighter.hp)}</strong> / ${clampDisplayHp(fighter.maxHp)} ${
       fighter.shield > 0 ? `<span class="shield-num">+🛡️${Math.round(fighter.shield)}</span>` : ''
     } <span class="pct-num">(${hpPct}%)</span>`;
   }
@@ -1712,10 +3576,8 @@ function updateTargetCardBarsDom(fighter: FighterSnapshot) {
   const hpColor = hpPct > 50 ? '#66bb6a' : hpPct > 20 ? '#ffa726' : '#ef5350';
 
   const hpFill = panel.querySelector<HTMLElement>('.hp-group .hp-fill');
-  if (hpFill) {
-    hpFill.style.width = `${hpPct}%`;
-    hpFill.style.backgroundColor = hpColor;
-  }
+  const hpGhost = panel.querySelector<HTMLElement>('.hp-group .hp-ghost-fill');
+  syncHpBarWithGhost(hpFill, hpGhost, hpPct, hpColor, getBattleSpeedDiv());
   const shieldFill = panel.querySelector<HTMLElement>('.hp-group .shield-fill');
   if (shieldFill) {
     shieldFill.style.width = `${shieldPct}%`;
@@ -1723,7 +3585,7 @@ function updateTargetCardBarsDom(fighter: FighterSnapshot) {
   }
   const hpNums = panel.querySelector<HTMLElement>('.hp-group .bar-nums');
   if (hpNums) {
-    hpNums.innerHTML = `<strong>${Math.round(fighter.hp)}</strong> / ${Math.round(fighter.maxHp)} ${
+    hpNums.innerHTML = `<strong>${clampDisplayHp(fighter.hp)}</strong> / ${clampDisplayHp(fighter.maxHp)} ${
       fighter.shield > 0 ? `<span class="shield-num">+🛡️${Math.round(fighter.shield)}</span>` : ''
     } <span class="pct-num">(${hpPct}%)</span>`;
   }
@@ -1738,41 +3600,139 @@ function updateTargetCardBarsDom(fighter: FighterSnapshot) {
   }
 }
 
-function updateBottomHudBarsDom(hero: FighterSnapshot) {
-  const hud = document.getElementById('battle-bottom-hud');
-  if (!hud) return;
+function syncBottomVitalPodDom(pod: HTMLElement | null, fighter: FighterSnapshot) {
+  if (!pod) return;
 
-  const isSigReady = hero.gauge >= 100;
-  const gaugeFill = hud.querySelector<HTMLElement>('.sig-gauge-fill');
-  if (gaugeFill) {
-    gaugeFill.style.width = `${Math.min(100, Math.round(hero.gauge))}%`;
+  const hpPct = Math.max(0, Math.min(100, Math.round((fighter.hp / Math.max(1, fighter.maxHp)) * 100)));
+  const shieldPct = Math.max(0, Math.min(100, Math.round((fighter.shield / Math.max(1, fighter.maxHp)) * 100)));
+  const spPct = Math.max(0, Math.min(100, Math.round((fighter.sp / Math.max(1, fighter.maxSp)) * 100)));
+  const gaugePct = Math.max(0, Math.min(100, Math.round(fighter.gauge ?? 0)));
+  const hpColor = hpPct > 50 ? '#22c55e' : hpPct > 20 ? '#f59e0b' : '#ef4444';
+
+  pod.classList.toggle('is-ko', fighter.hp <= 0);
+
+  const hpFill = pod.querySelector<HTMLElement>('.vital-fill.hp');
+  if (hpFill) {
+    hpFill.style.width = `${hpPct}%`;
+    hpFill.style.backgroundColor = hpColor;
   }
-  const gaugePctText = hud.querySelector<HTMLElement>('.sig-gauge-pct-text');
-  if (gaugePctText) {
-    gaugePctText.textContent = isSigReady ? '⭐ พร้อมใช้งาน!' : `${Math.min(100, Math.round(hero.gauge))}%`;
+  const shieldFill = pod.querySelector<HTMLElement>('.vital-fill.shield');
+  if (shieldFill) {
+    shieldFill.style.width = `${shieldPct}%`;
+    shieldFill.style.display = fighter.shield > 0 ? '' : 'none';
   }
-  const sigBtn = hud.querySelector<HTMLElement>('.signature-cast-button');
-  if (sigBtn) {
-    sigBtn.classList.toggle('ready', isSigReady);
-    sigBtn.classList.toggle('charging', !isSigReady);
-    sigBtn.setAttribute('aria-disabled', isSigReady ? 'false' : 'true');
-    const badge = sigBtn.querySelector<HTMLElement>('.sig-hotkey-badge');
-    if (badge) {
-      badge.style.display = isSigReady ? '' : 'none';
-    }
+  const spFill = pod.querySelector<HTMLElement>('.vital-fill.sp');
+  if (spFill) {
+    spFill.style.width = `${spPct}%`;
+  }
+
+  const nums = pod.querySelectorAll<HTMLElement>('.vital-num');
+  if (nums[0]) {
+    nums[0].textContent = `${
+      fighter.maxHp >= 99_999_999 ? '∞/∞' : `${clampDisplayHp(fighter.hp)}/${clampDisplayHp(fighter.maxHp)}`
+    }${fighter.shield > 0 ? ` +🛡️${Math.round(fighter.shield)}` : ''}`;
+  }
+  if (nums[1]) {
+    nums[1].textContent = `${Math.round(fighter.sp)}/${Math.round(fighter.maxSp)}`;
+  }
+
+  const lvEl = pod.querySelector<HTMLElement>('.vital-hero-lv');
+  if (lvEl && fighter.level !== undefined) {
+    lvEl.textContent = `Lv.${Math.max(1, Math.round(fighter.level))}`;
+  }
+  const enemyGaugeEl = pod.querySelector<HTMLElement>('.vital-enemy-gauge');
+  if (enemyGaugeEl) {
+    enemyGaugeEl.textContent = `⚡${gaugePct}%`;
+    enemyGaugeEl.classList.toggle('is-ready', gaugePct >= 100);
   }
 }
 
-function applySnapshotBarsToDOM(snap: { teamA: TeamSnapshot; teamB: TeamSnapshot }) {
+function syncSignatureBtnDom(btn: HTMLButtonElement | null, fighter: FighterSnapshot, canCastNow: boolean) {
+  if (!btn) return;
+  const gauge = Math.round(fighter.gauge ?? 0);
+  const gaugePct = Math.min(100, Math.max(0, gauge));
+  const isKo = fighter.hp <= 0;
+  const isGaugeFull = gauge >= 100 && !isKo;
+  const isSigReady = isGaugeFull && canCastNow;
+
+  btn.classList.toggle('is-ready', isSigReady);
+  btn.classList.toggle('is-gauge-full', isGaugeFull);
+  btn.classList.toggle('charging', !isSigReady);
+  btn.classList.toggle('is-ko', isKo);
+  btn.style.setProperty('--sig-gauge-pct', `${gaugePct}%`);
+  btn.disabled = !isSigReady || isKo;
+
+  const gaugeFill = btn.querySelector<HTMLElement>('.sig-gauge-fill');
+  if (gaugeFill) gaugeFill.style.width = `${gaugePct}%`;
+  const gaugeVal = btn.querySelector<HTMLElement>('.sig-gauge-val');
+  if (gaugeVal) gaugeVal.textContent = `${gauge}/100 (${gaugePct}%)`;
+  const orbPct = btn.querySelector<HTMLElement>('.sig-orb-pct');
+  if (orbPct) orbPct.textContent = isSigReady ? 'พร้อม!' : isGaugeFull ? '100%' : `${gaugePct}%`;
+  const crest = btn.querySelector<HTMLElement>('.sig-fire-crest');
+  if (crest) crest.classList.toggle('blazing', isGaugeFull);
+  const icon = btn.querySelector<HTMLElement>('.sig-fire-icon');
+  if (icon) icon.textContent = isGaugeFull ? '🔥' : '⚡';
+  const lead = btn.querySelector<HTMLElement>('.sig-header-lead');
+  if (lead) lead.textContent = isSigReady ? '✦ พร้อมปลดปล่อย ✦' : isGaugeFull ? 'รอถึงเทิร์น' : 'ท่าไม้ตาย';
+  const hint = btn.querySelector<HTMLElement>('.sig-action-hint');
+  if (hint) {
+    hint.textContent = isSigReady
+      ? '⚡ คลิกเพื่อปลดปล่อยทันที! ⚡'
+      : isGaugeFull
+      ? '⏳ เต็ม 100% (รอถึงเทิร์น)'
+      : `เกจสะสม ${gaugePct}%`;
+  }
+}
+
+function updateBottomHudBarsDom(snap: { teamA: TeamSnapshot; teamB: TeamSnapshot }) {
+  const hud = document.getElementById('battle-bottom-hud');
+  if (!hud) return;
+  const readyIds = new Set(getSigTurnReadyHeroIds());
+
+  if (state.mode === '2v2_grid') {
+    snap.teamA.fighters.forEach((f, idx) => {
+      const pod =
+        hud.querySelector<HTMLElement>(`.bottom-hud-main-bar[data-hero-slot="${idx}"] .bottom-hero-vital-pod[data-side="A"]`) ||
+        hud.querySelector<HTMLElement>(`.bottom-hero-vital-pod[data-side="A"][data-hero-id="${f.id}"]`);
+      syncBottomVitalPodDom(pod, f);
+      const sigBtn =
+        hud.querySelector<HTMLButtonElement>(`.bottom-hud-main-bar[data-hero-slot="${idx}"] .btn-signature-cast-box`) ||
+        hud.querySelector<HTMLButtonElement>(`.btn-signature-cast-box[data-hero-id="${f.id}"]`);
+      syncSignatureBtnDom(sigBtn, f, readyIds.has(f.id));
+    });
+    snap.teamB.fighters.forEach((e, idx) => {
+      const enemyPod =
+        hud.querySelector<HTMLElement>(`.bottom-hud-main-bar[data-hero-slot="${idx}"] .bottom-enemy-vital-pod[data-side="B"]`) ||
+        hud.querySelector<HTMLElement>(`.bottom-enemy-vital-pod[data-side="B"][data-hero-id="${e.id}"]`);
+      syncBottomVitalPodDom(enemyPod, e);
+    });
+    return;
+  }
+
+  const fA = snap.teamA.fighters[snap.teamA.activeIndex];
+  if (fA) {
+    syncBottomVitalPodDom(document.getElementById('bottom-hero-vital-pod'), fA);
+    syncSignatureBtnDom(document.getElementById('btn-manual-sig-cast') as HTMLButtonElement | null, fA, readyIds.has(fA.id));
+  }
+  const selectedEnemy = battleViewState.selectedTargetId
+    ? snap.teamB.fighters.find(e => e.id === battleViewState.selectedTargetId && e.hp > 0)
+    : null;
+  const fB = selectedEnemy || snap.teamB.fighters[snap.teamB.activeIndex] || snap.teamB.fighters[0];
+  if (fB) {
+    syncBottomVitalPodDom(document.getElementById('bottom-enemy-vital-pod'), fB);
+  }
+}
+
+function applySnapshotBarsToDOM(snap: { teamA: TeamSnapshot; teamB: TeamSnapshot }, skipOverheadEffects = false) {
   // 1. อัปเดตแถบค่าพลังเหนือหัวในสนามประลอง (Area 3)
   if (state.mode === '2v2_grid') {
-    for (const f of snap.teamA.fighters) updateUnitOverheadDom('A', f);
-    for (const f of snap.teamB.fighters) updateUnitOverheadDom('B', f);
+    for (const f of snap.teamA.fighters) updateUnitOverheadDom('A', f, skipOverheadEffects);
+    for (const f of snap.teamB.fighters) updateUnitOverheadDom('B', f, skipOverheadEffects);
   } else {
     const fA = snap.teamA.fighters[snap.teamA.activeIndex];
     const fB = snap.teamB.fighters[snap.teamB.activeIndex];
-    if (fA) updateUnitOverheadDom('A', fA);
-    if (fB) updateUnitOverheadDom('B', fB);
+    if (fA) updateUnitOverheadDom('A', fA, skipOverheadEffects);
+    if (fB) updateUnitOverheadDom('B', fB, skipOverheadEffects);
   }
 
   // 2. อัปเดตแถบค่าพลังในแผงปาร์ตี้ (Area 2)
@@ -1788,250 +3748,1862 @@ function applySnapshotBarsToDOM(snap: { teamA: TeamSnapshot; teamB: TeamSnapshot
     if (targetSnap) updateTargetCardBarsDom(targetSnap);
   }
 
-  // 4. อัปเดตเกจท่าไม้ตายและคีย์ลัดในแถบควบคุมด้านล่าง (Area 5B)
-  const fA = snap.teamA.fighters[snap.teamA.activeIndex];
-  if (fA) {
-    updateBottomHudBarsDom(fA);
-  }
+  // 4. อัปเดตแถบค่าพลังสัตว์เลี้ยงเรา ศัตรู และเกจท่าไม้ตายที่ด้านล่าง (Area 5B)
+  updateBottomHudBarsDom(snap);
+}
+
+function getBattleSpeedDiv(): number {
+  return state.speed === 3 ? 2.5 : state.speed === 2 ? 1.6 : 1;
 }
 
 async function animateTurnEvent(ev: TurnEvent) {
-  const speedDiv = state.speed === 3 ? 2.5 : state.speed === 2 ? 1.6 : 1;
+  const speedDiv = getBattleSpeedDiv();
   const attSide = ev.actorSide;
   const defSide = attSide === 'A' ? 'B' : 'A';
 
+  // ★ Phase 0: ไฮไลต์ตัวละครเจ้าของเทิร์นทันที (Active Turn Golden Beacon) ★
+  highlightActiveFighterInArena(attSide, ev.actorName, ev.snapshot);
+
   const attBox = getArenaFighterBox(attSide, ev.actorName, ev.snapshot);
-  const defBox = getArenaFighterBox(defSide, ev.targetName, ev.snapshot);
+  const defBoxes = getArenaTargetBoxes(defSide, ev.targetName, ev.targetHits, ev.snapshot);
+  const defBox = defBoxes[0] ?? null;
   const stage = document.getElementById('arena-stage');
+
+  const markKoIfDefeated = (side: CombatSide, fighterName: string): boolean => {
+    const finalSnap = findSnapshotFighter(side, fighterName, ev.snapshot);
+    if (!finalSnap || finalSnap.hp > 0) return false;
+    const koBox = getArenaFighterBox(side, fighterName, ev.snapshot);
+    if (koBox && !koBox.classList.contains('is-ko')) {
+      audioManager.playSfx('sfx_unit_ko', { speedRate: speedDiv });
+      triggerKoDramaticExit(koBox, getFighterElement(side, fighterName, ev.snapshot), 500 / speedDiv);
+      return true;
+    }
+    koBox?.classList.add('is-ko');
+    return false;
+  };
 
   if (ev.actionType === 'normal' || ev.actionType === 'skill' || ev.actionType === 'signature') {
     const isSpecialAction = ev.actionType === 'skill' || ev.actionType === 'signature';
+    const isAttackAction = ev.actionType === 'normal' || ev.damage > 0 || ev.isMiss || Boolean(ev.isBlocked) || Boolean(ev.isArmorBreak);
     const hasBuffOrDebuff = (ev.appliedEffects && ev.appliedEffects.length > 0) || ev.healed > 0 || ev.shieldGained > 0;
+    const actionElem = resolveTurnEventElement(ev, getFighterElement(attSide, ev.actorName, ev.snapshot));
+    const vfxProfile = classifyActionVfxProfile(ev, actionElem);
+
+    const resetCombatMotion = () => {
+      attBox?.classList.remove('is-windup', 'is-lunging', 'lunge-right', 'lunge-left', 'cast-stance-lift');
+      if (attBox?.style) {
+        attBox.style.removeProperty('--lunge-x');
+        attBox.style.removeProperty('--lunge-y');
+      }
+      for (const box of defBoxes) {
+        box.classList.remove('hit-flash', 'is-recoiling', 'is-dodging');
+        if (box.style) {
+          box.style.removeProperty('--recoil-x');
+          box.style.removeProperty('--recoil-rot');
+        }
+        setUnitSpritePose(box, 'idle');
+      }
+      setUnitSpritePose(attBox, 'idle');
+    };
+
+    const triggerHitFeedbackOnTarget = (
+      box: HTMLElement | null,
+      dmg: number,
+      hitCrit: boolean,
+      hitMiss: boolean,
+      elemMult: number,
+      recoilX: number,
+      recoilRot: number,
+      spawnNumber: boolean = true,
+      showArmorOrBlockTags: boolean = true,
+      hitIndex?: number,
+      totalHits?: number,
+      hitBlocked?: boolean,
+      hitArmorBreak?: boolean,
+      playImpactSfx: boolean = showArmorOrBlockTags
+    ) => {
+      const resolvedBlocked = hitBlocked ?? Boolean(ev.isBlocked);
+      const resolvedArmorBreak = hitArmorBreak ?? Boolean(ev.isArmorBreak);
+      if (hitMiss) {
+        if (playImpactSfx) {
+          audioManager.playSfx('sfx_dodge_miss', { speedRate: speedDiv });
+        }
+        if (box) {
+          triggerDodgeEvade(box, recoilX, 340 / speedDiv);
+          arenaCanvas.spawnDodgeTrail(box, recoilX >= 0 ? 1 : -1);
+        }
+        spawnFloatingMissCallout(box, defSide, recoilX, 1050 / speedDiv);
+        return;
+      }
+
+      if (playImpactSfx && (dmg > 0 || resolvedBlocked || resolvedArmorBreak)) {
+        if (ev.actionType === 'signature') {
+          audioManager.playSfx('sfx_sig_impact', { speedRate: speedDiv });
+        } else if (hitCrit) {
+          audioManager.playSfx('sfx_hit_crit', { speedRate: speedDiv });
+        } else if (resolvedBlocked) {
+          audioManager.playSfx('sfx_shield_block', { speedRate: speedDiv });
+        } else if (dmg > 0) {
+          audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv });
+        }
+      }
+
+      if (box && (dmg > 0 || resolvedBlocked || resolvedArmorBreak)) {
+        box.classList.remove('hit-flash', 'is-recoiling');
+        box.style?.setProperty('--recoil-x', `${recoilX}px`);
+        box.style?.setProperty('--recoil-rot', `${recoilRot}deg`);
+        void box.offsetWidth;
+        box.classList.add('hit-flash', 'is-recoiling');
+        setUnitSpritePose(box, 'hit');
+
+        const sparkMode = hitCrit || ev.actionType === 'signature'
+          ? 'crit'
+          : resolvedBlocked
+          ? 'guard'
+          : 'normal';
+        triggerHitImpactSpark(
+          box,
+          sparkMode,
+          (sparkMode === 'crit' ? 500 : 400) / speedDiv,
+          actionElem,
+        );
+      }
+
+      if (spawnNumber && dmg > 0) {
+        spawnFloatingCombatNumber(box, {
+          side: defSide,
+          value: dmg,
+          kind: hitCrit ? 'crit' : 'damage',
+          element: actionElem,
+          elemMult,
+          isBlocked: showArmorOrBlockTags && resolvedBlocked,
+          isArmorBreak: showArmorOrBlockTags && resolvedArmorBreak,
+          hitIndex,
+          totalHits,
+        });
+      }
+    };
 
     // ------------------------------------------------------------------------
-    // จังหวะที่ 1: Action Windup / Telegraph (พุ่งตัวเข้าหาเป้าหมาย + แสงออร่าร่าย + ปรากฏชื่อสกิล)
+    // จังหวะที่ 1: Action Windup / Telegraph (อัดพลังและตั้งท่าก่อนออกท่าจริง / ท่าบัฟลอยตัวตั้งสมาธิ)
     // ------------------------------------------------------------------------
     if (attBox) {
-      attBox.classList.add(attSide === 'A' ? 'lunge-right' : 'lunge-left');
-      const actorElem = getFighterElement(attSide, ev.actorName, ev.snapshot);
-      triggerCastWindup(attBox, actorElem, 750 / speedDiv);
+      attBox.classList.add('is-windup');
+      if (!isAttackAction) {
+        attBox.classList.add('cast-stance-lift');
+      }
+      const auraDurationMs = (isSpecialAction ? 680 : 380) / speedDiv;
+      triggerCastWindup(attBox, actionElem, auraDurationMs);
+      arenaCanvas.spawnElementalAura(attBox, actionElem, auraDurationMs);
     }
 
+    let activeSigProfile: SignatureVfxProfile | null = null;
     if (ev.actionType === 'signature') {
-      spawnFloatingText(attSide, `🔥 ${ev.actionName}!`, 'float-ability', attBox);
-    } else if (ev.actionType === 'skill') {
-      const spNote = ev.spCost ? ` (-${ev.spCost} SP)` : '';
-      spawnFloatingText(attSide, `⚡ ${ev.actionName}${spNote}`, 'float-ability', attBox);
-    }
+      if (attSide === 'A') {
+        questManager.recordSignatureCast(state.battleSource === 'sandbox');
+      }
+      const attTeam = ev.snapshot ? (attSide === 'A' ? ev.snapshot.teamA : ev.snapshot.teamB) : null;
+      const attSnap =
+        attTeam?.fighters.find(f => f.name === ev.actorName) ||
+        (attTeam ? attTeam.fighters[attTeam.activeIndex] : undefined);
+      const actorMeta =
+        HERO_MAP.get(attSnap?.id || '') ||
+        ENEMY_MAP.get(attSnap?.id || '') ||
+        HEROES.find(h => h.name === ev.actorName);
+      const actorRarity = (actorMeta?.rarity || 'A') as 'B' | 'A' | 'S' | 'SS';
+      const actorRole = actorMeta?.role || 'Striker';
+      activeSigProfile = resolveHeroSignatureVfxProfile({
+        heroId: attSnap?.id || actorMeta?.id,
+        rarity: actorRarity,
+        element: actionElem,
+        role: actorRole,
+        isAttackAction,
+      });
+      const tierCfg = RARITY_VFX_TIERS[activeSigProfile.rarity];
 
-    // ดีเลย์จังหวะรวบรวมพลัง / ตั้งท่า: ท่าไม้ตายหรือสกิลรอนานขึ้นให้เห็นชื่อสกิลชัดเจน
-    await delay((isSpecialAction ? 600 : 350) / speedDiv);
+      audioManager.playSfx('sfx_sig_cutin', { speedRate: speedDiv });
+      const sigIcon = isAttackAction ? '🔥' : '✨';
+      spawnFloatingText(attSide, `${sigIcon} ${ev.actionName}!`, 'float-ability', attBox);
+      triggerUltimateStageFocus(stage, {
+        side: attSide,
+        element: actionElem,
+        actionName: ev.actionName,
+        durationMs: tierCfg.focusDurationMs / speedDiv,
+        casterTarget: attBox,
+        rarity: activeSigProfile.rarity,
+        heroId: attSnap?.id || actorMeta?.id,
+        heroName: ev.actorName,
+        tagline: activeSigProfile.cutInTagline,
+        accentColor: activeSigProfile.accentColor,
+        glowColor: activeSigProfile.glowColor,
+      });
 
-    // ------------------------------------------------------------------------
-    // จังหวะที่ 2: Hit Impact & Bar Deduction (เกิดเอฟเฟกต์การโจมตี + หลอดลดพร้อมกัน)
-    // ------------------------------------------------------------------------
-    if (ev.isMiss) {
-      spawnFloatingText(defSide, 'MISS! 💨', 'float-miss', defBox);
+      const allyBoxes = attTeam
+        ? attTeam.fighters
+            .map(f => getArenaFighterBox(attSide, f.name, ev.snapshot))
+            .filter((b): b is HTMLElement => Boolean(b))
+        : [];
+      playHeroSignatureVfx({
+        profile: activeSigProfile,
+        element: actionElem,
+        attBox,
+        defBoxes,
+        allyBoxes,
+        speedDiv,
+      });
     } else {
-      // สั่นหน้าจอหากเป็นท่าไม้ตาย Signature หรือติดคริติคอล หรือสกิลขั้นสูงสุด Tier L
-      if (ev.isCrit || ev.actionType === 'signature') {
-        triggerHeavyCritShake(stage, 520 / speedDiv);
-      } else if (ev.skillTier === 'L') {
-        stage?.classList.remove('screen-shake');
-        void stage?.offsetWidth;
-        stage?.classList.add('screen-shake');
-      }
-
-      // แสดงเอฟเฟกต์กระพริบ Hit Flash บนตัวผู้ถูกโจมตี
-      if (defBox && ev.damage > 0) {
-        defBox.classList.remove('hit-flash');
-        void defBox.offsetWidth;
-        defBox.classList.add('hit-flash');
-      }
-
-      // ปล่อยตัวเลขดาเมจลอยขึ้นมา (Floating Combat Text) ด้านบนของตัวละคร
-      if (ev.damage > 0) {
-        if (ev.isCrit) {
-          spawnFloatingText(defSide, `💥 CRIT! -${ev.damage}`, 'float-crit', defBox);
-        } else {
-          spawnFloatingText(defSide, `⚔️ -${ev.damage}`, 'float-dmg', defBox);
-        }
-      }
-      if (ev.isArmorBreak) {
-        spawnFloatingText(defSide, '🔨 เจาะเกราะ!', 'float-status-debuff', defBox);
-        if (defBox) {
-          triggerShieldShatter(defBox, 450 / speedDiv);
-          triggerDebuffWave(defBox, 650 / speedDiv);
-        }
-      } else if (ev.isBlocked) {
-        spawnFloatingText(defSide, '🧱 บล็อกสำเร็จ!', 'float-miss', defBox);
+      audioManager.playSfx('sfx_cast_windup', { speedRate: speedDiv });
+      if (ev.actionType === 'skill') {
+        const spNote = ev.spCost ? ` (-${ev.spCost} SP)` : '';
+        const skillIcon = isAttackAction
+          ? vfxProfile.archetype === 'projectile'
+            ? '☄️'
+            : vfxProfile.archetype === 'beam_wave'
+            ? '🌟'
+            : '⚡'
+          : ev.healed > 0
+          ? '💚'
+          : ev.shieldGained > 0
+          ? '🛡️'
+          : '✨';
+        spawnFloatingText(attSide, `${skillIcon} ${ev.actionName}${spNote}`, 'float-ability', attBox);
       }
     }
 
-    // ★ ปรับลดหลอด HP / SP / Shield / Gauge ใน DOM ณ จังหวะเกิดเอฟเฟกต์การโจมตีพอดีเป๊ะ ★
-    if (ev.snapshot) {
-      currentSnap = ev.snapshot;
-      applySnapshotBarsToDOM(currentSnap);
+    // ดีเลย์จังหวะรวบรวมพลัง / ตั้งท่า (Signature ปรับเวลาตามระดับ B/A/S/SS, โจมตีปกติให้กระชับ)
+    const windupDelayMs =
+      activeSigProfile
+        ? RARITY_VFX_TIERS[activeSigProfile.rarity].windupMs
+        : vfxProfile.isBasic
+        ? 160
+        : vfxProfile.archetype === 'beam_wave'
+        ? 420
+        : isSpecialAction
+        ? 360
+        : 180;
+    await delay(windupDelayMs / speedDiv);
+
+    if (ev.actionType === 'skill') {
+      const skillBranchOrElem = getBranchIdForSkill(ev.skillId || '', actionElem);
+      audioManager.playSfx(resolveElementSkillSfx(skillBranchOrElem), {
+        speedRate: speedDiv,
+        volumeScale: 0.88,
+      });
     }
-    appendCombatLog(ev);
-
-    // หน่วงเวลาให้อ่านตัวเลขดาเมจและเห็นผลกระทบ
-    await delay(450 / speedDiv);
 
     // ------------------------------------------------------------------------
-    // จังหวะที่ 2.5: Buff / Debuff Action (แยกจังหวะให้เห็นบัพ/ดีบัพชัดเจน 1 วินาทีตามคำสั่ง Game Director)
+    // จังหวะที่ 2: Skill-Specific Execution, Impact Contact & Micro-Hitstop
     // ------------------------------------------------------------------------
-    if (hasBuffOrDebuff) {
-      // เอฟเฟกต์การฮีล / โล่ / SP ฝั่งผู้ใช้
-      if (ev.healed > 0) {
-        spawnFloatingText(attSide, `💚 +${ev.healed} HP`, 'float-heal', attBox);
-        if (attBox) {
-          triggerHealGlow(attBox, 750 / speedDiv);
-          triggerBuffWave(attBox, 750 / speedDiv);
-        }
-      }
-      if (ev.shieldGained > 0) {
-        spawnFloatingText(attSide, `🛡️ +${ev.shieldGained} โล่`, 'float-shield', attBox);
-        if (attBox) {
-          triggerBuffWave(attBox, 750 / speedDiv);
-          triggerStatusCCOverlay(attBox, 'shield', 900 / speedDiv);
-        }
-      }
-      if (ev.spChanged && ev.spChanged > 0) {
-        spawnFloatingText(attSide, `💧 +${ev.spChanged} SP`, 'float-shield', attBox);
-        if (attBox) {
-          triggerBuffWave(attBox, 750 / speedDiv);
-        }
+    if (isAttackAction) {
+      const meleeMode = isMeleeAttackEvent(ev, actionElem);
+      const lungeOffset = computeDynamicLungeOffset(attBox, defBox, {
+        attSide,
+        isMelee: meleeMode,
+        isSignature: ev.actionType === 'signature',
+        isCrit: ev.isCrit,
+      });
+
+      if (attBox) {
+        attBox.classList.remove('is-windup');
+        attBox.style?.setProperty('--lunge-x', `${lungeOffset.lungeX}px`);
+        attBox.style?.setProperty('--lunge-y', `${lungeOffset.lungeY}px`);
+        attBox.classList.add('is-lunging');
+        setUnitSpritePose(attBox, 'attack');
       }
 
-      // แสดงบัพเชิงบวกและดีบัพเชิงลบ
-      for (const effText of ev.appliedEffects) {
-        if (effText.includes('Ability')) {
-          spawnFloatingText(attSide, `✨ ${effText}`, 'float-ability', attBox);
-          if (attBox) triggerBuffWave(attBox, 750 / speedDiv);
-        } else if (effText.includes('Energy Coat:')) {
-          spawnFloatingText(defSide, `🛡️⚡ ${effText}`, 'float-shield', defBox);
-          if (defBox) triggerBuffWave(defBox, 750 / speedDiv);
-        } else if (effText.includes('ตัด SP')) {
-          spawnFloatingText(defSide, `💧 ${effText}`, 'float-status-debuff', defBox);
-          if (defBox) triggerDebuffWave(defBox, 750 / speedDiv);
-        } else if (
-          effText.startsWith('buff_') ||
-          effText === 'shield' ||
-          effText === 'regen' ||
-          ['counter_stance', 'yata_mirror', 'shadow_clone', 'fire_skin', 'ice_skin', 'berserk', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'].includes(effText)
-        ) {
-          const b = formatStatusEffectBadge({ type: effText as ActiveEffect['type'], duration: 1 });
-          spawnFloatingText(attSide, `${b.icon} ${b.name}`, 'float-status-buff', attBox);
-          if (attBox) triggerBuffWave(attBox, 750 / speedDiv);
-        } else if (
-          effText.startsWith('debuff_') ||
-          effText === 'vulnerable' ||
-          ['burn', 'poison', 'bleed', 'stun', 'freeze', 'sleep', 'confuse', 'confusion', 'silence', 'blind', 'petrify', 'stone_curse', 'taunt', 'paralysis'].includes(effText)
-        ) {
-          const d = formatStatusEffectBadge({ type: effText as ActiveEffect['type'], duration: 1 });
-          spawnFloatingText(defSide, `${d.icon} ติด${d.name}!`, 'float-status-debuff', defBox);
-          if (defBox) {
-            triggerDebuffWave(defBox, 750 / speedDiv);
-            triggerStatusCCOverlay(defBox, effText, 900 / speedDiv);
+      const isHeavyImpact =
+        ev.isCrit ||
+        ev.actionType === 'signature' ||
+        (!vfxProfile.isBasic && vfxProfile.archetype === 'heavy_impact');
+      const elemPalette = ELEMENT_CANVAS_COLORS[actionElem] || ELEMENT_CANVAS_COLORS.neutral;
+
+      const triggerStageShake = () => {
+        if (ev.isCrit || ev.actionType === 'signature') {
+          triggerHeavyCritShake(stage, 480 / speedDiv, lungeOffset.dirX, elemPalette.glow);
+        } else if ((ev.skillTier === 'L' || (!vfxProfile.isBasic && vfxProfile.archetype === 'heavy_impact')) && stage) {
+          stage.style?.setProperty('--shake-x', `${lungeOffset.dirX * (vfxProfile.archetype === 'heavy_impact' ? 10 : 8)}px`);
+          stage.classList.remove('screen-shake');
+          void stage.offsetWidth;
+          stage.classList.add('screen-shake');
+        }
+      };
+
+      const dispatchAllTargetImpacts = (spawnDmgNumbers = true) => {
+        if (ev.targetHits && ev.targetHits.length > 0 && defBoxes.length > 0) {
+          ev.targetHits.forEach((h, idx) => {
+            const targetBox = getArenaFighterBox(defSide, h.targetName, ev.snapshot) ?? defBoxes[idx] ?? defBox;
+            triggerHitFeedbackOnTarget(
+              targetBox,
+              h.damage,
+              h.isCrit,
+              h.isMiss,
+              h.elementMult ?? ev.elementMult,
+              vfxProfile.archetype === 'heavy_impact' ? Math.round(lungeOffset.recoilX * 1.25) : lungeOffset.recoilX,
+              lungeOffset.recoilRot,
+              spawnDmgNumbers,
+              true,
+              undefined,
+              undefined,
+              h.isBlocked ?? Boolean(ev.isBlocked),
+              h.isArmorBreak ?? Boolean(ev.isArmorBreak),
+              idx === 0,
+            );
+          });
+          return;
+        }
+        const targetsToHit = defBoxes.length > 0 ? defBoxes : [null];
+        targetsToHit.forEach(targetBox => {
+          triggerHitFeedbackOnTarget(
+            targetBox,
+            ev.damage,
+            ev.isCrit,
+            ev.isMiss,
+            ev.elementMult,
+            vfxProfile.archetype === 'heavy_impact' ? Math.round(lungeOffset.recoilX * 1.25) : lungeOffset.recoilX,
+            lungeOffset.recoilRot,
+            spawnDmgNumbers,
+          );
+        });
+      };
+
+      const projStyle = vfxProfile.renderProjectileStyle ?? vfxProfile.projectileStyle;
+      const beamKind = vfxProfile.renderBeamKind ?? vfxProfile.beamKind;
+
+      if (vfxProfile.archetype === 'projectile') {
+        const flyMs = (vfxProfile.isBasic ? 145 : 190) / speedDiv;
+        if (attBox && defBoxes.length > 0) {
+          arenaCanvas.spawnProjectile(attBox, defBoxes, {
+            element: actionElem,
+            style: projStyle,
+            durationMs: flyMs,
+            count: vfxProfile.projectileCount ?? 1,
+            isCrit: isHeavyImpact,
+            colorOverride: vfxProfile.colorOverride,
+          });
+        }
+        await delay(flyMs);
+        if (!ev.isMiss) {
+          triggerStageShake();
+          if (attBox && defBoxes.length > 0 && beamKind === 'siphon_tether') {
+            arenaCanvas.spawnBeamWave(attBox, defBoxes, {
+              element: actionElem,
+              kind: 'siphon_tether',
+              durationMs: 320 / speedDiv,
+              colorOverride: vfxProfile.colorOverride,
+            });
+          }
+          if (attBox && defBox && vfxProfile.specialImpact) {
+            arenaCanvas.spawnSpecialImpact(attBox, defBox, {
+              style: vfxProfile.specialImpact,
+              element: actionElem,
+              durationMs: (vfxProfile.isBasic ? 260 : 380) / speedDiv,
+              colorOverride: vfxProfile.colorOverride,
+            });
           }
         }
+        dispatchAllTargetImpacts(true);
+      } else if (vfxProfile.archetype === 'beam_wave') {
+        const beamMs = (vfxProfile.isBasic ? 210 : isSpecialAction ? 380 : 300) / speedDiv;
+        if (attBox && defBoxes.length > 0) {
+          arenaCanvas.spawnBeamWave(attBox, defBoxes, {
+            element: actionElem,
+            kind: beamKind,
+            durationMs: beamMs,
+            width: vfxProfile.isBasic ? 12 : ev.actionType === 'signature' || ev.skillTier === 'L' ? 28 : 20,
+            colorOverride: vfxProfile.colorOverride,
+          });
+          if (vfxProfile.specialImpact && defBox) {
+            arenaCanvas.spawnSpecialImpact(attBox, defBox, {
+              style: vfxProfile.specialImpact,
+              element: actionElem,
+              durationMs: (vfxProfile.isBasic ? 250 : 400) / speedDiv,
+              colorOverride: vfxProfile.colorOverride,
+            });
+          }
+        }
+        await delay((vfxProfile.isBasic ? 105 : 135) / speedDiv);
+        if (!ev.isMiss) {
+          triggerStageShake();
+        }
+        dispatchAllTargetImpacts(true);
+      } else if (vfxProfile.archetype === 'multi_strike' && !ev.isMiss && ev.damage > 0) {
+        await delay((vfxProfile.isBasic ? 90 : 115) / speedDiv);
+        const totalHits = Math.max(2, vfxProfile.hitCount || 3);
+        const angles = [-34, 34, 0, -24];
+        let remainingDmg = ev.damage;
+
+        if (attBox && defBox && vfxProfile.specialImpact) {
+          arenaCanvas.spawnSpecialImpact(attBox, defBox, {
+            style: vfxProfile.specialImpact,
+            element: actionElem,
+            durationMs: (vfxProfile.isBasic ? 270 : 380) / speedDiv,
+            colorOverride: vfxProfile.colorOverride,
+          });
+        }
+        if (attBox && defBoxes.length > 0 && beamKind) {
+          arenaCanvas.spawnBeamWave(attBox, defBoxes, {
+            element: actionElem,
+            kind: beamKind,
+            durationMs: 320 / speedDiv,
+            colorOverride: vfxProfile.colorOverride,
+          });
+        }
+
+        for (let hitIdx = 0; hitIdx < totalHits; hitIdx++) {
+          const isFinal = hitIdx === totalHits - 1;
+          const chunkDmg = isFinal ? remainingDmg : Math.max(1, Math.floor(ev.damage / totalHits));
+          remainingDmg = Math.max(0, remainingDmg - chunkDmg);
+
+          if (attBox && defBox) {
+            if (projStyle) {
+              arenaCanvas.spawnProjectile(attBox, defBoxes, {
+                element: actionElem,
+                style: projStyle,
+                durationMs: 90 / speedDiv,
+                count: 1,
+                isCrit: isFinal && ev.isCrit,
+                colorOverride: vfxProfile.colorOverride,
+              });
+            }
+            arenaCanvas.spawnSlashBurst(attBox, defBox, {
+              isCrit: isFinal && (ev.isCrit || ev.actionType === 'signature'),
+              isSpecial: isSpecialAction,
+              element: actionElem,
+              angleDeg: angles[hitIdx % angles.length],
+              scale: isFinal ? 1.15 : 0.85,
+              colorOverride: vfxProfile.colorOverride,
+            });
+          }
+
+          if (isFinal) {
+            triggerStageShake();
+            if (ev.targetHits && ev.targetHits.length > 1) {
+              dispatchAllTargetImpacts(true);
+            } else {
+              triggerHitFeedbackOnTarget(
+                defBox,
+                chunkDmg,
+                ev.isCrit,
+                false,
+                ev.elementMult,
+                lungeOffset.recoilX,
+                lungeOffset.recoilRot,
+                true,
+                true,
+                hitIdx,
+                totalHits,
+              );
+            }
+          } else {
+            audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: 0.72 });
+            if (defBox) {
+              triggerHitImpactSpark(defBox, 'normal', 220 / speedDiv, actionElem);
+            }
+            spawnFloatingCombatNumber(defBox, {
+              side: defSide,
+              value: chunkDmg,
+              kind: 'damage',
+              element: actionElem,
+              elemMult: ev.elementMult,
+              hitIndex: hitIdx,
+              totalHits,
+            });
+            await delay(95 / speedDiv);
+          }
+        }
+      } else {
+        // melee_rush / heavy_impact (or miss fallback)
+        if (ev.isMiss && defBox) {
+          triggerDodgeEvade(defBox, lungeOffset.recoilX, 340 / speedDiv);
+          arenaCanvas.spawnDodgeTrail(defBox, lungeOffset.dirX);
+        }
+
+        await delay((vfxProfile.isBasic ? 115 : 135) / speedDiv);
+
+        if (!ev.isMiss) {
+          triggerStageShake();
+          if (attBox && defBoxes.length > 0) {
+            if (beamKind) {
+              arenaCanvas.spawnBeamWave(attBox, defBoxes, {
+                element: actionElem,
+                kind: beamKind,
+                durationMs: (vfxProfile.isBasic ? 240 : 360) / speedDiv,
+                width: vfxProfile.isBasic ? 14 : ev.skillTier === 'L' ? 28 : 20,
+                colorOverride: vfxProfile.colorOverride,
+              });
+            }
+            for (const box of defBoxes) {
+              if (vfxProfile.archetype === 'heavy_impact') {
+                arenaCanvas.spawnHeavyCrush(box, actionElem, vfxProfile.colorOverride);
+              }
+              if (vfxProfile.specialImpact) {
+                arenaCanvas.spawnSpecialImpact(attBox, box, {
+                  style: vfxProfile.specialImpact,
+                  element: actionElem,
+                  durationMs: (vfxProfile.isBasic ? 270 : 380) / speedDiv,
+                  colorOverride: vfxProfile.colorOverride,
+                });
+              }
+              arenaCanvas.spawnSlashBurst(attBox, box, {
+                isCrit: ev.isCrit || ev.actionType === 'signature',
+                isSpecial: isSpecialAction,
+                element: actionElem,
+                scale: vfxProfile.isBasic ? 0.85 : 1,
+                colorOverride: vfxProfile.colorOverride,
+              });
+            }
+          }
+        }
+
+        dispatchAllTargetImpacts(true);
       }
 
-      // ดีเลย์ 1,000ms เพื่อให้ผู้เล่นได้สังเกตเห็นบัพและดีบัพอย่างชัดเจน ไม่ทับซ้อนกัน!
-      await delay(1000 / speedDiv);
+      if (!ev.isMiss) {
+        // หากผู้โจมตีติดสถานะเลือดไหลจากการเคลื่อนไหวเมื่อออกท่าโจมตี ให้แสดงป้ายเลือดไหลบนฝั่งผู้โจมตีด้วย
+        const actionBleedEff = ev.appliedEffects?.find(t => t.includes('เลือดไหลจากการเคลื่อนไหว'));
+        if (actionBleedEff) {
+          spawnFloatingText(attSide, actionBleedEff, 'float-dot-bleed', attBox);
+          if (attBox) triggerStatusCCOverlay(attBox, 'bleed', 750 / speedDiv);
+        }
+
+        // Micro-hitstop สั้นๆ เพื่อเน้นน้ำหนักแรงกระแทกของท่าคริติคอล / ท่าไม้ตาย / Heavy Crush
+        if (isHeavyImpact) {
+          await delay(65 / speedDiv);
+        }
+      }
+
+      // ★ ปรับลดหลอด HP / SP / Shield / Gauge ใน DOM ณ จังหวะเกิดเอฟเฟกต์การโจมตีพอดีเป๊ะ ★
+      if (ev.snapshot) {
+        currentSnap = ev.snapshot;
+        applySnapshotBarsToDOM(currentSnap, hasBuffOrDebuff || Boolean(ev.defenderHeals?.length));
+      }
+      appendCombatLog(ev);
+
+      // แสดงตัวเลขฟื้นฟู HP ฝั่งผู้รับ/ผู้หลบหลีก (เช่น Ability เก้าชีวิตพริ้วไหว ของแมว)
+      if (ev.defenderHeals && ev.defenderHeals.length > 0) {
+        await delay(120 / speedDiv);
+        audioManager.playSfx('sfx_heal', { speedRate: speedDiv });
+        for (const dh of ev.defenderHeals) {
+          const healBox = getArenaFighterBox(defSide, dh.targetName, ev.snapshot) ?? defBox;
+          if (dh.healed > 0) {
+            spawnFloatingCombatNumber(healBox, {
+              side: defSide,
+              value: dh.healed,
+              kind: 'heal',
+              subLabel: dh.label || '💚 ฟื้นฟู',
+            });
+          }
+          if (healBox) {
+            arenaCanvas.spawnBuffParticles(healBox, 'heal');
+            triggerHealGlow(healBox, 750 / speedDiv);
+            const defSnap = findSnapshotFighter(defSide, dh.targetName, ev.snapshot);
+            if (defSnap) {
+              updateUnitOverheadDom(defSide, defSnap, false);
+              pulseOverheadStatusPills(healBox, 'buff');
+            }
+          }
+        }
+        await delay(260 / speedDiv);
+      }
+
+      // แสดงเอฟเฟกต์เจาะเกราะ / บล็อกลดดาเมจ เหลื่อมเวลาเล็กน้อย (ตัวเลขดาเมจหลักแสดง sub-tag ไว้แล้วเมื่อ dmg > 0)
+      if (!ev.isMiss && (ev.isArmorBreak || ev.isBlocked)) {
+        await delay(110 / speedDiv);
+        if (ev.isArmorBreak) {
+          audioManager.playSfx('sfx_shield_shatter', { speedRate: speedDiv });
+          if (ev.damage <= 0) {
+            spawnFloatingText(defSide, '🔨 เจาะเกราะ!', 'float-status-debuff', defBox);
+          }
+          if (defBox) {
+            triggerShieldShatter(defBox, 450 / speedDiv);
+            triggerDebuffWave(defBox, 650 / speedDiv);
+          }
+        } else if (ev.isBlocked && ev.damage <= 0) {
+          spawnFloatingText(defSide, '🧱 บล็อกลดดาเมจ!', 'float-shield', defBox);
+        }
+        await delay(180 / speedDiv);
+        resetCombatMotion();
+        await delay(210 / speedDiv);
+      } else {
+        await delay((ev.isMiss ? 220 : 250) / speedDiv);
+        resetCombatMotion();
+        await delay((ev.isMiss ? 180 : 240) / speedDiv);
+      }
+    } else {
+      attBox?.classList.remove('is-windup');
+      // สำหรับท่าบัฟตัวเอง / ฮีล / กางเกราะ / ดีบัฟไร้ดาเมจ พร้อมยิงเอฟเฟคเฉพาะสกิล (ระฆังทอง, กระจกยาตะ, ควันสับสน, หมอกพิษ ฯลฯ)
+      const supBeam = vfxProfile.renderBeamKind ?? vfxProfile.beamKind;
+      const supProj = vfxProfile.renderProjectileStyle ?? vfxProfile.projectileStyle;
+      if (attBox) {
+        if (vfxProfile.specialImpact) {
+          const isEnemyTargeted = vfxProfile.specialImpact === 'smoke_bomb' || vfxProfile.specialImpact === 'trap_snare' || vfxProfile.specialImpact === 'sinkhole_trap';
+          const impactTargets = isEnemyTargeted && defBoxes.length > 0 ? defBoxes : [attBox];
+          for (const bx of impactTargets) {
+            arenaCanvas.spawnSpecialImpact(attBox, bx, {
+              style: vfxProfile.specialImpact,
+              element: actionElem,
+              durationMs: 460 / speedDiv,
+              colorOverride: vfxProfile.colorOverride,
+            });
+          }
+        }
+        if (supBeam) {
+          const isDebuffBeam = supBeam === 'toxic_cloud' || supBeam === 'void_hole' || supBeam === 'vine_snare';
+          const beamTargets = isDebuffBeam && defBoxes.length > 0 ? defBoxes : [attBox];
+          arenaCanvas.spawnBeamWave(attBox, beamTargets, {
+            element: actionElem,
+            kind: supBeam,
+            durationMs: 420 / speedDiv,
+            colorOverride: vfxProfile.colorOverride,
+          });
+        }
+        if (supProj) {
+          arenaCanvas.spawnProjectile(attBox, [attBox], {
+            element: actionElem,
+            style: supProj,
+            durationMs: 260 / speedDiv,
+            count: 2,
+            colorOverride: vfxProfile.colorOverride,
+          });
+        }
+      }
+      if (ev.snapshot) {
+        currentSnap = ev.snapshot;
+        applySnapshotBarsToDOM(currentSnap, hasBuffOrDebuff);
+      }
+      appendCombatLog(ev);
+      await delay(180 / speedDiv);
     }
 
     // ------------------------------------------------------------------------
-    // จังหวะที่ 3: Impact Recovery & Recoil (ดึงตัวละครกลับ + ดีเลย์ 1 วินาทีเพื่อผลัดเทิร์น)
+    // จังหวะที่ 3: Self Buff, Heal, Shield, SP & Cleanse Phase (แยกจังหวะบัฟ/ฟื้นฟู/เกราะอย่างเป็นลำดับ ไม่ทับซ้อน)
     // ------------------------------------------------------------------------
-    attBox?.classList.remove('lunge-right', 'lunge-left');
-    defBox?.classList.remove('hit-flash');
+    if (hasBuffOrDebuff) {
+      const attFighterSnap = findSnapshotFighter(attSide, ev.actorName, ev.snapshot);
+      const defFighterSnap = findSnapshotFighter(defSide, ev.targetName, ev.snapshot);
+
+      interface BuffPhaseCue {
+        side: 'A' | 'B';
+        box: HTMLElement | null;
+        text: string;
+        cssClass: string;
+        fxType: 'heal' | 'shield' | 'sp' | 'buff' | 'cleanse' | 'ability';
+        numberOpts?: Omit<FloatingCombatNumberOptions, 'side'>;
+      }
+
+      const selfBuffCues: BuffPhaseCue[] = [];
+      const debuffTextsForPhase4: string[] = [];
+
+      // 1) ฮีลฟื้นฟู HP
+      if (ev.healed > 0) {
+        selfBuffCues.push({
+          side: attSide,
+          box: attBox,
+          text: `💚 ฟื้นฟู +${ev.healed} HP`,
+          cssClass: 'float-heal',
+          fxType: 'heal',
+          numberOpts: { value: ev.healed, kind: 'heal', subLabel: '💚 ฟื้นฟู' },
+        });
+      }
+
+      // 2) ได้รับเกราะป้องกัน (Shield)
+      if (ev.shieldGained > 0) {
+        selfBuffCues.push({
+          side: attSide,
+          box: attBox,
+          text: `🛡️ เกราะป้องกัน +${ev.shieldGained}`,
+          cssClass: 'float-shield',
+          fxType: 'shield',
+          numberOpts: { value: ev.shieldGained, kind: 'shield', subLabel: '🛡️ เกราะป้องกัน' },
+        });
+      }
+
+      // 3) ฟื้นฟู SP
+      if (ev.spChanged && ev.spChanged > 0) {
+        const spLabel =
+          ev.actionType === 'normal'
+            ? `💧 พักหายใจ +${ev.spChanged} SP`
+            : `💧 ฟื้นฟู +${ev.spChanged} SP`;
+        selfBuffCues.push({
+          side: attSide,
+          box: attBox,
+          text: spLabel,
+          cssClass: 'float-sp-gain',
+          fxType: 'sp',
+        });
+      }
+
+      // 4) คัดแยกรายการบัฟ/เกราะพิเศษ/ล้างสถานะ (Phase 3) ออกจากดีบัฟศัตรู (Phase 4)
+      const rawPositiveBuffCodes = [
+        'buff_atk',
+        'buff_def',
+        'buff_spd',
+        'buff_cri',
+        'buff_flee',
+        'buff_hit',
+        'buff_ab',
+        'buff_block',
+        'shield',
+        'regen',
+        'counter_stance',
+        'yata_mirror',
+        'shadow_clone',
+        'fire_skin',
+        'ice_skin',
+        'berserk',
+        'energy_coat',
+        'golden_bell_shield',
+        'elemental_ward',
+        'iron_body',
+        'iron_fortress',
+        'ant_swarm',
+        'bee_swarm',
+        'spirit_orb',
+      ];
+
+      for (const effText of ev.appliedEffects) {
+        // ข้ามข้อความที่แสดงไปแล้วในขั้นตอนก่อนหน้าเพื่อไม่ให้ซ้ำซ้อน
+        if (
+          effText.includes('เลือดไหลจากการเคลื่อนไหว') ||
+          effText.startsWith('พักหายใจ +') ||
+          (ev.healed > 0 && effText.startsWith('ฟื้นฟู +')) ||
+          (ev.shieldGained > 0 && effText.startsWith('เกราะ +')) ||
+          (ev.spChanged && ev.spChanged > 0 && effText.startsWith('ฟื้น SP +'))
+        ) {
+          continue;
+        }
+
+        if (rawPositiveBuffCodes.includes(effText)) {
+          // ดึงค่าจริง (% และจำนวนเทิร์น) จาก Snapshot ของตัวละครผู้ร่าย
+          const matchedEf = attFighterSnap?.effects.find(e => e.type === effText) || {
+            type: effText as ActiveEffect['type'],
+            duration: 2,
+          };
+          const b = formatStatusEffectBadge(matchedEf);
+          const statDetail = b.text.replace(/^[^\s]+\s+/, '');
+          const label = effText.startsWith('buff_')
+            ? `⬆️ ${b.icon} ${b.name} (${statDetail})`
+            : `${b.icon} บัฟ${b.name}! (${statDetail})`;
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: label,
+            cssClass: effText === 'shield' ? 'float-shield' : 'float-status-buff',
+            fxType: effText === 'shield' ? 'shield' : 'buff',
+          });
+        } else if (effText.includes('ผิวกายเพลิง') && !effText.includes('สะท้อนเผาไหม้ใส่')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `🔥 ผิวกายเพลิง! (ดาเมจไฟ+20% & สะท้อนเผาไหม้)`,
+            cssClass: 'float-status-buff',
+            fxType: 'buff',
+          });
+        } else if (effText.includes('ผิวกายเหมันต์') && !effText.includes('สะท้อนแช่แข็งใส่')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `🧊 ผิวกายเหมันต์! (DEF+20% & สะท้อนแช่แข็ง)`,
+            cssClass: 'float-status-buff',
+            fxType: 'buff',
+          });
+        } else if (effText.includes('คลั่งศึก')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `💢 คลั่งศึก! (ATK+30% / SPD+20%)`,
+            cssClass: 'float-status-buff',
+            fxType: 'buff',
+          });
+        } else if (effText.includes('กางเกราะพลังงาน')) {
+          const isDefenderBulwark = Boolean(ev.targetName && effText.startsWith(`${ev.targetName} [`));
+          selfBuffCues.push({
+            side: isDefenderBulwark ? defSide : attSide,
+            box: isDefenderBulwark ? defBox : attBox,
+            text: `🛡️⚡ กางเกราะพลังงาน (Energy Coat)!`,
+            cssClass: 'float-shield',
+            fxType: 'shield',
+          });
+        } else if (effText.includes('กางเกราะระฆังทอง')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `🔔 กางเกราะระฆังทอง!`,
+            cssClass: 'float-shield',
+            fxType: 'shield',
+          });
+        } else if (effText.includes('กางเกราะสลายธาตุ')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `💠 กางเกราะสลายธาตุ!`,
+            cssClass: 'float-shield',
+            fxType: 'shield',
+          });
+        } else if (effText.includes('เข้าสู่สภาวะกายาเหล็ก')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `🦾 กายาเหล็ก! (DEF+50% / กันสตัน 100%)`,
+            cssClass: 'float-shield',
+            fxType: 'shield',
+          });
+        } else if (effText.includes('ค่ายกลปราการเหล็ก')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `🏰 ค่ายกลปราการเหล็ก! (ลดดาเมจ 15%)`,
+            cssClass: 'float-shield',
+            fxType: 'shield',
+          });
+        } else if (effText.startsWith('ล้างสถานะ')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `✨ ${effText}`,
+            cssClass: 'float-cleanse',
+            fxType: 'cleanse',
+          });
+        } else if (effText.startsWith('เกจ +')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `⚡ ${effText}`,
+            cssClass: 'float-ability',
+            fxType: 'ability',
+          });
+        } else if (effText.startsWith('ฟื้น SP +')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `💧 ${effText}`,
+            cssClass: 'float-sp-gain',
+            fxType: 'sp',
+          });
+        } else if (effText.includes('Energy Coat:')) {
+          selfBuffCues.push({
+            side: defSide,
+            box: defBox,
+            text: `🛡️⚡ ${effText}`,
+            cssClass: 'float-shield',
+            fxType: 'shield',
+          });
+        } else if (
+          effText.startsWith('ภูมิคุ้มกัน') ||
+          effText.startsWith('จิตสงบนิ่ง ต้านทาน') ||
+          effText.startsWith('ต้านทาน ')
+        ) {
+          selfBuffCues.push({
+            side: defSide,
+            box: defBox,
+            text: `🛡️ ${effText}`,
+            cssClass: 'float-cleanse',
+            fxType: 'cleanse',
+          });
+        } else if (effText.includes('Ability')) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: `✨ ${effText}`,
+            cssClass: 'float-ability',
+            fxType: 'ability',
+          });
+        } else if (
+          effText.includes('คำรามพยัคฆ์') ||
+          effText.includes('คริติคอลทะลุเกราะ') ||
+          effText.includes('สุราติดไฟ') ||
+          effText.includes('เงามายาฟันซ้ำ')
+        ) {
+          selfBuffCues.push({
+            side: attSide,
+            box: attBox,
+            text: effText.startsWith('👥') || effText.startsWith('🔥') ? effText : `✨ ${effText}`,
+            cssClass: 'float-ability',
+            fxType: 'ability',
+          });
+        } else if (
+          // แยกข้อความบัพ/ฮีล/เกราะ/ล้างดีบัฟ/เร่งเกจ ของฝั่งผู้ร่าย ออกจากดีบัฟศัตรู (รองรับทั้งท่าซัพพอร์ตและท่าโจมตีที่มีบัพแถม)
+          /(ฮีล|บัฟ\s|เกราะ(?:ทีม|หลอมเหลว|อัสนี|ธารน้ำแข็ง|\s*\d+%)|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|ฟื้นฟู\s*\+|ฟื้น\s*\+|ดูดเลือด\s*\+|สูบเลือด\s*\+|อัญเชิญ|ฝูงมด|ฝูงผึ้ง)/.test(
+            effText
+          ) &&
+          !effText.includes('บล็อกสำเร็จ') &&
+          !effText.includes('บล็อคสำเร็จ') &&
+          !effText.includes('สวนกลับ') &&
+          !effText.includes('สะท้อน')
+        ) {
+          const colonIdx = effText.indexOf(':');
+          const bodyText = colonIdx >= 0 ? effText.slice(colonIdx + 1).trim() : effText;
+          const parts = bodyText
+            .split(/(?:,|&| และ | พร้อม)/)
+            .map(s => s.trim())
+            .filter(Boolean);
+
+          const negativePartRe = /(สตัน|แช่แข็ง|เผาไหม้|พิษ|สโลว์|ตาบอด|สับสน|เลือดไหล|ยั่วยุ|หลับ|ใบ้|เปราะบาง|กลายเป็นหิน|ตรึงร่าง|อัมพาต|คำสาป|ลด\s*(?:ATK|DEF|SPD|CRI|HIT|เกจ)|ตัด\s*(?:SP|เกจ)|เผา\s*SP|ดูด\s*SP|สลาย(?:บัฟ|\s*\d+\s*บัฟ)|ลบล้างบัฟ|ล้าง\s*\d+\s*บัฟ|ทำลายเกราะ)/;
+          const positivePartRe = /(ฮีล|บัฟ\s|เกราะ|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|ฟื้นฟู|ฟื้น\s*\+|ดูดเลือด|สูบเลือด|\+\d+\s*SP|อัญเชิญ|ฝูงมด|ฝูงผึ้ง|ขโมยเกจ)/;
+
+          const remainingDebuffParts: string[] = [];
+          for (const part of parts) {
+            const isNeg = negativePartRe.test(part);
+            const isPos = positivePartRe.test(part);
+            if (isPos && !isNeg) {
+              const isCleanse = /ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)/.test(part);
+              const isShield = /เกราะ|บาเรีย|ม่านวายุ/.test(part);
+              const isHeal = /ฮีล|ฟื้นฟู|ดูดเลือด|สูบเลือด/.test(part);
+              const isSp = /\+\d+\s*SP|ฟื้น\s*\+\d+\s*SP/.test(part);
+              selfBuffCues.push({
+                side: attSide,
+                box: attBox,
+                text: isCleanse
+                  ? `✨ ${part}`
+                  : isShield
+                  ? `🛡️ ${part}`
+                  : isHeal
+                  ? `💚 ${part}`
+                  : isSp
+                  ? `💧 ${part}`
+                  : `⬆️ ${part}`,
+                cssClass: isCleanse
+                  ? 'float-cleanse'
+                  : isShield
+                  ? 'float-shield'
+                  : isSp
+                  ? 'float-sp-gain'
+                  : 'float-status-buff',
+                fxType: isCleanse ? 'cleanse' : isShield ? 'shield' : isHeal ? 'heal' : isSp ? 'sp' : 'buff',
+              });
+            } else if (isNeg) {
+              remainingDebuffParts.push(part);
+            }
+          }
+          if (remainingDebuffParts.length > 0) {
+            debuffTextsForPhase4.push(remainingDebuffParts.join(' & '));
+          }
+        } else {
+          // ส่งต่อไปยัง Phase 4 (ดีบัฟ / สถานะผิดปกติฝั่งศัตรู)
+          debuffTextsForPhase4.push(effText);
+        }
+      }
+
+      // ★ แสดงผล Phase 3 (Self Buff & Recovery) ทีละขั้นแบบเหลื่อมเวลา 180ms ไม่ให้ป้ายซ้อนทับกัน ★
+      if (selfBuffCues.length > 0) {
+        if (attFighterSnap) {
+          updateUnitOverheadDom(attSide, attFighterSnap, false);
+          pulseOverheadStatusPills(attBox, 'buff');
+        }
+        let triggeredHealFx = false;
+        let triggeredShieldFx = false;
+        let triggeredSpFx = false;
+        let triggeredBuffFx = false;
+
+        for (let i = 0; i < selfBuffCues.length; i++) {
+          const cue = selfBuffCues[i];
+          if (i > 0) {
+            await delay(180 / speedDiv);
+          }
+          if (cue.numberOpts) {
+            spawnFloatingCombatNumber(cue.box, { side: cue.side, ...cue.numberOpts });
+          } else {
+            spawnFloatingText(cue.side, cue.text, cue.cssClass, cue.box);
+          }
+          if (cue.box) {
+            arenaCanvas.spawnBuffParticles(cue.box, cue.fxType);
+            if (cue.fxType === 'heal' && !triggeredHealFx) {
+              triggeredHealFx = true;
+              audioManager.playSfx('sfx_heal', { speedRate: speedDiv });
+              triggerHealGlow(cue.box, 750 / speedDiv);
+              triggerBuffWave(cue.box, 750 / speedDiv, 'heal');
+            } else if (cue.fxType === 'shield' && !triggeredShieldFx) {
+              triggeredShieldFx = true;
+              audioManager.playSfx('sfx_shield_block', { speedRate: speedDiv });
+              triggerBuffWave(cue.box, 750 / speedDiv, 'shield');
+              triggerStatusCCOverlay(cue.box, 'shield', 900 / speedDiv);
+            } else if (cue.fxType === 'sp' && !triggeredSpFx) {
+              triggeredSpFx = true;
+              audioManager.playSfx('sfx_buff', { speedRate: speedDiv, volumeScale: 0.78 });
+              triggerBuffWave(cue.box, 750 / speedDiv, 'sp');
+            } else if (!triggeredBuffFx) {
+              triggeredBuffFx = true;
+              audioManager.playSfx('sfx_buff', { speedRate: speedDiv });
+              triggerBuffWave(cue.box, 750 / speedDiv, cue.fxType);
+            }
+          }
+        }
+
+        const holdBuffMs = Math.max(450, 900 - (selfBuffCues.length - 1) * 180);
+        await delay(holdBuffMs / speedDiv);
+      }
+
+      // ------------------------------------------------------------------------
+      // จังหวะที่ 4: Post-Hit Debuff & Status Ailment Phase (แสดงสถานะผิดปกติฝั่งเป้าหมายทีละขั้น ไม่ทับซ้อน)
+      // ------------------------------------------------------------------------
+      if (debuffTextsForPhase4.length > 0) {
+        interface DebuffPhaseCue {
+          side: 'A' | 'B';
+          box: HTMLElement | null;
+          text: string;
+          cssClass: string;
+          ccFxType?: string;
+          isPositive?: boolean;
+          positiveFxType?: 'shield' | 'buff' | 'heal';
+          reflectDamage?: number;
+          reflectElement?: string;
+          reflectLabel?: string;
+          reflectIsMoltenBronze?: boolean;
+          extraBiteDamage?: number;
+          counterAttackDamage?: number;
+          counterAttackElement?: string;
+          counterAttackLabel?: string;
+          counterAttackIsPincer?: boolean;
+        }
+
+        const debuffCues: DebuffPhaseCue[] = [];
+        const rawNegativeDebuffCodes = [
+          'debuff_atk',
+          'debuff_def',
+          'debuff_spd',
+          'debuff_cri',
+          'debuff_hit',
+          'vulnerable',
+        ];
+        const rawCcCodes = [
+          'stun',
+          'freeze',
+          'sleep',
+          'confuse',
+          'confusion',
+          'silence',
+          'petrify',
+          'stone_curse',
+          'taunt',
+          'root',
+          'paralysis',
+        ];
+        const rawDotCodes = ['burn', 'poison', 'bleed', 'curse'];
+
+        for (const effText of debuffTextsForPhase4) {
+          if (rawNegativeDebuffCodes.includes(effText)) {
+            const matchedEf = defFighterSnap?.effects.find(e => e.type === effText) || {
+              type: effText as ActiveEffect['type'],
+              duration: 2,
+            };
+            const d = formatStatusEffectBadge(matchedEf);
+            const statDetail = d.text.replace(/^[^\s]+\s+/, '');
+            const label =
+              effText === 'vulnerable'
+                ? `💔 ติดเปราะบาง! (${statDetail})`
+                : `⬇️ ${d.icon} ${d.name} (${statDetail})`;
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: label,
+              cssClass: 'float-status-debuff',
+            });
+          } else if (rawCcCodes.includes(effText)) {
+            const normType =
+              effText === 'confusion'
+                ? 'confuse'
+                : effText === 'stone_curse'
+                ? 'petrify'
+                : effText;
+            const matchedEf = defFighterSnap?.effects.find(
+              e => e.type === effText || e.type === normType
+            ) || {
+              type: effText as ActiveEffect['type'],
+              duration: 1,
+            };
+            const d = formatStatusEffectBadge(matchedEf);
+            let cssClass = 'float-status-debuff';
+            if (normType === 'stun') cssClass = 'float-cc-stun';
+            else if (normType === 'freeze') cssClass = 'float-cc-freeze';
+            else if (normType === 'sleep') cssClass = 'float-cc-sleep';
+            else if (normType === 'petrify') cssClass = 'float-cc-petrify';
+            else if (normType === 'silence') cssClass = 'float-cc-silence';
+            else if (normType === 'paralysis') cssClass = 'float-dot-thunder';
+
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `${d.icon} ติด${d.name}! (${d.duration}T)`,
+              cssClass,
+              ccFxType: normType,
+            });
+          } else if (rawDotCodes.includes(effText)) {
+            const matchedEf = defFighterSnap?.effects.find(e => e.type === effText) || {
+              type: effText as ActiveEffect['type'],
+              duration: 2,
+            };
+            const d = formatStatusEffectBadge(matchedEf);
+            let cssClass = 'float-status-debuff';
+            let label = `${d.icon} ติด${d.name}! (${d.duration}T)`;
+            if (effText === 'burn') {
+              cssClass = 'float-dot-burn';
+            } else if (effText === 'poison') {
+              cssClass = 'float-dot-poison';
+              label = `${d.icon} ติด${d.name} (x${d.stacks || 1} ${d.duration}T)`;
+            } else if (effText === 'bleed') {
+              cssClass = 'float-dot-bleed';
+            } else if (effText === 'curse') {
+              cssClass = 'float-dot-curse';
+              label = `🔮 ติดคำสาปมรณะ! (ลด HP 3%/T)`;
+            }
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: label,
+              cssClass,
+              ccFxType: effText,
+            });
+          } else if (effText.includes('Ignite Burst')) {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `🔥 เผาไหม้ซ้ำ (Ignite Burst!)`,
+              cssClass: 'float-dot-burn',
+              ccFxType: 'burn',
+            });
+          } else if (effText.includes('ทุบเกราะแตก')) {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `🔨 ทุบเกราะแตก! (DEF-30% 2T & สตัน 1T)`,
+              cssClass: 'float-status-debuff',
+              ccFxType: 'stun',
+            });
+          } else if (effText.includes('เนตรมรณะพิษอเวจี')) {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `☠️ เนตรมรณะพิษอเวจี! (พิษ x2 & DEF-30%)`,
+              cssClass: 'float-dot-poison',
+              ccFxType: 'poison',
+            });
+          } else if (effText.includes('ติดใบ้') && effText.includes('คำสาปมรณะ')) {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `🔕🔮 ใบ้ + คำสาปมรณะ + สลายบัฟ!`,
+              cssClass: 'float-dispel',
+              ccFxType: 'silence',
+            });
+          } else if (effText.includes('สลายบัฟทั้งหมด และ')) {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `✨ สลายบัฟทั้งหมด & ตาบอด (2T)`,
+              cssClass: 'float-dispel',
+              ccFxType: 'blind',
+            });
+          } else if (effText.startsWith('สลายบัฟ [')) {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `✨ ${effText}`,
+              cssClass: 'float-dispel',
+            });
+          } else if (effText.startsWith('ตัด SP') || effText.includes('ตัด SP')) {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `💧 ${effText}`,
+              cssClass: 'float-sp-drain',
+            });
+          } else if (effText.startsWith('ลดเกจ') || effText.includes('ตัดเกจ')) {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `⚡ ${effText}`,
+              cssClass: 'float-status-debuff',
+            });
+          } else if (effText.includes('ไอกรดพิษแพร่พิษใส่')) {
+            // บาซิลิสก์ (caustic_venom_aura): ผู้รับโจมตีปล่อยไอกรดพิษใส่ผู้โจมตี
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: '☠️ ไอกรดพิษทำงาน!',
+              cssClass: 'float-ability',
+              isPositive: true,
+              positiveFxType: 'buff',
+            });
+            debuffCues.push({
+              side: attSide,
+              box: attBox,
+              text: '☠️ ติดพิษ! (ไอกรดพิษ 3T)',
+              cssClass: 'float-dot-poison',
+              ccFxType: 'poison',
+              isPositive: false,
+            });
+          } else if (effText.includes('สะท้อนเผาไหม้ใส่')) {
+            debuffCues.push({
+              side: attSide,
+              box: attBox,
+              text: '🔥 ติดเผาไหม้! (สะท้อนผิวกายเพลิง)',
+              cssClass: 'float-dot-burn',
+              ccFxType: 'burn',
+              isPositive: false,
+            });
+          } else if (effText.includes('สะท้อนแช่แข็งใส่')) {
+            debuffCues.push({
+              side: attSide,
+              box: attBox,
+              text: '❄️ ติดแช่แข็ง! (สะท้อนผิวกายเหมันต์)',
+              cssClass: 'float-cc-freeze',
+              ccFxType: 'freeze',
+              isPositive: false,
+            });
+          } else if (effText.includes('ลูกแก้วสะกดจิตสะท้อนใส่')) {
+            debuffCues.push({
+              side: attSide,
+              box: attBox,
+              text: '🌀 ติดสับสน! (ลูกแก้วสะกดจิต)',
+              cssClass: 'float-status-debuff',
+              ccFxType: 'confuse',
+              isPositive: false,
+            });
+          } else if (effText.includes('สะท้อนแสงจ้า!')) {
+            debuffCues.push({
+              side: attSide,
+              box: attBox,
+              text: '🌑 ติดตาบอด! (กระจกยาตะ 2T)',
+              cssClass: 'float-status-debuff',
+              ccFxType: 'blind',
+              isPositive: false,
+            });
+          } else if (
+            (effText.includes('บล็อกสำเร็จ') ||
+              effText.includes('บล็อคสำเร็จ') ||
+              effText.includes('ลดดาเมจ') ||
+              effText.includes('เป็นเกราะ') ||
+              effText.includes('กางเกราะ')) &&
+            !effText.includes('สวนกลับ')
+          ) {
+            const hasLeadingShield = effText.startsWith('🛡️') || effText.startsWith('🧱');
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: hasLeadingShield ? effText : `🛡️ ${effText}`,
+              cssClass: 'float-shield',
+              isPositive: true,
+              positiveFxType: 'shield',
+            });
+          } else if (effText.includes('กัดซ้ำ')) {
+            const biteDmgMatch = /กัดซ้ำ[^0-9]*-?(\d+)/.exec(effText);
+            const extraBiteDamage = biteDmgMatch ? parseInt(biteDmgMatch[1], 10) : 0;
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: '🦷 เศียรที่สองกัดซ้ำ!',
+              cssClass: 'float-ability',
+              isPositive: false,
+              extraBiteDamage: extraBiteDamage > 0 ? extraBiteDamage : undefined,
+            });
+          } else if (
+            effText.includes('สวนกลับ') ||
+            effText.includes('สะท้อน') ||
+            effText.includes('หลบหลีกสำเร็จ') ||
+            effText.includes('หลบสำเร็จ') ||
+            effText.startsWith('Ability [')
+          ) {
+            const reflectDmgMatch = /(?:สะท้อน(?:เพลิงโลหะ|คมโลหะ|พิษ)?|สวนกลับ)\s+(\d+)/.exec(effText);
+            const reflectDamage = reflectDmgMatch ? parseInt(reflectDmgMatch[1], 10) : 0;
+            const isMoltenBronze = effText.includes('สะท้อนเพลิงโลหะ');
+            const isMetalReflect = effText.includes('สะท้อนคมโลหะ');
+            const isPincerCounter = effText.includes('หนีบสวนกลับ');
+            const isCarapaceCounter = effText.includes('กระดองหนามสวนกลับ');
+            const isHornCounter = effText.includes('ขวิดสายฟ้าสวนกลับ');
+            const isBurrowCounter = effText.includes('ดำดินแทงสวนกลับ');
+            const isLeafCounter = effText.includes('คมมีดใบไม้สวนกลับ');
+            const isSnowCounter = effText.includes('ระบำหิมะสวนกลับ');
+            const isMeleeCounter =
+              effText.includes('สวนกลับ') &&
+              reflectDamage > 0 &&
+              !isMoltenBronze &&
+              !effText.includes('สะท้อน');
+            const defElem = getFighterElement(defSide, ev.targetName, ev.snapshot) || 'fire';
+            const reflectElement = isMoltenBronze
+              ? 'fire'
+              : isMetalReflect || isCarapaceCounter
+              ? 'metal'
+              : isPincerCounter
+              ? 'water'
+              : isHornCounter
+              ? 'lightning'
+              : isBurrowCounter
+              ? 'earth'
+              : isLeafCounter
+              ? 'plant'
+              : isSnowCounter
+              ? 'ice'
+              : effText.includes('สะท้อนพิษ')
+              ? 'poison'
+              : defElem;
+            const reflectLabel = isMoltenBronze
+              ? '🔥 สะท้อนเพลิงโลหะ'
+              : isMetalReflect
+              ? '⚙️ สะท้อนคมโลหะ'
+              : isPincerCounter
+              ? '🦀 หนีบสวนกลับ'
+              : isCarapaceCounter
+              ? '🐢 กระดองหนามสวนกลับ'
+              : isHornCounter
+              ? '⚡ ขวิดสายฟ้าสวนกลับ'
+              : isBurrowCounter
+              ? '🪨 ดำดินแทงสวนกลับ'
+              : isLeafCounter
+              ? '🌿 คมมีดใบไม้สวนกลับ'
+              : isSnowCounter
+              ? '❄️ ระบำหิมะสวนกลับ'
+              : effText.includes('สวนกลับ')
+              ? `${reflectElement === 'fire' ? '🔥' : '⚡'} สวนกลับ`
+              : '🛡️ สะท้อนดาเมจ';
+
+            if (isMeleeCounter) {
+              debuffCues.push({
+                side: defSide,
+                box: defBox,
+                text: isPincerCounter
+                  ? '🦀 ก้ามปูหนีบสวนกลับ!'
+                  : isCarapaceCounter
+                  ? '🐢 กระดองหนามกัดสวนกลับ!'
+                  : isHornCounter
+                  ? '⚡ ขวิดสายฟ้าสวนกลับ!'
+                  : `${reflectLabel}!`,
+                cssClass: 'float-ability',
+                isPositive: true,
+                positiveFxType: 'buff',
+                counterAttackDamage: reflectDamage,
+                counterAttackElement: reflectElement,
+                counterAttackLabel: reflectLabel,
+                counterAttackIsPincer: isPincerCounter || isCarapaceCounter,
+              });
+            } else {
+              debuffCues.push({
+                side: defSide,
+                box: defBox,
+                text: isMoltenBronze
+                  ? `🔥 สะท้อนเพลิงโลหะ!`
+                  : reflectDamage > 0
+                  ? `${reflectLabel}!`
+                  : `⚡ ${effText}`,
+                cssClass: 'float-ability',
+                isPositive: true,
+                positiveFxType: isMoltenBronze || effText.includes('สะท้อน') ? 'shield' : 'buff',
+                reflectDamage: reflectDamage > 0 ? reflectDamage : undefined,
+                reflectElement,
+                reflectLabel,
+                reflectIsMoltenBronze: isMoltenBronze,
+              });
+            }
+          } else if (
+            effText.includes('ฟื้น +') ||
+            effText.includes('ได้รับบัฟ') ||
+            effText.includes('ต้านทาน') ||
+            effText.includes('กันสถานะ') ||
+            effText.includes('อมตะ') ||
+            effText.includes('คืนชีพ') ||
+            effText.includes('ปราการ')
+          ) {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `✨ ${effText}`,
+              cssClass: 'float-status-buff',
+              isPositive: true,
+              positiveFxType: effText.includes('ฟื้น +') ? 'heal' : 'buff',
+            });
+          } else {
+            debuffCues.push({
+              side: defSide,
+              box: defBox,
+              text: `⚠️ ${effText}`,
+              cssClass: 'float-status-debuff',
+            });
+          }
+        }
+
+        if (debuffCues.length > 0) {
+          const hasActualDebuff = debuffCues.some(c => !c.isPositive && !c.extraBiteDamage);
+          const hasOnlyExtraBite = debuffCues.every(c => Boolean(c.extraBiteDamage));
+          const statusCue = debuffCues.find(
+            c =>
+              !c.isPositive &&
+              c.ccFxType &&
+              [
+                'stun',
+                'freeze',
+                'sleep',
+                'petrify',
+                'silence',
+                'confuse',
+                'confusion',
+                'paralysis',
+                'root',
+                'blind',
+                'taunt',
+                'burn',
+                'poison',
+                'bleed',
+                'curse',
+              ].includes(c.ccFxType)
+          );
+          const hasShieldPositive = debuffCues.some(c => c.isPositive && c.positiveFxType === 'shield');
+          if (!hasOnlyExtraBite) {
+            if (hasActualDebuff) {
+              audioManager.playSfx(
+                statusCue ? resolveStatusCcSfx(statusCue.ccFxType) : 'sfx_debuff',
+                { speedRate: speedDiv }
+              );
+            } else {
+              audioManager.playSfx(hasShieldPositive ? 'sfx_shield_block' : 'sfx_buff', { speedRate: speedDiv });
+            }
+          }
+          const hasDefActualDebuff = debuffCues.some(c => c.side === defSide && !c.isPositive && !c.extraBiteDamage);
+          const hasAttActualDebuff = debuffCues.some(c => c.side === attSide && !c.isPositive && !c.extraBiteDamage);
+          if (defFighterSnap) {
+            updateUnitOverheadDom(defSide, defFighterSnap, false);
+            if (!hasOnlyExtraBite && debuffCues.some(c => c.side === defSide)) {
+              pulseOverheadStatusPills(defBox, hasDefActualDebuff ? 'debuff' : 'buff');
+            }
+          }
+          if (attFighterSnap && hasAttActualDebuff) {
+            updateUnitOverheadDom(attSide, attFighterSnap, false);
+            pulseOverheadStatusPills(attBox, 'debuff');
+          }
+          for (let i = 0; i < debuffCues.length; i++) {
+            const cue = debuffCues[i];
+            if (i > 0) {
+              await delay(180 / speedDiv);
+            }
+            if (cue.extraBiteDamage && cue.extraBiteDamage > 0 && cue.box && attBox) {
+              // ★ Dedicated Cerberus Second-Head Extra Bite Animation + Floating Bite Damage ★
+              const tartarusPalette = {
+                primary: '#9333ea',
+                secondary: '#ef4444',
+                core: '#fef2f2',
+                glow: 'rgba(220, 38, 38, 0.92)',
+              };
+
+              // จังหวะเว้นช่วงสั้นๆ ให้ผู้เล่นแยกการโจมตีหลักกับการกัดซ้ำได้ชัดเจน
+              await delay(Math.round(150 / speedDiv));
+
+              const biteLunge = computeDynamicLungeOffset(attBox, cue.box, {
+                attSide,
+                isMelee: true,
+                isSignature: false,
+                isCrit: false,
+              });
+              attBox.style?.setProperty('--lunge-x', `${biteLunge.lungeX}px`);
+              attBox.style?.setProperty('--lunge-y', `${biteLunge.lungeY}px`);
+              attBox.classList.add('is-lunging', 'is-extra-bite-casting');
+              setUnitSpritePose(attBox, 'attack');
+              spawnFloatingText(attSide, cue.text, cue.cssClass, attBox);
+              audioManager.playSfx('sfx_cast_windup', { speedRate: speedDiv, pitchShift: 0.85 });
+
+              await delay(Math.round(140 / speedDiv));
+
+              // เอฟเฟกต์เขี้ยวขย้ำ (fang_bite) + ดาเมจลอยบนเป้าหมาย
+              audioManager.playSfx('sfx_skill_dark', { speedRate: speedDiv, volumeScale: 0.8 });
+              audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, pitchShift: 1.1 });
+              cue.box.classList.add('hit-flash', 'is-recoiling');
+              setUnitSpritePose(cue.box, 'hit');
+              arenaCanvas.spawnSpecialImpact(attBox, cue.box, {
+                style: 'fang_bite',
+                element: 'dark',
+                durationMs: Math.round(360 / speedDiv),
+                colorOverride: tartarusPalette,
+              });
+              spawnFloatingCombatNumber(cue.box, {
+                side: cue.side,
+                value: cue.extraBiteDamage,
+                kind: 'damage',
+                element: 'dark',
+                subLabel: '🦷 กัดซ้ำ!',
+              });
+              if (defFighterSnap) {
+                updateUnitOverheadDom(defSide, defFighterSnap, false);
+              }
+              markKoIfDefeated(defSide, ev.targetName);
+
+              await delay(Math.round(250 / speedDiv));
+              attBox.classList.remove('is-lunging', 'is-extra-bite-casting');
+              setUnitSpritePose(attBox, 'idle');
+              cue.box.classList.remove('hit-flash', 'is-recoiling');
+              if (!cue.box.classList.contains('is-ko')) {
+                setUnitSpritePose(cue.box, 'idle');
+              }
+              continue;
+            }
+            if (cue.counterAttackDamage && cue.counterAttackDamage > 0 && cue.box && attBox) {
+              // ★ Dedicated Melee Counter-Attack Animation (e.g. Crab Iron Pincer Snap) + Floating Damage ★
+              const cntElem = cue.counterAttackElement || 'water';
+              const pincerPalette = cue.counterAttackIsPincer
+                ? {
+                    primary: '#0ea5e9',
+                    secondary: '#38bdf8',
+                    core: '#e0f2fe',
+                    glow: 'rgba(14, 165, 233, 0.92)',
+                  }
+                : undefined;
+
+              await delay(Math.round(120 / speedDiv));
+
+              const counterLunge = computeDynamicLungeOffset(cue.box, attBox, {
+                attSide: cue.side,
+                isMelee: true,
+                isSignature: false,
+                isCrit: false,
+              });
+              cue.box.style?.setProperty('--lunge-x', `${counterLunge.lungeX}px`);
+              cue.box.style?.setProperty('--lunge-y', `${counterLunge.lungeY}px`);
+              cue.box.classList.add('is-lunging', 'is-extra-bite-casting');
+              setUnitSpritePose(cue.box, 'attack');
+              spawnFloatingText(cue.side, cue.text, cue.cssClass, cue.box);
+              audioManager.playSfx('sfx_cast_windup', { speedRate: speedDiv, pitchShift: 1.05 });
+
+              await delay(Math.round(130 / speedDiv));
+
+              audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, pitchShift: 1.15 });
+              attBox.classList.add('hit-flash', 'is-recoiling');
+              setUnitSpritePose(attBox, 'hit');
+              arenaCanvas.spawnSpecialImpact(cue.box, attBox, {
+                style: cue.counterAttackIsPincer ? 'fang_bite' : 'triple_claw',
+                element: cntElem,
+                durationMs: Math.round(340 / speedDiv),
+                colorOverride: pincerPalette,
+              });
+              arenaCanvas.spawnHitSpark(attBox, 'normal', cntElem);
+              spawnFloatingCombatNumber(attBox, {
+                side: attSide,
+                value: cue.counterAttackDamage,
+                kind: 'damage',
+                element: cntElem,
+                subLabel: cue.counterAttackLabel || '⚡ สวนกลับ',
+              });
+              if (attFighterSnap) {
+                updateUnitOverheadDom(attSide, attFighterSnap, false);
+              }
+              markKoIfDefeated(attSide, ev.actorName);
+
+              await delay(Math.round(230 / speedDiv));
+              cue.box.classList.remove('is-lunging', 'is-extra-bite-casting');
+              if (!cue.box.classList.contains('is-ko')) {
+                setUnitSpritePose(cue.box, 'idle');
+              }
+              attBox.classList.remove('hit-flash', 'is-recoiling');
+              if (!attBox.classList.contains('is-ko')) {
+                setUnitSpritePose(attBox, 'idle');
+              }
+              continue;
+            }
+            if (cue.reflectDamage && cue.reflectDamage > 0 && cue.box && attBox) {
+              // ★ Dedicated Reflect / Counter Energy Animation + Floating Reflect Damage Number ★
+              const refElem = cue.reflectElement || 'fire';
+              const bronzePalette = cue.reflectIsMoltenBronze
+                ? { primary: '#ff6d00', secondary: '#ffab40', core: '#fff3e0', glow: 'rgba(255, 111, 0, 0.92)' }
+                : undefined;
+
+              cue.box.classList.add('is-reflect-casting');
+              spawnFloatingText(cue.side, cue.text, cue.cssClass, cue.box);
+              audioManager.playSfx('sfx_shield_block', { speedRate: speedDiv });
+              triggerBuffWave(cue.box, 650 / speedDiv, 'shield');
+              arenaCanvas.spawnBuffParticles(cue.box, 'shield');
+              triggerStatusCCOverlay(cue.box, 'shield', 650 / speedDiv);
+
+              // Fire reflected energy bolts from Defender back to Attacker
+              const travelMs = Math.round(210 / speedDiv);
+              arenaCanvas.spawnProjectile(cue.box, [attBox], {
+                element: refElem,
+                style: cue.reflectIsMoltenBronze ? 'fireball' : 'orb',
+                count: cue.reflectIsMoltenBronze ? 3 : 2,
+                durationMs: travelMs,
+                colorOverride: bronzePalette,
+              });
+
+              await delay(Math.max(90, travelMs - 20));
+              cue.box.classList.remove('is-reflect-casting');
+
+              // Impact flash + spark burst + Floating Reflect Damage Number on Attacker
+              audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv });
+              attBox.classList.add('hit-flash');
+              arenaCanvas.spawnSpecialImpact(cue.box, attBox, {
+                style: 'yata_mirror',
+                element: refElem,
+                durationMs: Math.round(320 / speedDiv),
+                colorOverride: bronzePalette,
+              });
+              spawnFloatingCombatNumber(attBox, {
+                side: attSide,
+                value: cue.reflectDamage,
+                kind: 'damage',
+                element: refElem,
+                subLabel: cue.reflectLabel || '🛡️ สะท้อน',
+              });
+              if (attFighterSnap) {
+                updateUnitOverheadDom(attSide, attFighterSnap, false);
+              }
+              markKoIfDefeated(attSide, ev.actorName);
+              setTimeout(() => attBox.classList.remove('hit-flash'), Math.round(240 / speedDiv));
+              continue;
+            }
+
+            spawnFloatingText(cue.side, cue.text, cue.cssClass, cue.box);
+            if (cue.box) {
+              if (cue.isPositive) {
+                const posTheme = cue.positiveFxType || 'buff';
+                triggerBuffWave(cue.box, 750 / speedDiv, posTheme);
+                arenaCanvas.spawnBuffParticles(cue.box, posTheme);
+                if (cue.positiveFxType === 'shield') {
+                  triggerStatusCCOverlay(cue.box, 'shield', 850 / speedDiv);
+                }
+              } else {
+                triggerDebuffWave(cue.box, 750 / speedDiv);
+                arenaCanvas.spawnDebuffParticles(cue.box, cue.ccFxType || 'debuff');
+                if (cue.ccFxType) {
+                  triggerStatusCCOverlay(cue.box, cue.ccFxType, 900 / speedDiv);
+                }
+              }
+            }
+          }
+          const holdDebuffMs = Math.max(650, 1000 - (debuffCues.length - 1) * 180);
+          await delay(holdDebuffMs / speedDiv);
+        }
+      }
+
+      if (ev.snapshot) {
+        applySnapshotBarsToDOM(ev.snapshot, false);
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // จังหวะที่ 5: Impact Recovery & Recoil (คืนท่าสมบูรณ์ + ตรวจสอบสถานะ KO + ผลัดเทิร์นอย่างสง่างาม)
+    // ------------------------------------------------------------------------
+    resetCombatMotion();
+
+    // หากผู้ถูกโจมตีหมดสภาพ (KO) ให้แสดงผลความพ่ายแพ้อย่างชัดเจน (รองรับทั้งเป้าเดี่ยวและ AoE 2v2)
+    const koTargetNames = ev.targetHits && ev.targetHits.length > 0
+      ? ev.targetHits.map(h => h.targetName)
+      : [ev.targetName];
+    let anyFreshKo = false;
+    for (const tName of koTargetNames) {
+      if (markKoIfDefeated(defSide, tName)) {
+        anyFreshKo = true;
+      }
+    }
+    if (markKoIfDefeated(attSide, ev.actorName)) {
+      anyFreshKo = true;
+    }
+
+    if (anyFreshKo) {
+      await delay(460 / speedDiv);
+    }
+
     updateArenaUI();
 
-    // ดีเลย์ผลัดเทิร์น 1 วินาที (1,000ms) ก่อนที่อีกฝั่งจะเริ่มโจมตี
-    await delay(1000 / speedDiv);
+    // ดีเลย์ผลัดเทิร์น 1 วินาที (1,000ms) ก่อนที่อีกฝั่งจะเริ่มออกท่า
+    await delay((anyFreshKo ? 640 : 1000) / speedDiv);
 
   } else if (ev.actionType === 'status') {
-    if (ev.actionName === 'สับสน' || ev.actionName.includes('สับสน')) {
-      attBox?.classList.remove('hit-flash');
-      void attBox?.offsetWidth;
-      attBox?.classList.add('hit-flash');
-      spawnFloatingText(attSide, `🌀 สับสน! -${ev.damage}`, 'float-crit', attBox);
-      if (attBox) {
-        triggerStatusCCOverlay(attBox, 'confuse', 900 / speedDiv);
-        triggerDebuffWave(attBox, 750 / speedDiv);
-      }
-    } else if (ev.damage > 0) {
-      attBox?.classList.remove('hit-flash');
-      void attBox?.offsetWidth;
-      attBox?.classList.add('hit-flash');
-      spawnFloatingText(attSide, `🔥 -${ev.damage} (${ev.actionName})`, 'float-status-debuff', attBox);
-      if (attBox) {
-        if (ev.actionName.includes('เผาไหม้') || ev.actionName.includes('เพลิง')) {
-          triggerStatusCCOverlay(attBox, 'burn', 900 / speedDiv);
-        } else if (ev.actionName.includes('พิษ')) {
-          triggerStatusCCOverlay(attBox, 'poison', 900 / speedDiv);
-        } else if (ev.actionName.includes('เลือด')) {
-          triggerStatusCCOverlay(attBox, 'bleed', 900 / speedDiv);
+    const isConfusion = ev.actionName === 'สับสน' || ev.actionName.includes('สับสน');
+    if (isConfusion) {
+      if (ev.damage > 0) {
+        attBox?.classList.remove('hit-flash');
+        void attBox?.offsetWidth;
+        attBox?.classList.add('hit-flash');
+        setUnitSpritePose(attBox, 'hit');
+        spawnFloatingCombatNumber(attBox, {
+          side: attSide,
+          value: ev.damage,
+          kind: 'dot',
+          element: 'psychic',
+          subLabel: '🌀 สับสนทำร้ายตัวเอง',
+        });
+        audioManager.playSfx('sfx_status_confusion', { speedRate: speedDiv, volumeScale: 0.9 });
+        audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: 0.65 });
+        if (attBox) {
+          triggerStatusCCOverlay(attBox, 'confuse', 900 / speedDiv);
+          triggerDebuffWave(attBox, 750 / speedDiv);
+          arenaCanvas.spawnDebuffParticles(attBox, 'stun');
         }
-        triggerDebuffWave(attBox, 750 / speedDiv);
+      } else {
+        spawnFloatingText(attSide, `🌀 สับสนแต่ตั้งสติได้!`, 'float-ability', attBox);
+        audioManager.playSfx('sfx_buff', { speedRate: speedDiv, volumeScale: 0.75 });
+        if (attBox) {
+          triggerBuffWave(attBox, 750 / speedDiv);
+          arenaCanvas.spawnBuffParticles(attBox, 'buff');
+        }
+      }
+    } else {
+      // 1. จัดการ DoT Damage ต้นเทิร์น (เผาไหม้, พิษ, คำสาปมรณะ, เลือดไหล, อัสนีคลั่ง)
+      if (ev.damage > 0) {
+        attBox?.classList.remove('hit-flash');
+        void attBox?.offsetWidth;
+        attBox?.classList.add('hit-flash');
+        setUnitSpritePose(attBox, 'hit');
+
+        const dotMatch = [
+          { match: (n: string) => n.includes('เผาไหม้') || n.includes('เพลิง'), label: '🔥 เผาไหม้', element: 'fire', cc: 'burn', sfxKey: 'burn', particle: 'burn' as const },
+          { match: (n: string) => n.includes('พิษ'), label: '☠️ พิษร้าย', element: 'poison', cc: 'poison', sfxKey: 'poison', particle: 'poison' as const },
+          { match: (n: string) => n.includes('คำสาป'), label: '🔮 คำสาปมรณะ', element: 'dark', cc: 'curse', sfxKey: 'curse', particle: 'debuff' as const },
+          { match: (n: string) => n.includes('อัสนีคลั่ง'), label: '⚡ อัสนีคลั่ง', element: 'lightning', cc: 'paralysis', sfxKey: 'paralysis', particle: 'stun' as const },
+          { match: (n: string) => n.includes('เลือด'), label: '🩸 เลือดไหล', element: 'bleed', cc: 'bleed', sfxKey: 'bleed', particle: 'debuff' as const },
+        ].find(entry => entry.match(ev.actionName));
+
+        audioManager.playSfx(
+          dotMatch ? resolveStatusCcSfx(dotMatch.sfxKey) : 'sfx_debuff',
+          { speedRate: speedDiv, volumeScale: 0.8 }
+        );
+
+        spawnFloatingCombatNumber(attBox, {
+          side: attSide,
+          value: ev.damage,
+          kind: 'dot',
+          element: dotMatch ? dotMatch.element : 'fire',
+          subLabel: dotMatch ? dotMatch.label : ev.actionName,
+        });
+        if (attBox) {
+          if (dotMatch?.cc) triggerStatusCCOverlay(attBox, dotMatch.cc, 900 / speedDiv);
+          arenaCanvas.spawnDebuffParticles(attBox, dotMatch?.particle || 'debuff');
+          triggerDebuffWave(attBox, 750 / speedDiv);
+        }
+      }
+
+      // 2. จัดการการฟื้นฟูต้นเทิร์น (Regen / Ability Heal)
+      if (ev.healed > 0) {
+        audioManager.playSfx('sfx_heal', { speedRate: speedDiv, volumeScale: 0.8 });
+        spawnFloatingCombatNumber(attBox, {
+          side: attSide,
+          value: ev.healed,
+          kind: 'heal',
+          subLabel: '💚 ฟื้นฟู',
+        });
+        if (attBox) {
+          triggerHealGlow(attBox, 750 / speedDiv);
+          triggerBuffWave(attBox, 750 / speedDiv, 'heal');
+          arenaCanvas.spawnBuffParticles(attBox, 'heal');
+        }
+      }
+
+      // 3. จัดการ Ability Notes ต้นเทิร์นที่ไม่มีดาเมจหรือฮีล (เช่น Morning Call บัฟ ATK/CRI หรือตัดเกจ)
+      if (ev.damage === 0 && ev.healed === 0 && ev.actionName.includes('Ability [')) {
+        spawnFloatingText(attSide, `✨ ${ev.actionName}`, 'float-ability', attBox);
+        if (attBox) {
+          triggerBuffWave(attBox, 750 / speedDiv, 'ability');
+          arenaCanvas.spawnBuffParticles(attBox, 'ability');
+        }
       }
     }
+
     if (ev.snapshot) {
       currentSnap = ev.snapshot;
       applySnapshotBarsToDOM(currentSnap);
+      markKoIfDefeated(attSide, ev.actorName);
     }
     appendCombatLog(ev);
 
-    // ดีเลย์ 1,000ms เพื่อให้เห็นดาเมจสถานะอย่างชัดเจน
-    await delay(1000 / speedDiv);
+    // ดีเลย์ 900ms เพื่อให้เห็นสถานะต้นเทิร์นและการเปลี่ยนแปลง HP ชัดเจน ไม่ข้ามไปออกท่าเร็วจนมองไม่ทัน
+    await delay(900 / speedDiv);
     attBox?.classList.remove('hit-flash');
+    setUnitSpritePose(attBox, 'idle');
     updateArenaUI();
-    await delay(250 / speedDiv);
+    await delay(150 / speedDiv);
 
   } else if (ev.actionType === 'skip') {
-    spawnFloatingText(attSide, `💫 ข้ามเทิร์น (${ev.actionName})`, 'float-miss', attBox);
+    let skipText = `💫 ข้ามเทิร์น (${ev.actionName})`;
+    let ccType = 'stun';
+    if (ev.actionName.includes('แช่แข็ง')) {
+      skipText = `❄️ แช่แข็ง! ข้ามเทิร์น`;
+      ccType = 'freeze';
+    } else if (ev.actionName.includes('มึนงง') || ev.actionName.includes('สตั้น')) {
+      skipText = `💫 ติดสตัน! ข้ามเทิร์น`;
+      ccType = 'stun';
+    } else if (ev.actionName.includes('หลับ')) {
+      skipText = `💤 หลับลึก! ข้ามเทิร์น`;
+      ccType = 'sleep';
+    } else if (ev.actionName.includes('กลายเป็นหิน') || ev.actionName.includes('หิน')) {
+      skipText = `🗿 กลายเป็นหิน! ข้ามเทิร์น`;
+      ccType = 'petrify';
+    } else if (ev.actionName.includes('อัมพาต')) {
+      skipText = `⚡ อัมพาตชะงัก! ข้ามเทิร์น`;
+      ccType = 'paralysis';
+    }
+
+    audioManager.playSfx(resolveStatusCcSfx(ccType), { speedRate: speedDiv });
+    spawnFloatingText(attSide, skipText, 'float-cc-skip', attBox);
     if (attBox) {
-      if (ev.actionName.includes('แช่แข็ง')) {
-        triggerStatusCCOverlay(attBox, 'freeze', 900 / speedDiv);
-      } else if (ev.actionName.includes('มึนงง') || ev.actionName.includes('สตั้น')) {
-        triggerStatusCCOverlay(attBox, 'stun', 900 / speedDiv);
-      } else if (ev.actionName.includes('หลับ')) {
-        triggerStatusCCOverlay(attBox, 'sleep', 900 / speedDiv);
-      } else if (ev.actionName.includes('กลายเป็นหิน') || ev.actionName.includes('หิน')) {
-        triggerStatusCCOverlay(attBox, 'petrify', 900 / speedDiv);
-      } else if (ev.actionName.includes('อัมพาต')) {
-        triggerStatusCCOverlay(attBox, 'paralysis', 900 / speedDiv);
-      }
+      triggerStatusCCOverlay(attBox, ccType, 900 / speedDiv);
       triggerDebuffWave(attBox, 750 / speedDiv);
     }
     if (ev.snapshot) {
       currentSnap = ev.snapshot;
+      applySnapshotBarsToDOM(currentSnap);
     }
     appendCombatLog(ev);
     updateArenaUI();
 
-    // ดีเลย์ 1,000ms ให้เห็นชัดว่าถูกข้ามเทิร์นจากสถานะใด
-    await delay(1000 / speedDiv);
+    // ดีเลย์ 900ms ให้เห็นชัดเจนว่าถูกข้ามเทิร์นจากสถานะใด
+    await delay(900 / speedDiv);
 
   } else if (ev.actionType === 'swap' || ev.actionType === 'ko_swap') {
-    spawnFloatingText(attSide, `🔄 ${ev.targetName} เข้าสนาม!`, 'float-ability', attBox);
-    if (attBox) {
-      triggerBuffWave(attBox, 750 / speedDiv);
-    }
     if (ev.snapshot) {
       currentSnap = ev.snapshot;
     }
     appendCombatLog(ev);
     updateArenaUI();
+    audioManager.playSfx('sfx_swap_in', { speedRate: speedDiv });
+    const incomingBox = getArenaFighterBox(attSide, ev.targetName, ev.snapshot);
+    const incomingElem = getFighterElement(attSide, ev.targetName, ev.snapshot) || 'gold';
+    spawnFloatingText(attSide, `🔄 ${ev.targetName} เข้าสนาม!`, 'float-ability', incomingBox || attBox);
+    if (incomingBox) {
+      triggerSwapSummonEntry(incomingBox, incomingElem, 460 / speedDiv);
+    }
     await delay(1000 / speedDiv);
 
   } else if (ev.actionType === 'ability') {
+    const isEnrageWarning = ev.actionName.includes('ใกล้เข้าสู่โหมดคลั่ง');
+    const isEnrageActive = ev.actionName.includes('เข้าสู่โหมดคลั่งขีดสุด');
+    if (isEnrageWarning || isEnrageActive) {
+      const existingBanner = stage?.querySelector('.arena-enrage-banner');
+      if (existingBanner) existingBanner.remove();
+      if (stage) {
+        const banner = document.createElement('div');
+        banner.className = `arena-enrage-banner ${isEnrageActive ? 'is-enrage' : 'is-warning'}`;
+        banner.innerHTML = isEnrageActive
+          ? `<div class="aeb-title">🩸 ศัตรูเข้าสู่โหมดคลั่งขีดสุด!</div><div class="aeb-sub">เทิร์นที่ ${ev.turn} • พลังโจมตีศัตรูเพิ่มขึ้น 5 เท่า (ATK ×5)</div>`
+          : `<div class="aeb-title">⚠️ คำเตือน: เทิร์นที่ ${ev.turn}!</div><div class="aeb-sub">ศัตรูกำลังจะเข้าสู่โหมดคลั่ง (ATK ×5) ในเทิร์นที่ 30 — รีบเตรียมรับมือ!</div>`;
+        stage.appendChild(banner);
+        window.setTimeout(() => banner.remove(), Math.round((isEnrageActive ? 2800 : 2400) / speedDiv));
+      }
+      if (isEnrageActive) {
+        audioManager.playSfx('sfx_cast_windup', { speedRate: speedDiv, pitchShift: 0.7 });
+        triggerHeavyCritShake(stage, 650 / speedDiv);
+        document.querySelectorAll<HTMLElement>('.arena-unit-box.side-enemy:not(.is-ko)').forEach(enemyBox => {
+          enemyBox.classList.add('is-enraged');
+          triggerBuffWave(enemyBox, 900 / speedDiv, 'enrage');
+          arenaCanvas.spawnBuffParticles(enemyBox, 'enrage');
+        });
+      } else {
+        audioManager.playSfx('sfx_debuff', { speedRate: speedDiv });
+      }
+    }
+    if (attBox) {
+      attBox.classList.add('cast-stance-lift');
+    }
+    audioManager.playSfx(
+      ev.healed > 0 ? 'sfx_heal' : ev.shieldGained > 0 ? 'sfx_shield_block' : 'sfx_buff',
+      { speedRate: speedDiv }
+    );
     spawnFloatingText(attSide, `✨ ${ev.actionName}!`, 'float-ability', attBox);
     if (ev.actionName.includes('ระเบิด') || ev.actionName.includes('มหาประลัย')) {
       triggerHeavyCritShake(stage, 520 / speedDiv);
       if (attBox) triggerCastWindup(attBox, 'psychic', 600 / speedDiv);
+      if (attBox && defBox) {
+        arenaCanvas.spawnProjectile(attBox, [defBox], {
+          element: 'psychic',
+          style: 'spirit_pulse',
+          durationMs: 220 / speedDiv,
+          count: 3,
+          colorOverride: { primary: '#f472b6', glow: '#fde047' },
+        });
+      }
       if (defBox) {
         defBox.classList.remove('hit-flash');
         void defBox.offsetWidth;
@@ -2039,21 +5611,58 @@ async function animateTurnEvent(ev: TurnEvent) {
         triggerDebuffWave(defBox, 750 / speedDiv);
       }
     } else {
-      if (attBox) triggerBuffWave(attBox, 750 / speedDiv);
+      const isHeldItem = ev.actionName.includes('ยุทธภัณฑ์ติดตัว') || ev.actionName.includes('🎒');
+      const abilityTheme = isHeldItem
+        ? 'item'
+        : ev.healed > 0
+          ? 'heal'
+          : ev.shieldGained > 0
+            ? 'shield'
+            : ev.spChanged && ev.spChanged > 0
+              ? 'sp'
+              : 'ability';
+      if (attBox) {
+        triggerBuffWave(attBox, 750 / speedDiv, abilityTheme);
+        arenaCanvas.spawnBuffParticles(attBox, abilityTheme);
+      }
     }
     if (ev.healed > 0) {
-      spawnFloatingText(attSide, `+${ev.healed} HP 💚`, 'float-heal', attBox);
-      if (attBox) triggerHealGlow(attBox, 750 / speedDiv);
+      const healTargetBox =
+        ev.targetName && ev.targetName !== '-'
+          ? (getArenaFighterBox(attSide, ev.targetName, ev.snapshot) ?? attBox)
+          : attBox;
+      spawnFloatingCombatNumber(healTargetBox, {
+        side: attSide,
+        value: ev.healed,
+        kind: 'heal',
+        subLabel: '💚 ฟื้นฟู',
+      });
+      if (healTargetBox) {
+        triggerHealGlow(healTargetBox, 750 / speedDiv);
+        if (healTargetBox !== attBox) {
+          triggerBuffWave(healTargetBox, 750 / speedDiv, 'heal');
+          arenaCanvas.spawnBuffParticles(healTargetBox, 'heal');
+        }
+      }
     }
     if (ev.shieldGained > 0) {
-      spawnFloatingText(attSide, `+${ev.shieldGained} SHIELD 🛡️`, 'float-shield', attBox);
+      spawnFloatingCombatNumber(attBox, {
+        side: attSide,
+        value: ev.shieldGained,
+        kind: 'shield',
+        subLabel: '🛡️ เกราะป้องกัน',
+      });
       if (attBox) triggerStatusCCOverlay(attBox, 'shield', 900 / speedDiv);
     }
     if (ev.snapshot) {
       currentSnap = ev.snapshot;
       applySnapshotBarsToDOM(currentSnap);
+      if (markKoIfDefeated(defSide, ev.targetName) || markKoIfDefeated(attSide, ev.actorName)) {
+        await delay(460 / speedDiv);
+      }
     }
     appendCombatLog(ev);
+    attBox?.classList.remove('cast-stance-lift');
     updateArenaUI();
     await delay(1000 / speedDiv);
   }
@@ -2061,66 +5670,208 @@ async function animateTurnEvent(ev: TurnEvent) {
 
 async function executeAndAnimate2v2Round() {
   if (!teamSession || isAnimatingTurn || teamSession.winner) return;
+  const epoch = activeBattleEpoch;
   isAnimatingTurn = true;
   stopAutoPlay();
 
   const prevLogCount = teamSession.logs.length;
   teamSession.stepRound();
+  teamSession.tickPlayerWandAfterRound();
   const newEvents = teamSession.logs.slice(prevLogCount);
 
   for (const ev of newEvents) {
+    if (epoch !== activeBattleEpoch || state.screen !== 'battle') {
+      isAnimatingTurn = false;
+      return;
+    }
     await animateTurnEvent(ev);
   }
 
+  if (epoch !== activeBattleEpoch || state.screen !== 'battle' || !teamSession) {
+    isAnimatingTurn = false;
+    return;
+  }
   currentSnap = teamSession.captureSnapshot();
+  currentActiveFighterId = null;
   isAnimatingTurn = false;
   updateArenaUI();
 
-  if (!teamSession.winner && state.isPlaying) {
+  const isHeist2v2 =
+    state.battleSource === 'dungeon' &&
+    state.activeDungeonRun?.eggHuntMode === 'thief_heist' &&
+    !state.activeDungeonRun?.isBonusRift;
+  const isProtect2v2 =
+    state.battleSource === 'dungeon' &&
+    state.activeDungeonRun?.eggHuntMode === 'protect_egg' &&
+    !state.activeDungeonRun?.isBonusRift;
+
+  if (isProtect2v2) {
+    activeProtectEggIntegrity = dungeonManager.stepProtectEggIntegrity(teamSession, activeProtectEggIntegrity);
+    syncProtectEggHudInDom(teamSession, activeProtectEggIntegrity);
+  }
+  const heistEscaped2v2 = isHeist2v2 && !teamSession.winner && teamSession.round >= 6;
+  const protectFinished2v2 =
+    isProtect2v2 && !teamSession.winner && (activeProtectEggIntegrity <= 0 || teamSession.round >= 6);
+  if (isHeist2v2) syncEggThiefHudInDom(teamSession);
+
+  if (!teamSession.winner && !heistEscaped2v2 && !protectFinished2v2 && state.isPlaying) {
     scheduleNextTick2v2();
+  } else if (teamSession.winner && state.battleSource === 'campaign' && state.activeStageId) {
+    scheduleCampaignVictoryOrDefeat(state.activeStageId, teamSession, epoch);
+  } else if (teamSession.winner && state.battleSource === 'tower' && state.activeTowerFloor) {
+    scheduleTowerVictoryOrDefeat(state.activeTowerFloor, teamSession, epoch);
+  } else if (teamSession.winner && state.battleSource === 'boss_rush' && state.activeBossRushRun) {
+    scheduleBossRushResult(state.activeBossRushRun, teamSession, epoch);
+  } else if (
+    (teamSession.winner || heistEscaped2v2 || protectFinished2v2) &&
+    state.battleSource === 'dungeon' &&
+    state.activeDungeonRun
+  ) {
+    if (heistEscaped2v2) showToast('💨 ครบ 6 เทิร์น! จอมโจรเปิดประตูมิติหนีไปแล้ว — กำลังสรุปไข่ที่ชิงได้!', 'gold');
+    if (protectFinished2v2) {
+      showToast(
+        activeProtectEggIntegrity > 0
+          ? `🛡️ ปกป้องรังไข่ครบ 6 เทิร์นสำเร็จ! (ความสมบูรณ์ ${activeProtectEggIntegrity}%)`
+          : '💔 รังไข่ศักดิ์สิทธิ์แตกสลายแล้ว! (ไม่หักโควต้า ลองใหม่ได้ฟรี)',
+        activeProtectEggIntegrity > 0 ? 'gold' : 'error'
+      );
+    }
+    scheduleDungeonVictoryOrDefeat(state.activeDungeonRun, teamSession, epoch);
+  } else if (teamSession.winner) {
+    audioManager.stopBattleAudio();
+    if (teamSession.winner === 'A') audioManager.playSfx('sfx_victory_fanfare');
+    else if (teamSession.winner === 'B') audioManager.playSfx('sfx_defeat_jingle');
   }
 }
 
 async function executeAndAnimateSingleTurn() {
   if (!session || isAnimatingTurn || session.winner) return;
+  const epoch = activeBattleEpoch;
   isAnimatingTurn = true;
   stopAutoPlay();
 
   const events = session.stepTurn();
+  if (events.some((ev) => ev.actorSide === 'A')) {
+    session.tickPlayerWandAfterTurn();
+  }
   for (const ev of events) {
+    if (epoch !== activeBattleEpoch || state.screen !== 'battle') {
+      isAnimatingTurn = false;
+      return;
+    }
     await animateTurnEvent(ev);
   }
 
+  if (epoch !== activeBattleEpoch || state.screen !== 'battle' || !session) {
+    isAnimatingTurn = false;
+    return;
+  }
   currentSnap = session.captureSnapshot();
+  currentActiveFighterId = null;
   isAnimatingTurn = false;
   updateArenaUI();
 
-  if (!session.winner && state.isPlaying) {
+  const isHeist1v1 =
+    state.battleSource === 'dungeon' &&
+    state.activeDungeonRun?.eggHuntMode === 'thief_heist' &&
+    !state.activeDungeonRun?.isBonusRift;
+  const isProtect1v1 =
+    state.battleSource === 'dungeon' &&
+    state.activeDungeonRun?.eggHuntMode === 'protect_egg' &&
+    !state.activeDungeonRun?.isBonusRift;
+
+  if (isProtect1v1) {
+    activeProtectEggIntegrity = dungeonManager.stepProtectEggIntegrity(session, activeProtectEggIntegrity);
+    syncProtectEggHudInDom(session, activeProtectEggIntegrity);
+  }
+  const heistEscaped1v1 = isHeist1v1 && !session.winner && session.turn >= 6;
+  const protectFinished1v1 =
+    isProtect1v1 && !session.winner && (activeProtectEggIntegrity <= 0 || session.turn >= 6);
+  if (isHeist1v1) syncEggThiefHudInDom(session);
+
+  if (!session.winner && !heistEscaped1v1 && !protectFinished1v1 && state.isPlaying) {
     scheduleNextTick();
   } else if (session.winner && state.battleSource === 'campaign' && state.activeStageId) {
-    const stageId = state.activeStageId;
-    const result = campaignManager.resolveStageBattle(stageId, session);
-    window.setTimeout(() => {
-      const app = document.getElementById('app') || document.body;
-      showStageResultModal(
-        app,
-        stageId,
-        result,
-        (nextStageId) => {
-          startCampaignBattle(nextStageId);
-        },
-        () => {
-          state.screen = 'core_loop';
-          state.currentTab = 'campaign';
-          state.activeStageId = null;
-          renderApp();
-        },
-        (retryStageId) => {
-          startCampaignBattle(retryStageId);
-        }
+    scheduleCampaignVictoryOrDefeat(state.activeStageId, session, epoch);
+  } else if (session.winner && state.battleSource === 'tower' && state.activeTowerFloor) {
+    scheduleTowerVictoryOrDefeat(state.activeTowerFloor, session, epoch);
+  } else if (
+    (session.winner || heistEscaped1v1 || protectFinished1v1) &&
+    state.battleSource === 'dungeon' &&
+    state.activeDungeonRun
+  ) {
+    if (heistEscaped1v1) showToast('💨 ครบ 6 เทิร์น! จอมโจรเปิดประตูมิติหนีไปแล้ว — กำลังสรุปไข่ที่ชิงได้!', 'gold');
+    if (protectFinished1v1) {
+      showToast(
+        activeProtectEggIntegrity > 0
+          ? `🛡️ ปกป้องรังไข่ครบ 6 เทิร์นสำเร็จ! (ความสมบูรณ์ ${activeProtectEggIntegrity}%)`
+          : '💔 รังไข่ศักดิ์สิทธิ์แตกสลายแล้ว! (ไม่หักโควต้า ลองใหม่ได้ฟรี)',
+        activeProtectEggIntegrity > 0 ? 'gold' : 'error'
       );
-    }, 600);
+    }
+    scheduleDungeonVictoryOrDefeat(state.activeDungeonRun, session, epoch);
+  } else if (session.winner) {
+    audioManager.stopBattleAudio();
+    if (session.winner === 'A') audioManager.playSfx('sfx_victory_fanfare');
+    else if (session.winner === 'B') audioManager.playSfx('sfx_defeat_jingle');
   }
+}
+
+function syncEggThiefHudInDom(activeSession: BattleSession | TeamBattleSession): void {
+  const stageEl = document.getElementById('arena-stage');
+  if (!stageEl) return;
+  const prog = dungeonManager.evaluateEggThiefProgress(activeSession);
+  const turnsUsed = activeSession instanceof TeamBattleSession ? activeSession.round : activeSession.turn;
+  const turnsLeft = Math.max(0, prog.maxTurns - turnsUsed);
+  let hud = document.getElementById('egg-thief-heist-hud');
+  if (!hud) {
+    hud = document.createElement('div');
+    hud.id = 'egg-thief-heist-hud';
+    hud.className = 'egg-thief-heist-hud';
+    stageEl.appendChild(hud);
+  }
+  hud.innerHTML = `
+    <div class="heist-hud-top">
+      <span>🏃 <strong>ไล่ล่าจอมโจรขโมยไข่</strong></span>
+      <span class="heist-turn-pill">⏱️ เหลือ ${turnsLeft}/${prog.maxTurns} เทิร์น</span>
+      <span class="heist-tier-pill">🪺 ชิงไข่ขั้น ${prog.lootTier}/3 (${prog.damagePct}%)</span>
+    </div>
+    <div class="heist-gauge-track">
+      <div class="heist-gauge-fill" style="width: ${prog.damagePct}%;"></div>
+      <span class="heist-mark" style="left: 35%;">🥚35%</span>
+      <span class="heist-mark" style="left: 70%;">🟡70%</span>
+      <span class="heist-mark is-end" style="left: 98%;">🟣</span>
+    </div>
+  `;
+}
+
+function syncProtectEggHudInDom(
+  activeSession: BattleSession | TeamBattleSession,
+  integrityPct: number
+): void {
+  const stageEl = document.getElementById('arena-stage');
+  if (!stageEl) return;
+  const prog = dungeonManager.evaluateProtectEggProgress(activeSession, integrityPct);
+  const turnsLeft = Math.max(0, prog.maxTurns - prog.survivedTurns);
+  let hud = document.getElementById('egg-thief-heist-hud');
+  if (!hud) {
+    hud = document.createElement('div');
+    hud.id = 'egg-thief-heist-hud';
+    stageEl.appendChild(hud);
+  }
+  hud.className = 'egg-thief-heist-hud is-protect-mode';
+  hud.innerHTML = `
+    <div class="heist-hud-top">
+      <span>🛡️ <strong>พิทักษ์รังไข่ศักดิ์สิทธิ์</strong></span>
+      <span class="heist-turn-pill">⏱️ เหลือ ${turnsLeft}/${prog.maxTurns} เทิร์น</span>
+      <span class="heist-tier-pill">🪺 สมบูรณ์ ${prog.integrityPct}% (ขั้น ${prog.lootTier}/3)</span>
+    </div>
+    <div class="heist-gauge-track">
+      <div class="heist-gauge-fill is-protect" style="width: ${prog.integrityPct}%;"></div>
+      <span class="heist-mark" style="left: 40%;">🥚40%</span>
+      <span class="heist-mark" style="left: 80%;">🟡80%</span>
+    </div>
+  `;
 }
 
 function stopAutoPlay() {
@@ -2157,5 +5908,46 @@ function scheduleNextTick() {
   }, intervalMs);
 }
 
+// Register sidebar workshop router so shortcuts from Heroes / Inventory open inside the main content workspace
+registerWorkshopRouteHandler(
+  (wsTab) => {
+    state.screen = 'core_loop';
+    state.currentTab = workshopTabToNavTab(wsTab);
+    renderApp();
+  },
+  () => state.currentTab
+);
+
 // Start application
+playerProfileManager.syncRetroactivePlayerProgress();
+installMobileOrientationGuard();
+audioManager.installGlobalAudioUnlock();
+audioManager.subscribe(() => {
+  syncAudioMuteButtonsInDom();
+});
+// ในโหมด Dev (Vite): ซิงก์ manifest เสียงล่าสุดจากเซิร์ฟเวอร์ทันทีตั้งแต่เปิดเกม
+// เพื่อให้ไฟล์เพลงที่เพิ่งอัปโหลดใน Audio Studio เล่นได้ตรงตั้งค่าแม้กดรีเฟรชหน้าโดยไม่เข้า Audio Studio ก่อน
+if (typeof fetch === 'function' && (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV) {
+  void syncAudioStatusFromServer(true);
+}
+
+// หากผู้เล่นปิดหน้าจอ/สลับแอปหลังเคลียร์ด่าน 10 ครั้งแรก แล้วกลับมาหน้าจอเกมอีกครั้ง
+// ให้พาเข้าชมฉากคัทซีนจบบทโดยอัตโนมัติทันที
+if (typeof document !== 'undefined') {
+  const handleResumePendingChapterCutscene = () => {
+    if (document.visibilityState !== 'visible') return;
+    if (state.screen === 'chapter_cutscene' || state.screen === 'splash' || state.screen === 'title' || state.screen === 'prologue') {
+      return;
+    }
+    const pending = saveManager.getPendingChapterEndingCutscene();
+    if (!pending) return;
+    clearPendingStageResult();
+    closeStageResultModal();
+    if (tryActivatePendingChapterCutscene()) {
+      renderApp();
+    }
+  };
+  document.addEventListener('visibilitychange', handleResumePendingChapterCutscene);
+}
+
 renderApp();

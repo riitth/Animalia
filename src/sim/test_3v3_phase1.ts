@@ -1,0 +1,278 @@
+/**
+ * Phase 1 Verification Test: 3v3 Squad System
+ * ตรวจสอบระบบ Save/Migration activeTeam3v3, setActiveTeam3v3,
+ * 3-Hero Tribe Resonance, และ TeamBattleSession 3v3 เต็มรูปแบบ
+ */
+
+import { saveManager } from '../engine/save_manager';
+import { computeTeamTribeResonance } from '../engine/pet_tribe';
+import { TeamBattleSession } from '../engine/team_combat';
+import { campaignManager } from '../engine/campaign_manager';
+import { getArenaBackgroundUrl } from '../ui/battle_view';
+
+let passed = 0;
+let failed = 0;
+
+function assert(condition: boolean, msg: string) {
+  if (condition) {
+    passed++;
+    console.log(`  ✅ ${msg}`);
+  } else {
+    failed++;
+    console.error(`  ❌ FAIL: ${msg}`);
+  }
+}
+
+console.log('=== Phase 1 Verification: 3v3 Squad System ===\n');
+
+// 1. SaveManager activeTeam3v3 initialization & setActiveTeam3v3 validation
+console.log('1. SaveManager activeTeam3v3 & setActiveTeam3v3');
+const save = saveManager.getData();
+save.ownedHeroes['buffalo'] = { heroId: 'buffalo', level: 25, exp: 0, stars: 3, customSkills: ['earth_s', 'earth_m'], preferredRow: 'front' };
+save.ownedHeroes['cat'] = { heroId: 'cat', level: 25, exp: 0, stars: 3, customSkills: ['fire_s', 'fire_m'], preferredRow: 'mid' };
+save.ownedHeroes['rooster'] = { heroId: 'rooster', level: 25, exp: 0, stars: 3, customSkills: ['wind_s', 'wind_m'], preferredRow: 'back' };
+
+assert(Boolean(save.activeTeam3v3), 'activeTeam3v3 exists on PlayerSaveData');
+
+const validRes = saveManager.setActiveTeam3v3(
+  { heroId: 'buffalo', row: 'front', col: 1 },
+  { heroId: 'cat', row: 'mid', col: 1 },
+  { heroId: 'rooster', row: 'back', col: 1 }
+);
+assert(validRes.success === true, 'setActiveTeam3v3 succeeds with 3 distinct owned heroes and distinct coords');
+assert(saveManager.getData().activeTeam3v3.slot2.heroId === 'rooster', 'slot2 saved correctly as rooster');
+
+const dupHeroRes = saveManager.setActiveTeam3v3(
+  { heroId: 'buffalo', row: 'front', col: 1 },
+  { heroId: 'buffalo', row: 'mid', col: 1 },
+  { heroId: 'rooster', row: 'back', col: 1 }
+);
+assert(dupHeroRes.success === false, 'setActiveTeam3v3 rejects duplicate heroId');
+
+const dupPosRes = saveManager.setActiveTeam3v3(
+  { heroId: 'buffalo', row: 'front', col: 1 },
+  { heroId: 'cat', row: 'front', col: 1 },
+  { heroId: 'rooster', row: 'back', col: 1 }
+);
+assert(dupPosRes.success === false, 'setActiveTeam3v3 rejects overlapping (row, col) coordinates');
+
+// 2. 3-Hero Tribe Resonance
+console.log('\n2. 3-Hero Tribe Resonance (computeTeamTribeResonance)');
+const resSame3 = computeTeamTribeResonance('reptile', 'reptile', 'reptile');
+assert(resSame3 !== null && resSame3.mode === 'same_tribe' && resSame3.title.includes('×3'), 'Same-Tribe ×3 detected and titled properly');
+assert(resSame3 !== null && resSame3.criDmgBonus > 0.12, `Same-Tribe ×3 scales bonus ×1.5 (criDmgBonus=${resSame3?.criDmgBonus})`);
+
+const resSame2 = computeTeamTribeResonance('predator', 'predator', 'avian');
+assert(resSame2 !== null && resSame2.mode === 'same_tribe' && resSame2.title.includes('×2'), '2-of-3 Same-Tribe triggers ×2 resonance');
+
+const resMixed3 = computeTeamTribeResonance('beast', 'predator', 'avian');
+assert(resMixed3 !== null && resMixed3.mode === 'mixed_tribe' && resMixed3.atkMult === 1.04, `3 Distinct Tribes triggers Tri-Tribe Synergy (+4%, atkMult=${resMixed3?.atkMult})`);
+
+const resMixed2 = computeTeamTribeResonance('beast', 'avian');
+assert(resMixed2 !== null && resMixed2.mode === 'mixed_tribe' && resMixed2.atkMult === 1.03, `2v2 backwards-compatible Mixed Synergy (+3%, atkMult=${resMixed2?.atkMult})`);
+
+// 3. Real 3v3 TeamBattleSession simulation to completion
+console.log('\n3. 3v3 TeamBattleSession Full Combat Simulation');
+const session3v3 = new TeamBattleSession(
+  ['buffalo', 'cat', 'rooster'],
+  ['king_basilisk', 'manticore', 'cerberus'],
+  {
+    teamAPositions: [
+      { row: 'front', col: 1 },
+      { row: 'mid', col: 1 },
+      { row: 'back', col: 1 },
+    ],
+    teamBPositions: [
+      { row: 'front', col: 1 },
+      { row: 'mid', col: 0 },
+      { row: 'back', col: 2 },
+    ],
+    teamALevels: [30, 30, 30],
+    teamAStars: [4, 4, 4],
+    teamBLevels: [30, 30, 30],
+    teamBStars: [4, 4, 4],
+    enableSkillEffects: true,
+    enableAbilities: true,
+    enableSameElementBonus: true,
+  }
+);
+
+assert(session3v3.squadA.fighters.length === 3, 'Squad A initialized with 3 fighters');
+assert(session3v3.squadB.fighters.length === 3, 'Squad B initialized with 3 fighters');
+assert(session3v3.squadA.tribeResonance !== null, `Squad A Tribe Resonance applied: ${session3v3.squadA.tribeResonance?.title}`);
+assert(session3v3.squadB.tribeResonance !== null, `Squad B Tribe Resonance applied: ${session3v3.squadB.tribeResonance?.title}`);
+
+let steps = 0;
+while (!session3v3.winner && steps < 60) {
+  session3v3.stepRound();
+  steps++;
+}
+
+assert(session3v3.winner !== null, `3v3 battle completed cleanly in ${session3v3.round} rounds, winner=${session3v3.winner}`);
+const snap = session3v3.captureSnapshot();
+assert(snap.teamA.fighters.length === 3 && snap.teamB.fighters.length === 3, 'BattleSnapshot preserves all 6 fighters (3v3)');
+
+// 4. Chapter 5 Content & 3v3 Campaign Integration
+console.log('\n4. Chapter 5 Content & 3v3 Campaign Integration');
+const ch5Stages = campaignManager.getStagesByChapter(5);
+assert(ch5Stages.length === 10, `Chapter 5 has 10 stages (got ${ch5Stages.length})`);
+assert(ch5Stages.slice(0, 5).every(s => s.battleMode === '2v2'), 'Stages 5-1 to 5-5 are 2v2');
+assert(ch5Stages.slice(5, 10).every(s => s.battleMode === '3v3'), 'Stages 5-6 to 5-10 are 3v3');
+assert(getArenaBackgroundUrl(5) === '/assets/backgrounds/chapter5_crimson_crystal_mines.webp', 'Chapter 5 background registered');
+assert(campaignManager.getStage('stage_4_10')?.nextStageId === 'stage_5_1', 'stage_4_10 links to stage_5_1');
+
+const battle5_6 = campaignManager.createCampaignBattle('stage_5_6');
+assert(battle5_6.is3v3 === true && battle5_6.is2v2 === true, 'stage_5_6 creates 3v3 grid battle');
+const sess5_6 = battle5_6.session as TeamBattleSession;
+assert(sess5_6.squadA.fighters.length === 3 && sess5_6.squadB.fighters.length === 3, 'stage_5_6 spawns 3 allies vs 3 Void Quarry enemies');
+
+const battle5_10 = campaignManager.createCampaignBattle('stage_5_10');
+const sess5_10 = battle5_10.session as TeamBattleSession;
+assert(sess5_10.squadB.fighters[0].id === 'king_basilisk', 'stage_5_10 final boss is king_basilisk');
+assert(sess5_10.squadB.fighters.length === 3, 'stage_5_10 spawns 3v3 boss squad');
+let roundsBoss = 0;
+while (!sess5_10.winner && roundsBoss < 60) {
+  sess5_10.stepRound();
+  roundsBoss++;
+}
+assert(sess5_10.winner !== null, `stage_5_10 3v3 King Basilisk boss battle ran cleanly to completion in ${sess5_10.round} rounds`);
+
+// 5. Chapter 6 Content & Full 3v3 Desert Integration
+console.log('\n5. Chapter 6 Content & Full 3v3 Desert Integration');
+const ch6Stages = campaignManager.getStagesByChapter(6);
+assert(ch6Stages.length === 10, `Chapter 6 has 10 stages (got ${ch6Stages.length})`);
+assert(ch6Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 6 stages are 3v3 SQUAD');
+assert(getArenaBackgroundUrl(6) === '/assets/backgrounds/chapter6_sunscorched_dunes.webp', 'Chapter 6 desert background registered');
+assert(campaignManager.getStage('stage_5_10')?.nextStageId === 'stage_6_1', 'stage_5_10 links to stage_6_1');
+
+const battle6_5 = campaignManager.createCampaignBattle('stage_6_5');
+const sess6_5 = battle6_5.session as TeamBattleSession;
+assert(sess6_5.squadB.fighters.some(f => f.id === 'scarab'), 'stage_6_5 mini-boss includes scarab');
+
+const battle6_10 = campaignManager.createCampaignBattle('stage_6_10');
+const sess6_10 = battle6_10.session as TeamBattleSession;
+assert(sess6_10.squadB.fighters[0].id === 'solar_griffin', 'stage_6_10 final boss is solar_griffin');
+assert(sess6_10.squadB.fighters.length === 3, 'stage_6_10 spawns 3v3 Solar Griffin boss squad');
+let rounds6Boss = 0;
+while (!sess6_10.winner && rounds6Boss < 60) {
+  sess6_10.stepRound();
+  rounds6Boss++;
+}
+assert(sess6_10.winner !== null, `stage_6_10 3v3 Solar Griffin boss battle ran cleanly to completion in ${sess6_10.round} rounds`);
+
+// 6. Chapter 7 Content & Floating Storm Citadel 3v3 Integration
+console.log('\n6. Chapter 7 Content & Floating Storm Citadel 3v3 Integration');
+const ch7Stages = campaignManager.getStagesByChapter(7);
+assert(ch7Stages.length === 10, `Chapter 7 has 10 stages (got ${ch7Stages.length})`);
+assert(ch7Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 7 stages are 3v3 SQUAD');
+assert(getArenaBackgroundUrl(7) === '/assets/backgrounds/chapter7_floating_void_citadel.webp', 'Chapter 7 floating sky citadel background registered');
+assert(campaignManager.getStage('stage_6_10')?.nextStageId === 'stage_7_1', 'stage_6_10 links to stage_7_1');
+
+const battle7_5 = campaignManager.createCampaignBattle('stage_7_5');
+const sess7_5 = battle7_5.session as TeamBattleSession;
+assert(sess7_5.squadB.fighters.some(f => f.id === 'kamaitachi'), 'stage_7_5 mini-boss includes kamaitachi');
+
+const battle7_10 = campaignManager.createCampaignBattle('stage_7_10');
+const sess7_10 = battle7_10.session as TeamBattleSession;
+assert(sess7_10.squadB.fighters.some(f => f.id === 'thunderbird'), 'stage_7_10 final boss includes thunderbird');
+assert(sess7_10.squadB.fighters.length === 3, 'stage_7_10 spawns 3v3 Thunderbird boss squad');
+let rounds7Boss = 0;
+while (!sess7_10.winner && rounds7Boss < 60) {
+  sess7_10.stepRound();
+  rounds7Boss++;
+}
+assert(sess7_10.winner !== null, `stage_7_10 3v3 Thunderbird boss battle ran cleanly to completion in ${sess7_10.round} rounds`);
+
+// 7. Chapter 8 Content & Frostbound Void City 3v3 Integration
+console.log('\n7. Chapter 8 Content & Frostbound Void City 3v3 Integration');
+const ch8Stages = campaignManager.getStagesByChapter(8);
+assert(ch8Stages.length === 10, `Chapter 8 has 10 stages (got ${ch8Stages.length})`);
+assert(ch8Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 8 stages are 3v3 SQUAD');
+assert(getArenaBackgroundUrl(8) === '/assets/backgrounds/chapter8_frostbound_void_city.webp', 'Chapter 8 frostbound city background registered');
+assert(campaignManager.getStage('stage_7_10')?.nextStageId === 'stage_8_1', 'stage_7_10 links to stage_8_1');
+
+const battle8_5 = campaignManager.createCampaignBattle('stage_8_5');
+const sess8_5 = battle8_5.session as TeamBattleSession;
+assert(sess8_5.squadB.fighters.some(f => f.id === 'wendigo'), 'stage_8_5 mini-boss includes wendigo');
+
+const battle8_10 = campaignManager.createCampaignBattle('stage_8_10');
+const sess8_10 = battle8_10.session as TeamBattleSession;
+assert(sess8_10.squadB.fighters.some(f => f.id === 'yeti'), 'stage_8_10 final boss includes yeti');
+assert(sess8_10.squadB.fighters.length === 3, 'stage_8_10 spawns 3v3 Yeti boss squad');
+let rounds8Boss = 0;
+while (!sess8_10.winner && rounds8Boss < 60) {
+  sess8_10.stepRound();
+  rounds8Boss++;
+}
+assert(sess8_10.winner !== null, `stage_8_10 3v3 Yeti boss battle ran cleanly to completion in ${sess8_10.round} rounds`);
+
+// 8. Chapters 3–8 Enemy Level Curve Verification (+5 levels per chapter)
+console.log('\n8. Chapters 3–8 Enemy Level Curve Verification');
+const expectedChapterRanges: Array<{ ch: number; min: number; max: number; bossStage: string; bossId: string; bossLv: number }> = [
+  { ch: 3, min: 12, max: 16, bossStage: 'stage_3_10', bossId: 'xuanwu', bossLv: 16 },
+  { ch: 4, min: 17, max: 21, bossStage: 'stage_4_10', bossId: 'cerberus', bossLv: 21 },
+  { ch: 5, min: 22, max: 26, bossStage: 'stage_5_10', bossId: 'king_basilisk', bossLv: 26 },
+  { ch: 6, min: 27, max: 31, bossStage: 'stage_6_10', bossId: 'solar_griffin', bossLv: 31 },
+  { ch: 7, min: 32, max: 36, bossStage: 'stage_7_10', bossId: 'thunderbird', bossLv: 36 },
+  { ch: 8, min: 37, max: 41, bossStage: 'stage_8_10', bossId: 'yeti', bossLv: 41 },
+  { ch: 9, min: 42, max: 46, bossStage: 'stage_9_10', bossId: 'void_king_echo', bossLv: 46 },
+  { ch: 10, min: 46, max: 50, bossStage: 'stage_10_10', bossId: 'void_king_awakening', bossLv: 50 },
+];
+for (const cfg of expectedChapterRanges) {
+  const sts = campaignManager.getStagesByChapter(cfg.ch);
+  const lvs = sts.flatMap(s => s.enemies.map(e => e.level));
+  assert(
+    Math.min(...lvs) === cfg.min && Math.max(...lvs) === cfg.max,
+    `Chapter ${cfg.ch} enemy levels are Lv.${cfg.min}–${cfg.max} (got ${Math.min(...lvs)}–${Math.max(...lvs)})`
+  );
+  const bossEnemy = campaignManager.getStage(cfg.bossStage)?.enemies.find(e => e.heroId === cfg.bossId);
+  assert(
+    bossEnemy?.level === cfg.bossLv,
+    `Chapter ${cfg.ch} final boss [${cfg.bossId}] is Lv.${cfg.bossLv} (got Lv.${bossEnemy?.level})`
+  );
+}
+
+// 9. Chapter 9 Content & Void King Echo Boss Integration
+console.log('\n9. Chapter 9 Content & Void King Echo (Shattered Void Corridor) Integration');
+const ch9Stages = campaignManager.getStagesByChapter(9);
+assert(ch9Stages.length === 10, `Chapter 9 has 10 stages (got ${ch9Stages.length})`);
+assert(ch9Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 9 stages are 3v3 SQUAD');
+assert(getArenaBackgroundUrl(9) === '/assets/backgrounds/chapter9_shattered_void_corridor.webp', 'Chapter 9 Shattered Void Corridor background registered');
+assert(campaignManager.getStage('stage_8_10')?.nextStageId === 'stage_9_1', 'stage_8_10 links to stage_9_1');
+const st910 = campaignManager.getStage('stage_9_10');
+assert(st910?.rewards.firstClear.egg === 'gold' && st910?.rewards.firstClear.eggCount === 2, 'stage_9_10 awards 2 Gold Eggs');
+const battle9_10 = campaignManager.createCampaignBattle('stage_9_10');
+const sess9_10 = battle9_10.session as TeamBattleSession;
+assert(sess9_10.squadB.fighters.some(f => f.id === 'void_king_echo'), 'stage_9_10 final boss includes void_king_echo');
+let rounds9Boss = 0;
+while (!sess9_10.winner && rounds9Boss < 60) {
+  sess9_10.stepRound();
+  rounds9Boss++;
+}
+assert(sess9_10.winner !== null, `stage_9_10 3v3 Void King Echo boss battle ran cleanly to completion in ${sess9_10.round} rounds`);
+
+// 10. Chapter 10 Content & Void King (Neutral Unfinished Form) Integration
+console.log('\n10. Chapter 10 Content & Void King Awakening (The Hollow Nexus) Integration');
+const ch10Stages = campaignManager.getStagesByChapter(10);
+assert(ch10Stages.length === 10, `Chapter 10 has 10 stages (got ${ch10Stages.length})`);
+assert(ch10Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 10 stages are 3v3 SQUAD');
+assert(getArenaBackgroundUrl(10) === '/assets/backgrounds/chapter10_hollow_nexus.webp', 'Chapter 10 Hollow Nexus background registered');
+assert(campaignManager.getStage('stage_9_10')?.nextStageId === 'stage_10_1', 'stage_9_10 links to stage_10_1');
+const st1010 = campaignManager.getStage('stage_10_10');
+assert(st1010?.rewards.firstClear.egg === 'mythic' && st1010?.rewards.firstClear.eggCount === 1, 'stage_10_10 awards 1 Mythic Egg');
+const battle10_10 = campaignManager.createCampaignBattle('stage_10_10');
+const sess10_10 = battle10_10.session as TeamBattleSession;
+const voidKingBoss = sess10_10.squadB.fighters.find(f => f.id === 'void_king_awakening');
+assert(Boolean(voidKingBoss), 'stage_10_10 final boss includes void_king_awakening');
+assert(voidKingBoss?.element === 'neutral', `void_king_awakening is neutral element (got ${voidKingBoss?.element})`);
+let rounds10Boss = 0;
+while (!sess10_10.winner && rounds10Boss < 60) {
+  sess10_10.stepRound();
+  rounds10Boss++;
+}
+assert(sess10_10.winner !== null, `stage_10_10 3v3 Void King Awakening boss battle ran cleanly to completion in ${sess10_10.round} rounds`);
+
+console.log(`\n=== Result: ${passed} passed, ${failed} failed ===`);
+if (failed > 0) {
+  process.exit(1);
+}

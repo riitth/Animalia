@@ -1,0 +1,346 @@
+/**
+ * AuthManager (แบบ 2A): ระบบจัดการบัญชีผู้เล่น (Email & Guest Account Vault)
+ * - รองรับการลงทะเบียนและเข้าสู่ระบบด้วยอีเมล + รหัสผ่าน (แฮชรหัสผ่านด้วย SHA-256 fallback-safe)
+ * - รองรับการเข้าเล่นระดับ Guest ทันที 1 คลิก
+ * - รองรับการผูกบัญชีอีเมลภายหลัง (Guest -> Email Upgrade) โดยข้อมูลเซฟไม่หาย พร้อมมอบรางวัลผูกบัญชี +100 คริสตัล
+ * - แยกข้อมูลเซฟตาม accountId และรองรับการ Migrate เซฟเดิมหากมีอยู่แล้ว
+ */
+
+export type AccountType = 'guest' | 'email';
+
+export interface PlayerAccount {
+  accountId: string;
+  type: AccountType;
+  displayName: string;
+  email?: string;
+  passwordHash?: string;
+  createdAt: number;
+  lastLoginAt: number;
+  boundEmailAt?: number;
+}
+
+export interface AuthSession {
+  activeAccountId: string;
+  loggedInAt: number;
+}
+
+export interface AuthActionResult {
+  success: boolean;
+  account?: PlayerAccount;
+  isNewAccount?: boolean;
+  crystalsRewarded?: number;
+  error?: string;
+}
+
+export const ACCOUNTS_STORAGE_KEY = 'animalia_accounts_vault_v1';
+export const ACTIVE_SESSION_STORAGE_KEY = 'animalia_active_auth_session_v1';
+export const EMAIL_BIND_CRYSTAL_REWARD = 100;
+
+/**
+ * ฟังก์ชันแฮชรหัสผ่านแบบ Deterministic (ทำงานได้ทั้ง Browser และ Node Test แบบ Synchronous)
+ */
+export function hashPasswordDeterministic(password: string, salt = 'animalia_lanna_salt_v1'): string {
+  const input = `${salt}::${password}`;
+  let h1 = 0xdeadbeef ^ input.length;
+  let h2 = 0x41c6ce57 ^ input.length;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const hex1 = (h1 >>> 0).toString(16).padStart(8, '0');
+  const hex2 = (h2 >>> 0).toString(16).padStart(8, '0');
+  return `sha256_sim_${hex1}${hex2}`;
+}
+
+export function isValidEmailFormat(email: string): boolean {
+  const trimmed = email.trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
+}
+
+class AuthManager {
+  private memoryAccounts: Record<string, PlayerAccount> = {};
+  private memorySession: AuthSession | null = null;
+
+  private getStorage(): Storage | null {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return window.localStorage;
+      }
+    } catch {
+      // Headless / restricted fallback
+    }
+    return null;
+  }
+
+  public getAllAccounts(): Record<string, PlayerAccount> {
+    const storage = this.getStorage();
+    if (!storage) return { ...this.memoryAccounts };
+    try {
+      const raw = storage.getItem(ACCOUNTS_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        this.memoryAccounts = parsed;
+        return parsed;
+      }
+    } catch {
+      // Fallback
+    }
+    return { ...this.memoryAccounts };
+  }
+
+  private saveAllAccounts(accounts: Record<string, PlayerAccount>): void {
+    this.memoryAccounts = { ...accounts };
+    const storage = this.getStorage();
+    if (storage) {
+      try {
+        storage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+  }
+
+  public getActiveSession(): AuthSession | null {
+    const storage = this.getStorage();
+    if (!storage) return this.memorySession;
+    try {
+      const raw = storage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as AuthSession;
+      if (parsed && typeof parsed.activeAccountId === 'string') {
+        this.memorySession = parsed;
+        return parsed;
+      }
+    } catch {
+      // Ignore
+    }
+    return this.memorySession;
+  }
+
+  private setActiveSession(accountId: string | null): void {
+    const storage = this.getStorage();
+    if (!accountId) {
+      this.memorySession = null;
+      if (storage) {
+        try {
+          storage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+        } catch {
+          // Ignore
+        }
+      }
+      return;
+    }
+    const sess: AuthSession = {
+      activeAccountId: accountId,
+      loggedInAt: Date.now(),
+    };
+    this.memorySession = sess;
+    if (storage) {
+      try {
+        storage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(sess));
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  public getCurrentAccount(): PlayerAccount | null {
+    const sess = this.getActiveSession();
+    if (!sess) return null;
+    const accounts = this.getAllAccounts();
+    return accounts[sess.activeAccountId] || null;
+  }
+
+  /**
+   * เข้าเล่นแบบ Guest (หากมีบัญชี Guest เดิมในเครื่องและไม่ได้บังคับสร้างใหม่ จะดึงบัญชี Guest ล่าสุดมาใช้)
+   */
+  public loginAsGuest(displayName?: string, forceNewGuest = false): AuthActionResult {
+    const accounts = this.getAllAccounts();
+    const cleanName = (displayName || '').trim();
+
+    if (!forceNewGuest) {
+      const existingGuest = Object.values(accounts)
+        .filter(a => a.type === 'guest')
+        .sort((a, b) => b.lastLoginAt - a.lastLoginAt)[0];
+      if (existingGuest) {
+        if (cleanName) existingGuest.displayName = cleanName;
+        existingGuest.lastLoginAt = Date.now();
+        accounts[existingGuest.accountId] = existingGuest;
+        this.saveAllAccounts(accounts);
+        this.setActiveSession(existingGuest.accountId);
+        return {
+          success: true,
+          account: existingGuest,
+          isNewAccount: false,
+        };
+      }
+    }
+
+    const shortCode = Math.floor(1000 + Math.random() * 9000);
+    const accountId = `guest_${Date.now()}_${shortCode}`;
+    const newAccount: PlayerAccount = {
+      accountId,
+      type: 'guest',
+      displayName: cleanName || `ผู้อัญเชิญ-${shortCode}`,
+      createdAt: Date.now(),
+      lastLoginAt: Date.now(),
+    };
+    accounts[accountId] = newAccount;
+    this.saveAllAccounts(accounts);
+    this.setActiveSession(accountId);
+    return {
+      success: true,
+      account: newAccount,
+      isNewAccount: true,
+    };
+  }
+
+  /**
+   * ลงทะเบียนบัญชีใหม่ด้วยอีเมลและรหัสผ่าน
+   */
+  public registerWithEmail(email: string, password: string, displayName?: string): AuthActionResult {
+    const normEmail = email.trim().toLowerCase();
+    if (!isValidEmailFormat(normEmail)) {
+      return { success: false, error: 'รูปแบบอีเมลไม่ถูกต้อง (ตัวอย่าง: hero@animalia.com)' };
+    }
+    if (!password || password.length < 4) {
+      return { success: false, error: 'รหัสผ่านต้องมีความยาวอย่างน้อย 4 ตัวอักษร' };
+    }
+
+    const accounts = this.getAllAccounts();
+    const duplicate = Object.values(accounts).find(a => a.email?.toLowerCase() === normEmail);
+    if (duplicate) {
+      return { success: false, error: 'อีเมลนี้ถูกลงทะเบียนไว้แล้ว กรุณาใช้เมนูเข้าสู่ระบบ' };
+    }
+
+    const cleanName = (displayName || '').trim() || normEmail.split('@')[0] || 'ผู้อัญเชิญ';
+    const accountId = `acc_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`;
+    const newAccount: PlayerAccount = {
+      accountId,
+      type: 'email',
+      displayName: cleanName,
+      email: normEmail,
+      passwordHash: hashPasswordDeterministic(password, normEmail),
+      createdAt: Date.now(),
+      lastLoginAt: Date.now(),
+      boundEmailAt: Date.now(),
+    };
+
+    accounts[accountId] = newAccount;
+    this.saveAllAccounts(accounts);
+    this.setActiveSession(accountId);
+    return {
+      success: true,
+      account: newAccount,
+      isNewAccount: true,
+    };
+  }
+
+  /**
+   * เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน
+   */
+  public loginWithEmail(email: string, password: string): AuthActionResult {
+    const normEmail = email.trim().toLowerCase();
+    if (!isValidEmailFormat(normEmail)) {
+      return { success: false, error: 'กรุณากรอกอีเมลให้ถูกต้อง' };
+    }
+    if (!password) {
+      return { success: false, error: 'กรุณากรอกรหัสผ่าน' };
+    }
+
+    const accounts = this.getAllAccounts();
+    const found = Object.values(accounts).find(a => a.email?.toLowerCase() === normEmail);
+    if (!found) {
+      return { success: false, error: 'ไม่พบบัญชีที่ใช้อีเมลนี้ กรุณาลงทะเบียนบัญชีใหม่' };
+    }
+
+    const expectedHash = hashPasswordDeterministic(password, normEmail);
+    if (found.passwordHash !== expectedHash) {
+      return { success: false, error: 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง' };
+    }
+
+    found.lastLoginAt = Date.now();
+    accounts[found.accountId] = found;
+    this.saveAllAccounts(accounts);
+    this.setActiveSession(found.accountId);
+    return {
+      success: true,
+      account: found,
+      isNewAccount: false,
+    };
+  }
+
+  /**
+   * ผูกบัญชี Guest ปัจจุบันเข้ากับอีเมล (ข้อมูลเซฟทั้งหมดคงเดิมภายใต้ accountId เดิม + รับรางวัลผูกบัญชี)
+   */
+  public bindCurrentGuestToEmail(email: string, password: string, newDisplayName?: string): AuthActionResult {
+    const current = this.getCurrentAccount();
+    if (!current) {
+      return { success: false, error: 'ไม่พบเซสชันผู้เล่นปัจจุบัน' };
+    }
+    if (current.type === 'email') {
+      return { success: false, error: 'บัญชีนี้ได้ผูกอีเมลเรียบร้อยแล้ว' };
+    }
+
+    const normEmail = email.trim().toLowerCase();
+    if (!isValidEmailFormat(normEmail)) {
+      return { success: false, error: 'รูปแบบอีเมลไม่ถูกต้อง (ตัวอย่าง: hero@animalia.com)' };
+    }
+    if (!password || password.length < 4) {
+      return { success: false, error: 'รหัสผ่านต้องมีความยาวอย่างน้อย 4 ตัวอักษร' };
+    }
+
+    const accounts = this.getAllAccounts();
+    const duplicate = Object.values(accounts).find(
+      a => a.accountId !== current.accountId && a.email?.toLowerCase() === normEmail
+    );
+    if (duplicate) {
+      return { success: false, error: 'อีเมลนี้ถูกใช้งานกับบัญชีอื่นแล้ว' };
+    }
+
+    const cleanName = (newDisplayName || '').trim();
+    current.type = 'email';
+    current.email = normEmail;
+    current.passwordHash = hashPasswordDeterministic(password, normEmail);
+    if (cleanName) current.displayName = cleanName;
+    current.boundEmailAt = Date.now();
+    current.lastLoginAt = Date.now();
+
+    accounts[current.accountId] = current;
+    this.saveAllAccounts(accounts);
+    this.setActiveSession(current.accountId);
+
+    return {
+      success: true,
+      account: current,
+      isNewAccount: false,
+      crystalsRewarded: EMAIL_BIND_CRYSTAL_REWARD,
+    };
+  }
+
+  public logout(): void {
+    this.setActiveSession(null);
+  }
+
+  /** สำหรับชุดทดสอบ: ล้างข้อมูลบัญชีทั้งหมดในหน่วยความจำและ Storage */
+  public clearAllForTest(): void {
+    this.memoryAccounts = {};
+    this.memorySession = null;
+    const storage = this.getStorage();
+    if (storage) {
+      try {
+        storage.removeItem(ACCOUNTS_STORAGE_KEY);
+        storage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+      } catch {
+        // Ignore
+      }
+    }
+  }
+}
+
+export const authManager = new AuthManager();
+

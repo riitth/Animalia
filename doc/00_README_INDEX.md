@@ -24,6 +24,9 @@
 | 18_dev_phases.md | แผนพัฒนาแบบเฟส + ประตูตัดสินใจ |
 | 19_history_and_backup.md | บันทึกประวัติการพัฒนาและแบ็กอัปประจำวัน (Backup Log) |
 | 20_ss_tank_mythical_beasts_design.md | แผนการออกแบบและวิเคราะห์: สัตว์มายาในตำนานระดับ SS สาย TANK ครบ 11 ธาตุ |
+| 21_ss_assassin_mythical_beasts_design.md | แผนการออกแบบและวิเคราะห์: สัตว์มายาในตำนานระดับ SS สาย ASSASSIN ครบ 11 ธาตุ |
+| 22_sound_system_design_and_roadmap.md | แผนการออกแบบและสถาปัตยกรรมระบบเสียง (Sound & Audio Engine Architecture & SFX Design) |
+| 23_pet_accessory_and_equipment_system.md | ระบบเครื่องประดับและเครื่องรางสัตว์เลี้ยง 4 ช่อง: คลังเก็บของ เวิร์กช็อปตีบวก สลักมนตรา เซ็ตโบนัส และสลับเซ็ต 0 Cost (สมบูรณ์ 100%) |
 
 > หมายเหตุ: ตัวเลขทั้งหมดเป็น "ข้อเสนอเบื้องต้น" ต้องปรับด้วยการทดสอบบาลานซ์
 

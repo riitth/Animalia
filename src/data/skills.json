@@ -121,7 +121,7 @@
     },
     "iron_body": {
       "defBonusPct": 0.50,
-      "finalDmgRedPct": 0.30,
+      "selfDmgRedPct": 0.30,
       "criBonus": 40,
       "spdRedPct": 0.50,
       "immuneStun": true,
@@ -1588,7 +1588,7 @@
           "duration": 5
         }
       ],
-      "description": "ไม่โจมตี · จิตแห่งกายเหล็กกล้า เพิ่ม DEF +50%, ดาเมจสุดท้ายที่ได้รับลดลง 30%, เพิ่ม CRI +40%, ลด SPD 50% และป้องกันสตัน/อัมพาต 100% (5 เทิร์น, ไม่สามารถทับซ้อนกับสกิลเกราะตนเองและเกราะอื่นๆ ได้)"
+      "description": "ไม่โจมตี · จิตแห่งกายเหล็กกล้า เพิ่ม DEF +50%, ลดดาเมจของผู้ใช้เองลง 30%, เพิ่ม CRI +40%, ลด SPD 50% และป้องกันสตัน/อัมพาต 100% (5 เทิร์น, ไม่สามารถทับซ้อนกับสกิลเกราะตนเองและเกราะอื่นๆ ได้)"
     },
     {
       "id": "fire_aoe",
@@ -2021,6 +2021,137 @@
         }
       ],
       "description": "ดาเมจหมู่ศัตรูทั้งหมด ×1.30 (-70 SP) · ศัตรูแต่ละตัวมีโอกาส 35% ติดสับสน (2 เทิร์น)"
+    },
+    {
+      "id": "metal_s",
+      "name": "คมดาบเหล็กกล้า",
+      "element": "metal",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.55,
+      "spCost": 22,
+      "effects": [
+        {
+          "type": "bleed",
+          "chance": 0.55,
+          "duration": 2
+        },
+        {
+          "type": "buff_def",
+          "target": "self",
+          "value": 0.12,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจเหล็ก ×1.55 (-22 SP) · โอกาส 55% ติดเลือดไหล 🩸 (2 เทิร์น) + เพิ่ม DEF ตัวเอง 12% (2 เทิร์น)"
+    },
+    {
+      "id": "metal_m1",
+      "name": "ค้อนทลายเกราะ",
+      "element": "metal",
+      "tier": "M",
+      "baseChance": 0.15,
+      "damageMult": 1.65,
+      "spCost": 38,
+      "effects": [
+        {
+          "type": "debuff_def",
+          "target": "enemy",
+          "chance": 0.85,
+          "value": 0.25,
+          "duration": 2
+        },
+        {
+          "type": "vulnerable",
+          "target": "enemy",
+          "chance": 0.45,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจเหล็ก ×1.65 (-38 SP) · โอกาส 85% ลด DEF ศัตรู 25% และโอกาส 45% ติดเปราะบาง 💔 (2 เทิร์น)"
+    },
+    {
+      "id": "metal_m2",
+      "name": "เกราะเหล็กไหล",
+      "element": "metal",
+      "tier": "M",
+      "baseChance": 0.15,
+      "damageMult": 1.1,
+      "spCost": 40,
+      "effects": [
+        {
+          "type": "shield",
+          "target": "self",
+          "value": 0.22,
+          "duration": 2
+        },
+        {
+          "type": "buff_block",
+          "target": "self",
+          "value": 18,
+          "duration": 2
+        },
+        {
+          "type": "iron_fortress",
+          "target": "self",
+          "value": 0.15,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจเหล็ก ×1.10 (-40 SP) · สร้างเกราะ 22% Max HP, เพิ่ม Block +18% และลดดาเมจที่ได้รับ 15% (2 เทิร์น)"
+    },
+    {
+      "id": "metal_l",
+      "name": "หอกทลายปฐพีเหล็ก",
+      "element": "metal",
+      "tier": "L",
+      "baseChance": 0.1,
+      "damageMult": 2.2,
+      "spCost": 60,
+      "effects": [
+        {
+          "type": "bleed",
+          "chance": 1,
+          "duration": 3
+        },
+        {
+          "type": "debuff_def",
+          "target": "enemy",
+          "value": 0.3,
+          "duration": 2
+        },
+        {
+          "type": "stun",
+          "chance": 0.35,
+          "duration": 1
+        }
+      ],
+      "description": "ดาเมจเหล็ก ×2.20 (-60 SP) · ติดเลือดไหลแน่นอน (3 เทิร์น), ลด DEF ศัตรู 30% (2 เทิร์น) + โอกาส 35% ติดสตัน (1 เทิร์น)"
+    },
+    {
+      "id": "metal_aoe",
+      "name": "พายุใบมีดจักรกล",
+      "element": "metal",
+      "tier": "L",
+      "targetScope": "all_enemies",
+      "baseChance": 0.1,
+      "damageMult": 1.35,
+      "spCost": 65,
+      "effects": [
+        {
+          "type": "bleed",
+          "chance": 0.5,
+          "duration": 2
+        },
+        {
+          "type": "debuff_def",
+          "target": "enemy",
+          "chance": 0.5,
+          "value": 0.15,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจหมู่ศัตรูทั้งหมด ×1.35 (-65 SP) · ศัตรูแต่ละตัวมีโอกาส 50% ติดเลือดไหล 🩸 และลด DEF 15% (2 เทิร์น)"
     }
   ]
 }

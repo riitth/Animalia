@@ -14,11 +14,48 @@
  */
 
 import { getElementMultiplier, type ElementId, type Rarity, type ActiveEffect, type TurnEvent, type FighterSnapshot, type TeamSnapshot, type BattleSession } from '../engine/combat';
+import { getWandDef, renderWandIconHtml, type ActiveWandBattleState } from '../engine/wand_manager';
 import type { TeamBattleSession, TeamFighterState, TeamSquadState, GridRow, GridCoord } from '../engine/team_combat';
 import heroesData from '../data/heroes.json';
 import enemiesData from '../data/enemies.json';
 import elementsData from '../data/elements.json';
 import skillsData from '../data/skills.json';
+import stagesData from '../data/stages.json';
+import {
+  arenaCanvas,
+  initArenaCanvas,
+  getArenaCanvas,
+  ELEMENT_CANVAS_COLORS,
+  type ProjectileStyle,
+  type BeamWaveKind,
+  type SpecialImpactStyle,
+  type ElementColorPalette,
+} from './arena_canvas';
+import { getPetSpriteSet, hasPetPixelSprite, setUnitSpritePose, type PetSpritePose, type PetSpriteSet } from './pet_sprites';
+import { getSizeInfo, type AnimalSize } from '../engine/pet_size';
+import { getTribeInfo, type AnimalTribe, type TribeResonanceBonus } from '../engine/pet_tribe';
+import { audioManager } from '../engine/audio_manager';
+import {
+  renderBattleHudMuteButtonHtml,
+  syncAudioMuteButtonsInDom,
+} from './audio_control_modal';
+
+export {
+  arenaCanvas,
+  initArenaCanvas,
+  getArenaCanvas,
+  getPetSpriteSet,
+  hasPetPixelSprite,
+  setUnitSpritePose,
+  getSizeInfo,
+  type AnimalSize,
+  type PetSpritePose,
+  type PetSpriteSet,
+  type ProjectileStyle,
+  type BeamWaveKind,
+  type SpecialImpactStyle,
+  type ElementColorPalette,
+};
 
 export type CombatSide = 'A' | 'B';
 export type LogTabType = 'battle' | 'system' | 'loot';
@@ -29,6 +66,8 @@ export interface BattleFighterViewData {
   rarity: string;
   element: string;
   role: string;
+  size: AnimalSize;
+  tribe?: AnimalTribe;
   archetype: string;
   level: number;
   stars: number;
@@ -91,9 +130,10 @@ export interface BattleViewState {
   autoBattle: boolean;
   autoCastSig: boolean;
   pauseOnSigReady: boolean;
+  wandState?: ActiveWandBattleState | null;
   speed: 1 | 2 | 3;
   isPlaying: boolean;
-  battleSource: 'sandbox' | 'campaign';
+  battleSource: 'sandbox' | 'campaign' | 'dungeon' | 'tower' | 'boss_rush';
   activeStageId: string | null;
 }
 
@@ -102,8 +142,103 @@ const HERO_AND_ENEMY_MAP = new Map(
 );
 const ELEMENT_MAP = new Map(elementsData.elements.map(e => [e.id, e]));
 const SKILL_MAP = new Map(skillsData.skills.map(s => [s.id, s]));
+const STAGE_CHAPTER_MAP = new Map(
+  (stagesData.stages || []).map(s => [s.id, s.chapter])
+);
 const HERO_NAMES = new Set(heroesData.heroes.map(h => h.name));
 const ENEMY_NAMES = new Set(enemiesData.enemies.map(e => e.name));
+
+export const CHAPTER_ARENA_BACKGROUNDS: Record<number, string> = {
+  1: '/assets/backgrounds/chapter1_primordial_rainforest.webp',
+  2: '/assets/backgrounds/chapter2_abyssal_ocean.webp',
+  3: '/assets/backgrounds/chapter3_volcanic_caldera.webp',
+  4: '/assets/backgrounds/chapter4_subterranean_tartarus.webp',
+  5: '/assets/backgrounds/chapter5_crimson_crystal_mines.webp',
+  6: '/assets/backgrounds/chapter6_sunscorched_dunes.webp',
+  7: '/assets/backgrounds/chapter7_floating_void_citadel.webp',
+  8: '/assets/backgrounds/chapter8_frostbound_void_city.webp',
+  9: '/assets/backgrounds/chapter9_shattered_void_corridor.webp',
+  10: '/assets/backgrounds/chapter10_hollow_nexus.webp',
+};
+
+export const DUNGEON_ARENA_BACKGROUNDS: Partial<Record<string, string>> = {
+  elemental_sanctum: '/assets/backgrounds/dungeon_elemental_sanctum.webp',
+  enhance_forge: '/assets/backgrounds/dungeon_enhance_forge.webp',
+  blueprint_vault: '/assets/backgrounds/dungeon_blueprint_vault.webp',
+  scroll_hall: '/assets/backgrounds/dungeon_scroll_hall.webp',
+  spirit_shrine: '/assets/backgrounds/dungeon_spirit_shrine.webp',
+  egg_nest: '/assets/backgrounds/dungeon_egg_nest.webp',
+  food_hunting_ground: '/assets/backgrounds/dungeon_food_hunting.webp',
+  gold_treasury: '/assets/backgrounds/dungeon_gold_treasury.webp',
+  tower_eclipsed_spire: '/assets/backgrounds/tower_eclipsed_spire.webp',
+};
+
+const PRELOADED_BG_URLS = new Set<string>();
+
+/** โหลดและถอดรหัสภาพพื้นหลังสนามรบล่วงหน้า เพื่อไม่ให้ฉากหลังโหลดช้ากว่าการเริ่มเทิร์นแรก */
+export function preloadArenaBackground(url?: string | null, timeoutMs = 900): Promise<void> {
+  if (!url || typeof Image === 'undefined') return Promise.resolve();
+  if (PRELOADED_BG_URLS.has(url)) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    const timer = typeof window !== 'undefined' ? window.setTimeout(finish, timeoutMs) : null;
+    const done = (ok: boolean) => {
+      if (timer !== null && typeof window !== 'undefined') window.clearTimeout(timer);
+      if (ok) PRELOADED_BG_URLS.add(url);
+      finish();
+    };
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(() => done(true), () => done(true));
+      } else {
+        done(true);
+      }
+    };
+    img.onerror = () => done(false);
+    img.src = url;
+  });
+}
+
+/**
+ * ระบุหมายเลขบทของสนามต่อสู้จาก config หรือ activeStageId เพื่อเลือกฉากหลังให้ตรงธีมบท
+ */
+export function resolveArenaChapter(
+  config: { chapter?: number; stageId?: string | null },
+  state?: BattleViewState
+): number {
+  if (typeof config.chapter === 'number' && config.chapter >= 1) {
+    return config.chapter;
+  }
+  const stageId = config.stageId !== undefined ? config.stageId : state?.activeStageId;
+  if (stageId) {
+    const mapped = STAGE_CHAPTER_MAP.get(stageId);
+    if (typeof mapped === 'number' && mapped >= 1) {
+      return mapped;
+    }
+    const prefixMatch = /^stage_(\d+)_/.exec(stageId);
+    if (prefixMatch) {
+      return Math.max(1, parseInt(prefixMatch[1], 10));
+    }
+  }
+  return 1;
+}
+
+/**
+ * คืนค่า URL ภาพฉากหลังของบทหรือดันเจี้ยนที่ระบุ (หากเป็นดันเจี้ยนจะใช้ฉากเฉพาะของโหมดดันเจี้ยนก่อน)
+ */
+export function getArenaBackgroundUrl(chapter: number, dungeonId?: string | null): string {
+  if (dungeonId && DUNGEON_ARENA_BACKGROUNDS[dungeonId]) {
+    return DUNGEON_ARENA_BACKGROUNDS[dungeonId]!;
+  }
+  return CHAPTER_ARENA_BACKGROUNDS[chapter] || CHAPTER_ARENA_BACKGROUNDS[1];
+}
 
 /**
  * สร้างสถานะเริ่มต้นของ Battle View (Initial State)
@@ -189,6 +324,14 @@ export function resetBattleViewState(): void {
 // ==========================================
 
 /**
+ * ป้องกันการแสดงผลค่า HP ติดลบหรือ -0 เมื่อระดับ HP ลดลงต่ำกว่า 0
+ */
+export function clampDisplayHp(hp: number): number {
+  if (!Number.isFinite(hp) || hp <= 0) return 0;
+  return Math.round(hp);
+}
+
+/**
  * แปลงข้อมูลการต่อสู้ 1v1 (Main + Backup) เข้าสู่โครงสร้าง BattleFighterViewData
  */
 export function adapt1v1BattleData(
@@ -222,7 +365,8 @@ export function adapt1v1BattleData(
   ): BattleFighterViewData => {
     const meta = HERO_AND_ENEMY_MAP.get(f.id);
     const effSpd = f.baseStats ? Math.round(f.baseStats.spd || 50) : 50;
-    const hp = snapF !== undefined ? snapF.hp : f.hp;
+    const rawHp = snapF !== undefined ? snapF.hp : f.hp;
+    const hp = Math.max(0, Number.isFinite(rawHp) ? rawHp : 0);
     const maxHp = snapF !== undefined ? snapF.maxHp : (f.maxHp || f.baseStats?.maxHp || 100);
     const sp = snapF !== undefined ? snapF.sp : f.sp;
     const maxSp = snapF !== undefined ? snapF.maxSp : (f.maxSp || f.baseStats?.maxSp || 100);
@@ -235,9 +379,11 @@ export function adapt1v1BattleData(
       rarity: f.rarity || meta?.rarity || 'B',
       element: f.element || meta?.element || 'fire',
       role: f.role || meta?.role || 'Striker',
+      size: (f as any).size || (meta as any)?.size || 'M',
+      tribe: getTribeInfo((f as any).tribe || (meta as any)?.tribe).tribe,
       archetype: meta?.archetype || 'Balanced',
-      level: f.level || 1,
-      stars: f.stars || 1,
+      level: snapF?.level ?? f.level ?? 1,
+      stars: snapF?.stars ?? f.stars ?? 1,
       hp,
       maxHp,
       sp,
@@ -285,7 +431,8 @@ export function adapt2v2BattleData(
   const mapTeamFighter = (tf: TeamFighterState, side: CombatSide, snapF?: FighterSnapshot): BattleFighterViewData => {
     const meta = HERO_AND_ENEMY_MAP.get(tf.id);
     const effSpd = tf.baseStats ? Math.round(tf.baseStats.spd || 50) : 50;
-    const hp = snapF !== undefined ? snapF.hp : tf.hp;
+    const rawHp = snapF !== undefined ? snapF.hp : tf.hp;
+    const hp = Math.max(0, Number.isFinite(rawHp) ? rawHp : 0);
     const maxHp = snapF !== undefined ? snapF.maxHp : (tf.baseStats?.maxHp || 100);
     const sp = snapF !== undefined ? snapF.sp : tf.sp;
     const maxSp = snapF !== undefined ? snapF.maxSp : (tf.baseStats?.maxSp || 100);
@@ -298,9 +445,11 @@ export function adapt2v2BattleData(
       rarity: tf.rarity || meta?.rarity || 'B',
       element: tf.element || meta?.element || 'fire',
       role: tf.role || meta?.role || 'Striker',
+      size: (tf as any).size || (meta as any)?.size || 'M',
+      tribe: getTribeInfo((tf as any).tribe || (meta as any)?.tribe).tribe,
       archetype: meta?.archetype || 'Balanced',
-      level: (tf as any).level || 1,
-      stars: (tf as any).stars || 1,
+      level: snapF?.level ?? (tf as any).level ?? 1,
+      stars: snapF?.stars ?? (tf as any).stars ?? 1,
       hp,
       maxHp,
       sp,
@@ -382,6 +531,27 @@ const HERO_EMOJI_MAP: Record<string, string> = {
   manticore: '🦂',
   camazotz: '🦇',
   nue: '🐒',
+  catoblepas: '🦬',
+  charybdis: '🌀',
+  pegasus: '🪽',
+  chimera: '🦁',
+  kui: '⛈️',
+  hraesvelgr: '❄️',
+  bakedanuki: '🦝',
+  queen_bee: '🐝',
+  apophis: '🐍',
+  bai_ze: '🌟',
+  scarab: '🪲',
+  makara: '🧜‍♀️',
+  simurgh: '🕊️',
+  yatagarasu: '🐦‍🔥',
+  pixiu: '🦁',
+  caladrius: '🦢',
+  barometz: '🐑',
+  jin_chan: '🐸',
+  beelzebub: '🪰',
+  unicorn: '🦄',
+  queen_ant: '🐜',
 };
 
 /**
@@ -400,6 +570,41 @@ export function getFighterAvatarEmoji(id: string, defaultElement?: string): stri
   if (lower.includes('cerberus')) return '🐕';
   if (lower.includes('griffin')) return '🦅';
   if (lower.includes('nine_tailed_fox')) return '🦊';
+  if (lower === 'mantis_shrimp') return '🦐';
+  if (lower === 'oryx') return '🦌';
+  if (lower === 'sawfish') return '🦈';
+  if (lower === 'fafnir') return '🐉';
+  if (lower === 'echidna') return '🦔';
+  if (lower === 'sturgeon') return '🐟';
+  if (lower === 'snapping_turtle') return '🐢';
+  if (lower === 'manatee') return '🦭';
+  if (lower === 'talos') return '🤖';
+  if (lower === 'shrike') return '🐦';
+  if (lower === 'barracuda') return '🐟';
+  if (lower === 'secretary_bird') return '🦅';
+  if (lower === 'stymphalian_bird') return '🦅';
+  if (lower === 'antlion') return '🪲';
+  if (lower === 'archerfish') return '🐠';
+  if (lower === 'shoebill') return '🦤';
+  if (lower === 'iron_sphinx') return '🦁';
+  if (lower === 'weaver_bird') return '🐦';
+  if (lower === 'beaver') return '🦫';
+  if (lower === 'albatross') return '🕊️';
+  if (lower === 'thoth_ibis') return '🦩';
+  if (lower === 'void_king_echo') return '👑';
+  if (lower === 'void_mirror_knight') return '🪞';
+  if (lower === 'chronos_void_warden') return '⏳';
+  if (lower === 'null_reaper_shade') return '⚔️';
+  if (lower === 'astral_rift_drake') return '🐉';
+  if (lower === 'rift_weaver_mage') return '🔮';
+  if (lower === 'eclipse_void_seraph') return '🪽';
+  if (lower === 'void_king_awakening') return '👑';
+  if (lower === 'nexus_aegis_colossus') return '🗿';
+  if (lower === 'void_abyssal_paladin') return '🛡️';
+  if (lower === 'singularity_assassin') return '🗡️';
+  if (lower === 'eclipse_flame_wyrm') return '🐉';
+  if (lower === 'null_tempest_harbinger') return '⚡';
+  if (lower === 'void_oracle_archon') return '✨';
   if (lower.includes('basilisk')) return '🦎';
   if (lower.includes('rooster') || lower.includes('chicken')) return '🐓';
   if (lower.includes('cat')) return '🐱';
@@ -415,6 +620,10 @@ export function getFighterAvatarEmoji(id: string, defaultElement?: string): stri
   if (lower.includes('snake')) return '🐍';
   if (lower.includes('dragon')) return '🐉';
   if (lower.includes('phoenix')) return '🦚';
+  if (lower.includes('beetle')) return '🪲';
+  if (lower.includes('scorpion')) return '🦂';
+  if (lower.includes('ooze')) return '🌋';
+  if (lower.includes('obsidian')) return '🗿';
   if (lower.includes('thorn') || lower.includes('plant') || lower.includes('vine')) return '🥀';
   if (lower.includes('golem') || lower.includes('rock') || lower.includes('stone')) return '🗿';
   if (lower.includes('bat')) return '🦇';
@@ -539,7 +748,7 @@ export interface BattleTopHudConfig {
   totalEnemies: number;
   livingParty?: number;
   totalParty?: number;
-  battleSource?: 'sandbox' | 'campaign';
+  battleSource?: 'sandbox' | 'campaign' | 'dungeon' | 'tower' | 'boss_rush';
   mode?: '1v1_tag' | '2v2_grid';
 }
 
@@ -552,7 +761,9 @@ export function renderBattleTopHudHtml(config: BattleTopHudConfig, state: Battle
     (config.battleSource === 'campaign'
       ? '🗺️ CAMPAIGN'
       : config.mode === '2v2_grid'
-      ? '⚔️ 2v2 GRID'
+      ? (config.totalParty && config.totalParty >= 3) || config.totalEnemies >= 3
+        ? '⚔️ 3v3 SQUAD'
+        : '⚔️ 2v2 GRID'
       : '🥊 1v1 TAG');
 
   return `
@@ -608,13 +819,14 @@ export function renderBattleTopHudHtml(config: BattleTopHudConfig, state: Battle
           ${state.isPlaying ? '⏸️ หยุด' : '▶️ เล่นต่อ'}
         </button>
         <button type="button" class="btn-hud-action btn-step" id="btn-battle-step" title="ขยับทีละ 1 เทิร์น">
-          ⏭️ ทีละเทิร์น
+          ⏭️ <span class="hud-btn-label">ทีละเทิร์น</span>
         </button>
         <button type="button" class="btn-hud-action btn-restart" id="btn-battle-restart" title="เริ่มการต่อสู้ใหม่">
-          🔄 เริ่มใหม่
+          🔄 <span class="hud-btn-label">เริ่มใหม่</span>
         </button>
-        <button type="button" class="btn-hud-action btn-settings" id="btn-battle-settings" title="ตั้งค่าระบบต่อสู้">
-          ⚙️ ตั้งค่า
+        ${renderBattleHudMuteButtonHtml()}
+        <button type="button" class="btn-hud-action btn-settings" id="btn-battle-settings" title="ตั้งค่าระบบและเสียง">
+          ⚙️ <span class="hud-btn-label">ตั้งค่า</span>
         </button>
         <button type="button" class="btn-hud-action btn-retreat" id="btn-battle-retreat" title="ยอมแพ้หรือออกจากการต่อสู้">
           🏳️ ออก/ยอมแพ้
@@ -640,6 +852,7 @@ export function renderTurnOrderTimelineHtml(
       const elemName = el?.name || item.element;
       const elemColor = el?.color || '#ffd54f';
       const avatar = getFighterAvatarEmoji(item.id, item.element);
+      const spriteSet = getPetSpriteSet(item.id);
       const isActive = activeFighterId ? item.id === activeFighterId : item.isActiveTurn;
       const hpColor = item.hpPct > 50 ? '#66bb6a' : item.hpPct > 20 ? '#ffa726' : '#ef5350';
 
@@ -653,8 +866,9 @@ export function renderTurnOrderTimelineHtml(
           title="${item.name} (${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) • SPD ${item.effectiveSpd} • HP ${item.hpPct}%"
         >
           <div class="t-badge-order-num">#${idx + 1}</div>
-          <div class="t-badge-avatar-wrap">
-            <span class="t-badge-avatar">${avatar}</span>
+          <div class="t-badge-avatar-wrap ${spriteSet ? 'has-pixel-sprite' : ''}">
+            ${spriteSet ? `<img src="${spriteSet.idle}" class="t-badge-sprite-img" alt="${item.name}" />` : ''}
+            <span class="t-badge-avatar" style="${spriteSet ? 'display: none;' : ''}">${avatar}</span>
             <span class="t-badge-elem" style="color: ${elemColor};" title="ธาตุ${elemName}">${elemIcon}</span>
             ${isActive ? '<span class="t-badge-active-pill">เทิร์นนี้</span>' : ''}
           </div>
@@ -760,6 +974,17 @@ export function bindBattleTopHudEvents(
     handlers.onOpenSettings?.();
   });
 
+  // Quick Mute toggle button
+  container.querySelector('#btn-battle-mute-toggle')?.addEventListener('click', e => {
+    e.stopPropagation();
+    audioManager.unlockAudioContext();
+    const isNowMuted = audioManager.toggleMute();
+    syncAudioMuteButtonsInDom(container);
+    if (!isNowMuted) {
+      audioManager.playSfx('sfx_ui_click');
+    }
+  });
+
   // Timeline fighter badges click (e.g. to target enemy or inspect party member)
   container.querySelectorAll<HTMLElement>('.timeline-fighter-badge').forEach(badge => {
     badge.addEventListener('click', () => {
@@ -788,6 +1013,7 @@ export interface FormattedStatusEffect {
   text: string;
   description: string;
   isBuff: boolean;
+  isItemBuff?: boolean;
   duration: number;
   stacks?: number;
 }
@@ -1026,6 +1252,45 @@ export function formatStatusEffectBadge(ef: ActiveEffect): FormattedStatusEffect
         duration: dur,
         stacks,
       };
+    case 'ant_swarm': {
+      const antCount = Math.max(1, Math.min(3, stacks ?? 1));
+      return {
+        type: 'ant_swarm',
+        name: 'ฝูงมดพิทักษ์',
+        icon: '🐜',
+        text: `🐜 ฝูงมด ×${antCount}`,
+        description: `ฝูงมดอัญเชิญ (${antCount}/3 ตัว): มด 1 ตัวจะหายไปทันทีเมื่อสละตนฮีล +10% Max HP หรือพุ่งช่วยโจมตีพลังจิตพร้อมทีม`,
+        isBuff: true,
+        duration: dur,
+        stacks: antCount,
+      };
+    }
+    case 'bee_swarm': {
+      const beeCount = Math.max(1, Math.min(3, stacks ?? 1));
+      return {
+        type: 'bee_swarm',
+        name: 'ฝูงผึ้งพิษ',
+        icon: '🐝',
+        text: `🐝 ฝูงผึ้ง ×${beeCount}`,
+        description: `ฝูงผึ้งอัญเชิญ (${beeCount}/3 ตัว): บินรุมต่อยอัดพิษใส่ศัตรูต่อเนื่อง (ไม่ทำดาเมจตรง) แล้วผึ้งที่ต่อยจะหายไปทันที`,
+        isBuff: true,
+        duration: dur,
+        stacks: beeCount,
+      };
+    }
+    case 'spirit_orb': {
+      const orbCount = Math.max(1, Math.min(4, stacks ?? 1));
+      return {
+        type: 'spirit_orb',
+        name: 'ลูกแก้วจิตวิญญาณ',
+        icon: '🔮',
+        text: `🔮 ลูกแก้ว ×${orbCount}`,
+        description: `สะสมลูกแก้วจิตวิญญาณ (${orbCount}/4 ลูก): เพิ่ม ATK +${orbCount * 5}% (ครบ 4 ลูกมีโอกาสระเบิดพลังจิตใส่ศัตรู)`,
+        isBuff: true,
+        duration: dur,
+        stacks: orbCount,
+      };
+    }
     case 'regen':
       return {
         type: 'regen',
@@ -1077,6 +1342,17 @@ export function formatStatusEffectBadge(ef: ActiveEffect): FormattedStatusEffect
         icon: '💢',
         text: `💢 คลั่งศึก ${dur}T`,
         description: 'เพิ่ม ATK+30%, SPD+20% แต่ลด DEF-20% และ HIT-10',
+        isBuff: true,
+        duration: dur,
+        stacks,
+      };
+    case 'campaign_enrage':
+      return {
+        type: 'campaign_enrage',
+        name: 'โหมดคลั่ง (ATK ×5)',
+        icon: '🩸',
+        text: '🩸 โหมดคลั่ง ∞',
+        description: 'ศัตรูเข้าสู่โหมดคลั่งขีดสุด (เทิร์น ≥ 30): พลังโจมตีเพิ่มขึ้น 5 เท่า (ATK ×5) จนจบการต่อสู้!',
         isBuff: true,
         duration: dur,
         stacks,
@@ -1159,7 +1435,7 @@ export function formatStatusEffectBadge(ef: ActiveEffect): FormattedStatusEffect
         name: 'กายาเหล็ก',
         icon: '🦾',
         text: `🦾 กายาเหล็ก ${dur}T`,
-        description: 'เพิ่ม DEF +50%, ลดดาเมจสุดท้าย 30%, CRI +40%, ลด SPD 50% และป้องกันสตัน/อัมพาต 100% (ไม่ทับซ้อนเกราะอื่น)',
+        description: 'เพิ่ม DEF +50%, ลดดาเมจของผู้ใช้เองลง 30%, CRI +40%, ลด SPD 50% และป้องกันสตัน/อัมพาต 100% (ไม่ทับซ้อนเกราะอื่น)',
         isBuff: true,
         duration: dur,
         stacks,
@@ -1177,6 +1453,54 @@ export function formatStatusEffectBadge(ef: ActiveEffect): FormattedStatusEffect
         stacks,
       };
     }
+    case 'item_buff_fury':
+      return {
+        type: 'item_buff_fury',
+        name: 'ลูกอมเพลิงพยัคฆ์',
+        icon: '🍬🔥',
+        text: `🍬 ATK+15% ${dur}T`,
+        description: 'บัฟจากไอเท็มถือต่อสู้: เพิ่ม ATK +15% และ CRI +8% (พื้นหลังสีทอง-ม่วงแยกจากบัฟสกิล)',
+        isBuff: true,
+        isItemBuff: true,
+        duration: dur,
+        stacks,
+      };
+    case 'item_buff_ironbark':
+      return {
+        type: 'item_buff_ironbark',
+        name: 'ลูกอมศิลาพิทักษ์',
+        icon: '🍬🛡️',
+        text: `🍬 DEF+18% ${dur}T`,
+        description: 'บัฟจากไอเท็มถือต่อสู้: เพิ่ม DEF +18% และ Block +10% (พื้นหลังสีทอง-ม่วงแยกจากบัฟสกิล)',
+        isBuff: true,
+        isItemBuff: true,
+        duration: dur,
+        stacks,
+      };
+    case 'item_buff_zephyr':
+      return {
+        type: 'item_buff_zephyr',
+        name: 'ลูกอมสายลมกรด',
+        icon: '🍬🌪️',
+        text: `🍬 SPD+15% ${dur}T`,
+        description: 'บัฟจากไอเท็มถือต่อสู้: เพิ่ม SPD +15% (พื้นหลังสีทอง-ม่วงแยกจากบัฟสกิล)',
+        isBuff: true,
+        isItemBuff: true,
+        duration: dur,
+        stacks,
+      };
+    case 'item_buff_purity':
+      return {
+        type: 'item_buff_purity',
+        name: 'ใบไม้ชำระมลทิน',
+        icon: '🌿✨',
+        text: `🌿 ต้านสถานะ ${dur}T`,
+        description: 'บัฟจากไอเท็มถือต่อสู้: ต้านทานสถานะผิดปกติทั้งหมด 1 เทิร์น',
+        isBuff: true,
+        isItemBuff: true,
+        duration: dur,
+        stacks,
+      };
     case 'buff_atk': {
       const val = Math.round((ef.value ?? 0) * 100);
       return {
@@ -1340,7 +1664,7 @@ export function formatStatusEffectBadge(ef: ActiveEffect): FormattedStatusEffect
         name: 'บล็อก+',
         icon: '🧱',
         text: `🧱 บล็อก+${val}% ${dur}T`,
-        description: `เพิ่มโอกาสบล็อกลดดาเมจ 50% ขึ้น +${val}%`,
+        description: `เพิ่มโอกาสบล็อก (ลดดาเมจ 35% และกันคริติคอล) ขึ้น +${val}%`,
         isBuff: true,
         duration: dur,
         stacks,
@@ -1373,12 +1697,14 @@ export function renderStatusEffectsListHtml(effects: ActiveEffect[]): string {
   const badges = effects
     .map(ef => {
       const item = formatStatusEffectBadge(ef);
-      const durBadge = item.type === 'curse' || item.duration > 99 ? '<span class="eff-dur">∞</span>' : item.duration > 0 ? `<span class="eff-dur">${item.duration}T</span>` : '';
+      const isPermanent = item.type === 'curse' || item.duration > 99;
+      const durBadge = isPermanent ? '<span class="eff-dur">∞</span>' : item.duration > 0 ? `<span class="eff-dur">${item.duration}T</span>` : '';
+      const durTitle = isPermanent ? 'ถาวร' : `เหลือ ${item.duration} เทิร์น`;
       const stackBadge =
         item.stacks && item.stacks > 1 ? `<span class="eff-stack">x${item.stacks}</span>` : '';
 
       return `
-        <span class="status-effect-badge ${item.isBuff ? 'buff' : 'debuff'}" title="${item.description} (เหลือ ${item.duration} เทิร์น)">
+        <span class="status-effect-badge ${item.isItemBuff ? 'item-buff' : item.isBuff ? 'buff' : 'debuff'}" title="${item.description} (${durTitle})">
           <span class="eff-icon">${item.icon}</span>
           <span class="eff-name">${item.name}</span>
           ${stackBadge}
@@ -1405,10 +1731,17 @@ export function renderOverheadEffectsHtml(effects: ActiveEffect[]): string {
     .map(ef => {
       const item = formatStatusEffectBadge(ef);
       const stackTxt = item.stacks && item.stacks > 1 ? `<span class="ov-eff-stack">x${item.stacks}</span>` : '';
-      const durLabel = item.type === 'curse' || item.duration > 99 ? 'ถาวร' : item.duration > 0 ? `${item.duration} เทิร์น` : '';
+      const isPermanent = item.type === 'curse' || item.duration > 99;
+      const isExpiring = !isPermanent && item.duration === 1;
+      const durTagTxt = isPermanent ? '∞' : item.duration > 0 ? `${item.duration}` : '';
+      const durTagHtml = durTagTxt
+        ? `<span class="ov-eff-dur${isExpiring ? ' expiring' : ''}">${durTagTxt}</span>`
+        : '';
+      const durLabel = isPermanent ? 'ถาวร' : item.duration > 0 ? `${item.duration} เทิร์น` : '';
       const durInfo = durLabel ? ` (เหลือ ${durLabel})` : '';
       const tooltip = `${item.name}${item.stacks && item.stacks > 1 ? ` (x${item.stacks})` : ''}: ${item.description}${durInfo}`;
-      return `<span class="overhead-effect-pill ${item.isBuff ? 'buff' : 'debuff'}" title="${tooltip}"><span class="ov-eff-icon">${item.icon}</span>${stackTxt}</span>`;
+      const expiringCls = isExpiring ? ' is-expiring' : '';
+      return `<span class="overhead-effect-pill ${item.isItemBuff ? 'item-buff' : item.isBuff ? 'buff' : 'debuff'}${expiringCls}" title="${tooltip}"><span class="ov-eff-icon">${item.icon}</span>${stackTxt}${durTagHtml}</span>`;
     })
     .join('');
 }
@@ -1452,6 +1785,7 @@ export function renderPartyMemberCardHtml(
 
   const effectsHtml = renderStatusEffectsListHtml(f.effects);
   const starsDisplay = '⭐'.repeat(Math.max(1, Math.min(5, f.stars)));
+  const spriteSet = getPetSpriteSet(f.id);
 
   return `
     <div 
@@ -1463,8 +1797,9 @@ export function renderPartyMemberCardHtml(
     >
       <!-- Card Header Row: Avatar, Name, Role, Level, Star -->
       <div class="member-header-row">
-        <div class="member-avatar-box" style="border-color: ${elemColor};">
-          <span class="member-avatar-emoji">${avatar}</span>
+        <div class="member-avatar-box ${spriteSet ? 'has-pixel-sprite' : ''}" style="border-color: ${elemColor};">
+          ${spriteSet ? `<img src="${spriteSet.idle}" class="member-avatar-sprite-img" alt="${f.name}" />` : ''}
+          <span class="member-avatar-emoji" style="${spriteSet ? 'display: none;' : ''}">${avatar}</span>
           <span class="member-element-badge" style="background-color: ${elemColor};" title="ธาตุ${elemName}">
             ${elemIcon}
           </span>
@@ -1479,6 +1814,11 @@ export function renderPartyMemberCardHtml(
           </div>
           <div class="member-role-row">
             <span class="member-role-tag">${roleIcon} ${f.role}</span>
+            <span class="card-size-badge size-${(f.size || 'M').toLowerCase()}" title="${getSizeInfo(f.size).description}">${getSizeInfo(f.size).icon} ${f.size || 'M'}</span>
+            ${(() => {
+              const ti = getTribeInfo(f.tribe);
+              return `<span class="card-tribe-badge tribe-${ti.tribe}" title="${ti.name}: ${ti.resonanceDesc}">${ti.icon} ${ti.shortName}</span>`;
+            })()}
             <span class="member-level-tag">Lv.${f.level}</span>
             <span class="member-stars-tag" title="${f.stars} ดาว">${starsDisplay}</span>
           </div>
@@ -1492,12 +1832,13 @@ export function renderPartyMemberCardHtml(
           <div class="bar-label-row">
             <span class="bar-name">❤️ HP</span>
             <span class="bar-nums">
-              <strong>${Math.round(f.hp)}</strong> / ${Math.round(f.maxHp)}
+              <strong>${clampDisplayHp(f.hp)}</strong> / ${clampDisplayHp(f.maxHp)}
               <span class="shield-num" style="${f.shield > 0 ? '' : 'display: none;'}">+🛡️${Math.round(f.shield)}</span>
               <span class="pct-num">(${hpPct}%)</span>
             </span>
           </div>
           <div class="bar-track hp-track">
+            <div class="bar-fill hp-ghost-fill" style="width: ${hpPct}%;"></div>
             <div class="bar-fill hp-fill" style="width: ${hpPct}%; background-color: ${hpColor};"></div>
             <div class="bar-fill shield-fill" style="width: ${shieldPct}%; ${f.shield > 0 ? '' : 'display: none;'}"></div>
           </div>
@@ -1628,7 +1969,51 @@ export interface BattleArenaConfig {
   activeFighterId?: string;
   announcementText?: string;
   roundOrTurn?: number;
+  maxRoundsOrTurns?: number;
   showBackup?: boolean;
+  chapter?: number;
+  stageId?: string | null;
+  dungeonId?: string | null;
+  isBossRush?: boolean;
+  bossRushTotalDamage?: number;
+  bossRushPhase?: 1 | 2 | 3;
+  teamAResonance?: TribeResonanceBonus | null;
+  teamBResonance?: TribeResonanceBonus | null;
+}
+
+/**
+ * เรนเดอร์ลูกแก้ววิญญาณที่ลอยโคจรรอบตัวพญาจิ้งจอกเก้าหาง (Nine-Tailed Fox: Psionic Spirit Orbs)
+ * - 0 stack : ลูกแก้ววิญญาณจางๆ 1 ดวงลอยคลอใกล้ตัว (Dormant Wisp)
+ * - 1–2 stack: ลูกแก้ววิญญาณเรืองแสง 1–2 ดวงโคจรรอบตัวอย่างสมจริง
+ * - 3 stack : ครบ 3 ดวงเต็มกำลัง (Full Charge) โคจรเร็วขึ้นพร้อมออร่าสีทอง-ม่วงก่อนระเบิด!
+ */
+export function renderFoxSpiritOrbsHtml(
+  fighterId: string,
+  effects?: ActiveEffect[],
+  isKo?: boolean
+): string {
+  if (fighterId !== 'nine_tailed_fox' || isKo) return '';
+  const orbEf = (effects || []).find(e => e.type === 'spirit_orb');
+  const orbCount = Math.min(3, Math.max(0, orbEf?.stacks || 0));
+
+  if (orbCount === 0) {
+    return `
+      <div class="fox-spirit-orbs-orbit is-dormant" data-orb-count="0" aria-hidden="true">
+        <span class="fox-spirit-orb orb-dormant"><span class="orb-core"></span></span>
+      </div>
+    `;
+  }
+
+  const orbsHtml = Array.from({ length: orbCount }, (_, idx) => {
+    const n = idx + 1;
+    return `<span class="fox-spirit-orb orb-slot-${n}"><span class="orb-core"></span><span class="orb-tail"></span></span>`;
+  }).join('');
+
+  return `
+    <div class="fox-spirit-orbs-orbit is-charged-${orbCount}${orbCount >= 3 ? ' is-full-charge' : ''}" data-orb-count="${orbCount}" aria-hidden="true">
+      ${orbsHtml}
+    </div>
+  `;
 }
 
 /**
@@ -1641,6 +2026,8 @@ export function renderArenaUnitHtml(
     isTargeted?: boolean;
     isActiveTurn?: boolean;
     isCompact?: boolean;
+    isBossRushTitan?: boolean;
+    gridRow?: GridRow;
   } = {}
 ): string {
   const avatar = getFighterAvatarEmoji(f.id, f.element);
@@ -1648,59 +2035,124 @@ export function renderArenaUnitHtml(
   const elemIcon = el?.icon || '✨';
   const elemColor = el?.color || '#ffd54f';
 
-  const hpPct = Math.max(0, Math.min(100, Math.round((f.hp / Math.max(1, f.maxHp)) * 100)));
+  const isTitanBoss = Boolean(opts.isBossRushTitan || f.maxHp >= 99_999_999);
+  const hpPct = isTitanBoss ? 100 : Math.max(0, Math.min(100, Math.round((f.hp / Math.max(1, f.maxHp)) * 100)));
+  const spPct = Math.max(0, Math.min(100, Math.round((f.sp / Math.max(1, f.maxSp)) * 100)));
   const shieldPct = Math.max(0, Math.min(100, Math.round((f.shield / Math.max(1, f.maxHp)) * 100)));
   const hpColor = hpPct > 50 ? '#4caf50' : hpPct > 20 ? '#ffa726' : '#ef5350';
 
   const isPlayer = f.side === 'A';
   const sideClass = isPlayer ? 'side-player' : 'side-enemy';
+  const spriteSet = getPetSpriteSet(f.id);
+  const hasSprite = Boolean(spriteSet);
+  const spriteClass = hasSprite ? 'has-pixel-sprite' : '';
   const activeTurnClass = opts.isActiveTurn ? 'active-turn' : '';
   const backupClass = opts.isBackup || f.isBackup ? 'is-backup' : '';
   const koClass = f.isKo ? 'is-ko' : '';
   const compactClass = opts.isCompact ? 'compact' : '';
+  const titanClass = isTitanBoss && !isPlayer ? 'is-boss-rush-titan' : '';
+  const enragedClass = (f.effects || []).some(e => e.type === 'campaign_enrage') ? 'is-enraged' : '';
   const overheadEffectsHtml = renderOverheadEffectsHtml(f.effects);
+  const statusVisuals = resolvePersistentStatusVisuals(f.effects, f.isKo);
+  const unitLv = Math.max(1, Math.round(f.level || 1));
 
   return `
     <div 
-      class="arena-unit-box ${sideClass} ${activeTurnClass} ${backupClass} ${koClass} ${compactClass}"
+      class="arena-unit-box ${sideClass} ${spriteClass} ${activeTurnClass} ${backupClass} ${koClass} ${compactClass} ${titanClass} ${enragedClass} unit-size-${(f.size || 'M').toLowerCase()}"
       id="${opts.isBackup ? `box-unit-${f.side}-backup` : `box-unit-${f.side}`}"
       data-fighter-id="${f.id}"
       data-side="${f.side}"
+      data-size="${f.size || 'M'}"
+      data-status-body="${statusVisuals.bodyStatus || ''}"
       role="button"
       tabindex="0"
-      title="${f.name} (${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) • HP: ${Math.round(f.hp)}/${Math.round(f.maxHp)}"
+      title="${f.name} (Lv.${unitLv} • ${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) [ขนาด: ${getSizeInfo(f.size).label}] • HP: ${isTitanBoss ? '∞ (อมตะ)' : `${clampDisplayHp(f.hp)}/${clampDisplayHp(f.maxHp)}`} • SP: ${Math.round(f.sp)}/${Math.round(f.maxSp)}"
     >
       <div class="floating-layer float-layer" id="float-layer-${f.side}${opts.isBackup ? '-backup' : ''}"></div>
+      <div class="damage-pop-layer" id="dmg-layer-${f.side}${opts.isBackup ? '-backup' : ''}"></div>
       
-      <!-- Overhead Status & Floating HP Bar Above Character -->
+      <!-- Overhead Status, Level Circle & Floating HP/SP Bars Above Character -->
       <div class="unit-overhead-bar-wrap">
         <div class="unit-overhead-effects" id="overhead-effects-${f.side}${opts.isBackup ? '-backup' : ''}">${overheadEffectsHtml}</div>
-        <div class="unit-overhead-hp-bar">
-          <div class="overhead-hp-fill" style="width: ${hpPct}%; background-color: ${hpColor};"></div>
-          <div class="overhead-shield-fill" style="width: ${shieldPct}%; ${f.shield > 0 ? '' : 'display: none;'}"></div>
+        <div class="unit-overhead-hud-row">
+          <span class="unit-overhead-lv-circle" title="เลเวล ${unitLv}">${unitLv}</span>
+          <div class="unit-overhead-bars-stack">
+            <div class="unit-overhead-hp-bar">
+              <div class="overhead-hp-ghost" style="width: ${hpPct}%;"></div>
+              <div class="overhead-hp-fill" style="width: ${hpPct}%; background-color: ${hpColor};"></div>
+              <div class="overhead-shield-fill" style="width: ${shieldPct}%; ${f.shield > 0 ? '' : 'display: none;'}"></div>
+            </div>
+            <div class="unit-overhead-sp-bar" title="SP: ${Math.round(f.sp)}/${Math.round(f.maxSp)}">
+              <div class="overhead-sp-fill" style="width: ${spPct}%;"></div>
+            </div>
+          </div>
+          ${(() => {
+            const ti = getTribeInfo(f.tribe);
+            return `<span class="unit-tribe-mini-badge unit-overhead-tribe-badge tribe-${ti.tribe}" title="${ti.name}: ${ti.resonanceDesc}">${ti.icon}</span>`;
+          })()}
         </div>
         <div class="unit-overhead-hp-text">
-          <span class="hp-icon">❤️</span><span class="hp-val">${Math.round(f.hp)}</span><span class="hp-slash">/</span><span class="hp-max">${Math.round(f.maxHp)}</span>
+          <span class="hp-icon">❤️</span><span class="hp-val">${isTitanBoss ? '∞' : clampDisplayHp(f.hp)}</span><span class="hp-slash">/</span><span class="hp-max">${isTitanBoss ? '∞' : clampDisplayHp(f.maxHp)}</span>
           <span class="shield-badge" style="${f.shield > 0 ? '' : 'display: none;'}">+🛡️${Math.round(f.shield)}</span>
         </div>
       </div>
 
-      <!-- Avatar & Sprite Area -->
-      <div class="unit-sprite-frame" style="border-color: ${elemColor};">
-        <span class="unit-sprite-emoji">${avatar}</span>
+      <!-- Avatar & Sprite Area (ตัดกรอบออกเมื่อมีภาพสไปรต์ 3D มิติสมจริง) -->
+      <div class="unit-sprite-frame ${spriteClass}" style="${hasSprite ? 'border: none; background: transparent;' : `border-color: ${elemColor};`}">
+        ${
+          (() => {
+            if (!spriteSet) return `<span class="unit-sprite-emoji">${avatar}</span>`;
+            return `
+              <img
+                src="${spriteSet.idle}"
+                data-idle-src="${spriteSet.idle}"
+                data-attack-src="${spriteSet.attack}"
+                data-hit-src="${spriteSet.hit}"
+                class="unit-sprite-img pose-idle"
+                alt="${f.name}"
+              />
+              <span class="unit-sprite-emoji" style="display: none;">${avatar}</span>
+            `;
+          })()
+        }
+        <div class="unit-status-loop-host" data-status-sig="${statusVisuals.signature}">${renderPersistentStatusLayerHtml(f.effects, f.isKo)}</div>
+        <div class="fox-spirit-orbs-host">${renderFoxSpiritOrbsHtml(f.id, f.effects, f.isKo)}</div>
         <span class="unit-elem-badge" style="background-color: ${elemColor};" title="ธาตุ${el?.name || f.element}">${elemIcon}</span>
-        ${f.isKo ? '<span class="ko-skull-stamp">💀</span>' : ''}
-      </div>
-
-      <!-- Unit Footer Info Tag -->
-      <div class="unit-footer-tag">
-        <div class="unit-name-label">${f.name}</div>
+        <span class="unit-size-mini-badge size-${(f.size || 'M').toLowerCase()}" title="${getSizeInfo(f.size).description}">${getSizeInfo(f.size).icon} ${f.size || 'M'}</span>
+        <span class="ko-skull-stamp" aria-label="พ่ายแพ้">💀</span>
       </div>
 
       ${f.roleAffinityActive ? '<div class="unit-affinity-pill">✨ ยืนถูกตำแหน่ง</div>' : ''}
       ${opts.isBackup || f.isBackup ? '<div class="unit-backup-pill">🔄 สำรอง</div>' : ''}
+      ${
+        opts.gridRow
+          ? (() => {
+              const rowCode = opts.gridRow === 'front' ? 'F' : opts.gridRow === 'mid' ? 'M' : 'B';
+              const rowTitle =
+                opts.gridRow === 'front'
+                  ? 'ตำแหน่งยืน: แถวหน้า (Front)'
+                  : opts.gridRow === 'mid'
+                  ? 'ตำแหน่งยืน: แถวกลาง (Mid)'
+                  : 'ตำแหน่งยืน: แถวหลัง (Back)';
+              return `<div class="unit-row-foot-tag row-${opts.gridRow}" title="${rowTitle}">${rowCode}</div>`;
+            })()
+          : ''
+      }
     </div>
   `;
+}
+
+/**
+ * เลือกตัวละครที่ยืนอยู่ตำแหน่งหน้าสนาม (ถ้าทุกตัวในทีมหมดสภาพให้ค้างอยู่ที่ตัวล่าสุดที่ยืนสู้ ไม่ย้อนกลับไปตัวแรก)
+ */
+function selectFrontArenaFighter(fighters: BattleFighterViewData[]): BattleFighterViewData | undefined {
+  return (
+    fighters.find(f => !f.isBackup && !f.isKo) ||
+    fighters.find(f => f.isActive && !f.isKo) ||
+    fighters.find(f => f.isActive) ||
+    fighters.find(f => !f.isBackup) ||
+    fighters[0]
+  );
 }
 
 /**
@@ -1714,11 +2166,11 @@ export function render1v1ArenaHtml(
   showBackup = false
 ): string {
   // ตัวหลัก vs ตัวสำรองฝั่งเรา
-  const playerActive = party.find(f => !f.isBackup && !f.isKo) || party[0];
+  const playerActive = selectFrontArenaFighter(party);
   const playerBackup = party.find(f => f !== playerActive);
 
   // ตัวหลัก vs ตัวสำรองฝั่งศัตรู
-  const enemyActive = enemies.find(f => !f.isBackup && !f.isKo) || enemies[0];
+  const enemyActive = selectFrontArenaFighter(enemies);
   const enemyBackup = enemies.find(f => f !== enemyActive);
 
   const isPlayerActiveTurn = activeId ? playerActive?.id === activeId : playerActive?.isActive;
@@ -1754,12 +2206,6 @@ export function render1v1ArenaHtml(
         </div>
       </div>
 
-      <!-- Center VS Zone -->
-      <div class="arena-clash-zone">
-        <div class="clash-vs-emblem">VS</div>
-        <span class="clash-mode-tag">1v1 TAG RELAY</span>
-      </div>
-
       <!-- Enemy Side 1v1 -->
       <div class="arena-1v1-squad-zone side-enemy">
         <div class="squad-fighters-wrap">
@@ -1792,110 +2238,105 @@ export function render1v1ArenaHtml(
 }
 
 /**
- * เรนเดอร์สนามประลองโหมด 2v2 Tactical Grid (กระดานจัดทัพ 3x3)
+ * เรนเดอร์สนามประลองโหมด 2v2 Side-View RPG Formation (สไตล์ Final Fantasy / RPG Maker)
+ * คำนวณความลึกหน้า-กลาง-หลัง และมิติบน-ล่างบนลานหินประลองโดยไม่แสดงบล็อกตารางว่าง
  */
 export function render2v2GridArenaHtml(
   party: BattleFighterViewData[],
   enemies: BattleFighterViewData[],
   activeId?: string,
-  state?: BattleViewState
+  _state?: BattleViewState,
+  isBossRush = false
 ): string {
-  const lanes = [0, 1, 2]; // 0=บน, 1=กลาง, 2=ล่าง
-  const laneNames = ['เลนบน', 'เลนกลาง', 'เลนล่าง'];
-
-  // Columns สำหรับ Player A: 'back' -> 'mid' -> 'front' (หันหน้าเข้าหา VS)
-  const playerColumns: GridRow[] = ['back', 'mid', 'front'];
-  const playerColLabels: Record<GridRow, string> = {
-    back: 'แถวหลัง (Back)',
-    mid: 'แถวกลาง (Mid)',
-    front: 'แนวหน้า (Front) ➔',
+  const getRowOrderForSide = (row: GridRow, side: CombatSide): number => {
+    // ทีมผู้เล่น (ซ้าย): ยืนเรียงจากซ้ายไปขวา = back (0) -> mid (1) -> front (2 ใกล้กลางสนาม)
+    // ทีมศัตรู (ขวา): ยืนเรียงจากซ้ายไปขวา = front (0 ใกล้กลางสนาม) -> mid (1) -> back (2)
+    if (side === 'A') {
+      return row === 'back' ? 0 : row === 'mid' ? 1 : 2;
+    }
+    return row === 'front' ? 0 : row === 'mid' ? 1 : 2;
   };
 
-  // Columns สำหรับ Enemy B: 'front' -> 'mid' -> 'back' (หันหน้าเข้าหา VS)
-  const enemyColumns: GridRow[] = ['front', 'mid', 'back'];
-  const enemyColLabels: Record<GridRow, string> = {
-    front: '⬅ แนวหน้า (Front)',
-    mid: 'แถวกลาง (Mid)',
-    back: 'แถวหลัง (Back)',
-  };
-
-  const renderBoardGrid = (
+  const renderSquadFormation = (
     fighters: BattleFighterViewData[],
-    columns: GridRow[],
-    colLabels: Record<GridRow, string>,
     side: CombatSide
   ) => {
+    const withCoords = fighters.map((fighter, origIdx) => {
+      const row: GridRow = fighter.pos?.row || (origIdx === 0 ? 'front' : 'back');
+      const lane: number = typeof fighter.pos?.col === 'number' ? fighter.pos.col : origIdx;
+      return { fighter, origIdx, row, lane };
+    });
+
+    // จัดลำดับความลึกแนวตั้ง (ตัวที่อยู่เลนบนกว่าจะได้ depthOrder = 0 ยืนเยื้องด้านบนของลานหิน)
+    const byVerticalLane = [...withCoords].sort((a, b) => {
+      if (a.lane !== b.lane) return a.lane - b.lane;
+      return a.origIdx - b.origIdx;
+    });
+    const depthMap = new Map<number, number>();
+    byVerticalLane.forEach((item, depthIdx) => {
+      depthMap.set(item.origIdx, depthIdx);
+    });
+
+    // จัดลำดับแนวนอนซ้าย->ขวา เพื่อให้ตัวแนวหน้า (front) ยืนก้าวชิดจุดปะทะตรงกลางเสมอ
+    const ordered = [...withCoords].sort((a, b) => {
+      const rA = getRowOrderForSide(a.row, side);
+      const rB = getRowOrderForSide(b.row, side);
+      if (rA !== rB) return rA - rB;
+      const dA = depthMap.get(a.origIdx) ?? 0;
+      const dB = depthMap.get(b.origIdx) ?? 0;
+      return side === 'A' ? dA - dB : dB - dA;
+    });
+
     return `
       <div class="tactical-grid-board side-${side === 'A' ? 'player' : 'enemy'}">
-        ${columns
-          .map(
-            row => `
-          <div class="tactical-grid-col col-${row}">
-            <div class="grid-col-header ${row === 'front' ? 'frontline-header' : ''}">
-              ${colLabels[row]}
-            </div>
-            <div class="grid-cells-col">
-              ${lanes
-                .map(lane => {
-                  const fighter =
-                    fighters.find(f => {
-                      if (f.pos) {
-                        return f.pos.row === row && f.pos.col === lane;
-                      }
-                      return false;
-                    }) ||
-                    (row === 'front' && lane === 0 && fighters[0] && !fighters[0].pos
-                      ? fighters[0]
-                      : undefined);
-
-                  if (fighter) {
-                    const isActiveTurn = activeId ? fighter.id === activeId : false;
-                    return `
-                    <div class="tactical-grid-cell occupied-cell" data-row="${row}" data-lane="${lane}">
-                      ${renderArenaUnitHtml(fighter, {
-                        isActiveTurn,
-                        isCompact: true,
-                      })}
-                    </div>
-                  `;
-                  }
-
-                  return `
-                  <div class="tactical-grid-cell vacant-cell" data-row="${row}" data-lane="${lane}">
-                    <span class="cell-lane-tag">${laneNames[lane]}</span>
-                    <span class="cell-vacancy-hint">${
-                      row === 'front' ? '🛡️ แนวหน้า' : row === 'mid' ? '⚡ กลาง' : '💚 หลัง'
-                    }</span>
-                  </div>
-                `;
-                })
-                .join('')}
-            </div>
-          </div>
-        `
-          )
+        ${ordered
+          .map(item => {
+            const { fighter, row, lane, origIdx } = item;
+            const depthIdx = depthMap.get(origIdx) ?? 0;
+            const depthClass =
+              fighters.length >= 3
+                ? depthIdx === 0
+                  ? 'depth-upper'
+                  : depthIdx === 1
+                  ? 'depth-middle'
+                  : 'depth-lower'
+                : depthIdx === 0
+                ? 'depth-upper'
+                : 'depth-lower';
+            const isActiveTurn = activeId ? fighter.id === activeId : Boolean(fighter.isActive);
+            return `
+              <div
+                class="tactical-grid-cell occupied-cell formation-slot slot-${depthIdx} ${depthClass} row-${row} lane-${lane}"
+                data-row="${row}"
+                data-lane="${lane}"
+                data-slot="${depthIdx}"
+              >
+                ${renderArenaUnitHtml(fighter, {
+                  isActiveTurn,
+                  isCompact: false,
+                  isBossRushTitan: isBossRush && side === 'B',
+                  gridRow: row,
+                })}
+              </div>
+            `;
+          })
           .join('')}
       </div>
     `;
   };
 
-  const playerBoardHtml = renderBoardGrid(party, playerColumns, playerColLabels, 'A');
-  const enemyBoardHtml = renderBoardGrid(enemies, enemyColumns, enemyColLabels, 'B');
+  const is3v3Formation = party.length >= 3 || enemies.length >= 3;
+  const playerBoardHtml = renderSquadFormation(party, 'A');
+  const enemyBoardHtml = renderSquadFormation(enemies, 'B');
 
   return `
-    <div class="arena-2v2-grid-layout">
-      <!-- Player Board (Left) -->
+    <div class="arena-2v2-grid-layout${is3v3Formation ? ' is-3v3-formation' : ''}">
+      <!-- Player Formation (Left) -->
       <div class="arena-grid-squad-box side-player">
         ${playerBoardHtml}
       </div>
 
-      <!-- Center VS Emblem -->
-      <div class="arena-clash-zone grid-clash">
-        <div class="clash-vs-emblem">VS</div>
-        <span class="clash-mode-tag">2v2 GRID</span>
-      </div>
-
-      <!-- Enemy Board (Right) -->
+      <!-- Enemy Formation (Right) -->
       <div class="arena-grid-squad-box side-enemy">
         ${enemyBoardHtml}
       </div>
@@ -1914,22 +2355,32 @@ export function renderBattleArenaHtml(
 
   let fieldContentHtml = '';
   if (mode === '2v2_grid') {
-    fieldContentHtml = render2v2GridArenaHtml(party, enemies, activeFighterId, state);
+    fieldContentHtml = render2v2GridArenaHtml(party, enemies, activeFighterId, state, Boolean(config.isBossRush));
   } else {
     fieldContentHtml = render1v1ArenaHtml(party, enemies, activeFighterId, state, showBackup ?? false);
   }
 
+  const bossRushBannerHtml = config.isBossRush
+    ? `
+      <div class="boss-rush-live-banner" id="boss-rush-live-banner">
+        <span>🔥 <strong>BOSS RUSH</strong> • บอส: ${enemies[0]?.name || '-'}</span>
+        <span>⚔️ รอบ: <strong id="br-live-round">${config.roundOrTurn ?? 0}/${config.maxRoundsOrTurns ?? 10}</strong> (Phase <strong id="br-live-phase">${config.bossRushPhase ?? 1}</strong>)</span>
+        <span>💥 ดาเมจสะสม: <strong id="br-live-dmg">${Math.round(config.bossRushTotalDamage ?? 0).toLocaleString()}</strong></span>
+      </div>
+    `
+    : '';
+
   const announcementHtml = winner
     ? `
-      <div class="arena-winner-banner ${
+      <div class="arena-winner-banner is-compact-pill ${
         winner === 'A' ? 'winner-player' : winner === 'B' ? 'winner-enemy' : 'winner-draw'
       }">
         ${
           winner === 'A'
-            ? '🏆 ชัยชนะเป็นของผู้เล่น! (VICTORY)'
+            ? '🏆 ชัยชนะ! (VICTORY)'
             : winner === 'B'
-            ? '💀 พ่ายแพ้ต่อศัตรู! (DEFEAT)'
-            : '🤝 เสมอกัน! (DRAW)'
+            ? '💀 พ่ายแพ้ (DEFEAT)'
+            : '🤝 เสมอ (DRAW)'
         }
       </div>
     `
@@ -1937,10 +2388,32 @@ export function renderBattleArenaHtml(
     ? `<div class="arena-announcement-pill">${announcementText}</div>`
     : '';
 
+  const chapter = resolveArenaChapter(config, state);
+  const bgUrl = getArenaBackgroundUrl(chapter, config.dungeonId);
+  const { teamAResonance, teamBResonance } = config;
+  const resonanceHudHtml =
+    mode === '2v2_grid' && (teamAResonance || teamBResonance)
+      ? `
+        <div class="arena-resonance-hud">
+          ${teamAResonance ? `<div class="arena-res-pill side-a ${teamAResonance.mode === 'same_tribe' ? 'is-same' : 'is-mixed'}" title="${teamAResonance.description}">${teamAResonance.icon} <strong>ทีมเรา:</strong> ${teamAResonance.title} (${teamAResonance.description})</div>` : '<span></span>'}
+          ${teamBResonance ? `<div class="arena-res-pill side-b ${teamBResonance.mode === 'same_tribe' ? 'is-same' : 'is-mixed'}" title="${teamBResonance.description}">${teamBResonance.icon} <strong>ศัตรู:</strong> ${teamBResonance.title}</div>` : '<span></span>'}
+        </div>
+      `
+      : '';
+
+  const sceneryClass = config.dungeonId
+    ? `is-dungeon-bg dungeon-${config.dungeonId}`
+    : `chapter-${chapter}`;
+
   return `
-    <main class="battle-arena-stage" data-mode="${mode}" id="arena-stage">
-      <div class="arena-background-scenery"></div>
+    <main class="battle-arena-stage${config.isBossRush ? ' is-boss-rush-stage' : ''}" data-mode="${mode}" data-chapter="${chapter}"${config.dungeonId ? ` data-dungeon="${config.dungeonId}"` : ''} id="arena-stage">
+      <div class="arena-background-scenery ${sceneryClass}" data-bg="${bgUrl}" style="--arena-bg-url: url('${bgUrl}');"></div>
+      <canvas id="arena-combat-canvas" class="arena-combat-canvas"></canvas>
       <div class="arena-floating-layer" id="arena-floating-layer"></div>
+      <div class="arena-wand-fx-layer" id="arena-wand-fx-layer" aria-hidden="true"></div>
+
+      ${resonanceHudHtml}
+      ${bossRushBannerHtml}
 
       <!-- Banner announcement area -->
       <div class="arena-announcement-banner" id="banner-area">
@@ -1964,6 +2437,83 @@ export function createFloatingTextHtml(
   side: CombatSide
 ): string {
   return `<div class="floating-combat-text float-${type} side-${side}">${text}</div>`;
+}
+
+const WAND_FX_NOTES: ReadonlyArray<{
+  symbol: string;
+  leftPct: number;
+  delaySec: number;
+  durationSec: number;
+  sizePx: number;
+  driftPx: number;
+}> = [
+  { symbol: '♪', leftPct: 6, delaySec: 0.0, durationSec: 3.6, sizePx: 22, driftPx: 18 },
+  { symbol: '♫', leftPct: 14, delaySec: 1.1, durationSec: 4.1, sizePx: 26, driftPx: -20 },
+  { symbol: '♬', leftPct: 22, delaySec: 0.5, durationSec: 3.8, sizePx: 20, driftPx: 15 },
+  { symbol: '♩', leftPct: 31, delaySec: 2.0, durationSec: 4.3, sizePx: 19, driftPx: -14 },
+  { symbol: '♪', leftPct: 40, delaySec: 1.4, durationSec: 3.9, sizePx: 21, driftPx: 22 },
+  { symbol: '♫', leftPct: 50, delaySec: 0.3, durationSec: 4.2, sizePx: 24, driftPx: -18 },
+  { symbol: '♬', leftPct: 60, delaySec: 1.8, durationSec: 3.7, sizePx: 22, driftPx: 16 },
+  { symbol: '♪', leftPct: 69, delaySec: 0.9, durationSec: 4.0, sizePx: 25, driftPx: -22 },
+  { symbol: '♩', leftPct: 78, delaySec: 2.3, durationSec: 3.8, sizePx: 20, driftPx: 14 },
+  { symbol: '♫', leftPct: 86, delaySec: 0.6, durationSec: 4.4, sizePx: 26, driftPx: -16 },
+  { symbol: '♬', leftPct: 93, delaySec: 1.6, durationSec: 3.5, sizePx: 23, driftPx: -20 },
+  { symbol: '✨', leftPct: 18, delaySec: 2.5, durationSec: 3.4, sizePx: 16, driftPx: 12 },
+  { symbol: '✨', leftPct: 82, delaySec: 1.3, durationSec: 3.6, sizePx: 16, driftPx: -12 },
+  { symbol: '♪', leftPct: 45, delaySec: 2.8, durationSec: 4.1, sizePx: 19, driftPx: 18 },
+];
+
+/**
+ * ซิงก์เอฟเฟคตัวโน้ตล่องลอย & ป้ายบทเพลงไม้กายสิทธิ์บนหน้าสังเวียนต่อสู้ (#arena-wand-fx-layer)
+ * แสดงอัตโนมัติระหว่างที่ activeTurnsLeft > 0 และค่อยๆ จางหายเมื่อหมดเทิร์นหรือจบไฟต์
+ */
+export function syncArenaWandVisualEffect(wandState: ActiveWandBattleState | null | undefined): void {
+  const layer = document.getElementById('arena-wand-fx-layer');
+  if (!layer) return;
+
+  if (!wandState || wandState.activeTurnsLeft <= 0) {
+    if (layer.classList.contains('is-active')) {
+      layer.classList.remove('is-active', 'is-prism');
+      layer.removeAttribute('data-wand-id');
+    }
+    return;
+  }
+
+  const def = getWandDef(wandState.wandId);
+  if (!def) {
+    layer.classList.remove('is-active', 'is-prism');
+    return;
+  }
+
+  const prevWandId = layer.getAttribute('data-wand-id');
+  layer.style.setProperty('--wand-fx-color', def.accentColor);
+  layer.classList.toggle('is-prism', def.id === 'elemental_prism');
+
+  if (prevWandId !== def.id || !layer.querySelector('.wand-fx-notes-field')) {
+    layer.setAttribute('data-wand-id', def.id);
+    const notesHtml = WAND_FX_NOTES.map(
+      (n) =>
+        `<span class="wand-fx-note" style="left:${n.leftPct}%;font-size:${n.sizePx}px;animation-delay:${n.delaySec}s;animation-duration:${n.durationSec}s;--note-drift:${n.driftPx}px;">${n.symbol}</span>`
+    ).join('');
+
+    layer.innerHTML = `
+      <div class="wand-fx-aura-border"></div>
+      <div class="wand-fx-notes-field">${notesHtml}</div>
+      <div class="wand-fx-active-pill">
+        ${renderWandIconHtml(def.id, 'wand-fx-pill-img')}
+        <span class="wand-fx-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="wand-fx-pill-name">${def.commandName}</span>
+        <span class="wand-fx-pill-turns" id="wand-fx-pill-turns">เหลือ ${wandState.activeTurnsLeft} เทิร์น</span>
+      </div>
+    `;
+  } else {
+    const turnsEl = layer.querySelector<HTMLElement>('#wand-fx-pill-turns');
+    if (turnsEl) {
+      turnsEl.textContent = `เหลือ ${wandState.activeTurnsLeft} เทิร์น`;
+    }
+  }
+
+  layer.classList.add('is-active');
 }
 
 export interface BattleArenaHandlers {
@@ -2050,6 +2600,7 @@ export function renderTargetInfoPanelHtml(
     const elemName = el?.name || target.element;
     const elemColor = el?.color || '#ffd54f';
     const roleIcon = getRoleIcon(target.role);
+    const sizeInfo = getSizeInfo(target.size);
 
     const hpPct = Math.max(
       0,
@@ -2078,12 +2629,14 @@ export function renderTargetInfoPanelHtml(
       statePill = '<span class="fighter-status-pill pill-active">🟢 ในสนาม</span>';
     }
 
+    const targetSpriteSet = getPetSpriteSet(target.id);
     contentHtml = `
       <div class="target-card-body">
         <!-- Target Header: Avatar, Name, Rarity, Role -->
         <div class="target-header-row">
-          <div class="target-avatar-frame" style="border-color: ${elemColor};">
-            <span class="target-avatar-emoji">${avatar}</span>
+          <div class="target-avatar-frame ${targetSpriteSet ? 'has-pixel-sprite' : ''}" style="border-color: ${elemColor};">
+            ${targetSpriteSet ? `<img src="${targetSpriteSet.idle}" class="target-avatar-sprite-img" alt="${target.name}" />` : ''}
+            <span class="target-avatar-emoji" style="${targetSpriteSet ? 'display: none;' : ''}">${avatar}</span>
             <span class="target-elem-badge" style="background-color: ${elemColor};" title="ธาตุ${elemName}">${elemIcon}</span>
             ${target.isKo ? '<span class="target-ko-overlay">💀</span>' : ''}
           </div>
@@ -2095,6 +2648,8 @@ export function renderTargetInfoPanelHtml(
             </div>
             <div class="target-role-line">
               <span class="target-role-tag">${roleIcon} ${target.role}</span>
+              <span class="target-size-tag size-${(target.size || 'M').toLowerCase()}" title="${sizeInfo.description}">${sizeInfo.icon} ${sizeInfo.label}</span>
+              ${getTribeInfo(target.tribe).badgeHtml}
               <span class="target-lvl-tag">Lv.${target.level}</span>
               <span class="target-stars-tag">${starsDisplay}</span>
             </div>
@@ -2111,12 +2666,13 @@ export function renderTargetInfoPanelHtml(
             <div class="bar-label-row">
               <span class="bar-name">❤️ HP</span>
               <span class="bar-nums">
-                <strong>${Math.round(target.hp)}</strong> / ${Math.round(target.maxHp)}
+                <strong>${clampDisplayHp(target.hp)}</strong> / ${clampDisplayHp(target.maxHp)}
                 <span class="shield-num" style="${target.shield > 0 ? '' : 'display: none;'}">+🛡️${Math.round(target.shield)}</span>
                 <span class="pct-num">(${hpPct}%)</span>
               </span>
             </div>
             <div class="bar-track hp-track">
+              <div class="bar-fill hp-ghost-fill" style="width: ${hpPct}%;"></div>
               <div class="bar-fill hp-fill" style="width: ${hpPct}%; background-color: ${hpColor};"></div>
               <div class="bar-fill shield-fill" style="width: ${shieldPct}%; ${target.shield > 0 ? '' : 'display: none;'}"></div>
             </div>
@@ -2317,7 +2873,7 @@ export function renderCombatLogPanelHtml(
         <div class="log-header-actions">
           <button type="button" class="btn-clear-log" id="btn-clear-log" title="ล้างข้อความ">🗑️</button>
           <button type="button" class="btn-panel-toggle" id="btn-toggle-log-panel" title="พับ/ขยายแผงบันทึก">
-            ${state.isLogPanelCollapsed ? '▲' : '▼'}
+            ${state.isLogPanelCollapsed ? '◀' : '▶'}
           </button>
         </div>
       </div>
@@ -2393,7 +2949,7 @@ export function bindTargetAndLogEvents(
     const logBox = container.querySelector('#combat-log-panel-box');
     logBox?.classList.toggle('collapsed', battleViewState.isLogPanelCollapsed);
     if (toggleLogBtn) {
-      toggleLogBtn.textContent = battleViewState.isLogPanelCollapsed ? '▲' : '▼';
+      toggleLogBtn.textContent = battleViewState.isLogPanelCollapsed ? '◀' : '▶';
     }
     handlers.onToggleLogPanel?.(battleViewState.isLogPanelCollapsed);
   });
@@ -2445,13 +3001,11 @@ export function renderSkillSlotHtml(
   slotIndex: number,
   activeHero: BattleFighterViewData | null
 ): string {
-  const hotkey = slotIndex + 1;
   const sk = getSkillInfo(skillId);
 
   if (!sk) {
     return `
       <div class="skill-hotbar-slot is-empty" data-slot-index="${slotIndex}">
-        <span class="slot-key-badge">[${hotkey}]</span>
         <div class="slot-empty-content">
           <span class="slot-empty-icon">⚪</span>
           <span class="slot-empty-label">ช่องว่าง</span>
@@ -2466,17 +3020,17 @@ export function renderSkillSlotHtml(
   const elemColor = el?.color || '#ffd54f';
   const currentSp = activeHero?.sp ?? 0;
   const isUsable = currentSp >= sk.spCost && !activeHero?.isKo;
+  const chancePct = Math.round((sk.baseChance ?? 0) * 100);
+  const rateLabel = chancePct > 0 ? `🎲 ${chancePct}%` : '⚡ Auto';
 
   return `
     <div 
-      class="skill-hotbar-slot tier-${sk.tier.toLowerCase()} ${isUsable ? 'is-usable' : 'insufficient-sp'}"
+      class="skill-hotbar-slot tier-${sk.tier.toLowerCase()} ${isUsable ? 'is-usable' : 'insufficient-sp'} is-auto-proc"
       data-skill-id="${sk.id}"
       data-slot-index="${slotIndex}"
-      role="button"
-      tabindex="0"
-      title="${sk.name} [Tier ${sk.tier}] (ธาตุ${elemName})\nค่าร่าย: ${sk.spCost} SP (ปัจจุบันมี ${Math.round(currentSp)} SP)\n${sk.description}"
+      title="${sk.name} [Tier ${sk.tier}] (ธาตุ${elemName})\nออกสกิลอัตโนมัติ: โอกาส ${chancePct > 0 ? `${chancePct}%` : 'ตามเงื่อนไข'} เมื่อ SP พอ\nค่าร่าย: ${sk.spCost} SP (ปัจจุบันมี ${Math.round(currentSp)} SP)\n${sk.description}"
     >
-      <span class="slot-key-badge">[${hotkey}]</span>
+      <span class="slot-rate-badge" title="โอกาสออกสกิลอัตโนมัติ">${rateLabel}</span>
       <div class="slot-icon-box" style="border-color: ${elemColor};">
         <span class="slot-elem-icon">${elemIcon}</span>
       </div>
@@ -2495,40 +3049,66 @@ export function renderSkillSlotHtml(
 }
 
 /**
- * เรนเดอร์ Skill Hotbar รวม 4 ช่องของฮีโร่ตัวหลัก
+ * เรนเดอร์ Skill Hotbar รวม 4 ช่องของฮีโร่
  */
-export function renderSkillHotbarHtml(activeHero: BattleFighterViewData | null): string {
+export function renderSkillHotbarHtml(
+  activeHero: BattleFighterViewData | null,
+  options: { isPrimary?: boolean; compact?: boolean } = {}
+): string {
+  const isPrimary = options.isPrimary ?? true;
+  const compact = options.compact ?? false;
   const slots = activeHero?.skillSlots || [];
   const slotIndices = [0, 1, 2, 3];
   const slotsHtml = slotIndices
     .map(idx => renderSkillSlotHtml(slots[idx] || '', idx, activeHero))
     .join('');
+  const gridId = isPrimary ? 'skill-hotbar-grid' : `skill-hotbar-grid-${activeHero?.id || 'sub'}`;
 
   return `
-    <div class="skill-hotbar-grid" id="skill-hotbar-grid">
+    <div class="skill-hotbar-grid${compact ? ' is-compact' : ''}" id="${gridId}">
       ${slotsHtml}
     </div>
   `;
 }
 
 /**
- * เรนเดอร์ปุ่มปลดปล่อยท่าไม้ตาย Signature Cast Button ขนาดใหญ่ พร้อมเอฟเฟกต์เปลวไฟเร่าร้อน
+ * เรนเดอร์ปุ่มปลดปล่อยท่าไม้ตาย Signature Cast Button พร้อมเกจพลังงานสะสม
  */
-export function renderSignatureCastButtonHtml(activeHero: BattleFighterViewData | null): string {
+export function renderSignatureCastButtonHtml(
+  activeHero: BattleFighterViewData | null,
+  options: { isPrimary?: boolean; compact?: boolean; canCastNow?: boolean } = {}
+): string {
+  const isPrimary = options.isPrimary ?? true;
+  const compact = options.compact ?? false;
   const sigName = activeHero?.signatureName || 'ท่าไม้ตายประจำตัว';
   const gauge = activeHero?.gauge ?? 0;
   const maxGauge = activeHero?.maxGauge ?? 100;
   const gaugePct = Math.min(100, Math.round((gauge / Math.max(1, maxGauge)) * 100));
-  const isReady = gauge >= 100 && !activeHero?.isKo;
   const isKo = activeHero?.isKo ?? false;
+  const isGaugeFull = gauge >= 100 && !isKo;
+  const isReady = isGaugeFull && (options.canCastNow ?? true);
+  const btnId = isPrimary ? 'btn-manual-sig-cast' : `btn-manual-sig-cast-${activeHero?.id || 'sub'}`;
+
+  const headerLeadText = isReady ? '✦ พร้อมปลดปล่อย ✦' : isGaugeFull ? 'รอถึงเทิร์น' : 'ท่าไม้ตาย';
+  const actionHintText = isReady
+    ? '⚡ คลิกเพื่อปลดปล่อยทันที! ⚡'
+    : isGaugeFull
+    ? '⏳ เต็ม 100% (รอถึงเทิร์น)'
+    : `เกจสะสม ${gaugePct}%`;
+
+  const orbPctText = isReady ? 'พร้อม!' : isGaugeFull ? '100%' : `${gaugePct}%`;
+  const heroShortName = activeHero?.name || '';
 
   return `
     <button 
       type="button" 
-      class="btn-signature-cast-box ${isReady ? 'is-ready' : 'charging'} ${isKo ? 'is-ko' : ''}" 
-      id="btn-manual-sig-cast"
+      class="btn-signature-cast-box ${isReady ? 'is-ready' : 'charging'} ${isGaugeFull ? 'is-gauge-full' : ''} ${isKo ? 'is-ko' : ''} ${compact ? 'is-compact' : ''}" 
+      id="${btnId}"
+      data-hero-id="${activeHero?.id || ''}"
+      data-hero-name="${heroShortName}"
+      style="--sig-gauge-pct: ${gaugePct}%;"
       ${!isReady || isKo ? 'disabled' : ''}
-      title="${isReady ? `กด [Space] หรือคลิกเพื่อปลดปล่อย ${sigName}!` : `เกจพลังงานท่าไม้ตาย: ${gauge}/${maxGauge} (${gaugePct}%) — ยังไม่พร้อมใช้งาน`}"
+      title="${isReady ? `คลิกเพื่อปลดปล่อย ${sigName}!` : isGaugeFull ? `${sigName}: เต็ม 100% รอถึงเทิร์นของคุณ` : `เกจพลังงานท่าไม้ตาย: ${gauge}/${maxGauge} (${gaugePct}%) — ยังไม่พร้อมใช้งาน`}"
     >
       <!-- Raging Flame Animated Backdrop -->
       <div class="sig-fire-backdrop"></div>
@@ -2539,9 +3119,6 @@ export function renderSignatureCastButtonHtml(activeHero: BattleFighterViewData 
         <span class="spark s3">✦</span>
       </div>
 
-      <!-- Hotkey Indicator Badge (แสดงเฉพาะเมื่อเกจสะสมเต็ม 100% แล้วเท่านั้น) -->
-      ${isReady ? '<span class="sig-key-badge">[Space]</span>' : ''}
-
       <!-- Molten Magma Gauge Track -->
       <div class="sig-gauge-track">
         <div class="sig-gauge-fill" style="width: ${gaugePct}%;"></div>
@@ -2550,22 +3127,24 @@ export function renderSignatureCastButtonHtml(activeHero: BattleFighterViewData 
       <!-- Main Action Content -->
       <div class="sig-content-row">
         <!-- Fiery Burning Crest -->
-        <div class="sig-fire-crest ${isReady ? 'blazing' : ''}">
-          <span class="sig-fire-icon">${isReady ? '🔥' : '⚡'}</span>
+        <div class="sig-fire-crest ${isGaugeFull ? 'blazing' : ''}">
+          <span class="sig-fire-icon">${isGaugeFull ? '🔥' : '⚡'}</span>
+          <span class="sig-orb-pct">${orbPctText}</span>
           <div class="sig-fire-ring"></div>
         </div>
+        ${compact && heroShortName ? `<span class="sig-orb-hero-tag">${heroShortName}</span>` : ''}
 
         <!-- Typography & Skill Name Section -->
         <div class="sig-text-col">
           <div class="sig-header-banner">
-            <span class="sig-header-lead">${isReady ? '✦ ปลดปล่อยพลังขั้นสุดยอด ✦' : 'สะสมพลังงานท่าไม้ตาย'}</span>
+            <span class="sig-header-lead">${headerLeadText}</span>
             <span class="sig-gauge-val">${gauge}/${maxGauge} (${gaugePct}%)</span>
           </div>
           <div class="sig-title-wrap">
             <strong class="sig-name" title="${sigName}">${sigName}</strong>
           </div>
           <div class="sig-prompt-line">
-            <span class="sig-action-hint">${isReady ? '⚡ กด [SPACE] หรือคลิก ปลดปล่อยทันที! ⚡' : `เกจสะสมพลังงาน ${gaugePct}%`}</span>
+            <span class="sig-action-hint">${actionHintText}</span>
           </div>
         </div>
       </div>
@@ -2615,57 +3194,311 @@ export function renderSwapHeroButtonHtml(
 export interface BattleBottomHudConfig {
   activeHero: BattleFighterViewData | null;
   backupHero?: BattleFighterViewData | null;
+  /** รายชื่อฮีโร่ในปาร์ตี้ฝั่งผู้เล่น (ใช้แสดงครบทั้ง 2 ตัวในโหมด 2v2) */
+  partyHeroes?: BattleFighterViewData[];
+  /** ศัตรูเป้าหมายปัจจุบันหรือตัวหน้าสุด (ใช้แสดงด้านขวาในโหมด 1v1) */
+  activeEnemy?: BattleFighterViewData | null;
+  /** รายชื่อศัตรูทั้งหมดในสนาม (ใช้แสดงครบทั้ง 2 ตัวคู่กันในโหมด 2v2) */
+  enemyHeroes?: BattleFighterViewData[];
+  /** รหัสฮีโร่ที่กำลังเป็นเทิร์นแอ็กชันอยู่ (ใช้เน้นไฮไลต์แถวในโหมด 2v2) */
+  activeFighterId?: string;
+  /** รายชื่อรหัสฮีโร่ที่ถึงเทิร์นใช้งานท่าไม้ตายแล้วในขณะนี้ (ปุ่มท่าไม้ตายจะ active เฉพาะตัวที่ถึงเทิร์นเท่านั้น) */
+  sigReadyTurnHeroIds?: string[];
   mode?: '1v1_tag' | '2v2_grid';
   swapCooldown?: number;
   winner?: CombatSide | 'draw' | null;
 }
 
 /**
- * เรนเดอร์ Area 5 (Part B): Bottom Skill Hotbar & Battle Controls
+ * เรนเดอร์การ์ดแสดง HP / SP (และเกจไม้ตายสำหรับศัตรู) ที่ Bottom Command Dock
+ */
+export function renderBottomVitalPodHtml(
+  fighter: BattleFighterViewData | null,
+  side: CombatSide = 'A',
+  options: {
+    isPrimary?: boolean;
+    compact?: boolean;
+    roleBadge?: string;
+    isActingNow?: boolean;
+    slotIndex?: number;
+    vsFighter?: BattleFighterViewData | null;
+  } = {}
+): string {
+  const isPrimary = options.isPrimary ?? true;
+  const compact = options.compact ?? false;
+  const roleBadge = options.roleBadge;
+  const isActingNow = options.isActingNow ?? false;
+  const isEnemy = side === 'B';
+
+  if (!fighter) {
+    return `
+      <div class="bottom-hero-vital-pod is-empty ${isEnemy ? 'bottom-enemy-vital-pod is-enemy' : ''} ${compact ? 'is-compact' : ''}">
+        <span class="vital-empty-text">${isEnemy ? 'ไม่มีศัตรูในสนาม' : 'ไม่มีตัวละครพร้อมรบ'}</span>
+      </div>
+    `;
+  }
+
+  const avatar = getFighterAvatarEmoji(fighter.id, fighter.element);
+  const spriteSet = getPetSpriteSet(fighter.id);
+  const el = ELEMENT_MAP.get(fighter.element);
+  const elemIcon = el?.icon || '✨';
+  const elemColor = el?.color || (isEnemy ? '#ef4444' : '#f59e0b');
+
+  const hpPct = Math.max(0, Math.min(100, Math.round((fighter.hp / Math.max(1, fighter.maxHp)) * 100)));
+  const shieldPct = Math.max(0, Math.min(100, Math.round((fighter.shield / Math.max(1, fighter.maxHp)) * 100)));
+  const spPct = Math.max(0, Math.min(100, Math.round((fighter.sp / Math.max(1, fighter.maxSp)) * 100)));
+  const gaugePct = Math.max(0, Math.min(100, Math.round(fighter.gauge ?? 0)));
+  const hpColor = hpPct > 50 ? '#22c55e' : hpPct > 20 ? '#f59e0b' : '#ef4444';
+  const unitLv = Math.max(1, Math.round(fighter.level || 1));
+
+  const podId = isEnemy
+    ? isPrimary
+      ? 'bottom-enemy-vital-pod'
+      : `bottom-enemy-vital-pod-${fighter.id}`
+    : isPrimary
+    ? 'bottom-hero-vital-pod'
+    : `bottom-hero-vital-pod-${fighter.id}`;
+
+  let matchupBadgeHtml = '';
+  if (isEnemy && !compact && options.vsFighter) {
+    const elemMult = getElementMultiplier(
+      options.vsFighter.element as ElementId,
+      fighter.element as ElementId,
+      'A',
+      'actual'
+    );
+    if (elemMult > 1) {
+      matchupBadgeHtml = `<span class="vital-matchup-chip is-adv" title="ฝ่ายเราชนะธาตุ ×${elemMult}">ชนะธาตุ ×${elemMult}</span>`;
+    } else if (elemMult < 1) {
+      matchupBadgeHtml = `<span class="vital-matchup-chip is-dis" title="ฝ่ายเราเสียเปรียบธาตุ ×${elemMult}">แพ้ธาตุ ×${elemMult}</span>`;
+    }
+  }
+
+  return `
+    <div
+      class="bottom-hero-vital-pod ${isEnemy ? 'bottom-enemy-vital-pod is-enemy' : ''} ${fighter.isKo ? 'is-ko' : ''} ${compact ? 'is-compact' : ''} ${isActingNow ? 'is-acting-now' : ''}"
+      id="${podId}"
+      data-hero-id="${fighter.id}"
+      data-side="${side}"
+      ${options.slotIndex !== undefined ? `data-slot-idx="${options.slotIndex}"` : ''}
+    >
+      <div class="vital-avatar-wrap" style="border-color: ${elemColor};">
+        ${spriteSet ? `<img src="${spriteSet.idle}" class="vital-sprite-img" alt="${fighter.name}" />` : `<span class="vital-emoji">${avatar}</span>`}
+        <span class="vital-elem-dot" title="ธาตุ${el?.name || fighter.element}">${elemIcon}</span>
+      </div>
+      <div class="vital-bars-wrap">
+        <div class="vital-hero-header">
+          <strong class="vital-hero-name" title="${fighter.name}">${fighter.name}</strong>
+          <div class="vital-hero-badges">
+            ${roleBadge ? `<span class="vital-role-chip${isEnemy ? ' is-enemy' : ''}">${roleBadge}</span>` : ''}
+            ${matchupBadgeHtml}
+            ${isEnemy ? `<span class="vital-enemy-gauge${gaugePct >= 100 ? ' is-ready' : ''}" title="เกจท่าไม้ตายศัตรู">⚡${gaugePct}%</span>` : ''}
+            <span class="vital-hero-lv">Lv.${unitLv}</span>
+          </div>
+        </div>
+        <div class="vital-meter-row">
+          <span class="vital-lbl">HP</span>
+          <div class="vital-track">
+            <div class="vital-fill hp" style="width: ${hpPct}%; background-color: ${hpColor};"></div>
+            ${fighter.shield > 0 ? `<div class="vital-fill shield" style="width: ${shieldPct}%;"></div>` : ''}
+          </div>
+          <span class="vital-num">${fighter.maxHp >= 99_999_999 ? '∞/∞' : `${clampDisplayHp(fighter.hp)}/${clampDisplayHp(fighter.maxHp)}`}${fighter.shield > 0 ? ` +🛡️${Math.round(fighter.shield)}` : ''}</span>
+        </div>
+        <div class="vital-meter-row">
+          <span class="vital-lbl">SP</span>
+          <div class="vital-track">
+            <div class="vital-fill sp" style="width: ${spPct}%;"></div>
+          </div>
+          <span class="vital-num sp">${Math.round(fighter.sp)}/${Math.round(fighter.maxSp)}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * เรนเดอร์การ์ดแสดง HP / SP ของฮีโร่ที่ Bottom Command Dock
+ */
+export function renderBottomActiveHeroVitalHtml(
+  activeHero: BattleFighterViewData | null,
+  options: { isPrimary?: boolean; compact?: boolean; roleBadge?: string; isActingNow?: boolean } = {}
+): string {
+  return renderBottomVitalPodHtml(activeHero, 'A', options);
+}
+
+/**
+ * เรนเดอร์ Area 5 (Part B): Bottom HUD แบบกระชับ (Option A)
+ * - โหมด 1v1: [ข้อมูลสัตว์เลี้ยงเรา] ── [ปุ่มท่าไม้ตาย] ── [ข้อมูลศัตรู]
+ * - โหมด 2v2: แสดงข้อมูลฝั่งเราครบ 2 ตัว (ซ้าย) ── ปุ่มท่าไม้ตาย 2 ตัว (กลาง) ── ศัตรูครบ 2 ตัวคู่กัน (ขวา)
+ * - ปิดการแสดงหน้าต่างสกิลด้านล่างออกทั้งหมด
  */
 export function renderBattleBottomHudHtml(
   config: BattleBottomHudConfig,
   state: BattleViewState
 ): string {
-  const { activeHero, backupHero, mode, swapCooldown, winner } = config;
+  const {
+    activeHero,
+    backupHero,
+    partyHeroes,
+    activeEnemy,
+    enemyHeroes,
+    activeFighterId,
+    sigReadyTurnHeroIds,
+    mode,
+    swapCooldown,
+    winner,
+  } = config;
+  const resolvedMode = mode || '1v1_tag';
+  const is2v2 = resolvedMode === '2v2_grid';
 
-  const hotbarHtml = renderSkillHotbarHtml(activeHero);
-  const sigBtnHtml = renderSignatureCastButtonHtml(activeHero);
-  const swapBtnHtml = renderSwapHeroButtonHtml(backupHero, mode || '1v1_tag', swapCooldown, winner);
+  const getRoleBadge = (fighter: BattleFighterViewData | null, idx: number, isEnemy = false): string => {
+    if (!fighter) return '';
+    if (fighter.pos?.row === 'front') return 'แนวหน้า';
+    if (fighter.pos?.row === 'mid') return 'แถวกลาง';
+    if (fighter.pos?.row === 'back') return 'แถวหลัง';
+    return isEnemy ? `ศัตรู ${idx + 1}` : idx === 0 ? 'ตัวหลัก' : 'ตัวรอง';
+  };
 
-  return `
-    <footer class="battle-bottom-hud" id="battle-bottom-hud">
-      <!-- Area 5B Top: Skill Hotbar 4 Slots + Signature Cast Button -->
-      <div class="bottom-hud-main-bar">
-        <!-- 4 Skill Slots -->
-        <div class="skill-hotbar-container" id="skill-hotbar-container">
-          ${hotbarHtml}
-        </div>
+  const renderHudPairRow = (
+    hero: BattleFighterViewData | null,
+    enemy: BattleFighterViewData | null,
+    idx: number,
+    compact: boolean
+  ): string => {
+    const isPrimary = idx === 0;
+    const isActingNow = compact && Boolean(hero && activeFighterId && hero.id === activeFighterId && !hero.isKo);
+    const vitalPodHtml = renderBottomVitalPodHtml(hero, 'A', {
+      isPrimary,
+      compact,
+      roleBadge: compact ? getRoleBadge(hero, idx, false) : undefined,
+      isActingNow,
+      slotIndex: idx,
+    });
+    const canCastSigNow = sigReadyTurnHeroIds
+      ? Boolean(hero && sigReadyTurnHeroIds.includes(hero.id))
+      : Boolean(hero && !winner);
+    const sigBtnHtml = renderSignatureCastButtonHtml(hero, { isPrimary, compact, canCastNow: canCastSigNow });
+    const enemyPodHtml = renderBottomVitalPodHtml(enemy, 'B', {
+      isPrimary,
+      compact,
+      roleBadge: compact ? getRoleBadge(enemy, idx, true) : undefined,
+      isActingNow: compact && Boolean(enemy && activeFighterId && enemy.id === activeFighterId && !enemy.isKo),
+      slotIndex: idx,
+      vsFighter: hero,
+    });
 
-        <!-- Big Signature Cast Button -->
+    const rowClasses = [
+      'bottom-hud-main-bar',
+      'option-a-layout',
+      compact ? 'is-compact-row' : '',
+      isActingNow ? 'is-acting-now' : '',
+      hero?.isKo && (!enemy || enemy.isKo) ? 'is-ko-row' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    return `
+      <div
+        class="${rowClasses}"
+        data-hero-id="${hero?.id || ''}"
+        data-enemy-id="${enemy?.id || ''}"
+        data-hero-slot="${idx}"
+      >
+        <!-- Left: Player Pet Info -->
+        ${vitalPodHtml}
+
+        <!-- Center: Signature Cast Button -->
         <div class="signature-slot-container">
           ${sigBtnHtml}
         </div>
+
+        <!-- Right: Enemy Info -->
+        ${enemyPodHtml}
       </div>
+    `;
+  };
+
+  const swapBtnHtml = renderSwapHeroButtonHtml(backupHero, resolvedMode, swapCooldown, winner);
+
+  let rosterHtml = '';
+  let is3v3Hud = false;
+  if (is2v2) {
+    const dualHeroes: (BattleFighterViewData | null)[] =
+      partyHeroes && partyHeroes.length > 0
+        ? partyHeroes
+        : ([activeHero, backupHero].filter(Boolean) as BattleFighterViewData[]);
+    const dualEnemies: (BattleFighterViewData | null)[] =
+      enemyHeroes && enemyHeroes.length > 0
+        ? enemyHeroes
+        : activeEnemy
+        ? [activeEnemy]
+        : [];
+    const rowCount = Math.max(1, dualHeroes.length, dualEnemies.length);
+    is3v3Hud = rowCount >= 3;
+    const rowsHtml = Array.from({ length: rowCount }, (_, idx) =>
+      renderHudPairRow(dualHeroes[idx] ?? null, dualEnemies[idx] ?? null, idx, true)
+    ).join('');
+
+    rosterHtml = `
+      <div class="bottom-hud-dual-roster${is3v3Hud ? ' is-3v3-roster' : ''}">
+        ${rowsHtml}
+      </div>
+    `;
+  } else {
+    const primaryEnemy =
+      activeEnemy ?? (enemyHeroes?.find(e => e.isActive && !e.isKo) || enemyHeroes?.[0] || null);
+    rosterHtml = renderHudPairRow(activeHero, primaryEnemy, 0, false);
+  }
+
+  return `
+    <footer class="battle-bottom-hud${is2v2 ? ' mode-2v2-dual' : ''}${is3v3Hud ? ' mode-3v3-trio' : ''}" id="battle-bottom-hud">
+      <!-- Area 5B Top: Hero Vitals + 4 Auto-Proc Skills + Signature Cast Button -->
+      ${rosterHtml}
 
       <!-- Area 5B Bottom: Sub-controls Bar (Automation Toggles & Swap) -->
       <div class="battle-sub-controls-bar">
         <div class="auto-toggles-cluster">
           <label class="toggle-control-label" title="เปิด/ปิด การต่อสู้อัตโนมัติ">
             <input type="checkbox" id="chk-auto-battle" ${state.autoBattle ? 'checked' : ''} />
-            <span class="toggle-text">⚔️ ต่อสู้อัตโนมัติ (Auto)</span>
+            <span class="toggle-text">⚔️ อัตโนมัติ</span>
           </label>
           <label class="toggle-control-label" title="ปล่อยท่าไม้ตายทันทีเมื่อเกจเต็ม 100%">
             <input type="checkbox" id="chk-auto-cast-sig" ${state.autoCastSig ? 'checked' : ''} />
-            <span class="toggle-text">🔥 ปล่อยไม้ตายอัตโนมัติ (Auto-Cast)</span>
+            <span class="toggle-text">🔥 ออโต้ท่าไม้ตาย</span>
           </label>
           <label class="toggle-control-label" title="หยุดถามเมื่อท่าไม้ตายพร้อม">
             <input type="checkbox" id="chk-pause-on-sig" ${state.pauseOnSigReady ? 'checked' : ''} />
-            <span class="toggle-text">⏸️ หยุดถามเมื่อท่าพร้อม</span>
+            <span class="toggle-text">⏸️ พักรอเมื่อท่าพร้อม</span>
           </label>
         </div>
 
         <div class="action-buttons-cluster">
+          ${(() => {
+            const ws = state.wandState;
+            if (!ws) return '';
+            const def = getWandDef(ws.wandId);
+            if (!def) return '';
+            const isActive = ws.activeTurnsLeft > 0;
+            const isReady = !isActive && ws.usesLeft > 0 && ws.cooldownLeft <= 0;
+            const wandImg = renderWandIconHtml(def.id, 'wand-cmd-btn-img');
+            const label = isActive
+              ? `${wandImg} <span>🎵 ${def.shortName} (${ws.activeTurnsLeft}T)</span>`
+              : ws.usesLeft <= 0
+                ? `${wandImg} <span>${def.shortName} (หมด)</span>`
+                : ws.cooldownLeft > 0
+                  ? `${wandImg} <span>⏳ ${def.shortName} (${ws.cooldownLeft}T)</span>`
+                  : `${wandImg} <span>${def.shortName} (${ws.usesLeft})</span>`;
+            return `
+              <button
+                type="button"
+                class="btn-trigger-wand-cmd${isActive ? ' is-active' : isReady ? ' is-ready' : ' is-disabled'}"
+                id="btn-trigger-wand-cmd"
+                style="--wand-btn-accent:${def.accentColor};"
+                ${!isReady ? 'disabled' : ''}
+                title="${def.name} Lv.${ws.level}: ${def.description}"
+              >${label}</button>
+            `;
+          })()}
           ${swapBtnHtml}
         </div>
       </div>
@@ -2676,6 +3509,7 @@ export function renderBattleBottomHudHtml(
 export interface BattleBottomHudHandlers {
   onSkillSlotClick?: (skillId: string, slotIndex: number) => void;
   onCastSignature?: () => void;
+  onTriggerWandCommand?: () => void;
   onSwapHero?: () => void;
   onToggleAutoBattle?: (enabled: boolean) => void;
   onToggleAutoCastSig?: (enabled: boolean) => void;
@@ -2711,6 +3545,12 @@ export function bindBattleBottomHudEvents(
   container.querySelector('#btn-manual-swap-hero')?.addEventListener('click', e => {
     e.stopPropagation();
     handlers.onSwapHero?.();
+  });
+
+  // คลิกปุ่มโบกไม้กายสิทธิ์วาทยากร
+  container.querySelector('#btn-trigger-wand-cmd')?.addEventListener('click', e => {
+    e.stopPropagation();
+    handlers.onTriggerWandCommand?.();
   });
 
   // สวิตช์ Auto Battle
@@ -2757,6 +3597,14 @@ export interface BattleLayoutConfig {
   activeFighterId?: string;
   mode?: '1v1_tag' | '2v2_grid';
   swapCooldown?: number;
+  chapter?: number;
+  stageId?: string | null;
+  dungeonId?: string | null;
+  isBossRush?: boolean;
+  bossRushTotalDamage?: number;
+  bossRushPhase?: 1 | 2 | 3;
+  teamAResonance?: TribeResonanceBonus | null;
+  teamBResonance?: TribeResonanceBonus | null;
 }
 
 /**
@@ -2809,23 +3657,33 @@ export function renderBattleViewHtml(config: BattleLayoutConfig, state: BattleVi
       enemies,
       winner,
       activeFighterId,
+      roundOrTurn,
+      maxRoundsOrTurns,
+      chapter: config.chapter,
+      stageId: config.stageId !== undefined ? config.stageId : state.activeStageId,
+      dungeonId: config.dungeonId,
+      isBossRush: config.isBossRush,
+      bossRushTotalDamage: config.bossRushTotalDamage,
+      bossRushPhase: config.bossRushPhase,
+      teamAResonance: config.teamAResonance,
+      teamBResonance: config.teamBResonance,
     },
     state
   );
 
-  const target =
+  const activeEnemy =
     enemies.find(e => e.id === state.selectedTargetId) ||
-    party.find(p => p.id === state.selectedTargetId) ||
+    selectFrontArenaFighter(enemies) ||
+    enemies[0] ||
     null;
-  const attacker = party.find(p => p.isActive && !p.isKo) || party[0] || null;
 
-  const targetInfoHtml = renderTargetInfoPanelHtml(target, attacker, state);
   const combatLogHtml = renderCombatLogPanelHtml(config.logs || [], state);
 
-  // Active hero and backup for Bottom Skill Hotbar (Area 5B)
+  // Active hero and backup for Bottom HUD (Area 5B)
   const activeHero =
     party.find(p => (activeFighterId ? p.id === activeFighterId : p.isActive && !p.isKo)) ||
     party.find(p => !p.isKo) ||
+    party.find(p => p.isActive) ||
     party[0] ||
     null;
   const backupHero = party.find(p => p.isBackup && !p.isKo) || null;
@@ -2834,6 +3692,10 @@ export function renderBattleViewHtml(config: BattleLayoutConfig, state: BattleVi
     {
       activeHero,
       backupHero,
+      partyHeroes: party,
+      activeEnemy,
+      enemyHeroes: enemies,
+      activeFighterId,
       mode: mode || '1v1_tag',
       swapCooldown,
       winner,
@@ -2882,7 +3744,7 @@ export interface BattleViewHandlers
 /**
  * ตัวเชื่อมผูกเหตุการณ์หลักของระบบ MMORPG Battle View ทั้งหมด
  * รองรับ Event Delegation เพื่อให้การอัปเดต UI แบบ Real-time ไม่ทำให้ Event หลุดหาย
- * พร้อมทั้งติดตั้ง Hotkey [Space] และ [1]-[4] สำหรับควบคุมการต่อสู้ผ่านแป้นพิมพ์
+ * (ระบบเกมร่ายสกิลอัตโนมัติตามโอกาสและปุ่มท่าไม้ตายแบบคลิก)
  */
 export function bindBattleViewEvents(
   container: HTMLElement,
@@ -2930,6 +3792,18 @@ export function bindBattleViewEvents(
     if (settingsBtn) {
       e.stopPropagation();
       handlers.onOpenSettings?.();
+      return;
+    }
+
+    const muteBtn = target.closest('#btn-battle-mute-toggle');
+    if (muteBtn) {
+      e.stopPropagation();
+      audioManager.unlockAudioContext();
+      const isNowMuted = audioManager.toggleMute();
+      syncAudioMuteButtonsInDom(container);
+      if (!isNowMuted) {
+        audioManager.playSfx('sfx_ui_click');
+      }
       return;
     }
 
@@ -3053,9 +3927,13 @@ export function bindBattleViewEvents(
     if (toggleLogBtn) {
       e.stopPropagation();
       toggleLogPanelCollapse();
+      const sidePanel = container.querySelector('#battle-side-panel');
       const logBox = container.querySelector('#combat-log-panel-box');
+      const mmorpgContainer = container.querySelector('.mmorpg-battle-container');
+      sidePanel?.classList.toggle('collapsed', battleViewState.isLogPanelCollapsed);
       logBox?.classList.toggle('collapsed', battleViewState.isLogPanelCollapsed);
-      toggleLogBtn.textContent = battleViewState.isLogPanelCollapsed ? '▲' : '▼';
+      mmorpgContainer?.classList.toggle('log-collapsed', battleViewState.isLogPanelCollapsed);
+      toggleLogBtn.textContent = battleViewState.isLogPanelCollapsed ? '◀' : '▶';
       handlers.onToggleLogPanel?.(battleViewState.isLogPanelCollapsed);
       return;
     }
@@ -3089,10 +3967,28 @@ export function bindBattleViewEvents(
       return;
     }
 
+    const wandBtn = target.closest('#btn-trigger-wand-cmd');
+    if (wandBtn) {
+      e.stopPropagation();
+      handlers.onTriggerWandCommand?.();
+      return;
+    }
+
     const swapBtn = target.closest('#btn-manual-swap-hero');
     if (swapBtn) {
       e.stopPropagation();
       handlers.onSwapHero?.();
+      return;
+    }
+
+    const enemyPod = target.closest<HTMLElement>('.bottom-enemy-vital-pod');
+    if (enemyPod) {
+      e.stopPropagation();
+      const fid = enemyPod.dataset.heroId;
+      if (fid) {
+        setBattleTarget(fid);
+        handlers.onTargetEnemy?.(fid);
+      }
       return;
     }
   };
@@ -3117,33 +4013,9 @@ export function bindBattleViewEvents(
   container.addEventListener('click', clickHandler);
   container.addEventListener('change', changeHandler);
 
-  // 3. Hotkey Listener: [Space] for Signature Cast, [1]-[4] for Skill Slots
-  const keyHandler = (e: KeyboardEvent) => {
-    const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-
-    if (e.code === 'Space') {
-      const sigBtn = container.querySelector<HTMLButtonElement>('#btn-manual-sig-cast, .btn-signature-cast-box');
-      if (sigBtn && !sigBtn.disabled && sigBtn.classList.contains('is-ready')) {
-        e.preventDefault();
-        handlers.onCastSignature?.();
-      }
-    } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Numpad1', 'Numpad2', 'Numpad3', 'Numpad4'].includes(e.code)) {
-      const idx = e.code.endsWith('1') ? 0 : e.code.endsWith('2') ? 1 : e.code.endsWith('3') ? 2 : 3;
-      const slotEl = container.querySelector<HTMLElement>(`.skill-hotbar-slot[data-slot-index="${idx}"]`);
-      const skillId = slotEl?.dataset.skillId;
-      if (skillId) {
-        handlers.onSkillSlotClick?.(skillId, idx);
-      }
-    }
-  };
-
-  window.addEventListener('keydown', keyHandler);
-
   return () => {
     container.removeEventListener('click', clickHandler);
     container.removeEventListener('change', changeHandler);
-    window.removeEventListener('keydown', keyHandler);
   };
 }
 
@@ -3172,8 +4044,9 @@ export function getCastAuraClassForElement(element?: string): string {
       return 'cast-aura-water';
     case 'wind':
       return 'cast-aura-wind';
+    case 'lightning':
     case 'electric':
-      return 'cast-aura-electric';
+      return 'cast-aura-lightning';
     case 'ice':
       return 'cast-aura-ice';
     case 'earth':
@@ -3188,6 +4061,8 @@ export function getCastAuraClassForElement(element?: string): string {
       return 'cast-aura-light';
     case 'psychic':
       return 'cast-aura-psychic';
+    case 'metal':
+      return 'cast-aura-metal';
     case 'neutral':
     default:
       return 'cast-aura-neutral';
@@ -3259,6 +4134,7 @@ export function triggerCastWindup(
     'cast-aura-fire',
     'cast-aura-water',
     'cast-aura-wind',
+    'cast-aura-lightning',
     'cast-aura-electric',
     'cast-aura-ice',
     'cast-aura-earth',
@@ -3267,6 +4143,7 @@ export function triggerCastWindup(
     'cast-aura-dark',
     'cast-aura-light',
     'cast-aura-psychic',
+    'cast-aura-metal',
     'cast-aura-neutral'
   );
 
@@ -3284,22 +4161,28 @@ export function triggerCastWindup(
 }
 
 /**
- * แสดงเอฟเฟกต์คลื่นแสงสีเขียวมรกตพุ่งขึ้นด้านบน เมื่อได้รับบัพหรือฟื้นฟู (Buff Rising Wave)
+ * แสดงเอฟเฟกต์ออร่าแสงเรืองรองตามรูปทรงตัวละคร (Silhouette Aura Pulse)
+ * รองรับธีมสีตามประเภท: 'sp' | 'heal' | 'buff' | 'shield' | 'cleanse' | 'ability' | 'item' | 'enrage'
  */
 export function triggerBuffWave(
   targetOrId: HTMLElement | string,
-  durationMs = 650
+  durationMs = 650,
+  theme: 'heal' | 'shield' | 'buff' | 'sp' | 'cleanse' | 'ability' | 'item' | 'enrage' = 'buff'
 ): HTMLElement | null {
   const el = resolveTargetElement(targetOrId);
   if (!el) return null;
 
   el.classList.remove('fx-buff-rise');
+  el.setAttribute('data-fx-theme', theme);
   void el.offsetWidth;
   el.classList.add('fx-buff-rise');
 
   const timer = typeof window !== 'undefined' ? window.setTimeout : setTimeout;
   timer(() => {
     el.classList.remove('fx-buff-rise');
+    if (el.getAttribute('data-fx-theme') === theme) {
+      el.removeAttribute('data-fx-theme');
+    }
   }, durationMs);
 
   return el;
@@ -3371,19 +4254,523 @@ export function triggerShieldShatter(
   return el;
 }
 
+export interface DynamicLungeOffset {
+  lungeX: number;
+  lungeY: number;
+  dirX: 1 | -1;
+  recoilX: number;
+  recoilRot: number;
+}
+
+/**
+ * ระบุธาตุจริงของแอ็กชันจากข้อมูลสกิลก่อน fallback ไปธาตุประจำตัวผู้ร่าย
+ */
+export function resolveTurnEventElement(
+  ev: Pick<TurnEvent, 'skillId' | 'skillElement' | 'actionType'>,
+  fallbackActorElement?: string
+): string {
+  if (ev.skillElement) {
+    return ev.skillElement;
+  }
+  if (ev.skillId) {
+    const sk = SKILL_MAP.get(ev.skillId);
+    if (sk?.element) return sk.element;
+  }
+  return fallbackActorElement || 'neutral';
+}
+
+export type ActionVfxArchetype =
+  | 'melee_rush'
+  | 'heavy_impact'
+  | 'projectile'
+  | 'beam_wave'
+  | 'multi_strike'
+  | 'support_aura';
+
+export interface ActionVfxProfile {
+  archetype: ActionVfxArchetype;
+  hitCount: number;
+  isBasic?: boolean;
+  projectileStyle?: ProjectileStyle;
+  projectileCount?: number;
+  beamKind?: BeamWaveKind;
+  renderProjectileStyle?: ProjectileStyle;
+  renderBeamKind?: BeamWaveKind;
+  specialImpact?: SpecialImpactStyle;
+  colorOverride?: Partial<ElementColorPalette>;
+}
+
+/**
+ * โปรไฟล์แอนิเมชันโจมตีปกติเฉพาะ 12 ธาตุ (กระชับ เบา และสอดคล้องกับเอกลักษณ์ธาตุ)
+ * - ระยะประชิด 6 ธาตุ: fire, earth, lightning, poison, dark, metal
+ * - ระยะไกล 6 ธาตุ: water, wind, ice, plant, light, psychic
+ */
+export const NORMAL_ATTACK_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
+  // ระยะประชิด 6 ธาตุ (Melee)
+  fire: { archetype: 'melee_rush', hitCount: 1, specialImpact: 'ember_claw' },
+  earth: { archetype: 'heavy_impact', hitCount: 1, specialImpact: 'earth_dust_crack' },
+  lightning: { archetype: 'melee_rush', hitCount: 1, specialImpact: 'volt_snap' },
+  poison: { archetype: 'melee_rush', hitCount: 1, specialImpact: 'venom_drip' },
+  dark: { archetype: 'melee_rush', hitCount: 1, specialImpact: 'shadow_step_claw' },
+  metal: {
+    archetype: 'multi_strike',
+    hitCount: 2,
+    specialImpact: 'metal_xslash',
+    colorOverride: { primary: '#78909c', secondary: '#e2e8f0', glow: '#fbbf24' },
+  },
+
+  // ระยะไกล 6 ธาตุ (Ranged)
+  water: {
+    archetype: 'projectile',
+    hitCount: 1,
+    projectileStyle: 'water_droplet',
+    renderProjectileStyle: 'water_droplet',
+    projectileCount: 1,
+    specialImpact: 'water_splash_pop',
+  },
+  wind: {
+    archetype: 'projectile',
+    hitCount: 1,
+    projectileStyle: 'crescent_blade',
+    renderProjectileStyle: 'crescent_blade',
+    projectileCount: 1,
+  },
+  ice: {
+    archetype: 'projectile',
+    hitCount: 1,
+    projectileStyle: 'shard',
+    renderProjectileStyle: 'shard',
+    projectileCount: 1,
+    specialImpact: 'ice_crystal_shatter',
+  },
+  plant: {
+    archetype: 'projectile',
+    hitCount: 1,
+    projectileStyle: 'leaf_petal',
+    renderProjectileStyle: 'leaf_petal',
+    projectileCount: 2,
+  },
+  light: {
+    archetype: 'beam_wave',
+    hitCount: 1,
+    beamKind: 'light_ray',
+    renderBeamKind: 'light_ray',
+  },
+  psychic: {
+    archetype: 'projectile',
+    hitCount: 1,
+    projectileStyle: 'spirit_pulse',
+    renderProjectileStyle: 'spirit_pulse',
+    projectileCount: 1,
+  },
+};
+
+export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
+  // === 🔥 Fire (5) ===
+  fire_s: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, renderProjectileStyle: 'fireball' },
+  fire_m1: { archetype: 'melee_rush', specialImpact: 'fang_bite', colorOverride: { primary: '#ff3d00', secondary: '#ffab00', glow: '#fff59d' } },
+  fire_m2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 2, renderProjectileStyle: 'fireball' },
+  fire_l: { archetype: 'beam_wave', beamKind: 'volcano', renderBeamKind: 'volcano' },
+  fire_aoe: { archetype: 'beam_wave', beamKind: 'wave' },
+
+  // === 💧 Water (5) ===
+  water_s: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 2, renderProjectileStyle: 'water_droplet' },
+  water_m1: { archetype: 'beam_wave', beamKind: 'wave' },
+  water_m2: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'wave' },
+  water_l: { archetype: 'beam_wave', beamKind: 'wave', renderBeamKind: 'tsunami' },
+  water_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'tsunami' },
+
+  // === 🌪️ Wind (5 - โทนสีเทาเงินสำหรับใบมีดลมและพายุ) ===
+  wind_s: { archetype: 'projectile', projectileStyle: 'crescent_blade', projectileCount: 2, renderProjectileStyle: 'crescent_blade' },
+  wind_m1: { archetype: 'multi_strike', hitCount: 3, specialImpact: 'triple_claw' },
+  wind_m2: { archetype: 'projectile', projectileStyle: 'crescent_blade', projectileCount: 1, renderProjectileStyle: 'crescent_blade' },
+  wind_l: { archetype: 'beam_wave', beamKind: 'tornado', renderBeamKind: 'tornado' },
+  wind_aoe: { archetype: 'beam_wave', beamKind: 'tornado', renderBeamKind: 'tornado' },
+
+  // === 🪨 Earth (5) ===
+  earth_s: { archetype: 'projectile', projectileStyle: 'rock_boulder', projectileCount: 2, renderProjectileStyle: 'rock_boulder' },
+  earth_m1: { archetype: 'heavy_impact', specialImpact: 'sinkhole_trap' },
+  earth_m2: { archetype: 'heavy_impact', specialImpact: 'shield_bash', colorOverride: { primary: '#8d6e63', secondary: '#d7ccc8', glow: '#ffecb3' } },
+  earth_l: { archetype: 'heavy_impact', beamKind: 'pillar', renderBeamKind: 'quake_fissure' },
+  earth_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#8d6e63', secondary: '#ffb74d', glow: '#ffecb3' } },
+
+  // === ⚡ Lightning (5 — 4 รูปแบบสายฟ้าไม่ซ้ำกัน) ===
+  lightning_s: { archetype: 'projectile', projectileStyle: 'bolt', projectileCount: 2 },
+  lightning_m1: { archetype: 'beam_wave', beamKind: 'lightning_chain', renderBeamKind: 'lightning_chain' },
+  lightning_m2: { archetype: 'beam_wave', beamKind: 'lightning_charge_field', renderBeamKind: 'lightning_charge_field' },
+  lightning_l: { archetype: 'beam_wave', beamKind: 'lightning' },
+  lightning_aoe: { archetype: 'beam_wave', beamKind: 'lightning_storm_strikes', renderBeamKind: 'lightning_storm_strikes' },
+
+  // === ❄️ Ice (5) ===
+  ice_s: { archetype: 'projectile', projectileStyle: 'shard', projectileCount: 3, renderProjectileStyle: 'snowflake' },
+  ice_m1: { archetype: 'projectile', projectileStyle: 'ice_lance', projectileCount: 1, renderProjectileStyle: 'ice_lance' },
+  ice_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#00acc1', secondary: '#80deea', glow: '#e0f7fa' } },
+  ice_l: { archetype: 'beam_wave', beamKind: 'blizzard', renderBeamKind: 'blizzard' },
+  ice_aoe: { archetype: 'beam_wave', beamKind: 'blizzard', renderBeamKind: 'blizzard' },
+
+  // === 🌿 Plant (5) ===
+  plant_s: { archetype: 'projectile', projectileStyle: 'vine_drain', projectileCount: 1, renderProjectileStyle: 'vine_drain', renderBeamKind: 'siphon_tether' },
+  plant_m1: { archetype: 'beam_wave', beamKind: 'vine_snare', renderBeamKind: 'vine_snare' },
+  plant_m2: { archetype: 'projectile', projectileStyle: 'leaf_petal', projectileCount: 2, renderProjectileStyle: 'leaf_petal' },
+  plant_l: { archetype: 'beam_wave', beamKind: 'vine_snare', renderBeamKind: 'vine_snare' },
+  plant_aoe: { archetype: 'support_aura', hitCount: 0, renderProjectileStyle: 'leaf_petal', colorOverride: { primary: '#558b2f', secondary: '#aed581', glow: '#fff59d' } },
+
+  // === ☠️ Poison (5) ===
+  poison_s: { archetype: 'projectile', projectileStyle: 'poison_needle', projectileCount: 3, renderProjectileStyle: 'poison_needle' },
+  poison_m1: { archetype: 'beam_wave', beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud' },
+  poison_m2: { archetype: 'multi_strike', hitCount: 2, specialImpact: 'fang_bite', colorOverride: { primary: '#8e24aa', secondary: '#69f0ae', glow: '#f3e5f5' } },
+  poison_l: { archetype: 'beam_wave', beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud' },
+  poison_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'toxic_cloud' },
+
+  // === 🌑 Dark (5) ===
+  dark_s: { archetype: 'melee_rush', specialImpact: 'shadow_eclipse_claw' },
+  dark_m1: { archetype: 'beam_wave', beamKind: 'toxic_cloud', colorOverride: { primary: '#311b92', secondary: '#7e57c2', glow: '#e1bee7' } },
+  dark_m2: { archetype: 'multi_strike', hitCount: 2, renderBeamKind: 'siphon_tether' },
+  dark_l: { archetype: 'beam_wave', beamKind: 'void_hole', renderBeamKind: 'void_hole' },
+  dark_aoe: { archetype: 'beam_wave', beamKind: 'void_hole', renderBeamKind: 'void_hole' },
+
+  // === ✨ Light (5) ===
+  light_s: { archetype: 'beam_wave', beamKind: 'beam', specialImpact: 'solar_halo_burst' },
+  light_m1: { archetype: 'beam_wave', beamKind: 'holy_judgement', renderBeamKind: 'holy_judgement' },
+  light_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
+  light_l: { archetype: 'beam_wave', beamKind: 'beam', renderBeamKind: 'holy_judgement' },
+  light_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'holy_judgement' },
+
+  // === 🔮 Psychic (5 — แยกคลื่นพลังจิตไม่ซ้ำกัน) ===
+  psychic_s: { archetype: 'projectile', projectileStyle: 'spirit_pulse', projectileCount: 2, renderProjectileStyle: 'spirit_pulse' },
+  psychic_m1: { archetype: 'beam_wave', beamKind: 'helix_beam', renderBeamKind: 'helix_beam' },
+  psychic_m2: { archetype: 'beam_wave', beamKind: 'psychic_shockwave', renderBeamKind: 'psychic_shockwave' },
+  psychic_l: { archetype: 'beam_wave', beamKind: 'helix_beam', renderBeamKind: 'helix_beam', specialImpact: 'palm_shockwave', colorOverride: { primary: '#d500f9', secondary: '#ea80fc', glow: '#ffffff' } },
+  psychic_aoe: { archetype: 'beam_wave', beamKind: 'psychic_maelstrom', renderBeamKind: 'psychic_maelstrom' },
+
+  // === ⚙️ Metal (5) ===
+  metal_s: { archetype: 'multi_strike', hitCount: 2, colorOverride: { primary: '#607d8b', secondary: '#e2e8f0', glow: '#fbbf24' } },
+  metal_m1: { archetype: 'heavy_impact', beamKind: 'anvil_crush', renderBeamKind: 'anvil_crush', colorOverride: { primary: '#546e7a', secondary: '#e2e8f0', glow: '#fbbf24' } },
+  metal_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#78909c', secondary: '#e2e8f0', glow: '#fbbf24' } },
+  metal_l: { archetype: 'projectile', projectileStyle: 'steel_spear', projectileCount: 2, renderProjectileStyle: 'steel_spear', renderBeamKind: 'anvil_crush', colorOverride: { primary: '#455a64', secondary: '#f1f5f9', glow: '#fbbf24' } },
+  metal_aoe: { archetype: 'projectile', projectileStyle: 'saw_gear', projectileCount: 3, renderProjectileStyle: 'saw_gear', renderBeamKind: 'blade_tempest', colorOverride: { primary: '#607d8b', secondary: '#e2e8f0', glow: '#fbbf24' } },
+
+  // === 🥋 Martial (5 Neutral — 5 Bespoke Shapes) ===
+  martial_s: { archetype: 'multi_strike', hitCount: 2, specialImpact: 'qi_fist', colorOverride: { primary: '#ff8f00', secondary: '#ffe082', glow: '#ffffff' } },
+  martial_m1: { archetype: 'heavy_impact', specialImpact: 'sweep_kick_arc', colorOverride: { primary: '#fb8c00', secondary: '#ffcc80', glow: '#ffffff' } },
+  martial_m2: { archetype: 'heavy_impact', specialImpact: 'palm_shockwave', colorOverride: { primary: '#ff6f00', secondary: '#ffd54f', glow: '#ffffff' } },
+  martial_l: { archetype: 'multi_strike', hitCount: 3, specialImpact: 'eight_trigram_barrage', colorOverride: { primary: '#ff8f00', secondary: '#ffe082', glow: '#ffffff' } },
+  martial_aoe: { archetype: 'beam_wave', beamKind: 'line_breaker_fist', renderBeamKind: 'line_breaker_fist', colorOverride: { primary: '#ff8f00', secondary: '#ffe082', glow: '#ffffff' } },
+
+  // === 💚 Medical (5 Neutral — 5 Bespoke Shapes) ===
+  medical_s: { archetype: 'projectile', projectileStyle: 'herb_bandage', projectileCount: 2, renderProjectileStyle: 'herb_bandage', colorOverride: { primary: '#2e7d32', secondary: '#a5d6a7', glow: '#e8f5e9' } },
+  medical_m1: { archetype: 'projectile', projectileStyle: 'silver_acupuncture', projectileCount: 3, renderProjectileStyle: 'silver_acupuncture', colorOverride: { primary: '#00bfa5', secondary: '#eceff1', glow: '#ffd54f' } },
+  medical_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'divine_healing_palm', colorOverride: { primary: '#4caf50', secondary: '#fff59d', glow: '#ffffff' } },
+  medical_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'lotus_rebirth_bloom', colorOverride: { primary: '#66bb6a', secondary: '#ffe082', glow: '#ffffff' } },
+  medical_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'jade_elixir_rain', colorOverride: { primary: '#26a69a', secondary: '#69f0ae', glow: '#40c4ff' } },
+
+  // === 🎭 Trick (5 Neutral — 5 Bespoke Non-Overlapping Shapes) ===
+  trick_s: { archetype: 'projectile', projectileStyle: 'sand_blast', projectileCount: 2, renderProjectileStyle: 'sand_blast', specialImpact: 'blinding_sand_gust', colorOverride: { primary: '#a1887f', secondary: '#ffcc80', glow: '#fff8e1' } },
+  trick_m1: { archetype: 'heavy_impact', specialImpact: 'trap_snare' },
+  trick_m2: { archetype: 'heavy_impact', specialImpact: 'puppet_cut_strings', colorOverride: { primary: '#7e57c2', secondary: '#ffd54f', glow: '#f3e5f5' } },
+  trick_l: { archetype: 'heavy_impact', specialImpact: 'kunai_kill_array', colorOverride: { primary: '#616161', secondary: '#ab47bc', glow: '#ffe082' } },
+  trick_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'smoke_bomb' },
+
+  // === ⚡ Catalyst (5 Neutral — 5 Bespoke Shapes) ===
+  catalyst_s: { archetype: 'projectile', projectileStyle: 'heartbeat_ecg', projectileCount: 1, renderProjectileStyle: 'heartbeat_ecg', colorOverride: { primary: '#ff5252', secondary: '#ff9100', glow: '#ffffff' } },
+  catalyst_m1: { archetype: 'projectile', projectileStyle: 'overcharge_core', projectileCount: 2, renderProjectileStyle: 'overcharge_core', colorOverride: { primary: '#ffab00', secondary: '#40c4ff', glow: '#ffffff' } },
+  catalyst_m2: { archetype: 'beam_wave', beamKind: 'elemental_fusion_burst', renderBeamKind: 'elemental_fusion_burst', colorOverride: { primary: '#ff6d00', secondary: '#00e5ff', glow: '#ffffff' } },
+  catalyst_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'crimson_rage' },
+  catalyst_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'warhorn_resonance_ring', colorOverride: { primary: '#ff9100', secondary: '#40c4ff', glow: '#ffffff' } },
+
+  // === 📜 Secret (5 Neutral — 5 Bespoke Non-Overlapping Shapes) ===
+  secret_s: { archetype: 'multi_strike', hitCount: 3, projectileStyle: 'alcohol_drop', renderProjectileStyle: 'alcohol_drop', specialImpact: 'sake_gourd_pour', colorOverride: { primary: '#ff8f00', secondary: '#ce93d8', glow: '#fff8e1' } },
+  secret_m1: { archetype: 'beam_wave', beamKind: 'beam', specialImpact: 'yata_mirror', colorOverride: { primary: '#80deea', secondary: '#e0f7fa', glow: '#ffffff' } },
+  secret_m2: { archetype: 'melee_rush', specialImpact: 'parry_crossed_blades', colorOverride: { primary: '#90caf9', secondary: '#e3f2fd', glow: '#ffffff' } },
+  secret_m3: { archetype: 'beam_wave', beamKind: 'berserk_crimson_thunder', renderBeamKind: 'berserk_crimson_thunder', colorOverride: { primary: '#ff1744', secondary: '#ffd54f', glow: '#ffffff' } },
+  secret_l: { archetype: 'melee_rush', specialImpact: 'shadow_clone', colorOverride: { primary: '#311b92', secondary: '#9575cd', glow: '#e1bee7' } },
+
+  // === 🛡️ Defense (5 Neutral — 5 Bespoke Non-Overlapping Shapes) ===
+  defense_s: { archetype: 'support_aura', hitCount: 0, specialImpact: 'golden_bell' },
+  defense_m1: { archetype: 'support_aura', hitCount: 0, specialImpact: 'prism_null_ward', colorOverride: { primary: '#4dd0e1', secondary: '#ffd54f', glow: '#ffffff' } },
+  defense_m2: { archetype: 'heavy_impact', specialImpact: 'spiked_shield_ram', colorOverride: { primary: '#64748b', secondary: '#ffd54f', glow: '#40c4ff' } },
+  defense_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'iron_body_forge', colorOverride: { primary: '#90a4ae', secondary: '#eceff1', glow: '#fbbf24' } },
+  defense_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'fortress_bastion_wall', colorOverride: { primary: '#64748b', secondary: '#fde047', glow: '#ffffff' } },
+};
+
+const SIGNATURE_KEYWORD_PROFILES: Array<[RegExp, Partial<ActionVfxProfile>]> = [
+  [/ระบำ|เพลงเคียว|พริบตา|เก้าเศียร|รุมทึ้ง|สามคม|ฟัน 3/, { archetype: 'multi_strike', hitCount: 3, specialImpact: 'triple_claw' }],
+  [/เขี้ยว|ขย้ำ/, { archetype: 'melee_rush', specialImpact: 'fang_bite' }],
+  [/ลำแสง|มหาทัณฑ์|แสงสุริยัน|รำแพน/, { archetype: 'beam_wave', beamKind: 'beam', renderBeamKind: 'holy_judgement' }],
+  [/สายฟ้า|อัสนี|ฟ้าผ่า|อสุนี/, { archetype: 'beam_wave', beamKind: 'lightning' }],
+  [/สึนามิ|คลื่น|มหาสมุทร/, { archetype: 'beam_wave', beamKind: 'wave', renderBeamKind: 'tsunami' }],
+  [/พายุ|วาตภัย|ลม|เฉือน|มีด/, { archetype: 'beam_wave', beamKind: 'tornado', renderProjectileStyle: 'crescent_blade' }],
+  [/ลูกไฟ|กระสุน|ศร|เข็มพิษ|ขนหนาม|ฝูงค้างคาว/, { archetype: 'projectile', projectileCount: 3 }],
+  [/ถล่ม|แผ่นดิน|พสุธา|พุ่งชน|อุ้งตีน|บดกระดูก|ภูเขา/, { archetype: 'heavy_impact', renderBeamKind: 'quake_fissure' }],
+  [/ความมืด|อเวจี|ดูดกลืน|เงา/, { archetype: 'beam_wave', beamKind: 'void_hole' }],
+  [/จิต|สะกด/, { archetype: 'beam_wave', beamKind: 'helix_beam' }],
+  [/ห่าฝนขนนก|ใบเลื่อย|จักรกล|คมเขี้ยวสีเงิน/, { archetype: 'projectile', projectileStyle: 'saw_gear', projectileCount: 3, renderProjectileStyle: 'saw_gear', renderBeamKind: 'blade_tempest' }],
+  [/เขาดาบ|หอกเหล็ก|กรงเล็บเหล็ก|จะงอยเหล็ก/, { archetype: 'projectile', projectileStyle: 'steel_spear', projectileCount: 2, renderProjectileStyle: 'steel_spear' }],
+  [/ลูกตุ้มหางเหล็ก|ค้อน|ตรวนเหล็ก|เพลิงโลหะ|หมัดกระสุน/, { archetype: 'heavy_impact', beamKind: 'anvil_crush', renderBeamKind: 'anvil_crush' }],
+  [/ปราการสัมฤทธิ์|ม้วนหนาม|เกราะเกล็ด|เขื่อนปราการ|ตราชั่งสมดุล/, { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash' }],
+];
+
+function inferBeamKindFromElement(element?: string): BeamWaveKind {
+  const e = (element || 'neutral').toLowerCase();
+  if (e === 'lightning' || e === 'electric') return 'lightning';
+  if (e === 'fire') return 'volcano';
+  if (e === 'water') return 'tsunami';
+  if (e === 'wind') return 'tornado';
+  if (e === 'earth') return 'quake_fissure';
+  if (e === 'ice') return 'blizzard';
+  if (e === 'plant') return 'vine_snare';
+  if (e === 'poison') return 'toxic_cloud';
+  if (e === 'dark') return 'void_hole';
+  if (e === 'psychic') return 'helix_beam';
+  if (e === 'light') return 'holy_judgement';
+  if (e === 'metal') return 'blade_tempest';
+  return 'wave';
+}
+
+export type ActionVfxInput = { actionType: TurnEvent['actionType'] } & Partial<
+  Pick<
+    TurnEvent,
+    'skillId' | 'skillElement' | 'actionName' | 'damage' | 'isMiss' | 'isBlocked' | 'isArmorBreak' | 'targetScope'
+  >
+>;
+
+/**
+ * จำแนกรูปแบบการออกท่าและเอฟเฟกต์ (Phase 2 Choreography + 90 Skill Profiles + 12-Element Normal Attacks) จากข้อมูล TurnEvent จริง
+ */
+export function classifyActionVfxProfile(ev: ActionVfxInput, actorElement?: string): ActionVfxProfile {
+  const isAttack =
+    ev.actionType === 'normal' ||
+    (ev.damage ?? 0) > 0 ||
+    Boolean(ev.isMiss) ||
+    Boolean(ev.isBlocked) ||
+    Boolean(ev.isArmorBreak);
+
+  if (ev.actionType === 'normal') {
+    const rawElem = (actorElement || ev.skillElement || 'neutral').toLowerCase();
+    const normElem = rawElem === 'electric' ? 'lightning' : rawElem;
+    const preset = NORMAL_ATTACK_VFX_PROFILES[normElem];
+    if (preset) {
+      return {
+        archetype: preset.archetype ?? 'melee_rush',
+        hitCount: preset.hitCount ?? 1,
+        isBasic: true,
+        projectileStyle: preset.projectileStyle,
+        projectileCount: preset.projectileCount,
+        beamKind: preset.beamKind,
+        renderProjectileStyle: preset.renderProjectileStyle,
+        renderBeamKind: preset.renderBeamKind,
+        specialImpact: preset.specialImpact,
+        colorOverride: preset.colorOverride,
+      };
+    }
+    return { archetype: 'melee_rush', hitCount: 1, isBasic: true };
+  }
+
+  if (ev.skillId && SKILL_VFX_PROFILES[ev.skillId]) {
+    const preset = SKILL_VFX_PROFILES[ev.skillId];
+    let resolvedArchetype: ActionVfxArchetype;
+    if (!isAttack) {
+      resolvedArchetype = 'support_aura';
+    } else if (preset.archetype === 'support_aura') {
+      // หากสกิลสายเสริมพลังเกิดทำดาเมจจริง ให้สลับไปเล่นเอฟเฟกต์โจมตีของธาตุนั้นแทน
+      if (preset.renderBeamKind || preset.beamKind) {
+        resolvedArchetype = 'beam_wave';
+      } else if (preset.renderProjectileStyle || preset.projectileStyle) {
+        resolvedArchetype = 'projectile';
+      } else {
+        resolvedArchetype = 'melee_rush';
+      }
+    } else {
+      resolvedArchetype = preset.archetype ?? 'melee_rush';
+    }
+    return {
+      archetype: resolvedArchetype,
+      hitCount: !isAttack ? 0 : Math.max(1, preset.hitCount ?? 1),
+      projectileStyle: preset.projectileStyle,
+      projectileCount: preset.projectileCount,
+      beamKind: preset.beamKind,
+      renderProjectileStyle: preset.renderProjectileStyle,
+      renderBeamKind: preset.renderBeamKind,
+      specialImpact: preset.specialImpact,
+      colorOverride: preset.colorOverride,
+    };
+  }
+
+  if (!isAttack) {
+    return { archetype: 'support_aura', hitCount: 0 };
+  }
+
+  if (ev.actionType === 'signature' && ev.actionName) {
+    for (const [pattern, preset] of SIGNATURE_KEYWORD_PROFILES) {
+      if (pattern.test(ev.actionName)) {
+        return {
+          archetype: preset.archetype ?? 'melee_rush',
+          hitCount: preset.hitCount ?? 1,
+          projectileStyle: preset.projectileStyle,
+          projectileCount: preset.projectileCount,
+          beamKind: preset.beamKind ?? inferBeamKindFromElement(ev.skillElement),
+          renderProjectileStyle: preset.renderProjectileStyle,
+          renderBeamKind: preset.renderBeamKind,
+          specialImpact: preset.specialImpact,
+          colorOverride: preset.colorOverride,
+        };
+      }
+    }
+    return { archetype: 'melee_rush', hitCount: 1 };
+  }
+
+  if (ev.skillId?.endsWith('_aoe') || ev.targetScope === 'all_enemies') {
+    return {
+      archetype: 'beam_wave',
+      hitCount: 1,
+      beamKind: inferBeamKindFromElement(ev.skillElement),
+    };
+  }
+
+  if (
+    ev.skillId?.startsWith('martial_') ||
+    ev.skillId?.startsWith('defense_') ||
+    ev.skillId?.startsWith('trick_')
+  ) {
+    return { archetype: 'melee_rush', hitCount: 1 };
+  }
+
+  return {
+    archetype: 'projectile',
+    hitCount: 1,
+  };
+}
+
+/**
+ * ตรวจสอบว่าเป็นการโจมตีระยะประชิด (Melee Rush) หรือท่าร่ายเวท/สกิลธาตุระยะไกล
+ */
+export function isMeleeAttackEvent(ev: ActionVfxInput, actorElement?: string): boolean {
+  const arch = classifyActionVfxProfile(ev, actorElement).archetype;
+  return arch === 'melee_rush' || arch === 'heavy_impact' || arch === 'multi_strike';
+}
+
+/**
+ * คำนวณระยะพุ่งเข้าปะทะและทิศทางกระเด็นถอยจากพิกัดจริงบนหน้าจอของสไปรต์ทั้งสองฝั่ง
+ */
+export function computeDynamicLungeOffset(
+  attBox: HTMLElement | null,
+  defBox: HTMLElement | null,
+  options: {
+    attSide?: 'A' | 'B';
+    isMelee?: boolean;
+    isSignature?: boolean;
+    isCrit?: boolean;
+  } = {}
+): DynamicLungeOffset {
+  const defaultDir: 1 | -1 = options.attSide === 'B' ? -1 : 1;
+  const heavy = Boolean(options.isCrit || options.isSignature);
+
+  const attFrame =
+    attBox && typeof attBox.querySelector === 'function'
+      ? attBox.querySelector<HTMLElement>('.unit-sprite-frame') || attBox
+      : attBox;
+  const defFrame =
+    defBox && typeof defBox.querySelector === 'function'
+      ? defBox.querySelector<HTMLElement>('.unit-sprite-frame') || defBox
+      : defBox;
+
+  if (
+    attFrame &&
+    defFrame &&
+    typeof attFrame.getBoundingClientRect === 'function' &&
+    typeof defFrame.getBoundingClientRect === 'function'
+  ) {
+    const aRect = attFrame.getBoundingClientRect();
+    const dRect = defFrame.getBoundingClientRect();
+    if (aRect.width > 0 && dRect.width > 0) {
+      const aCx = aRect.left + aRect.width / 2;
+      const aCy = aRect.top + aRect.height / 2;
+      const dCx = dRect.left + dRect.width / 2;
+      const dCy = dRect.top + dRect.height / 2;
+      const dx = dCx - aCx;
+      const dy = dCy - aCy;
+      const dirX: 1 | -1 = dx >= 0 ? 1 : -1;
+      const stopGap = (aRect.width + dRect.width) * 0.44;
+      const rawAdvance = Math.max(48, Math.abs(dx) - stopGap);
+
+      let advance: number;
+      if (options.isMelee) {
+        advance = Math.min(185, rawAdvance);
+      } else if (options.isSignature) {
+        advance = Math.max(64, Math.min(130, rawAdvance * 0.56));
+      } else {
+        advance = Math.max(44, Math.min(76, rawAdvance * 0.34));
+      }
+
+      return {
+        lungeX: Math.round(advance * dirX),
+        lungeY: Math.round(Math.max(-60, Math.min(60, dy * 0.55))),
+        dirX,
+        recoilX: dirX * (heavy ? 22 : 14),
+        recoilRot: dirX * (heavy ? 8 : 5),
+      };
+    }
+  }
+
+  const fallbackAdvance = options.isMelee ? 88 : options.isSignature ? 72 : 52;
+  return {
+    lungeX: defaultDir * fallbackAdvance,
+    lungeY: 0,
+    dirX: defaultDir,
+    recoilX: defaultDir * (heavy ? 22 : 14),
+    recoilRot: defaultDir * (heavy ? 8 : 5),
+  };
+}
+
+/**
+ * แสดงท่าเอียงตัวหลบหลีก (Dodge Step / Evade) เมื่อการโจมตีพลาดเป้า (MISS)
+ */
+export function triggerDodgeEvade(
+  targetOrId: HTMLElement | string | null | undefined,
+  recoilX = 24,
+  durationMs = 340
+): HTMLElement | null {
+  if (!targetOrId) return null;
+  const el = resolveTargetElement(targetOrId);
+  if (!el) return null;
+
+  if (el.style && typeof el.style.setProperty === 'function') {
+    el.style.setProperty('--recoil-x', `${Math.round(recoilX * 1.35)}px`);
+  }
+  el.classList.remove('is-dodging');
+  void el.offsetWidth;
+  el.classList.add('is-dodging');
+
+  const timer = typeof window !== 'undefined' ? window.setTimeout : setTimeout;
+  timer(() => {
+    el.classList.remove('is-dodging');
+    if (el.style && typeof el.style.removeProperty === 'function') {
+      el.style.removeProperty('--recoil-x');
+    }
+  }, durationMs);
+
+  return el;
+}
+
 /**
  * แสดงเอฟเฟกต์สั่นสะเทือนเวทีต่อสู้อย่างรุนแรงสำหรับคริติคอลและท่าไม้ตาย (Heavy Critical Shake)
  */
 export function triggerHeavyCritShake(
   stageOrId?: HTMLElement | string | null,
-  durationMs = 520
+  durationMs = 520,
+  dirX: 1 | -1 = 1,
+  flashColor = '#ffeb3b'
 ): HTMLElement | null {
   const stage = resolveTargetElement(stageOrId || 'arena-stage');
   if (!stage) return null;
 
+  if (stage.style && typeof stage.style.setProperty === 'function') {
+    stage.style.setProperty('--shake-x', `${dirX * 14}px`);
+  }
   stage.classList.remove('heavy-crit-shake', 'screen-shake');
   void stage.offsetWidth;
   stage.classList.add('heavy-crit-shake');
+  arenaCanvas.triggerScreenFlash(flashColor, 0.34);
 
   const timer = typeof window !== 'undefined' ? window.setTimeout : setTimeout;
   timer(() => {
@@ -3429,4 +4816,1073 @@ export function triggerStatusCCOverlay(
   }, durationMs);
 
   return overlay;
+}
+
+export type PersistentStatusKey =
+  | 'freeze'
+  | 'petrify'
+  | 'sleep'
+  | 'stun'
+  | 'paralysis'
+  | 'confusion'
+  | 'silence'
+  | 'root'
+  | 'blind'
+  | 'burn'
+  | 'poison'
+  | 'bleed'
+  | 'curse';
+
+const PERSISTENT_CC_PRIORITY: readonly PersistentStatusKey[] = [
+  'freeze',
+  'petrify',
+  'sleep',
+  'stun',
+  'paralysis',
+  'confusion',
+  'silence',
+  'root',
+  'blind',
+];
+
+const PERSISTENT_DOT_PRIORITY: readonly PersistentStatusKey[] = [
+  'burn',
+  'poison',
+  'bleed',
+  'curse',
+];
+
+const PERSISTENT_BODY_PRIORITY: readonly PersistentStatusKey[] = [
+  ...PERSISTENT_CC_PRIORITY,
+  ...PERSISTENT_DOT_PRIORITY,
+];
+
+function mapEffectTypeToPersistentKey(type: string): PersistentStatusKey | null {
+  const key = (type || '').toLowerCase();
+  switch (key) {
+    case 'freeze':
+      return 'freeze';
+    case 'stone_curse':
+    case 'petrify':
+      return 'petrify';
+    case 'sleep':
+      return 'sleep';
+    case 'stun':
+      return 'stun';
+    case 'paralysis':
+    case 'paralyze':
+      return 'paralysis';
+    case 'confusion':
+    case 'confuse':
+      return 'confusion';
+    case 'silence':
+      return 'silence';
+    case 'root':
+      return 'root';
+    case 'blind':
+      return 'blind';
+    case 'burn':
+    case 'hellfire':
+    case 'blaze':
+      return 'burn';
+    case 'poison':
+    case 'venom':
+      return 'poison';
+    case 'bleed':
+      return 'bleed';
+    case 'death_curse':
+    case 'curse':
+      return 'curse';
+    default:
+      return null;
+  }
+}
+
+export function resolvePersistentStatusVisuals(
+  effects?: ActiveEffect[] | null,
+  isKo = false
+): {
+  bodyStatus: PersistentStatusKey | null;
+  overlayKeys: PersistentStatusKey[];
+  signature: string;
+} {
+  if (isKo || !effects || effects.length === 0) {
+    return { bodyStatus: null, overlayKeys: [], signature: '' };
+  }
+  const activeSet = new Set<PersistentStatusKey>();
+  for (const ef of effects) {
+    if (ef.duration <= 0) continue;
+    const mapped = mapEffectTypeToPersistentKey(ef.type);
+    if (mapped) activeSet.add(mapped);
+  }
+  if (activeSet.size === 0) {
+    return { bodyStatus: null, overlayKeys: [], signature: '' };
+  }
+
+  const bodyStatus = PERSISTENT_BODY_PRIORITY.find(k => activeSet.has(k)) || null;
+  const primaryCc = PERSISTENT_CC_PRIORITY.find(k => activeSet.has(k)) || null;
+  const primaryDot = PERSISTENT_DOT_PRIORITY.find(k => activeSet.has(k)) || null;
+  const overlayKeys: PersistentStatusKey[] = [];
+  if (primaryCc) overlayKeys.push(primaryCc);
+  if (primaryDot) overlayKeys.push(primaryDot);
+
+  return {
+    bodyStatus,
+    overlayKeys,
+    signature: `${bodyStatus || ''}|${overlayKeys.join(',')}`,
+  };
+}
+
+function renderSingleStatusLoopMarkup(key: PersistentStatusKey): string {
+  switch (key) {
+    case 'freeze':
+      return `
+        <div class="status-loop-fx status-loop-freeze" aria-hidden="true">
+          <div class="sl-ice-shell"></div>
+          <span class="sl-ice-spark s1">❄</span>
+          <span class="sl-ice-spark s2">✦</span>
+          <span class="sl-ice-spark s3">❄</span>
+        </div>
+      `;
+    case 'petrify':
+      return `
+        <div class="status-loop-fx status-loop-petrify" aria-hidden="true">
+          <div class="sl-stone-shell"></div>
+          <span class="sl-stone-badge">🗿</span>
+        </div>
+      `;
+    case 'sleep':
+      return `
+        <div class="status-loop-fx status-loop-sleep" aria-hidden="true">
+          <span class="sl-zzz z1">Z</span>
+          <span class="sl-zzz z2">z</span>
+          <span class="sl-zzz z3">z</span>
+        </div>
+      `;
+    case 'stun':
+      return `
+        <div class="status-loop-fx status-loop-stun" aria-hidden="true">
+          <div class="sl-stun-ring">
+            <span class="sl-stun-star st1">★</span>
+            <span class="sl-stun-star st2">✦</span>
+            <span class="sl-stun-star st3">★</span>
+          </div>
+        </div>
+      `;
+    case 'paralysis':
+      return `
+        <div class="status-loop-fx status-loop-paralysis" aria-hidden="true">
+          <span class="sl-bolt b1">⚡</span>
+          <span class="sl-bolt b2">⚡</span>
+          <span class="sl-bolt b3">⚡</span>
+        </div>
+      `;
+    case 'confusion':
+      return `
+        <div class="status-loop-fx status-loop-confusion" aria-hidden="true">
+          <div class="sl-confuse-orbit">
+            <span class="sl-confuse-mark m1">?</span>
+            <span class="sl-confuse-mark m2">🌀</span>
+            <span class="sl-confuse-mark m3">?</span>
+          </div>
+        </div>
+      `;
+    case 'silence':
+      return `
+        <div class="status-loop-fx status-loop-silence" aria-hidden="true">
+          <span class="sl-silence-seal">🤐</span>
+        </div>
+      `;
+    case 'root':
+      return `
+        <div class="status-loop-fx status-loop-root" aria-hidden="true">
+          <div class="sl-root-band"></div>
+          <span class="sl-root-leaf l1">🌿</span>
+          <span class="sl-root-leaf l2">🌿</span>
+        </div>
+      `;
+    case 'blind':
+      return `
+        <div class="status-loop-fx status-loop-blind" aria-hidden="true">
+          <div class="sl-blind-mist"></div>
+        </div>
+      `;
+    case 'burn':
+      return `
+        <div class="status-loop-fx status-loop-burn" aria-hidden="true">
+          <span class="sl-flame f1">🔥</span>
+          <span class="sl-flame f2">🔥</span>
+          <span class="sl-flame f3">🔥</span>
+        </div>
+      `;
+    case 'poison':
+      return `
+        <div class="status-loop-fx status-loop-poison" aria-hidden="true">
+          <span class="sl-bubble p1"></span>
+          <span class="sl-bubble p2"></span>
+          <span class="sl-bubble p3"></span>
+          <span class="sl-bubble p4"></span>
+        </div>
+      `;
+    case 'bleed':
+      return `
+        <div class="status-loop-fx status-loop-bleed" aria-hidden="true">
+          <span class="sl-drop d1"></span>
+          <span class="sl-drop d2"></span>
+          <span class="sl-drop d3"></span>
+        </div>
+      `;
+    case 'curse':
+      return `
+        <div class="status-loop-fx status-loop-curse" aria-hidden="true">
+          <span class="sl-wisp w1"></span>
+          <span class="sl-wisp w2"></span>
+          <span class="sl-wisp w3"></span>
+        </div>
+      `;
+  }
+}
+
+export function renderPersistentStatusLayerHtml(
+  effects?: ActiveEffect[] | null,
+  isKo = false
+): string {
+  const { overlayKeys } = resolvePersistentStatusVisuals(effects, isKo);
+  if (overlayKeys.length === 0) return '';
+  return overlayKeys.map(renderSingleStatusLoopMarkup).join('');
+}
+
+/**
+ * ซิงค์แอนิเมชันสถานะผิดปกติแบบต่อเนื่องบนตัวละคร (ไม่กระตุกหรือรีสตาร์ตเมื่อสถานะเดิมไม่เปลี่ยน)
+ */
+export function syncUnitStatusVisuals(
+  box: HTMLElement | null | undefined,
+  effects?: ActiveEffect[] | null,
+  isKo = false
+): void {
+  if (!box) return;
+  const resolved = resolvePersistentStatusVisuals(effects, isKo);
+  const nextBody = resolved.bodyStatus || '';
+  if ((box.dataset.statusBody || '') !== nextBody) {
+    box.dataset.statusBody = nextBody;
+  }
+  const host = box.querySelector<HTMLElement>('.unit-status-loop-host');
+  if (host && (host.dataset.statusSig || '') !== resolved.signature) {
+    host.dataset.statusSig = resolved.signature;
+    host.innerHTML =
+      resolved.overlayKeys.length > 0
+        ? resolved.overlayKeys.map(renderSingleStatusLoopMarkup).join('')
+        : '';
+  }
+}
+
+/**
+ * แสดงเอฟเฟกต์ประกายแสงเมื่อถูกโจมตี (Hit Impact Spark & Slash Burst Overlay)
+ * รองรับโหมด: 'normal' (ประกายแสง 4 แฉกสีทอง-ขาว), 'crit' (กากบาทเพลิงทอง-แดงชาด), 'guard' (ประกายเกราะสะท้อนสีฟ้าคราม)
+ */
+export function triggerHitImpactSpark(
+  targetOrId: HTMLElement | string | null | undefined,
+  mode: 'normal' | 'crit' | 'guard' = 'normal',
+  durationMs = 450,
+  element?: string
+): HTMLElement | null {
+  if (!targetOrId) return null;
+  const el = resolveTargetElement(targetOrId);
+  if (!el || typeof document === 'undefined') return null;
+
+  // Trigger GPU composite particle burst on HTML5 canvas (1 ครั้งด้วยธาตุจริงของสกิล)
+  arenaCanvas.spawnHitSpark(el, mode, element);
+
+  const frame = el.querySelector<HTMLElement>('.unit-sprite-frame') || el;
+  const existing = frame.querySelector('.unit-hit-spark-overlay');
+  if (existing) {
+    existing.remove();
+  }
+
+  const spark = document.createElement('div');
+  spark.className = `unit-hit-spark-overlay fx-hit-spark-${mode}`;
+  if (mode === 'normal' && element && spark.style && typeof spark.style.setProperty === 'function') {
+    const palette = ELEMENT_CANVAS_COLORS[element.toLowerCase()];
+    if (palette) {
+      spark.style.setProperty('--spark-elem-color', palette.primary);
+      spark.style.setProperty('--spark-elem-glow', palette.glow);
+    }
+  }
+  frame.appendChild(spark);
+
+  const timer = typeof window !== 'undefined' ? window.setTimeout : setTimeout;
+  timer(() => {
+    spark.remove();
+  }, durationMs);
+
+  return spark;
+}
+
+export interface UltimateStageFocusOptions {
+  side?: 'A' | 'B';
+  element?: string;
+  actionName?: string;
+  durationMs?: number;
+  casterTarget?: HTMLElement | string | null;
+  rarity?: 'B' | 'A' | 'S' | 'SS';
+  heroId?: string;
+  heroName?: string;
+  tagline?: string;
+  accentColor?: string;
+  glowColor?: string;
+}
+
+let activeUltFocusTimer: ReturnType<typeof setTimeout> | null = null;
+let activeUltCutinPill: HTMLElement | null = null;
+const koExitTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+const swapEntryTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+
+function escapeCombatPopupHtml(text: string): string {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Phase 3A: จังหวะโฟกัสฉากท่าไม้ตาย (Stage Vignette Dim, Subtle Camera Zoom & Ult Cut-In Pill)
+ */
+export function triggerUltimateStageFocus(
+  stageOrId: HTMLElement | string | null | undefined,
+  options: UltimateStageFocusOptions = {}
+): HTMLElement | null {
+  const stage = resolveTargetElement(stageOrId || 'arena-stage');
+  if (!stage) return null;
+
+  if (activeUltFocusTimer !== null) {
+    clearTimeout(activeUltFocusTimer);
+    activeUltFocusTimer = null;
+  }
+  if (activeUltCutinPill) {
+    activeUltCutinPill.remove();
+    activeUltCutinPill = null;
+  }
+
+  const elemKey = (options.element || 'gold').toLowerCase();
+  const palette = ELEMENT_CANVAS_COLORS[elemKey] || ELEMENT_CANVAS_COLORS.gold;
+  const accentColor = options.accentColor || palette.primary;
+  const glowColor = options.glowColor || palette.glow;
+  const rarity = (options.rarity || 'A').toUpperCase() as 'B' | 'A' | 'S' | 'SS';
+  const originX = options.side === 'B' ? '68%' : options.side === 'A' ? '32%' : '50%';
+  const durationMs = Math.max(240, options.durationMs ?? (rarity === 'SS' ? 1050 : rarity === 'S' ? 820 : rarity === 'A' ? 600 : 460));
+
+  if (stage.style && typeof stage.style.setProperty === 'function') {
+    stage.style.setProperty('--ult-origin-x', originX);
+    stage.style.setProperty('--ult-accent-color', accentColor);
+    stage.style.setProperty('--ult-accent-glow', glowColor);
+  }
+
+  stage.classList.remove('is-ult-focus', 'ult-tier-b', 'ult-tier-a', 'ult-tier-s', 'ult-tier-ss');
+  void stage.offsetWidth;
+  if (rarity === 'S' || rarity === 'SS') {
+    stage.classList.add('is-ult-focus', `ult-tier-${rarity.toLowerCase()}`);
+  } else {
+    stage.classList.add(`ult-tier-${rarity.toLowerCase()}`);
+  }
+
+  if (rarity !== 'B') {
+    arenaCanvas.spawnUltimateSpotlight(options.casterTarget || options.side || stage, elemKey);
+  }
+
+  let pill: HTMLElement | null = null;
+  if (options.actionName && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    if (typeof stage.querySelector === 'function') {
+      const prev = stage.querySelector('.arena-ult-cutin-pill, .arena-ss-cutin-banner');
+      if (prev) prev.remove();
+    }
+    const safeTitle = escapeCombatPopupHtml(options.actionName);
+    if (rarity === 'SS') {
+      pill = document.createElement('div');
+      pill.className = `arena-ss-cutin-banner side-${(options.side || 'A').toLowerCase()}`;
+      pill.setAttribute('data-element', elemKey);
+      if (pill.style && typeof pill.style.setProperty === 'function') {
+        pill.style.setProperty('--ult-accent-color', accentColor);
+        pill.style.setProperty('--ult-accent-glow', glowColor);
+      }
+      const spriteSet = options.heroId ? getPetSpriteSet(options.heroId) : null;
+      const avatarHtml = spriteSet
+        ? `<img src="${spriteSet.attack || spriteSet.idle}" class="ss-cutin-sprite" alt="" />`
+        : `<span class="ss-cutin-emoji">${getFighterAvatarEmoji(options.heroId || '', elemKey)}</span>`;
+      const safeHero = options.heroName ? escapeCombatPopupHtml(options.heroName) : '';
+      const safeTagline = options.tagline ? escapeCombatPopupHtml(options.tagline) : '';
+      pill.innerHTML = `
+        <div class="ss-cutin-portrait">${avatarHtml}</div>
+        <div class="ss-cutin-texts">
+          <div class="ss-cutin-kicker">★ MYTHIC ULTIMATE${safeHero ? ` • ${safeHero}` : ''} ★</div>
+          <div class="ss-cutin-title">${safeTitle}</div>
+          ${safeTagline ? `<div class="ss-cutin-tagline">${safeTagline}</div>` : ''}
+        </div>
+      `;
+    } else {
+      pill = document.createElement('div');
+      pill.className = `arena-ult-cutin-pill tier-${rarity.toLowerCase()}`;
+      pill.setAttribute('data-element', elemKey);
+      if (pill.style && typeof pill.style.setProperty === 'function') {
+        pill.style.setProperty('--ult-accent-color', accentColor);
+        pill.style.setProperty('--ult-accent-glow', glowColor);
+      }
+      const badgeLabel = rarity === 'S' ? '✦ GRAND ULT' : rarity === 'A' ? 'ULTIMATE' : 'SIGNATURE';
+      pill.innerHTML = `<span class="ult-cutin-badge">${badgeLabel}</span><span class="ult-cutin-title">${safeTitle}</span>`;
+    }
+    stage.appendChild(pill);
+    activeUltCutinPill = pill;
+  }
+
+  const timer = typeof window !== 'undefined' ? window.setTimeout : setTimeout;
+  activeUltFocusTimer = timer(() => {
+    stage.classList.remove('is-ult-focus', 'ult-tier-b', 'ult-tier-a', 'ult-tier-s', 'ult-tier-ss');
+    pill?.remove();
+    if (activeUltCutinPill === pill) activeUltCutinPill = null;
+    activeUltFocusTimer = null;
+  }, durationMs);
+
+  return stage;
+}
+
+/**
+ * Phase 3B: แอนิเมชันยุบตัวเมื่อหมดสภาพ (Dramatic KO Collapse + Soul Shatter Burst)
+ */
+export function triggerKoDramaticExit(
+  targetOrId: HTMLElement | string | null | undefined,
+  element: string = 'neutral',
+  durationMs: number = 520
+): HTMLElement | null {
+  if (!targetOrId) return null;
+  const el = resolveTargetElement(targetOrId);
+  if (!el) return null;
+
+  const prevTimer = koExitTimers.get(el);
+  if (prevTimer !== undefined) clearTimeout(prevTimer);
+
+  el.classList.remove('is-ko-entering', 'is-swap-entering');
+  void el.offsetWidth;
+  el.classList.add('is-ko', 'is-ko-entering');
+
+  arenaCanvas.spawnKoBurst(el, element);
+
+  const timer = typeof window !== 'undefined' ? window.setTimeout : setTimeout;
+  koExitTimers.set(
+    el,
+    timer(() => {
+      el.classList.remove('is-ko-entering');
+      koExitTimers.delete(el);
+    }, Math.max(180, durationMs))
+  );
+
+  return el;
+}
+
+/**
+ * Phase 3C: แอนิเมชันอัญเชิญยูนิตสำรองลงสนาม (Tag Swap Summon Entry)
+ */
+export function triggerSwapSummonEntry(
+  targetOrId: HTMLElement | string | null | undefined,
+  element: string = 'gold',
+  durationMs: number = 460
+): HTMLElement | null {
+  if (!targetOrId) return null;
+  const el = resolveTargetElement(targetOrId);
+  if (!el) return null;
+
+  const prevTimer = swapEntryTimers.get(el);
+  if (prevTimer !== undefined) clearTimeout(prevTimer);
+
+  el.classList.remove('is-swap-entering');
+  void el.offsetWidth;
+  el.classList.add('is-swap-entering');
+
+  arenaCanvas.spawnSwapSummon(el, element);
+
+  const timer = typeof window !== 'undefined' ? window.setTimeout : setTimeout;
+  swapEntryTimers.set(
+    el,
+    timer(() => {
+      el.classList.remove('is-swap-entering');
+      swapEntryTimers.delete(el);
+    }, Math.max(180, durationMs))
+  );
+
+  return el;
+}
+
+// ============================================================================
+// Combat Numbers & Ragnarok-Style Critical Overhaul (Phase 1)
+// ============================================================================
+
+export type CombatNumberKind = 'damage' | 'crit' | 'heal' | 'shield' | 'dot';
+
+export interface CombatNumberPalette {
+  color: string;
+  glow: string;
+  badgeColor: string;
+}
+
+export interface FloatingCombatNumberOptions {
+  side: CombatSide;
+  value: number;
+  kind: CombatNumberKind;
+  element?: string;
+  elemMult?: number;
+  isBlocked?: boolean;
+  isArmorBreak?: boolean;
+  prefixSymbol?: string;
+  subLabel?: string;
+  durationMs?: number;
+  hitIndex?: number;
+  totalHits?: number;
+  offsetX?: number;
+  offsetY?: number;
+}
+
+export interface CombatNumberMotion {
+  popX: number;
+  popY: number;
+  arcX: number;
+}
+
+/**
+ * คำนวณพิกัดเด้งโค้งพาราโบลาและขั้นบันไดคอมโบ (Multi-Hit Cascade) ของตัวเลขดาเมจ
+ */
+export function computeCombatNumberMotion(
+  options: Pick<
+    FloatingCombatNumberOptions,
+    'side' | 'kind' | 'hitIndex' | 'totalHits' | 'offsetX' | 'offsetY'
+  >
+): CombatNumberMotion {
+  const outDir = options.side === 'A' ? -1 : 1;
+
+  if (options.totalHits && options.totalHits > 1 && options.hitIndex !== undefined) {
+    const idx = Math.max(0, options.hitIndex);
+    const zigzag = idx % 2 === 0 ? -18 : 18;
+    return {
+      popX: options.offsetX ?? zigzag + idx * 6 * outDir,
+      popY: options.offsetY ?? 10 - idx * 24,
+      arcX: outDir * (14 + (idx % 2) * 8),
+    };
+  }
+
+  const kindShiftY =
+    options.kind === 'heal' ? -14 : options.kind === 'shield' ? -24 : options.kind === 'dot' ? -8 : 0;
+
+  return {
+    popX: options.offsetX ?? 0,
+    popY: options.offsetY ?? kindShiftY,
+    arcX: outDir * (options.kind === 'crit' ? 14 : 18),
+  };
+}
+
+const COMBAT_NUMBER_ELEMENT_MAP: Record<string, CombatNumberPalette> = {
+  fire: { color: '#ff9e5e', glow: 'rgba(255, 87, 34, 0.78)', badgeColor: '#ffcc80' },
+  water: { color: '#64d8ff', glow: 'rgba(3, 169, 244, 0.78)', badgeColor: '#b3e5fc' },
+  ice: { color: '#a7f3ff', glow: 'rgba(0, 229, 255, 0.78)', badgeColor: '#e0f7fa' },
+  lightning: { color: '#fff176', glow: 'rgba(255, 234, 0, 0.82)', badgeColor: '#fff9c4' },
+  electric: { color: '#fff176', glow: 'rgba(255, 234, 0, 0.82)', badgeColor: '#fff9c4' },
+  wind: { color: '#b2ff59', glow: 'rgba(118, 255, 3, 0.68)', badgeColor: '#dcedc8' },
+  earth: { color: '#ffd180', glow: 'rgba(255, 152, 0, 0.76)', badgeColor: '#ffe0b2' },
+  plant: { color: '#9ccc65', glow: 'rgba(118, 255, 3, 0.68)', badgeColor: '#c5e1a5' },
+  poison: { color: '#ea80fc', glow: 'rgba(213, 0, 249, 0.78)', badgeColor: '#f3e5f5' },
+  dark: { color: '#d7a8ff', glow: 'rgba(170, 0, 255, 0.78)', badgeColor: '#e1bee7' },
+  light: { color: '#fff9c4', glow: 'rgba(255, 241, 118, 0.88)', badgeColor: '#fffde7' },
+  psychic: { color: '#ff80ab', glow: 'rgba(255, 64, 129, 0.78)', badgeColor: '#f8bbd0' },
+  bleed: { color: '#ff6b6b', glow: 'rgba(244, 67, 54, 0.8)', badgeColor: '#ffcdd2' },
+  neutral: { color: '#ffee58', glow: 'rgba(255, 213, 79, 0.75)', badgeColor: '#ffe082' },
+};
+
+const COMBAT_NUMBER_FIXED_KIND_MAP: Partial<Record<CombatNumberKind, CombatNumberPalette>> = {
+  heal: { color: '#69f0ae', glow: 'rgba(0, 230, 118, 0.78)', badgeColor: '#b9f6ca' },
+  shield: { color: '#80d8ff', glow: 'rgba(64, 196, 255, 0.78)', badgeColor: '#b3e5fc' },
+  crit: { color: '#fff8e1', glow: 'rgba(255, 82, 82, 0.88)', badgeColor: '#ffd54f' },
+};
+
+export function getCombatNumberPalette(
+  element?: string,
+  kind: CombatNumberKind = 'damage'
+): CombatNumberPalette {
+  const fixed = COMBAT_NUMBER_FIXED_KIND_MAP[kind];
+  if (fixed) return fixed;
+
+  const key = (element || 'neutral').toLowerCase();
+  if (COMBAT_NUMBER_ELEMENT_MAP[key]) {
+    return COMBAT_NUMBER_ELEMENT_MAP[key];
+  }
+  const canvasColor = ELEMENT_CANVAS_COLORS[key];
+  if (canvasColor) {
+    return { color: canvasColor.glow, glow: canvasColor.primary, badgeColor: canvasColor.secondary };
+  }
+  return COMBAT_NUMBER_ELEMENT_MAP.neutral;
+}
+
+const RO_CRIT_STARBURST_SVG = `
+  <svg class="ro-crit-burst-svg" viewBox="0 0 190 112" aria-hidden="true">
+    <polygon
+      points="95,4 114,26 146,10 144,37 182,36 156,58 186,80 146,82 154,106 116,92 95,110 74,92 36,106 44,82 4,80 34,58 8,36 46,37 44,10 76,26"
+      fill="#c62828"
+      stroke="#ffd54f"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+    <polygon
+      points="95,16 110,33 135,21 134,42 163,42 142,58 164,74 134,76 140,94 111,83 95,98 79,83 50,94 56,76 26,74 48,58 27,42 56,42 55,21 80,33"
+      fill="#ff6d00"
+      fill-opacity="0.82"
+      stroke="#ffecb3"
+      stroke-width="1.4"
+      stroke-linejoin="round"
+    />
+  </svg>
+`.trim();
+
+export function buildCombatNumberMarkup(options: FloatingCombatNumberOptions): {
+  classNames: string[];
+  html: string;
+  palette: CombatNumberPalette;
+} {
+  const elemKey = (options.element || 'neutral').toLowerCase();
+  const palette = getCombatNumberPalette(elemKey, options.kind);
+  const mult = options.elemMult ?? 1;
+  const isAdvantage = mult > 1;
+  const isResist = mult > 0 && mult < 1;
+
+  const classNames = ['float-item', 'float-num-popup', `kind-${options.kind}`, `elem-${elemKey}`];
+  if (options.kind === 'crit') classNames.push('is-ro-crit');
+  if (isAdvantage) classNames.push('is-elem-weak');
+  else if (isResist) classNames.push('is-elem-resist');
+
+  const tags: string[] = [];
+  if (options.kind === 'crit') {
+    tags.push('<span class="float-num-crit-banner">⚡ CRITICAL!</span>');
+  } else if (options.subLabel) {
+    tags.push(`<span class="float-num-sublabel">${escapeCombatPopupHtml(options.subLabel)}</span>`);
+  }
+
+  if (isAdvantage) {
+    tags.push('<span class="float-num-tag tag-weak">▲ ชนะธาตุ</span>');
+  } else if (isResist) {
+    tags.push('<span class="float-num-tag tag-resist">▼ ต้านทาน</span>');
+  }
+
+  if (options.isArmorBreak) {
+    tags.push('<span class="float-num-tag tag-break">🔨 เจาะเกราะ</span>');
+  } else if (options.isBlocked) {
+    tags.push('<span class="float-num-tag tag-block">🛡️ BLOCK</span>');
+  }
+
+  const prefix = options.prefixSymbol ?? (options.kind === 'heal' || options.kind === 'shield' ? '+' : '-');
+  const absVal = Math.max(0, Math.round(options.value));
+  const tagsHtml = tags.length > 0 ? `<div class="float-num-tags">${tags.join('')}</div>` : '';
+  const burstSvg = options.kind === 'crit' ? RO_CRIT_STARBURST_SVG : '';
+
+  return {
+    classNames,
+    palette,
+    html: `${burstSvg}${tagsHtml}<span class="float-num-val">${escapeCombatPopupHtml(prefix)}${absVal}</span>`,
+  };
+}
+
+function resolveFloatingPopupLayer(
+  targetOrSide: HTMLElement | null | undefined,
+  side: CombatSide,
+  preferDamageLayer: boolean = true
+): HTMLElement | null {
+  if (targetOrSide && typeof targetOrSide === 'object') {
+    if (typeof targetOrSide.querySelector === 'function') {
+      const dmgLayer = preferDamageLayer ? targetOrSide.querySelector<HTMLElement>('.damage-pop-layer') : null;
+      const overheadLayer = targetOrSide.querySelector<HTMLElement>('.floating-layer');
+      if (dmgLayer || overheadLayer) return dmgLayer || overheadLayer;
+    }
+    return targetOrSide;
+  }
+  if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+    if (preferDamageLayer) {
+      const dmgEl = document.getElementById(`dmg-layer-${side}`);
+      if (dmgEl) return dmgEl;
+    }
+    return document.getElementById(`float-layer-${side}`);
+  }
+  return null;
+}
+
+/**
+ * แสดงตัวเลขดาเมจ / คริติคอลสไตล์ RO / ฮีล / เกราะแบบ Pure Outlined Typography บนจุดปะทะลำตัว
+ */
+export function spawnFloatingCombatNumber(
+  targetOrSide: HTMLElement | null | undefined,
+  options: FloatingCombatNumberOptions
+): HTMLElement | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+
+  const layer = resolveFloatingPopupLayer(targetOrSide, options.side, true);
+  if (!layer) return null;
+
+  const built = buildCombatNumberMarkup(options);
+  const motion = computeCombatNumberMotion(options);
+  const isCascade = Boolean(options.totalHits && options.totalHits > 1);
+  const item = document.createElement('div');
+  item.className = isCascade ? `${built.classNames.join(' ')} is-cascade-hit` : built.classNames.join(' ');
+  if (item.style && typeof item.style.setProperty === 'function') {
+    item.style.setProperty('--num-color', built.palette.color);
+    item.style.setProperty('--num-glow', built.palette.glow);
+    item.style.setProperty('--num-badge-color', built.palette.badgeColor);
+    item.style.setProperty('--pop-x', `${motion.popX}px`);
+    item.style.setProperty('--pop-y', `${motion.popY}px`);
+    item.style.setProperty('--pop-arc-x', `${motion.arcX}px`);
+  }
+  item.innerHTML = built.html;
+  layer.appendChild(item);
+
+  const durationMs = Math.max(250, options.durationMs ?? (options.kind === 'crit' ? 1450 : 1250));
+  const timer = typeof window !== 'undefined' ? window.setTimeout : setTimeout;
+  timer(() => {
+    item.remove();
+  }, durationMs);
+
+  return item;
+}
+
+/**
+ * Phase 2: แสดงป้าย MISS! ตัวเอียงโฉบเฉี่ยวสไลด์ออกด้านข้างตามทิศหลบหลีก
+ */
+export function spawnFloatingMissCallout(
+  targetOrSide: HTMLElement | null | undefined,
+  side: CombatSide,
+  recoilDirX: number = 0,
+  durationMs: number = 1050
+): HTMLElement | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+
+  const layer = resolveFloatingPopupLayer(targetOrSide, side, true);
+  if (!layer) return null;
+
+  const dir = recoilDirX !== 0 ? (recoilDirX >= 0 ? 1 : -1) : side === 'B' ? 1 : -1;
+  const item = document.createElement('div');
+  item.className = 'float-item float-miss-sleek';
+  if (item.style && typeof item.style.setProperty === 'function') {
+    item.style.setProperty('--miss-dir', String(dir));
+  }
+  item.textContent = 'MISS! 💨';
+  layer.appendChild(item);
+
+  const timer = typeof window !== 'undefined' ? window.setTimeout : setTimeout;
+  timer(() => {
+    item.remove();
+  }, Math.max(250, durationMs));
+
+  return item;
+}
+
+export interface SyncHpGhostResult {
+  prevPct: number;
+  nextPct: number;
+  isDrop: boolean;
+}
+
+function readHpBarPercentage(el: HTMLElement | null | undefined): number | null {
+  if (!el) return null;
+  const dsPct = el.dataset?.hpPct;
+  if (dsPct !== undefined && dsPct !== '') {
+    const parsed = parseFloat(dsPct);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  const widthStr = el.style?.width;
+  if (widthStr) {
+    const parsed = parseFloat(widthStr);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
+/**
+ * Phase 3: ซิงก์แถบ HP จริงร่วมกับ Ghost Trail (แถบเหลือง-ส้ม/แดงที่ค้างแล้วค่อยไหลลดตามความเสียหาย)
+ */
+export function syncHpBarWithGhost(
+  hpFill: HTMLElement | null | undefined,
+  ghostFill: HTMLElement | null | undefined,
+  newHpPct: number,
+  hpColor?: string,
+  speedDiv: number = 1
+): SyncHpGhostResult {
+  const clampedNext = Math.max(0, Math.min(100, Number.isFinite(newHpPct) ? newHpPct : 0));
+  const div = Math.max(0.5, Number.isFinite(speedDiv) && speedDiv > 0 ? speedDiv : 1);
+  const prevPct = readHpBarPercentage(hpFill) ?? readHpBarPercentage(ghostFill) ?? clampedNext;
+  const isDrop = clampedNext < prevPct - 0.01;
+  const isIncrease = clampedNext > prevPct + 0.01;
+
+  if (hpFill?.style) {
+    const fillDur = (0.22 / div).toFixed(3);
+    hpFill.style.transition = `width ${fillDur}s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease`;
+    hpFill.style.width = `${clampedNext}%`;
+    if (hpColor) {
+      hpFill.style.backgroundColor = hpColor;
+    }
+    if (hpFill.dataset) {
+      hpFill.dataset.hpPct = String(clampedNext);
+    }
+  }
+
+  if (ghostFill?.style) {
+    if (isDrop) {
+      const delaySec = (0.24 / div).toFixed(3);
+      const durSec = (0.56 / div).toFixed(3);
+      ghostFill.style.transition = `width ${durSec}s cubic-bezier(0.22, 1, 0.36, 1) ${delaySec}s`;
+      ghostFill.classList?.add('is-trailing');
+      ghostFill.style.width = `${clampedNext}%`;
+    } else if (isIncrease) {
+      const snapSec = (0.18 / div).toFixed(3);
+      ghostFill.style.transition = `width ${snapSec}s ease-out 0s`;
+      ghostFill.classList?.remove('is-trailing');
+      ghostFill.style.width = `${clampedNext}%`;
+    } else if (!ghostFill.style.width) {
+      ghostFill.style.width = `${clampedNext}%`;
+    }
+  }
+
+  return {
+    prevPct,
+    nextPct: clampedNext,
+    isDrop,
+  };
+}
+
+// ==========================================
+// Battle Retreat / Surrender Confirmation Modal
+// ==========================================
+
+export interface BattleRetreatConfirmOptions {
+  battleSource: 'campaign' | 'dungeon' | 'tower' | 'boss_rush' | 'sandbox';
+  stageTitle?: string;
+  mode?: '1v1_tag' | '2v2_grid';
+  isMatchFinished?: boolean;
+  turnOrRound?: number;
+  onConfirm: () => void;
+  onCancel?: () => void;
+}
+
+function escapeBattleHtml(text: string): string {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * สร้าง HTML ของกล่องข้อความยืนยันก่อนออก/ยอมแพ้จากการต่อสู้
+ */
+export function renderBattleRetreatConfirmModalHtml(
+  options: Omit<BattleRetreatConfirmOptions, 'onConfirm' | 'onCancel'>
+): string {
+  const {
+    battleSource,
+    stageTitle,
+    mode = '1v1_tag',
+    isMatchFinished = false,
+    turnOrRound,
+  } = options;
+
+  const isCampaign = battleSource === 'campaign';
+  const modeLabel = isCampaign
+    ? '🗺️ โหมดด่านผจญภัย (Campaign)'
+    : mode === '2v2_grid'
+    ? '⚔️ โหมดประลอง Sandbox 2v2'
+    : '🥊 โหมดประลอง Sandbox 1v1';
+  const turnLabel =
+    typeof turnOrRound === 'number' && turnOrRound > 0
+      ? mode === '2v2_grid'
+        ? `รอบที่ ${turnOrRound}`
+        : `เทิร์นที่ ${turnOrRound}`
+      : '';
+  const safeStageTitle = stageTitle ? escapeBattleHtml(stageTitle) : '';
+
+  const headline = 'ต้องการออกจากการต่อสู้หรือไม่?';
+  const headerIcon = isMatchFinished ? '🚪' : '🏳️';
+
+  const explainHtml = isMatchFinished
+    ? `
+      <div class="retreat-explain-box is-finished">
+        <p class="retreat-lead-text">
+          การต่อสู้ในแมตช์นี้สิ้นสุดลงแล้ว
+        </p>
+        <ul class="retreat-bullet-list">
+          <li>
+            <span class="retreat-bullet-icon">🏠</span>
+            <span>เมื่อคลิก <strong>“ตกลง”</strong> ระบบจะปิดหน้าจอสนามรบและพากลับสู่หน้าหลักทันที</span>
+          </li>
+          <li>
+            <span class="retreat-bullet-icon">👁️</span>
+            <span>หากต้องการดูบันทึกการต่อสู้ต่อ ให้กดปุ่ม <strong>“ยกเลิก / อยู่ต่อ”</strong></span>
+          </li>
+        </ul>
+      </div>
+    `
+    : `
+      <div class="retreat-explain-box">
+        <p class="retreat-lead-text">
+          หากคลิก <strong>“ตกลง”</strong> จะถือเป็นการ <strong>ยอมแพ้ต่อแมตช์การต่อสู้นี้</strong> และกลับสู่หน้าหลักทันที
+        </p>
+        <ul class="retreat-bullet-list">
+          <li>
+            <span class="retreat-bullet-icon">🏳️</span>
+            <span><strong>นับผลแพ้ในแมตช์นี้:</strong> ระบบจะยุติการต่อสู้ทันทีโดยถือว่าฝ่ายคุณขอยอมแพ้</span>
+          </li>
+          ${
+            isCampaign
+              ? `
+          <li>
+            <span class="retreat-bullet-icon">🎁</span>
+            <span><strong>ไม่ได้รับรางวัลรอบนี้:</strong> จะไม่ได้รับดาว เหรียญ หรือไอเทมดรอปจากด่านนี้ (ของในคลังและด่านที่เคยผ่านแล้วไม่สูญหาย)</span>
+          </li>`
+              : `
+          <li>
+            <span class="retreat-bullet-icon">⚔️</span>
+            <span><strong>กลับสู่หน้าหลักทันที:</strong> ยุติการจำลองการต่อสู้รอบนี้แล้วกลับสู่หน้าเตรียมทีม</span>
+          </li>`
+          }
+          <li>
+            <span class="retreat-bullet-icon">💡</span>
+            <span>หากยังอยากสู้ต่อจากเทิร์นปัจจุบัน กดปุ่ม <strong>“ยกเลิก / สู้ต่อ”</strong> ได้เลย</span>
+          </li>
+        </ul>
+      </div>
+    `;
+
+  return `
+    <div class="battle-retreat-modal ${isMatchFinished ? 'is-finished' : 'is-surrender'}">
+      <div class="retreat-modal-header">
+        <div class="retreat-title-wrap">
+          <span class="retreat-header-icon" aria-hidden="true">${headerIcon}</span>
+          <h3 id="retreat-modal-title">${headline}</h3>
+        </div>
+        <button type="button" class="btn-retreat-close" id="btn-retreat-close" aria-label="ปิดหน้าต่าง" title="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div class="retreat-modal-body">
+        <div class="retreat-context-pill">
+          <span class="retreat-mode-tag">${modeLabel}</span>
+          ${turnLabel ? `<span class="retreat-turn-tag">${turnLabel}</span>` : ''}
+        </div>
+        ${safeStageTitle ? `<div class="retreat-stage-caption">${safeStageTitle}</div>` : ''}
+        ${explainHtml}
+      </div>
+
+      <div class="retreat-modal-footer">
+        <button type="button" class="btn-retreat-cancel" id="btn-retreat-cancel">
+          ${isMatchFinished ? '👁️ ยกเลิก / อยู่ต่อ' : '⚔️ ยกเลิก / สู้ต่อ'}
+        </button>
+        <button type="button" class="btn-retreat-confirm" id="btn-retreat-confirm">
+          ${isMatchFinished ? '🏠 ตกลง กลับหน้าหลัก' : '🏳️ ตกลง ยอมแพ้และกลับหน้าหลัก'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+let activeRetreatBackdropEl: HTMLElement | null = null;
+let activeRetreatKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+
+/**
+ * ปิดกล่องข้อความยืนยันการออก/ยอมแพ้อย่างสะอาด
+ */
+export function closeBattleRetreatConfirmModal(): void {
+  if (activeRetreatKeyHandler && typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+    document.removeEventListener('keydown', activeRetreatKeyHandler);
+  }
+  activeRetreatKeyHandler = null;
+
+  if (activeRetreatBackdropEl) {
+    activeRetreatBackdropEl.remove?.();
+    activeRetreatBackdropEl = null;
+  }
+
+  if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+    const leftover = document.getElementById('battle-retreat-confirm-backdrop');
+    leftover?.remove?.();
+  }
+}
+
+/**
+ * เปิดกล่องข้อความยืนยันก่อนยอมแพ้และออกจากการต่อสู้
+ */
+export function openBattleRetreatConfirmModal(
+  container: HTMLElement | null | undefined,
+  options: BattleRetreatConfirmOptions
+): HTMLElement | null {
+  closeBattleRetreatConfirmModal();
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+
+  const mountTarget = document.body || container;
+  if (!mountTarget || typeof mountTarget.appendChild !== 'function') {
+    return null;
+  }
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'battle-retreat-confirm-backdrop';
+  backdrop.className = 'modal-backdrop battle-retreat-backdrop';
+  backdrop.setAttribute?.('role', 'dialog');
+  backdrop.setAttribute?.('aria-modal', 'true');
+  backdrop.setAttribute?.('aria-labelledby', 'retreat-modal-title');
+  backdrop.innerHTML = renderBattleRetreatConfirmModalHtml(options);
+
+  mountTarget.appendChild(backdrop);
+  activeRetreatBackdropEl = backdrop;
+
+  let settled = false;
+  const handleCancel = () => {
+    if (settled) return;
+    settled = true;
+    closeBattleRetreatConfirmModal();
+    options.onCancel?.();
+  };
+
+  const handleConfirm = () => {
+    if (settled) return;
+    settled = true;
+    closeBattleRetreatConfirmModal();
+    options.onConfirm();
+  };
+
+  backdrop.querySelector?.('#btn-retreat-cancel')?.addEventListener?.('click', (e: any) => {
+    e?.stopPropagation?.();
+    handleCancel();
+  });
+
+  backdrop.querySelector?.('#btn-retreat-close')?.addEventListener?.('click', (e: any) => {
+    e?.stopPropagation?.();
+    handleCancel();
+  });
+
+  backdrop.querySelector?.('#btn-retreat-confirm')?.addEventListener?.('click', (e: any) => {
+    e?.stopPropagation?.();
+    handleConfirm();
+  });
+
+  backdrop.addEventListener?.('click', (e: any) => {
+    if (e?.target === backdrop) {
+      handleCancel();
+    }
+  });
+
+  if (typeof document.addEventListener === 'function') {
+    activeRetreatKeyHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault?.();
+        handleCancel();
+      }
+    };
+    document.addEventListener('keydown', activeRetreatKeyHandler);
+  }
+
+  return backdrop;
 }

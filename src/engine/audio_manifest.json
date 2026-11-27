@@ -1,0 +1,845 @@
+{
+  "version": 1,
+  "tracks": {
+    "bgm_battle_ch1_forest": {
+      "id": "bgm_battle_ch1_forest",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch1_forest.mp3",
+      "fileName": "fantasy_battle_march.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3104654,
+      "updatedAt": "2026-11-25T14:27:13.757Z"
+    },
+    "bgm_battle_ch2_ocean": {
+      "id": "bgm_battle_ch2_ocean",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch2_ocean.mp3",
+      "fileName": "fantasy_battle_march.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3104654,
+      "updatedAt": "2026-11-25T14:27:16.312Z"
+    },
+    "bgm_battle_ch3_volcano": {
+      "id": "bgm_battle_ch3_volcano",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch3_volcano.mp3",
+      "fileName": "fantasy_battle_march.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3104654,
+      "updatedAt": "2026-11-18T17:16:37.299Z"
+    },
+    "sfx_cast_windup": {
+      "id": "sfx_cast_windup",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_cast_windup.wav",
+      "fileName": "Up.wav",
+      "ext": "wav",
+      "volumeScale": 0.65,
+      "sizeBytes": 23340,
+      "updatedAt": "2026-11-21T18:33:34.938Z"
+    },
+    "sfx_hit_normal": {
+      "id": "sfx_hit_normal",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_hit_normal.wav",
+      "fileName": "SMASH0.WAV",
+      "ext": "wav",
+      "volumeScale": 0.7,
+      "sizeBytes": 18476,
+      "updatedAt": "2026-11-15T14:40:12.183Z"
+    },
+    "bgm_hub_sanctuary": {
+      "id": "bgm_hub_sanctuary",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_hub_sanctuary.mp3",
+      "fileName": "magic_horizons.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.3,
+      "sizeBytes": 3412479,
+      "updatedAt": "2026-11-25T14:40:57.559Z"
+    },
+    "sfx_hit_crit": {
+      "id": "sfx_hit_crit",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_hit_crit.mp3",
+      "fileName": "Blow5.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.5,
+      "sizeBytes": 5058,
+      "updatedAt": "2026-11-16T16:27:48.240Z"
+    },
+    "bgm_battle_boss": {
+      "id": "bgm_battle_boss",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_boss.mp3",
+      "fileName": "Legend_combat.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.15,
+      "sizeBytes": 3392789,
+      "updatedAt": "2026-11-18T17:16:39.259Z"
+    },
+    "sfx_sig_cutin": {
+      "id": "sfx_sig_cutin",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_sig_cutin.mp3",
+      "fileName": "skill_cast.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 46811,
+      "updatedAt": "2026-11-15T14:41:00.041Z"
+    },
+    "sfx_ui_click": {
+      "id": "sfx_ui_click",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_ui_click.mp3",
+      "fileName": "Cursor1.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 2279,
+      "updatedAt": "2026-11-16T13:25:46.060Z"
+    },
+    "sfx_ui_modal": {
+      "id": "sfx_ui_modal",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_ui_modal.ogg",
+      "fileName": "Decision1.ogg",
+      "ext": "ogg",
+      "volumeScale": 1,
+      "sizeBytes": 5259,
+      "updatedAt": "2026-11-16T13:26:24.616Z"
+    },
+    "sfx_dodge_miss": {
+      "id": "sfx_dodge_miss",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_dodge_miss.wav",
+      "fileName": "Evasion2.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 8768,
+      "updatedAt": "2026-11-16T16:28:21.088Z"
+    },
+    "sfx_shield_block": {
+      "id": "sfx_shield_block",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_shield_block.wav",
+      "fileName": "Blow7.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 14900,
+      "updatedAt": "2026-11-16T16:27:58.116Z"
+    },
+    "sfx_shield_shatter": {
+      "id": "sfx_shield_shatter",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_shield_shatter.mp3",
+      "fileName": "Damage2.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 5853,
+      "updatedAt": "2026-11-16T16:28:47.271Z"
+    },
+    "sfx_skill_fire": {
+      "id": "sfx_skill_fire",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_fire.wav",
+      "fileName": "Flame1.wav",
+      "ext": "wav",
+      "volumeScale": 1.1,
+      "sizeBytes": 19756,
+      "updatedAt": "2026-11-16T13:30:51.867Z"
+    },
+    "sfx_skill_water": {
+      "id": "sfx_skill_water",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_water.ogg",
+      "fileName": "Water1.ogg",
+      "ext": "ogg",
+      "volumeScale": 1,
+      "sizeBytes": 9396,
+      "updatedAt": "2026-11-16T13:31:01.365Z"
+    },
+    "sfx_skill_wind": {
+      "id": "sfx_skill_wind",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_wind.ogg",
+      "fileName": "Wind1.ogg",
+      "ext": "ogg",
+      "volumeScale": 1,
+      "sizeBytes": 8895,
+      "updatedAt": "2026-11-16T13:31:12.837Z"
+    },
+    "sfx_skill_lightning": {
+      "id": "sfx_skill_lightning",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_lightning.mp3",
+      "fileName": "Thunder1.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 11498,
+      "updatedAt": "2026-11-16T13:31:42.952Z"
+    },
+    "sfx_skill_ice": {
+      "id": "sfx_skill_ice",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_ice.mp3",
+      "fileName": "Cold1.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 8428,
+      "updatedAt": "2026-11-16T13:32:39.259Z"
+    },
+    "sfx_skill_earth": {
+      "id": "sfx_skill_earth",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_earth.ogg",
+      "fileName": "Earth1.ogg",
+      "ext": "ogg",
+      "volumeScale": 1,
+      "sizeBytes": 8533,
+      "updatedAt": "2026-11-16T13:33:14.996Z"
+    },
+    "sfx_skill_poison": {
+      "id": "sfx_skill_poison",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_poison.ogg",
+      "fileName": "Poison.ogg",
+      "ext": "ogg",
+      "volumeScale": 1,
+      "sizeBytes": 11534,
+      "updatedAt": "2026-11-16T13:33:24.111Z"
+    },
+    "sfx_skill_martial": {
+      "id": "sfx_skill_martial",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_martial.wav",
+      "fileName": "Blow6.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 13398,
+      "updatedAt": "2026-11-16T13:34:07.210Z"
+    },
+    "sfx_skill_psychic": {
+      "id": "sfx_skill_psychic",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_psychic.mp3",
+      "fileName": "Buzzer1.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 6971,
+      "updatedAt": "2026-11-16T13:34:16.307Z"
+    },
+    "sfx_skill_light": {
+      "id": "sfx_skill_light",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_light.wav",
+      "fileName": "Flash1.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 32684,
+      "updatedAt": "2026-11-16T13:34:40.274Z"
+    },
+    "sfx_skill_dark": {
+      "id": "sfx_skill_dark",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_dark.mp3",
+      "fileName": "Darkness.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 16311,
+      "updatedAt": "2026-11-16T13:34:52.056Z"
+    },
+    "sfx_skill_plant": {
+      "id": "sfx_skill_plant",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_plant.mp3",
+      "fileName": "Bow1.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 6138,
+      "updatedAt": "2026-11-16T13:36:06.756Z"
+    },
+    "sfx_sig_impact": {
+      "id": "sfx_sig_impact",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_sig_impact.mp3",
+      "fileName": "Damage1.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 7654,
+      "updatedAt": "2026-11-25T14:22:32.195Z"
+    },
+    "sfx_heal": {
+      "id": "sfx_heal",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_heal.wav",
+      "fileName": "Recovery3.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 38188,
+      "updatedAt": "2026-11-16T13:37:00.446Z"
+    },
+    "sfx_buff": {
+      "id": "sfx_buff",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_buff.mp3",
+      "fileName": "Barrier.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 14761,
+      "updatedAt": "2026-11-16T13:37:55.080Z"
+    },
+    "sfx_debuff": {
+      "id": "sfx_debuff",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_debuff.mp3",
+      "fileName": "Chaos.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 23568,
+      "updatedAt": "2026-11-16T13:39:37.925Z"
+    },
+    "sfx_status_cc": {
+      "id": "sfx_status_cc",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_cc.mp3",
+      "fileName": "Silence.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 7630,
+      "updatedAt": "2026-11-21T13:15:13.212Z"
+    },
+    "sfx_victory_fanfare": {
+      "id": "sfx_victory_fanfare",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_victory_fanfare.mp3",
+      "fileName": "ชัยชนะ.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 215040,
+      "updatedAt": "2026-11-16T14:46:02.798Z"
+    },
+    "sfx_defeat_jingle": {
+      "id": "sfx_defeat_jingle",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_defeat_jingle.mp3",
+      "fileName": "พ่ายแพ้.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 91115,
+      "updatedAt": "2026-11-16T14:46:09.638Z"
+    },
+    "sfx_egg_hatch": {
+      "id": "sfx_egg_hatch",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_egg_hatch.mp3",
+      "fileName": "success2.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 45139,
+      "updatedAt": "2026-11-16T14:52:49.684Z"
+    },
+    "sfx_upgrade_success": {
+      "id": "sfx_upgrade_success",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_upgrade_success.mp3",
+      "fileName": "success.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.2,
+      "sizeBytes": 67200,
+      "updatedAt": "2026-11-21T16:26:53.768Z"
+    },
+    "sfx_star_tick": {
+      "id": "sfx_star_tick",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_star_tick.mp3",
+      "fileName": "star_tick.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 219010,
+      "updatedAt": "2026-11-16T14:53:39.528Z"
+    },
+    "sfx_unit_ko": {
+      "id": "sfx_unit_ko",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_unit_ko.mp3",
+      "fileName": "Dark4.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 11029,
+      "updatedAt": "2026-11-16T15:03:34.497Z"
+    },
+    "sfx_skill_defense": {
+      "id": "sfx_skill_defense",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_defense.mp3",
+      "fileName": "Bell.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 30904,
+      "updatedAt": "2026-11-16T15:04:00.170Z"
+    },
+    "sfx_skill_medical": {
+      "id": "sfx_skill_medical",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_medical.mp3",
+      "fileName": "Holy7.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 18794,
+      "updatedAt": "2026-11-16T15:04:18.891Z"
+    },
+    "sfx_skill_trick": {
+      "id": "sfx_skill_trick",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_trick.mp3",
+      "fileName": "Pollen.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 19675,
+      "updatedAt": "2026-11-16T15:05:04.906Z"
+    },
+    "sfx_battle_start": {
+      "id": "sfx_battle_start",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_battle_start.mp3",
+      "fileName": "L'Héro se prépare.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4625556,
+      "updatedAt": "2026-11-16T15:11:46.077Z"
+    },
+    "sfx_craft_success": {
+      "id": "sfx_craft_success",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_craft_success.mp3",
+      "fileName": "สร้างใบคราฟสำเร็จ.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 105325,
+      "updatedAt": "2026-11-21T16:37:01.528Z"
+    },
+    "sfx_enhance_hammer": {
+      "id": "sfx_enhance_hammer",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_enhance_hammer.mp3",
+      "fileName": "ตีเหล็ก.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.5,
+      "sizeBytes": 194304,
+      "updatedAt": "2026-11-21T16:39:30.949Z"
+    },
+    "sfx_enhance_success": {
+      "id": "sfx_enhance_success",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_enhance_success.mp3",
+      "fileName": "ตีบวกสำเร็จ.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.3,
+      "sizeBytes": 106997,
+      "updatedAt": "2026-11-21T16:40:36.613Z"
+    },
+    "sfx_enhance_fail": {
+      "id": "sfx_enhance_fail",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_enhance_fail.mp3",
+      "fileName": "ตีบวกแตก.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.5,
+      "sizeBytes": 19853,
+      "updatedAt": "2026-11-21T16:41:46.399Z"
+    },
+    "sfx_enchant_cast": {
+      "id": "sfx_enchant_cast",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_enchant_cast.mp3",
+      "fileName": "สลักมนตรา.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.5,
+      "sizeBytes": 259134,
+      "updatedAt": "2026-11-21T16:42:49.396Z"
+    },
+    "sfx_status_freeze": {
+      "id": "sfx_status_freeze",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_freeze.wav",
+      "fileName": "Cold8.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 73004,
+      "updatedAt": "2026-11-22T10:09:28.761Z"
+    },
+    "sfx_status_sleep": {
+      "id": "sfx_status_sleep",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_sleep.mp3",
+      "fileName": "Sleep.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 10706,
+      "updatedAt": "2026-11-22T10:09:41.625Z"
+    },
+    "sfx_status_stun": {
+      "id": "sfx_status_stun",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_stun.mp3",
+      "fileName": "stun.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 49319,
+      "updatedAt": "2026-11-22T10:11:02.910Z"
+    },
+    "sfx_status_confusion": {
+      "id": "sfx_status_confusion",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_confusion.mp3",
+      "fileName": "สับสน.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 63529,
+      "updatedAt": "2026-11-22T10:12:01.419Z"
+    },
+    "sfx_status_paralysis": {
+      "id": "sfx_status_paralysis",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_paralysis.wav",
+      "fileName": "Thunder3.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 31244,
+      "updatedAt": "2026-11-22T10:12:35.437Z"
+    },
+    "sfx_status_petrify": {
+      "id": "sfx_status_petrify",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_petrify.wav",
+      "fileName": "Earth4.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 59948,
+      "updatedAt": "2026-11-22T10:12:49.474Z"
+    },
+    "sfx_status_silence": {
+      "id": "sfx_status_silence",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_silence.mp3",
+      "fileName": "Silence.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 7630,
+      "updatedAt": "2026-11-22T10:13:12.818Z"
+    },
+    "sfx_status_root": {
+      "id": "sfx_status_root",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_root.mp3",
+      "fileName": "Bow2.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 7595,
+      "updatedAt": "2026-11-22T10:13:32.165Z"
+    },
+    "sfx_status_blind": {
+      "id": "sfx_status_blind",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_blind.ogg",
+      "fileName": "Flash2.ogg",
+      "ext": "ogg",
+      "volumeScale": 1,
+      "sizeBytes": 11811,
+      "updatedAt": "2026-11-22T10:14:05.687Z"
+    },
+    "sfx_status_taunt": {
+      "id": "sfx_status_taunt",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_taunt.wav",
+      "fileName": "Bite.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 22030,
+      "updatedAt": "2026-11-22T10:15:04.781Z"
+    },
+    "sfx_status_burn": {
+      "id": "sfx_status_burn",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_burn.ogg",
+      "fileName": "Flame2.ogg",
+      "ext": "ogg",
+      "volumeScale": 1,
+      "sizeBytes": 10725,
+      "updatedAt": "2026-11-22T10:15:29.249Z"
+    },
+    "sfx_status_poison": {
+      "id": "sfx_status_poison",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_poison.mp3",
+      "fileName": "Poison.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 20316,
+      "updatedAt": "2026-11-22T10:15:44.313Z"
+    },
+    "sfx_status_bleed": {
+      "id": "sfx_status_bleed",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_bleed.wav",
+      "fileName": "Attack2.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 15404,
+      "updatedAt": "2026-11-22T10:15:57.546Z"
+    },
+    "sfx_status_curse": {
+      "id": "sfx_status_curse",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_status_curse.wav",
+      "fileName": "Darkness.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 60844,
+      "updatedAt": "2026-11-22T10:16:14.622Z"
+    },
+    "sfx_skill_metal": {
+      "id": "sfx_skill_metal",
+      "category": "sfx",
+      "url": "/assets/audio/sfx/sfx_skill_metal.wav",
+      "fileName": "Attack2.wav",
+      "ext": "wav",
+      "volumeScale": 1,
+      "sizeBytes": 15404,
+      "updatedAt": "2026-11-23T02:15:40.044Z"
+    },
+    "bgm_chapter_1": {
+      "id": "bgm_chapter_1",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_1.mp3",
+      "fileName": "01.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 5223954,
+      "updatedAt": "2026-11-25T09:09:29.870Z"
+    },
+    "bgm_chapter_2": {
+      "id": "bgm_chapter_2",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_2.mp3",
+      "fileName": "02.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4895629,
+      "updatedAt": "2026-11-25T09:09:35.152Z"
+    },
+    "bgm_chapter_3": {
+      "id": "bgm_chapter_3",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_3.mp3",
+      "fileName": "03.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4706414,
+      "updatedAt": "2026-11-25T09:09:39.559Z"
+    },
+    "bgm_chapter_4": {
+      "id": "bgm_chapter_4",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_4.mp3",
+      "fileName": "04.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4784454,
+      "updatedAt": "2026-11-25T09:09:43.940Z"
+    },
+    "bgm_chapter_5": {
+      "id": "bgm_chapter_5",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_5.mp3",
+      "fileName": "05.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 3512780,
+      "updatedAt": "2026-11-25T09:09:47.891Z"
+    },
+    "bgm_chapter_6": {
+      "id": "bgm_chapter_6",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_6.mp3",
+      "fileName": "06.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 5219060,
+      "updatedAt": "2026-11-25T09:09:52.480Z"
+    },
+    "bgm_chapter_7": {
+      "id": "bgm_chapter_7",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_7.mp3",
+      "fileName": "07.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4227554,
+      "updatedAt": "2026-11-25T09:09:56.883Z"
+    },
+    "bgm_chapter_8": {
+      "id": "bgm_chapter_8",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_8.mp3",
+      "fileName": "08.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4723515,
+      "updatedAt": "2026-11-25T09:10:01.337Z"
+    },
+    "bgm_chapter_9": {
+      "id": "bgm_chapter_9",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_9.mp3",
+      "fileName": "09.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 5618107,
+      "updatedAt": "2026-11-25T09:10:11.834Z"
+    },
+    "bgm_chapter_10": {
+      "id": "bgm_chapter_10",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_chapter_10.mp3",
+      "fileName": "10.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 5080316,
+      "updatedAt": "2026-11-25T09:10:20.658Z"
+    },
+    "bgm_battle_ch4_tartarus": {
+      "id": "bgm_battle_ch4_tartarus",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch4_tartarus.mp3",
+      "fileName": "fantasy_battle_march.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3104654,
+      "updatedAt": "2026-11-25T14:27:48.257Z"
+    },
+    "bgm_battle_ch5_mines": {
+      "id": "bgm_battle_ch5_mines",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch5_mines.mp3",
+      "fileName": "fantasy_battle_march.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3104654,
+      "updatedAt": "2026-11-25T14:42:04.461Z"
+    },
+    "bgm_battle_ch6_desert": {
+      "id": "bgm_battle_ch6_desert",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch6_desert.mp3",
+      "fileName": "fantasy_battle_march.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3104654,
+      "updatedAt": "2026-11-25T14:41:55.227Z"
+    },
+    "bgm_battle_ch7_citadel": {
+      "id": "bgm_battle_ch7_citadel",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch7_citadel.mp3",
+      "fileName": "fantasy_world_wonder.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3660340,
+      "updatedAt": "2026-11-25T14:28:43.451Z"
+    },
+    "bgm_battle_ch8_frost": {
+      "id": "bgm_battle_ch8_frost",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch8_frost.mp3",
+      "fileName": "fantasy_battle_march.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3104654,
+      "updatedAt": "2026-11-25T14:42:12.454Z"
+    },
+    "bgm_battle_ch9_void": {
+      "id": "bgm_battle_ch9_void",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch9_void.mp3",
+      "fileName": "fantasy_battle_march.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3104654,
+      "updatedAt": "2026-11-25T14:42:16.216Z"
+    },
+    "bgm_battle_ch10_nexus": {
+      "id": "bgm_battle_ch10_nexus",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_ch10_nexus.mp3",
+      "fileName": "fantasy_battle_march.mp3",
+      "ext": "mp3",
+      "volumeScale": 1.1,
+      "sizeBytes": 3104654,
+      "updatedAt": "2026-11-25T14:42:19.665Z"
+    },
+    "bgm_wand_arcane_tempo": {
+      "id": "bgm_wand_arcane_tempo",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_wand_arcane_tempo.mp3",
+      "fileName": "bgm_Arcane Conductor's Waltz.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 3797494,
+      "updatedAt": "2026-11-27T03:35:12.776Z"
+    },
+    "bgm_wand_ember_baton": {
+      "id": "bgm_wand_ember_baton",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_wand_ember_baton.mp3",
+      "fileName": "bgm_Blazing Assault March.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 3817138,
+      "updatedAt": "2026-11-27T03:35:13.112Z"
+    },
+    "bgm_wand_harmony_conductor": {
+      "id": "bgm_wand_harmony_conductor",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_wand_harmony_conductor.mp3",
+      "fileName": "bgm_Golden Overture.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4194594,
+      "updatedAt": "2026-11-27T03:35:13.542Z"
+    },
+    "bgm_wand_aegis_scepter": {
+      "id": "bgm_wand_aegis_scepter",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_wand_aegis_scepter.mp3",
+      "fileName": "bgm_L'Impeachable Keep.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4308156,
+      "updatedAt": "2026-11-27T03:35:14.088Z"
+    },
+    "bgm_wand_elemental_prism": {
+      "id": "bgm_wand_elemental_prism",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_wand_elemental_prism.mp3",
+      "fileName": "bgm_Prismatic Resonance.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4416434,
+      "updatedAt": "2026-11-27T03:35:14.480Z"
+    },
+    "bgm_wand_verdant_wand": {
+      "id": "bgm_wand_verdant_wand",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_wand_verdant_wand.mp3",
+      "fileName": "bgm_Sanctory of Light.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4726196,
+      "updatedAt": "2026-11-27T03:35:14.851Z"
+    }
+  }
+}

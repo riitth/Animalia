@@ -4,7 +4,11 @@
  */
 
 import { saveManager, EggType, EGG_CONFIG } from '../engine/save_manager';
+import { renderNatureBadgeHtml } from '../engine/pet_nature';
+import { renderResourceIconHtml } from '../engine/storage_manager';
 import { getAllHeroes, getAllElements, computeHeroStats } from '../engine/combat';
+import { getPetSpriteSet } from './pet_sprites';
+import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
 
 const HERO_MAP = new Map(getAllHeroes().map(h => [h.id, h]));
@@ -17,18 +21,25 @@ export function renderIncubatorViewHtml(): string {
   const now = Date.now();
 
   return `
-    <div class="incubator-view-container">
-      <div class="incubator-hero-banner">
-        <div class="banner-title">
-          <span>🥚 ตู้ฟักไข่วิญญาณแห่งพงไพร (The Soul Incubator)</span>
-          <span style="font-size:0.8rem; color:var(--text-muted); font-weight:normal;">
-            ฟักไข่เพื่อปลุกสัตว์เลี้ยงตัวใหม่หรือสะสมเศษวิญญาณ • 2 สล็อตพร้อมระบบเร่งเวลา
-          </span>
+    <div class="incubator-view-container is-compact-incubator">
+      <!-- Compact Header & Egg Inventory Summary Bar -->
+      <div class="incubator-hero-banner is-compact">
+        <div class="incubator-banner-left">
+          <div class="banner-title-row">
+            <span class="inc-main-title">🥚 ตู้ฟักไข่วิญญาณ (Soul Incubator)</span>
+            <span class="inc-sub-hint">ฟักไข่ปลุกสัตว์ฮีโร่หรือรับเศษวิญญาณ • 2 ช่องฟัก</span>
+          </div>
+          <div class="incubator-quick-stock-row">
+            <span class="inc-stock-pill">${renderResourceIconHtml('normal_eggs', '🥚')} ธรรมดา <b>${inv.normalEggs}</b> <small>(10น.)</small></span>
+            <span class="inc-stock-pill gold">${renderResourceIconHtml('gold_eggs', '🟡')} ทองคำ <b>${inv.goldEggs}</b> <small>(4ชม.)</small></span>
+            <span class="inc-stock-pill mythic">${renderResourceIconHtml('mythic_eggs', '🟣')} มายา <b>${inv.mythicEggs}</b> <small>(12ชม.)</small></span>
+            <span class="inc-stock-pill warmth">${renderResourceIconHtml('warmth', '🔥')} อบอุ่น <b>${inv.warmth}</b></span>
+          </div>
         </div>
-        <div class="pity-counter-box">
+        <div class="pity-counter-box is-compact">
           <span class="pity-icon">👑</span>
           <div class="pity-info">
-            <div class="pity-text">นับถอยหลังการันตี SS จากไข่ทองคำ: <strong>อีก ${30 - save.pityCounterSS} ฟอง</strong> (ฟักสะสมไปแล้ว ${save.totalEggsHatched} ฟอง)</div>
+            <div class="pity-text">การันตี <b>SS</b> (ไข่ทอง): อีก <strong>${30 - save.pityCounterSS}</strong>/30 ฟอง</div>
             <div class="pity-bar-wrap">
               <div class="pity-bar-fill" style="width: ${(save.pityCounterSS / 30) * 100}%;"></div>
             </div>
@@ -36,30 +47,33 @@ export function renderIncubatorViewHtml(): string {
         </div>
       </div>
 
-      <!-- 2 Incubator Slots Row -->
-      <div class="incubator-slots-grid">
+      <!-- 2 Incubator Slots Row (Balanced 2-Column Compact Layout) -->
+      <div class="incubator-slots-grid is-two-col">
         ${[0, 1].map(slotIdx => {
           const slot = slots[slotIdx];
           if (!slot) {
             return `
-              <div class="incubator-chamber empty" data-slot-idx="${slotIdx}">
+              <div class="incubator-chamber empty is-compact" data-slot-idx="${slotIdx}">
                 <div class="chamber-header">
                   <span class="chamber-tag">ช่องฟักที่ ${slotIdx + 1}</span>
                   <span class="status-pill empty">⚪ ว่างเปล่า</span>
                 </div>
-                <div class="chamber-center-graphic">
+                <div class="chamber-center-graphic is-compact">
                   <div class="empty-egg-nest">🪹</div>
-                  <div class="chamber-hint">ไม่มีไข่ในช่องนี้ วางไข่เพื่อเริ่มฟัก</div>
+                  <div class="chamber-hint">เลือกวางไข่อัญเชิญเพื่อเริ่มฟัก</div>
                 </div>
-                <div class="chamber-actions-group">
+                <div class="chamber-actions-group is-three-col">
                   <button class="btn btn-sm btn-outline-white btn-place-egg" data-slot-idx="${slotIdx}" data-egg-type="normal" ${inv.normalEggs <= 0 ? 'disabled' : ''}>
-                    🥚 วางไข่ธรรมดา (มี ${inv.normalEggs})
+                    <span class="place-egg-icon">${renderResourceIconHtml('normal_eggs', '🥚')}</span>
+                    <span class="place-egg-label">วางไข่ธรรมดา (${inv.normalEggs})</span>
                   </button>
                   <button class="btn btn-sm btn-gold btn-place-egg" data-slot-idx="${slotIdx}" data-egg-type="gold" ${inv.goldEggs <= 0 ? 'disabled' : ''}>
-                    🟡 วางไข่ทองคำ (มี ${inv.goldEggs})
+                    <span class="place-egg-icon">${renderResourceIconHtml('gold_eggs', '🟡')}</span>
+                    <span class="place-egg-label">วางไข่ทองคำ (${inv.goldEggs})</span>
                   </button>
                   <button class="btn btn-sm btn-outline btn-place-egg" data-slot-idx="${slotIdx}" data-egg-type="mythic" ${inv.mythicEggs <= 0 ? 'disabled' : ''}>
-                    🟣 วางไข่มายา (มี ${inv.mythicEggs})
+                    <span class="place-egg-icon">${renderResourceIconHtml('mythic_eggs', '🟣')}</span>
+                    <span class="place-egg-label">วางไข่มายา (${inv.mythicEggs})</span>
                   </button>
                 </div>
               </div>
@@ -72,11 +86,13 @@ export function renderIncubatorViewHtml(): string {
           const isReady = remainingMs === 0;
           const progressPct = Math.min(100, (elapsed / slot.durationMs) * 100);
 
+          const eggResId = slot.eggType === 'gold' ? 'gold_eggs' : slot.eggType === 'mythic' ? 'mythic_eggs' : 'normal_eggs';
           const eggEmoji = slot.eggType === 'gold' ? '🟡' : slot.eggType === 'mythic' ? '🟣' : '🥚';
+          const eggVisualHtml = renderResourceIconHtml(eggResId, eggEmoji, 'res-item-icon-img inc-egg-hero-img');
           const eggTypeName = slot.eggType === 'gold' ? 'ไข่ทองคำ' : slot.eggType === 'mythic' ? 'ไข่มายา' : 'ไข่ธรรมดา';
 
           return `
-            <div class="incubator-chamber occupied ${slot.eggType} ${isReady ? 'ready-to-hatch' : ''}" data-slot-idx="${slotIdx}">
+            <div class="incubator-chamber occupied is-compact ${slot.eggType} ${isReady ? 'ready-to-hatch' : ''}" data-slot-idx="${slotIdx}">
               <div class="chamber-header">
                 <span class="chamber-tag">ช่องฟักที่ ${slotIdx + 1} • ${eggTypeName}</span>
                 <span class="status-pill ${isReady ? 'ready' : 'incubating'}">
@@ -84,19 +100,21 @@ export function renderIncubatorViewHtml(): string {
                 </span>
               </div>
 
-              <div class="chamber-center-graphic">
-                <div class="incubating-egg-visual ${isReady ? 'pulse-ready' : 'float-warm'}">${eggEmoji}</div>
-                <div class="egg-timer-display" id="slot-timer-${slotIdx}">
-                  ${isReady ? 'พร้อมกะเทาะฟักแล้ว!' : formatRemainingTime(remainingMs)}
-                </div>
-                <div class="chamber-progress-bar-wrap">
-                  <div class="chamber-progress-bar-fill" style="width: ${progressPct}%;"></div>
+              <div class="chamber-center-graphic is-compact is-occupied">
+                <div class="incubating-egg-visual ${isReady ? 'pulse-ready' : 'float-warm'}">${eggVisualHtml}</div>
+                <div class="chamber-timer-col">
+                  <div class="egg-timer-display" id="slot-timer-${slotIdx}">
+                    ${isReady ? 'พร้อมกะเทาะฟักแล้ว!' : formatRemainingTime(remainingMs)}
+                  </div>
+                  <div class="chamber-progress-bar-wrap">
+                    <div class="chamber-progress-bar-fill" style="width: ${progressPct}%;"></div>
+                  </div>
                 </div>
               </div>
 
               <div class="chamber-actions-group">
                 ${isReady ? `
-                  <button class="btn btn-lg btn-success btn-hatch-egg pulse-btn" data-slot-idx="${slotIdx}">
+                  <button class="btn btn-md btn-success btn-hatch-egg pulse-btn" data-slot-idx="${slotIdx}">
                     🐣 กะเทาะเปลือกไข่! (Hatch Now)
                   </button>
                 ` : `
@@ -115,61 +133,15 @@ export function renderIncubatorViewHtml(): string {
         }).join('')}
       </div>
 
-      <!-- Inventory & Gacha Rate Guide -->
-      <div class="incubator-info-grid">
-        <div class="info-card">
-          <h4>📦 คลังไข่ในกระเป๋าของคุณ</h4>
-          <div class="eggs-inventory-chips">
-            <div class="inv-egg-item">
-              <span class="e-icon">🥚</span>
-              <div>
-                <div class="e-name">ไข่ธรรมดา</div>
-                <div class="e-count">${inv.normalEggs} ฟอง (ใช้เวลา 30 นาที)</div>
-              </div>
-            </div>
-            <div class="inv-egg-item">
-              <span class="e-icon">🟡</span>
-              <div>
-                <div class="e-name">ไข่ทองคำ</div>
-                <div class="e-count">${inv.goldEggs} ฟอง (ใช้เวลา 2 ชม.)</div>
-              </div>
-            </div>
-            <div class="inv-egg-item">
-              <span class="e-icon">🟣</span>
-              <div>
-                <div class="e-name">ไข่มายา</div>
-                <div class="e-count">${inv.mythicEggs} ฟอง (ใช้เวลา 6 ชม.)</div>
-              </div>
-            </div>
-          </div>
-
-          <div style="margin-top:12px;">
-            <button class="btn btn-xs btn-outline" id="btn-claim-free-test-eggs">
-              🎁 รับไข่และพลังอบอุ่นทดสอบฟรี (+1 ธรรมดา, +1 ทอง, +5 อบอุ่น)
-            </button>
-          </div>
+      <!-- Compact Gacha Rate Strip -->
+      <div class="incubator-rates-strip">
+        <div class="rates-strip-head">📊 อัตราการฟักฮีโร่:</div>
+        <div class="rates-strip-items">
+          <span class="rate-chip">🥚 <b>ธรรมดา:</b> B 80% • A 18% • S 2%</span>
+          <span class="rate-chip">🟡 <b>ทองคำ:</b> A 55% • S 35% • SS 10%</span>
+          <span class="rate-chip">🟣 <b>มายา:</b> S 70% • SS 30%</span>
         </div>
-
-        <div class="info-card">
-          <h4>📊 อัตราการฟักฮีโร่ (Gacha Rates)</h4>
-          <div class="rate-table-mini">
-            <div class="rate-row">
-              <span class="r-name">🥚 ไข่ธรรมดา:</span>
-              <span class="r-val">Rank B: 85% • Rank A: 14.5% • Rank S: 0.5%</span>
-            </div>
-            <div class="rate-row">
-              <span class="r-name">🟡 ไข่ทองคำ:</span>
-              <span class="r-val">Rank A: 70% • Rank S: 27% • Rank SS: 3% (การันตี SS ทุก 30 ฟอง)</span>
-            </div>
-            <div class="rate-row">
-              <span class="r-name">🟣 ไข่มายา:</span>
-              <span class="r-val">Rank S: 88% • Rank SS: 12%</span>
-            </div>
-          </div>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
-            * หากฟักได้สัตว์เลี้ยงที่มีอยู่ในคลังแล้ว จะแปลงเป็นเศษวิญญาณอัตโนมัติ (B: 10, A: 20, S: 30, SS: 50 ชิ้น)
-          </div>
-        </div>
+        <div class="rates-strip-note">* ตัวซ้ำแปลงเป็นเศษวิญญาณอัตโนมัติ (B:10, A:20, S:50, SS:100)</div>
       </div>
 
       <!-- Hatch Modal Root -->
@@ -235,85 +207,198 @@ export function bindIncubatorEvents(container: HTMLElement, onIncubatorChanged: 
   container.querySelectorAll('.btn-hatch-egg').forEach(btn => {
     btn.addEventListener('click', () => {
       const slotIdx = Number((btn as HTMLElement).dataset.slotIdx);
+      const eggTypeBeforeHatch: EggType = saveManager.getData().incubatorSlots[slotIdx]?.eggType || 'normal';
       const res = saveManager.hatchEgg(slotIdx);
       if (res.success && res.hero) {
-        showHatchResultModal(container, res, onIncubatorChanged);
+        showHatchResultModal(container, res, onIncubatorChanged, eggTypeBeforeHatch);
       } else {
         showToast(`❌ ไม่สามารถกะเทาะไข่ได้: ${res.error}`, 'error');
       }
     });
-  });
-
-  // Claim free test eggs
-  container.querySelector('#btn-claim-free-test-eggs')?.addEventListener('click', () => {
-    saveManager.addEggs('normal', 1);
-    saveManager.addEggs('gold', 1);
-    saveManager.addWarmth(5);
-    showToast('🎁 ได้รับไข่ธรรมดา 1 ฟอง, ไข่ทอง 1 ฟอง และพลังอบอุ่น +5 แต้มเรียบร้อยแล้ว!', 'gold');
-    onIncubatorChanged();
   });
 }
 
 function showHatchResultModal(
   container: HTMLElement,
   hatchResult: ReturnType<typeof saveManager.hatchEgg>,
-  onClose: () => void
+  onClose: () => void,
+  eggType: EggType = 'normal'
 ) {
-  const root = container.querySelector('#hatch-result-modal-root') || document.body;
   const heroId = hatchResult.hero!.heroId;
   const heroMeta = HERO_MAP.get(heroId);
+  const rarity = ((heroMeta?.rarity || 'B') as 'B' | 'A' | 'S' | 'SS');
+  const rarityLower = rarity.toLowerCase();
   const el = heroMeta ? ELEMENT_MAP.get(heroMeta.element) : null;
   const stats = computeHeroStats(heroId, 1, 1);
+  const spriteSet = getPetSpriteSet(heroId);
+  const eggEmoji = eggType === 'gold' ? '🟡' : eggType === 'mythic' ? '🟣' : '🥚';
+
+  // กำหนดระยะเวลาและข้อความแอนิเมชันตามระดับความหายาก B / A / S / SS
+  const tierConfig: Record<'B' | 'A' | 'S' | 'SS', {
+    durationMs: number;
+    openingTitle: string;
+    openingSub: string;
+    particleCount: number;
+  }> = {
+    B: {
+      durationMs: 650,
+      openingTitle: 'กำลังกะเทาะเปลือกไข่...',
+      openingSub: 'แสงวิญญาณพื้นฐานส่องสว่าง',
+      particleCount: 0,
+    },
+    A: {
+      durationMs: 1250,
+      openingTitle: '✨ พลังวิญญาณระดับ A กำลังตื่นขึ้น...',
+      openingSub: 'วงแหวนแสงพิสุทธิ์โอบล้อมเปลือกไข่',
+      particleCount: 6,
+    },
+    S: {
+      durationMs: 1850,
+      openingTitle: '🌈 แสงนัวหลากสีระดับ S พวยพุ่ง!',
+      openingSub: 'ลำแสงปริซึมเจ็ดสีหมุนวนรอบไข่อัญเชิญ',
+      particleCount: 12,
+    },
+    SS: {
+      durationMs: 2500,
+      openingTitle: '⚡ จุติสัตว์เทพบรรพกาลระดับ SS!! ⚡',
+      openingSub: 'คลื่นมหาพลังระเบิดมิติสั่นสะเทือนทั้งพงไพร!',
+      particleCount: 20,
+    },
+  };
+
+  const cfg = tierConfig[rarity] || tierConfig.B;
+  const particlesHtml = Array.from({ length: cfg.particleCount }, (_, idx) => {
+    const angle = Math.round((360 / Math.max(1, cfg.particleCount)) * idx);
+    const delay = ((idx % 6) * 0.12).toFixed(2);
+    return `<span class="hatch-fx-particle p-${idx}" style="--p-angle:${angle}deg; --p-delay:${delay}s;"></span>`;
+  }).join('');
+
+  const animalPortraitHtml = spriteSet
+    ? `
+      <img
+        src="${spriteSet.idle}"
+        class="hatched-pet-sprite-img"
+        alt="${heroMeta?.name || heroId}"
+      />
+    `
+    : `<span class="hatched-fallback-icon">${el?.icon || '🐾'}</span>`;
 
   const modalEl = document.createElement('div');
-  modalEl.className = 'modal-backdrop';
+  modalEl.className = `modal-backdrop hatch-modal-backdrop tier-${rarityLower}`;
   modalEl.innerHTML = `
-    <div class="hatch-result-modal">
-      <div class="hatch-glow-effect">✨</div>
-      <div class="hatch-header-tag">
-        ${hatchResult.isNew ? '🎉 ยินดีด้วย! ได้รับสัตว์เลี้ยงตัวใหม่!' : '✨ ได้รับสัตว์เลี้ยงซ้ำ แปลงเป็นเศษวิญญาณ'}
+    <div class="hatch-stage-wrapper tier-${rarityLower} is-opening" id="hatch-stage-wrapper">
+      <!-- PHASE 1: TIERED EGG OPENING ANIMATION (B / A / S / SS) -->
+      <div class="hatch-opening-cinematic tier-${rarityLower}" id="hatch-opening-cinematic" role="button" tabindex="0" title="แตะเพื่อเปิดทันที">
+        <div class="hatch-aura-bg tier-${rarityLower}"></div>
+        ${rarity === 'A' || rarity === 'S' || rarity === 'SS' ? `<div class="hatch-halo-ring ring-1 tier-${rarityLower}"></div>` : ''}
+        ${rarity === 'S' || rarity === 'SS' ? `<div class="hatch-rotating-rays rays-primary tier-${rarityLower}"></div>` : ''}
+        ${rarity === 'SS' ? `
+          <div class="hatch-rotating-rays rays-secondary tier-ss"></div>
+          <div class="hatch-halo-ring ring-2 tier-ss"></div>
+          <div class="hatch-supernova-shockwave"></div>
+        ` : ''}
+        <div class="hatch-particles-layer">${particlesHtml}</div>
+
+        <div class="hatch-egg-actor tier-${rarityLower}">
+          <span class="egg-shell-emoji">${eggEmoji}</span>
+        </div>
+
+        <div class="hatch-opening-caption">
+          <div class="opening-title">${cfg.openingTitle}</div>
+          <div class="opening-sub">${cfg.openingSub}</div>
+          <div class="opening-skip-hint">แตะหน้าจอเพื่อข้ามแอนิเมชัน ⏭</div>
+        </div>
       </div>
 
-      <div class="hatched-avatar-circle" style="border-color:${el?.color || '#ffd54f'};">
-        ${el?.icon || '🐾'}
-      </div>
+      <!-- PHASE 2: HATCHED ANIMAL REVEAL CARD (WITH REAL ANIMAL ARTWORK) -->
+      <div class="hatch-result-modal tier-${rarityLower}" id="hatch-result-card">
+        <div class="hatch-reveal-burst tier-${rarityLower}"></div>
+        <div class="hatch-card-top-bar">
+          <span class="hatch-header-tag">
+            ${hatchResult.isNew ? '🎉 ยินดีด้วย! ได้รับสัตว์ฮีโร่ตัวใหม่!' : '✨ ได้รับสัตว์ซ้ำ แปลงเป็นเศษวิญญาณ'}
+          </span>
+          <span class="roster-rarity-pill rarity-${rarity}">RANK ${rarity}</span>
+        </div>
 
-      <h2 class="hatched-name">${heroMeta?.name || heroId}</h2>
-      <div class="hatched-meta">
-        <span class="roster-rarity-pill rarity-${heroMeta?.rarity}">${heroMeta?.rarity}</span>
-        <span class="hatched-elem">ธาตุ${el?.name}</span> • <span>สาย${heroMeta?.role} (${heroMeta?.archetype})</span>
-      </div>
+        <div class="hatch-main-showcase">
+          <div class="hatched-pet-portrait-box tier-${rarityLower}" style="--elem-color:${el?.color || '#ffd54f'};">
+            <div class="portrait-inner-aura tier-${rarityLower}"></div>
+            ${animalPortraitHtml}
+            <span class="hatched-elem-corner-badge" style="background:${el?.color || '#5c4033'};">
+              ${el?.icon || '🐾'} ${el?.name || ''}
+            </span>
+          </div>
 
-      ${!hatchResult.isNew ? `
-        <div class="hatched-shards-box">
-          🧩 ได้รับเศษวิญญาณ <strong>+${hatchResult.shardsGained} ชิ้น</strong> เข้าคลัง (ใช้สำหรับปลุกพลังอัปดาว!)
-        </div>
-      ` : `
-        <div class="hatched-stats-box">
-          <div class="stat-pill">HP: ${Math.round(stats.maxHp)}</div>
-          <div class="stat-pill">ATK: ${Math.round(stats.atk)}</div>
-          <div class="stat-pill">DEF: ${Math.round(stats.def)}</div>
-          <div class="stat-pill">SPD: ${Math.round(stats.spd)}</div>
-        </div>
-        <div class="hatched-ability-note">
-          <strong>Ability:</strong> ${heroMeta?.ability.name} — ${heroMeta?.ability.description}
-        </div>
-        <div style="font-size:0.75rem; color:#ffd54f; background:rgba(255,213,79,0.1); border:1px dashed #ffd54f; border-radius:6px; padding:6px 10px; margin-bottom:16px;">
-          💡 สัตว์เลี้ยงใหม่นี้ยังไม่มีสกิลติดตั้ง (ว่าง 4 ช่อง) — สามารถไปเลือกติดตั้งได้ที่หน้า <strong>"กระดานสกิล"</strong>
-        </div>
-      `}
+          <div class="hatched-info-col">
+            <h2 class="hatched-name">${heroMeta?.name || heroId}</h2>
+            <div class="hatched-meta">
+              <span class="hatched-role-chip">สาย ${heroMeta?.role || 'Fighter'} • ${heroMeta?.archetype || ''}</span>
+            </div>
 
-      <div class="hatch-actions">
-        <button class="btn btn-primary btn-lg" id="btn-close-hatch-modal">
-          ตกลง (รับเข้าคลัง)
-        </button>
+            ${!hatchResult.isNew ? `
+              <div class="hatched-shards-box">
+                🧩 ได้รับเศษวิญญาณ <strong>+${hatchResult.shardsGained} ชิ้น</strong> เข้าคลัง (ใช้ปลุกพลังอัปดาว!)
+              </div>
+            ` : `
+              <div class="hatched-nature-row" style="margin-bottom:6px; text-align:center;">
+                ${renderNatureBadgeHtml(hatchResult.hero?.natureId, false)}
+              </div>
+              <div class="hatched-stats-box">
+                <div class="stat-pill"><span>HP</span><strong>${Math.round(stats.maxHp)}</strong></div>
+                <div class="stat-pill"><span>ATK</span><strong>${Math.round(stats.atk)}</strong></div>
+                <div class="stat-pill"><span>DEF</span><strong>${Math.round(stats.def)}</strong></div>
+                <div class="stat-pill"><span>SPD</span><strong>${Math.round(stats.spd)}</strong></div>
+              </div>
+              <div class="hatched-ability-note">
+                <strong>🌟 ${heroMeta?.ability.name || 'ความสามารถเฉพาะตัว'}:</strong> ${heroMeta?.ability.description || ''}
+              </div>
+            `}
+          </div>
+        </div>
+
+        <div class="hatch-actions">
+          <button class="btn btn-primary btn-md" id="btn-close-hatch-modal">
+            ✓ ตกลง (รับเข้าคลัง)
+          </button>
+        </div>
       </div>
     </div>
   `;
 
   document.body.appendChild(modalEl);
 
+  // เล่นเสียงประกอบตามระดับความหายาก
+  if (rarity === 'SS') {
+    audioManager.playSfx('sfx_sig_cutin');
+  } else if (rarity === 'S') {
+    audioManager.playSfx('sfx_cast_windup');
+  } else {
+    audioManager.playSfx('sfx_ui_modal');
+  }
+
+  const stageWrapper = modalEl.querySelector<HTMLElement>('#hatch-stage-wrapper');
+  let revealed = false;
+  const revealNow = () => {
+    if (revealed) return;
+    revealed = true;
+    window.clearTimeout(revealTimer);
+    stageWrapper?.classList.remove('is-opening');
+    stageWrapper?.classList.add('is-revealed');
+    if (rarity === 'SS') {
+      audioManager.playSfx('sfx_sig_impact');
+    } else if (rarity === 'S' || rarity === 'A') {
+      audioManager.playSfx('sfx_victory_fanfare');
+    }
+  };
+
+  const revealTimer = window.setTimeout(revealNow, cfg.durationMs);
+
+  modalEl.querySelector('#hatch-opening-cinematic')?.addEventListener('click', () => {
+    revealNow();
+  });
+
   modalEl.querySelector('#btn-close-hatch-modal')?.addEventListener('click', () => {
+    window.clearTimeout(revealTimer);
     modalEl.remove();
     onClose();
   });

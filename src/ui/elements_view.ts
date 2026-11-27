@@ -116,6 +116,8 @@ function getElementStrategyTip(elementId: string): string {
       return '✨ ธาตุแสง: ชำระล้างสถานะผิดปกติ (Purify), เพิ่มพลังโจมตีศักดิ์สิทธิ์ และตาบอด (Blind) ขัดขวางศัตรู';
     case 'psychic':
       return '🔮 ธาตุพลังจิต: ควบคุมจิตใจ ทำให้ศัตรูสับสน (Confusion) โจมตีกันเอง และสร้างคลื่นพลังจิตไร้รูป';
+    case 'metal':
+      return '⚙️ ธาตุเหล็ก: เกราะโลหะแข็งแกร่งทนทาน เน้นทลายเกราะ (DEF Down/Vulnerable), เลือดไหล (Bleed) และเสริมเกราะป้องกัน Block/Shield';
     default:
       return '⚪ สายวิชาไร้ธาตุ: สร้างความเสียหายสมดุล ไม่สนการแพ้ทางธาตุ เหมาะสำหรับสร้างคอมโบเสริมจุดอ่อน';
   }
@@ -138,11 +140,11 @@ export function renderElementsViewHtml(selectedElemId = 'fire'): string {
         <div class="elem-title-group">
           <h2>☯️ ข้อมูลตารางธาตุ & กลยุทธ์การแพ้ชนะ (Elemental Guide)</h2>
           <p class="elem-subtitle">
-            ศึกษาความสัมพันธ์ของทั้ง 11 ธาตุ ตัวคูณความเสียหาย และระบบสกิลเพื่อชิงความได้เปรียบในสมรภูมิ
+            ศึกษาความสัมพันธ์ของทั้ง 12 ธาตุ (สมดุล ชนะ 3 / แพ้ 3 ครบทุกธาตุ) ตัวคูณความเสียหาย และระบบสกิลเพื่อชิงความได้เปรียบในสมรภูมิ
           </p>
         </div>
         <div class="elem-badge-counter">
-          <span>🌟 11 ธาตุธรรมชาติ</span> • <span>5 สายวิชาไร้ธาตุ</span>
+          <span>🌟 12 ธาตุธรรมชาติ</span> • <span>6 สายวิชาไร้ธาตุ</span>
         </div>
       </div>
 
@@ -231,10 +233,10 @@ export function renderElementsViewHtml(selectedElemId = 'fire'): string {
         </div>
       </section>
 
-      <!-- 11x11 Elemental Matchup Matrix Table -->
+      <!-- 12x12 Elemental Matchup Matrix Table -->
       <section class="elem-matrix-card">
         <div class="section-title-row">
-          <h4>📊 ตารางความสัมพันธ์ธาตุ 11×11 (Full Elemental Matrix)</h4>
+          <h4>📊 ตารางความสัมพันธ์ธาตุ 12×12 (Full Elemental Matrix)</h4>
           <span class="section-hint">แถวแนวนอน = ผู้โจมตี ⚔️ | คอลัมน์แนวตั้ง = ผู้ป้องกัน 🛡️</span>
         </div>
 

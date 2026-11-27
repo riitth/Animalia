@@ -1,144 +1,1709 @@
 /**
- * Header & Navigation Component (Phase 2 Core Loop UI)
+ * Header & Navigation Sidebar Component (Core Loop Shell)
  */
 
-import { saveManager } from '../engine/save_manager';
+import {
+  saveManager,
+  getLevelUpCost,
+  MAX_HERO_LEVEL,
+  MAX_HERO_STARS,
+  STAR_UPGRADE_COSTS,
+} from '../engine/save_manager';
 import { codexManager } from '../engine/codex_manager';
+import { campaignManager } from '../engine/campaign_manager';
+import { dungeonManager } from '../engine/dungeon_manager';
+import { questManager } from '../engine/quest_manager';
+import { sideQuestManager } from '../engine/side_quest_manager';
+import { shopManager } from '../engine/shop_manager';
+import { towerManager } from '../engine/tower_manager';
+import { bossRushManager } from '../engine/boss_rush_manager';
+import { expeditionManager } from '../engine/expedition_manager';
+import { researchManager } from '../engine/research_manager';
+import {
+  playerProfileManager,
+  MAX_PLAYER_LEVEL,
+  getPlayerExpRequiredForLevel,
+  getSummonerRankInfo,
+} from '../engine/player_profile_manager';
+import { openPlayerProfileModal } from './player_profile_modal';
+import { skillBoardManager } from '../engine/skill_board_manager';
+import { CRAFTING_RECIPES } from '../engine/crafting_manager';
+import { equipmentManager } from '../engine/equipment_manager';
+import { wandManager } from '../engine/wand_manager';
+import { renderResourceIconHtml } from '../engine/storage_manager';
+import { ACTIVE_SPRITE_IDS } from './pet_sprites';
 import { showToast } from './toast';
+import { ALL_AUDIO_SLOTS, audioManager } from '../engine/audio_manager';
+import {
+  renderHeaderAudioControlsHtml,
+  openAudioSettingsModal,
+  syncAudioMuteButtonsInDom,
+} from './audio_control_modal';
+import { authManager } from '../engine/auth_manager';
+import { openAuthModal } from './intro_flow_view';
+import { openFeatureGuideModal, navTabToGuideTopic } from './feature_guide_modal';
+import type { WorkshopTab } from './workshop_modal';
 
-export type NavTab = 'campaign' | 'heroes' | 'codex' | 'skill_board' | 'elements' | 'incubator' | 'sandbox';
+export const NAV_TAB_LIST = [
+  'campaign',
+  'dungeon',
+  'tower',
+  'boss_rush',
+  'quests',
+  'shop',
+  'heroes',
+  'inventory',
+  'codex',
+  'skill_board',
+  'elements',
+  'incubator',
+  'expedition',
+  'research',
+  'workshop_craft',
+  'workshop_enhance',
+  'workshop_enchant',
+  'workshop_salvage',
+  'workshop_wand',
+  'sandbox',
+  'sprites',
+  'audio_studio',
+] as const;
+
+export type NavTab = (typeof NAV_TAB_LIST)[number];
+
+const VALID_NAV_TAB_SET: ReadonlySet<string> = new Set<string>(NAV_TAB_LIST);
+export const ACTIVE_NAV_TAB_STORAGE_KEY = 'animalia_active_nav_tab';
+
+export function isValidNavTab(tab: string | null | undefined): tab is NavTab {
+  return typeof tab === 'string' && VALID_NAV_TAB_SET.has(tab);
+}
+
+/** อ่านแท็บล่าสุดที่บันทึกไว้ใน sessionStorage เพื่อคงหน้าเดิมหลังรีเฟรช */
+export function getStoredNavTab(storage?: Pick<Storage, 'getItem'> | null): NavTab {
+  try {
+    const target = storage ?? (typeof window !== 'undefined' ? window.sessionStorage : null);
+    const saved = target?.getItem(ACTIVE_NAV_TAB_STORAGE_KEY);
+    if (isValidNavTab(saved)) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access errors in restricted/headless environments
+  }
+  return 'campaign';
+}
+
+/** บันทึกแท็บปัจจุบันลง sessionStorage เพื่อให้รีเฟรชแล้วยังอยู่หน้าเดิม */
+export function persistActiveNavTab(tab: NavTab, storage?: Pick<Storage, 'setItem'> | null): void {
+  try {
+    const target = storage ?? (typeof window !== 'undefined' ? window.sessionStorage : null);
+    target?.setItem(ACTIVE_NAV_TAB_STORAGE_KEY, tab);
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
+const WORKSHOP_NAV_TO_TAB: Partial<Record<NavTab, WorkshopTab>> = {
+  workshop_craft: 'craft',
+  workshop_enhance: 'enhance',
+  workshop_enchant: 'enchant',
+  workshop_salvage: 'salvage',
+  workshop_wand: 'wand',
+};
+
+const WORKSHOP_TAB_TO_NAV: Record<WorkshopTab, NavTab> = {
+  craft: 'workshop_craft',
+  enhance: 'workshop_enhance',
+  enchant: 'workshop_enchant',
+  salvage: 'workshop_salvage',
+  wand: 'workshop_wand',
+};
+
+export function navTabToWorkshopTab(tab: NavTab): WorkshopTab | null {
+  return WORKSHOP_NAV_TO_TAB[tab] || null;
+}
+
+export function workshopTabToNavTab(wsTab: WorkshopTab): NavTab {
+  return WORKSHOP_TAB_TO_NAV[wsTab];
+}
+
+export function isWorkshopNavTab(tab: NavTab): boolean {
+  return tab in WORKSHOP_NAV_TO_TAB;
+}
+
+const SIDEBAR_COLLAPSE_STORAGE_KEY = 'animalia_sidebar_collapsed';
+
+interface SidebarNavItem {
+  id: NavTab;
+  icon: string;
+  label: string;
+  title?: string;
+  badge?: string;
+  isReady?: boolean;
+  isSubmenu?: boolean;
+}
+
+interface SidebarNavGroup {
+  id: string;
+  label: string;
+  parentHeader?: {
+    id: string;
+    icon: string;
+    label: string;
+  };
+  items: SidebarNavItem[];
+}
+
+function readSavedSidebarCollapsed(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(SIDEBAR_COLLAPSE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function persistSidebarCollapsed(collapsed: boolean): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(SIDEBAR_COLLAPSE_STORAGE_KEY, collapsed ? '1' : '0');
+    }
+  } catch {
+    // Ignore storage unavailability in non-browser contexts
+  }
+}
+
+const coreSidebarState = {
+  isCollapsed: readSavedSidebarCollapsed(),
+  isMobileOpen: false,
+  isWorkshopOpen: true,
+  savedNavScrollTop: 0,
+};
+
+let activeSidebarEscapeHandler: ((e: KeyboardEvent) => void) | null = null;
+let activeHeaderOutsideClickHandler: ((e: MouseEvent) => void) | null = null;
+
+/** บันทึกตำแหน่ง scrollbar ของเมนูด้านซ้ายก่อน re-render เพื่อไม่ให้เด้งกลับด้านบน */
+export function captureSidebarScrollTop(container: ParentNode | null | undefined): number {
+  const navEl = container?.querySelector?.('.sidebar-nav-container') as HTMLElement | null;
+  if (navEl) {
+    coreSidebarState.savedNavScrollTop = Math.max(0, navEl.scrollTop || 0);
+  }
+  return coreSidebarState.savedNavScrollTop;
+}
+
+/** คืนตำแหน่ง scrollbar ของเมนูด้านซ้ายหลัง re-render */
+export function restoreSidebarScrollTop(container: ParentNode | null | undefined): void {
+  const navEl = container?.querySelector?.('.sidebar-nav-container') as HTMLElement | null;
+  if (navEl && coreSidebarState.savedNavScrollTop > 0) {
+    navEl.scrollTop = coreSidebarState.savedNavScrollTop;
+  }
+}
+
+export function getSidebarScrollTop(): number {
+  return coreSidebarState.savedNavScrollTop;
+}
+
+export function resetSidebarScrollTop(): void {
+  coreSidebarState.savedNavScrollTop = 0;
+}
+
+/**
+ * ซิงค์ตัวเลขทรัพยากรบนแถบ Header (Gold, Crystals, Food, Warmth, Eggs, Stars) แบบเรียลไทม์ทันทีที่เซฟเปลี่ยน
+ * รองรับการอัปเดตแบบ In-Place โดยไม่ต้องรีเฟรชหน้าเว็บ
+ */
+export function syncHeaderCurrenciesInDom(root?: ParentNode | null): void {
+  if (typeof document === 'undefined') return;
+  const scope = root ?? document;
+  const save = saveManager.getData();
+  const inv = save.inventory;
+  const totalStars = saveManager.getTotalStars();
+  const maxStars = (campaignManager.getAllStages().length || 10) * 3;
+
+  const setText = (selector: string, text: string) => {
+    const el = scope.querySelector<HTMLElement>(selector);
+    if (el && el.textContent !== text) {
+      el.textContent = text;
+    }
+  };
+
+  setText('#header-gold', inv.gold.toLocaleString());
+  setText('#header-crystals', inv.crystals.toLocaleString());
+  setText('#header-food', inv.food.toLocaleString());
+  setText('#header-warmth', inv.warmth.toLocaleString());
+  setText('#header-normal-eggs', String(inv.normalEggs));
+  setText('#header-gold-eggs', String(inv.goldEggs));
+  setText('#header-stars', `${totalStars}/${maxStars}`);
+
+  setText('#header-more-food', inv.food.toLocaleString());
+  setText('#header-more-warmth', inv.warmth.toLocaleString());
+  setText('#header-more-eggs', `${inv.normalEggs} / 🟡${inv.goldEggs}`);
+  setText('#header-more-stars', `${totalStars}/${maxStars}`);
+
+  const pLv = save.playerLevel || 1;
+  const pExp = save.playerExp || 0;
+  const pReq = getPlayerExpRequiredForLevel(pLv);
+  const pExpPct = pLv >= MAX_PLAYER_LEVEL ? 100 : Math.min(100, Math.round((pExp / Math.max(1, pReq)) * 100));
+  setText('.player-level-badge', `Lv.${pLv}`);
+  const expWrap = scope.querySelector<HTMLElement>('.player-exp-bar-wrap');
+  if (expWrap) {
+    expWrap.title = pLv >= MAX_PLAYER_LEVEL ? 'MAX LEVEL' : `EXP: ${pExp.toLocaleString()}/${pReq.toLocaleString()} (${pExpPct}%)`;
+  }
+  const expFill = scope.querySelector<HTMLElement>('.player-exp-bar-fill');
+  if (expFill) {
+    expFill.style.width = `${pExpPct}%`;
+  }
+  const activeTitle = playerProfileManager.getEquippedTitle(save);
+  const titleEl = scope.querySelector<HTMLElement>('#header-player-title-pill');
+  if (titleEl) {
+    titleEl.className = `header-player-title-pill ${activeTitle ? `is-${activeTitle.rarity}` : 'is-none'}`;
+    titleEl.textContent = activeTitle ? `${activeTitle.icon} ${activeTitle.name}` : '🏷️ ฉายา';
+  }
+  const alertCount = playerProfileManager.getClaimableAlertCount(save);
+  const alertDot = scope.querySelector<HTMLElement>('#header-profile-alert-dot');
+  if (alertDot) {
+    alertDot.style.display = alertCount > 0 ? 'inline-flex' : 'none';
+    alertDot.textContent = String(alertCount);
+  }
+}
+
+saveManager.onSave(() => {
+  syncHeaderCurrenciesInDom();
+});
+
+function getIncubatorBadgeInfo(slots: (typeof saveManager)['data']['incubatorSlots']): {
+  badge?: string;
+  isReady?: boolean;
+  readyCount: number;
+  canStartCount: number;
+} {
+  const save = saveManager.getData();
+  const inv = save.inventory;
+  const activeCount = slots.filter(s => s !== null).length;
+  const emptySlots = slots.filter(s => s === null).length;
+  const totalEggsInBag = (inv.normalEggs || 0) + (inv.goldEggs || 0) + (inv.mythicEggs || 0);
+  const now = Date.now();
+  const readyCount = slots.filter(s => s && now >= s.startTime + s.durationMs).length;
+  const canStartCount = emptySlots > 0 && totalEggsInBag > 0 ? Math.min(emptySlots, totalEggsInBag) : 0;
+
+  if (readyCount > 0) {
+    return { badge: `🐣 ${readyCount}`, isReady: true, readyCount, canStartCount };
+  }
+  if (canStartCount > 0) {
+    return { badge: activeCount > 0 ? `${activeCount}/2` : `🥚 ${totalEggsInBag}`, isReady: true, readyCount: 0, canStartCount };
+  }
+  if (activeCount === 0) return { readyCount: 0, canStartCount: 0 };
+  return { badge: `${activeCount}/2`, isReady: false, readyCount: 0, canStartCount: 0 };
+}
+
+/** คำนวณจำนวนสัตว์เลี้ยงที่สามารถอัปเลเวล อัปดาว หรือสวมใส่อุปกรณ์ว่างได้ทันที */
+function getHeroUpgradeAlertInfo(): {
+  levelUpReadyCount: number;
+  starUpReadyCount: number;
+  hasTeamEquipAlert: boolean;
+  totalReadyCount: number;
+  hasAlert: boolean;
+} {
+  const save = saveManager.getData();
+  const inv = save.inventory;
+  let levelUpReadyCount = 0;
+  let starUpReadyCount = 0;
+
+  for (const hero of Object.values(save.ownedHeroes || {})) {
+    let canLv = false;
+    let canStar = false;
+    if (hero.level < MAX_HERO_LEVEL) {
+      const cost = getLevelUpCost(hero.level);
+      if ((inv.food || 0) >= cost.food && (inv.gold || 0) >= cost.gold) {
+        canLv = true;
+      }
+    }
+    if (hero.stars < MAX_HERO_STARS) {
+      const req = STAR_UPGRADE_COSTS[hero.stars + 1] || 9999;
+      if ((inv.shards?.[hero.heroId] || 0) >= req) {
+        canStar = true;
+      }
+    }
+    if (canLv) levelUpReadyCount++;
+    if (canStar) starUpReadyCount++;
+  }
+
+  const hasTeamEquipAlert = equipmentManager.hasAnyActiveTeamEquippableEmptySlot(save);
+  const totalReadyCount = Math.max(starUpReadyCount, levelUpReadyCount > 0 || hasTeamEquipAlert ? 1 : 0);
+  return {
+    levelUpReadyCount,
+    starUpReadyCount,
+    hasTeamEquipAlert,
+    totalReadyCount,
+    hasAlert: levelUpReadyCount > 0 || starUpReadyCount > 0 || hasTeamEquipAlert,
+  };
+}
+
+/** คำนวณจำนวนสูตรคราฟท์ที่ผู้เล่นมีใบคราฟท์ + เศษศิลา + เหรียญทอง ครบพร้อมหลอมสร้างได้จริง */
+function getCraftableRecipeCount(): number {
+  const save = saveManager.getData();
+  const inv = save.inventory;
+  const bps = inv.blueprints || {};
+  const shards = inv.accessoryShards || {};
+  let craftable = 0;
+  for (const recipe of Object.values(CRAFTING_RECIPES)) {
+    const hasBp = (bps[recipe.blueprintId] || 0) >= recipe.blueprintCount;
+    const hasShard = (shards[recipe.shardId] || 0) >= recipe.shardCount;
+    const hasGold = (inv.gold || 0) >= recipe.goldCost;
+    if (hasBp && hasShard && hasGold) {
+      craftable++;
+    }
+  }
+  return craftable;
+}
+
+/** ตรวจสอบว่ามีด่านบทหลักใหม่ที่ปลดล็อกแล้วแต่ยังไม่เคยผ่าน */
+function hasUnclearedUnlockedStage(): boolean {
+  const save = saveManager.getData();
+  return (save.unlockedStages || []).some(stageId => !save.clearedStages?.[stageId]);
+}
+
+export function getSkillBoardBadgeInfo(): { badge: string; isReady: boolean; title: string } {
+  const unlockedCount = saveManager.getData().unlockedSkills.length;
+  const summary = skillBoardManager.getUnlockableNotificationSummary();
+  const readySkillActions = summary.unlockableSkillCount + summary.levelUpReadySkillCount;
+
+  if (readySkillActions > 0) {
+    const parts: string[] = [];
+    if (summary.unlockableSkillCount > 0) parts.push(`ปลดล็อกได้ ${summary.unlockableSkillCount} สกิล`);
+    if (summary.levelUpReadySkillCount > 0) parts.push(`อัปเลเวลได้ ${summary.levelUpReadySkillCount} สกิล`);
+    if (summary.unlockableRowCount > 0) parts.push(`${summary.unlockableRowCount} สายวิชาพร้อมปลด`);
+    return {
+      badge: `✨ ${readySkillActions}`,
+      isReady: true,
+      title: `กระดานสกิล: มี ${parts.join(' • ')}`,
+    };
+  }
+
+  if (summary.unlockableRowCount > 0) {
+    return {
+      badge: `🔓 ${summary.unlockableRowCount}`,
+      isReady: true,
+      title: `มี ${summary.unlockableRowCount} แถวสายวิชาใหม่พร้อมปลดล็อคบนกระดานสกิล`,
+    };
+  }
+
+  return {
+    badge: `${unlockedCount}`,
+    isReady: false,
+    title: `กระดานสกิล: ปลดล็อคแล้ว ${unlockedCount} สกิล`,
+  };
+}
+
+function buildSidebarNavGroups(): SidebarNavGroup[] {
+  const save = saveManager.getData();
+  const inv = save.inventory;
+  const ownedCount = Object.keys(save.ownedHeroes).length;
+  const unclaimedCodex = codexManager.countUnclaimedRewards(save);
+  const questNotif = questManager.getNotificationSummary();
+  const towerUnlocked = towerManager.isUnlocked();
+  const towerProg = towerManager.getProgress();
+  const towerSettlement = towerManager.canClaimWeeklySettlement();
+  const incubatorBadge = getIncubatorBadgeInfo(save.incubatorSlots);
+  const skillBoardBadge = getSkillBoardBadgeInfo();
+  const heroAlert = getHeroUpgradeAlertInfo();
+  const craftableCount = getCraftableRecipeCount();
+  const accessoryCount = Object.keys(inv.accessories || {}).length;
+  const totalBlueprints = Object.values(inv.blueprints || {}).reduce((sum, count) => sum + (count || 0), 0);
+  const omniTotal = Object.values(inv.omniShards || {}).reduce((sum, count) => sum + (count || 0), 0);
+
+  return [
+    {
+      id: 'adventure',
+      label: 'ผจญภัย & ประลอง',
+      items: [
+        {
+          id: 'campaign',
+          icon: '🗺️',
+          label: 'ด่านผจญภัย',
+          badge: `${Object.keys(save.clearedStages).length}/${campaignManager.getAllStages().length || 10}`,
+        },
+        {
+          id: 'dungeon',
+          icon: '🌀',
+          label: 'ดันเจี้ยน',
+          title: 'หอจดหมายเหตุแห่งรอยแยก: ฟาร์มหินธาตุ หินตีบวก ใบคราฟ คัมภีร์ และเศษสัตว์เลี้ยง (จำกัดรอบรายวัน)',
+          badge: dungeonManager.isDungeonModeUnlocked()
+            ? `${dungeonManager.getTotalRemainingRuns()} รอบ`
+            : '🔒 1-5',
+          isReady: dungeonManager.isDungeonModeUnlocked() && dungeonManager.getTotalRemainingRuns() > 0,
+        },
+        {
+          id: 'tower',
+          icon: '🗼',
+          label: 'หอคอยท้าทาย',
+          title: towerUnlocked
+            ? towerSettlement.canClaim
+              ? `หอคอยพันธสัญญาแห่งสมดุล: มีรางวัลสรุปผลประจำสัปดาห์ [${towerSettlement.tier?.title || ''}] พร้อมรับ!`
+              : `หอคอยพันธสัญญาแห่งสมดุล: ชั้นปัจจุบัน ${Math.min(100, towerProg.currentFloor)}/100 (1v1 • 2v2 • 3v3)`
+            : 'ผ่านด่าน 2-5 เพื่อปลดล็อกหอคอยท้าทาย (100 ชั้น + สรุปผลรางวัลรายสัปดาห์)',
+          badge: !towerUnlocked
+            ? '🔒 2-5'
+            : towerSettlement.canClaim
+            ? '🎁 สรุปผล!'
+            : `ชั้น ${Math.min(100, towerProg.currentFloor)}`,
+          isReady: towerUnlocked && towerSettlement.canClaim,
+        },
+        (() => {
+          const br = bossRushManager.getNotificationSummary();
+          return {
+            id: 'boss_rush' as NavTab,
+            icon: '🔥',
+            label: 'ล่าบอส',
+            title: br.tooltip,
+            badge: br.badgeText,
+            isReady: br.hasAlert,
+          };
+        })(),
+        {
+          id: 'quests',
+          icon: '📋',
+          label: 'ภารกิจ',
+          title: questNotif.isUnlocked
+            ? questNotif.totalClaimable > 0
+              ? `มีภารกิจและหีบรางวัลพร้อมรับ ${questNotif.totalClaimable} รายการ!`
+              : 'ภารกิจรายวัน & รายสัปดาห์ (รีเซ็ต 04:00 น.)'
+            : 'ผ่านด่าน 1-3 เพื่อปลดล็อกภารกิจรายวันและรายสัปดาห์',
+          badge: !questNotif.isUnlocked
+            ? '🔒 1-3'
+            : questNotif.totalClaimable > 0
+            ? `✨ ${questNotif.totalClaimable}`
+            : 'รายวัน',
+          isReady: questNotif.isUnlocked && questNotif.totalClaimable > 0,
+        },
+        {
+          id: 'sandbox',
+          icon: '🥊',
+          label: 'ประลอง Sandbox',
+        },
+      ],
+    },
+    {
+      id: 'pets',
+      label: 'สัตว์เลี้ยง & ฝึกฝน',
+      items: [
+        {
+          id: 'heroes',
+          icon: '🐾',
+          label: 'สัตว์เลี้ยง',
+          title: heroAlert.hasAlert
+            ? `มีสัตว์เลี้ยงพร้อมพัฒนา (อัปเลเวลได้ ${heroAlert.levelUpReadyCount} ตัว • อัปดาวได้ ${heroAlert.starUpReadyCount} ตัว)`
+            : 'จัดการและพัฒนาสัตว์เลี้ยง',
+          badge: `${ownedCount}`,
+          isReady: heroAlert.hasAlert,
+        },
+        {
+          id: 'skill_board',
+          icon: '📜',
+          label: 'กระดานสกิล',
+          ...skillBoardBadge,
+        },
+        {
+          id: 'incubator',
+          icon: '🥚',
+          label: 'ตู้ฟักไข่',
+          ...incubatorBadge,
+        },
+        (() => {
+          const exp = expeditionManager.getNotificationSummary();
+          return {
+            id: 'expedition' as NavTab,
+            icon: '🧭',
+            label: 'ศูนย์สำรวจ',
+            title: exp.tooltip,
+            badge: exp.badgeText,
+            isReady: exp.hasAlert,
+          };
+        })(),
+        (() => {
+          const res = researchManager.getNotificationSummary();
+          return {
+            id: 'research' as NavTab,
+            icon: '🔬',
+            label: 'ห้องวิจัย',
+            title: res.isUnlocked
+              ? 'ห้องวิจัยมอนสเตอร์: ตั้งสัตว์เป็นนักวิจัยสะสม RP ปลดรางวัลถาวร'
+              : 'ปลดล็อกเมื่อผ่านด่าน 3-5',
+            badge: res.badgeText,
+            isReady: res.hasAlert,
+          };
+        })(),
+      ],
+    },
+    {
+      id: 'workshop',
+      label: 'เวิร์กช็อปอุปกรณ์',
+      parentHeader: {
+        id: 'workshop-parent',
+        icon: '⚒️',
+        label: 'โต๊ะคราฟท์ & เวิร์กช็อป',
+      },
+      items: [
+        {
+          id: 'workshop_craft',
+          icon: '📜',
+          label: 'หลอมสร้าง',
+          title:
+            craftableCount > 0
+              ? `มี ${craftableCount} สูตรพร้อมหลอมสร้างเครื่องประดับได้ทันที!`
+              : 'หลอมสร้างเครื่องประดับใหม่จากใบคราฟท์และเศษวัตถุดิบ',
+          badge: craftableCount > 0 ? `✨ ${craftableCount}` : `${totalBlueprints} ใบ`,
+          isReady: craftableCount > 0,
+          isSubmenu: true,
+        },
+        {
+          id: 'workshop_enhance',
+          icon: '🔨',
+          label: 'ตีบวกเสริมพลัง',
+          title: 'ตีบวกเสริมพลัง +1 ถึง +12 เพิ่มค่าสเตตัสหลักและปลดช่องมนตรา',
+          badge: `💎 ${inv.enhanceStones || 0}`,
+          isSubmenu: true,
+        },
+        {
+          id: 'workshop_enchant',
+          icon: '✨',
+          label: 'สลักมนตรา',
+          title: 'สุ่มและล็อกออปชั่นรอง (Milestone +3/+6/+9/+12)',
+          badge: `🔮 ${inv.arcaneDust || 0}`,
+          isSubmenu: true,
+        },
+        {
+          id: 'workshop_salvage',
+          icon: '♻️',
+          label: 'ย่อยสลาย',
+          title: 'ย่อยเครื่องประดับที่ไม่ใช้เพื่อคืนทรัพยากรและกู้คืนใบคราฟท์',
+          badge: `${accessoryCount} ชิ้น`,
+          isSubmenu: true,
+        },
+        {
+          id: 'workshop_wand',
+          icon: '🪄',
+          label: 'ไม้กายสิทธิ์',
+          title: 'สร้างและอัปเกรดไม้กายสิทธิ์วาทยากรควบคุม Smart Combat AI (ปลดล็อกด่าน 2-3)',
+          isSubmenu: true,
+        },
+      ],
+    },
+    {
+      id: 'archive',
+      label: 'คลัง & สารานุกรม',
+      items: [
+        (() => {
+          const shopNotif = shopManager.getNotificationSummary();
+          const shopRank = shopManager.getShopRankInfo();
+          return {
+            id: 'shop' as NavTab,
+            icon: '🏪',
+            label: 'ร้านค้า',
+            title: shopNotif.reason,
+            badge: shopNotif.hasAlert ? `🔥 ${shopNotif.alertCount}` : `Rank ${shopRank.rank}`,
+            isReady: shopNotif.hasAlert,
+          };
+        })(),
+        {
+          id: 'inventory',
+          icon: '🎒',
+          label: 'คลังเก็บของ',
+          title:
+            omniTotal > 0
+              ? `คลังเก็บของ: มีเศษวิญญาณบริสุทธิ์พร้อมแปลง ${omniTotal} ชิ้น! (คลิกเพื่อเปิดไปที่ไอเทมทันที)`
+              : 'คลังเก็บของ: เครื่องประดับ วัตถุดิบ และทรัพยากร',
+          badge: omniTotal > 0 ? `✨ ${omniTotal}` : `${accessoryCount}/${inv.maxAccessorySlots || 60}`,
+          isReady: omniTotal > 0,
+        },
+        {
+          id: 'codex',
+          icon: '📖',
+          label: 'สมุดสะสม',
+          badge: unclaimedCodex > 0 ? `🎁 ${unclaimedCodex}` : `${ownedCount}/180`,
+          isReady: unclaimedCodex > 0,
+        },
+        {
+          id: 'elements',
+          icon: '☯️',
+          label: 'ตารางธาตุ',
+          badge: '12 ธาตุ',
+        },
+      ],
+    },
+    {
+      id: 'studio',
+      label: 'เครื่องมือ & สตูดิโอ',
+      items: [
+        {
+          id: 'sprites',
+          icon: '🎨',
+          label: 'จัดการสไปรต์',
+          title: 'ศูนย์จัดการสไปรต์ 2D Pixel Art: ภาพรวมสถานะและนำเข้าภาพอัตโนมัติ',
+          badge: `${ACTIVE_SPRITE_IDS.size}/210`,
+        },
+        {
+          id: 'audio_studio',
+          icon: '🎧',
+          label: 'จัดการเสียง',
+          title: 'ศูนย์จัดการเสียง (Audio Studio): นำเข้าเพลง BGM/SFX ทดสอบเทียบ A/B และปรับความดังรายแทร็ก',
+          badge: `${audioManager.getCustomTrackCount().total}/${ALL_AUDIO_SLOTS.length}`,
+        },
+      ],
+    },
+  ];
+}
+
+function renderSidebarItemHtml(item: SidebarNavItem, currentTab: NavTab): string {
+  const isActive = currentTab === item.id;
+  const badgeHtml = item.badge
+    ? `<span class="tab-badge${item.isReady ? ' ready-badge' : ''}">${item.badge}</span>`
+    : '';
+  const alertDotHtml = item.isReady ? '<span class="tab-alert-dot" aria-hidden="true"></span>' : '';
+  const submenuClass = item.isSubmenu ? ' is-submenu' : '';
+
+  return `
+    <button
+      type="button"
+      class="nav-tab-btn${submenuClass}${isActive ? ' active' : ''}"
+      data-tab="${item.id}"
+      title="${item.title ?? item.label}"
+      aria-current="${isActive ? 'page' : 'false'}"
+    >
+      <span class="tab-icon" aria-hidden="true">${item.icon}${alertDotHtml}</span>
+      <span class="tab-label">${item.label}</span>
+      ${badgeHtml}
+    </button>
+  `;
+}
+
+export function renderSidebarHtml(currentTab: NavTab): string {
+  const save = saveManager.getData();
+  const totalStars = saveManager.getTotalStars();
+  const ownedCount = Object.keys(save.ownedHeroes).length;
+  const groups = buildSidebarNavGroups();
+  const collapsed = coreSidebarState.isCollapsed;
+  const mobileOpen = coreSidebarState.isMobileOpen;
+  if (isWorkshopNavTab(currentTab)) {
+    coreSidebarState.isWorkshopOpen = true;
+  }
+
+  const groupsHtml = groups.map(group => {
+    if (group.parentHeader) {
+      const branchActive = isWorkshopNavTab(currentTab);
+      const isExpanded = coreSidebarState.isWorkshopOpen;
+      return `
+        <div class="sidebar-nav-group is-workshop-group${isExpanded ? '' : ' is-submenu-collapsed'}" data-group="${group.id}">
+          <div class="sidebar-group-label">${group.label}</div>
+          <button
+            type="button"
+            class="sidebar-workshop-parent${branchActive ? ' is-active-branch' : ''}"
+            id="btn-toggle-workshop-submenu"
+            aria-expanded="${isExpanded}"
+            title="${group.parentHeader.label}"
+          >
+            <span class="parent-icon" aria-hidden="true">${group.parentHeader.icon}</span>
+            <span class="parent-label">${group.parentHeader.label}</span>
+            <span class="parent-chevron" aria-hidden="true">${isExpanded ? '▾' : '▸'}</span>
+          </button>
+          <div class="sidebar-group-items sidebar-submenu-list">
+            ${group.items.map(item => renderSidebarItemHtml(item, currentTab)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="sidebar-nav-group" data-group="${group.id}">
+        <div class="sidebar-group-label">${group.label}</div>
+        <div class="sidebar-group-items">
+          ${group.items.map(item => renderSidebarItemHtml(item, currentTab)).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <aside
+      class="core-sidebar${collapsed ? ' is-collapsed' : ''}${mobileOpen ? ' is-mobile-open' : ''}"
+      id="core-sidebar"
+      aria-label="เมนูหลัก"
+    >
+      <div class="sidebar-brand-bar">
+        <div class="sidebar-brand-identity">
+          <span class="sidebar-brand-emblem" aria-hidden="true">🐾</span>
+          <div class="sidebar-brand-text">
+            <span class="sidebar-brand-title">ANIMALIA</span>
+            <span class="sidebar-brand-subtitle">COMMAND MENU</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn-sidebar-toggle"
+          id="btn-toggle-sidebar"
+          title="${collapsed ? 'ขยายแถบเมนู' : 'ย่อแถบเมนู'}"
+          aria-label="${collapsed ? 'ขยายแถบเมนู' : 'ย่อแถบเมนู'}"
+          aria-expanded="${!collapsed}"
+        >${collapsed ? '»' : '«'}</button>
+        <button
+          type="button"
+          class="btn-sidebar-close-mobile"
+          id="btn-close-mobile-sidebar"
+          aria-label="ปิดเมนู"
+        >✕</button>
+      </div>
+
+      <nav class="core-nav-tabs sidebar-nav-container" aria-label="หมวดหมู่เมนู">
+        ${groupsHtml}
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-stat" title="จำนวนสัตว์เลี้ยงที่ครอบครอง">
+          <span>🐾</span>
+          <span class="sidebar-footer-label">${ownedCount} ตัว</span>
+        </div>
+        <div class="sidebar-footer-stat" title="ดาวผจญภัยสะสม">
+          <span>⭐</span>
+          <span class="sidebar-footer-label">${totalStars}/${(campaignManager.getAllStages().length || 10) * 3}</span>
+        </div>
+      </div>
+    </aside>
+  `;
+}
 
 export function renderHeaderHtml(currentTab: NavTab): string {
   const save = saveManager.getData();
   const inv = save.inventory;
   const totalStars = saveManager.getTotalStars();
-  const unclaimedCodex = codexManager.countUnclaimedRewards(save);
-  const codexBadge = unclaimedCodex > 0
-    ? `<span class="tab-badge ready-badge">🎁 ${unclaimedCodex}</span>`
-    : `<span class="tab-badge">${Object.keys(save.ownedHeroes).length}/180</span>`;
+  const currentAccount = authManager.getCurrentAccount();
+  const isEmailBound = currentAccount?.type === 'email';
+  const questNotif = questManager.getNotificationSummary();
+  const sideQuestClaimable = sideQuestManager.getTotalClaimableCount();
+  const totalQuestAlerts = questNotif.totalClaimable + sideQuestClaimable;
+  const questAlertLabel =
+    totalQuestAlerts > 9 ? '9+' : String(totalQuestAlerts);
 
   return `
-    <header class="core-header">
+    <header class="core-header" data-current-tab="${currentTab}">
       <div class="header-main-row">
-        <div class="player-profile-block">
-          <div class="player-avatar">🐾</div>
-          <div class="player-info">
-            <div class="player-name-row">
-              <span class="player-name">${save.playerName}</span>
-              <span class="player-level-badge">Lv.${save.playerLevel}</span>
-            </div>
-            <div class="player-exp-bar-wrap" title="EXP: ${save.playerExp}/100">
-              <div class="player-exp-bar-fill" style="width: ${Math.min(100, save.playerExp)}%;"></div>
+        <div class="header-left-cluster">
+          <button
+            type="button"
+            class="btn-mobile-menu-toggle"
+            id="btn-mobile-menu-toggle"
+            title="เปิดเมนูหลัก"
+            aria-label="เปิดเมนูหลัก"
+          >☰</button>
+          ${(() => {
+            const pLv = save.playerLevel || 1;
+            const pExp = save.playerExp || 0;
+            const pReq = getPlayerExpRequiredForLevel(pLv);
+            const pExpPct = pLv >= MAX_PLAYER_LEVEL ? 100 : Math.min(100, Math.round((pExp / Math.max(1, pReq)) * 100));
+            const rank = getSummonerRankInfo(pLv);
+            const activeTitle = playerProfileManager.getEquippedTitle(save);
+            const profileAlerts = playerProfileManager.getClaimableAlertCount(save);
+            return `
+          <div class="player-profile-block is-clickable" id="btn-open-player-profile" title="คลิกเพื่อเปิดโปรไฟล์ผู้อัญเชิญ (LV, โบนัส และคลังฉายา)">
+            <div class="player-avatar">${rank.icon}</div>
+            <div class="player-info">
+              <div class="player-name-row">
+                <span class="player-name">${save.playerName}</span>
+                <span class="player-level-badge">Lv.${pLv}</span>
+                <span class="header-player-title-pill ${activeTitle ? `is-${activeTitle.rarity}` : 'is-none'}" id="header-player-title-pill">${activeTitle ? `${activeTitle.icon} ${activeTitle.name}` : '🏷️ ฉายา'}</span>
+                <span class="header-profile-alert-dot" id="header-profile-alert-dot" style="display:${profileAlerts > 0 ? 'inline-flex' : 'none'}">${profileAlerts}</span>
+                <button
+                  type="button"
+                  class="header-account-badge header-desktop-only ${isEmailBound ? 'is-email' : 'is-guest'}"
+                  id="btn-header-account-auth"
+                  title="${isEmailBound ? `ผูกอีเมลแล้ว (${currentAccount?.email}) • คลิกเพื่อสลับบัญชี` : 'บัญชี Guest • คลิกเพื่อผูกอีเมลรับ +100 คริสตัลฟรี!'}"
+                >
+                  ${isEmailBound ? '📧 ผูกอีเมลแล้ว' : '🔗 ผูกอีเมล (+100💎)'}
+                </button>
+              </div>
+              <div class="player-exp-bar-wrap" title="${pLv >= MAX_PLAYER_LEVEL ? 'MAX LEVEL' : `EXP: ${pExp.toLocaleString()}/${pReq.toLocaleString()} (${pExpPct}%)`}">
+                <div class="player-exp-bar-fill" style="width: ${pExpPct}%;"></div>
+              </div>
             </div>
           </div>
+            `;
+          })()}
         </div>
 
         <div class="currencies-cluster">
-          <div class="currency-pill gold" title="เหรียญทอง (ใช้พัฒนาฮีโร่และปลดล็อกสกิล)">
-            <span class="curr-icon">🪙</span>
+          <div class="currency-pill gold is-always-visible" title="เหรียญทอง (ใช้พัฒนาฮีโร่และปลดล็อกสกิล)">
+            <span class="curr-icon">${renderResourceIconHtml('gold', '🪙')}</span>
             <span class="curr-val" id="header-gold">${inv.gold.toLocaleString()}</span>
           </div>
-          <div class="currency-pill crystals" title="คริสตัลสมดุล (พรีเมียม)">
-            <span class="curr-icon">💎</span>
+          <div class="currency-pill crystals is-always-visible" title="คริสตัลสมดุล (พรีเมียม)">
+            <span class="curr-icon">${renderResourceIconHtml('crystals', '💎')}</span>
             <span class="curr-val" id="header-crystals">${inv.crystals.toLocaleString()}</span>
           </div>
-          <div class="currency-pill food" title="เสบียงสัตว์ (ใช้อัปเลเวลฮีโร่)">
-            <span class="curr-icon">🍖</span>
+          <div class="currency-pill food header-extra-pill" title="เสบียงสัตว์ (ใช้อัปเลเวลฮีโร่)">
+            <span class="curr-icon">${renderResourceIconHtml('food', '🍖')}</span>
             <span class="curr-val" id="header-food">${inv.food.toLocaleString()}</span>
           </div>
-          <div class="currency-pill warmth" title="พลังอบอุ่น (ใช้เร่งเวลาฟักไข่ -10 นาที/แต้ม)">
-            <span class="curr-icon">🔥</span>
+          <div class="currency-pill warmth header-extra-pill" title="พลังอบอุ่น (ใช้เร่งเวลาฟักไข่ -10 นาที/แต้ม)">
+            <span class="curr-icon">${renderResourceIconHtml('warmth', '🔥')}</span>
             <span class="curr-val" id="header-warmth">${inv.warmth.toLocaleString()}</span>
           </div>
-          <div class="currency-pill eggs" title="ไข่ในคลัง: ธรรมดา / ทอง">
-            <span class="curr-icon">🥚</span>
-            <span class="curr-val">${inv.normalEggs}</span>
-            <span class="curr-icon" style="margin-left:4px;">🟡</span>
-            <span class="curr-val">${inv.goldEggs}</span>
+          <div class="currency-pill eggs header-extra-pill" title="ไข่ในคลัง: ธรรมดา / ทอง">
+            <span class="curr-icon">${renderResourceIconHtml('normal_eggs', '🥚')}</span>
+            <span class="curr-val" id="header-normal-eggs">${inv.normalEggs}</span>
+            <span class="curr-icon" style="margin-left:4px;">${renderResourceIconHtml('gold_eggs', '🟡')}</span>
+            <span class="curr-val" id="header-gold-eggs">${inv.goldEggs}</span>
           </div>
-          <div class="currency-pill stars" title="ดาวสะสมจากด่านผจญภัย">
+          <div class="currency-pill stars header-extra-pill" title="ดาวสะสมจากด่านผจญภัย">
             <span class="curr-icon">⭐</span>
-            <span class="curr-val" id="header-stars">${totalStars}/30</span>
+            <span class="curr-val" id="header-stars">${totalStars}/${(campaignManager.getAllStages().length || 10) * 3}</span>
           </div>
         </div>
 
         <div class="header-actions">
-          <button class="btn btn-xs btn-outline-danger" id="btn-reset-save" title="รีเซ็ตความคืบหน้ากลับเป็นข้อมูลเริ่มต้น">
-            ⚠️ รีเซ็ตเซฟ
+          <div class="header-desktop-actions">
+            ${renderHeaderAudioControlsHtml()}
+            <button
+              type="button"
+              class="btn btn-xs btn-outline-secondary btn-header-feature-guide"
+              id="btn-header-feature-guide"
+              data-current-tab="${currentTab}"
+              title="เปิดคู่มือวิธีการใช้งานของเมนูนี้และระบบต่างๆ ในเกม"
+            >
+              <span aria-hidden="true">❓</span><span class="btn-reset-text"> คู่มือ</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-xs btn-outline-secondary"
+              id="btn-header-replay-prologue"
+              title="ชมฉากเนื้อเรื่องปฐมบท (Prologue)"
+            >
+              <span aria-hidden="true">📖</span><span class="btn-reset-text"> เนื้อเรื่อง</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-xs btn-outline-secondary"
+              id="btn-header-title-screen"
+              title="กลับสู่หน้าจอเริ่มต้น (Title Screen) / สลับบัญชี"
+            >
+              <span aria-hidden="true">🏠</span><span class="btn-reset-text"> หน้าแรก</span>
+            </button>
+            <button class="btn btn-xs btn-outline-danger" id="btn-reset-save" title="รีเซ็ตความคืบหน้ากลับเป็นข้อมูลเริ่มต้น">
+              <span class="btn-reset-icon" aria-hidden="true">⚠️</span><span class="btn-reset-text"> รีเซ็ตเซฟ</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="btn-header-quests-shortcut${currentTab === 'quests' ? ' active' : ''}${totalQuestAlerts > 0 ? ' has-alert' : ''}"
+            id="btn-header-quests"
+            title="${questNotif.isUnlocked ? (totalQuestAlerts > 0 ? `ภารกิจ & เควสย่อย: มี ${totalQuestAlerts} รางวัลพร้อมรับ!` : 'ภารกิจรายวัน, รายสัปดาห์ และเควสย่อยประจำบท') : (sideQuestClaimable > 0 ? `เควสย่อยประจำบท: มี ${sideQuestClaimable} รางวัลพร้อมรับ!` : 'ภารกิจ & เควสย่อยประจำบท')}"
+            aria-label="ภารกิจและเควสย่อยประจำบท"
+            aria-current="${currentTab === 'quests' ? 'page' : 'false'}"
+          >
+            <span class="header-quests-icon" aria-hidden="true">📋</span>
+            ${totalQuestAlerts > 0 ? `<span class="header-quests-badge" aria-hidden="true">${questAlertLabel}</span>` : ''}
           </button>
+
+          <div class="header-mobile-more-wrap">
+            <button
+              type="button"
+              class="btn-header-more-toggle"
+              id="btn-header-more-toggle"
+              aria-expanded="false"
+              aria-controls="header-more-popover"
+              title="ดูทรัพยากรและเมนูเพิ่มเติม"
+            >
+              <span>⋯</span>
+              <span class="more-toggle-label">เพิ่มเติม</span>
+            </button>
+            <div class="header-more-popover" id="header-more-popover" hidden>
+              <div class="header-more-section-title">🎒 ทรัพยากรอื่นๆ</div>
+              <div class="header-more-resources-grid">
+                <div class="more-res-item"><span>${renderResourceIconHtml('food', '🍖')} เสบียง</span><strong id="header-more-food">${inv.food.toLocaleString()}</strong></div>
+                <div class="more-res-item"><span>${renderResourceIconHtml('warmth', '🔥')} อบอุ่น</span><strong id="header-more-warmth">${inv.warmth.toLocaleString()}</strong></div>
+                <div class="more-res-item"><span>🥚 ไข่</span><strong id="header-more-eggs">${inv.normalEggs} / 🟡${inv.goldEggs}</strong></div>
+                <div class="more-res-item"><span>⭐ ดาว</span><strong id="header-more-stars">${totalStars}/${(campaignManager.getAllStages().length || 10) * 3}</strong></div>
+              </div>
+              <div class="header-more-section-title">⚙️ บัญชี & เมนู</div>
+              <div class="header-more-actions-grid">
+                <button
+                  type="button"
+                  class="btn btn-xs ${isEmailBound ? 'btn-outline-secondary' : 'btn-gold'} btn-header-more-auth"
+                  title="จัดการบัญชี / ผูกอีเมล"
+                >
+                  ${isEmailBound ? '📧 ผูกอีเมลแล้ว' : '🔗 ผูกอีเมล (+100💎)'}
+                </button>
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-mute">
+                  🔊 เสียง
+                </button>
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-audio-settings">
+                  🎵 ตั้งค่าเสียง
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-xs btn-outline-secondary btn-header-more-guide"
+                  data-current-tab="${currentTab}"
+                >
+                  ❓ คู่มือระบบ
+                </button>
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-prologue">
+                  📖 เนื้อเรื่อง
+                </button>
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-title">
+                  🏠 หน้าแรก
+                </button>
+                <button type="button" class="btn btn-xs btn-outline-danger btn-header-more-reset">
+                  ⚠️ รีเซ็ตเซฟ
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-      <nav class="core-nav-tabs">
-        <button class="nav-tab-btn ${currentTab === 'campaign' ? 'active' : ''}" data-tab="campaign">
-          <span class="tab-icon">🗺️</span>
-          <span class="tab-label">ด่านผจญภัย</span>
-          <span class="tab-badge">${Object.keys(save.clearedStages).length}/10</span>
-        </button>
-        <button class="nav-tab-btn ${currentTab === 'heroes' ? 'active' : ''}" data-tab="heroes">
-          <span class="tab-icon">🐾</span>
-          <span class="tab-label">สัตว์เลี้ยง</span>
-          <span class="tab-badge">${Object.keys(save.ownedHeroes).length}</span>
-        </button>
-        <button class="nav-tab-btn ${currentTab === 'codex' ? 'active' : ''}" data-tab="codex">
-          <span class="tab-icon">📖</span>
-          <span class="tab-label">สมุดสะสม</span>
-          ${codexBadge}
-        </button>
-        <button class="nav-tab-btn ${currentTab === 'skill_board' ? 'active' : ''}" data-tab="skill_board">
-          <span class="tab-icon">📜</span>
-          <span class="tab-label">กระดานสกิล</span>
-          <span class="tab-badge">${save.unlockedSkills.length}</span>
-        </button>
-        <button class="nav-tab-btn ${currentTab === 'elements' ? 'active' : ''}" data-tab="elements">
-          <span class="tab-icon">☯️</span>
-          <span class="tab-label">ตารางธาตุ</span>
-          <span class="tab-badge">11 ธาตุ</span>
-        </button>
-        <button class="nav-tab-btn ${currentTab === 'incubator' ? 'active' : ''}" data-tab="incubator">
-          <span class="tab-icon">🥚</span>
-          <span class="tab-label">ตู้ฟักไข่</span>
-          ${getIncubatorTabBadge(save.incubatorSlots)}
-        </button>
-        <button class="nav-tab-btn ${currentTab === 'sandbox' ? 'active' : ''}" data-tab="sandbox">
-          <span class="tab-icon">🥊</span>
-          <span class="tab-label">ประลอง Sandbox</span>
-        </button>
-      </nav>
     </header>
   `;
 }
 
-function getIncubatorTabBadge(slots: (typeof saveManager)['data']['incubatorSlots']): string {
-  const activeCount = slots.filter(s => s !== null).length;
-  if (activeCount === 0) return '';
-  const now = Date.now();
-  const readyCount = slots.filter(s => s && now >= s.startTime + s.durationMs).length;
-  if (readyCount > 0) {
-    return `<span class="tab-badge ready-badge">🐣 ${readyCount}</span>`;
+function renderMobileNavAlertHtml(count: number, showDot: boolean): string {
+  if (!showDot && count <= 0) return '';
+  if (count > 0) {
+    const label = count > 9 ? '9+' : String(count);
+    return `<span class="mobile-nav-badge" aria-hidden="true">${label}</span>`;
   }
-  return `<span class="tab-badge">${activeCount}/2</span>`;
+  return '<span class="mobile-nav-dot" aria-hidden="true"></span>';
+}
+
+export function renderMobileBottomNavHtml(currentTab: NavTab): string {
+  const save = saveManager.getData();
+  const inv = save.inventory;
+  const incubatorBadge = getIncubatorBadgeInfo(save.incubatorSlots);
+  const skillBoardBadge = getSkillBoardBadgeInfo();
+  const skillSummary = skillBoardManager.getUnlockableNotificationSummary();
+  const heroAlert = getHeroUpgradeAlertInfo();
+  const craftableCount = getCraftableRecipeCount();
+  const campaignNewStageCount = (save.unlockedStages || []).filter(
+    stageId => !save.clearedStages?.[stageId]
+  ).length;
+  const unclaimedCodex = codexManager.countUnclaimedRewards(save);
+  const dungeonRunsLeft = dungeonManager.getTotalRemainingRuns();
+  const hasBonusRift = Boolean(dungeonManager.getBonusRiftState());
+  const towerUnlocked = towerManager.isUnlocked();
+  const towerProg = towerManager.getProgress();
+  const towerSettlement = towerManager.canClaimWeeklySettlement();
+  const omniTotal = Object.values(inv.omniShards || {}).reduce((s, n) => s + (n || 0), 0);
+  const accessoryCount = Object.keys(inv.accessories || {}).length;
+  const equippedWand = wandManager.getEquippedWand(save);
+  const wandUnlocked = wandManager.isUnlocked();
+  const totalBlueprints = Object.values(inv.blueprints || {}).reduce((s, n) => s + (n || 0), 0);
+  const isWorkshopTabActive = isWorkshopNavTab(currentTab);
+  const isAdventureTabActive =
+    currentTab === 'campaign' || currentTab === 'dungeon' || currentTab === 'tower' || currentTab === 'boss_rush';
+  const isPetsTabActive =
+    currentTab === 'heroes' ||
+    currentTab === 'incubator' ||
+    currentTab === 'expedition' ||
+    currentTab === 'research';
+
+  const brNotif = bossRushManager.getNotificationSummary();
+  const adventureAlertCount =
+    campaignNewStageCount +
+    dungeonRunsLeft +
+    (hasBonusRift ? 1 : 0) +
+    (towerUnlocked && towerSettlement.canClaim ? 1 : 0) +
+    (brNotif.isUnlocked ? brNotif.claimableCount + brNotif.remainingRuns : 0);
+  const shopNotif = shopManager.getNotificationSummary();
+  const incubatorAlertCount = incubatorBadge.readyCount + incubatorBadge.canStartCount;
+  const heroAlertCount = heroAlert.starUpReadyCount > 0
+    ? heroAlert.starUpReadyCount
+    : heroAlert.levelUpReadyCount + (heroAlert.hasTeamEquipAlert ? 1 : 0);
+  const expNotif = expeditionManager.getNotificationSummary();
+  const resNotif = researchManager.getNotificationSummary();
+  const expeditionAlertCount = expNotif.isUnlocked ? expNotif.readyCount : 0;
+  const researchAlertCount = resNotif.isUnlocked
+    ? resNotif.readySlotCount + resNotif.claimableMilestoneCount
+    : 0;
+  const petsAlertCount =
+    heroAlertCount + incubatorAlertCount + expeditionAlertCount + researchAlertCount;
+  const petsHasAlert =
+    heroAlert.hasAlert ||
+    Boolean(incubatorBadge.isReady) ||
+    (expNotif.isUnlocked && (expNotif.readyCount > 0 || expNotif.idleSlotCount > 0)) ||
+    resNotif.hasAlert;
+  const ownedPetCount = Object.keys(save.ownedHeroes || {}).length;
+
+  return `
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="เมนูลัดสำหรับสมาร์ทโฟน">
+      <div class="mobile-bottom-nav-craft-wrap mobile-bottom-nav-adventure-wrap">
+        <div
+          class="mobile-craft-submenu-popover is-left-anchored"
+          id="mobile-adventure-submenu-popover"
+          role="menu"
+          aria-label="เมนูลัดผจญภัยและดันเจี้ยน"
+          hidden
+        >
+          <div class="mobile-craft-submenu-header">🗺️ โหมดการผจญภัย</div>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'campaign' ? ' active' : ''}"
+            data-tab="campaign"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🗺️</span>
+              <span class="mobile-craft-submenu-label">ผจญภัย</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${campaignNewStageCount > 0 ? ' is-ready' : ''}">${campaignNewStageCount > 0 ? `✨ ${campaignNewStageCount} ด่าน` : 'เนื้อเรื่อง'}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'dungeon' ? ' active' : ''}"
+            data-tab="dungeon"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🌀</span>
+              <span class="mobile-craft-submenu-label">ดันเจี้ยน</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${dungeonRunsLeft > 0 || hasBonusRift ? ' is-ready' : ''}">${hasBonusRift ? '🌟 รอยแยก!' : dungeonRunsLeft > 0 ? `${dungeonRunsLeft} รอบ` : 'ครบแล้ว'}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'tower' ? ' active' : ''}"
+            data-tab="tower"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🗼</span>
+              <span class="mobile-craft-submenu-label">หอคอยท้าทาย</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${towerUnlocked && towerSettlement.canClaim ? ' is-ready' : ''}">${!towerUnlocked ? '🔒 2-5' : towerSettlement.canClaim ? '🎁 สรุปผล!' : `ชั้น ${Math.min(100, towerProg.currentFloor)}`}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'boss_rush' ? ' active' : ''}"
+            data-tab="boss_rush"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🔥</span>
+              <span class="mobile-craft-submenu-label">ล่าบอส (Boss Rush)</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${brNotif.hasAlert ? ' is-ready' : ''}">${brNotif.badgeText}</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          class="mobile-bottom-nav-btn mobile-nav-craft-btn${isAdventureTabActive ? ' active' : ''}"
+          id="btn-mobile-bottom-adventure"
+          title="${adventureAlertCount > 0 ? `ผจญภัย (${campaignNewStageCount} ด่านใหม่) / ดันเจี้ยน (${dungeonRunsLeft} รอบคงเหลือ)` : 'ผจญภัย / ดันเจี้ยน'}"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="mobile-adventure-submenu-popover"
+          aria-current="${isAdventureTabActive ? 'page' : 'false'}"
+        >
+          <span class="mobile-nav-icon" aria-hidden="true">
+            🗺️${renderMobileNavAlertHtml(adventureAlertCount, adventureAlertCount > 0)}
+          </span>
+          <span class="mobile-nav-label">ผจญภัย <span class="mobile-craft-caret" aria-hidden="true">▴</span></span>
+        </button>
+      </div>
+      <div class="mobile-bottom-nav-craft-wrap mobile-bottom-nav-pets-wrap">
+        <div
+          class="mobile-craft-submenu-popover is-left-anchored"
+          id="mobile-pets-submenu-popover"
+          role="menu"
+          aria-label="เมนูลัดสัตว์เลี้ยง ตู้ฟักไข่ และศูนย์สำรวจ"
+          hidden
+        >
+          <div class="mobile-craft-submenu-header">🐾 จัดการสัตว์เลี้ยง</div>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'heroes' ? ' active' : ''}"
+            data-tab="heroes"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🐾</span>
+              <span class="mobile-craft-submenu-label">สัตว์เลี้ยง</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${heroAlert.hasAlert ? ' is-ready' : ''}">${heroAlert.starUpReadyCount > 0 ? `⭐ อัปดาว ${heroAlert.starUpReadyCount}` : heroAlert.levelUpReadyCount > 0 ? `⬆️ อัปเวล ${heroAlert.levelUpReadyCount}` : `${ownedPetCount} ตัว`}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'incubator' ? ' active' : ''}"
+            data-tab="incubator"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🥚</span>
+              <span class="mobile-craft-submenu-label">ฟักไข่</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${incubatorBadge.isReady ? ' is-ready' : ''}">${incubatorBadge.readyCount > 0 ? `✨ พร้อมเปิด ${incubatorBadge.readyCount}` : incubatorBadge.canStartCount > 0 ? `🥚 ว่าง ${incubatorBadge.canStartCount}` : 'ตู้ฟักไข่'}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'expedition' ? ' active' : ''}"
+            data-tab="expedition"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🧭</span>
+              <span class="mobile-craft-submenu-label">ศูนย์สำรวจ</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${expNotif.isUnlocked && (expNotif.readyCount > 0 || expNotif.idleSlotCount > 0) ? ' is-ready' : ''}">${!expNotif.isUnlocked ? '🔒 1-6' : expNotif.readyCount > 0 ? `🎁 รับ ${expNotif.readyCount}` : expNotif.idleSlotCount > 0 ? `ว่าง ${expNotif.idleSlotCount} ทีม` : 'กำลังสำรวจ'}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'research' ? ' active' : ''}"
+            data-tab="research"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🔬</span>
+              <span class="mobile-craft-submenu-label">ห้องวิจัย</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${resNotif.hasAlert ? ' is-ready' : ''}">${resNotif.badgeText}</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          class="mobile-bottom-nav-btn mobile-nav-craft-btn${isPetsTabActive ? ' active' : ''}"
+          id="btn-mobile-bottom-pets"
+          title="สัตว์เลี้ยง / ฟักไข่ / ศูนย์สำรวจ"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="mobile-pets-submenu-popover"
+          aria-current="${isPetsTabActive ? 'page' : 'false'}"
+        >
+          <span class="mobile-nav-icon" aria-hidden="true">
+            🐾${renderMobileNavAlertHtml(petsAlertCount, petsHasAlert)}
+          </span>
+          <span class="mobile-nav-label">สัตว์เลี้ยง <span class="mobile-craft-caret" aria-hidden="true">▴</span></span>
+        </button>
+      </div>
+      <button
+        type="button"
+        class="mobile-bottom-nav-btn${currentTab === 'skill_board' ? ' active' : ''}"
+        data-tab="skill_board"
+        title="${skillBoardBadge.title}"
+        aria-current="${currentTab === 'skill_board' ? 'page' : 'false'}"
+      >
+        <span class="mobile-nav-icon" aria-hidden="true">
+          📜${renderMobileNavAlertHtml(skillSummary.totalUnlockableCount, skillBoardBadge.isReady)}
+        </span>
+        <span class="mobile-nav-label">สกิล</span>
+      </button>
+      <div class="mobile-bottom-nav-craft-wrap mobile-bottom-nav-workshop-wrap">
+        <div
+          class="mobile-craft-submenu-popover"
+          id="mobile-craft-submenu-popover"
+          role="menu"
+          aria-label="เมนูลัดโต๊ะคราฟท์และเวิร์กช็อป"
+          hidden
+        >
+          <div class="mobile-craft-submenu-header">⚒️ เวิร์กช็อปอุปกรณ์</div>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'workshop_craft' ? ' active' : ''}"
+            data-tab="workshop_craft"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">📜</span>
+              <span class="mobile-craft-submenu-label">หลอมสร้าง</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${craftableCount > 0 ? ' is-ready' : ''}">${craftableCount > 0 ? `✨ ${craftableCount}` : `${totalBlueprints} ใบ`}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'workshop_enhance' ? ' active' : ''}"
+            data-tab="workshop_enhance"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🔨</span>
+              <span class="mobile-craft-submenu-label">ตีบวก</span>
+            </span>
+            <span class="mobile-craft-submenu-meta">💎 ${inv.enhanceStones || 0}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'workshop_enchant' ? ' active' : ''}"
+            data-tab="workshop_enchant"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">✨</span>
+              <span class="mobile-craft-submenu-label">สลักมนตรา</span>
+            </span>
+            <span class="mobile-craft-submenu-meta">🔮 ${inv.arcaneDust || 0}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'workshop_salvage' ? ' active' : ''}"
+            data-tab="workshop_salvage"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">♻️</span>
+              <span class="mobile-craft-submenu-label">ย่อยสลาย</span>
+            </span>
+            <span class="mobile-craft-submenu-meta">${accessoryCount} ชิ้น</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'workshop_wand' ? ' active' : ''}"
+            data-tab="workshop_wand"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🪄</span>
+              <span class="mobile-craft-submenu-label">ไม้กายสิทธิ์</span>
+            </span>
+            <span class="mobile-craft-submenu-meta${equippedWand ? ' is-ready' : ''}">${equippedWand ? `Lv.${equippedWand.level}` : wandUnlocked ? 'พร้อม' : '🔒 2-3'}</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          class="mobile-bottom-nav-btn mobile-nav-craft-btn${isWorkshopTabActive ? ' active' : ''}"
+          id="btn-mobile-bottom-craft"
+          title="${craftableCount > 0 ? `มีใบคราฟท์พร้อมหลอมสร้างได้ ${craftableCount} สูตร! (กดเพื่อเปิดเมนูลัดคราฟท์ / ตีบวก / สลักมนตรา / ย่อยสลาย / ไม้กายสิทธิ์)` : 'โต๊ะคราฟท์ (หลอมสร้าง / ตีบวก / สลักมนตรา / ย่อยสลาย / ไม้กายสิทธิ์)'}"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="mobile-craft-submenu-popover"
+          aria-current="${isWorkshopTabActive ? 'page' : 'false'}"
+        >
+          <span class="mobile-nav-icon" aria-hidden="true">
+            ⚒️${renderMobileNavAlertHtml(craftableCount, craftableCount > 0)}
+          </span>
+          <span class="mobile-nav-label">คราฟท์ <span class="mobile-craft-caret" aria-hidden="true">▴</span></span>
+        </button>
+      </div>
+      <button
+        type="button"
+        class="mobile-bottom-nav-btn${currentTab === 'inventory' ? ' active' : ''}"
+        data-tab="inventory"
+        title="${omniTotal > 0 ? `คลังเก็บของ (มีเศษวิญญาณบริสุทธิ์เลือกตัวได้ ${omniTotal} ชิ้น)` : 'คลังเก็บของ'}"
+        aria-current="${currentTab === 'inventory' ? 'page' : 'false'}"
+      >
+        <span class="mobile-nav-icon" aria-hidden="true">
+          🎒${renderMobileNavAlertHtml(omniTotal, omniTotal > 0)}
+        </span>
+        <span class="mobile-nav-label">คลัง</span>
+      </button>
+      <button
+        type="button"
+        class="mobile-bottom-nav-btn${currentTab === 'shop' ? ' active' : ''}"
+        data-tab="shop"
+        title="${shopNotif.reason}"
+        aria-current="${currentTab === 'shop' ? 'page' : 'false'}"
+      >
+        <span class="mobile-nav-icon" aria-hidden="true">
+          🏪${renderMobileNavAlertHtml(shopNotif.alertCount, shopNotif.hasAlert)}
+        </span>
+        <span class="mobile-nav-label">ร้านค้า</span>
+      </button>
+    </nav>
+  `;
+}
+
+export function renderCoreShellHtml(currentTab: NavTab): string {
+  const collapsedClass = coreSidebarState.isCollapsed ? ' sidebar-collapsed' : '';
+  const mobileOpenClass = coreSidebarState.isMobileOpen ? ' sidebar-mobile-open' : '';
+
+  return `
+    <div class="core-app-shell${collapsedClass}${mobileOpenClass}" id="core-app-shell">
+      <div class="sidebar-mobile-backdrop" id="sidebar-mobile-backdrop" aria-hidden="true"></div>
+      ${renderSidebarHtml(currentTab)}
+      <div class="core-main-column">
+        ${renderHeaderHtml(currentTab)}
+        <main id="core-tab-content"></main>
+      </div>
+      ${renderMobileBottomNavHtml(currentTab)}
+    </div>
+  `;
+}
+
+function syncMobileDrawerBodyLock(open: boolean): void {
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.classList.toggle('mobile-drawer-open', open);
+  }
+}
+
+function setMobileSidebarOpen(container: HTMLElement, open: boolean): void {
+  coreSidebarState.isMobileOpen = open;
+  container.querySelector('#core-app-shell')?.classList.toggle('sidebar-mobile-open', open);
+  container.querySelector('#core-sidebar')?.classList.toggle('is-mobile-open', open);
+  syncMobileDrawerBodyLock(open);
+}
+
+function toggleDesktopSidebarCollapsed(container: HTMLElement): void {
+  const nextCollapsed = !coreSidebarState.isCollapsed;
+  coreSidebarState.isCollapsed = nextCollapsed;
+  persistSidebarCollapsed(nextCollapsed);
+
+  container.querySelector('#core-app-shell')?.classList.toggle('sidebar-collapsed', nextCollapsed);
+  container.querySelector('#core-sidebar')?.classList.toggle('is-collapsed', nextCollapsed);
+
+  const toggleBtn = container.querySelector<HTMLButtonElement>('#btn-toggle-sidebar');
+  if (toggleBtn) {
+    const label = nextCollapsed ? 'ขยายแถบเมนู' : 'ย่อแถบเมนู';
+    toggleBtn.textContent = nextCollapsed ? '»' : '«';
+    toggleBtn.title = label;
+    toggleBtn.setAttribute('aria-label', label);
+    toggleBtn.setAttribute('aria-expanded', String(!nextCollapsed));
+  }
 }
 
 export function bindHeaderEvents(
   container: HTMLElement,
   onTabChange: (tab: NavTab) => void,
-  onSaveReset: () => void
+  onSaveReset: () => void,
+  extraCallbacks?: {
+    onOpenPrologue?: () => void;
+    onGoTitleScreen?: () => void;
+  }
 ) {
+  const navEl = container.querySelector<HTMLElement>('.sidebar-nav-container');
+  restoreSidebarScrollTop(container);
+  navEl?.addEventListener(
+    'scroll',
+    () => {
+      coreSidebarState.savedNavScrollTop = Math.max(0, navEl.scrollTop || 0);
+    },
+    { passive: true }
+  );
+
+  syncMobileDrawerBodyLock(coreSidebarState.isMobileOpen);
+
   container.querySelectorAll<HTMLButtonElement>('.nav-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      captureSidebarScrollTop(container);
       const tab = btn.dataset.tab as NavTab;
+      setMobileSidebarOpen(container, false);
       if (tab) onTabChange(tab);
     });
   });
 
+  const adventureToggleBtn = container.querySelector<HTMLButtonElement>('#btn-mobile-bottom-adventure');
+  const adventureSubmenuPopover = container.querySelector<HTMLElement>('#mobile-adventure-submenu-popover');
+  const closeAdventureSubmenu = () => {
+    if (!adventureSubmenuPopover || !adventureToggleBtn) return;
+    adventureSubmenuPopover.hidden = true;
+    adventureToggleBtn.setAttribute('aria-expanded', 'false');
+    adventureToggleBtn.classList.remove('is-submenu-open');
+  };
+
+  const petsToggleBtn = container.querySelector<HTMLButtonElement>('#btn-mobile-bottom-pets');
+  const petsSubmenuPopover = container.querySelector<HTMLElement>('#mobile-pets-submenu-popover');
+  const closePetsSubmenu = () => {
+    if (!petsSubmenuPopover || !petsToggleBtn) return;
+    petsSubmenuPopover.hidden = true;
+    petsToggleBtn.setAttribute('aria-expanded', 'false');
+    petsToggleBtn.classList.remove('is-submenu-open');
+  };
+
+  const craftToggleBtn = container.querySelector<HTMLButtonElement>('#btn-mobile-bottom-craft');
+  const craftSubmenuPopover = container.querySelector<HTMLElement>('#mobile-craft-submenu-popover');
+  const closeCraftSubmenu = () => {
+    if (!craftSubmenuPopover || !craftToggleBtn) return;
+    craftSubmenuPopover.hidden = true;
+    craftToggleBtn.setAttribute('aria-expanded', 'false');
+    craftToggleBtn.classList.remove('is-submenu-open');
+  };
+
+  const closeAllBottomSubmenus = () => {
+    closeAdventureSubmenu();
+    closePetsSubmenu();
+    closeCraftSubmenu();
+  };
+
+  container.querySelectorAll<HTMLButtonElement>('.mobile-bottom-nav-btn[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      captureSidebarScrollTop(container);
+      const tab = btn.dataset.tab as NavTab;
+      closeAllBottomSubmenus();
+      setMobileSidebarOpen(container, false);
+      if (tab) onTabChange(tab);
+    });
+  });
+
+  adventureToggleBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    if (!adventureSubmenuPopover) return;
+    const willOpen = adventureSubmenuPopover.hidden;
+    closePetsSubmenu();
+    closeCraftSubmenu();
+    if (willOpen) {
+      setMobileSidebarOpen(container, false);
+    }
+    adventureSubmenuPopover.hidden = !willOpen;
+    adventureToggleBtn.setAttribute('aria-expanded', String(willOpen));
+    adventureToggleBtn.classList.toggle('is-submenu-open', willOpen);
+  });
+
+  petsToggleBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    if (!petsSubmenuPopover) return;
+    const willOpen = petsSubmenuPopover.hidden;
+    closeAdventureSubmenu();
+    closeCraftSubmenu();
+    if (willOpen) {
+      setMobileSidebarOpen(container, false);
+    }
+    petsSubmenuPopover.hidden = !willOpen;
+    petsToggleBtn.setAttribute('aria-expanded', String(willOpen));
+    petsToggleBtn.classList.toggle('is-submenu-open', willOpen);
+  });
+
+  craftToggleBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    if (!craftSubmenuPopover) return;
+    const willOpen = craftSubmenuPopover.hidden;
+    closeAdventureSubmenu();
+    closePetsSubmenu();
+    if (willOpen) {
+      setMobileSidebarOpen(container, false);
+    }
+    craftSubmenuPopover.hidden = !willOpen;
+    craftToggleBtn.setAttribute('aria-expanded', String(willOpen));
+    craftToggleBtn.classList.toggle('is-submenu-open', willOpen);
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('.mobile-craft-submenu-item[data-tab]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      captureSidebarScrollTop(container);
+      const tab = btn.dataset.tab as NavTab;
+      closeAllBottomSubmenus();
+      setMobileSidebarOpen(container, false);
+      if (tab) onTabChange(tab);
+    });
+  });
+
+  container.querySelector('#btn-header-quests')?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    captureSidebarScrollTop(container);
+    closeAllBottomSubmenus();
+    setMobileSidebarOpen(container, false);
+    onTabChange('quests');
+  });
+
+  container.querySelector('#btn-toggle-sidebar')?.addEventListener('click', () => {
+    captureSidebarScrollTop(container);
+    toggleDesktopSidebarCollapsed(container);
+  });
+
+  container.querySelector('#btn-toggle-workshop-submenu')?.addEventListener('click', () => {
+    captureSidebarScrollTop(container);
+    coreSidebarState.isWorkshopOpen = !coreSidebarState.isWorkshopOpen;
+    const groupEl = container.querySelector('.sidebar-nav-group[data-group="workshop"]');
+    groupEl?.classList.toggle('is-submenu-collapsed', !coreSidebarState.isWorkshopOpen);
+    const parentBtn = container.querySelector<HTMLButtonElement>('#btn-toggle-workshop-submenu');
+    if (parentBtn) {
+      parentBtn.setAttribute('aria-expanded', String(coreSidebarState.isWorkshopOpen));
+      const chev = parentBtn.querySelector('.parent-chevron');
+      if (chev) chev.textContent = coreSidebarState.isWorkshopOpen ? '▾' : '▸';
+    }
+  });
+
+  container.querySelector('#btn-mobile-menu-toggle')?.addEventListener('click', () => {
+    setMobileSidebarOpen(container, !coreSidebarState.isMobileOpen);
+  });
+
+  container.querySelector('#btn-close-mobile-sidebar')?.addEventListener('click', () => {
+    setMobileSidebarOpen(container, false);
+  });
+
+  container.querySelector('#sidebar-mobile-backdrop')?.addEventListener('click', () => {
+    setMobileSidebarOpen(container, false);
+  });
+
+  const muteBtn = container.querySelector('#btn-header-mute-toggle');
+  muteBtn?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    const isNowMuted = audioManager.toggleMute();
+    syncAudioMuteButtonsInDom(container);
+    if (!isNowMuted) {
+      audioManager.playSfx('sfx_ui_click');
+    }
+  });
+
+  const audioSettingsBtn = container.querySelector('#btn-header-audio-settings');
+  audioSettingsBtn?.addEventListener('click', () => {
+    openAudioSettingsModal();
+  });
+
+  const featureGuideBtn = container.querySelector<HTMLButtonElement>('#btn-header-feature-guide');
+  featureGuideBtn?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    openFeatureGuideModal(navTabToGuideTopic(featureGuideBtn.dataset.currentTab));
+  });
+
+  const profileBlock = container.querySelector('#btn-open-player-profile');
+  profileBlock?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('#btn-header-account-auth')) return;
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    const openTitles = Boolean(target?.closest('#header-player-title-pill'));
+    openPlayerProfileModal(openTitles ? 'titles' : 'level', () => {
+      syncHeaderCurrenciesInDom();
+    });
+  });
+
+  const authBtn = container.querySelector('#btn-header-account-auth');
+  authBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    const currentAcc = authManager.getCurrentAccount();
+    openAuthModal({
+      initialMode: !currentAcc || currentAcc.type === 'guest' ? 'bind' : 'login',
+      onAuthenticated: () => {
+        onSaveReset();
+      },
+    });
+  });
+
+  const prologueBtn = container.querySelector('#btn-header-replay-prologue');
+  prologueBtn?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    extraCallbacks?.onOpenPrologue?.();
+  });
+
+  const titleBtn = container.querySelector('#btn-header-title-screen');
+  titleBtn?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    extraCallbacks?.onGoTitleScreen?.();
+  });
+
   const resetBtn = container.querySelector('#btn-reset-save');
-  resetBtn?.addEventListener('click', () => {
-    if (confirm('คุณต้องการรีเซ็ตความคืบหน้าของเซฟทั้งหมดกลับสู่ข้อมูลเริ่มต้นหรือไม่? (ฮีโร่และไอเทมทั้งหมดจะกลับสู่ Starter Kit)')) {
-      saveManager.reset();
-      showToast('🔄 รีเซ็ตข้อมูลเซฟเริ่มต้นเรียบร้อยแล้ว!', 'info');
+  const handleResetSave = () => {
+    if (confirm('คุณต้องการรีเซ็ตความคืบหน้าของบัญชีนี้เป็นเซฟผู้เล่นใหม่ (เริ่มต้นฝึกสอนฟักไข่ 2 ฟอง + 1,000 Gold / 100 เพชร / 500 เนื้อ) หรือไม่?')) {
+      const currentAcc = authManager.getCurrentAccount();
+      saveManager.initNewOnboardingAccount(currentAcc?.displayName || saveManager.getData().playerName);
+      showToast('🔄 รีเซ็ตข้อมูลเริ่มต้นผู้เล่นใหม่เรียบร้อยแล้ว!', 'info');
       onSaveReset();
     }
+  };
+  resetBtn?.addEventListener('click', handleResetSave);
+
+  // Mobile Header Combined Popover ("⋯ เพิ่มเติม")
+  const moreToggleBtn = container.querySelector<HTMLButtonElement>('#btn-header-more-toggle');
+  const morePopover = container.querySelector<HTMLElement>('#header-more-popover');
+  const closeMorePopover = () => {
+    if (!morePopover || !moreToggleBtn) return;
+    morePopover.hidden = true;
+    moreToggleBtn.setAttribute('aria-expanded', 'false');
+    moreToggleBtn.classList.remove('active');
+  };
+
+  moreToggleBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    if (!morePopover) return;
+    const willOpen = morePopover.hidden;
+    if (willOpen) {
+      closeAllBottomSubmenus();
+    }
+    morePopover.hidden = !willOpen;
+    moreToggleBtn.setAttribute('aria-expanded', String(willOpen));
+    moreToggleBtn.classList.toggle('active', willOpen);
+  });
+
+  if (typeof document !== 'undefined') {
+    if (activeSidebarEscapeHandler) {
+      document.removeEventListener('keydown', activeSidebarEscapeHandler);
+    }
+    activeSidebarEscapeHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (coreSidebarState.isMobileOpen) {
+          setMobileSidebarOpen(container, false);
+        }
+        closeAllBottomSubmenus();
+        closeMorePopover();
+      }
+    };
+    document.addEventListener('keydown', activeSidebarEscapeHandler);
+
+    if (activeHeaderOutsideClickHandler) {
+      document.removeEventListener('click', activeHeaderOutsideClickHandler);
+    }
+    activeHeaderOutsideClickHandler = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (morePopover && !morePopover.hidden && !target.closest('.header-mobile-more-wrap')) {
+        closeMorePopover();
+      }
+      if (
+        adventureSubmenuPopover &&
+        !adventureSubmenuPopover.hidden &&
+        !target.closest('.mobile-bottom-nav-adventure-wrap')
+      ) {
+        closeAdventureSubmenu();
+      }
+      if (
+        petsSubmenuPopover &&
+        !petsSubmenuPopover.hidden &&
+        !target.closest('.mobile-bottom-nav-pets-wrap')
+      ) {
+        closePetsSubmenu();
+      }
+      if (
+        craftSubmenuPopover &&
+        !craftSubmenuPopover.hidden &&
+        !target.closest('.mobile-bottom-nav-workshop-wrap')
+      ) {
+        closeCraftSubmenu();
+      }
+    };
+    document.addEventListener('click', activeHeaderOutsideClickHandler);
+  }
+
+  container.querySelector('.btn-header-more-auth')?.addEventListener('click', () => {
+    closeMorePopover();
+    authBtn?.dispatchEvent(new Event('click'));
+  });
+  container.querySelector('.btn-header-more-mute')?.addEventListener('click', () => {
+    muteBtn?.dispatchEvent(new Event('click'));
+  });
+  container.querySelector('.btn-header-more-audio-settings')?.addEventListener('click', () => {
+    closeMorePopover();
+    openAudioSettingsModal();
+  });
+  container.querySelector<HTMLButtonElement>('.btn-header-more-guide')?.addEventListener('click', (e) => {
+    closeMorePopover();
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    const btn = e.currentTarget as HTMLButtonElement | null;
+    openFeatureGuideModal(navTabToGuideTopic(btn?.dataset.currentTab));
+  });
+  container.querySelector('.btn-header-more-prologue')?.addEventListener('click', () => {
+    closeMorePopover();
+    extraCallbacks?.onOpenPrologue?.();
+  });
+  container.querySelector('.btn-header-more-title')?.addEventListener('click', () => {
+    closeMorePopover();
+    extraCallbacks?.onGoTitleScreen?.();
+  });
+  container.querySelector('.btn-header-more-reset')?.addEventListener('click', () => {
+    closeMorePopover();
+    handleResetSave();
   });
 }
 

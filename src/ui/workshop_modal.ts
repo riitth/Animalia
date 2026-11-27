@@ -1,0 +1,2439 @@
+/**
+ * Workshop Modal: หน้าต่างเวิร์กช็อปตีบวก เสริมพลัง ลงอาคม ย่อยสลาย และหลอมสร้าง (Phase 3 MMORPG Workshop)
+ * 
+ * รองรับ:
+ * 1. เสริมพลัง (Enhance +1 ถึง +12) พร้อมอัตราความสำเร็จ, จุดปลอดภัย +3/+6/+9 และสะสม Pity Stack (+5% ต่อการพลาด)
+ * 2. ลงอาคม (Enchant Sub-Stats) สุ่มออปชั่นรองและออปชั่นเจาะจงขนาดสัตว์เลี้ยง (Bonus vs S/M/L)
+ * 3. ย่อยสลาย (Salvage) คืนเหรียญทอง หินเสริมพลัง ผงมนตรา และมีโอกาสกู้คืนใบคราฟท์ พร้อมระบบป้องกันไอเทมล็อก
+ * 4. หลอมสร้าง (Crafting Workshop) คราฟท์เครื่องประดับด้วยใบคราฟท์และเศษวัตถุดิบ พร้อมระบบเสริมโชคด้วยเพชร (B->A, A->S)
+ *    และนโยบายคืนใบคราฟท์ 20% โดยไอเทมเริ่มต้นที่ +0 ออฟว่างตามกฎ Milestone +3 Fair Play
+ */
+
+import { saveManager, type PlayerSaveData } from '../engine/save_manager';
+import { storageManager, renderResourceIconHtml, type ItemSourceInfo } from '../engine/storage_manager';
+import { getAllHeroes } from '../engine/combat';
+import { getTribeInfo } from '../engine/pet_tribe';
+import { openTribeGuideModal } from './tribe_guide_modal';
+import { openFeatureGuideModal, navTabToGuideTopic } from './feature_guide_modal';
+import {
+  equipmentManager,
+  getEnhanceCostAndRate,
+  getAccessoryTotalStats,
+  getEnchantCost,
+  getMaxEnchantSlots,
+  getNextEnchantMilestone,
+  getSalvageYield,
+  renderAccessoryIconHtml,
+  ACCESSORY_SETS,
+  ACCESSORY_TEMPLATES,
+  type AccessoryItem,
+  type AccessoryNumericStatKey,
+  type AccessoryRarity,
+  type AccessoryStats,
+  type EnhanceResult,
+} from '../engine/equipment_manager';
+import {
+  ACCESSORY_BLUEPRINTS,
+  ACCESSORY_SHARDS,
+  CRAFTING_RECIPES,
+  checkCraftingAvailability,
+  type CraftResult,
+} from '../engine/crafting_manager';
+import { showToast } from './toast';
+import { audioManager } from '../engine/audio_manager';
+import { renderWandWorkshopHtml, bindWandWorkshopEvents } from './wand_view';
+
+export type WorkshopTab = 'enhance' | 'enchant' | 'salvage' | 'craft' | 'wand';
+export type CraftSlotFilter = 'all' | 'bracelet' | 'necklace' | 'ring';
+export type CraftRarityFilter = 'all' | 'B' | 'A' | 'S' | 'SS';
+export type WorkshopRouteHandler = (tab: WorkshopTab) => void;
+
+export interface EnhanceResultDisplay {
+  result: EnhanceResult;
+  statsBefore: Record<string, number>;
+  statsAfter: Record<string, number>;
+  statsDiff: Record<string, number>;
+  unlockedEnchantSlot?: number | null;
+}
+
+export interface WorkshopModalState {
+  currentInstanceId: string | null;
+  activeTab: WorkshopTab;
+  selectedRecipeId: string;
+  slotFilter: CraftSlotFilter;
+  rarityFilter: CraftRarityFilter;
+  useGemUpgrade: boolean;
+  lastCraftResult: CraftResult | null;
+  lockedAffixIds: Set<string>;
+  isEnhancing?: boolean;
+  lastEnhanceResult?: EnhanceResultDisplay | null;
+  savedItemGridScrollTop?: number;
+  savedCraftListScrollTop?: number;
+  savedPageScrollY?: number;
+  savedMainColScrollTop?: number;
+}
+
+export interface WorkshopPageState extends WorkshopModalState {
+  itemSlotFilter: CraftSlotFilter;
+  returnTab: string | null;
+  isActionModalOpen: boolean;
+}
+
+const HERO_NAME_MAP = new Map(getAllHeroes().map(h => [h.id, h.name]));
+
+const workshopPageState: WorkshopPageState = {
+  currentInstanceId: null,
+  activeTab: 'craft',
+  selectedRecipeId: 'recipe_bracelet_b',
+  slotFilter: 'all',
+  rarityFilter: 'all',
+  itemSlotFilter: 'all',
+  useGemUpgrade: false,
+  lastCraftResult: null,
+  lockedAffixIds: new Set<string>(),
+  isEnhancing: false,
+  lastEnhanceResult: null,
+  returnTab: null,
+  savedItemGridScrollTop: 0,
+  savedCraftListScrollTop: 0,
+  savedPageScrollY: 0,
+  savedMainColScrollTop: 0,
+  isActionModalOpen: false,
+};
+
+let globalWorkshopRouteHandler: WorkshopRouteHandler | null = null;
+let getCurrentAppTabHandler: (() => string) | null = null;
+let pendingEnhanceTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingEnhanceSfxTimers: ReturnType<typeof setTimeout>[] = [];
+
+function clearPendingEnhanceSfxTimers(): void {
+  for (const t of pendingEnhanceSfxTimers) {
+    clearTimeout(t);
+  }
+  pendingEnhanceSfxTimers = [];
+}
+
+export function registerWorkshopRouteHandler(
+  handler: WorkshopRouteHandler | null,
+  getCurrentTab?: () => string
+): void {
+  globalWorkshopRouteHandler = handler;
+  getCurrentAppTabHandler = getCurrentTab || null;
+}
+
+export function getWorkshopPageState(): Readonly<WorkshopPageState> {
+  return workshopPageState;
+}
+
+export function clearWorkshopReturnTab(): void {
+  workshopPageState.returnTab = null;
+}
+
+export function setWorkshopActionModalOpen(open: boolean): void {
+  workshopPageState.isActionModalOpen = open;
+}
+
+export function openWorkshopItemForOnboarding(tab: 'craft' | 'enhance' | 'enchant'): boolean {
+  const save = saveManager.getData();
+
+  if (tab === 'craft') {
+    const preferredOrder = ['recipe_bracelet_b', 'recipe_necklace_b', 'recipe_ring_b'];
+    const readyId =
+      preferredOrder.find(id => checkCraftingAvailability(id, save, { useGems: false }).available) ||
+      Object.keys(CRAFTING_RECIPES).find(id => checkCraftingAvailability(id, save, { useGems: false }).available) ||
+      'recipe_bracelet_b';
+    workshopPageState.activeTab = 'craft';
+    workshopPageState.selectedRecipeId = readyId;
+    workshopPageState.isActionModalOpen = true;
+    workshopPageState.lastCraftResult = null;
+    return true;
+  }
+
+  const items = Object.values(save.inventory?.accessories || {});
+  if (items.length === 0) return false;
+
+  let chosen: AccessoryItem | undefined;
+  if (tab === 'enchant') {
+    chosen = items.find(it => (it.enhanceLevel || 0) >= 3) || items[0];
+  } else {
+    const under3 = items.filter(it => (it.enhanceLevel || 0) < 3).sort((a, b) => (b.enhanceLevel || 0) - (a.enhanceLevel || 0));
+    chosen = under3[0] || items[0];
+  }
+
+  if (!chosen) return false;
+  workshopPageState.activeTab = tab;
+  workshopPageState.currentInstanceId = chosen.instanceId;
+  workshopPageState.isActionModalOpen = true;
+  workshopPageState.lastEnhanceResult = null;
+  return true;
+}
+
+function formatBaseStatsSnippets(stats?: AccessoryStats | null): string[] {
+  if (!stats) return [];
+  const defs: Array<[AccessoryNumericStatKey, string, string]> = [
+    ['atk', 'ATK', ''],
+    ['maxHp', 'HP', ''],
+    ['def', 'DEF', ''],
+    ['spd', 'SPD', ''],
+    ['cri', 'CRI', '%'],
+    ['criDmg', 'CRI DMG', '%'],
+    ['armorBreak', 'เจาะเกราะ', '%'],
+    ['block', 'บล็อก', '%'],
+    ['hit', 'HIT', ''],
+    ['flee', 'FLEE', ''],
+    ['maxSp', 'SP', ''],
+  ];
+  const snippets: string[] = [];
+  for (const [key, label, suffix] of defs) {
+    const val = stats[key];
+    if (typeof val === 'number' && val !== 0) {
+      snippets.push(`${label} +${val}${suffix}`);
+    }
+  }
+  return snippets;
+}
+
+function buildAccessoryOwnerMap(save: PlayerSaveData): Map<string, string> {
+  const ownerMap = new Map<string, string>();
+  if (!save.ownedHeroes) return ownerMap;
+  for (const [heroId, heroData] of Object.entries(save.ownedHeroes)) {
+    if (!heroData?.equippedAccessories) continue;
+    const heroName = HERO_NAME_MAP.get(heroId) || heroId;
+    for (const instanceId of Object.values(heroData.equippedAccessories)) {
+      if (instanceId) {
+        ownerMap.set(instanceId, heroName);
+      }
+    }
+  }
+  return ownerMap;
+}
+
+/**
+ * เรนเดอร์ HTML ของหน้าต่างเวิร์กช็อปทั้งระบบ (Pure rendering function สำหรับทดสอบและ UI)
+ */
+export function renderWorkshopModalHtml(state: WorkshopModalState, save: PlayerSaveData): string {
+  const item = state.currentInstanceId ? save.inventory.accessories?.[state.currentInstanceId] : null;
+  const inv = save.inventory;
+
+  const modalRarityClass = item ? `rarity-${item.rarity.toLowerCase()}` : 'forge-mode';
+
+  return `
+    <div class="modal-backdrop workshop-backdrop" id="workshop-backdrop">
+      <div class="workshop-modal ${modalRarityClass} ${state.activeTab === 'craft' ? 'craft-tab-active' : ''}">
+        <!-- Header -->
+        <div class="workshop-modal-header">
+          <div class="workshop-title-group">
+            <span class="workshop-title-icon">⚒️</span>
+            <div class="workshop-title-texts">
+              <h3>เวิร์กช็อปเครื่องประดับ (Accessory Workshop)</h3>
+              <p class="workshop-subtitle">หลอมสร้าง เสริมพลัง สลักมนตรา และย่อยสลายคืนวัตถุดิบ</p>
+            </div>
+          </div>
+          <div class="workshop-modal-header-actions">
+            <button type="button" class="btn btn-xs btn-outline fg-inline-guide-btn" id="btn-workshop-guide" title="เปิดคู่มือการใช้งานเวิร์กช็อป">
+              ❓ คู่มือ
+            </button>
+            <button class="modal-close-btn" id="btn-close-workshop" title="ปิดหน้าต่าง">✕</button>
+          </div>
+        </div>
+
+        <!-- Item / Forge Highlight Bar -->
+        ${item ? renderItemHighlightBar(item) : renderForgeHighlightBar()}
+
+        <!-- Workshop Tabs Navigation (4 แท็บ MMORPG) -->
+        <div class="workshop-tabs-nav">
+          <button class="ws-tab-btn ${state.activeTab === 'craft' ? 'active' : ''}" data-tab="craft">
+            📜 หลอมสร้าง (Craft)
+          </button>
+          <button class="ws-tab-btn ${state.activeTab === 'enhance' ? 'active' : ''}" data-tab="enhance">
+            🔨 เสริมพลัง (+1..+12)
+          </button>
+          <button class="ws-tab-btn ${state.activeTab === 'enchant' ? 'active' : ''}" data-tab="enchant">
+            ✨ สลักมนตรา (Enchant)
+          </button>
+          <button class="ws-tab-btn ${state.activeTab === 'salvage' ? 'active' : ''}" data-tab="salvage">
+            ♻️ ย่อยสลาย (Salvage)
+          </button>
+          <button class="ws-tab-btn ${state.activeTab === 'wand' ? 'active' : ''}" data-tab="wand">
+            🪄 ไม้กายสิทธิ์
+          </button>
+        </div>
+
+        <!-- Workshop Body -->
+        <div class="workshop-modal-body">
+          ${state.activeTab === 'craft' ? renderCraftTabHtml(state, save) : ''}
+          ${state.activeTab === 'wand' ? renderWandWorkshopHtml() : ''}
+          ${state.activeTab === 'enhance'
+            ? (item ? renderEnhanceTabHtml(item, inv, state) : renderAccessorySelectorHtml(save, 'enhance'))
+            : ''}
+          ${state.activeTab === 'enchant'
+            ? (item ? renderEnchantTabHtml(item, inv, state.lockedAffixIds) : renderAccessorySelectorHtml(save, 'enchant'))
+            : ''}
+          ${state.activeTab === 'salvage'
+            ? (item ? renderSalvageTabHtml(item) : renderAccessorySelectorHtml(save, 'salvage'))
+            : ''}
+        </div>
+
+        <!-- Footer -->
+        <div class="workshop-modal-footer">
+          <div class="workshop-footer-vault-info">
+            <span class="vault-info-icon">🎒</span>
+            <span class="vault-info-text">คลังเครื่องประดับ: <strong>${Object.keys(inv.accessories || {}).length}/${inv.maxAccessorySlots || 60}</strong></span>
+          </div>
+          <button class="btn btn-outline" id="btn-cancel-workshop">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * แถบแสดงไอเทมที่เลือกอยู่ด้านบน
+ */
+function renderItemHighlightBar(item: AccessoryItem): string {
+  const setCfg = item.setId ? ACCESSORY_SETS[item.setId] : null;
+  const slotLabel = item.slotType === 'bracelet' ? 'กำไล/ปลอกแขน' : item.slotType === 'necklace' ? 'สร้อยคอ/เครื่องราง' : 'แหวนมนตรา';
+
+  return `
+    <div class="workshop-item-bar rarity-${item.rarity.toLowerCase()}">
+      <div class="item-bar-icon-box rarity-${item.rarity.toLowerCase()}">
+        <span class="item-bar-icon">${renderAccessoryIconHtml(item.defId, item.icon || '💍')}</span>
+        <span class="item-bar-enhance">+${item.enhanceLevel}</span>
+      </div>
+      <div class="item-bar-details">
+        <div class="item-bar-name-row">
+          <strong class="item-bar-name">${item.name}</strong>
+          ${item.enhanceLevel > 0 ? `<span class="item-bar-plus">+${item.enhanceLevel}</span>` : ''}
+          <span class="item-bar-rank rarity-${item.rarity.toLowerCase()}">${item.rarity}</span>
+          <span class="item-bar-slot">${slotLabel}</span>
+          ${item.isLocked ? '<span class="item-bar-lock">🔒 ล็อก</span>' : ''}
+        </div>
+        ${setCfg ? `<div class="item-bar-set">✨ ${setCfg.name}</div>` : ''}
+      </div>
+      <button class="btn btn-xs btn-outline-warning" id="btn-switch-workshop-item" title="เปลี่ยนชิ้นหรือไปเลือกไอเทมอื่น">
+        🔄 เปลี่ยนชิ้น
+      </button>
+    </div>
+  `;
+}
+
+/**
+ * แถบแสดงสถานะแท่นหลอมสร้างเมื่อยังไม่ได้เลือกไอเทมชิ้นใด
+ */
+function renderForgeHighlightBar(): string {
+  return `
+    <div class="workshop-item-bar forge-mode-bar">
+      <div class="item-bar-icon-box forge-icon-box">
+        <span class="item-bar-icon">🔥</span>
+      </div>
+      <div class="item-bar-details">
+        <div class="item-bar-name-row">
+          <strong class="item-bar-name">แท่นหลอมสร้างเครื่องประดับโบราณ (Ancient Relic Forge)</strong>
+          <span class="item-bar-rank rarity-forge">FORGE</span>
+        </div>
+        <div class="item-bar-forge-desc">
+          สร้างไอเทมใหม่เริ่มต้นที่ +0 ออฟว่าง · ปลดล็อกออปชั่นรองผ่านการ Enchant ทุกๆ +3 (Milestone +3 Fair Play)
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getFilteredCraftRecipes(state: WorkshopModalState) {
+  return Object.values(CRAFTING_RECIPES).filter(r => {
+    if (state.slotFilter !== 'all' && r.slotType !== state.slotFilter) return false;
+    if (state.rarityFilter !== 'all' && r.baseRarity !== state.rarityFilter) return false;
+    return true;
+  });
+}
+
+function renderCraftFiltersBarHtml(state: WorkshopModalState): string {
+  return `
+    <div class="craft-filters-bar">
+      <div class="filter-group-slots">
+        <span class="filter-label">ช่องสวมใส่:</span>
+        <button class="craft-filter-slot ${state.slotFilter === 'all' ? 'active' : ''}" data-slot="all">ทั้งหมด</button>
+        <button class="craft-filter-slot ${state.slotFilter === 'bracelet' ? 'active' : ''}" data-slot="bracelet">กำไล</button>
+        <button class="craft-filter-slot ${state.slotFilter === 'necklace' ? 'active' : ''}" data-slot="necklace">สร้อยคอ</button>
+        <button class="craft-filter-slot ${state.slotFilter === 'ring' ? 'active' : ''}" data-slot="ring">แหวน</button>
+      </div>
+
+      <div class="filter-group-rarities">
+        <span class="filter-label">ระดับ:</span>
+        <button class="craft-filter-rarity ${state.rarityFilter === 'all' ? 'active' : ''}" data-rarity="all">ทั้งหมด</button>
+        <button class="craft-filter-rarity rarity-b ${state.rarityFilter === 'B' ? 'active' : ''}" data-rarity="B">Rank B</button>
+        <button class="craft-filter-rarity rarity-a ${state.rarityFilter === 'A' ? 'active' : ''}" data-rarity="A">Rank A</button>
+        <button class="craft-filter-rarity rarity-s ${state.rarityFilter === 'S' ? 'active' : ''}" data-rarity="S">Rank S</button>
+        <button class="craft-filter-rarity rarity-ss ${state.rarityFilter === 'SS' ? 'active' : ''}" data-rarity="SS">Rank SS</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderCraftRecipesGridHtml(
+  filteredRecipes: ReturnType<typeof getFilteredCraftRecipes>,
+  activeRecipeId: string,
+  save: PlayerSaveData,
+  highlightSelected: boolean,
+  fullWidth: boolean
+): string {
+  return `
+    <div class="craft-recipes-container ${fullWidth ? 'craft-grid-fullwidth' : ''}">
+      <div class="craft-recipes-head">
+        <h5 class="craft-section-title">📜 สูตรหลอมสร้าง (${filteredRecipes.length})</h5>
+        <span class="craft-section-hint">${fullWidth ? 'คลิกสูตรที่ต้องการเพื่อเปิดหน้าต่างดูรายละเอียดและหลอมสร้าง' : 'เลือกไอคอนเพื่อดูรายละเอียด'}</span>
+      </div>
+      <div class="craft-recipes-list craft-recipes-icon-grid ${fullWidth ? 'ws-fullwidth-grid' : ''}">
+        ${filteredRecipes.map(r => {
+          const isSelected = highlightSelected && r.recipeId === activeRecipeId;
+          const rCheck = checkCraftingAvailability(r.recipeId, save, { useGems: false });
+          const rSlotShort = r.slotType === 'bracelet' ? 'กำไล' : r.slotType === 'necklace' ? 'สร้อย' : 'แหวน';
+          const rIcon = r.slotType === 'bracelet' ? '🦾' : r.slotType === 'necklace' ? '📿' : '💍';
+
+          return `
+            <button
+              type="button"
+              class="craft-recipe-card craft-recipe-icon-tile ${isSelected ? 'active' : ''} ${rCheck.available ? 'is-ready' : 'is-missing'} rarity-${r.baseRarity.toLowerCase()}"
+              data-recipe-id="${r.recipeId}"
+              title="${r.name} — ${rCheck.available ? 'วัตถุดิบครบพร้อมหลอม' : (rCheck.reason || 'ขาดวัตถุดิบ')}"
+            >
+              <div class="recipe-icon-box rarity-${r.baseRarity.toLowerCase()}">
+                <span class="recipe-rank-badge rarity-${r.baseRarity.toLowerCase()}">${r.baseRarity}</span>
+                <span class="recipe-slot-icon">${renderResourceIconHtml(r.blueprintId, rIcon)}</span>
+                <span class="recipe-ready-dot ${rCheck.available ? 'ready' : 'missing'}" title="${rCheck.available ? 'พร้อมหลอม' : 'ขาดวัตถุดิบ'}">
+                  ${rCheck.available ? '✓' : '!'}
+                </span>
+              </div>
+              <span class="recipe-short-label">${rSlotShort} ${r.baseRarity}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderCraftWorkbenchCardHtml(
+  state: WorkshopModalState,
+  save: PlayerSaveData,
+  activeRecipe: ReturnType<typeof getFilteredCraftRecipes>[number],
+  isModalPopup: boolean = false
+): string {
+  const inv = save.inventory;
+  const availability = checkCraftingAvailability(activeRecipe.recipeId, save, { useGems: state.useGemUpgrade });
+  const bpDef = ACCESSORY_BLUEPRINTS[activeRecipe.blueprintId];
+  const shardDef = ACCESSORY_SHARDS[activeRecipe.shardId];
+  const nextRank = activeRecipe.baseRarity === 'B' ? 'Rank A' : activeRecipe.baseRarity === 'A' ? 'Rank S' : 'Rank SS';
+
+  if (state.lastCraftResult) {
+    return renderCraftResultCelebrationHtml(state.lastCraftResult, isModalPopup);
+  }
+
+  return `
+    <div class="craft-workbench-card ${isModalPopup ? 'ws-compact-workbench' : ''} rarity-${activeRecipe.baseRarity.toLowerCase()}">
+      <!-- Recipe Header -->
+      <div class="workbench-header">
+        <div class="wb-title-row">
+          <h4 class="wb-recipe-title">${activeRecipe.name}</h4>
+          <span class="wb-rarity-pill rarity-${activeRecipe.baseRarity.toLowerCase()}">ระดับ ${activeRecipe.baseRarity}</span>
+          ${isModalPopup ? `<button type="button" class="ws-modal-close-x" id="btn-close-ws-action-modal" title="ปิดหน้าต่าง">✕</button>` : ''}
+        </div>
+        <div class="wb-badges-row">
+          <span class="craft-badge fair-play" title="เครื่องประดับที่หลอมสร้างใหม่ทุกชิ้นจะเริ่มต้นที่ +0 ออฟว่าง">
+            🌱 เริ่มต้นที่ +0 ออฟว่าง (Enchant ทุกๆ +3)
+          </span>
+          <span class="craft-badge refund-chance" title="โอกาสคืนใบคราฟท์ไม่ให้สูญสลายเมื่อหลอมสร้างสำเร็จ">
+            🍀 โอกาสคืนใบคราฟท์ 20%
+          </span>
+        </div>
+      </div>
+
+      <div class="${isModalPopup ? 'ws-modal-scroll-body' : ''}">
+        <!-- Possible Outcomes Preview -->
+        <div class="craft-outcomes-section">
+          <h5 class="wb-subtitle">📦 ผลลัพธ์ที่เป็นไปได้ (Possible Outcomes):</h5>
+          <div class="craft-outcomes-grid">
+            ${activeRecipe.possibleOutcomeDefs.map(defId => {
+              const tpl = ACCESSORY_TEMPLATES[defId];
+              if (!tpl) return '';
+              const setCfg = tpl.setId ? ACCESSORY_SETS[tpl.setId] : null;
+              const statSnippets = formatBaseStatsSnippets(tpl.baseStats);
+
+              return `
+                <div class="craft-outcome-mini-card rarity-${tpl.rarity.toLowerCase()}">
+                  <div class="mini-card-head">
+                    <span class="mini-card-icon">${renderAccessoryIconHtml(tpl.defId, tpl.icon || '💍')}</span>
+                    <strong class="mini-card-name">${tpl.name}</strong>
+                  </div>
+                  ${setCfg ? `<div class="mini-card-set">✨ ${setCfg.name.split(' (')[0]}</div>` : ''}
+                  <div class="mini-card-stats">${statSnippets.join(', ')}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Gem Luck Upgrade Section (ถ้ามีตัวเลือกเสริมโชค) -->
+        ${activeRecipe.gemUpgradeCost ? `
+          <div class="craft-gem-upgrade-box ${state.useGemUpgrade ? 'active' : ''}">
+            <div class="gem-upgrade-header">
+              <label class="gem-upgrade-checkbox-label">
+                <input type="checkbox" id="chk-use-gems" ${state.useGemUpgrade ? 'checked' : ''} />
+                <span class="gem-checkbox-custom"></span>
+                <strong class="gem-upgrade-title">💎 เสริมโชคด้วย ${activeRecipe.gemUpgradeCost} คริสตัล</strong>
+              </label>
+              <span class="gem-chance-pill">โอกาส ${Math.round((activeRecipe.gemUpgradeChance || 0) * 100)}% เลื่อนขั้นเป็น ${nextRank}</span>
+            </div>
+            <div class="gem-balance-status ${inv.crystals >= activeRecipe.gemUpgradeCost ? 'can-afford' : 'lacking'}">
+              คริสตัลที่มี: <strong>${inv.crystals.toLocaleString()}</strong> Crystals
+              ${inv.crystals < activeRecipe.gemUpgradeCost ? ' (คริสตัลไม่พอสำหรับเสริมโชค)' : ''}
+            </div>
+            ${state.useGemUpgrade ? `
+              <div class="gem-upgraded-outcomes-preview">
+                <span class="preview-title">✨ หากติดโชคพิเศษ จะได้รับไอเทมระดับสูงขึ้นทันที:</span>
+                <div class="craft-outcomes-grid">
+                  ${(activeRecipe.upgradedOutcomeDefs || []).map(defId => {
+                    const tpl = ACCESSORY_TEMPLATES[defId];
+                    if (!tpl) return '';
+                    return `
+                      <div class="craft-outcome-mini-card upgraded-card rarity-${tpl.rarity.toLowerCase()}">
+                        <div class="mini-card-head">
+                          <span class="mini-card-icon">${renderAccessoryIconHtml(tpl.defId, tpl.icon || '💍')}</span>
+                          <strong class="mini-card-name">${tpl.name}</strong>
+                          <span class="mini-card-rank">${tpl.rarity}</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        ` : `
+          <div class="craft-gem-max-tier-note">
+            <span class="gem-icon">👑</span>
+            <span>สูตรระดับ Rank SS คือเครื่องประดับระดับมายาสูงสุดในตำนานแล้ว!</span>
+          </div>
+        `}
+
+        <!-- Required Materials Checklist -->
+        <div class="craft-materials-box">
+          <h5 class="wb-subtitle">🎒 วัตถุดิบและทรัพยากรที่ต้องใช้:</h5>
+          <div class="craft-materials-grid">
+            <div class="craft-mat-chip ${availability.canAffordBlueprint ? 'afford' : 'lacking'}">
+              <div class="mat-chip-main">
+                <span class="mat-chip-icon">${renderResourceIconHtml(activeRecipe.blueprintId, '📜')}</span>
+                <div class="mat-chip-info">
+                  <span class="mat-chip-name">${bpDef ? bpDef.name : 'ใบคราฟท์'}</span>
+                  <span class="mat-chip-count">ใช้ ${activeRecipe.blueprintCount} ใบ (มี ${availability.currentBlueprints})</span>
+                </div>
+              </div>
+              ${renderCraftMatSourcesHtml(storageManager.getMaterialSources(activeRecipe.blueprintId))}
+            </div>
+
+            <div class="craft-mat-chip ${availability.canAffordShards ? 'afford' : 'lacking'}">
+              <div class="mat-chip-main">
+                <span class="mat-chip-icon">${renderResourceIconHtml(activeRecipe.shardId, shardDef ? shardDef.icon : '💎')}</span>
+                <div class="mat-chip-info">
+                  <span class="mat-chip-name">${shardDef ? shardDef.name : 'เศษวัตถุดิบ'}</span>
+                  <span class="mat-chip-count">ใช้ ${activeRecipe.shardCount} ชิ้น (มี ${availability.currentShards})</span>
+                </div>
+              </div>
+              ${renderCraftMatSourcesHtml(storageManager.getMaterialSources(activeRecipe.shardId))}
+            </div>
+
+            <div class="craft-mat-chip ${availability.canAffordGold ? 'afford' : 'lacking'}">
+              <div class="mat-chip-main">
+                <span class="mat-chip-icon">${renderResourceIconHtml('gold', '🪙')}</span>
+                <div class="mat-chip-info">
+                  <span class="mat-chip-name">เหรียญทอง</span>
+                  <span class="mat-chip-count">ใช้ ${activeRecipe.goldCost.toLocaleString()} Gold (มี ${availability.currentGold.toLocaleString()})</span>
+                </div>
+              </div>
+              ${renderCraftMatSourcesHtml(storageManager.getConsumableSources('gold'))}
+            </div>
+
+            ${state.useGemUpgrade && activeRecipe.gemUpgradeCost ? `
+              <div class="craft-mat-chip ${availability.canAffordGems ? 'afford' : 'lacking'}">
+                <div class="mat-chip-main">
+                  <span class="mat-chip-icon">${renderResourceIconHtml('crystals', '💎')}</span>
+                  <div class="mat-chip-info">
+                    <span class="mat-chip-name">คริสตัลเสริมโชค</span>
+                    <span class="mat-chip-count">ใช้ ${activeRecipe.gemUpgradeCost} Crystals (มี ${availability.currentGems})</span>
+                  </div>
+                </div>
+                ${renderCraftMatSourcesHtml(storageManager.getConsumableSources('crystals'))}
+              </div>
+            ` : ''}
+
+            <div class="craft-mat-chip ${availability.hasCapacity ? 'afford' : 'lacking'}">
+              <div class="mat-chip-main">
+                <span class="mat-chip-icon">📦</span>
+                <div class="mat-chip-info">
+                  <span class="mat-chip-name">พื้นที่คลังเครื่องประดับ</span>
+                  <span class="mat-chip-count">${Object.keys(inv.accessories || {}).length}/${inv.maxAccessorySlots || 60} ช่อง</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Button Row -->
+      <div class="craft-action-row ${isModalPopup ? 'ws-modal-footer-row' : ''}">
+        <button
+          class="btn btn-craft-submit ${availability.available ? 'ready' : 'disabled'}"
+          id="btn-do-craft"
+          ${!availability.available ? 'disabled' : ''}
+        >
+          ${availability.available
+            ? `⚒️ เริ่มการหลอมสร้าง (${activeRecipe.name.split(' (')[0]})`
+            : `🔒 ${availability.reason || 'ทรัพยากรไม่เพียงพอ'}`
+          }
+        </button>
+        ${isModalPopup ? `<button type="button" class="btn btn-outline ws-modal-close-footer" id="btn-close-ws-action-footer">ปิด</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function renderCraftPageGridHtml(state: WorkshopPageState, save: PlayerSaveData): string {
+  const allRecipes = Object.values(CRAFTING_RECIPES);
+  const filteredRecipes = getFilteredCraftRecipes(state);
+  const activeRecipe =
+    filteredRecipes.find(r => r.recipeId === state.selectedRecipeId) ||
+    filteredRecipes[0] ||
+    CRAFTING_RECIPES[state.selectedRecipeId] ||
+    allRecipes[0];
+  if (activeRecipe && state.selectedRecipeId !== activeRecipe.recipeId) {
+    state.selectedRecipeId = activeRecipe.recipeId;
+  }
+
+  return `
+    <div class="ws-master-detail-layout ws-craft-master-detail">
+      <aside class="ws-sidebar-pane" aria-label="หมวดหมู่และสูตรหลอมสร้าง">
+        <div class="ws-sidebar-filters">
+          <div class="ws-sidebar-filter-row" aria-label="กรองตามช่องสวมใส่">
+            <button type="button" class="craft-filter-slot ${state.slotFilter === 'all' ? 'active' : ''}" data-slot="all">ทั้งหมด</button>
+            <button type="button" class="craft-filter-slot ${state.slotFilter === 'bracelet' ? 'active' : ''}" data-slot="bracelet">กำไล</button>
+            <button type="button" class="craft-filter-slot ${state.slotFilter === 'necklace' ? 'active' : ''}" data-slot="necklace">สร้อย</button>
+            <button type="button" class="craft-filter-slot ${state.slotFilter === 'ring' ? 'active' : ''}" data-slot="ring">แหวน</button>
+          </div>
+          <div class="ws-sidebar-filter-row" aria-label="กรองตามระดับ">
+            <button type="button" class="craft-filter-rarity ${state.rarityFilter === 'all' ? 'active' : ''}" data-rarity="all">ทุกระดับ</button>
+            <button type="button" class="craft-filter-rarity rarity-b ${state.rarityFilter === 'B' ? 'active' : ''}" data-rarity="B">B</button>
+            <button type="button" class="craft-filter-rarity rarity-a ${state.rarityFilter === 'A' ? 'active' : ''}" data-rarity="A">A</button>
+            <button type="button" class="craft-filter-rarity rarity-s ${state.rarityFilter === 'S' ? 'active' : ''}" data-rarity="S">S</button>
+            <button type="button" class="craft-filter-rarity rarity-ss ${state.rarityFilter === 'SS' ? 'active' : ''}" data-rarity="SS">SS</button>
+          </div>
+        </div>
+
+        <div class="ws-sidebar-list-head">
+          <span>📜 สูตร (${filteredRecipes.length})</span>
+        </div>
+
+        <div class="craft-recipes-list ws-sidebar-list">
+          ${filteredRecipes.map(r => {
+            const isSelected = r.recipeId === activeRecipe?.recipeId;
+            const rCheck = checkCraftingAvailability(r.recipeId, save, { useGems: false });
+            const rSlotShort = r.slotType === 'bracelet' ? 'กำไล' : r.slotType === 'necklace' ? 'สร้อยคอ' : 'แหวน';
+            const rIcon = r.slotType === 'bracelet' ? '🦾' : r.slotType === 'necklace' ? '📿' : '💍';
+
+            return `
+              <button
+                type="button"
+                class="craft-recipe-card ws-sidebar-item ${isSelected ? 'active' : ''} ${rCheck.available ? 'is-ready' : 'is-missing'} rarity-${r.baseRarity.toLowerCase()}"
+                data-recipe-id="${r.recipeId}"
+                title="${r.name} — ${rCheck.available ? 'วัตถุดิบครบพร้อมหลอม' : (rCheck.reason || 'ขาดวัตถุดิบ')}"
+              >
+                <div class="ws-sidebar-thumb rarity-${r.baseRarity.toLowerCase()}">
+                  <span class="ws-sidebar-rank rarity-${r.baseRarity.toLowerCase()}">${r.baseRarity}</span>
+                  <span class="ws-sidebar-emoji">${rIcon}</span>
+                  <span class="ws-sidebar-dot ${rCheck.available ? 'ready' : 'missing'}">${rCheck.available ? '✓' : '!'}</span>
+                </div>
+                <div class="ws-sidebar-info">
+                  <div class="ws-sidebar-name">${rSlotShort} Rank ${r.baseRarity}</div>
+                  <div class="ws-sidebar-sub ${rCheck.available ? 'is-ready' : ''}">${rCheck.available ? '✓ พร้อมหลอม' : 'ขาดวัตถุดิบ'}</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </aside>
+
+      <section class="ws-detail-pane">
+        ${activeRecipe ? renderCraftWorkbenchCardHtml(state, save, activeRecipe, false) : ''}
+      </section>
+    </div>
+  `;
+}
+
+function renderCraftPageActionModalHtml(state: WorkshopPageState, save: PlayerSaveData): string {
+  const allRecipes = Object.values(CRAFTING_RECIPES);
+  const filteredRecipes = getFilteredCraftRecipes(state);
+  const activeRecipe = CRAFTING_RECIPES[state.selectedRecipeId] || filteredRecipes[0] || allRecipes[0];
+  return `
+    <div class="modal-backdrop ws-action-modal-backdrop" id="ws-action-modal-backdrop">
+      <div class="modal-dialog ws-action-modal-dialog" role="dialog" aria-modal="true" aria-label="รายละเอียดสูตรหลอมสร้าง">
+        ${renderCraftWorkbenchCardHtml(state, save, activeRecipe, true)}
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * เรนเดอร์แท็บการหลอมสร้าง (Craft Tab HTML สำหรับ Modal Fallback และการทดสอบ)
+ */
+export function renderCraftTabHtml(state: WorkshopModalState, save: PlayerSaveData): string {
+  const allRecipes = Object.values(CRAFTING_RECIPES);
+  const filteredRecipes = getFilteredCraftRecipes(state);
+  const activeRecipe = CRAFTING_RECIPES[state.selectedRecipeId] || filteredRecipes[0] || allRecipes[0];
+
+  return `
+    <div class="ws-panel-craft">
+      ${renderCraftFiltersBarHtml(state)}
+      <div class="craft-tab-layout">
+        ${renderCraftRecipesGridHtml(filteredRecipes, activeRecipe.recipeId, save, true, false)}
+        <div class="craft-workbench-container">
+          ${renderCraftWorkbenchCardHtml(state, save, activeRecipe, false)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * เรนเดอร์รายการแหล่งที่มาแบบกะทัดรัดใต้การ์ดวัตถุดิบในโต๊ะหลอมสร้าง
+ */
+function renderCraftMatSourcesHtml(sources: ItemSourceInfo[]): string {
+  if (!sources || sources.length === 0) return '';
+  return `
+    <div class="mat-chip-sources">
+      <div class="mat-chip-sources-title">📍 แหล่งที่มา:</div>
+      ${sources.map(src => `
+        <div class="mat-chip-source-row">
+          <span class="src-mini-icon">${src.icon}</span>
+          <span class="src-mini-text"><strong>${src.label}:</strong> ${src.detail}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/**
+ * เรนเดอร์กล่องเฉลิมฉลองผลลัพธ์หลังการคราฟท์สำเร็จ
+ */
+function renderCraftResultCelebrationHtml(result: CraftResult, isModalPopup: boolean = false): string {
+  const item = result.craftedItem;
+  if (!item) return '';
+
+  const setCfg = item.setId ? ACCESSORY_SETS[item.setId] : null;
+  const statSnippets = formatBaseStatsSnippets(item.baseStats);
+
+  return `
+    <div class="craft-result-card ${isModalPopup ? 'ws-compact-workbench' : ''} rarity-${item.rarity.toLowerCase()} ${result.isUpgraded ? 'is-upgraded' : ''}">
+      <!-- Result Banner -->
+      <div class="craft-result-header ${result.isUpgraded ? 'upgraded' : 'normal'}">
+        ${result.isUpgraded
+          ? '<span class="res-icon">🎉</span><div class="res-text"><strong>ปาฏิหาริย์แห่งการหลอมสร้าง!</strong><span>พลังคริสตัลเสริมโชคสำเร็จ ได้รับไอเทมเลื่อนขั้นเป็น Rank ' + item.rarity + '!</span></div>'
+          : '<span class="res-icon">✨</span><div class="res-text"><strong>หลอมสร้างเครื่องประดับสำเร็จ!</strong><span>ได้รับไอเทมใหม่เข้าสู่คลังเก็บของเรียบร้อย</span></div>'
+        }
+        ${isModalPopup ? `<button type="button" class="ws-modal-close-x" id="btn-close-ws-action-modal" title="ปิดหน้าต่าง">✕</button>` : ''}
+      </div>
+
+      <!-- Blueprint Refund Banner (ถ้าติดโอกาส 20%) -->
+      ${result.blueprintRefunded ? `
+        <div class="craft-refund-alert">
+          <span class="refund-icon">📜</span>
+          <span class="refund-text"><strong>สุดยอดโชคดี!</strong> ใบคราฟท์ไม่สูญสลาย (ได้รับใบคราฟท์คืนเข้ากระเป๋า 100% จากอัตราคืน 20%)</span>
+        </div>
+      ` : ''}
+
+      <!-- Item Showcase Card -->
+      <div class="craft-showcase-item rarity-${item.rarity.toLowerCase()}">
+        <div class="showcase-icon-box rarity-${item.rarity.toLowerCase()}">
+          <span class="showcase-icon">${renderAccessoryIconHtml(item.defId, item.icon || '💍')}</span>
+          <span class="showcase-plus">+0</span>
+        </div>
+        <div class="showcase-info">
+          <div class="showcase-name-row">
+            <strong class="showcase-name">${item.name}</strong>
+            <span class="showcase-rank rarity-${item.rarity.toLowerCase()}">Rank ${item.rarity}</span>
+          </div>
+          ${setCfg ? `<div class="showcase-set">✨ ${setCfg.name}</div>` : ''}
+          <div class="showcase-stats">${statSnippets.join(', ')}</div>
+          <div class="showcase-milestone-hint">
+            <span>✨ 0/4 ช่องสลักมนตรา (นำไปเสริมพลังที่แท็บ 'เสริมพลัง' ถึง +3 เพื่อปลดล็อกช่องแรก)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Action Buttons -->
+      <div class="craft-result-actions">
+        <button class="btn btn-primary btn-goto-enhance" id="btn-goto-enhance-new" data-instance-id="${item.instanceId}">
+          🔨 ไปตีบวกชิ้นนี้ทันที
+        </button>
+        <button class="btn btn-outline" id="btn-craft-another">
+          ⚒️ หลอมชิ้นต่อไป
+        </button>
+        ${isModalPopup ? `<button type="button" class="btn btn-outline ws-modal-close-footer" id="btn-close-ws-action-footer">ปิด</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * ตัวเลือกเครื่องประดับจากคลังเมื่อเข้าแท็บ Enhance/Enchant/Salvage โดยยังไม่ได้เลือกไอเทม
+ */
+export function renderAccessorySelectorHtml(save: PlayerSaveData, targetTab: 'enhance' | 'enchant' | 'salvage'): string {
+  const accessories = Object.values(save.inventory.accessories || {});
+  const tabTitle = targetTab === 'enhance' ? 'เสริมพลัง (+1..+12)' : targetTab === 'enchant' ? 'สลักมนตรา (Enchant)' : 'ย่อยสลาย (Salvage)';
+
+  if (accessories.length === 0) {
+    return `
+      <div class="ws-no-items-box">
+        <span class="no-items-icon">💍</span>
+        <h4>ยังไม่มีเครื่องประดับในคลังเก็บของ</h4>
+        <p>คุณสามารถสร้างเครื่องประดับชิ้นแรกได้ที่เมนู 'หลอมสร้าง' (Craft)</p>
+        <button class="btn btn-primary" id="btn-goto-craft-empty">
+          📜 ไปที่เมนูหลอมสร้าง
+        </button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="ws-item-selector-panel">
+      <div class="selector-header">
+        <h5>🎒 เลือกเครื่องประดับจากคลังเพื่อดำเนินการ: <strong>${tabTitle}</strong></h5>
+        <span class="selector-count">พบ ${accessories.length} ชิ้น</span>
+      </div>
+
+      <div class="selector-items-grid selector-compact-icon-grid">
+        ${accessories.map(item => {
+          const rarityLower = item.rarity.toLowerCase();
+          return `
+            <button
+              type="button"
+              class="selector-item-card selector-icon-tile btn-select-workshop-item rarity-${rarityLower} ${item.isLocked ? 'is-locked' : ''}"
+              data-instance-id="${item.instanceId}"
+              title="${item.name} (+${item.enhanceLevel})"
+            >
+              <div class="sel-card-icon-box rarity-${rarityLower}">
+                <span class="sel-rank rarity-${rarityLower}">${item.rarity}</span>
+                <span class="sel-icon">${renderAccessoryIconHtml(item.defId, item.icon || '💍')}</span>
+                ${item.enhanceLevel > 0 ? `<span class="sel-plus">+${item.enhanceLevel}</span>` : ''}
+                ${item.isLocked ? '<span class="sel-lock">🔒</span>' : ''}
+              </div>
+              <span class="sel-name">${item.name}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * แปลงชื่อรหัสสเตตัสเป็นชื่อภาษาไทยที่อ่านง่ายและกระชับ
+ */
+export function formatAccessoryStatName(key: string): string {
+  const map: Record<string, string> = {
+    maxHp: 'Max HP (พลังชีวิต)',
+    maxSp: 'Max SP (พลังวิญญาณ)',
+    atk: 'ATK (พลังโจมตี)',
+    def: 'DEF (พลังป้องกัน)',
+    spd: 'SPD (ความเร็ว)',
+    hit: 'HIT (ความแม่นยำ)',
+    flee: 'FLEE (หลบหลีก)',
+    cri: 'CRI (อัตราคริติคอล %)',
+    criDmg: 'CRI DMG (แรงคริ %)',
+    armorBreak: 'เจาะเกราะ (%)',
+    block: 'บล็อกความเสียหาย (%)',
+  };
+  return map[key] || key.toUpperCase();
+}
+
+/**
+ * ดึงไอคอนประจำสเตตัสเครื่องประดับ
+ */
+export function formatAccessoryStatIcon(key: string): string {
+  const map: Record<string, string> = {
+    maxHp: '❤️',
+    maxSp: '🔷',
+    atk: '⚔️',
+    def: '🛡️',
+    spd: '⚡',
+    hit: '🎯',
+    flee: '💨',
+    cri: '💥',
+    criDmg: '🔥',
+    armorBreak: '🗡️',
+    block: '🛡️',
+  };
+  return map[key] || '📊';
+}
+
+/**
+ * เรนเดอร์การ์ดแสดงผลลัพธ์การตีบวก (Enhance Result Card) ทั้งกรณีสำเร็จและไม่สำเร็จ
+ * พร้อมแจกแจงสเตตัสที่บวกเพิ่มขึ้นมาอย่างละเอียด และคงหน้าจอไว้
+ */
+export function renderEnhanceResultCardHtml(data: EnhanceResultDisplay): string {
+  const { result, statsBefore, statsAfter, statsDiff, unlockedEnchantSlot } = data;
+  const isSuccess = result.success;
+
+  if (isSuccess) {
+    const diffEntries = Object.entries(statsDiff);
+    return `
+      <div class="enhance-result-card success" id="enhance-result-card">
+        <div class="result-badge-row">
+          <span class="result-badge success-pill">🎉 เสริมพลังสำเร็จ! (SUCCESS)</span>
+          <span class="result-level-change">+${result.previousLevel} ➔ +${result.newLevel}</span>
+        </div>
+        <div class="result-summary-msg">
+          ระดับการเสริมพลังเพิ่มขึ้นสำเร็จ! สเตตัสหลักแข็งแกร่งขึ้น (+8% ต่อระดับ รวม +${result.newLevel * 8}%)
+        </div>
+
+        ${diffEntries.length > 0 ? `
+          <div class="enhance-stat-diff-container">
+            <div class="diff-header">📊 สเตตัสที่บวกเพิ่มขึ้นมา (Stat Gains):</div>
+            <div class="diff-grid">
+              ${diffEntries.map(([key, diffVal]) => {
+                const bVal = statsBefore[key] ?? 0;
+                const aVal = statsAfter[key] ?? 0;
+                const icon = formatAccessoryStatIcon(key);
+                const name = formatAccessoryStatName(key);
+                return `
+                  <div class="stat-diff-chip">
+                    <span class="diff-chip-name">${icon} ${name}</span>
+                    <span class="diff-chip-vals">${bVal} ➔ <strong>${aVal}</strong></span>
+                    <span class="diff-chip-plus">+${diffVal}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${unlockedEnchantSlot ? `
+          <div class="milestone-unlocked-card">
+            <div class="milestone-text-group">
+              <span class="milestone-icon">🔓</span>
+              <div class="milestone-info">
+                <strong>บรรลุ Milestone +${result.newLevel}!</strong>
+                <span>ปลดล็อกช่องสลักมนตรา ช่องที่ ${unlockedEnchantSlot} สำเร็จ!</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-quick-goto-enchant" id="btn-quick-goto-enchant">
+              ✨ ไปสลักมนตราทันที
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  } else {
+    return `
+      <div class="enhance-result-card failed" id="enhance-result-card">
+        <div class="result-badge-row">
+          <span class="result-badge failed-pill">💥 เสริมพลังล้มเหลว (FAILED)</span>
+          <span class="result-level-change">+${result.previousLevel} ➔ +${result.newLevel}</span>
+        </div>
+
+        <div class="result-fail-details">
+          ${result.safetyProtected ? `
+            <div class="fail-note safety-protect">
+              🛡️ <strong>จุดปลอดภัย (Safety Checkpoint) ทำงาน!</strong> ระดับการตีบวกไม่ลดต่ำกว่า +${result.newLevel}
+            </div>
+          ` : result.dropped ? `
+            <div class="fail-note level-dropped">
+              ⚠️ ระดับการเสริมพลังลดลงเหลือ +${result.newLevel}
+            </div>
+          ` : `
+            <div class="fail-note level-stay">
+              ระดับการเสริมพลังคงเดิมที่ +${result.newLevel}
+            </div>
+          `}
+          <div class="fail-note pity-stack-gain">
+            🍀 <strong>ได้รับ Pity Stack สะสม +5%!</strong> โอกาสสำเร็จในครั้งถัดไปเพิ่มเป็น ${Math.round(result.pityBonusRate * 100)}%
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+/**
+ * เรนเดอร์หน้าต่าง Modal แยกสำหรับแอนิเมชันตีบวก & ผลลัพธ์การตีบวก (เพื่อไม่ให้เบียดเลย์เอาต์หน้าตีบวกหลัก)
+ */
+export function renderEnhanceFxOverlayModalHtml(state?: WorkshopModalState): string {
+  const isForging = Boolean(state?.isEnhancing);
+  const resultData = state?.lastEnhanceResult;
+  if (!isForging && !resultData) return '';
+
+  return `
+    <div class="modal-backdrop enhance-fx-modal-backdrop" id="enhance-fx-modal-backdrop">
+      <div class="modal-dialog enhance-fx-modal-dialog" role="dialog" aria-modal="true" aria-label="สถานะการตีบวกเสริมพลัง">
+        <div class="enhance-fx-modal-card">
+          ${isForging ? `
+            <div class="enhance-forging-stage is-modal-stage" id="enhance-forging-stage">
+              <div class="forging-anvil-wrapper">
+                <span class="forging-sparks spark-left">✨</span>
+                <span class="forging-sparks spark-top">💥</span>
+                <span class="forging-sparks spark-right">⚡</span>
+                <span class="forging-hammer-icon">🔨</span>
+                <span class="forging-anvil-icon">🪨</span>
+              </div>
+              <div class="forging-status-title">🔥 กำลังตีบวกเสริมพลัง...</div>
+              <div class="forging-status-desc">ค้อนมนตรากำลังหลอมรวมพลังลงสู่อุปกรณ์</div>
+              <div class="forging-progress-track">
+                <div class="forging-progress-bar"></div>
+              </div>
+            </div>
+          ` : resultData ? `
+            <div class="enhance-fx-result-wrap">
+              ${renderEnhanceResultCardHtml(resultData)}
+              <div class="enhance-fx-modal-footer">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-close-enhance-fx-modal">
+                  ✓ ตกลง
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * เรนเดอร์แท็บเสริมพลัง (Enhance Tab HTML - Compact 2-Column Layout)
+ */
+export function renderEnhanceTabHtml(
+  item: AccessoryItem,
+  inv: PlayerSaveData['inventory'],
+  state?: WorkshopModalState
+): string {
+  const info = getEnhanceCostAndRate(item);
+  const isMax = info.isMaxLevel;
+  const canAffordGold = inv.gold >= info.goldCost;
+  const canAffordStones = (inv.enhanceStones || 0) >= info.stonesCost;
+  const canAfford = canAffordGold && canAffordStones;
+  const isForging = state?.isEnhancing ?? false;
+
+  const basePct = Math.round(info.baseSuccessRate * 100);
+  const pityPct = Math.round(info.pityBonusRate * 100);
+  const effectivePct = Math.round(info.effectiveSuccessRate * 100);
+
+  return `
+    <div class="ws-panel-enhance is-compact-enhance">
+      ${!isMax ? `
+        <div class="enhance-compact-split">
+          <!-- ช่องซ้าย: ข้อมูลระดับและโอกาสสำเร็จแบบกระชับ -->
+          <div class="enhance-info-col">
+            <div class="enhance-level-banner is-compact">
+              <div class="level-box current">
+                <span class="lvl-label">ปัจจุบัน</span>
+                <span class="lvl-val">+${item.enhanceLevel}</span>
+              </div>
+              <div class="level-arrow">➔</div>
+              <div class="level-box next">
+                <span class="lvl-label">เป้าหมาย</span>
+                <span class="lvl-val">+${info.targetLevel}</span>
+              </div>
+            </div>
+
+            <div class="enhance-metrics-compact">
+              <div class="metric-pill">
+                <span class="m-lbl">🎯 โอกาสสำเร็จ</span>
+                <strong class="m-val ${effectivePct >= 70 ? 'high' : effectivePct >= 40 ? 'med' : 'low'}">
+                  ${effectivePct}%
+                  ${pityPct > 0 ? `<small>(+${pityPct}% Pity)</small>` : ''}
+                </strong>
+              </div>
+              <div class="metric-pill">
+                <span class="m-lbl">🛡️ จุดปลอดภัย</span>
+                <strong class="m-val">+${info.safetyCheckpoint}</strong>
+              </div>
+              <div class="metric-pill">
+                <span class="m-lbl">🍀 Pity สะสม</span>
+                <strong class="m-val">${pityPct > 0 ? `+${pityPct}%` : '0%'}</strong>
+              </div>
+              <div class="metric-pill">
+                <span class="m-lbl">📈 โบนัสพื้นฐาน</span>
+                <strong class="m-val">+${info.targetLevel * 8}%</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- ช่องขวา: ทรัพยากรและปุ่มตีบวกขนาดกะทัดรัด -->
+          <div class="enhance-action-col">
+            <div class="enhance-costs-compact">
+              <div class="costs-title">🎒 ทรัพยากรที่ใช้</div>
+              <div class="cost-chip-compact ${canAffordGold ? 'afford' : 'lacking'}">
+                <span>${renderResourceIconHtml('gold', '🪙')} Gold</span>
+                <strong>${info.goldCost.toLocaleString()} <small>(มี ${inv.gold.toLocaleString()})</small></strong>
+              </div>
+              <div class="cost-chip-compact ${canAffordStones ? 'afford' : 'lacking'}">
+                <span>${renderResourceIconHtml('enhance_stones', '💎')} หินเสริมพลัง</span>
+                <strong>${info.stonesCost} <small>(มี ${inv.enhanceStones || 0})</small></strong>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-enhance-compact ${isForging ? 'forging disabled' : (canAfford ? 'ready' : 'disabled')}"
+              id="btn-do-enhance"
+              ${(!canAfford || isForging) ? 'disabled' : ''}
+            >
+              ${isForging ? '⏳ กำลังตีบวก...' : `🔨 ตีบวก (+${info.targetLevel})`}
+            </button>
+          </div>
+        </div>
+      ` : `
+        <div class="enhance-max-note is-compact">
+          <span class="max-icon">👑</span>
+          <div>
+            <h4>เสริมพลังระดับสูงสุด (+12 MAX)</h4>
+            <p>สเตตัสหลักปลดปล่อยเต็มประสิทธิภาพ 100% (+96%)</p>
+          </div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/**
+ * เรนเดอร์แท็บสลักมนตรา (Enchant Tab HTML)
+ */
+export function renderEnchantTabHtml(
+  item: AccessoryItem,
+  inv: PlayerSaveData['inventory'],
+  lockedIds: Set<string>
+): string {
+  const cost = getEnchantCost(item.rarity, lockedIds.size);
+  const maxSlots = getMaxEnchantSlots(item.enhanceLevel || 0);
+  const nextMilestone = getNextEnchantMilestone(item.enhanceLevel || 0);
+  const canAffordGold = inv.gold >= cost.goldCost;
+  const canAffordDust = (inv.arcaneDust || 0) >= cost.dustCost;
+  const isLevelGated = maxSlots === 0;
+  const isAllAvailableLocked = lockedIds.size >= maxSlots && (item.enchants?.length || 0) >= maxSlots;
+  const canEnchant = !isLevelGated && !isAllAvailableLocked && canAffordGold && canAffordDust;
+  const lockedCount = lockedIds.size;
+
+  return `
+    <div class="ws-panel-enchant is-compact-enchant-wrap">
+      <div class="enchant-compact-split">
+        <!-- ช่องซ้าย: สถานะ Milestone + ช่องมนตรา 4 ช่องแบบกระชับ -->
+        <div class="enchant-info-col">
+          <div class="enchant-top-strip">
+            <div class="enchant-strip-title">
+              <span>✨ ช่องมนตรา <b>${maxSlots}/4</b></span>
+              <span class="m-enhance-pill" title="ระดับเสริมพลังปัจจุบัน">+${item.enhanceLevel || 0}</span>
+            </div>
+            <div class="milestone-mini-pills" aria-label="ระดับปลดล็อกช่องมนตรา">
+              ${[0, 1, 2, 3].map(idx => {
+                const reqLvl = (idx + 1) * 3;
+                const isUnlocked = idx < maxSlots;
+                const isNextTarget = !isUnlocked && idx === maxSlots;
+                return `
+                  <span
+                    class="m-step-pill ${isUnlocked ? 'unlocked' : isNextTarget ? 'next-target' : 'locked'}"
+                    title="ช่อง ${idx + 1} ปลดที่เสริมพลัง +${reqLvl}"
+                  >${isUnlocked ? '💎' : isNextTarget ? '🎯' : '🔒'}+${reqLvl}</span>
+                `;
+              }).join('')}
+            </div>
+            <div class="enchant-strip-tools">
+              ${isLevelGated || nextMilestone ? `
+                <button type="button" class="btn btn-xs btn-quick-goto-enhance" id="btn-goto-enhance-from-enchant" title="ไปหน้าตีบวกเพื่อปลดล็อกช่องถัดไป">
+                  🔨 ${isLevelGated ? 'ตีบวกสู่ +3' : `ปลด +${nextMilestone?.nextLevel}`}
+                </button>
+              ` : ''}
+              <button type="button" class="btn btn-xs btn-outline btn-workshop-tribe-guide" title="ดูรายละเอียด 7 เผ่าสัตว์เลี้ยงและค่าขีดจำกัดมนตรา">📘 7 เผ่า</button>
+            </div>
+          </div>
+
+          <div class="enchant-milestone-slots-list enchant-milestone-slots-grid is-compact-grid">
+            ${[0, 1, 2, 3].map(slotIdx => {
+              const reqLevel = (slotIdx + 1) * 3;
+              const isUnlocked = slotIdx < maxSlots;
+              const affix = item.enchants ? item.enchants[slotIdx] : undefined;
+              const isLocked = affix ? lockedIds.has(affix.id) : false;
+
+              if (!isUnlocked) {
+                const diff = reqLevel - (item.enhanceLevel || 0);
+                return `
+                  <div class="enchant-milestone-slot-card locked-slot is-compact-slot">
+                    <div class="slot-inline-row">
+                      <span class="slot-badge locked">ช่อง ${slotIdx + 1}</span>
+                      <span class="slot-locked-inline">🔒 ปลดที่ <strong>+${reqLevel}</strong></span>
+                      <span class="milestone-pill-tag">${diff > 0 ? `อีก ${diff}` : 'ล็อก'}</span>
+                    </div>
+                  </div>
+                `;
+              }
+
+              if (!affix) {
+                return `
+                  <div class="enchant-milestone-slot-card empty-slot is-compact-slot">
+                    <div class="slot-inline-row">
+                      <span class="slot-badge unlocked">ช่อง ${slotIdx + 1}</span>
+                      <span class="slot-empty-inline">✨ ว่าง — กดสลักมนตราด้านขวา</span>
+                      <span class="slot-status-pill empty">พร้อม</span>
+                    </div>
+                  </div>
+                `;
+              }
+
+              const rangeText = (affix.minValue !== undefined && affix.maxValue !== undefined)
+                ? `${affix.minValue}–${affix.maxValue}${affix.isPercentage ? '%' : ''}`
+                : '';
+
+              const tribeInfo = affix.tribeTarget ? getTribeInfo(affix.tribeTarget) : null;
+              return `
+                <div class="enchant-milestone-slot-card active-slot is-compact-slot ${affix.sizeTarget ? 'size-synergy' : ''} ${affix.tribeTarget ? 'tribe-synergy' : ''} ${isLocked ? 'is-locked-affix' : ''}">
+                  <div class="slot-card-header">
+                    <div class="header-badges-left">
+                      <span class="slot-badge unlocked">#${slotIdx + 1}</span>
+                      <strong class="affix-title">${affix.name}</strong>
+                      ${affix.sizeTarget ? `<span class="size-pill size-${affix.sizeTarget.toLowerCase()}">ไซส์ ${affix.sizeTarget}</span>` : ''}
+                      ${tribeInfo ? `<span class="tribe-pill tribe-${affix.tribeTarget}">${tribeInfo.icon} ${tribeInfo.shortName}</span>` : ''}
+                    </div>
+                    <button
+                      type="button"
+                      class="btn-toggle-affix-lock ${isLocked ? 'active' : ''}"
+                      data-affix-id="${affix.id}"
+                      title="${isLocked ? 'ปลดล็อกช่องนี้' : 'ล็อกช่องนี้เพื่อคงค่าไว้เมื่อสุ่มใหม่'}"
+                    >
+                      ${isLocked ? '🔒 ล็อก' : '🔓'}
+                    </button>
+                  </div>
+                  <div class="enchant-card-body-row">
+                    <span class="enchant-card-desc">${affix.description}</span>
+                    ${rangeText ? `<span class="fair-play-range-pill" title="ขอบเขต Min-Max">${rangeText}</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- ช่องขวา: ทรัพยากรที่ต้องใช้และปุ่มสลักมนตราขนาดกะทัดรัด -->
+        <div class="enchant-action-col">
+          <div class="enhance-costs-compact">
+            <div class="costs-title">🎒 ทรัพยากรที่ใช้</div>
+            <div class="cost-chip-compact ${canAffordGold ? 'afford' : 'lacking'}">
+              <span>${renderResourceIconHtml('gold', '🪙')} Gold</span>
+              <strong>${cost.goldCost.toLocaleString()} <small>(มี ${inv.gold.toLocaleString()})</small></strong>
+            </div>
+            <div class="cost-chip-compact ${canAffordDust ? 'afford' : 'lacking'}">
+              <span>${renderResourceIconHtml('arcane_dust', '🔮')} ผงมนตรา</span>
+              <strong>${cost.dustCost} <small>(มี ${inv.arcaneDust || 0})</small></strong>
+            </div>
+            ${lockedCount > 0 ? `<div class="enchant-lock-fee-note">🔒 รวมค่าล็อก ${lockedCount} ช่อง</div>` : ''}
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-enchant-compact ${canEnchant ? 'ready' : 'disabled'}"
+            id="btn-do-enchant"
+            ${!canEnchant ? 'disabled' : ''}
+          >
+            ${isLevelGated
+              ? '🔒 ต้องตีบวก +3 ก่อน'
+              : isAllAvailableLocked
+              ? '🔒 ล็อกครบทุกช่อง'
+              : `✨ สลักมนตรา ${lockedCount > 0 ? `(คงไว้ ${lockedCount})` : ''}`
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * เรนเดอร์แท็บย่อยสลาย (Salvage Tab HTML)
+ */
+export function renderSalvageTabHtml(item: AccessoryItem): string {
+  const yieldRes = getSalvageYield(item);
+
+  return `
+    <div class="ws-panel-salvage">
+      <div class="salvage-warning-box">
+        <span class="warn-icon">⚠️</span>
+        <div class="warn-texts">
+          <strong>คำเตือนการย่อยสลาย:</strong>
+          <p>การย่อยสลายจะทำลายเครื่องประดับชิ้นนี้อย่างถาวรและคืนเป็นทรัพยากรพัฒนา 100% พร้อมเศษวัตถุดิบและโอกาสกู้คืนใบคราฟท์</p>
+        </div>
+      </div>
+
+      ${item.isLocked ? `
+        <div class="salvage-lock-box">
+          <span class="lock-icon">🔒</span>
+          <div class="lock-texts">
+            <h4>ไอเทมนี้ถูกล็อกอยู่</h4>
+            <p>ระบบล็อกป้องกันการย่อยสลายหรือขายโดยไม่ได้ตั้งใจ กรุณาปลดล็อกก่อนดำเนินการ</p>
+          </div>
+          <button class="btn btn-outline" id="btn-workshop-unlock" data-instance-id="${item.instanceId}">
+            🔓 ปลดล็อกไอเทม
+          </button>
+        </div>
+      ` : `
+        <!-- Yields Preview -->
+        <div class="salvage-yield-box">
+          <h5 class="yield-title">♻️ ทรัพยากรที่จะได้รับคืนจากการย่อย:</h5>
+          <div class="yield-chips-grid">
+            <div class="yield-chip gold">
+              <span class="y-icon">${renderResourceIconHtml('gold', '🪙')}</span>
+              <div class="y-details">
+                <span class="y-lbl">เหรียญทอง:</span>
+                <span class="y-val">+${yieldRes.gold.toLocaleString()} Gold</span>
+              </div>
+            </div>
+            <div class="yield-chip stones">
+              <span class="y-icon">${renderResourceIconHtml('enhance_stones', '💎')}</span>
+              <div class="y-details">
+                <span class="y-lbl">หินเสริมพลัง:</span>
+                <span class="y-val">+${yieldRes.enhanceStones} ก้อน</span>
+              </div>
+            </div>
+            <div class="yield-chip dust">
+              <span class="y-icon">${renderResourceIconHtml('arcane_dust', '🔮')}</span>
+              <div class="y-details">
+                <span class="y-lbl">ผงมนตรา:</span>
+                <span class="y-val">+${yieldRes.arcaneDust} หน่วย</span>
+              </div>
+            </div>
+            <div class="yield-chip shards">
+              <span class="y-icon">${renderResourceIconHtml(yieldRes.shards?.shardId, '🔶')}</span>
+              <div class="y-details">
+                <span class="y-lbl">เศษวัตถุดิบ:</span>
+                <span class="y-val">+${yieldRes.shards?.count || 0} ชิ้น (${yieldRes.shards ? (ACCESSORY_SHARDS[yieldRes.shards.shardId]?.tier || 'แรร์') : '-'})</span>
+              </div>
+            </div>
+          </div>
+          <div class="salvage-blueprint-note">
+            📜 โอกาสกู้คืนใบคราฟท์: <strong>${item.rarity === 'SS' ? 40 : item.rarity === 'S' ? 35 : item.rarity === 'A' ? 30 : 25}%</strong>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="enhance-action-row">
+          <button class="btn btn-salvage-submit danger" id="btn-do-salvage">
+            ♻️ ยืนยันการย่อยสลายไอเทม
+          </button>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/**
+ * สกัดค่าสเตตัสเฉพาะที่เป็นตัวเลขเพื่อนำไปคำนวณส่วนต่างสเตตัส (+X)
+ */
+export function extractNumericStats(stats?: AccessoryStats | null): Record<string, number> {
+  const result: Record<string, number> = {};
+  if (!stats) return result;
+  for (const [k, v] of Object.entries(stats)) {
+    if (typeof v === 'number') {
+      result[k] = v;
+    }
+  }
+  return result;
+}
+
+/**
+ * เปิดหน้าต่าง Workshop Modal (รองรับทั้งโหมดเลือกไอเทมมาเจาะจง และโหมดเปิดเข้าโต๊ะคราฟท์โดยตรง)
+ */
+/**
+ * ตรวจสอบและกำหนดไอเทมเริ่มต้นที่เลือกอัตโนมัติในหน้าต่างแบบ Split View (Sidebar -> Right Panel)
+ */
+function ensureSelectedAccessory(state: WorkshopPageState, save: PlayerSaveData): AccessoryItem | null {
+  const accessoriesMap = save.inventory?.accessories || {};
+  if (state.currentInstanceId && accessoriesMap[state.currentInstanceId]) {
+    return accessoriesMap[state.currentInstanceId];
+  }
+  const allItems = Object.values(accessoriesMap);
+  if (allItems.length === 0) {
+    state.currentInstanceId = null;
+    return null;
+  }
+  const slotFilter = state.itemSlotFilter || 'all';
+  const filtered = slotFilter === 'all' ? allItems : allItems.filter(it => it.slotType === slotFilter);
+  const pool = filtered.length > 0 ? filtered : allItems;
+  const rarityRank: Record<string, number> = { SS: 6, S: 5, A: 4, B: 3, C: 2, D: 1 };
+  const ownerMap = buildAccessoryOwnerMap(save);
+  const sorted = [...pool].sort((a, b) => {
+    const aOwned = ownerMap.has(a.instanceId) ? 1 : 0;
+    const bOwned = ownerMap.has(b.instanceId) ? 1 : 0;
+    if (bOwned !== aOwned) return bOwned - aOwned;
+    const rDiff = (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0);
+    if (rDiff !== 0) return rDiff;
+    const eDiff = (b.enhanceLevel || 0) - (a.enhanceLevel || 0);
+    if (eDiff !== 0) return eDiff;
+    return a.name.localeCompare(b.name);
+  });
+  state.currentInstanceId = sorted[0]?.instanceId || null;
+  return state.currentInstanceId ? accessoriesMap[state.currentInstanceId] || null : null;
+}
+
+/**
+ * แปลงรหัสประเภทช่องสวมใส่เป็นข้อความภาษาไทยที่อ่านง่าย
+ */
+function formatSlotLabelThai(slotType: AccessoryItem['slotType']): string {
+  if (slotType === 'bracelet') return 'กำไล/ปลอกแขน';
+  if (slotType === 'necklace') return 'สร้อยคอ/เครื่องราง';
+  return 'แหวนมนตรา';
+}
+
+function getSortedFilteredWorkshopItems(slotFilter: CraftSlotFilter, save: PlayerSaveData) {
+  const allItems = Object.values(save.inventory?.accessories || {});
+  const filteredItems = slotFilter === 'all'
+    ? allItems
+    : allItems.filter(it => it.slotType === slotFilter);
+
+  const rarityRank: Record<string, number> = { SS: 6, S: 5, A: 4, B: 3, C: 2, D: 1 };
+  const ownerMap = buildAccessoryOwnerMap(save);
+  const sortFn = (a: AccessoryItem, b: AccessoryItem) => {
+    const aOwned = ownerMap.has(a.instanceId) ? 1 : 0;
+    const bOwned = ownerMap.has(b.instanceId) ? 1 : 0;
+    if (bOwned !== aOwned) return bOwned - aOwned;
+    const rDiff = (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0);
+    if (rDiff !== 0) return rDiff;
+    const eDiff = (b.enhanceLevel || 0) - (a.enhanceLevel || 0);
+    if (eDiff !== 0) return eDiff;
+    return a.name.localeCompare(b.name);
+  };
+
+  return {
+    allItems,
+    filteredItems,
+    sortedItems: [...filteredItems].sort(sortFn),
+    ownerMap,
+  };
+}
+
+/**
+ * เรนเดอร์ตารางไอเทมเต็มความกว้างสำหรับหน้าตีบวก / ลงอาคม / ย่อยสลาย (คลิกเพื่อเปิด Modal ดำเนินการ)
+ */
+function renderWorkshopItemGridPanelHtml(
+  tab: 'enhance' | 'enchant' | 'salvage',
+  state: WorkshopPageState,
+  save: PlayerSaveData
+): string {
+  const slotFilter = state.itemSlotFilter || 'all';
+  const { allItems, sortedItems, ownerMap } = getSortedFilteredWorkshopItems(slotFilter, save);
+
+  if (allItems.length === 0) {
+    return renderAccessorySelectorHtml(save, tab);
+  }
+
+  const selectedItem =
+    (state.currentInstanceId && sortedItems.find(it => it.instanceId === state.currentInstanceId)) ||
+    sortedItems[0] ||
+    null;
+  if (selectedItem && state.currentInstanceId !== selectedItem.instanceId) {
+    state.currentInstanceId = selectedItem.instanceId;
+  }
+
+  let detailHtml = '';
+  if (!selectedItem) {
+    detailHtml = `
+      <div class="ws-icon-grid-empty">
+        <span>🔍</span>
+        <p>ไม่พบเครื่องประดับในหมวดหมู่นี้</p>
+      </div>
+    `;
+  } else {
+    const ownerName = ownerMap.get(selectedItem.instanceId);
+    const totalStats = getAccessoryTotalStats(selectedItem);
+    const statSnippets = formatBaseStatsSnippets(totalStats);
+    const maxSlots = getMaxEnchantSlots(selectedItem.enhanceLevel || 0);
+    const setCfg = selectedItem.setId ? ACCESSORY_SETS[selectedItem.setId] : null;
+    const enchantCount = selectedItem.enchants?.length || 0;
+
+    let opHtml = '';
+    if (tab === 'enhance') {
+      opHtml = renderEnhanceTabHtml(selectedItem, save.inventory, state);
+    } else if (tab === 'enchant') {
+      opHtml = renderEnchantTabHtml(selectedItem, save.inventory, state.lockedAffixIds);
+    } else {
+      opHtml = renderSalvageTabHtml(selectedItem);
+    }
+
+    detailHtml = `
+      <div class="ws-action-modal-card ws-inline-detail-card rarity-${selectedItem.rarity.toLowerCase()}">
+        <div class="ws-selected-item-summary ws-modal-compact-summary rarity-${selectedItem.rarity.toLowerCase()}">
+          <div class="ws-summary-top-row">
+            <div class="ws-summary-icon-box rarity-${selectedItem.rarity.toLowerCase()}">
+              <span class="ws-summary-emoji">${renderAccessoryIconHtml(selectedItem.defId, selectedItem.icon || '💍')}</span>
+              <span class="ws-summary-plus">+${selectedItem.enhanceLevel || 0}</span>
+            </div>
+
+            <div class="ws-summary-ident">
+              <div class="ws-summary-name-line">
+                <h3 class="ws-summary-name">${selectedItem.name}</h3>
+                <span class="item-bar-rank rarity-${selectedItem.rarity.toLowerCase()}">Rank ${selectedItem.rarity}</span>
+                <span class="item-bar-slot">${formatSlotLabelThai(selectedItem.slotType)}</span>
+              </div>
+              <div class="ws-summary-meta-line">
+                ${ownerName
+                  ? `<span class="ws-meta-pill owner">🐾 ${ownerName}</span>`
+                  : `<span class="ws-meta-pill storage">📦 ในคลัง</span>`
+                }
+                <span class="ws-meta-pill enchants">🔮 มนตรา ${enchantCount}/${maxSlots}</span>
+                ${setCfg ? `<span class="ws-meta-pill set">✨ ${setCfg.name}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="ws-summary-actions">
+              ${state.activeTab === 'enhance' ? `
+                <button
+                  type="button"
+                  class="btn btn-xs btn-outline ws-btn-shortcut-enchant"
+                  id="btn-workshop-goto-enchant"
+                  title="ไปหน้าสลักมนตราของอุปกรณ์ชิ้นนี้"
+                  ${state.isEnhancing ? 'disabled' : ''}
+                >
+                  ✨ มนตรา
+                </button>
+              ` : state.activeTab === 'enchant' ? `
+                <button
+                  type="button"
+                  class="btn btn-xs btn-outline ws-btn-shortcut-enhance"
+                  id="btn-workshop-goto-enhance"
+                  title="ไปหน้าตีบวกของอุปกรณ์ชิ้นนี้"
+                  ${state.isEnhancing ? 'disabled' : ''}
+                >
+                  🔨 ตีบวก
+                </button>
+              ` : ''}
+              <button
+                type="button"
+                class="btn btn-xs ${selectedItem.isLocked ? 'btn-outline-warning' : 'btn-outline'} ws-btn-lock-toggle"
+                id="btn-workshop-toggle-lock"
+                title="${selectedItem.isLocked ? 'ปลดล็อกไอเทม' : 'ล็อกไอเทมป้องกันการย่อย'}"
+              >
+                ${selectedItem.isLocked ? '🔒 ล็อกอยู่' : '🔓 ไม่ล็อก'}
+              </button>
+            </div>
+          </div>
+
+          <div class="ws-summary-stats-row">
+            ${statSnippets.length > 0
+              ? statSnippets.map(s => `<span class="ws-summary-stat-pill">${s}</span>`).join('')
+              : '<span class="ws-summary-stat-empty">ยังไม่มีสเตตัสพื้นฐาน</span>'}
+          </div>
+        </div>
+
+        <div class="ws-operation-card">
+          ${opHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="ws-master-detail-layout">
+      <aside class="ws-sidebar-pane" aria-label="หมวดหมู่และรายการเครื่องประดับ">
+        <div class="ws-sidebar-filters">
+          <div class="ws-sidebar-filter-row">
+            <button type="button" class="ws-item-filter-slot ${slotFilter === 'all' ? 'active' : ''}" data-slot="all">ทั้งหมด</button>
+            <button type="button" class="ws-item-filter-slot ${slotFilter === 'bracelet' ? 'active' : ''}" data-slot="bracelet">🦾 กำไล</button>
+            <button type="button" class="ws-item-filter-slot ${slotFilter === 'necklace' ? 'active' : ''}" data-slot="necklace">📿 สร้อย</button>
+            <button type="button" class="ws-item-filter-slot ${slotFilter === 'ring' ? 'active' : ''}" data-slot="ring">💍 แหวน</button>
+          </div>
+        </div>
+
+        <div class="ws-sidebar-list-head">
+          <span>🎒 อุปกรณ์ (${sortedItems.length}/${allItems.length})</span>
+        </div>
+
+        <div class="ws-items-icon-grid ws-sidebar-list">
+          ${sortedItems.length === 0 ? `
+            <div class="ws-icon-grid-empty">
+              <span>🔍</span>
+              <p>ไม่มีไอเทมในหมวดนี้</p>
+            </div>
+          ` : sortedItems.map(item => {
+            const isSelected = item.instanceId === selectedItem?.instanceId;
+            const itemOwner = ownerMap.get(item.instanceId);
+            const eCount = item.enchants?.length || 0;
+            return `
+              <button
+                type="button"
+                class="ws-icon-tile btn-select-workshop-item ws-sidebar-item ${isSelected ? 'active' : ''} rarity-${item.rarity.toLowerCase()}"
+                data-instance-id="${item.instanceId}"
+                title="${item.name} (+${item.enhanceLevel}) · Rank ${item.rarity}${itemOwner ? ` · สวมใส่โดย ${itemOwner}` : ''}${item.isLocked ? ' · ล็อกอยู่' : ''}"
+              >
+                <div class="ws-sidebar-thumb rarity-${item.rarity.toLowerCase()}">
+                  <span class="ws-sidebar-rank rarity-${item.rarity.toLowerCase()}">${item.rarity}</span>
+                  <span class="ws-sidebar-emoji">${renderAccessoryIconHtml(item.defId, item.icon || '💍')}</span>
+                  <span class="ws-sidebar-plus ${item.enhanceLevel > 0 ? '' : 'zero'}">+${item.enhanceLevel || 0}</span>
+                  ${item.isLocked ? `<span class="ws-sidebar-lock" title="ล็อกอยู่">🔒</span>` : ''}
+                </div>
+                <div class="ws-sidebar-info">
+                  <div class="ws-sidebar-name">${item.name}</div>
+                  <div class="ws-sidebar-sub">
+                    ${itemOwner ? `🐾 ${itemOwner}` : '📦 ในคลัง'}${eCount > 0 ? ` · ✦${eCount}` : ''}
+                  </div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </aside>
+
+      <section class="ws-detail-pane">
+        ${detailHtml}
+      </section>
+    </div>
+  `;
+}
+
+/**
+ * เรนเดอร์หน้าต่าง Modal แสดงรายละเอียดไอเทมและการดำเนินการ (ตีบวก / ลงอาคม / ย่อยสลาย)
+ */
+function renderWorkshopItemActionModalHtml(
+  tab: 'enhance' | 'enchant' | 'salvage',
+  state: WorkshopPageState,
+  save: PlayerSaveData
+): string {
+  const selectedItem = state.currentInstanceId ? save.inventory?.accessories?.[state.currentInstanceId] : null;
+  if (!selectedItem) return '';
+
+  const ownerMap = buildAccessoryOwnerMap(save);
+  const ownerName = ownerMap.get(selectedItem.instanceId);
+  const totalStats = getAccessoryTotalStats(selectedItem);
+  const statSnippets = formatBaseStatsSnippets(totalStats);
+  const maxSlots = getMaxEnchantSlots(selectedItem.enhanceLevel || 0);
+  const setCfg = selectedItem.setId ? ACCESSORY_SETS[selectedItem.setId] : null;
+  const setBonusActive = selectedItem.enchants?.length || 0;
+
+  let opHtml = '';
+  if (tab === 'enhance') {
+    opHtml = renderEnhanceTabHtml(selectedItem, save.inventory, state);
+  } else if (tab === 'enchant') {
+    opHtml = renderEnchantTabHtml(selectedItem, save.inventory, state.lockedAffixIds);
+  } else {
+    opHtml = renderSalvageTabHtml(selectedItem);
+  }
+
+  return `
+    <div class="modal-backdrop ws-action-modal-backdrop" id="ws-action-modal-backdrop">
+      <div class="modal-dialog ws-action-modal-dialog" role="dialog" aria-modal="true" aria-label="รายละเอียดและจัดการอุปกรณ์">
+        <div class="ws-action-modal-card rarity-${selectedItem.rarity.toLowerCase()}">
+          <!-- Compact Item Summary Header -->
+          <div class="ws-selected-item-summary ws-modal-compact-summary rarity-${selectedItem.rarity.toLowerCase()}">
+            <div class="ws-summary-top-row">
+              <div class="ws-summary-icon-box rarity-${selectedItem.rarity.toLowerCase()}">
+                <span class="ws-summary-emoji">${renderAccessoryIconHtml(selectedItem.defId, selectedItem.icon || '💍')}</span>
+                <span class="ws-summary-plus">+${selectedItem.enhanceLevel || 0}</span>
+              </div>
+
+              <div class="ws-summary-ident">
+                <div class="ws-summary-name-line">
+                  <h3 class="ws-summary-name">${selectedItem.name}</h3>
+                  <span class="item-bar-rank rarity-${selectedItem.rarity.toLowerCase()}">Rank ${selectedItem.rarity}</span>
+                  <span class="item-bar-slot">${formatSlotLabelThai(selectedItem.slotType)}</span>
+                </div>
+                <div class="ws-summary-meta-line">
+                  ${ownerName
+                    ? `<span class="ws-meta-pill owner">🐾 ${ownerName}</span>`
+                    : `<span class="ws-meta-pill storage">📦 ในคลัง</span>`
+                  }
+                  <span class="ws-meta-pill enchants">🔮 มนตรา ${setBonusActive}/${maxSlots}</span>
+                  ${setCfg ? `<span class="ws-meta-pill set">✨ ${setCfg.name}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="ws-summary-actions">
+                ${state.activeTab === 'enhance' ? `
+                  <button
+                    type="button"
+                    class="btn btn-xs btn-outline ws-btn-shortcut-enchant"
+                    id="btn-workshop-goto-enchant"
+                    title="ไปหน้าสลักมนตราของอุปกรณ์ชิ้นนี้"
+                    ${state.isEnhancing ? 'disabled' : ''}
+                  >
+                    ✨ มนตรา
+                  </button>
+                ` : state.activeTab === 'enchant' ? `
+                  <button
+                    type="button"
+                    class="btn btn-xs btn-outline ws-btn-shortcut-enhance"
+                    id="btn-workshop-goto-enhance"
+                    title="ไปหน้าตีบวกของอุปกรณ์ชิ้นนี้"
+                    ${state.isEnhancing ? 'disabled' : ''}
+                  >
+                    🔨 ตีบวก
+                  </button>
+                ` : ''}
+                <button
+                  type="button"
+                  class="btn btn-xs ${selectedItem.isLocked ? 'btn-outline-warning' : 'btn-outline'} ws-btn-lock-toggle"
+                  id="btn-workshop-toggle-lock"
+                  title="${selectedItem.isLocked ? 'ปลดล็อกไอเทม' : 'ล็อกไอเทมป้องกันการย่อย'}"
+                >
+                  ${selectedItem.isLocked ? '🔒 ล็อกอยู่' : '🔓 ไม่ล็อก'}
+                </button>
+                <button type="button" class="ws-modal-close-x" id="btn-close-ws-action-modal" title="ปิดหน้าต่าง" ${state.isEnhancing ? 'disabled' : ''}>✕</button>
+              </div>
+            </div>
+
+            <div class="ws-summary-stats-row">
+              ${statSnippets.length > 0
+                ? statSnippets.map(s => `<span class="ws-summary-stat-pill">${s}</span>`).join('')
+                : '<span class="ws-summary-stat-empty">ยังไม่มีสเตตัสพื้นฐาน</span>'}
+            </div>
+          </div>
+
+          <!-- Compact Scrollable Operation Body -->
+          <div class="ws-operation-card ws-modal-scroll-body">
+            ${opHtml}
+          </div>
+
+          <!-- Modal Footer -->
+          <div class="ws-modal-footer-row ws-item-modal-footer">
+            <button type="button" class="btn btn-outline ws-modal-close-footer" id="btn-close-ws-action-footer" ${state.isEnhancing ? 'disabled' : ''}>
+              ปิดหน้าต่าง
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${tab === 'enhance' ? renderEnhanceFxOverlayModalHtml(state) : ''}
+  `;
+}
+
+/**
+ * เรนเดอร์หน้าต่างหลักของโต๊ะคราฟท์ & เวิร์กช็อปภายใน Content Frame (ด้านขวาของ Menu Sidebar)
+ */
+export function renderWorkshopPageHtml(activeTab?: WorkshopTab): string {
+  const save = saveManager.getData();
+  const inv = save.inventory;
+  if (activeTab && activeTab !== workshopPageState.activeTab) {
+    workshopPageState.activeTab = activeTab;
+    workshopPageState.isActionModalOpen = false;
+    workshopPageState.lastCraftResult = null;
+    workshopPageState.lastEnhanceResult = null;
+  }
+  const currentTab = workshopPageState.activeTab;
+
+  if (currentTab !== 'craft' && workshopPageState.isActionModalOpen) {
+    const selectedStillExists = Boolean(
+      workshopPageState.currentInstanceId && inv.accessories?.[workshopPageState.currentInstanceId]
+    );
+    if (!selectedStillExists) {
+      workshopPageState.isActionModalOpen = false;
+      workshopPageState.currentInstanceId = null;
+    }
+  }
+
+  const tabMeta: Record<WorkshopTab, { icon: string; title: string; subtitle: string }> = {
+    craft: {
+      icon: '🔥',
+      title: 'หลอมสร้างอุปกรณ์ (Craft)',
+      subtitle: 'เลือกสูตรจากตารางด้านล่าง เพื่อเปิดหน้าต่างดูรายละเอียดวัตถุดิบและเริ่มหลอมสร้าง',
+    },
+    enhance: {
+      icon: '🔨',
+      title: 'ตีบวกเสริมพลัง (Enhance)',
+      subtitle: 'คลิกเลือกเครื่องประดับจากคลัง เพื่อเปิดหน้าต่างตรวจสอบโอกาสสำเร็จและตีบวก',
+    },
+    enchant: {
+      icon: '✨',
+      title: 'สลักมนตรา (Enchant)',
+      subtitle: 'คลิกเลือกเครื่องประดับจากคลัง เพื่อเปิดหน้าต่างสลักมนตราและสุ่มออปชั่นเสริม',
+    },
+    salvage: {
+      icon: '♻️',
+      title: 'ย่อยสลายไอเทม (Salvage)',
+      subtitle: 'คลิกเลือกเครื่องประดับจากคลัง เพื่อดูทรัพยากรที่ได้รับคืนก่อนทำการย่อยสลาย',
+    },
+    wand: {
+      icon: '🪄',
+      title: 'ไม้กายสิทธิ์วาทยากร (Conductor Wand)',
+      subtitle: 'สร้างและอัปเกรดไม้กายสิทธิ์ 5 สาย เพื่อควบคุมจังหวะ Smart Combat AI กลางสนามรบ',
+    },
+  };
+
+  const meta = tabMeta[currentTab];
+  const totalBlueprints = Object.values(inv.blueprints || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
+  const itemCount = Object.keys(inv.accessories || {}).length;
+  const maxItems = inv.maxAccessorySlots || 60;
+
+  let bodyHtml = '';
+  let modalHtml = '';
+  if (currentTab === 'craft') {
+    bodyHtml = renderCraftPageGridHtml(workshopPageState, save);
+  } else if (currentTab === 'wand') {
+    bodyHtml = renderWandWorkshopHtml();
+  } else {
+    bodyHtml = renderWorkshopItemGridPanelHtml(currentTab, workshopPageState, save);
+    if (currentTab === 'enhance') {
+      modalHtml = renderEnhanceFxOverlayModalHtml(workshopPageState);
+    }
+  }
+
+  return `
+    <div class="workshop-page-shell" id="ws-page-root" data-active-workshop-tab="${currentTab}">
+      <!-- หัวหน้าต่างเวิร์กช็อป + แถบทรัพยากรประจำโต๊ะคราฟท์ -->
+      <div class="workshop-page-header">
+        <div class="workshop-page-title-block">
+          <div class="workshop-page-icon-badge">${meta.icon}</div>
+          <div class="workshop-page-title-texts">
+            <div class="workshop-page-title-line">
+              <h2 class="workshop-page-title">${meta.title}</h2>
+              <button
+                type="button"
+                class="btn btn-xs btn-outline fg-inline-guide-btn"
+                id="btn-workshop-guide"
+                title="เปิดคู่มือการใช้งาน${meta.title}"
+              >
+                ❓ คู่มือ
+              </button>
+              ${workshopPageState.returnTab ? `
+                <button type="button" class="btn btn-xs btn-outline ws-btn-return" id="btn-workshop-return-back">
+                  ← กลับหน้าก่อนหน้า
+                </button>
+              ` : ''}
+            </div>
+            <p class="workshop-page-subtitle">${meta.subtitle}</p>
+          </div>
+        </div>
+
+        <div class="workshop-page-res-bar">
+          <div class="ws-res-chip" title="ใบคราฟท์ทั้งหมดที่มี">
+            <span class="ws-res-icon">📜</span>
+            <span class="ws-res-label">ใบคราฟท์</span>
+            <strong class="ws-res-val">${totalBlueprints}</strong>
+          </div>
+          <div class="ws-res-chip" title="หินเสริมพลังสำหรับตีบวก">
+            <span class="ws-res-icon">${renderResourceIconHtml('enhance_stones', '💎')}</span>
+            <span class="ws-res-label">หินตีบวก</span>
+            <strong class="ws-res-val">${(inv.enhanceStones || 0).toLocaleString()}</strong>
+          </div>
+          <div class="ws-res-chip" title="ผงมนตราสำหรับสลักออฟชั่น">
+            <span class="ws-res-icon">${renderResourceIconHtml('arcane_dust', '🔮')}</span>
+            <span class="ws-res-label">ผงมนตรา</span>
+            <strong class="ws-res-val">${(inv.arcaneDust || 0).toLocaleString()}</strong>
+          </div>
+          <div class="ws-res-chip" title="คลังเครื่องประดับ">
+            <span class="ws-res-icon">🎒</span>
+            <span class="ws-res-label">คลัง</span>
+            <strong class="ws-res-val">${itemCount}/${maxItems}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- พื้นที่ทำงานหลักประจำเมนูย่อย (Full-Width Grid) -->
+      <div class="workshop-page-body">
+        ${bodyHtml}
+      </div>
+
+      ${modalHtml}
+    </div>
+  `;
+}
+
+function captureWorkshopListScroll(rootEl: HTMLElement, state: WorkshopModalState): void {
+  const itemGrid = rootEl.querySelector<HTMLElement>('.ws-items-icon-grid');
+  if (itemGrid) {
+    state.savedItemGridScrollTop = Math.max(0, itemGrid.scrollTop || 0);
+  }
+  const craftList = rootEl.querySelector<HTMLElement>('.craft-recipes-list');
+  if (craftList) {
+    state.savedCraftListScrollTop = Math.max(0, craftList.scrollTop || 0);
+  }
+  state.savedPageScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+  const mainCol = document.querySelector<HTMLElement>('.core-main-column');
+  if (mainCol) {
+    state.savedMainColScrollTop = Math.max(0, mainCol.scrollTop || 0);
+  }
+}
+
+function restoreWorkshopListScroll(rootEl: HTMLElement, state: WorkshopModalState): void {
+  const applyScroll = () => {
+    const itemGrid = rootEl.querySelector<HTMLElement>('.ws-items-icon-grid');
+    if (itemGrid && (state.savedItemGridScrollTop || 0) > 0) {
+      itemGrid.scrollTop = state.savedItemGridScrollTop!;
+    }
+    const craftList = rootEl.querySelector<HTMLElement>('.craft-recipes-list');
+    if (craftList && (state.savedCraftListScrollTop || 0) > 0) {
+      craftList.scrollTop = state.savedCraftListScrollTop!;
+    }
+    const mainCol = document.querySelector<HTMLElement>('.core-main-column');
+    if (mainCol && (state.savedMainColScrollTop || 0) > 0) {
+      mainCol.scrollTop = state.savedMainColScrollTop!;
+    }
+    if ((state.savedPageScrollY || 0) > 0) {
+      window.scrollTo({ top: state.savedPageScrollY!, behavior: 'instant' as ScrollBehavior });
+    }
+  };
+  applyScroll();
+  requestAnimationFrame(applyScroll);
+}
+
+/**
+ * ผูกเหตุการณ์ร่วมระหว่างหน้า Workshop เต็มจอและ Modal Fallback
+ */
+function bindWorkshopInteractiveEvents(
+  rootEl: HTMLElement,
+  state: WorkshopModalState,
+  remount: () => void,
+  opts?: {
+    isPageMode?: boolean;
+    onNavigateTab?: (tab: WorkshopTab) => void;
+    onReturnBack?: (returnTab: string) => void;
+  }
+) {
+  restoreWorkshopListScroll(rootEl, state);
+  const itemGridEl = rootEl.querySelector<HTMLElement>('.ws-items-icon-grid');
+  itemGridEl?.addEventListener('scroll', () => {
+    state.savedItemGridScrollTop = Math.max(0, itemGridEl.scrollTop || 0);
+  }, { passive: true });
+  const craftListEl = rootEl.querySelector<HTMLElement>('.craft-recipes-list');
+  craftListEl?.addEventListener('scroll', () => {
+    state.savedCraftListScrollTop = Math.max(0, craftListEl.scrollTop || 0);
+  }, { passive: true });
+
+  const remountPreservingScroll = () => {
+    captureWorkshopListScroll(rootEl, state);
+    remount();
+  };
+
+  const switchTab = (nextTab: WorkshopTab, keepActionModalOpen = false) => {
+    if (state.isEnhancing) return;
+    state.activeTab = nextTab;
+    state.lastCraftResult = null;
+    state.lastEnhanceResult = null;
+    state.savedItemGridScrollTop = 0;
+    state.savedCraftListScrollTop = 0;
+    if (opts?.isPageMode) {
+      workshopPageState.isActionModalOpen = keepActionModalOpen;
+    }
+    if (opts?.isPageMode && opts.onNavigateTab) {
+      opts.onNavigateTab(nextTab);
+    } else {
+      remount();
+    }
+  };
+
+  // ปิดหน้าต่าง Modal แสดงรายละเอียด/ดำเนินการบนหน้าเวิร์กช็อป
+  const closeWsActionModal = () => {
+    if (state.isEnhancing || !opts?.isPageMode) return;
+    workshopPageState.isActionModalOpen = false;
+    state.lastCraftResult = null;
+    state.lastEnhanceResult = null;
+    remountPreservingScroll();
+  };
+  rootEl.querySelector('#btn-close-ws-action-modal')?.addEventListener('click', closeWsActionModal);
+  rootEl.querySelector('#btn-close-ws-action-footer')?.addEventListener('click', closeWsActionModal);
+  const wsActionBackdrop = rootEl.querySelector('#ws-action-modal-backdrop');
+  wsActionBackdrop?.addEventListener('click', (e) => {
+    if (e.target === wsActionBackdrop) {
+      closeWsActionModal();
+    }
+  });
+
+  // ปุ่มเปิดคู่มือการใช้งานเวิร์กช็อปตรงตามแท็บปัจจุบัน
+  rootEl.querySelector('#btn-workshop-guide')?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    openFeatureGuideModal(navTabToGuideTopic(state.activeTab));
+  });
+
+  // ปุ่มกลับหน้าเดิม (เมื่อเข้าทางปุ่มลัดจากสัตว์เลี้ยง / คลัง)
+  rootEl.querySelector('#btn-workshop-return-back')?.addEventListener('click', () => {
+    if (state.isEnhancing) return;
+    const target = workshopPageState.returnTab;
+    workshopPageState.returnTab = null;
+    if (target && opts?.onReturnBack) {
+      opts.onReturnBack(target);
+    }
+  });
+
+  // เปลี่ยนชิ้นไอเทมใน Modal Selector
+  rootEl.querySelector('#btn-switch-workshop-item')?.addEventListener('click', () => {
+    if (state.isEnhancing) return;
+    state.currentInstanceId = null;
+    state.lastEnhanceResult = null;
+    remount();
+  });
+
+  // เลือกไอเทมจากรายการไอคอนด้านข้าง (อัปเดตพาเนลด้านขวาทันที)
+  rootEl.querySelectorAll('.btn-select-workshop-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.isEnhancing) return;
+      const id = (btn as HTMLElement).dataset.instanceId;
+      if (id && id !== state.currentInstanceId) {
+        audioManager.unlockAudioContext();
+        audioManager.playSfx('sfx_ui_click');
+        state.currentInstanceId = id;
+        state.lockedAffixIds.clear();
+        state.lastEnhanceResult = null;
+        remountPreservingScroll();
+      }
+    });
+  });
+
+  // ตัวกรองสล็อตในคลัง Split Pane
+  rootEl.querySelectorAll('.ws-item-filter-slot').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.isEnhancing) return;
+      const slot = (btn as HTMLElement).dataset.slot as CraftSlotFilter;
+      if (slot && opts?.isPageMode) {
+        workshopPageState.itemSlotFilter = slot;
+        state.savedItemGridScrollTop = 0;
+        const save = saveManager.getData();
+        const cur = workshopPageState.currentInstanceId ? save.inventory.accessories?.[workshopPageState.currentInstanceId] : null;
+        if (cur && slot !== 'all' && cur.slotType !== slot) {
+          workshopPageState.currentInstanceId = null;
+          ensureSelectedAccessory(workshopPageState, save);
+        }
+        remount();
+      }
+    });
+  });
+
+  // ปุ่มทางลัดสลับระหว่าง ตีบวก <-> สลักมนตรา ของไอเทมชิ้นเดิม
+  rootEl.querySelector('#btn-workshop-goto-enchant')?.addEventListener('click', () => {
+    if (state.isEnhancing) return;
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    switchTab('enchant', true);
+  });
+
+  rootEl.querySelector('#btn-workshop-goto-enhance')?.addEventListener('click', () => {
+    if (state.isEnhancing) return;
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    switchTab('enhance', true);
+  });
+
+  // ปุ่มล็อก/ปลดล็อกด่วนในการ์ดรายละเอียดไอเทม
+  rootEl.querySelector('#btn-workshop-toggle-lock')?.addEventListener('click', () => {
+    if (state.isEnhancing || !state.currentInstanceId) return;
+    const save = saveManager.getData();
+    const it = save.inventory.accessories?.[state.currentInstanceId];
+    if (!it) return;
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    it.isLocked = !it.isLocked;
+    saveManager.save();
+    showToast(it.isLocked ? '🔒 ล็อกไอเทมเรียบร้อยแล้ว' : '🔓 ปลดล็อกไอเทมเรียบร้อยแล้ว', 'info');
+    remountPreservingScroll();
+  });
+
+  // ปุ่มไปแท็บหลอมสร้างเมื่อคลังว่าง
+  rootEl.querySelector('#btn-goto-craft-empty')?.addEventListener('click', () => {
+    switchTab('craft');
+  });
+
+  // --- CRAFT TAB EVENTS ---
+  rootEl.querySelectorAll('.craft-filter-slot').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const slot = (btn as HTMLElement).dataset.slot as CraftSlotFilter;
+      if (slot) {
+        state.slotFilter = slot;
+        state.savedCraftListScrollTop = 0;
+        remount();
+      }
+    });
+  });
+
+  rootEl.querySelectorAll('.craft-filter-rarity').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rarity = (btn as HTMLElement).dataset.rarity as CraftRarityFilter;
+      if (rarity) {
+        state.rarityFilter = rarity;
+        state.savedCraftListScrollTop = 0;
+        remount();
+      }
+    });
+  });
+
+  rootEl.querySelectorAll('.craft-recipe-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const recipeId = (card as HTMLElement).dataset.recipeId;
+      if (recipeId && recipeId !== state.selectedRecipeId) {
+        audioManager.unlockAudioContext();
+        audioManager.playSfx('sfx_ui_click');
+        state.selectedRecipeId = recipeId;
+        state.lastCraftResult = null;
+        remountPreservingScroll();
+      }
+    });
+  });
+
+  const chkGems = rootEl.querySelector('#chk-use-gems') as HTMLInputElement | null;
+  chkGems?.addEventListener('change', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    state.useGemUpgrade = chkGems.checked;
+    remountPreservingScroll();
+  });
+
+  rootEl.querySelector('#btn-do-craft')?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    const res = saveManager.craftAccessory(state.selectedRecipeId, { useGems: state.useGemUpgrade });
+    if (res.success && res.craftedItem) {
+      audioManager.playSfx(
+        'sfx_craft_success',
+        res.isUpgraded ? { pitchShift: 1.08, volumeScale: 1.1 } : {}
+      );
+      state.lastCraftResult = res;
+      showToast(res.message, 'success');
+      remountPreservingScroll();
+    } else {
+      audioManager.playSfx('sfx_workshop_error');
+      showToast(res.error || res.message, 'error');
+    }
+  });
+
+  rootEl.querySelector('#btn-goto-enhance-new')?.addEventListener('click', (e) => {
+    const newId = (e.currentTarget as HTMLElement).dataset.instanceId;
+    if (newId) {
+      state.currentInstanceId = newId;
+      state.lastCraftResult = null;
+      switchTab('enhance', true);
+    }
+  });
+
+  rootEl.querySelector('#btn-craft-another')?.addEventListener('click', () => {
+    state.lastCraftResult = null;
+    remountPreservingScroll();
+  });
+
+  rootEl.querySelector('#btn-quick-goto-enchant')?.addEventListener('click', () => {
+    state.lastEnhanceResult = null;
+    switchTab('enchant', true);
+  });
+
+  const closeEnhanceFxModal = () => {
+    if (state.isEnhancing) return;
+    state.lastEnhanceResult = null;
+    remountPreservingScroll();
+  };
+  rootEl.querySelector('#btn-close-enhance-fx-modal')?.addEventListener('click', closeEnhanceFxModal);
+  const enhanceFxBackdrop = rootEl.querySelector('#enhance-fx-modal-backdrop');
+  enhanceFxBackdrop?.addEventListener('click', (e) => {
+    if (e.target === enhanceFxBackdrop && !state.isEnhancing) {
+      closeEnhanceFxModal();
+    }
+  });
+
+  rootEl.querySelector('#btn-goto-enhance-from-enchant')?.addEventListener('click', () => {
+    switchTab('enhance', true);
+  });
+
+  // --- ENHANCE TAB EVENTS ---
+  rootEl.querySelector('#btn-do-enhance')?.addEventListener('click', () => {
+    if (!state.currentInstanceId || state.isEnhancing) return;
+    audioManager.unlockAudioContext();
+    const save = saveManager.getData();
+    const it = save.inventory.accessories?.[state.currentInstanceId];
+    if (!it) return;
+
+    const info = getEnhanceCostAndRate(it);
+    if (info.isMaxLevel) return;
+
+    const canAffordGold = save.inventory.gold >= info.goldCost;
+    const canAffordStones = (save.inventory.enhanceStones || 0) >= info.stonesCost;
+    if (!canAffordGold || !canAffordStones) {
+      audioManager.playSfx('sfx_workshop_error');
+      showToast('ทรัพยากร (Gold หรือ หินเสริมพลัง) ไม่เพียงพอสำหรับการตีบวก', 'error');
+      return;
+    }
+
+    const statsBefore = extractNumericStats(getAccessoryTotalStats(it));
+    const levelBefore = it.enhanceLevel || 0;
+    const slotsBefore = getMaxEnchantSlots(levelBefore);
+
+    state.isEnhancing = true;
+    state.lastEnhanceResult = null;
+    remountPreservingScroll();
+
+    if (pendingEnhanceTimer) {
+      clearTimeout(pendingEnhanceTimer);
+      pendingEnhanceTimer = null;
+    }
+    clearPendingEnhanceSfxTimers();
+
+    // เล่นเสียงค้อนตีทั่งเหล็ก 3 จังหวะไล่ระดับความตื่นเต้นระหว่างอนิเมชันตีบวก (2.2 วินาที)
+    audioManager.playSfx('sfx_enhance_hammer', { pitchShift: 0.96 });
+    pendingEnhanceSfxTimers.push(
+      setTimeout(() => {
+        if (state.isEnhancing) {
+          audioManager.playSfx('sfx_enhance_hammer', { pitchShift: 1.05 });
+        }
+      }, 640),
+      setTimeout(() => {
+        if (state.isEnhancing) {
+          audioManager.playSfx('sfx_enhance_hammer', { pitchShift: 1.15, volumeScale: 1.08 });
+        }
+      }, 1280)
+    );
+
+    const targetInstanceId = state.currentInstanceId;
+    pendingEnhanceTimer = setTimeout(() => {
+      pendingEnhanceTimer = null;
+      clearPendingEnhanceSfxTimers();
+      const res = saveManager.enhanceAccessory(targetInstanceId);
+      const updatedSave = saveManager.getData();
+      const itAfter = updatedSave.inventory.accessories?.[targetInstanceId];
+      const statsAfter = itAfter ? extractNumericStats(getAccessoryTotalStats(itAfter)) : {};
+      const levelAfter = itAfter ? (itAfter.enhanceLevel || 0) : levelBefore;
+      const slotsAfter = getMaxEnchantSlots(levelAfter);
+
+      const statsDiff: Record<string, number> = {};
+      for (const [k, v] of Object.entries(statsAfter)) {
+        const bVal = statsBefore[k] ?? 0;
+        const diff = v - bVal;
+        if (diff !== 0) {
+          statsDiff[k] = diff;
+        }
+      }
+
+      state.isEnhancing = false;
+      state.lastEnhanceResult = {
+        result: res,
+        statsBefore,
+        statsAfter,
+        statsDiff,
+        unlockedEnchantSlot: slotsAfter > slotsBefore ? slotsAfter : null,
+      };
+
+      if (res.success) {
+        audioManager.playSfx('sfx_enhance_success');
+        showToast(res.message, 'success');
+      } else {
+        audioManager.playSfx('sfx_enhance_fail');
+        showToast(res.message, 'info');
+      }
+
+      if (!opts?.isPageMode || !getCurrentAppTabHandler || getCurrentAppTabHandler().startsWith('workshop_')) {
+        remount();
+      }
+    }, 2200);
+  });
+
+  // --- ENCHANT TAB EVENTS ---
+  rootEl.querySelector('#btn-do-enchant')?.addEventListener('click', () => {
+    if (!state.currentInstanceId) return;
+    audioManager.unlockAudioContext();
+    const res = saveManager.enchantAccessory(state.currentInstanceId, {
+      lockedAffixIds: Array.from(state.lockedAffixIds),
+    });
+    if (res.success) {
+      audioManager.playSfx('sfx_enchant_cast');
+      showToast(res.message, 'success');
+      const currentIds = new Set(res.newEnchants.map(e => e.id));
+      for (const id of Array.from(state.lockedAffixIds)) {
+        if (!currentIds.has(id)) state.lockedAffixIds.delete(id);
+      }
+    } else {
+      audioManager.playSfx('sfx_workshop_error');
+      showToast(res.error || res.message, 'info');
+    }
+    remountPreservingScroll();
+  });
+
+  rootEl.querySelectorAll('.btn-workshop-tribe-guide').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_modal');
+      openTribeGuideModal(true);
+    });
+  });
+
+  rootEl.querySelectorAll('.btn-toggle-affix-lock').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioManager.unlockAudioContext();
+      const affId = (btn as HTMLElement).dataset.affixId;
+      if (!affId || !state.currentInstanceId) return;
+      const save = saveManager.getData();
+      const it = save.inventory.accessories?.[state.currentInstanceId];
+      if (!it) return;
+
+      if (state.lockedAffixIds.has(affId)) {
+        state.lockedAffixIds.delete(affId);
+        audioManager.playSfx('sfx_ui_click');
+      } else {
+        const maxSlots = getMaxEnchantSlots(it.enhanceLevel || 0);
+        if (state.lockedAffixIds.size >= maxSlots - 1 && (it.enchants?.length || 0) >= maxSlots) {
+          audioManager.playSfx('sfx_workshop_error');
+          showToast('ต้องเหลืออย่างน้อย 1 ช่องเพื่อทำการสุ่มใหม่', 'info');
+          return;
+        }
+        state.lockedAffixIds.add(affId);
+        audioManager.playSfx('sfx_ui_click');
+      }
+      remountPreservingScroll();
+    });
+  });
+
+  // Unlock action (in salvage warning box)
+  rootEl.querySelector('#btn-workshop-unlock')?.addEventListener('click', () => {
+    if (!state.currentInstanceId) return;
+    const save = saveManager.getData();
+    const it = save.inventory.accessories?.[state.currentInstanceId];
+    if (it) {
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      it.isLocked = false;
+      saveManager.save();
+      showToast('🔓 ปลดล็อกไอเทมเรียบร้อยแล้ว', 'info');
+      remountPreservingScroll();
+    }
+  });
+
+  // Salvage action
+  rootEl.querySelector('#btn-do-salvage')?.addEventListener('click', () => {
+    if (!state.currentInstanceId) return;
+    audioManager.unlockAudioContext();
+    const res = saveManager.salvageAccessory(state.currentInstanceId);
+    if (res.success) {
+      audioManager.playSfx('sfx_salvage_dismantle');
+      showToast(res.message, 'success');
+      state.currentInstanceId = null;
+      state.lockedAffixIds.clear();
+      if (opts?.isPageMode) {
+        workshopPageState.isActionModalOpen = false;
+      }
+      remountPreservingScroll();
+    } else {
+      audioManager.playSfx('sfx_workshop_error');
+      showToast(res.error || res.message, 'error');
+    }
+  });
+
+  // 🪄 Bind Conductor's Wand workshop actions (craft / upgrade / equip / auto-cast)
+  if (state.activeTab === 'wand') {
+    bindWandWorkshopEvents(rootEl, remountPreservingScroll);
+  }
+}
+
+/**
+ * ผูกเหตุการณ์สำหรับหน้าต่างเวิร์กช็อปที่ฝังอยู่ในพื้นที่ Content ด้านขวาของ Menu Sidebar
+ */
+export function bindWorkshopPageEvents(
+  container: HTMLElement,
+  onFullRerender: () => void,
+  onNavigateTab: (tab: WorkshopTab) => void,
+  onReturnBack?: (returnTab: string) => void
+): void {
+  const rootEl = container.querySelector('#ws-page-root') as HTMLElement | null;
+  if (!rootEl) return;
+
+  bindWorkshopInteractiveEvents(rootEl, workshopPageState, onFullRerender, {
+    isPageMode: true,
+    onNavigateTab,
+    onReturnBack,
+  });
+}
+
+/**
+ * เปิดหน้าต่าง Workshop (ส่งต่อเข้าหน้าหลักผ่าน Menu Sidebar หากลงทะเบียน Router ไว้ หรือเปิด Modal เป็น Fallback)
+ */
+export function openWorkshopModal(
+  container: HTMLElement,
+  instanceId?: string | null,
+  onRefresh: () => void = () => {},
+  initialTab: WorkshopTab = instanceId ? 'enhance' : 'craft',
+  initialRecipeId?: string
+) {
+  // หากเปิดใช้งานในโหมด Menu Sidebar ให้สลับไปหน้าเมนูย่อยใน Content ด้านขวาแทนป๊อปอัพ
+  if (globalWorkshopRouteHandler) {
+    if (workshopPageState.isEnhancing) return;
+    const currentAppTab = getCurrentAppTabHandler ? getCurrentAppTabHandler() : '';
+    if (currentAppTab && !currentAppTab.startsWith('workshop_')) {
+      workshopPageState.returnTab = currentAppTab;
+    }
+    workshopPageState.activeTab = initialTab;
+    if (instanceId !== undefined) {
+      workshopPageState.currentInstanceId = instanceId || null;
+    }
+    if (initialRecipeId && CRAFTING_RECIPES[initialRecipeId]) {
+      workshopPageState.selectedRecipeId = initialRecipeId;
+    }
+    workshopPageState.lastCraftResult = null;
+    workshopPageState.lastEnhanceResult = null;
+    workshopPageState.lockedAffixIds.clear();
+    workshopPageState.isActionModalOpen = Boolean(instanceId || initialRecipeId);
+    if (initialTab !== 'craft' && instanceId) {
+      ensureSelectedAccessory(workshopPageState, saveManager.getData());
+    }
+    globalWorkshopRouteHandler(initialTab);
+    return;
+  }
+
+  // Fallback Modal สำหรับสภาพแวดล้อมที่ไม่ได้ลงทะเบียน Sidebar Router
+  const root = document.getElementById('workshop-modal-root') || (typeof document !== 'undefined' ? document.body : container);
+
+  const state: WorkshopModalState = {
+    currentInstanceId: instanceId || null,
+    activeTab: initialTab,
+    selectedRecipeId: initialRecipeId && CRAFTING_RECIPES[initialRecipeId] ? initialRecipeId : 'recipe_bracelet_b',
+    slotFilter: 'all',
+    rarityFilter: 'all',
+    useGemUpgrade: false,
+    lastCraftResult: null,
+    lockedAffixIds: new Set<string>(),
+    isEnhancing: false,
+    lastEnhanceResult: null,
+  };
+
+  function mountModal() {
+    const existing = document.getElementById('workshop-backdrop') || root.querySelector('#workshop-backdrop');
+    if (existing) existing.remove();
+
+    const save = saveManager.getData();
+    const temp = document.createElement('div');
+    temp.innerHTML = renderWorkshopModalHtml(state, save);
+    const modalEl = temp.firstElementChild as HTMLElement;
+    if (!modalEl) return;
+    root.appendChild(modalEl);
+
+    bindEvents(modalEl);
+  }
+
+  function bindEvents(modalEl: HTMLElement) {
+    const closeModal = () => {
+      if (state.isEnhancing) return;
+      const existing = document.getElementById('workshop-backdrop') || root.querySelector('#workshop-backdrop') || modalEl;
+      if (existing) existing.remove();
+      if (typeof onRefresh === 'function') {
+        onRefresh();
+      }
+    };
+
+    modalEl.querySelector('#btn-close-workshop')?.addEventListener('click', closeModal);
+    modalEl.querySelector('#btn-cancel-workshop')?.addEventListener('click', closeModal);
+
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    modalEl.querySelectorAll('.ws-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.isEnhancing) return;
+        const tab = (btn as HTMLElement).dataset.tab as WorkshopTab;
+        if (tab && tab !== state.activeTab) {
+          state.activeTab = tab;
+          state.lastCraftResult = null;
+          state.lastEnhanceResult = null;
+          mountModal();
+        }
+      });
+    });
+
+    bindWorkshopInteractiveEvents(modalEl, state, mountModal);
+  }
+
+  mountModal();
+}

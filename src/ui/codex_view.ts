@@ -15,6 +15,10 @@ import { codexManager, BOND_SETS, CODEX_LEVEL_CONFIG, CODEX_STAT_CAPS } from '..
 import { getAllHeroes, getAllElements } from '../engine/combat';
 import { getAnimalLore } from '../data/animal_lore';
 import { showToast } from './toast';
+import { getSizeInfo } from '../engine/pet_size';
+import { ALL_ANIMAL_TRIBES, getTribeInfo, type AnimalTribe } from '../engine/pet_tribe';
+import { getPetSpriteSet } from './pet_sprites';
+import { captureCoreTabScrollSnapshot, restoreCoreTabScrollSnapshot } from './scroll_lock';
 
 const HEROES = getAllHeroes();
 const ELEMENTS = getAllElements();
@@ -27,6 +31,7 @@ export interface CodexFilterState {
   search: string;
   element: string; // 'all' หรือ elementId
   rarity: string;  // 'all' | 'SS' | 'S' | 'A' | 'B'
+  tribe: 'all' | AnimalTribe;
   discoveryState: 'all' | 'unknown' | 'seen' | 'captured' | 'can_claim';
   subTab: CodexSubTab;
   selectedHeroId: string | null;
@@ -36,6 +41,7 @@ const codexFilterState: CodexFilterState = {
   search: '',
   element: 'all',
   rarity: 'all',
+  tribe: 'all',
   discoveryState: 'all',
   subTab: 'bestiary',
   selectedHeroId: null,
@@ -126,38 +132,70 @@ export function renderCodexViewHtml(): string {
 
   const totalHeroes = HEROES.length;
   const capturedCount = Object.keys(save.ownedHeroes || {}).length;
-  const seenCount = Object.keys(save.seenHeroes || {}).length;
+  const seenOnlyCount = Object.keys(save.seenHeroes || {}).filter(id => !(save.ownedHeroes && save.ownedHeroes[id])).length;
+  const claimableBondsCount = BOND_SETS.filter(b => {
+    const st = codexManager.getBondSetStatus(b.id, save);
+    return st.isComplete && !st.isClaimed;
+  }).length;
 
   return `
-    <div class="codex-page-container">
-      <!-- 1. Codex Header Banner -->
-      <section class="codex-header-banner">
-        <div class="codex-banner-left">
-          <div class="codex-book-emblem">📖</div>
-          <div class="codex-title-wrap">
-            <div class="codex-badge-row">
-              <span class="codex-level-tag">🏆 ระดับสมุดสะสม: Lv.${lvlInfo.currentLevel}</span>
-              ${unclaimedCount > 0 ? `<span class="codex-unclaimed-tag">🎁 มี ${unclaimedCount} รางวัลรอรับ!</span>` : ''}
+    <div class="codex-page-container codex-compact-layout">
+      <div class="codex-workspace">
+        <!-- Left Sidebar: Compact Level + Vertical Menu List + Account Buffs -->
+        <aside class="codex-sidebar" aria-label="เมนูหลักสารานุกรมสัตว์ป่า">
+          <div class="codex-sidebar-head">
+            <div class="codex-sidebar-brand">
+              <span class="codex-sidebar-emblem">📖</span>
+              <div class="codex-sidebar-titles">
+                <div class="codex-sidebar-title-row">
+                  <h2 class="codex-sidebar-title">สมุดสะสมสัตว์ป่า</h2>
+                  <span class="codex-level-pill">Lv.${lvlInfo.currentLevel}</span>
+                </div>
+                <div class="codex-sidebar-sub">พบแล้ว ${capturedCount + seenOnlyCount}/${totalHeroes} ชนิด</div>
+              </div>
             </div>
-            <h2 class="codex-main-title">สารานุกรมสัตว์ป่าและสมุดสะสม (Animalia Codex)</h2>
-            <p class="codex-subtitle">สำรวจโลกชีววิทยา บันทึกสายสัมพันธ์ และปลดล็อกพรคุ้มครองแห่งสิบเอ็ดธาตุ</p>
-          </div>
-        </div>
 
-        <div class="codex-banner-right">
-          <div class="codex-exp-block">
-            <div class="codex-exp-labels">
-              <span>แต้มวิจัยสะสม: <b>${lvlInfo.currentExp.toLocaleString()}</b> EXP</span>
-              <span>${lvlInfo.isMaxLevel ? 'ระดับสูงสุด' : `ต่อไป: ${lvlInfo.expForNextLevel.toLocaleString()}`}</span>
+            ${unclaimedCount > 0 ? `<div class="codex-unclaimed-pill">🎁 มี ${unclaimedCount} รางวัลรอรับ!</div>` : ''}
+
+            <div class="codex-sidebar-exp">
+              <div class="codex-exp-labels">
+                <span>วิจัย <b>${lvlInfo.currentExp.toLocaleString()}</b> EXP</span>
+                <span>${lvlInfo.isMaxLevel ? 'MAX' : `${lvlInfo.expForNextLevel.toLocaleString()}`}</span>
+              </div>
+              <div class="codex-exp-track">
+                <div class="codex-exp-fill" style="width: ${lvlInfo.progressPct}%;"></div>
+              </div>
+              <div class="codex-perk-hint" title="${lvlInfo.currentPerk}">⭐ ${lvlInfo.currentPerk}</div>
             </div>
-            <div class="codex-exp-track">
-              <div class="codex-exp-fill" style="width: ${lvlInfo.progressPct}%;"></div>
-            </div>
-            <div class="codex-perk-hint">⭐ สิทธิพิเศษปัจจุบัน: <b>${lvlInfo.currentPerk}</b></div>
           </div>
 
-          <div class="codex-stats-summary-card" title="โบนัสสเตตัสติดไอดีที่สัตว์เลี้ยงฝ่ายเราทุกคนได้รับ">
-            <span class="codex-stats-title">🛡️ โบนัสติดไอดี (Codex Buffs):</span>
+          <div class="codex-sidebar-section-label">เมนูหลัก</div>
+          <nav class="codex-sidebar-nav" role="tablist">
+            <button type="button" class="codex-subtab-btn codex-nav-item ${codexFilterState.subTab === 'bestiary' ? 'active' : ''}" data-subtab="bestiary">
+              <span class="cnav-left">
+                <span class="btn-icon">🦁</span>
+                <span class="btn-text">สารานุกรมสัตว์</span>
+              </span>
+              <span class="cnav-pill">${capturedCount}/${totalHeroes}</span>
+            </button>
+            <button type="button" class="codex-subtab-btn codex-nav-item ${codexFilterState.subTab === 'bonds' ? 'active' : ''}" data-subtab="bonds">
+              <span class="cnav-left">
+                <span class="btn-icon">🌿</span>
+                <span class="btn-text">ชุดสายสัมพันธ์</span>
+              </span>
+              <span class="cnav-pill ${claimableBondsCount > 0 ? 'is-alert' : ''}">${claimableBondsCount > 0 ? `🎁 ${claimableBondsCount}` : `${BOND_SETS.length} ชุด`}</span>
+            </button>
+            <button type="button" class="codex-subtab-btn codex-nav-item ${codexFilterState.subTab === 'trivia' ? 'active' : ''}" data-subtab="trivia">
+              <span class="cnav-left">
+                <span class="btn-icon">❓</span>
+                <span class="btn-text">ควิซสัตว์โลก</span>
+              </span>
+              <span class="cnav-pill">รายวัน</span>
+            </button>
+          </nav>
+
+          <div class="codex-sidebar-buffs" title="โบนัสสเตตัสติดไอดีที่สัตว์เลี้ยงฝ่ายเราทุกคนได้รับ">
+            <div class="codex-sidebar-section-label">🛡️ โบนัสติดไอดี</div>
             <div class="codex-stat-chips">
               <span class="c-chip">HP +${(activeBuffs.hpPct * 100).toFixed(1)}%</span>
               <span class="c-chip">ATK +${(activeBuffs.atkPct * 100).toFixed(1)}%</span>
@@ -167,32 +205,16 @@ export function renderCodexViewHtml(): string {
               ${activeBuffs.maxSpBonus > 0 ? `<span class="c-chip">SP +${activeBuffs.maxSpBonus}</span>` : ''}
             </div>
           </div>
-        </div>
-      </section>
+        </aside>
 
-      <!-- 2. Navigation Sub-Tabs -->
-      <nav class="codex-nav-subtabs">
-        <button class="codex-subtab-btn ${codexFilterState.subTab === 'bestiary' ? 'active' : ''}" data-subtab="bestiary">
-          <span class="btn-icon">🦁</span>
-          <span class="btn-text">สารานุกรมสัตว์ (${capturedCount}/${totalHeroes})</span>
-        </button>
-        <button class="codex-subtab-btn ${codexFilterState.subTab === 'bonds' ? 'active' : ''}" data-subtab="bonds">
-          <span class="btn-icon">🌿</span>
-          <span class="btn-text">ชุดสายสัมพันธ์ (${BOND_SETS.length} ชุด)</span>
-        </button>
-        <button class="codex-subtab-btn ${codexFilterState.subTab === 'trivia' ? 'active' : ''}" data-subtab="trivia">
-          <span class="btn-icon">❓</span>
-          <span class="btn-text">ควิซปราชญ์สัตว์โลกประจำวัน</span>
-        </button>
-      </nav>
+        <!-- Right Content Panel -->
+        <main class="codex-subtab-content codex-main-panel">
+          ${renderSubtabContent()}
+        </main>
+      </div>
 
-      <!-- 3. Subtab Content Area -->
-      <main class="codex-subtab-content">
-        ${renderSubtabContent()}
-      </main>
-
-      <!-- 4. Hero Detail & Research Modal -->
-      ${renderHeroDetailModalHtml()}
+      <!-- Hero Detail & Research Modal -->
+      <div id="codex-detail-modal-slot">${renderHeroDetailModalHtml()}</div>
     </div>
   `;
 }
@@ -207,21 +229,18 @@ function renderSubtabContent(): string {
   return renderBestiarySubtabHtml();
 }
 
-/**
- * 1. แท็บสารานุกรมสัตว์ (Bestiary Grid)
- */
-function renderBestiarySubtabHtml(): string {
-  const save = saveManager.getData();
-
-  // ตัวกรอง
-  let list = HEROES.filter(h => {
+function filterBestiaryHeroes(save: any) {
+  return HEROES.filter(h => {
     if (codexFilterState.element !== 'all' && h.element !== codexFilterState.element) return false;
     if (codexFilterState.rarity !== 'all' && h.rarity !== codexFilterState.rarity) return false;
+    const tribeInfo = getTribeInfo((h as any).tribe);
+    if (codexFilterState.tribe !== 'all' && tribeInfo.tribe !== codexFilterState.tribe) return false;
     if (codexFilterState.search) {
       const q = codexFilterState.search.toLowerCase();
       const matchName = h.name.toLowerCase().includes(q);
       const matchRole = h.role.toLowerCase().includes(q);
-      if (!matchName && !matchRole) return false;
+      const matchTribe = tribeInfo.name.toLowerCase().includes(q) || tribeInfo.shortName.toLowerCase().includes(q);
+      if (!matchName && !matchRole && !matchTribe) return false;
     }
 
     const state = codexManager.getHeroDiscoveryState(h.id, save);
@@ -234,6 +253,14 @@ function renderBestiarySubtabHtml(): string {
     }
     return true;
   });
+}
+
+/**
+ * 1. แท็บสารานุกรมสัตว์ (Bestiary Grid)
+ */
+function renderBestiarySubtabHtml(): string {
+  const save = saveManager.getData();
+  const list = filterBestiaryHeroes(save);
 
   return `
     <div class="bestiary-view-wrap">
@@ -244,32 +271,42 @@ function renderBestiarySubtabHtml(): string {
             type="text" 
             class="input-codex-search" 
             id="input-codex-search" 
-            placeholder="🔍 ค้นหาชื่อสัตว์ หรือสายบทบาท..." 
+            placeholder="🔍 ค้นหาชื่อสัตว์ หรือสาย..." 
             value="${codexFilterState.search}"
           />
         </div>
 
         <div class="filter-dropdowns-cluster">
           <select class="select-codex-filter" id="select-codex-elem">
-            <option value="all" ${codexFilterState.element === 'all' ? 'selected' : ''}>☯️ ทุกธาตุ (11 ธาตุ)</option>
-            ${ELEMENTS.map(e => `<option value="${e.id}" ${codexFilterState.element === e.id ? 'selected' : ''}>${e.icon} ธาตุ${e.name}</option>`).join('')}
+            <option value="all" ${codexFilterState.element === 'all' ? 'selected' : ''}>☯️ ทุกธาตุ</option>
+            ${ELEMENTS.map(e => `<option value="${e.id}" ${codexFilterState.element === e.id ? 'selected' : ''}>${e.icon} ${e.name}</option>`).join('')}
           </select>
 
           <select class="select-codex-filter" id="select-codex-rarity">
             <option value="all" ${codexFilterState.rarity === 'all' ? 'selected' : ''}>⭐ ทุกแร็งค์</option>
-            <option value="SS" ${codexFilterState.rarity === 'SS' ? 'selected' : ''}>แร็งค์ SS (สัตว์มายา)</option>
-            <option value="S" ${codexFilterState.rarity === 'S' ? 'selected' : ''}>แร็งค์ S (สัตว์หายาก)</option>
-            <option value="A" ${codexFilterState.rarity === 'A' ? 'selected' : ''}>แร็งค์ A (สัตว์ชั้นยอด)</option>
-            <option value="B" ${codexFilterState.rarity === 'B' ? 'selected' : ''}>แร็งค์ B (สัตว์พื้นฐาน)</option>
+            <option value="SS" ${codexFilterState.rarity === 'SS' ? 'selected' : ''}>SS (มายา)</option>
+            <option value="S" ${codexFilterState.rarity === 'S' ? 'selected' : ''}>S (หายาก)</option>
+            <option value="A" ${codexFilterState.rarity === 'A' ? 'selected' : ''}>A (ชั้นยอด)</option>
+            <option value="B" ${codexFilterState.rarity === 'B' ? 'selected' : ''}>B (พื้นฐาน)</option>
+          </select>
+
+          <select class="select-codex-filter" id="select-codex-tribe">
+            <option value="all" ${codexFilterState.tribe === 'all' ? 'selected' : ''}>🐾 ทุกเผ่า</option>
+            ${ALL_ANIMAL_TRIBES.map(t => {
+              const ti = getTribeInfo(t);
+              return `<option value="${t}" ${codexFilterState.tribe === t ? 'selected' : ''}>${ti.icon} ${ti.label}</option>`;
+            }).join('')}
           </select>
 
           <select class="select-codex-filter" id="select-codex-state">
-            <option value="all" ${codexFilterState.discoveryState === 'all' ? 'selected' : ''}>📋 สถานะค้นพบทั้งหมด</option>
+            <option value="all" ${codexFilterState.discoveryState === 'all' ? 'selected' : ''}>📋 ทุกสถานะ</option>
             <option value="captured" ${codexFilterState.discoveryState === 'captured' ? 'selected' : ''}>✅ ครอบครองแล้ว</option>
-            <option value="seen" ${codexFilterState.discoveryState === 'seen' ? 'selected' : ''}>👁️ เคยพบในสนามรบ</option>
-            <option value="unknown" ${codexFilterState.discoveryState === 'unknown' ? 'selected' : ''}>🔒 ยังไม่เคยพบ</option>
-            <option value="can_claim" ${codexFilterState.discoveryState === 'can_claim' ? 'selected' : ''}>🎁 มีรางวัลรอรับ</option>
+            <option value="seen" ${codexFilterState.discoveryState === 'seen' ? 'selected' : ''}>👁️ เคยพบเจอ</option>
+            <option value="unknown" ${codexFilterState.discoveryState === 'unknown' ? 'selected' : ''}>🔒 ยังไม่พบ</option>
+            <option value="can_claim" ${codexFilterState.discoveryState === 'can_claim' ? 'selected' : ''}>🎁 รอรับรางวัล</option>
           </select>
+
+          <span class="codex-result-count-pill" id="codex-result-count">${list.length} ชนิด</span>
         </div>
       </div>
 
@@ -281,11 +318,22 @@ function renderBestiarySubtabHtml(): string {
   `;
 }
 
+function renderCodexPetAvatarHtml(heroId: string, heroName: string, isSeenOnly = false): string {
+  const sp = getPetSpriteSet(heroId);
+  const grayCls = isSeenOnly ? ' is-seen-grayscale' : '';
+  if (sp?.idle) {
+    return `<img src="${sp.idle}" class="codex-pet-sprite-img${grayCls}" alt="${heroName}" loading="lazy" />`;
+  }
+  return `<span class="card-avatar-emoji${grayCls}">🐾</span>`;
+}
+
 function renderBestiaryCardHtml(h: any): string {
   const save = saveManager.getData();
   const discovery = codexManager.getHeroDiscoveryState(h.id, save);
   const el = ELEMENT_MAP.get(h.element);
   const elemColor = el?.color || '#ffd54f';
+  const sizeInfo = getSizeInfo(h.size);
+  const tribeInfo = getTribeInfo(h.tribe);
   const research = codexManager.checkHeroResearchStatus(h.id, save);
   const hasReward = research.tier1Available || research.tier2Available || research.tier3Available;
 
@@ -297,27 +345,25 @@ function renderBestiaryCardHtml(h: any): string {
         <div class="card-silhouette-wrap">
           <span class="card-silhouette-icon">❓</span>
         </div>
-        <div class="card-meta-row">
-          <span class="card-unknown-id">No. ${h.id}</span>
-          <span class="card-unknown-tag">🔒 ลึกลับ</span>
-        </div>
         <div class="card-name-placeholder">???</div>
+        <div class="card-unknown-foot">🔒 ลึกลับ</div>
       </div>
     `;
   }
 
   if (discovery === 'seen') {
     return `
-      <div class="codex-card card-seen" data-hero-id="${h.id}" style="border-color: ${elemColor};" title="เคยพบเจอในสนามรบ! ฟักไข่หรือสะสมเศษวิญญาณเพื่อครอบครอง">
-        <div class="card-avatar-wrap faded">
-          <span class="card-avatar-emoji">🐾</span>
+      <div class="codex-card card-seen" data-hero-id="${h.id}" style="border-color: ${elemColor};" title="${h.name} • เคยพบเจอในสนามรบ [${sizeInfo.label}]">
+        <div class="card-avatar-wrap is-seen-avatar">
+          ${renderCodexPetAvatarHtml(h.id, h.name, true)}
           <span class="card-elem-badge" style="background-color: ${elemColor};">${el?.icon || '✨'}</span>
         </div>
+        <div class="card-name-text" title="${h.name}">${h.name}</div>
         <div class="card-meta-row">
-          <span class="card-rarity-badge rarity-${h.rarity.toLowerCase()}">[${h.rarity}]</span>
-          <span class="card-role-tag">${h.role}</span>
+          <span class="card-rarity-badge rarity-${h.rarity.toLowerCase()}">${h.rarity}</span>
+          <span class="card-size-badge size-${(h.size || 'M').toLowerCase()}" title="${sizeInfo.description}">${h.size || 'M'}</span>
+          <span class="card-tribe-badge tribe-${tribeInfo.tribe}" title="${tribeInfo.name}">${tribeInfo.icon}</span>
         </div>
-        <div class="card-name-text">${h.name}</div>
         <div class="card-status-seen-tag">👁️ เคยพบเจอ</div>
       </div>
     `;
@@ -325,21 +371,23 @@ function renderBestiaryCardHtml(h: any): string {
 
   // discovery === 'captured'
   return `
-    <div class="codex-card card-captured ${hasReward ? 'has-reward-glow' : ''}" data-hero-id="${h.id}" style="border-color: ${elemColor};" role="button" tabindex="0">
-      ${hasReward ? '<span class="card-claim-badge">🎁 รับรางวัล</span>' : ''}
-      <div class="card-avatar-wrap">
-        <span class="card-avatar-emoji">🐾</span>
+    <div class="codex-card card-captured ${hasReward ? 'has-reward-glow' : ''}" data-hero-id="${h.id}" style="border-color: ${elemColor};" role="button" tabindex="0" title="${h.name} • ${h.role} [${sizeInfo.label}]">
+      ${hasReward ? '<span class="card-claim-badge">🎁 รับ</span>' : ''}
+      <div class="card-avatar-wrap is-captured-avatar">
+        ${renderCodexPetAvatarHtml(h.id, h.name, false)}
         <span class="card-elem-badge" style="background-color: ${elemColor};">${el?.icon || '✨'}</span>
       </div>
+      <div class="card-name-text" title="${h.name}"><strong>${h.name}</strong></div>
       <div class="card-meta-row">
-        <span class="card-rarity-badge rarity-${h.rarity.toLowerCase()}">[${h.rarity}]</span>
-        <span class="card-stars-display">${'⭐'.repeat(owned?.stars || 1)}</span>
+        <span class="card-rarity-badge rarity-${h.rarity.toLowerCase()}">${h.rarity}</span>
+        <span class="card-size-badge size-${(h.size || 'M').toLowerCase()}" title="${sizeInfo.description}">${h.size || 'M'}</span>
+        <span class="card-tribe-badge tribe-${tribeInfo.tribe}" title="${tribeInfo.name}">${tribeInfo.icon}</span>
+        <span class="card-stars-display">★${owned?.stars || 1}</span>
       </div>
-      <div class="card-name-text"><strong>${h.name}</strong></div>
       <div class="card-research-pills">
-        <span class="pill-dot ${research.tier1Claimed ? 'done' : research.tier1Available ? 'active' : ''}" title="ขั้น 1: แรกพบ">1⭐</span>
-        <span class="pill-dot ${research.tier2Claimed ? 'done' : research.tier2Available ? 'active' : ''}" title="ขั้น 2: 3 ดาว">3⭐</span>
-        <span class="pill-dot ${research.tier3Claimed ? 'done' : research.tier3Available ? 'active' : ''}" title="ขั้น 3: 5 ดาว">5⭐</span>
+        <span class="pill-dot ${research.tier1Claimed ? 'done' : research.tier1Available ? 'active' : ''}" title="ขั้น 1: แรกพบ">1★</span>
+        <span class="pill-dot ${research.tier2Claimed ? 'done' : research.tier2Available ? 'active' : ''}" title="ขั้น 2: 3 ดาว">3★</span>
+        <span class="pill-dot ${research.tier3Claimed ? 'done' : research.tier3Available ? 'active' : ''}" title="ขั้น 3: 5 ดาว">5★</span>
       </div>
     </div>
   `;
@@ -489,17 +537,32 @@ function renderHeroDetailModalHtml(): string {
   if (!hero) return '';
 
   const el = ELEMENT_MAP.get(hero.element);
+  const sizeInfo = getSizeInfo((hero as any).size);
+  const tribeInfo = getTribeInfo((hero as any).tribe);
   const lore = getAnimalLore(heroId, hero);
   const research = codexManager.checkHeroResearchStatus(heroId, save);
   const owned = save.ownedHeroes ? save.ownedHeroes[heroId] : undefined;
+  const isSeenOnly = !owned;
 
   return `
     <div class="codex-modal-backdrop" id="codex-detail-modal">
       <div class="codex-modal-card">
         <div class="modal-header">
           <div class="m-hero-title">
-            <span class="m-elem-badge" style="background-color: ${el?.color || '#ffd54f'};">${el?.icon || '✨'}</span>
-            <h3>${hero.name} <small class="text-muted">(${lore.scientificName || hero.id})</small></h3>
+            <div class="codex-modal-pet-avatar" style="border-color: ${el?.color || '#ffd54f'};">
+              ${renderCodexPetAvatarHtml(hero.id, hero.name, isSeenOnly)}
+              <span class="card-elem-badge" style="background-color: ${el?.color || '#ffd54f'};">${el?.icon || '✨'}</span>
+            </div>
+            <div class="m-hero-title-text">
+              <h3>${hero.name} <small class="text-muted">(${lore.scientificName || hero.id})</small></h3>
+              <div class="m-hero-submeta-line" style="display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap;">
+                <div class="m-hero-id-badge" title="รหัสไอดีสัตว์เลี้ยงสำหรับอ้างอิงในระบบ">
+                  <span class="id-label">ID:</span> <code class="id-value">${hero.id}</code>
+                </div>
+                <span class="pet-size-badge size-${((hero as any).size || 'M').toLowerCase()}" title="${sizeInfo.description}">${sizeInfo.icon} ${sizeInfo.label}</span>
+                ${tribeInfo.badgeHtml}
+              </div>
+            </div>
           </div>
           <button class="btn-close-modal" id="btn-close-codex-modal">✕</button>
         </div>
@@ -587,40 +650,116 @@ function renderHeroDetailModalHtml(): string {
 }
 
 /**
- * ผูก Event Handlers ในหน้าจอสมุดสะสม
+ * ผูก Event Handlers ในหน้าจอสมุดสะสม (พร้อมระบบตรึง Scrollbar ไม่ให้เด้งขึ้นบน)
  */
 export function bindCodexEvents(container: HTMLElement, onRefresh: () => void) {
+  const rerenderCodexInPlace = () => {
+    const snap = captureCoreTabScrollSnapshot(container);
+    container.innerHTML = renderCodexViewHtml();
+    bindCodexEvents(container, onRefresh);
+    restoreCoreTabScrollSnapshot(snap, container);
+  };
+
+  // อัปเดตเฉพาะ Modal รายละเอียดสัตว์แบบ In-Place (ไม่แตะต้องตารางสัตว์หรือ Scrollbar ด้านหลังเลย)
+  const syncDetailModalOnly = () => {
+    const modalSlot = container.querySelector<HTMLElement>('#codex-detail-modal-slot');
+    if (!modalSlot) {
+      rerenderCodexInPlace();
+      return;
+    }
+    modalSlot.innerHTML = renderHeroDetailModalHtml();
+    bindModalOnlyEvents();
+  };
+
+  // ผูก Event เฉพาะภายในการ์ดสัตว์ในกริด (ใช้หลังอัปเดตกริดค้นหา)
+  const bindBestiaryCardClicks = () => {
+    container.querySelectorAll<HTMLElement>('.codex-card.card-captured, .codex-card.card-seen').forEach(card => {
+      card.addEventListener('click', () => {
+        const heroId = card.dataset.heroId;
+        if (heroId) {
+          setCodexSelectedHero(heroId);
+          syncDetailModalOnly();
+        }
+      });
+    });
+  };
+
+  // ผูก Event ภายในหน้าต่างรายละเอียดสัตว์ (Modal)
+  const bindModalOnlyEvents = () => {
+    const closeBtn = container.querySelector('#btn-close-codex-modal');
+    closeBtn?.addEventListener('click', () => {
+      setCodexSelectedHero(null);
+      syncDetailModalOnly();
+    });
+
+    const modalBackdrop = container.querySelector('#codex-detail-modal');
+    modalBackdrop?.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) {
+        setCodexSelectedHero(null);
+        syncDetailModalOnly();
+      }
+    });
+
+    container.querySelectorAll<HTMLButtonElement>('.btn-claim-research').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const heroId = btn.dataset.heroId;
+        const tier = Number(btn.dataset.tier) as 1 | 2 | 3;
+        if (heroId && tier) {
+          const res = codexManager.claimHeroResearchReward(heroId, tier);
+          if (res.success) {
+            showToast(`🎉 รับรางวัลวิจัยขั้นที่ ${tier} สำเร็จ!`, 'success');
+            onRefresh();
+          } else {
+            showToast(res.error || 'ไม่สามารถรับรางวัลได้', 'error');
+          }
+        }
+      });
+    });
+  };
+
+  // อัปเดตเฉพาะการ์ดใน .bestiary-grid โดยไม่ทำลายแถบค้นหาหรือขยับ Scrollbar
+  const updateBestiaryGridOnly = () => {
+    const grid = container.querySelector<HTMLElement>('.bestiary-grid');
+    if (!grid) {
+      rerenderCodexInPlace();
+      return;
+    }
+    const snap = captureCoreTabScrollSnapshot(container);
+    const list = filterBestiaryHeroes(saveManager.getData());
+    grid.innerHTML = list.map(h => renderBestiaryCardHtml(h)).join('');
+    const countEl = container.querySelector<HTMLElement>('#codex-result-count');
+    if (countEl) countEl.textContent = `${list.length} ชนิด`;
+    bindBestiaryCardClicks();
+    restoreCoreTabScrollSnapshot(snap, container);
+  };
+
   // สลับแท็บย่อย (Subtab)
   container.querySelectorAll<HTMLButtonElement>('.codex-subtab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const tab = btn.dataset.subtab as CodexSubTab;
       if (tab) {
         setCodexSubTab(tab);
-        onRefresh();
+        rerenderCodexInPlace();
       }
     });
   });
 
-  // ตัวกรองค้นหา Real-time
+  // ตัวกรองค้นหา Real-time (คงโฟกัสช่องค้นหาและตรึง Scrollbar)
   const searchInput = container.querySelector<HTMLInputElement>('#input-codex-search');
   if (searchInput) {
     searchInput.addEventListener('input', () => {
       codexFilterState.search = searchInput.value;
-      const grid = container.querySelector('.bestiary-grid');
-      if (grid) {
-        const wrap = container.querySelector('.bestiary-view-wrap');
-        if (wrap) wrap.outerHTML = renderBestiarySubtabHtml();
-        bindCodexEvents(container, onRefresh);
-      }
+      updateBestiaryGridOnly();
     });
   }
 
-  // ตัวกรอง Dropdowns
+  // ตัวกรอง Dropdowns (อัปเดตเฉพาะกริดและตรึง Scrollbar)
   const selectElem = container.querySelector<HTMLSelectElement>('#select-codex-elem');
   if (selectElem) {
     selectElem.addEventListener('change', () => {
       codexFilterState.element = selectElem.value;
-      onRefresh();
+      updateBestiaryGridOnly();
     });
   }
 
@@ -628,7 +767,15 @@ export function bindCodexEvents(container: HTMLElement, onRefresh: () => void) {
   if (selectRarity) {
     selectRarity.addEventListener('change', () => {
       codexFilterState.rarity = selectRarity.value;
-      onRefresh();
+      updateBestiaryGridOnly();
+    });
+  }
+
+  const selectTribe = container.querySelector<HTMLSelectElement>('#select-codex-tribe');
+  if (selectTribe) {
+    selectTribe.addEventListener('change', () => {
+      codexFilterState.tribe = selectTribe.value as any;
+      updateBestiaryGridOnly();
     });
   }
 
@@ -636,57 +783,12 @@ export function bindCodexEvents(container: HTMLElement, onRefresh: () => void) {
   if (selectState) {
     selectState.addEventListener('change', () => {
       codexFilterState.discoveryState = selectState.value as any;
-      onRefresh();
+      updateBestiaryGridOnly();
     });
   }
 
-  // คลิกเปิดการ์ดสัตว์เพื่อดูรายละเอียดและการวิจัย
-  container.querySelectorAll<HTMLElement>('.codex-card.card-captured, .codex-card.card-seen').forEach(card => {
-    card.addEventListener('click', () => {
-      const heroId = card.dataset.heroId;
-      if (heroId) {
-        setCodexSelectedHero(heroId);
-        onRefresh();
-      }
-    });
-  });
-
-  // ปิด Modal
-  const closeBtn = container.querySelector('#btn-close-codex-modal');
-  if (closeBtn) {
-    closeBtn.addEventListener('click', () => {
-      setCodexSelectedHero(null);
-      onRefresh();
-    });
-  }
-
-  const modalBackdrop = container.querySelector('#codex-detail-modal');
-  if (modalBackdrop) {
-    modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) {
-        setCodexSelectedHero(null);
-        onRefresh();
-      }
-    });
-  }
-
-  // กดรับรางวัลวิจัยสัตว์รายตัว
-  container.querySelectorAll<HTMLButtonElement>('.btn-claim-research').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const heroId = btn.dataset.heroId;
-      const tier = Number(btn.dataset.tier) as 1 | 2 | 3;
-      if (heroId && tier) {
-        const res = codexManager.claimHeroResearchReward(heroId, tier);
-        if (res.success) {
-          showToast(`🎉 รับรางวัลวิจัยขั้นที่ ${tier} สำเร็จ!`, 'success');
-          onRefresh();
-        } else {
-          showToast(res.error || 'ไม่สามารถรับรางวัลได้', 'error');
-        }
-      }
-    });
-  });
+  bindBestiaryCardClicks();
+  bindModalOnlyEvents();
 
   // กดรับรางวัลชุดสายสัมพันธ์
   container.querySelectorAll<HTMLButtonElement>('.btn-claim-bond').forEach(btn => {
@@ -726,8 +828,10 @@ export function bindCodexEvents(container: HTMLElement, onRefresh: () => void) {
         save.inventory.warmth += quizScore * 10;
         save.inventory.food += quizScore * 50;
         saveManager.save();
+        onRefresh();
+        return;
       }
-      onRefresh();
+      rerenderCodexInPlace();
     });
   });
 
@@ -739,7 +843,7 @@ export function bindCodexEvents(container: HTMLElement, onRefresh: () => void) {
       currentQuizIndex = 0;
       quizScore = 0;
       quizFinished = false;
-      onRefresh();
+      rerenderCodexInPlace();
     });
   }
 }

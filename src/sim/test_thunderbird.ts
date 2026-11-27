@@ -1,5 +1,5 @@
 /**
- * Test Suite for SS Mythical Beast: Thunderbird (ธันเดอร์เบิร์ด) - Electric Striker
+ * Test Suite for SS Mythical Beast: Thunderbird (ธันเดอร์เบิร์ด) - Lightning Striker
  */
 
 import {
@@ -33,7 +33,7 @@ assert(Boolean(thunderbird), 'พบฮีโร่ thunderbird ใน heroes.js
 if (thunderbird) {
   assert(thunderbird.name === 'ธันเดอร์เบิร์ด', `ชื่อภาษาไทยถูกต้อง: ${thunderbird.name}`);
   assert(thunderbird.rarity === 'SS', `ระดับ Rarity: ${thunderbird.rarity}`);
-  assert(thunderbird.element === 'electric', `ธาตุ: ${thunderbird.element}`);
+  assert(thunderbird.element === 'lightning', `ธาตุ: ${thunderbird.element}`);
   assert(thunderbird.role === 'Striker', `สายบทบาท: ${thunderbird.role}`);
   assert(thunderbird.str === 90, `STR: ${thunderbird.str}`);
   assert(thunderbird.agi === 46, `AGI: ${thunderbird.agi}`);

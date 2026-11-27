@@ -126,6 +126,20 @@
   - กระดาน 1v1 และ 2v2 ปรับมุมมองแนวดิ่งอย่างราบรื่น
   - สล็อตสกิลด้านล่างขยายตัวสัมผัสง่าย (Min 44px) รองรับการเล่นด้วยมือเดียวอย่างสมบูรณ์
 
+---
+
+## 5. ข้อกำหนดและสถาปัตยกรรมระบบเสียง (Sound & Audio Engine System)
+
+ดูรายละเอียดการวิเคราะห์ การออกแบบคลื่นเสียง Procedural Synthesizer, การซิงค์เข้ากับ 5-Phase Combat Choreography และแผนการพัฒนาฉบับเต็มได้ที่:
+👉 **[22_sound_system_design_and_roadmap.md](file:///d:/xampp/htdocs/lannaGamming/Animalia/doc/22_sound_system_design_and_roadmap.md)**
+
+### สรุปหัวใจสำคัญของระบบเสียง:
+1. **เทคโนโลยี:** **Web Audio API (Procedural SFX Synthesizer)** สังเคราะห์คลื่นเสียงผ่านโค้ด TypeScript ไม่พึ่งพาไฟล์ภายนอก (0 KB asset size)
+2. **ความหน่วงต่ำเป็นพิเศษ (< 5ms):** ให้เสียงฟันดาบ, เสียงปะทะ, เสียงคริติคอล, และเสียงฮีล/บัฟดังตรงกับแอนิเมชัน Canvas ในระดับเฟรมเดียวกัน
+3. **การควบคุม:** มีปุ่มไอคอนลำโพง 🔊 / 🔇 บน Top HUD และบันทึกระดับเสียงลง `localStorage`
+4. **ความปลอดภัย:** รองรับ Safe Autoplay Policy Resume เมื่อคลิกครั้งแรก และปลอดภัยต่อการรัน Unit Test ใน Node.js CLI
+
+
 
 
 

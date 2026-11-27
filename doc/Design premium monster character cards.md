@@ -200,3 +200,6 @@ Avoid overly simplistic 2D UI, generic mobile game card designs, excessive visua
 --------------------------------------------------------------
 
 นี่คือกฎในการสร้างการ์ดสัตว์เลี้ยงที่ผมกำหนดให้ นี่คือการสร้าง template การ์ด
+
+
+A 2D pixel art game sprite of a pig (an earth-elemental combat creature) in an idle battle stance, facing toward the right. Designed in the style of classic JRPGs (16-bit/32-bit era), it features sharp, dark pixel outlines and clean, vibrant coloring. There is no 3D rendering or blur effects. The color palette is inspired by earth and mud. The creature’s proportions are balanced, typical of RPG-style monsters, and it is depicted in its entirety with an alert, poised posture. Set against a plain white background with no drop shadows, text, or watermarks; centered within the frame. --ar 1:1

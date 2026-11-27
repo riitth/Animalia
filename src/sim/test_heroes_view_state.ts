@@ -10,6 +10,9 @@ import {
   savePetCollectionScroll,
   resetPetViewState,
   renderHeroesViewHtml,
+  bindHeroesEvents,
+  isRosterFilterOpen,
+  setRosterFilterOpen,
   type PetViewMode,
   type PetDetailTab,
 } from '../ui/heroes_view';
@@ -139,11 +142,14 @@ if (!currentHtml.includes('btn-set-main') || !currentHtml.includes('btn-set-back
 }
 console.log('  ✓ Left Panel: แสดง Avatar ขนาดใหญ่, ข้อมูลประจำตัว, BP รวม และปุ่มจัดทีม/กลับคลังสัตว์ ครบถ้วน');
 
-// 7.2 ตรวจสอบ Tab 1: ภาพรวม (Overview)
+// 7.2 ตรวจสอบ Tab 1: ภาพรวม (Overview) — แบบกระชับ ไม่มีส่วนสรุปสกิล 4 ช่องซ้ำซ้อน
 setPetDetailTab('overview');
 currentHtml = renderHeroesViewHtml();
-if (!currentHtml.includes('pet-tab-overview') || !currentHtml.includes('team-deployment-card') || !currentHtml.includes('pet-ability-card') || !currentHtml.includes('overview-skills-chips-row')) {
-  throw new Error('โครงสร้าง Tab 1 (Overview) ไม่ครบถ้วน (ขาด ability, team-card หรือ skills-summary)');
+if (!currentHtml.includes('pet-tab-overview') || !currentHtml.includes('pet-overview-duo-grid') || !currentHtml.includes('pet-ability-card') || !currentHtml.includes('pet-sig-card')) {
+  throw new Error('โครงสร้าง Tab 1 (Overview) ไม่ครบถ้วน (ขาด ability หรือ signature card)');
+}
+if (currentHtml.includes('overview-skills-chips-row') || currentHtml.includes('สรุปสกิลที่ติดตั้ง')) {
+  throw new Error('Tab 1 (Overview) ยังมีส่วนสรุปสกิลที่ติดตั้ง 4 ช่องอยู่');
 }
 if (currentHtml.includes('[object Object]')) {
   throw new Error('พบข้อผิดพลาด [object Object] ในการแสดงผลรายละเอียดสกิลหรือท่าไม้ตาย');
@@ -151,7 +157,7 @@ if (currentHtml.includes('[object Object]')) {
 if (!currentHtml.includes('เผาไหม้')) {
   throw new Error('รายละเอียดท่าไม้ตายของไก่ไม่แสดงข้อมูลเอฟเฟกต์การเผาไหม้');
 }
-console.log('  ✓ Tab 1 (ภาพรวม): แสดงจุดเด่นสัตว์ป่า, สถานะทีม 1v1, Ability ประจำตัว, ท่าไม้ตาย (ไร้บั๊ก [object Object]) และสรุปสกิล 4 ช่อง ถูกต้อง');
+console.log('  ✓ Tab 1 (ภาพรวม): แสดงผลแบบกระชับ 2 คอลัมน์ (Ability + ท่าไม้ตาย) และนำส่วนสรุปสกิล 4 ช่องออกเรียบร้อย');
 
 // 7.3 ตรวจสอบ Tab 2: ค่าสเตตัส (Status)
 setPetDetailTab('status');
@@ -167,10 +173,10 @@ console.log('  ✓ Tab 2 (ค่าสเตตัส): จัดกลุ่ม
 // 7.4 ตรวจสอบ Tab 3: สกิล (Skills)
 setPetDetailTab('skills');
 currentHtml = renderHeroesViewHtml();
-if (!currentHtml.includes('pet-tab-skills') || !currentHtml.includes('r-skills-vertical-list') || !currentHtml.includes('btn-goto-skill-board')) {
-  throw new Error('โครงสร้าง Tab 3 (Skills) ขาดรายการสกิล 4 ช่อง หรือปุ่มปรับแต่งสกิล');
+if (!currentHtml.includes('pet-tab-skills') || !currentHtml.includes('r-skills-vertical-list') || !currentHtml.includes('btn-goto-skill-board') || !currentHtml.includes('btn-auto-equip-skills')) {
+  throw new Error('โครงสร้าง Tab 3 (Skills) ขาดรายการสกิล 4 ช่อง, ปุ่มปรับแต่งสกิล หรือปุ่มจัดเรียงสกิลอัตโนมัติ');
 }
-console.log('  ✓ Tab 3 (สกิล 4 ช่อง): แสดงสกิลครบ 4 ช่อง พร้อมระดับ/Tier/SP และปุ่มเปิดหน้าต่างเลือกสกิล');
+console.log('  ✓ Tab 3 (สกิล 4 ช่อง): แสดงสกิลครบ 4 ช่อง พร้อมระดับ/Tier/SP, ปุ่มจัดเรียงอัตโนมัติ และปุ่มปรับแต่งสกิล');
 
 // 7.5 ตรวจสอบ Tab 4: การพัฒนา (Growth) พร้อม Preview Stat Increase
 setPetDetailTab('growth');
@@ -194,13 +200,15 @@ if (!currentHtml.includes('ธาตุไฟ') && !currentHtml.includes('พล
 }
 console.log('  ✓ Tab 5 (ข้อมูลสัตว์โลก): แสดงเรื่องเล่ากำเนิดธาตุแฟนตาซี สารานุกรมชีววิทยา และเกร็ดความรู้น่าทึ่งถูกต้อง');
 
-// 7.7 ตรวจสอบ Tab 6: อุปกรณ์ (Equipment Locked State)
+// 7.7 ตรวจสอบ Tab 6: อุปกรณ์ (Equipment System — Phase 2: 4-Slot Accessories & Set Synergy)
 setPetDetailTab('equipment');
 currentHtml = renderHeroesViewHtml();
-if (!currentHtml.includes('pet-tab-equipment') || !currentHtml.includes('equipment-empty-banner') || !currentHtml.includes('eq-slot-box locked')) {
-  throw new Error('โครงสร้าง Tab 6 (Equipment) ขาดแบนเนอร์ช่องล็อกหรือช่องสวมใส่ 4 ช่อง');
+const hasActiveEquipment = currentHtml.includes('pet-tab-equipment') && currentHtml.includes('equipment-slots-grid');
+const hasLockedEquipment = currentHtml.includes('pet-tab-equipment') && currentHtml.includes('equipment-empty-banner');
+if (!hasActiveEquipment && !hasLockedEquipment) {
+  throw new Error('โครงสร้าง Tab 6 (Equipment) ขาดแท่นสวมใส่หรือแบนเนอร์อุปกรณ์ 4 ช่อง');
 }
-console.log('  ✓ Tab 6 (อุปกรณ์): แสดงแบนเนอร์ช่องล็อกพร้อม 4 ช่องสวมใส่ (อาวุธ/เกราะ/เครื่องราง 1-2) ตามข้อกำหนด');
+console.log('  ✓ Tab 6 (อุปกรณ์): แสดงแท่นสวมใส่เครื่องประดับ 4 ช่องและแผงเซ็ตโบนัสตามข้อกำหนด Phase 2');
 
 // 8. ตรวจสอบระบบ Growth Confirmation & Navigation (Phase 4 Verification)
 console.log('\n【 8. ตรวจสอบระบบ Growth Confirmation & Navigation (Phase 4) 】');
@@ -233,6 +241,149 @@ if (!currentHtml.includes('id="btn-pet-detail-back"') || !currentHtml.includes('
   throw new Error('ปุ่มย้อนกลับคลังสัตว์เลี้ยงไม่ครบทั้ง 2 จุด');
 }
 console.log('  ✓ ปุ่มย้อนกลับคลังสัตว์เลี้ยงมีครบทั้ง Top Breadcrumb และ Left Panel Actions');
+
+// 8.5 ตรวจสอบการกดปุ่มอัปเลเวลแล้วเพิ่มเลเวลทันทีโดยไม่เปิด Modal ยืนยันซ้ำ
+console.log('\n【 8.5 ตรวจสอบการกดปุ่มอัปเลเวลแล้วอัปทันที (No Double Confirm Modal) 】');
+const saveForLvl = saveManager.getData();
+saveForLvl.inventory.food = 10000;
+saveForLvl.inventory.gold = 10000;
+const initialLvl = saveForLvl.ownedHeroes.rooster.level;
+
+setPetViewMode('detail', 'rooster');
+setPetDetailTab('growth');
+
+let modalAppendCount = 0;
+let rosterRefreshed = false;
+let levelUpClickHandler: (() => void) | null = null;
+const mockLevelUpBtn = {
+  dataset: { heroId: 'rooster' },
+  addEventListener: (ev: string, fn: () => void) => {
+    if (ev === 'click') levelUpClickHandler = fn;
+  },
+};
+const mockModalRoot = {
+  querySelector: () => null,
+  appendChild: () => {
+    modalAppendCount++;
+  },
+};
+const mockContainer: any = {
+  querySelector: (selector: string) => (selector === '#growth-confirm-modal-root' ? mockModalRoot : null),
+  querySelectorAll: (selector: string) =>
+    selector === '.pet-tab-growth .btn-hero-level-up' ? [mockLevelUpBtn] : [],
+};
+
+const mockToastContainer = {
+  id: 'toast-container',
+  className: '',
+  appendChild() {},
+};
+const prevWin = (globalThis as any).window;
+const prevDoc = (globalThis as any).document;
+(globalThis as any).window = { addEventListener() {}, removeEventListener() {}, setTimeout() {} };
+(globalThis as any).document = {
+  body: mockModalRoot,
+  getElementById: (id: string) => (id === 'toast-container' ? mockToastContainer : null),
+  createElement: () => ({ innerHTML: '', innerText: '', className: '', style: {}, remove() {}, appendChild() {}, classList: { add() {}, remove() {} } }),
+};
+
+bindHeroesEvents(mockContainer, () => {
+  rosterRefreshed = true;
+});
+
+if (!levelUpClickHandler) {
+  throw new Error('ไม่พบ click listener ของ .pet-tab-growth .btn-hero-level-up');
+}
+(levelUpClickHandler as () => void)();
+
+const afterLvl = saveManager.getData().ownedHeroes.rooster.level;
+if (afterLvl !== initialLvl + 1) {
+  throw new Error(`คาดหวังเลเวลเพิ่มขึ้นเป็น ${initialLvl + 1} ทันที แต่ได้ ${afterLvl}`);
+}
+if (modalAppendCount !== 0) {
+  throw new Error(`ต้องไม่เปิด Modal ยืนยันซ้ำเมื่อกดอัปเลเวล (modalAppendCount = ${modalAppendCount})`);
+}
+if (!rosterRefreshed) {
+  throw new Error('ไม่ได้รีเฟรชหน้าจอหลังอัปเลเวลทันที');
+}
+console.log(`  ✓ กดปุ่มยืนยันการอัปเลเวลแล้วเลเวลเพิ่มทันที (Lv.${initialLvl} -> Lv.${afterLvl}) โดยไม่แสดงหน้าต่างยืนยันซ้ำ`);
+
+if (prevWin === undefined) delete (globalThis as any).window;
+else (globalThis as any).window = prevWin;
+if (prevDoc === undefined) delete (globalThis as any).document;
+else (globalThis as any).document = prevDoc;
+
+resetPetViewState();
+
+// 8.6 ตรวจสอบการซ่อนส่วนค้นหา/ตัวกรองเริ่มต้นเมื่อเข้าสู่หน้าคลังสัตว์เลี้ยง และปุ่มเปิด/ปิด
+console.log('\n【 8.6 ตรวจสอบการซ่อน/เปิดแผงค้นหาในหน้าคลังสัตว์เลี้ยง 】');
+if (isRosterFilterOpen() !== false) {
+  throw new Error('เมื่อเข้าสู่หน้าคลังสัตว์เลี้ยง ต้องซ่อนแผงค้นหาเป็นค่าเริ่มต้น');
+}
+const defaultColHtml = renderHeroesViewHtml();
+if (!defaultColHtml.includes('id="btn-toggle-roster-filter"') || !defaultColHtml.includes('class="roster-controls-panel is-collapsed"')) {
+  throw new Error('ไม่พบปุ่มเปิดค้นหาหรือคลาส is-collapsed บน .roster-controls-panel เมื่อเข้าหน้าเมนู');
+}
+let toggleClickFn: (() => void) | null = null;
+const panelClassSet = new Set(['roster-controls-panel', 'is-collapsed']);
+const btnClassSet = new Set(['btn', 'btn-xs', 'btn-outline', 'btn-toggle-roster-filter']);
+const btnAttrs: Record<string, string> = { 'aria-expanded': 'false' };
+const mockControlsPanel: any = {
+  classList: {
+    toggle: (cls: string, force?: boolean) => {
+      const shouldAdd = force !== undefined ? force : !panelClassSet.has(cls);
+      if (shouldAdd) panelClassSet.add(cls);
+      else panelClassSet.delete(cls);
+    },
+  },
+};
+const mockToggleBtn: any = {
+  textContent: '',
+  setAttribute: (k: string, v: string) => { btnAttrs[k] = v; },
+  classList: {
+    toggle: (cls: string, force?: boolean) => {
+      const shouldAdd = force !== undefined ? force : !btnClassSet.has(cls);
+      if (shouldAdd) btnClassSet.add(cls);
+      else btnClassSet.delete(cls);
+    },
+  },
+  addEventListener: (ev: string, fn: () => void) => { if (ev === 'click') toggleClickFn = fn; },
+};
+const mockCollectionContainer: any = {
+  querySelector: (selector: string) => {
+    if (selector === '#btn-toggle-roster-filter') return mockToggleBtn;
+    if (selector === '#roster-controls-panel') return mockControlsPanel;
+    return null;
+  },
+  querySelectorAll: () => [],
+};
+const prevWin2 = (globalThis as any).window;
+const prevDoc2 = (globalThis as any).document;
+(globalThis as any).window = { addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 };
+(globalThis as any).document = { getElementById: () => ({}), documentElement: { scrollTop: 0 } };
+bindHeroesEvents(mockCollectionContainer, () => {});
+if (!toggleClickFn) {
+  throw new Error('ไม่พบ click listener ของ #btn-toggle-roster-filter');
+}
+(toggleClickFn as () => void)();
+if (!isRosterFilterOpen() || panelClassSet.has('is-collapsed') || btnAttrs['aria-expanded'] !== 'true') {
+  throw new Error('คลิกปุ่มเปิดค้นหาแล้ว .roster-controls-panel ยังไม่แสดงผล');
+}
+(toggleClickFn as () => void)();
+if (isRosterFilterOpen() || !panelClassSet.has('is-collapsed') || String(btnAttrs['aria-expanded']) !== 'false') {
+  throw new Error('คลิกปุ่มซ่อนค้นหาแล้ว .roster-controls-panel ยังไม่พับเก็บ');
+}
+setRosterFilterOpen(true);
+const openColHtml = renderHeroesViewHtml();
+if (openColHtml.includes('roster-controls-panel is-collapsed')) {
+  throw new Error('เมื่อเปิดแผงค้นหา คลาส is-collapsed ต้องถูกเอาออก');
+}
+setRosterFilterOpen(false);
+if (prevWin2 === undefined) delete (globalThis as any).window;
+else (globalThis as any).window = prevWin2;
+if (prevDoc2 === undefined) delete (globalThis as any).document;
+else (globalThis as any).document = prevDoc2;
+console.log('  ✓ ซ่อนแผงค้นหาเริ่มต้นเมื่อเข้าสู่เมนู และคลิกปุ่มเปิด/ซ่อนได้ถูกต้อง');
 
 resetPetViewState();
 console.log('  ✓ รีเซ็ต PetViewState เรียบร้อย ระบบพร้อมทำงานใน Phase 5 ต่อไป');

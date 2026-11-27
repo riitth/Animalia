@@ -151,7 +151,7 @@ export const BOND_SETS: BondSetDefinition[] = [
     name: 'มหาคชสารและสัตว์เขาแกร่ง',
     category: 'ecosystem',
     description: 'ยักษ์ใหญ่ผู้ทรงพลังแห่งผืนแผ่นดิน ทนทานต่อแรงปะทะดั่งกำแพงศิลา',
-    memberHeroIds: ['elephant', 'rhino', 'mammoth', 'white_bison', 'african_buffalo'],
+    memberHeroIds: ['elephant', 'rhino', 'yak', 'white_bison', 'african_buffalo'],
     reward: { crystals: 80, gold: 2500, statBuffDesc: 'Max HP +1.5%, DEF +1%' },
     statBuff: { hpPct: 0.015, defPct: 0.01 },
   },
@@ -338,6 +338,9 @@ export class CodexManager {
     // 2. แต้มจากการปลดล็อกชุดสายสัมพันธ์ (ชุดละ 30 EXP)
     const claimedBonds = s.claimedBondRewards || [];
     totalExp += claimedBonds.length * 30;
+
+    // 3. แต้มจากห้องวิจัยมอนสเตอร์ (Monster Research Lab)
+    totalExp += Math.max(0, s.researchProgress?.bonusCodexExp || 0);
 
     return totalExp;
   }

@@ -1,0 +1,574 @@
+/**
+ * Shop View UI Component (ร้านค้า 4 แท็บ: ร้านเสบียง, ร้านพรีเมียม, ตลาดมืด, ชุดคุ้มค่า)
+ */
+
+import { saveManager } from '../engine/save_manager';
+import { renderResourceIconHtml } from '../engine/storage_manager';
+import {
+  shopManager,
+  type ShopTabId,
+  type ShopCatalogItem,
+} from '../engine/shop_manager';
+import { showToast } from './toast';
+
+let activeShopTab: ShopTabId = 'supply';
+let showHistoryModal = false;
+
+interface PendingPurchaseModal {
+  mode: 'confirm' | 'choose';
+  kind: 'catalog' | 'black_market';
+  itemId?: string;
+  slotIndex?: number;
+  title: string;
+  description: string;
+  currency: 'gold' | 'crystals';
+  price: number;
+  selectableKind?: ShopCatalogItem['selectableKind'];
+  selectedChoiceId?: string;
+  searchQuery?: string;
+}
+
+let pendingModal: PendingPurchaseModal | null = null;
+
+function escapeHtml(text: string): string {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderCurrencyBadge(currency: 'gold' | 'crystals', amount: number, originalAmount?: number): string {
+  const iconHtml =
+    currency === 'gold'
+      ? renderResourceIconHtml('gold', '🪙', 'shop-cur-icon')
+      : renderResourceIconHtml('crystals', '💎', 'shop-cur-icon');
+  const strikeHtml =
+    originalAmount && originalAmount > amount
+      ? `<span class="shop-price-strike">${originalAmount.toLocaleString()}</span>`
+      : '';
+  return `<span class="shop-price-pill ${currency}">${iconHtml}${strikeHtml}<span>${amount.toLocaleString()}</span></span>`;
+}
+
+function renderCatalogCardHtml(item: ShopCatalogItem, rank: number, now: Date): string {
+  const inv = saveManager.getData().inventory;
+  const isLocked = rank < item.minShopRank;
+  const maxLimit = shopManager.getEffectiveLimit(item);
+  const remaining = shopManager.getRemainingCount(item, now);
+  const isSoldOut = remaining <= 0;
+  const hasMoney = item.currency === 'gold' ? inv.gold >= item.price : inv.crystals >= item.price;
+  const disabled = isLocked || isSoldOut || !hasMoney;
+
+  const periodLabel =
+    item.limitPeriod === 'daily'
+      ? 'วันนี้'
+      : item.limitPeriod === 'weekly'
+      ? 'สัปดาห์นี้'
+      : item.limitPeriod === 'once'
+      ? 'จำกัด 1 ครั้ง'
+      : 'ช่องคลัง';
+
+  const stockText = isLocked
+    ? `🔒 ต้อง Rank ${item.minShopRank}`
+    : isSoldOut
+    ? item.limitPeriod === 'storage_cap'
+      ? 'คลังเต็มเพดานแล้ว'
+      : 'หมดรอบนี้แล้ว'
+    : `เหลือ ${remaining}/${maxLimit} (${periodLabel})`;
+
+  const iconHtml = renderResourceIconHtml(item.resourceIconId, item.icon, 'shop-item-img');
+
+  return `
+    <div class="shop-card${isSoldOut ? ' is-sold-out' : ''}${isLocked ? ' is-locked' : ''}" data-shop-item-card="${item.id}">
+      ${item.badge ? `<span class="shop-card-badge">${escapeHtml(item.badge)}</span>` : ''}
+      <div class="shop-card-top">
+        <div class="shop-card-icon">${iconHtml}</div>
+        <div class="shop-card-meta">
+          <div class="shop-card-name">${escapeHtml(item.name)}</div>
+          <div class="shop-card-desc">${escapeHtml(item.description)}</div>
+        </div>
+      </div>
+      <div class="shop-card-footer">
+        <span class="shop-stock-pill${isSoldOut ? ' sold' : ''}${isLocked ? ' locked' : ''}">${stockText}</span>
+        <button
+          type="button"
+          class="shop-buy-btn ${item.currency}${disabled ? ' is-disabled' : ''}"
+          data-shop-buy-catalog="${item.id}"
+          ${disabled ? 'disabled' : ''}
+        >
+          ${isLocked ? `🔒 Rank ${item.minShopRank}` : isSoldOut ? 'หมดแล้ว' : renderCurrencyBadge(item.currency, item.price)}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderBlackMarketTabHtml(now: Date): string {
+  const bm = shopManager.getBlackMarketState(now);
+  const inv = saveManager.getData().inventory;
+
+  if (!bm.isUnlocked) {
+    return `
+      <div class="shop-locked-panel">
+        <div class="shop-locked-icon">🎲🔒</div>
+        <h3>ตลาดมืดยังไม่เปิดให้บริการ</h3>
+        <p>พิชิตเนื้อเรื่อง <strong>บทที่ 3 (ด่าน 3-10)</strong> เพื่ออัปเกรดร้านค้าเป็น <strong>Rank 2</strong> และปลดล็อกตลาดมืดลดราคา 20–40%</p>
+      </div>
+    `;
+  }
+
+  const canRefresh = bm.nextRefreshCost !== null && inv.crystals >= bm.nextRefreshCost;
+  const refreshBtnText =
+    bm.nextRefreshCost !== null
+      ? `🔄 รีเฟรชตลาดมืด (${renderCurrencyBadge('crystals', bm.nextRefreshCost)})`
+      : '🔄 รีเฟรชครบ 4/4 ครั้งวันนี้แล้ว';
+
+  const cardsHtml = bm.slots
+    .map((slot) => {
+      const hasMoney = slot.currency === 'gold' ? inv.gold >= slot.price : inv.crystals >= slot.price;
+      const disabled = slot.sold || !hasMoney;
+      const iconHtml = renderResourceIconHtml(slot.resourceIconId, slot.icon, 'shop-item-img');
+      return `
+        <div class="shop-card shop-card-bm${slot.sold ? ' is-sold-out' : ''}">
+          <span class="shop-card-badge discount">ลด ${slot.discountPct}%</span>
+          <div class="shop-card-top">
+            <div class="shop-card-icon">${iconHtml}</div>
+            <div class="shop-card-meta">
+              <div class="shop-card-name">${escapeHtml(slot.itemName)}</div>
+              <div class="shop-card-desc">${escapeHtml(slot.description)}</div>
+            </div>
+          </div>
+          <div class="shop-card-footer">
+            <span class="shop-stock-pill${slot.sold ? ' sold' : ''}">${slot.sold ? 'ซื้อแล้ว (1/1)' : 'เหลือ 1/1 ชิ้น'}</span>
+            <button
+              type="button"
+              class="shop-buy-btn ${slot.currency}${disabled ? ' is-disabled' : ''}"
+              data-shop-buy-bm="${slot.slotIndex}"
+              ${disabled ? 'disabled' : ''}
+            >
+              ${slot.sold ? 'ซื้อแล้ว' : renderCurrencyBadge(slot.currency, slot.price, slot.originalPrice)}
+            </button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="shop-bm-bar">
+      <div class="shop-bm-info">
+        <span>🎲 สินค้าสุ่มลดราคา 20–40% เปลี่ยนใหม่อัตโนมัติทุกวัน 04:00 น.</span>
+        <span class="shop-bm-quota">รีเฟรชด้วยคริสตัลวันนี้: <strong>${bm.manualRefreshesUsed}/${bm.maxManualRefreshes}</strong></span>
+      </div>
+      <button
+        type="button"
+        class="shop-refresh-btn${!canRefresh ? ' is-disabled' : ''}"
+        data-shop-bm-refresh
+        ${!canRefresh ? 'disabled' : ''}
+      >
+        ${refreshBtnText}
+      </button>
+    </div>
+    <div class="shop-grid">${cardsHtml}</div>
+  `;
+}
+
+function renderPendingModalHtml(): string {
+  if (!pendingModal) return '';
+  const inv = saveManager.getData().inventory;
+  const walletAfter =
+    pendingModal.currency === 'gold'
+      ? inv.gold - pendingModal.price
+      : inv.crystals - pendingModal.price;
+
+  if (pendingModal.mode === 'choose' && pendingModal.selectableKind) {
+    const allOpts = shopManager.getSelectableOptions(pendingModal.selectableKind);
+    const q = (pendingModal.searchQuery || '').trim().toLowerCase();
+    const filtered = q ? allOpts.filter((o) => o.label.toLowerCase().includes(q)) : allOpts;
+    const isSkillBook = pendingModal.selectableKind === 'skill_book';
+
+    return `
+      <div class="shop-modal-backdrop" data-shop-modal-close>
+        <div class="shop-modal-card" onclick="event.stopPropagation()">
+          <div class="shop-modal-header">
+            <h3>${escapeHtml(pendingModal.title)}</h3>
+            <button type="button" class="shop-modal-x" data-shop-modal-close>✕</button>
+          </div>
+          <p class="shop-modal-sub">${escapeHtml(pendingModal.description)}</p>
+          ${
+            isSkillBook
+              ? `<input type="text" class="shop-choice-search" data-shop-choice-search placeholder="ค้นหาชื่อสกิลหรือธาตุ..." value="${escapeHtml(pendingModal.searchQuery || '')}" />`
+              : ''
+          }
+          <div class="shop-choice-list${isSkillBook ? ' scrollable' : ''}">
+            ${filtered
+              .map((opt) => {
+                const selected = pendingModal?.selectedChoiceId === opt.id;
+                const iconHtml = renderResourceIconHtml(opt.resourceIconId, opt.icon, 'shop-choice-img');
+                return `
+                  <button
+                    type="button"
+                    class="shop-choice-btn${selected ? ' is-selected' : ''}"
+                    data-shop-pick-choice="${opt.id}"
+                  >
+                    <span class="shop-choice-icon">${iconHtml}</span>
+                    <span class="shop-choice-label">${escapeHtml(opt.label)}</span>
+                    ${selected ? '<span class="shop-choice-check">✓</span>' : ''}
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+          <div class="shop-modal-footer">
+            <button type="button" class="shop-btn-cancel" data-shop-modal-close>ยกเลิก</button>
+            <button
+              type="button"
+              class="shop-btn-confirm"
+              data-shop-modal-confirm
+              ${!pendingModal.selectedChoiceId ? 'disabled' : ''}
+            >
+              ยืนยันซื้อ ${renderCurrencyBadge(pendingModal.currency, pendingModal.price)}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="shop-modal-backdrop" data-shop-modal-close>
+      <div class="shop-modal-card compact" onclick="event.stopPropagation()">
+        <div class="shop-modal-header">
+          <h3>ยืนยันการซื้อสินค้า</h3>
+          <button type="button" class="shop-modal-x" data-shop-modal-close>✕</button>
+        </div>
+        <div class="shop-confirm-body">
+          <div class="shop-confirm-title">${escapeHtml(pendingModal.title)}</div>
+          <div class="shop-confirm-desc">${escapeHtml(pendingModal.description)}</div>
+          <div class="shop-confirm-cost">
+            <span>ราคา:</span>
+            ${renderCurrencyBadge(pendingModal.currency, pendingModal.price)}
+          </div>
+          <div class="shop-confirm-after">
+            คงเหลือหลังซื้อ: <strong>${Math.max(0, walletAfter).toLocaleString()} ${pendingModal.currency === 'gold' ? 'เหรียญทอง' : 'คริสตัล'}</strong>
+          </div>
+        </div>
+        <div class="shop-modal-footer">
+          <button type="button" class="shop-btn-cancel" data-shop-modal-close>ยกเลิก</button>
+          <button type="button" class="shop-btn-confirm" data-shop-modal-confirm>ยืนยันการซื้อ</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHistoryModalHtml(now: Date): string {
+  if (!showHistoryModal) return '';
+  const history = shopManager.getPurchaseHistory(now);
+  const tabLabels: Record<ShopTabId, string> = {
+    supply: 'เสบียง',
+    premium: 'พรีเมียม',
+    black_market: 'ตลาดมืด',
+    bundles: 'ชุดคุ้มค่า',
+  };
+
+  const rowsHtml =
+    history.length === 0
+      ? '<div class="shop-history-empty">ยังไม่มีประวัติการซื้อสินค้า</div>'
+      : history
+          .map((rec) => {
+            const dt = new Date(rec.timestamp);
+            const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+            return `
+              <div class="shop-history-row">
+                <span class="shop-history-tab">${tabLabels[rec.tab] || rec.tab}</span>
+                <span class="shop-history-name">${escapeHtml(rec.itemName)}</span>
+                <span class="shop-history-cost">${renderCurrencyBadge(rec.currency, rec.cost)}</span>
+                <span class="shop-history-time">${timeStr}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+  return `
+    <div class="shop-modal-backdrop" data-shop-history-close>
+      <div class="shop-modal-card" onclick="event.stopPropagation()">
+        <div class="shop-modal-header">
+          <h3>🧾 ประวัติการซื้อล่าสุด (20 รายการ)</h3>
+          <button type="button" class="shop-modal-x" data-shop-history-close>✕</button>
+        </div>
+        <div class="shop-history-list">${rowsHtml}</div>
+        <div class="shop-modal-footer">
+          <button type="button" class="shop-btn-cancel" data-shop-history-close>ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+export function renderShopViewHtml(now: Date = new Date()): string {
+  shopManager.ensureReset(now);
+  const inv = saveManager.getData().inventory;
+  const rankInfo = shopManager.getShopRankInfo();
+  const countdowns = shopManager.getResetCountdowns(now);
+  const rec = shopManager.getSmartRecommendation(now);
+  const bmState = shopManager.getBlackMarketState(now);
+  const unsoldBmCount = bmState.isUnlocked ? bmState.slots.filter((s) => !s.sold).length : 0;
+
+  let bodyHtml = '';
+  if (activeShopTab === 'black_market') {
+    bodyHtml = renderBlackMarketTabHtml(now);
+  } else {
+    const items = shopManager.getCatalogForTab(activeShopTab, now);
+    bodyHtml = `<div class="shop-grid">${items.map((item) => renderCatalogCardHtml(item, rankInfo.rank, now)).join('')}</div>`;
+  }
+
+  return `
+    <section class="shop-page">
+      <div class="shop-hero-header">
+        <div class="shop-hero-left">
+          <div class="shop-title-row">
+            <h2>🏪 ร้านค้าแห่งอาณาจักร</h2>
+            <span class="shop-rank-badge" title="${escapeHtml(rankInfo.nextRankSummary || 'ปลดล็อกร้านค้าระดับสูงสุดแล้ว')}">
+              ⭐ ${escapeHtml(rankInfo.title)}
+            </span>
+          </div>
+          <div class="shop-reset-row">
+            <span>🔄 รีเซ็ตรายวัน: <strong>${countdowns.dailyText}</strong></span>
+            <span>📅 รีเซ็ตรายสัปดาห์: <strong>${countdowns.weeklyText}</strong></span>
+            ${
+              rankInfo.nextRankChapter
+                ? `<span class="shop-rank-next">🎯 ผ่านบท ${rankInfo.nextRankChapter}: ${escapeHtml(rankInfo.nextRankSummary || '')}</span>`
+                : '<span class="shop-rank-next">👑 ปลดล็อกทุกระดับแล้ว (ลิมิตสินค้าทอง ×2)</span>'
+            }
+          </div>
+        </div>
+        <div class="shop-hero-right">
+          <div class="shop-wallet-pills">
+            <span class="shop-wallet-pill gold">${renderResourceIconHtml('gold', '🪙', 'shop-cur-icon')} <strong>${(inv.gold || 0).toLocaleString()}</strong></span>
+            <span class="shop-wallet-pill crystals">${renderResourceIconHtml('crystals', '💎', 'shop-cur-icon')} <strong>${(inv.crystals || 0).toLocaleString()}</strong></span>
+            <span class="shop-wallet-pill ticket" title="ตั๋วเพิ่มรอบดันเจี้ยนในคลัง">${renderResourceIconHtml('dungeon_ticket', '🎟️', 'shop-cur-icon')} <strong>${inv.dungeonTickets || 0}</strong></span>
+            <span class="shop-wallet-pill ticket" title="ตั๋วล้างด่านเนื้อเรื่องในคลัง (ซื้อเพิ่มได้วันละ 2 ใบในแท็บพรีเมียม)">${renderResourceIconHtml('campaign_sweep_ticket', '⚡', 'shop-cur-icon')} <strong>${inv.campaignSweepTickets || 0}</strong></span>
+          </div>
+          <button type="button" class="shop-history-btn" data-shop-open-history>🧾 ประวัติการซื้อ</button>
+        </div>
+      </div>
+
+      ${
+        rec
+          ? `
+            <div class="shop-rec-banner">
+              <span class="shop-rec-icon">${rec.icon}</span>
+              <span class="shop-rec-text"><strong>แนะนำสำหรับคุณ:</strong> ${escapeHtml(rec.reason)}</span>
+              ${
+                rec.tab !== activeShopTab
+                  ? `<button type="button" class="shop-rec-jump" data-shop-tab="${rec.tab}">ไปดูเลย →</button>`
+                  : ''
+              }
+            </div>
+          `
+          : ''
+      }
+
+      <div class="shop-layout">
+        <aside class="shop-tabs" role="tablist" aria-label="หมวดหมู่ร้านค้า">
+          <div class="shop-side-title">หมวดหมู่</div>
+          <button type="button" class="shop-tab-btn${activeShopTab === 'supply' ? ' active' : ''}" data-shop-tab="supply">
+            <span class="shop-tab-icon">🪙</span>
+            <span class="shop-tab-text">
+              <span class="shop-tab-label">ร้านเสบียง</span>
+              <span class="shop-tab-sub">ทอง • รายวัน</span>
+            </span>
+          </button>
+          <button type="button" class="shop-tab-btn${activeShopTab === 'premium' ? ' active' : ''}" data-shop-tab="premium">
+            <span class="shop-tab-icon">💎</span>
+            <span class="shop-tab-text">
+              <span class="shop-tab-label">ร้านพรีเมียม</span>
+              <span class="shop-tab-sub">คริสตัล • รายสัปดาห์</span>
+            </span>
+          </button>
+          <button type="button" class="shop-tab-btn${activeShopTab === 'black_market' ? ' active' : ''}" data-shop-tab="black_market">
+            <span class="shop-tab-icon">🎲</span>
+            <span class="shop-tab-text">
+              <span class="shop-tab-label">ตลาดมืด</span>
+              <span class="shop-tab-sub">${bmState.isUnlocked ? `ลด 20–40% (${unsoldBmCount}/6)` : '🔒 บท 3'}</span>
+            </span>
+          </button>
+          <button type="button" class="shop-tab-btn${activeShopTab === 'bundles' ? ' active' : ''}" data-shop-tab="bundles">
+            <span class="shop-tab-icon">🎁</span>
+            <span class="shop-tab-text">
+              <span class="shop-tab-label">ชุดคุ้มค่า</span>
+              <span class="shop-tab-sub">ประหยัดสูงสุด</span>
+            </span>
+          </button>
+        </aside>
+
+        <div class="shop-body">
+          ${bodyHtml}
+        </div>
+      </div>
+
+      ${renderPendingModalHtml()}
+      ${renderHistoryModalHtml(now)}
+    </section>
+  `;
+}
+
+export function bindShopViewEvents(container: HTMLElement, onUpdate: () => void): void {
+  // เปลี่ยนแท็บ
+  container.querySelectorAll<HTMLButtonElement>('[data-shop-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.shopTab as ShopTabId | undefined;
+      if (next && next !== activeShopTab) {
+        activeShopTab = next;
+        pendingModal = null;
+        onUpdate();
+      }
+    });
+  });
+
+  // เปิด/ปิดประวัติการซื้อ
+  container.querySelector('[data-shop-open-history]')?.addEventListener('click', () => {
+    showHistoryModal = true;
+    onUpdate();
+  });
+  container.querySelectorAll('[data-shop-history-close]').forEach((el) => {
+    el.addEventListener('click', () => {
+      showHistoryModal = false;
+      onUpdate();
+    });
+  });
+
+  // ซื้อสินค้าจากแท็บ supply / premium / bundles
+  container.querySelectorAll<HTMLButtonElement>('[data-shop-buy-catalog]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const itemId = btn.dataset.shopBuyCatalog;
+      if (!itemId) return;
+      const now = new Date();
+      const all = [
+        ...shopManager.getCatalogForTab('supply', now),
+        ...shopManager.getCatalogForTab('premium', now),
+        ...shopManager.getCatalogForTab('bundles', now),
+      ];
+      const item = all.find((i) => i.id === itemId);
+      if (!item) return;
+
+      if (item.selectableKind) {
+        const opts = shopManager.getSelectableOptions(item.selectableKind);
+        pendingModal = {
+          mode: 'choose',
+          kind: 'catalog',
+          itemId: item.id,
+          title: item.name,
+          description: item.description,
+          currency: item.currency,
+          price: item.price,
+          selectableKind: item.selectableKind,
+          selectedChoiceId: opts[0]?.id,
+          searchQuery: '',
+        };
+        onUpdate();
+        return;
+      }
+
+      if (shopManager.requiresConfirmation(item.currency, item.price)) {
+        pendingModal = {
+          mode: 'confirm',
+          kind: 'catalog',
+          itemId: item.id,
+          title: item.name,
+          description: item.description,
+          currency: item.currency,
+          price: item.price,
+        };
+        onUpdate();
+        return;
+      }
+
+      const res = shopManager.purchaseCatalogItem(item.id);
+      showToast(res.message, res.success ? 'success' : 'error');
+      onUpdate();
+    });
+  });
+
+  // ซื้อสินค้าจากตลาดมืด
+  container.querySelectorAll<HTMLButtonElement>('[data-shop-buy-bm]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.shopBuyBm);
+      if (Number.isNaN(idx)) return;
+      const slot = shopManager.getBlackMarketState().slots.find((s) => s.slotIndex === idx);
+      if (!slot || slot.sold) return;
+
+      if (shopManager.requiresConfirmation(slot.currency, slot.price)) {
+        pendingModal = {
+          mode: 'confirm',
+          kind: 'black_market',
+          slotIndex: idx,
+          title: `${slot.itemName} (ลด ${slot.discountPct}%)`,
+          description: slot.description,
+          currency: slot.currency,
+          price: slot.price,
+        };
+        onUpdate();
+        return;
+      }
+
+      const res = shopManager.purchaseBlackMarketSlot(idx);
+      showToast(res.message, res.success ? 'success' : 'error');
+      onUpdate();
+    });
+  });
+
+  // รีเฟรชตลาดมืด
+  container.querySelector('[data-shop-bm-refresh]')?.addEventListener('click', () => {
+    const res = shopManager.refreshBlackMarket();
+    showToast(res.message, res.success ? 'info' : 'error');
+    onUpdate();
+  });
+
+  // Modal เลือกตัวเลือก / ยืนยันการซื้อ
+  container.querySelectorAll('[data-shop-modal-close]').forEach((el) => {
+    el.addEventListener('click', () => {
+      pendingModal = null;
+      onUpdate();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-shop-pick-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!pendingModal) return;
+      pendingModal.selectedChoiceId = btn.dataset.shopPickChoice;
+      onUpdate();
+    });
+  });
+
+  const searchInput = container.querySelector<HTMLInputElement>('[data-shop-choice-search]');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      if (!pendingModal) return;
+      pendingModal.searchQuery = searchInput.value;
+      onUpdate();
+      const reopened = container.querySelector<HTMLInputElement>('[data-shop-choice-search]');
+      if (reopened) {
+        reopened.focus();
+        reopened.setSelectionRange(reopened.value.length, reopened.value.length);
+      }
+    });
+  }
+
+  container.querySelector('[data-shop-modal-confirm]')?.addEventListener('click', () => {
+    if (!pendingModal) return;
+    const modal = pendingModal;
+    pendingModal = null;
+
+    if (modal.kind === 'black_market' && modal.slotIndex !== undefined) {
+      const res = shopManager.purchaseBlackMarketSlot(modal.slotIndex);
+      showToast(res.message, res.success ? 'success' : 'error');
+    } else if (modal.itemId) {
+      const res = shopManager.purchaseCatalogItem(modal.itemId, { choiceId: modal.selectedChoiceId });
+      showToast(res.message, res.success ? 'success' : 'error');
+    }
+    onUpdate();
+  });
+}
+

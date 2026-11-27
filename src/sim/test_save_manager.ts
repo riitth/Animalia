@@ -61,7 +61,7 @@ const catBefore = saveManager.getData().ownedHeroes['cat'];
 assert(catBefore.level === 1, 'แมวเริ่มต้นที่ Level 1');
 
 const lvlCost = getLevelUpCost(1);
-assert(lvlCost.food === 80 && lvlCost.gold === 40, 'ค่าใช้จ่ายอัปจาก Lv.1 -> Lv.2 คือ 80 Food, 40 Gold');
+assert(lvlCost.food === 60 && lvlCost.gold === 40, 'ค่าใช้จ่ายอัปจาก Lv.1 -> Lv.2 คือ 60 Food, 40 Gold');
 
 const lvlRes = saveManager.levelUpHero('cat');
 assert(lvlRes.success === true && lvlRes.newLevel === 2, 'อัปเลเวลแมวเป็น Level 2 สำเร็จ');

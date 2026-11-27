@@ -1,0 +1,69 @@
+/* ============================================================================
+ * ANIMALIA — COZY SMOOTH POP FANTASY DESIGN SYSTEM (LIGHT STORYBOOK TOKENS)
+ * Phase 1: Global Palette, Typography, Radii, Tactile Shadows & Spring Motion
+ * ============================================================================ */
+
+:root {
+  /* --- Legacy Core Tokens Mapped to Light Cozy Storybook Palette --- */
+  --bg-dark: #faf3e8;
+  --bg-panel: #fffdf8;
+  --bg-card: #f8efe1;
+  --border-warm: #e4d1b9;
+  --text-main: #3d281e;
+  --text-muted: #7f685b;
+  --accent-gold: #df8b12;
+  --accent-green: #27ae6a;
+  --accent-red: #e25252;
+  --accent-blue: #2d9cdb;
+
+  /* --- Typography --- */
+  --font-game-ui: 'Nunito', 'Prompt', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-game-display: 'Fredoka', 'Prompt', 'Nunito', sans-serif;
+  --font-game-num: 'Fredoka', 'Nunito', monospace;
+
+  /* --- Cozy Surface Layers --- */
+  --cozy-canvas: #faf3e8;
+  --cozy-surface-elevated: #fffdf9;
+  --cozy-surface-soft: #fcf6ec;
+  --cozy-surface-inset: #f4e8d7;
+  --cozy-surface-glass: rgba(255, 252, 246, 0.86);
+
+  /* --- Cozy Borders & Highlights --- */
+  --cozy-border-soft: #eadbc8;
+  --cozy-border-strong: #d8be9e;
+  --cozy-border-gold: #f0b650;
+  --cozy-highlight-top: inset 0 2px 0 rgba(255, 255, 255, 0.85);
+
+  /* --- Pop Fantasy Accents --- */
+  --pop-honey: #ffb830;
+  --pop-honey-deep: #d9820b;
+  --pop-mint: #3ecf8e;
+  --pop-mint-deep: #1e9e66;
+  --pop-sky: #4cc9f0;
+  --pop-sky-deep: #248ec2;
+  --pop-coral: #ff6b7a;
+  --pop-coral-deep: #d64052;
+  --pop-plum: #a66efa;
+  --pop-plum-deep: #7a44cc;
+
+  /* --- Rounded Radii --- */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* --- Warm Cocoa Shadows & Tactile 3D Cushion --- */
+  --shadow-cozy-sm: 0 3px 10px rgba(74, 48, 30, 0.07), 0 1px 2px rgba(74, 48, 30, 0.05);
+  --shadow-cozy-md: 0 8px 24px rgba(74, 48, 30, 0.09), 0 2px 6px rgba(74, 48, 30, 0.05);
+  --shadow-cozy-lg: 0 16px 40px rgba(74, 48, 30, 0.14), 0 4px 12px rgba(74, 48, 30, 0.06);
+
+  --shadow-btn-neutral: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 3px 0 #d5c1a9, 0 5px 12px rgba(74, 48, 30, 0.08);
+  --shadow-btn-primary: inset 0 2px 0 rgba(255, 250, 220, 0.65), 0 4px 0 #c96a08, 0 8px 18px rgba(223, 139, 18, 0.28);
+  --shadow-btn-green: inset 0 2px 0 rgba(230, 255, 242, 0.55), 0 4px 0 #1b8755, 0 8px 18px rgba(39, 174, 106, 0.25);
+
+  /* --- Smooth & Spring Motion --- */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+

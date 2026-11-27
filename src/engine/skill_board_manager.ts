@@ -8,10 +8,122 @@
 
 import skillsData from '../data/skills.json' with { type: 'json' };
 import elementsData from '../data/elements.json' with { type: 'json' };
+import heroesData from '../data/heroes.json' with { type: 'json' };
 import { saveManager, SkillPreset } from './save_manager';
 import { getSkillBranch, MAX_SKILLS_PER_BRANCH } from './combat';
 
+export interface HeroMetaDef {
+  id: string;
+  name: string;
+  element: string;
+  role?: string;
+  archetype?: string;
+  defaultSkills?: string[];
+}
+
+const HERO_MAP = new Map<string, HeroMetaDef>((heroesData as any).heroes.map((h: any) => [h.id, h]));
+
 export type SkillTier = 'S' | 'M' | 'L' | 'AOE';
+
+export interface AutoEquipSkillsOptions {
+  forceRebuild?: boolean;
+}
+
+export interface AutoEquipSkillsResult {
+  success: boolean;
+  changed: boolean;
+  equippedSkills: string[];
+  newlyEquippedCount: number;
+  replacedCount: number;
+  message: string;
+  error?: string;
+}
+
+/**
+ * คำนวณคะแนนความเหมาะสมของสกิลสำหรับฮีโร่/สัตว์เลี้ยงแต่ละตัว (Priority Scoring Engine)
+ * เกณฑ์การคิดคะแนน:
+ * 1. ธาตุตรงกับสัตว์เลี้ยง: +50 คะแนน (ได้รับโบนัสโอกาสออกสกิล ×1.2 ในการรบจริง)
+ * 2. เลเวลของสกิล: +10 คะแนนต่อเลเวล (Lv.1 - Lv.5)
+ * 3. ระดับ Tier: L = +30, M = +20, S = +10
+ * 4. Role & Archetype Synergy: +15 คะแนน (สายโจมตีชอบดาเมจ/คริ/พิษ/เผาไหม้, แทงค์ชอบเกราะ/ฟื้นฟู/ดิน)
+ */
+export function computeSkillScoreForHero(
+  sk: SkillBoardItem,
+  heroMeta: { element: string; role?: string; archetype?: string },
+  skillLevel: number
+): number {
+  let score = 0;
+
+  // 1. ธาตุตรงกับสัตว์เลี้ยง (+50 คะแนน)
+  if (sk.element === heroMeta.element) {
+    score += 50;
+  }
+
+  // 2. ระดับเลเวลของสกิล (+10 คะแนน ต่อเลเวล Lv.1 - Lv.5)
+  score += Math.max(1, skillLevel) * 10;
+
+  // 3. ระดับ Tier ของสกิล (Tier L: 30, Tier M: 20, Tier S: 10)
+  if (sk.tier === 'L') score += 30;
+  else if (sk.tier === 'M') score += 20;
+  else score += 10;
+
+  // 4. Role & Archetype Synergy (+15 คะแนน)
+  const role = (heroMeta.role || '').toLowerCase();
+  const desc = (sk.description || '').toLowerCase();
+  const branch = (sk.branch || '').toLowerCase();
+
+  if (role === 'striker' || role === 'assassin') {
+    // สายโจมตี/ลอบสังหาร: เน้นดาเมจสูง, คริติคอล, ติดสถานะเผาไหม้/พิษ/เลือดออก หรือสายกายภาพ (martial)
+    if (sk.damageMult >= 1.8) score += 10;
+    if (
+      desc.includes('เผาไหม้') ||
+      desc.includes('พิษ') ||
+      desc.includes('เลือดออก') ||
+      desc.includes('คริติคอล') ||
+      branch === 'martial'
+    ) {
+      score += 5;
+    }
+  } else if (role === 'tank') {
+    // สายป้องกัน/แทงค์: เน้นโล่, เกราะ, ยั่วยุ, ต้านทาน, ฟื้นฟู, ธาตุดิน หรือสายเวชศาสตร์ (medical)
+    if (
+      desc.includes('เกราะ') ||
+      desc.includes('ป้องกัน') ||
+      desc.includes('ลดดาเมจ') ||
+      desc.includes('ต้านทาน') ||
+      branch === 'medical' ||
+      sk.element === 'earth'
+    ) {
+      score += 15;
+    }
+  } else if (role === 'controller') {
+    // สายควบคุม: เน้น CC, มึนงง, แช่แข็ง, ใบ้, ลด SP หรือสายเล่ห์เหลี่ยม (trick/secret)
+    if (
+      desc.includes('มึนงง') ||
+      desc.includes('แช่แข็ง') ||
+      desc.includes('ใบ้') ||
+      desc.includes('ลด sp') ||
+      branch === 'trick' ||
+      branch === 'secret'
+    ) {
+      score += 15;
+    }
+  } else if (role === 'supporter') {
+    // สายซัพพอร์ต: เน้นฮีลฟื้นฟู, บัฟทีม, เพิ่ม SP, ล้างสถานะ หรือสายเวชศาสตร์ (medical)
+    if (
+      desc.includes('ฟื้นฟู') ||
+      desc.includes('เพิ่ม sp') ||
+      desc.includes('ชำระล้าง') ||
+      desc.includes('บัฟ') ||
+      branch === 'medical' ||
+      branch === 'catalyst'
+    ) {
+      score += 15;
+    }
+  }
+
+  return score;
+}
 
 export interface SkillBoardItem {
   id: string;
@@ -30,11 +142,15 @@ export interface SkillBoardItem {
     books: number;
     crystals: number;
   };
-  levelUpCost: {
-    books: number;
-    gold: number;
-  } | null;
+  levelUpCost: SkillLevelUpCost | null;
   prerequisiteSkillId?: string;
+}
+
+export interface SkillLevelUpCost {
+  books: number;
+  gold: number;
+  stones: number;
+  stoneElement: string | null;
 }
 
 export interface SkillRow {
@@ -88,14 +204,120 @@ export const SKILL_UNLOCK_COSTS: Record<SkillTier, { gold: number; books: number
 };
 
 // สูตรค่าใช้จ่ายการอัปเลเวลสกิล (Lv.1 -> Lv.5)
-export const SKILL_LEVEL_UP_COSTS: Record<number, { books: number; gold: number }> = {
-  2: { books: 1, gold: 150 },
-  3: { books: 2, gold: 300 },
-  4: { books: 3, gold: 500 },
-  5: { books: 5, gold: 1000 },
+// สมดุลหินธาตุ (สัดส่วน 1:1 กับคัมภีร์ = 1 -> 2 -> 3 -> 5 ก้อน, รวม 11 ก้อนสำหรับ Lv.5 เทียบอัตราเฉลี่ยดรอป ~0.65 ก้อน/ด่าน):
+// - Lv.1 -> Lv.2 (+5%): 1 คัมภีร์, 150 Gold, 1 หินธาตุ
+// - Lv.2 -> Lv.3 (+5%): 2 คัมภีร์, 300 Gold, 2 หินธาตุ (รวม 3 ก้อน ตรงกับหินธาตุเริ่มต้นของฮีโร่เริ่มต้น)
+// - Lv.3 -> Lv.4 (+5%): 3 คัมภีร์, 500 Gold, 3 หินธาตุ (เทียบเท่าค่าปลดแถวธาตุ)
+// - Lv.4 -> Lv.5 (+10% Max): 5 คัมภีร์, 1,000 Gold, 5 หินธาตุ
+export const SKILL_LEVEL_UP_COSTS: Record<number, { books: number; gold: number; stones: number }> = {
+  2: { books: 1, gold: 150, stones: 1 },
+  3: { books: 2, gold: 300, stones: 2 },
+  4: { books: 3, gold: 500, stones: 3 },
+  5: { books: 5, gold: 1000, stones: 5 },
 };
 
+export interface ElementStoneMeta {
+  id: string;
+  name: string;
+  icon: string;
+  label: string;
+}
+
+const ELEMENT_STONE_INFO_MAP = new Map<string, ElementStoneMeta>([
+  ...((elementsData as { elements: Array<{ id: string; name: string; icon: string }> }).elements || []).map(el => [
+    el.id,
+    { id: el.id, name: el.name, icon: el.icon, label: `หินธาตุ${el.name}` },
+  ] as const),
+  ['neutral', { id: 'neutral', name: 'ไร้ธาตุ', icon: '⚪', label: 'หินไร้ธาตุ' }],
+]);
+
+/**
+ * ดึงข้อมูลชื่อ ไอคอน และฉลากแสดงผลของหินธาตุแต่ละชนิด (รวมถึงหินไร้ธาตุ)
+ */
+export function getElementStoneMeta(elementId: string): ElementStoneMeta {
+  return ELEMENT_STONE_INFO_MAP.get(elementId) || {
+    id: elementId,
+    name: elementId,
+    icon: '💎',
+    label: `หินธาตุ${elementId}`,
+  };
+}
+
+/**
+ * คำนวณค่าใช้จ่ายในการอัปเลเวลสกิลสำหรับสกิลเป้าหมาย (สกิลธาตุใช้หินธาตุประจำธาตุ, สายไร้ธาตุใช้หินไร้ธาตุ)
+ */
+export function getSkillLevelUpCostForSkill(element: string, targetLevel: number): SkillLevelUpCost | null {
+  const baseCost = SKILL_LEVEL_UP_COSTS[targetLevel];
+  if (!baseCost) return null;
+  const stoneElement = element && element !== 'neutral' ? element : 'neutral';
+  return {
+    books: baseCost.books,
+    gold: baseCost.gold,
+    stones: baseCost.stones,
+    stoneElement,
+  };
+}
+
+export interface SkillBoardUnlockNoticeSummary {
+  unlockableSkillCount: number;
+  unlockableRowCount: number;
+  levelUpReadySkillCount: number;
+  totalUnlockableCount: number;
+  unlockableSkillIds: string[];
+  unlockableRowIds: string[];
+  levelUpReadySkillIds: string[];
+}
+
 export class SkillBoardManager {
+  /**
+   * สรุปจำนวนสกิลและแถวสายวิชาที่พร้อมปลดล็อคหรืออัปเลเวลได้ทันทีในขณะนี้ (ไม่นับสกิลซ้ำข้ามแถว)
+   */
+  public getUnlockableNotificationSummary(): SkillBoardUnlockNoticeSummary {
+    const unlockableSkillIds: string[] = [];
+    const unlockableRowIds: string[] = [];
+    const levelUpReadySkillIds: string[] = [];
+    const seenSkillIds = new Set<string>();
+    const seenLevelUpSkillIds = new Set<string>();
+    const seenRowIds = new Set<string>();
+
+    for (const row of this.getAllRows()) {
+      if (!row.isUnlocked) {
+        if (!seenRowIds.has(row.elementId) && this.canUnlockRow(row.elementId).canUnlock) {
+          seenRowIds.add(row.elementId);
+          unlockableRowIds.push(row.elementId);
+        }
+        continue;
+      }
+
+      for (const sk of row.skills) {
+        if (!sk.isUnlocked) {
+          if (!seenSkillIds.has(sk.id) && this.canUnlockSkill(sk.id).canUnlock) {
+            seenSkillIds.add(sk.id);
+            unlockableSkillIds.push(sk.id);
+          }
+        } else if (sk.level < 5) {
+          if (!seenLevelUpSkillIds.has(sk.id) && this.canLevelUpSkill(sk.id).canLevelUp) {
+            seenLevelUpSkillIds.add(sk.id);
+            levelUpReadySkillIds.push(sk.id);
+          }
+        }
+      }
+    }
+
+    const unlockableSkillCount = unlockableSkillIds.length;
+    const unlockableRowCount = unlockableRowIds.length;
+    const levelUpReadySkillCount = levelUpReadySkillIds.length;
+    return {
+      unlockableSkillCount,
+      unlockableRowCount,
+      levelUpReadySkillCount,
+      totalUnlockableCount: unlockableSkillCount + unlockableRowCount + levelUpReadySkillCount,
+      unlockableSkillIds,
+      unlockableRowIds,
+      levelUpReadySkillIds,
+    };
+  }
+
   /**
    * ดึงแถวสกิลทั้งหมด (11 แถวธาตุ + 5 แถวสายวิชาไร้ธาตุ = 16 แถว)
    */
@@ -214,7 +436,9 @@ export class SkillBoardManager {
 
     const unlockCost = SKILL_UNLOCK_COSTS[tier];
     const nextLevel = level < 5 ? level + 1 : 0;
-    const levelUpCost = isUnlocked && nextLevel > 1 ? SKILL_LEVEL_UP_COSTS[nextLevel] : null;
+    const levelUpCost = isUnlocked && nextLevel > 1
+      ? getSkillLevelUpCostForSkill(rawSkill.element, nextLevel)
+      : null;
 
     // คำนวณสกิลที่เป็นเงื่อนไขเบื้องต้น (Prerequisite)
     let prerequisiteSkillId: string | undefined;
@@ -328,12 +552,12 @@ export class SkillBoardManager {
   }
 
   /**
-   * ตรวจสอบว่าสามารถอัปเลเวลสกิลได้หรือไม่
+   * ตรวจสอบว่าสามารถอัปเลเวลสกิลได้หรือไม่ (คัมภีร์ + Gold + หินธาตุสำหรับสกิลสายธาตุ)
    */
   public canLevelUpSkill(skillId: string): {
     canLevelUp: boolean;
     reason?: string;
-    cost?: { books: number; gold: number };
+    cost?: SkillLevelUpCost;
   } {
     const skill = this.getSkill(skillId);
     if (!skill) return { canLevelUp: false, reason: 'ไม่พบสกิลในระบบ' };
@@ -341,7 +565,7 @@ export class SkillBoardManager {
     if (skill.level >= 5) return { canLevelUp: false, reason: 'สกิลถึงระดับเลเวลสูงสุด (Lv.5) แล้ว' };
 
     const nextLevel = skill.level + 1;
-    const cost = SKILL_LEVEL_UP_COSTS[nextLevel];
+    const cost = getSkillLevelUpCostForSkill(skill.element, nextLevel);
     if (!cost) return { canLevelUp: false, reason: 'ไม่พบข้อมูลค่าใช้จ่าย' };
 
     const save = saveManager.getData();
@@ -362,6 +586,18 @@ export class SkillBoardManager {
       };
     }
 
+    if (cost.stones > 0 && cost.stoneElement) {
+      const currentStones = save.inventory.elementStones?.[cost.stoneElement] || 0;
+      if (currentStones < cost.stones) {
+        const stMeta = getElementStoneMeta(cost.stoneElement);
+        return {
+          canLevelUp: false,
+          reason: `ต้องการ${stMeta.icon} ${stMeta.label} ${cost.stones} ก้อน (มี ${currentStones} ก้อน)`,
+          cost,
+        };
+      }
+    }
+
     return { canLevelUp: true, cost };
   }
 
@@ -376,7 +612,14 @@ export class SkillBoardManager {
 
     const save = saveManager.getData();
     save.inventory.gold -= check.cost.gold;
-    save.inventory.skillBooks[skillId] -= check.cost.books;
+    save.inventory.skillBooks[skillId] = Math.max(0, (save.inventory.skillBooks[skillId] || 0) - check.cost.books);
+    if (check.cost.stones > 0 && check.cost.stoneElement) {
+      save.inventory.elementStones = save.inventory.elementStones || {};
+      save.inventory.elementStones[check.cost.stoneElement] = Math.max(
+        0,
+        (save.inventory.elementStones[check.cost.stoneElement] || 0) - check.cost.stones
+      );
+    }
 
     const currentLevel = save.skillLevels[skillId] || 1;
     const newLevel = currentLevel + 1;
@@ -649,6 +892,242 @@ export class SkillBoardManager {
   }
 
   // ==========================================
+  // ระบบจัดเรียงสกิลอัตโนมัติ (Smart Auto-Equip Engine)
+  // ==========================================
+
+  /**
+   * จัดเรียงและติดตั้งสกิล 4 ช่องอัตโนมัติสำหรับสัตว์เลี้ยง (Smart Auto-Equip Engine)
+   * คัดเลือกสกิลที่ดีที่สุดจากคลังที่ปลดล็อกแล้ว โดยคำนึงถึง:
+   * 1. กฎกติกา: ปลดล็อกแล้ว, ห้ามซ้ำ, ธาตุ/สายวิชาละไม่เกิน 2 ท่า (MAX_SKILLS_PER_BRANCH = 2)
+   * 2. ความเข้ากันได้: ธาตุตรง (+โบนัสโอกาสออกสกิล ×1.2), เลเวลสกิล (Lv.1-5), Tier (S/M/L), Role Synergy
+   * 3. การเติมเต็มช่องว่าง (Fill Empty Slots) หรือการอัปเกรดเป็นชุดที่ดีกว่า
+   */
+  public autoEquipSkills(
+    heroId: string,
+    options?: AutoEquipSkillsOptions
+  ): AutoEquipSkillsResult {
+    const save = saveManager.getData();
+    const hero = save.ownedHeroes[heroId];
+    if (!hero) {
+      return {
+        success: false,
+        changed: false,
+        equippedSkills: [],
+        newlyEquippedCount: 0,
+        replacedCount: 0,
+        message: `ไม่พบสัตว์เลี้ยง [${heroId}] ในคลังครอบครอง`,
+        error: 'HERO_NOT_FOUND',
+      };
+    }
+
+    const unlockedSkillIds = (save.unlockedSkills || []).filter(id => Boolean(this.getSkill(id)));
+    if (unlockedSkillIds.length === 0) {
+      return {
+        success: false,
+        changed: false,
+        equippedSkills: [...(hero.customSkills || [])],
+        newlyEquippedCount: 0,
+        replacedCount: 0,
+        message: 'ยังไม่มีสกิลที่ปลดล็อกในบัญชีของคุณ',
+        error: 'NO_UNLOCKED_SKILLS',
+      };
+    }
+
+    const heroMeta: HeroMetaDef = HERO_MAP.get(heroId) || {
+      id: heroId,
+      name: heroId,
+      element: 'neutral',
+      role: 'Striker',
+      archetype: 'ATK',
+    };
+
+    // 4 ช่องปัจจุบันของฮีโร่
+    const currentSlots: string[] = [
+      hero.customSkills?.[0] || '',
+      hero.customSkills?.[1] || '',
+      hero.customSkills?.[2] || '',
+      hero.customSkills?.[3] || '',
+    ];
+    const currentFilledCount = currentSlots.filter(Boolean).length;
+
+    // คำนวณคะแนนของสกิลที่ปลดล็อกแล้วทั้งหมด
+    const candidateList = unlockedSkillIds.map(skId => {
+      const sk = this.getSkill(skId)!;
+      const level = saveManager.getSkillLevel(skId);
+      const score = computeSkillScoreForHero(sk, heroMeta, level);
+      return { sk, level, score };
+    });
+    // เรียงลำดับตามคะแนนความเหมาะสมสูงสุดลงมา
+    candidateList.sort((a, b) => b.score - a.score);
+
+    // ฟังก์ชันช่วยเลือกสกิลที่เหมาะสมที่สุดตามกฎ MAX_SKILLS_PER_BRANCH = 2
+    const pickOptimalSkills = (maxCount = 4): string[] => {
+      const chosen: string[] = [];
+      const branchCounts = new Map<string, number>();
+
+      for (const item of candidateList) {
+        if (chosen.length >= maxCount) break;
+        const branch = item.sk.branch;
+        const count = branchCounts.get(branch) || 0;
+        if (count < MAX_SKILLS_PER_BRANCH) {
+          chosen.push(item.sk.id);
+          branchCounts.set(branch, count + 1);
+        }
+      }
+      return chosen;
+    };
+
+    let targetSlots: string[] = [];
+    let newlyEquippedCount = 0;
+    let replacedCount = 0;
+
+    if (options?.forceRebuild) {
+      // โหมดบังคับสร้างใหม่ทั้งหมด (Force Rebuild)
+      const optimal = pickOptimalSkills(4);
+      targetSlots = [
+        optimal[0] || '',
+        optimal[1] || '',
+        optimal[2] || '',
+        optimal[3] || '',
+      ];
+    } else if (currentFilledCount < 4) {
+      // โหมดเติมเต็มช่องว่าง (Fill Empty Slots)
+      // ตรวจสอบและเก็บรักษาช่องที่ใส่สกิลถูกต้องไว้
+      const preservedSlots: string[] = ['', '', '', ''];
+      const seenSkills = new Set<string>();
+      const branchCounts = new Map<string, number>();
+
+      for (let i = 0; i < 4; i++) {
+        const sId = currentSlots[i];
+        if (!sId) continue;
+        const sk = this.getSkill(sId);
+        if (!sk || !unlockedSkillIds.includes(sId) || seenSkills.has(sId)) {
+          // สกิลไม่ถูกต้องหรือซ้ำ จะถูกล้างเพื่อให้เลือกใหม่
+          continue;
+        }
+        const b = sk.branch;
+        const count = branchCounts.get(b) || 0;
+        if (count >= MAX_SKILLS_PER_BRANCH) {
+          // สกิลในสายนี้เกินโควตา จะถูกล้างเพื่อให้เลือกใหม่
+          continue;
+        }
+        branchCounts.set(b, count + 1);
+        seenSkills.add(sId);
+        preservedSlots[i] = sId;
+      }
+
+      // นำ candidate มาเติมใส่ช่องว่าง
+      for (let i = 0; i < 4; i++) {
+        if (!preservedSlots[i]) {
+          const nextCand = candidateList.find(c =>
+            !seenSkills.has(c.sk.id) &&
+            (branchCounts.get(c.sk.branch) || 0) < MAX_SKILLS_PER_BRANCH
+          );
+          if (nextCand) {
+            preservedSlots[i] = nextCand.sk.id;
+            seenSkills.add(nextCand.sk.id);
+            branchCounts.set(nextCand.sk.branch, (branchCounts.get(nextCand.sk.branch) || 0) + 1);
+          }
+        }
+      }
+      targetSlots = preservedSlots;
+    } else {
+      // กรณีใส่ครบ 4 ช่องอยู่แล้ว (currentFilledCount === 4)
+      // คำนวณคะแนนของชุดปัจจุบัน
+      let currentTotalScore = 0;
+      for (const sId of currentSlots) {
+        const item = candidateList.find(c => c.sk.id === sId);
+        currentTotalScore += item ? item.score : 0;
+      }
+
+      const optimal = pickOptimalSkills(4);
+      let optimalTotalScore = 0;
+      for (const sId of optimal) {
+        const item = candidateList.find(c => c.sk.id === sId);
+        optimalTotalScore += item ? item.score : 0;
+      }
+
+      // ถ้าชุดปัจจุบันมีคะแนนเท่ากับหรือมากกว่า optimal แสดงว่าเป็นชุดที่ดีที่สุดแล้ว
+      if (optimalTotalScore <= currentTotalScore) {
+        return {
+          success: true,
+          changed: false,
+          equippedSkills: currentSlots,
+          newlyEquippedCount: 0,
+          replacedCount: 0,
+          message: 'สัตว์เลี้ยงติดตั้งชุดสกิลที่ดีที่สุดครบทั้ง 4 ช่องอยู่แล้ว',
+        };
+      }
+
+      // หากมีชุดที่ดีกว่า ให้อัปเกรดเป็น optimal
+      targetSlots = [
+        optimal[0] || '',
+        optimal[1] || '',
+        optimal[2] || '',
+        optimal[3] || '',
+      ];
+    }
+
+    // คำนวณจำนวนช่องที่เพิ่มใหม่หรือถูกแทนที่
+    for (let i = 0; i < 4; i++) {
+      const oldId = currentSlots[i];
+      const newId = targetSlots[i];
+      if (!oldId && newId) newlyEquippedCount++;
+      else if (oldId && newId && oldId !== newId) replacedCount++;
+    }
+
+    const isChanged = newlyEquippedCount > 0 || replacedCount > 0;
+    if (!isChanged) {
+      return {
+        success: true,
+        changed: false,
+        equippedSkills: currentSlots,
+        newlyEquippedCount: 0,
+        replacedCount: 0,
+        message: 'สัตว์เลี้ยงติดตั้งชุดสกิลที่ดีที่สุดครบทั้ง 4 ช่องอยู่แล้ว',
+      };
+    }
+
+    // บันทึกเข้า SaveData
+    const saveRes = saveManager.setHeroSkills(heroId, targetSlots);
+    if (!saveRes.success) {
+      return {
+        success: false,
+        changed: false,
+        equippedSkills: currentSlots,
+        newlyEquippedCount: 0,
+        replacedCount: 0,
+        message: `บันทึกชุดสกิลไม่สำเร็จ: ${saveRes.error}`,
+        error: saveRes.error,
+      };
+    }
+
+    // ดึงชื่อสกิลเพื่อแสดงผลในข้อความ
+    const activeSkillNames = targetSlots
+      .filter(Boolean)
+      .map(id => this.getSkill(id)?.name || id)
+      .join(', ');
+
+    let msg = '';
+    if (newlyEquippedCount > 0 && replacedCount === 0) {
+      msg = `⚡ ติดตั้งสกิลอัตโนมัติ ${targetSlots.filter(Boolean).length} ช่องสำเร็จ: [${activeSkillNames}]`;
+    } else if (replacedCount > 0 && newlyEquippedCount === 0) {
+      msg = `⚡ อัปเกรดและจัดเรียงสกิลที่ดีกว่า ${replacedCount} ช่องสำเร็จ: [${activeSkillNames}]`;
+    } else {
+      msg = `⚡ จัดเรียงสกิลอัตโนมัติสำเร็จ: [${activeSkillNames}]`;
+    }
+
+    return {
+      success: true,
+      changed: true,
+      equippedSkills: targetSlots,
+      newlyEquippedCount,
+      replacedCount,
+      message: msg,
+    };
+  }
+
+  // ==========================================
   // Helper Methods
   // ==========================================
 
@@ -676,4 +1155,14 @@ export class SkillBoardManager {
 
 // Instance หลักแบบ Singleton
 export const skillBoardManager = new SkillBoardManager();
+
+/**
+ * ฟังก์ชันผู้ช่วยภายนอกสำหรับจัดเรียงและติดตั้งสกิลอัตโนมัติ
+ */
+export function autoEquipHeroSkills(
+  heroId: string,
+  options?: AutoEquipSkillsOptions
+): AutoEquipSkillsResult {
+  return skillBoardManager.autoEquipSkills(heroId, options);
+}
 
