@@ -87,6 +87,7 @@ const CATEGORY_META: Record<AnnouncementCategory, { label: string; icon: string;
 };
 
 const IMAGE_PRESETS: Array<{ label: string; url: string }> = [
+  { label: '🎉 เชิญทดสอบเกม (Playtest)', url: '/assets/announcements/playtest_welcome_banner.jpg' },
   { label: '🏘️ เมืองหลัก Sanctuary', url: '/assets/maps/town_sanctuary_hub.webp' },
   { label: '⚔️ สังเวียน PvP', url: '/assets/backgrounds/pvp_sanctuary_arena.jpg' },
   { label: '🗼 หอคอยท้าทาย', url: '/assets/backgrounds/tower_eclipsed_spire.webp' },
@@ -129,6 +130,56 @@ function datetimeLocalToIso(localVal: string): string | null {
   if (!trimmed) return null;
   const d = new Date(trimmed);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+function isUploadedDataImage(url: string | null | undefined): boolean {
+  return Boolean(url && url.startsWith('data:image/'));
+}
+
+function estimateDataUriKb(dataUri: string): string {
+  const approxBytes = Math.max(0, Math.floor((dataUri.length * 3) / 4));
+  return (approxBytes / 1024).toFixed(0);
+}
+
+/** ย่อและบีบอัดไฟล์รูปภาพที่แอดมินอัปโหลดให้เป็นแบนเนอร์ขนาดเบา (~40-100 KB) พร้อมบันทึกลง Supabase ทันที */
+async function compressBannerImageFileToDataUri(file: File): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้'));
+      el.src = objectUrl;
+    });
+
+    const maxW = 960;
+    const maxH = 540;
+    let targetW = img.naturalWidth || img.width;
+    let targetH = img.naturalHeight || img.height;
+    const ratio = Math.min(1, maxW / Math.max(1, targetW), maxH / Math.max(1, targetH));
+    targetW = Math.max(1, Math.round(targetW * ratio));
+    targetH = Math.max(1, Math.round(targetH * ratio));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('เบราว์เซอร์ไม่รองรับการประมวลผลรูปภาพ');
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    // ลองบีบอัดเป็น WebP ก่อน (ไฟล์เล็กและคมชัดกว่า) ถ้าไม่รองรับสลับเป็น JPEG
+    let dataUri = canvas.toDataURL('image/webp', 0.82);
+    if (!dataUri.startsWith('data:image/webp')) {
+      dataUri = canvas.toDataURL('image/jpeg', 0.82);
+    }
+    // ถ้าไฟล์ยังเกิน 280 KB ลดคุณภาพลงอีกเล็กน้อย
+    if (dataUri.length > 380000) {
+      dataUri = canvas.toDataURL('image/jpeg', 0.7);
+    }
+    return dataUri;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function getAnnouncementRuntimeStatus(item: AdminAnnouncementRecord): { label: string; cls: string } {
@@ -267,8 +318,25 @@ export function renderAdminAnnouncementsPanelHtml(): string {
           </div>
 
           <div class="admin-form-row">
-            <label>🖼️ URL รูปภาพแบนเนอร์ (16:9 แนะนำ หรือเลือกจากภาพในเกมด้านล่าง)</label>
-            <input type="text" name="imageUrl" class="admin-input" value="${esc(d.imageUrl)}" placeholder="/assets/backgrounds/pvp_sanctuary_arena.jpg หรือ https://..." />
+            <label>🖼️ รูปภาพแบนเนอร์ (อัปโหลดจากเครื่อง, ใส่ URL, หรือเลือกจากภาพในเกมด้านล่าง)</label>
+            <div class="admin-pin-input-row">
+              <input
+                type="text"
+                name="imageUrl"
+                class="admin-input"
+                value="${isUploadedDataImage(d.imageUrl) ? '' : esc(d.imageUrl)}"
+                placeholder="${isUploadedDataImage(d.imageUrl) ? `✅ ใช้รูปที่อัปโหลดแล้ว (~${estimateDataUriKb(d.imageUrl)} KB) — วาง URL ใหม่เพื่อแทนที่` : '/assets/announcements/playtest_welcome_banner.jpg หรือ https://...'}"
+              />
+              <label class="btn btn-sm btn-gold admin-file-btn" title="อัปโหลดรูปภาพจากเครื่อง (ย่อและบีบอัดขนาดอัตโนมัติ)">
+                📤 อัปโหลดรูป
+                <input type="file" id="input-ann-upload-image" accept="image/png,image/jpeg,image/webp" hidden />
+              </label>
+            </div>
+            ${
+              isUploadedDataImage(d.imageUrl)
+                ? `<div class="admin-muted-note">✅ <strong>แนบรูปภาพอัปโหลดแล้ว</strong> (~${estimateDataUriKb(d.imageUrl)} KB • ย่อขนาด 16:9 อัตโนมัติพร้อมบันทึกขึ้นเซิร์ฟเวอร์ทันที)</div>`
+                : ''
+            }
             <div class="admin-preset-chips">
               ${IMAGE_PRESETS.map(
                 (p) => `<button type="button" class="btn btn-xs btn-outline-secondary" data-ann-img-preset="${esc(p.url)}">${p.label}</button>`
@@ -405,7 +473,12 @@ function syncDraftFromForm(form: HTMLFormElement): void {
   aState.draft.body = form.querySelector<HTMLTextAreaElement>('[name="body"]')?.value || '';
   aState.draft.category = (form.querySelector<HTMLSelectElement>('[name="category"]')?.value as AnnouncementCategory) || 'news';
   aState.draft.bannerTheme = (form.querySelector<HTMLSelectElement>('[name="bannerTheme"]')?.value as AnnouncementBannerTheme) || 'emerald';
-  aState.draft.imageUrl = form.querySelector<HTMLInputElement>('[name="imageUrl"]')?.value || '';
+  const rawUrlInput = form.querySelector<HTMLInputElement>('[name="imageUrl"]')?.value || '';
+  if (rawUrlInput.trim().length > 0) {
+    aState.draft.imageUrl = rawUrlInput.trim();
+  } else if (!isUploadedDataImage(aState.draft.imageUrl)) {
+    aState.draft.imageUrl = '';
+  }
   aState.draft.imageLinkUrl = form.querySelector<HTMLInputElement>('[name="imageLinkUrl"]')?.value || '';
   aState.draft.actionTab = form.querySelector<HTMLSelectElement>('[name="actionTab"]')?.value || '';
   aState.draft.actionLabel = form.querySelector<HTMLInputElement>('[name="actionLabel"]')?.value || '';
@@ -457,12 +530,35 @@ export function bindAdminAnnouncementsPanelEvents(
     form.querySelectorAll<HTMLButtonElement>('[data-ann-img-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const url = btn.dataset.annImgPreset ?? '';
+        aState.draft.imageUrl = url;
         const input = form.querySelector<HTMLInputElement>('[name="imageUrl"]');
         if (input) {
           input.value = url;
-          updateLivePreviewOnly();
         }
+        opts.onStateChange();
       });
+    });
+
+    const uploadInput = form.querySelector<HTMLInputElement>('#input-ann-upload-image');
+    uploadInput?.addEventListener('change', async () => {
+      const file = uploadInput.files?.[0];
+      if (!file) return;
+      try {
+        if (!file.type.startsWith('image/')) {
+          showToast('⚠️ กรุณาเลือกไฟล์รูปภาพ (.png, .jpg, .webp)', 'error');
+          return;
+        }
+        const dataUri = await compressBannerImageFileToDataUri(file);
+        aState.draft.imageUrl = dataUri;
+        const urlInput = form.querySelector<HTMLInputElement>('[name="imageUrl"]');
+        if (urlInput) urlInput.value = '';
+        showToast(`📤 อัปโหลดและบีบอัดรูปแบนเนอร์แล้ว (~${estimateDataUriKb(dataUri)} KB)`, 'success');
+        opts.onStateChange();
+      } catch (err) {
+        showToast(`❌ ${err instanceof Error ? err.message : 'อัปโหลดรูปไม่สำเร็จ'}`, 'error');
+      } finally {
+        uploadInput.value = '';
+      }
     });
 
     form.addEventListener('submit', async (e) => {
