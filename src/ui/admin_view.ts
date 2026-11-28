@@ -2,11 +2,13 @@
  * Admin Back-Office Console (ระบบจัดการหลังบ้านสำหรับผู้ดูแลระบบ)
  *
  * ศูนย์รวมเครื่องมือหลังบ้านสำหรับแอดมินและผู้พัฒนา:
- * - รหัสผ่านปลดล็อกระดับเซสชัน (sessionStorage) รองรับตัวแปร VITE_ADMIN_PIN
- * - ภาพรวมระบบ (Cloud Save / Online PvP / Sprite & Audio Coverage / Save Inspector)
+ * - ยืนยันตัวตนผ่าน Supabase Server-Side Auth (bcrypt + 12h session token) เมื่อเชื่อมต่อ Supabase
+ *   และรองรับ Fallback รหัสผ่านท้องถิ่น (VITE_ADMIN_PIN) เมื่อรันแบบออฟไลน์
+ * - 📊 ภาพรวมระบบ & เครื่องมือทดสอบแอดมิน (เปลี่ยนรหัสผ่านแอดมิน, สำรองเซฟ, QA Toolkit)
+ * - 👥 ติดตามผู้เล่นทั้ง Email & Guest, ดูเซฟล่าสุด, แบน/ปลดแบน, ส่งของชดเชย & Audit Log
+ * - 📢 จัดการประกาศข่าวสาร & แบนเนอร์ Slideshow ในหน้าเกมเพลย์พร้อม Live Preview
  * - 🎨 สตูดิโอจัดการสไปรต์ (Sprite Studio)
  * - 🎧 สตูดิโอจัดการเสียง (Audio Studio)
- * - 🧪 เครื่องมือทดสอบระบบสำหรับแอดมิน (เสกทรัพยากรทดสอบ, ปลดล็อกด่าน, สำรอง/นำเข้า Save JSON)
  * - 🥊 ทางลัดเข้าสู่สนามประลอง Sandbox
  */
 
@@ -19,6 +21,14 @@ import {
   isCloudSaveConfigured,
   syncCurrentAccountToCloudNow,
 } from '../engine/cloud_save_service';
+import {
+  isAdminBackendConfigured,
+  getStoredAdminToken,
+  clearStoredAdminToken,
+  adminServerLogin,
+  adminServerLogout,
+  adminServerChangePin,
+} from '../engine/admin_service';
 import { ACTIVE_SPRITE_IDS } from './pet_sprites';
 import {
   renderSpriteStudioViewHtml,
@@ -28,9 +38,19 @@ import {
   renderAudioStudioViewHtml,
   bindAudioStudioEvents,
 } from './audio_studio_view';
+import {
+  renderAdminPlayersPanelHtml,
+  bindAdminPlayersPanelEvents,
+  resetAdminPlayersPanelCache,
+} from './admin_players_panel';
+import {
+  renderAdminAnnouncementsPanelHtml,
+  bindAdminAnnouncementsPanelEvents,
+  resetAdminAnnouncementsPanelCache,
+} from './admin_announcements_panel';
 import { showToast } from './toast';
 
-export type AdminSubTab = 'overview' | 'sprites' | 'audio_studio' | 'sandbox';
+export type AdminSubTab = 'overview' | 'players' | 'announcements' | 'sprites' | 'audio_studio' | 'sandbox';
 
 export const ADMIN_SESSION_STORAGE_KEY = 'animalia_admin_session_v1';
 const ADMIN_SUBTAB_STORAGE_KEY = 'animalia_admin_subtab_v1';
@@ -38,17 +58,14 @@ const DEFAULT_DEV_ADMIN_PIN = 'animalia2026';
 
 let activeAdminTab: AdminSubTab = loadStoredAdminSubTab();
 let lastPinError = '';
+let isLoggingIn = false;
 let isCloudSyncingNow = false;
+let isChangingPin = false;
 
-function getExpectedAdminPin(): string {
+function getExpectedLocalAdminPin(): string {
   const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
   const configured = env?.VITE_ADMIN_PIN?.trim();
   return configured && configured.length > 0 ? configured : DEFAULT_DEV_ADMIN_PIN;
-}
-
-function isCustomAdminPinConfigured(): boolean {
-  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
-  return Boolean(env?.VITE_ADMIN_PIN?.trim());
 }
 
 function isDevEnvironment(): boolean {
@@ -59,7 +76,14 @@ function isDevEnvironment(): boolean {
 function loadStoredAdminSubTab(): AdminSubTab {
   try {
     const saved = typeof window !== 'undefined' ? window.sessionStorage?.getItem(ADMIN_SUBTAB_STORAGE_KEY) : null;
-    if (saved === 'overview' || saved === 'sprites' || saved === 'audio_studio' || saved === 'sandbox') {
+    if (
+      saved === 'overview' ||
+      saved === 'players' ||
+      saved === 'announcements' ||
+      saved === 'sprites' ||
+      saved === 'audio_studio' ||
+      saved === 'sandbox'
+    ) {
       return saved;
     }
   } catch {
@@ -85,14 +109,18 @@ export function setActiveAdminTab(tab: AdminSubTab): void {
 
 export function isAdminUnlocked(): boolean {
   try {
-    return typeof window !== 'undefined' && window.sessionStorage?.getItem(ADMIN_SESSION_STORAGE_KEY) === '1';
+    if (typeof window === 'undefined') return false;
+    if (isAdminBackendConfigured()) {
+      return Boolean(getStoredAdminToken());
+    }
+    return window.sessionStorage?.getItem(ADMIN_SESSION_STORAGE_KEY) === '1';
   } catch {
     return false;
   }
 }
 
-export function unlockAdminSession(pin: string): boolean {
-  if (pin.trim() === getExpectedAdminPin()) {
+function unlockLocalAdminSession(pin: string): boolean {
+  if (pin.trim() === getExpectedLocalAdminPin()) {
     lastPinError = '';
     try {
       if (typeof window !== 'undefined') {
@@ -109,13 +137,9 @@ export function unlockAdminSession(pin: string): boolean {
 
 export function lockAdminSession(): void {
   lastPinError = '';
-  try {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage?.removeItem(ADMIN_SESSION_STORAGE_KEY);
-    }
-  } catch {
-    // ignore storage errors
-  }
+  clearStoredAdminToken();
+  resetAdminPlayersPanelCache();
+  resetAdminAnnouncementsPanelCache();
 }
 
 /** ตรวจสอบว่า URL ปัจจุบันร้องขอเข้าสู่หน้าแอดมิน (?admin=1 หรือ #admin) หรือไม่ */
@@ -175,21 +199,22 @@ function estimateSaveSizeKb(save: PlayerSaveData): string {
 
 function renderAdminPinGateHtml(): string {
   const envBadge = isDevEnvironment() ? 'DEV MODE' : 'PRODUCTION';
-  const pinHint = isCustomAdminPinConfigured()
-    ? 'ใช้รหัสผ่านที่ตั้งค่าไว้ในตัวแปรสภาพแวดล้อม VITE_ADMIN_PIN'
-    : 'โหมดเริ่มต้น: ใช้รหัสผ่านเริ่มต้น (แนะนำตั้งค่า VITE_ADMIN_PIN บน Vercel สำหรับใช้งานจริง)';
+  const serverAuth = isAdminBackendConfigured();
+  const pinHint = serverAuth
+    ? 'ยืนยันตัวตนฝั่งเซิร์ฟเวอร์ Supabase (bcrypt + Token อายุ 12 ชม.) เปลี่ยนรหัสผ่านได้ในหน้าภาพรวม'
+    : 'โหมด Local Offline: ตรวจรหัสผ่านผ่าน VITE_ADMIN_PIN (เชื่อมต่อ Supabase เพื่อเปิดใช้งานระบบผู้เล่นและประกาศ)';
 
   return `
     <div class="admin-gate-wrapper">
       <div class="admin-gate-card">
         <div class="admin-gate-badge-row">
           <span class="admin-env-pill ${isDevEnvironment() ? 'is-dev' : 'is-prod'}">${envBadge}</span>
-          <span class="admin-secure-pill">🔒 Admin Only</span>
+          <span class="admin-secure-pill">${serverAuth ? '🔐 Server-Side Auth' : '🔒 Local Admin Only'}</span>
         </div>
         <div class="admin-gate-icon" aria-hidden="true">🛡️</div>
         <h2 class="admin-gate-title">ระบบจัดการหลังบ้าน (Admin Console)</h2>
         <p class="admin-gate-desc">
-          พื้นที่สำหรับผู้ดูแลระบบและทีมพัฒนา เพื่อจัดการสไปรต์ สตูดิโอเสียง ตรวจสอบคลาวด์ และทดสอบระบบเกม
+          พื้นที่สำหรับผู้ดูแลระบบและทีมพัฒนา เพื่อติดตามผู้เล่น แบน/ส่งของชดเชย จัดการประกาศ Slideshow สไปรต์ และสตูดิโอเสียง
         </p>
 
         <form class="admin-gate-form" id="admin-pin-form" autocomplete="off">
@@ -201,6 +226,7 @@ function renderAdminPinGateHtml(): string {
               class="admin-pin-input"
               placeholder="กรอกรหัสผ่านแอดมิน..."
               autocomplete="off"
+              ${isLoggingIn ? 'disabled' : ''}
               required
             />
             <button
@@ -214,8 +240,8 @@ function renderAdminPinGateHtml(): string {
           </div>
           ${lastPinError ? `<div class="admin-gate-error">⚠️ ${escapeHtml(lastPinError)}</div>` : ''}
           <div class="admin-gate-actions">
-            <button type="submit" class="btn btn-primary admin-btn-unlock">
-              🔓 เข้าสู่ระบบจัดการหลังบ้าน
+            <button type="submit" class="btn btn-primary admin-btn-unlock" ${isLoggingIn ? 'disabled' : ''}>
+              ${isLoggingIn ? '⏳ กำลังตรวจสอบสิทธิ์กับเซิร์ฟเวอร์...' : '🔓 เข้าสู่ระบบจัดการหลังบ้าน'}
             </button>
             <button type="button" class="btn btn-outline-secondary" id="btn-admin-gate-back">
               🏠 กลับหน้าเกมปกติ
@@ -255,14 +281,14 @@ function renderAdminOverviewHtml(): string {
       <!-- System Status -->
       <section class="admin-panel-card">
         <div class="admin-panel-header">
-          <h3>📡 สถานะระบบ & สินทรัพย์ (System Health)</h3>
+          <h3>📡 สถานะระบบ &amp; สินทรัพย์ (System Health)</h3>
           <span class="admin-panel-sub">ตรวจสอบการเชื่อมต่อคลาวด์และสตูดิโอ</span>
         </div>
         <div class="admin-status-cards">
           <div class="admin-stat-box ${cloudConfigured ? 'is-ok' : 'is-warn'}">
-            <div class="admin-stat-label">☁️ Cloud Save (Supabase)</div>
+            <div class="admin-stat-label">☁️ Cloud Save &amp; Back-Office</div>
             <div class="admin-stat-value">${cloudConfigured ? 'เชื่อมต่อแล้ว' : 'โหมด Local เท่านั้น'}</div>
-            <div class="admin-stat-meta">${cloudConfigured ? 'ซิงก์ข้ามอุปกรณ์พร้อมทำงาน' : 'ยังไม่พบ VITE_SUPABASE_URL/KEY'}</div>
+            <div class="admin-stat-meta">${cloudConfigured ? 'Supabase Auth, ผู้เล่น & ประกาศพร้อมใช้' : 'ยังไม่พบ VITE_SUPABASE_URL/KEY'}</div>
           </div>
           <div class="admin-stat-box ${pvpConfigured ? 'is-ok' : 'is-warn'}">
             <div class="admin-stat-label">⚔️ Online PvP Registry</div>
@@ -281,14 +307,20 @@ function renderAdminOverviewHtml(): string {
           </div>
         </div>
         <div class="admin-quick-studio-row">
-          <button type="button" class="btn btn-sm btn-primary" data-admin-jump="sprites">
-            🎨 เปิดสตูดิโอสไปรต์
+          <button type="button" class="btn btn-sm btn-primary" data-admin-jump="players">
+            👥 จัดการผู้เล่น &amp; ชดเชย
           </button>
-          <button type="button" class="btn btn-sm btn-primary" data-admin-jump="audio_studio">
-            🎧 เปิดสตูดิโอเสียง
+          <button type="button" class="btn btn-sm btn-primary" data-admin-jump="announcements">
+            📢 จัดการประกาศ Slideshow
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-admin-jump="sprites">
+            🎨 สตูดิโอสไปรต์
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-admin-jump="audio_studio">
+            🎧 สตูดิโอเสียง
           </button>
           <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-admin-open-sandbox-quick">
-            🥊 เปิดสนามประลอง Sandbox
+            🥊 ประลอง Sandbox
           </button>
         </div>
       </section>
@@ -296,7 +328,7 @@ function renderAdminOverviewHtml(): string {
       <!-- Account & Save Summary -->
       <section class="admin-panel-card">
         <div class="admin-panel-header">
-          <h3>👤 บัญชีปัจจุบัน & สำรองข้อมูลเซฟ</h3>
+          <h3>👤 บัญชีบนเครื่องนี้ &amp; สำรองข้อมูลเซฟ</h3>
           <span class="admin-panel-sub">ขนาดข้อมูลเซฟ: ${saveKb} KB</span>
         </div>
         <div class="admin-kv-list">
@@ -309,7 +341,7 @@ function renderAdminOverviewHtml(): string {
             <strong>ผ่านแล้ว ${clearedCount}/${allStages.length} ด่าน • ⭐ ${totalStars} ดาว</strong>
           </div>
           <div class="admin-kv-row">
-            <span>สัตว์เลี้ยง & ทรัพยากรหลัก</span>
+            <span>สัตว์เลี้ยง &amp; ทรัพยากรหลัก</span>
             <strong>🐾 ${ownedHeroCount} ตัว • 🪙 ${(save.inventory.gold || 0).toLocaleString()} • 💎 ${(save.inventory.crystals || 0).toLocaleString()}</strong>
           </div>
           <div class="admin-kv-row">
@@ -339,11 +371,42 @@ function renderAdminOverviewHtml(): string {
         </div>
       </section>
 
+      <!-- Server Admin PIN Security -->
+      ${
+        isAdminBackendConfigured()
+          ? `
+            <section class="admin-panel-card">
+              <div class="admin-panel-header">
+                <h3>🔑 เปลี่ยนรหัสผ่านแอดมิน (Server PIN)</h3>
+                <span class="admin-panel-sub">เก็บแบบเข้ารหัส bcrypt บน Supabase</span>
+              </div>
+              <form id="form-admin-change-pin" class="admin-inline-form">
+                <div class="admin-form-2col">
+                  <div class="admin-form-row">
+                    <label>รหัสผ่านแอดมินเดิม</label>
+                    <input type="password" name="oldPin" class="admin-input" placeholder="กรอกรหัสเดิม..." required />
+                  </div>
+                  <div class="admin-form-row">
+                    <label>รหัสผ่านแอดมินใหม่ (อย่างน้อย 6 ตัว)</label>
+                    <input type="password" name="newPin" class="admin-input" placeholder="ตั้งรหัสผ่านใหม่..." minlength="6" required />
+                  </div>
+                </div>
+                <div class="admin-btn-group">
+                  <button type="submit" class="btn btn-sm btn-primary" ${isChangingPin ? 'disabled' : ''}>
+                    ${isChangingPin ? '⏳ กำลังอัปเดตรหัส...' : '🔐 เปลี่ยนรหัสผ่านแอดมิน'}
+                  </button>
+                </div>
+              </form>
+            </section>
+          `
+          : ''
+      }
+
       <!-- Admin QA / Testing Utilities -->
-      <section class="admin-panel-card admin-panel-wide">
+      <section class="admin-panel-card ${isAdminBackendConfigured() ? '' : 'admin-panel-wide'}">
         <div class="admin-panel-header">
           <h3>🧪 เครื่องมือทดสอบระบบ (Admin QA Toolkit)</h3>
-          <span class="admin-panel-sub">ใช้สำหรับทดสอบสมดุลเกม ปลดล็อกโหมด และตรวจรับงานอย่างรวดเร็ว</span>
+          <span class="admin-panel-sub">ใช้สำหรับทดสอบสมดุลเกม ปลดล็อกโหมด และตรวจรับงานบนบัญชีเครื่องนี้</span>
         </div>
 
         <div class="admin-qa-section">
@@ -353,9 +416,9 @@ function renderAdminOverviewHtml(): string {
             <button type="button" class="btn btn-sm btn-outline-secondary" data-qa-grant="crystals">+1,000 💎 เพชร</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-qa-grant="food">+5,000 🍖 เสบียง</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-qa-grant="eggs">+10 🟡 ไข่ทองคำ</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-qa-grant="tickets">+10 🎟️ ตั๋วดันเจี้ยน & +10 🔑 กุญแจหอคอย</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-qa-grant="craft">+50 🔨 หินเสริมพลัง & +100 🔮 ผงมนตรา</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-qa-grant="arena">+200 🏅 เหรียญสังเวียน PvP</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-qa-grant="tickets">+10 🎟️ ดันเจี้ยน &amp; +10 🔑 หอคอย</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-qa-grant="craft">+50 🔨 หิน &amp; +100 🔮 ผงมนตรา</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-qa-grant="arena">+200 🏅 เหรียญ PvP</button>
           </div>
         </div>
 
@@ -372,8 +435,7 @@ function renderAdminOverviewHtml(): string {
         </div>
 
         <div class="admin-qa-hint">
-          🔐 <strong>วิธีเข้าหน้าหลังบ้านในครั้งต่อไป:</strong> เปิดลิงก์ต่อท้ายด้วย <code>?admin=1</code> หรือ <code>#admin</code> หรือกดปุ่มลัด <code>Ctrl + Shift + A</code> จากหน้าใดก็ได้ในเกม
-          (ตั้งรหัสผ่านเองได้ผ่าน Environment Variable ชื่อ <code>VITE_ADMIN_PIN</code>)
+          🔐 <strong>ทางเข้าหน้าหลังบ้าน:</strong> ต่อท้าย URL ด้วย <code>?admin=1</code> หรือ <code>#admin</code> หรือกดปุ่มลัด <code>Ctrl + Shift + A</code> จากหน้าใดก็ได้ในเกม
         </div>
       </section>
     </div>
@@ -411,7 +473,11 @@ export function renderAdminViewHtml(): string {
   const envLabel = isDevEnvironment() ? 'DEV' : 'PROD';
 
   let bodyHtml = '';
-  if (activeAdminTab === 'sprites') {
+  if (activeAdminTab === 'players') {
+    bodyHtml = renderAdminPlayersPanelHtml();
+  } else if (activeAdminTab === 'announcements') {
+    bodyHtml = renderAdminAnnouncementsPanelHtml();
+  } else if (activeAdminTab === 'sprites') {
     bodyHtml = renderSpriteStudioViewHtml();
   } else if (activeAdminTab === 'audio_studio') {
     bodyHtml = renderAudioStudioViewHtml();
@@ -430,8 +496,9 @@ export function renderAdminViewHtml(): string {
             <div class="admin-console-title-row">
               <h2>ระบบจัดการหลังบ้าน (Admin Console)</h2>
               <span class="admin-env-pill ${isDevEnvironment() ? 'is-dev' : 'is-prod'}">${envLabel}</span>
+              ${isAdminBackendConfigured() ? '<span class="admin-secure-pill">🔐 Server Auth</span>' : ''}
             </div>
-            <p class="admin-console-subtitle">พื้นที่ผู้ดูแลระบบ — ซ่อนเมนูเครื่องมือ &amp; สตูดิโอออกจากเมนูหลักของผู้เล่นแล้ว</p>
+            <p class="admin-console-subtitle">ติดตามผู้เล่น แบน/ส่งชดเชย ประกาศ Slideshow และเครื่องมือสตูดิโอครบในที่เดียว</p>
           </div>
         </div>
         <div class="admin-console-top-actions">
@@ -450,14 +517,28 @@ export function renderAdminViewHtml(): string {
           class="admin-subnav-btn${activeAdminTab === 'overview' ? ' active' : ''}"
           data-admin-tab="overview"
         >
-          <span>📊 ภาพรวม &amp; เครื่องมือแอดมิน</span>
+          <span>📊 ภาพรวม</span>
+        </button>
+        <button
+          type="button"
+          class="admin-subnav-btn${activeAdminTab === 'players' ? ' active' : ''}"
+          data-admin-tab="players"
+        >
+          <span>👥 ผู้เล่น &amp; ชดเชย</span>
+        </button>
+        <button
+          type="button"
+          class="admin-subnav-btn${activeAdminTab === 'announcements' ? ' active' : ''}"
+          data-admin-tab="announcements"
+        >
+          <span>📢 ประกาศ &amp; Slideshow</span>
         </button>
         <button
           type="button"
           class="admin-subnav-btn${activeAdminTab === 'sprites' ? ' active' : ''}"
           data-admin-tab="sprites"
         >
-          <span>🎨 จัดการสไปรต์</span>
+          <span>🎨 สไปรต์</span>
           <span class="admin-subnav-badge">${spriteCount}/210</span>
         </button>
         <button
@@ -465,7 +546,7 @@ export function renderAdminViewHtml(): string {
           class="admin-subnav-btn${activeAdminTab === 'audio_studio' ? ' active' : ''}"
           data-admin-tab="audio_studio"
         >
-          <span>🎧 จัดการเสียง</span>
+          <span>🎧 เสียง</span>
           <span class="admin-subnav-badge">${audioCounts.total}/${totalAudioSlots}</span>
         </button>
         <button
@@ -473,7 +554,7 @@ export function renderAdminViewHtml(): string {
           class="admin-subnav-btn${activeAdminTab === 'sandbox' ? ' active' : ''}"
           data-admin-tab="sandbox"
         >
-          <span>🥊 ประลอง Sandbox</span>
+          <span>🥊 Sandbox</span>
         </button>
       </nav>
 
@@ -491,6 +572,13 @@ export interface BindAdminViewOptions {
 }
 
 export function bindAdminViewEvents(container: HTMLElement, options: BindAdminViewOptions): void {
+  const handleUnauthorized = () => {
+    lockAdminSession();
+    lastPinError = 'เซสชันแอดมินหมดอายุ กรุณากรอกรหัสผ่านใหม่อีกครั้ง';
+    showToast('🔒 เซสชันแอดมินหมดอายุ กรุณาเข้าสู่ระบบใหม่', 'info');
+    options.onStateChange();
+  };
+
   // 1) กรณียังไม่ได้ปลดล็อก PIN Gate
   if (!isAdminUnlocked()) {
     const form = container.querySelector<HTMLFormElement>('#admin-pin-form');
@@ -498,7 +586,9 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
     const toggleBtn = container.querySelector<HTMLButtonElement>('#btn-admin-toggle-pin');
     const backBtn = container.querySelector<HTMLButtonElement>('#btn-admin-gate-back');
 
-    window.setTimeout(() => pinInput?.focus(), 20);
+    if (!isLoggingIn) {
+      window.setTimeout(() => pinInput?.focus(), 20);
+    }
 
     toggleBtn?.addEventListener('click', () => {
       if (!pinInput) return;
@@ -507,16 +597,38 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
       toggleBtn.textContent = isHidden ? '🙈' : '👁️';
     });
 
-    form?.addEventListener('submit', (e) => {
+    form?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isLoggingIn) return;
       const val = pinInput?.value ?? '';
-      if (unlockAdminSession(val)) {
-        audioManager.playSfx('sfx_ui_click');
-        showToast('🔓 เข้าสู่ระบบจัดการหลังบ้านสำเร็จ', 'success');
+      if (!val.trim()) return;
+
+      if (isAdminBackendConfigured()) {
+        isLoggingIn = true;
+        lastPinError = '';
+        options.onStateChange();
+        try {
+          const res = await adminServerLogin(val);
+          if (res.ok) {
+            audioManager.playSfx('sfx_ui_click');
+            showToast('🔓 ยืนยันตัวตนแอดมินกับเซิร์ฟเวอร์สำเร็จ', 'success');
+          } else {
+            audioManager.playSfx('sfx_ui_modal');
+            lastPinError = res.error || 'รหัสผ่านแอดมินไม่ถูกต้อง';
+          }
+        } finally {
+          isLoggingIn = false;
+          options.onStateChange();
+        }
       } else {
-        audioManager.playSfx('sfx_ui_modal');
+        if (unlockLocalAdminSession(val)) {
+          audioManager.playSfx('sfx_ui_click');
+          showToast('🔓 เข้าสู่ระบบจัดการหลังบ้านสำเร็จ (โหมด Local)', 'success');
+        } else {
+          audioManager.playSfx('sfx_ui_modal');
+        }
+        options.onStateChange();
       }
-      options.onStateChange();
     });
 
     backBtn?.addEventListener('click', () => {
@@ -536,6 +648,7 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
 
   container.querySelector('#btn-admin-lock-exit')?.addEventListener('click', () => {
     audioManager.playSfx('sfx_ui_click');
+    void adminServerLogout();
     lockAdminSession();
     clearAdminUrlMarkers();
     showToast('🔒 ล็อกระบบจัดการหลังบ้านเรียบร้อยแล้ว', 'info');
@@ -556,6 +669,22 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
   // 4) ผูก Event ของแท็บย่อยที่กำลังเปิดอยู่
   const bodyEl = container.querySelector<HTMLElement>('#admin-console-body');
   if (!bodyEl) return;
+
+  if (activeAdminTab === 'players') {
+    bindAdminPlayersPanelEvents(bodyEl, {
+      onStateChange: options.onStateChange,
+      onUnauthorized: handleUnauthorized,
+    });
+    return;
+  }
+
+  if (activeAdminTab === 'announcements') {
+    bindAdminAnnouncementsPanelEvents(bodyEl, {
+      onStateChange: options.onStateChange,
+      onUnauthorized: handleUnauthorized,
+    });
+    return;
+  }
 
   if (activeAdminTab === 'sprites') {
     bindSpriteStudioEvents(bodyEl, options.onStateChange);
@@ -579,6 +708,36 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
   bodyEl.querySelector('#btn-admin-open-sandbox-quick')?.addEventListener('click', () => {
     audioManager.playSfx('sfx_ui_click');
     options.onOpenSandbox();
+  });
+
+  // Change Server PIN Form
+  const changePinForm = bodyEl.querySelector<HTMLFormElement>('#form-admin-change-pin');
+  changePinForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isChangingPin) return;
+    const oldPin = changePinForm.querySelector<HTMLInputElement>('[name="oldPin"]')?.value || '';
+    const newPin = changePinForm.querySelector<HTMLInputElement>('[name="newPin"]')?.value || '';
+    if (newPin.trim().length < 6) {
+      showToast('⚠️ รหัสผ่านใหม่ต้องยาวอย่างน้อย 6 ตัวอักษร', 'error');
+      return;
+    }
+    isChangingPin = true;
+    options.onStateChange();
+    try {
+      const res = await adminServerChangePin(oldPin, newPin);
+      if (res.unauthorized) {
+        handleUnauthorized();
+        return;
+      }
+      if (res.ok) {
+        showToast('🔐 เปลี่ยนรหัสผ่านแอดมินฝั่งฐานข้อมูลเรียบร้อยแล้ว!', 'success');
+      } else {
+        showToast(`❌ ${res.error || 'เปลี่ยนรหัสผ่านไม่สำเร็จ'}`, 'error');
+      }
+    } finally {
+      isChangingPin = false;
+      options.onStateChange();
+    }
   });
 
   bodyEl.querySelector('#btn-admin-copy-save')?.addEventListener('click', async () => {
@@ -728,4 +887,3 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
     unlockStagesUpTo(10, 'ครบทั้ง 10 บท');
   });
 }
-

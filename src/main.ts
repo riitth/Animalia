@@ -124,6 +124,20 @@ import { renderShopViewHtml, bindShopViewEvents } from './ui/shop_view';
 import { authManager } from './engine/auth_manager';
 import { initCloudAutoSync } from './engine/cloud_save_service';
 import {
+  initPlayerLiveServices,
+  getActiveBanState,
+  clearActiveBanState,
+  getUnreadAnnouncementCount,
+  getUnclaimedGiftsCount,
+  subscribeLiveServiceUpdates,
+} from './engine/announcement_service';
+import {
+  maybeOpenLoginAnnouncementPopup,
+  stopTownSlideshowTimer,
+  renderTownAnnouncementSlideshowHtml,
+  bindTownAnnouncementSlideshowEvents,
+} from './ui/announcement_board';
+import {
   renderStudioSplashHtml,
   bindStudioSplashEvents,
   renderTitleScreenHtml,
@@ -313,6 +327,7 @@ function initActiveAccountOnBoot(): 'splash' | 'core_loop' {
       playerName: activeAcc.displayName,
     });
   }
+  initPlayerLiveServices();
   try {
     const isIntroDoneInSession =
       typeof window !== 'undefined' &&
@@ -1684,6 +1699,9 @@ function renderApp() {
     const content = app.querySelector('#core-tab-content') as HTMLElement;
     if (!content) return;
 
+    if (state.currentTab !== 'town') {
+      stopTownSlideshowTimer();
+    }
     if (state.currentTab === 'town') {
       content.innerHTML = renderTownHubViewHtml();
       bindTownHubEvents(
@@ -1996,7 +2014,18 @@ function renderApp() {
       state.currentTab = targetTab;
       renderApp();
     });
+
+    if (state.currentTab !== 'admin' && !onboardInfo.isActive) {
+      maybeOpenLoginAnnouncementPopup({
+        onNavigate: (targetTab) => {
+          state.currentTab = targetTab;
+          renderApp();
+        },
+        onDataChanged: () => renderApp(),
+      });
+    }
   } else {
+    stopTownSlideshowTimer();
     lastRenderedCoreTab = null;
     renderBattleScreen(app);
   }
@@ -6129,7 +6158,126 @@ if (typeof window !== 'undefined') {
     state.screen = 'core_loop';
     state.currentTab = state.currentTab === 'admin' ? 'town' : 'admin';
     renderApp();
+    syncBanGuardOverlayInDom();
   });
 }
 
+function syncBanGuardOverlayInDom(): void {
+  if (typeof document === 'undefined') return;
+  const existing = document.getElementById('account-ban-guard-overlay');
+  const ban = getActiveBanState();
+  // ยกเว้นหน้า Admin Console เพื่อไม่ให้แอดมินล็อกตัวเองขณะทดสอบระบบแบน
+  if (!ban || state.currentTab === 'admin') {
+    existing?.remove();
+    return;
+  }
+
+  const untilText = ban.bannedUntil
+    ? `ปลดระงับอัตโนมัติ: ${new Date(ban.bannedUntil).toLocaleString('th-TH')}`
+    : 'ระยะเวลา: ระงับถาวร';
+
+  let overlay = existing;
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'account-ban-guard-overlay';
+    overlay.style.cssText =
+      'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;';
+    document.body.appendChild(overlay);
+  }
+  overlay.innerHTML = `
+    <div style="max-width:440px;width:100%;background:#1e293b;border:2px solid #ef4444;border-radius:18px;padding:26px 24px;color:#f8fafc;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+      <div style="font-size:2.6rem;margin-bottom:8px;">🚫</div>
+      <h2 style="margin:0 0 10px;color:#fca5a5;font-size:1.25rem;">บัญชีนี้ถูกระงับการใช้งาน</h2>
+      <p style="margin:0 0 12px;font-size:0.9rem;color:#e2e8f0;line-height:1.55;">
+        <strong>เหตุผล:</strong> ${ban.reason.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+      </p>
+      <div style="padding:8px 12px;border-radius:10px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.4);font-size:0.82rem;color:#fecaca;margin-bottom:14px;">
+        ${untilText}
+      </div>
+      <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:14px;">
+        รหัสบัญชี: <code>${ban.accountId}</code>
+      </div>
+      <button type="button" id="btn-ban-switch-account" class="btn btn-outline-secondary" style="width:100%;">
+        🔄 สลับบัญชี / กลับหน้าเข้าสู่ระบบ
+      </button>
+    </div>
+  `;
+  overlay.querySelector('#btn-ban-switch-account')?.addEventListener('click', () => {
+    authManager.logout();
+    clearActiveBanState();
+    overlay?.remove();
+    state.screen = 'title';
+    renderApp();
+  });
+}
+
+function syncHeaderNoticeBadgeInDom(): void {
+  if (typeof document === 'undefined') return;
+  const btn = document.getElementById('btn-header-notice-board');
+  if (!btn) return;
+  const gifts = getUnclaimedGiftsCount();
+  const unread = getUnreadAnnouncementCount();
+  const total = gifts + unread;
+  btn.classList.toggle('has-gift-alert', gifts > 0);
+  btn.classList.toggle('has-alert', gifts === 0 && unread > 0);
+  const iconEl = btn.querySelector('.header-quests-icon');
+  if (iconEl) iconEl.textContent = gifts > 0 ? '🎁' : '📢';
+  let badgeEl = btn.querySelector<HTMLElement>('#header-notice-badge');
+  if (total > 0) {
+    if (!badgeEl) {
+      badgeEl = document.createElement('span');
+      badgeEl.id = 'header-notice-badge';
+      badgeEl.className = 'header-quests-badge';
+      badgeEl.setAttribute('aria-hidden', 'true');
+      btn.appendChild(badgeEl);
+    }
+    badgeEl.classList.toggle('is-gift', gifts > 0);
+    badgeEl.textContent = total > 9 ? '9+' : String(total);
+  } else {
+    badgeEl?.remove();
+  }
+}
+
+function syncTownSlideshowMountIfNeeded(): void {
+  if (typeof document === 'undefined') return;
+  if (state.screen !== 'core_loop' || state.currentTab !== 'town') return;
+  const stage = document.querySelector<HTMLElement>('.town-hub-stage');
+  if (!stage) return;
+  if (stage.querySelector('#town-announcement-slideshow')) return;
+  const html = renderTownAnnouncementSlideshowHtml();
+  if (!html) return;
+  stage.insertAdjacentHTML('beforeend', html);
+  const content = document.getElementById('core-tab-content');
+  if (content) {
+    bindTownAnnouncementSlideshowEvents(content, {
+      onNavigate: (targetTab) => {
+        clearQuestCountdownTimer();
+        if (targetTab === 'inventory') focusActionableInventoryItem();
+        state.currentTab = targetTab;
+        renderApp();
+      },
+      onRerender: () => renderApp(),
+    });
+  }
+}
+
+subscribeLiveServiceUpdates(() => {
+  syncBanGuardOverlayInDom();
+  syncHeaderNoticeBadgeInDom();
+  syncTownSlideshowMountIfNeeded();
+  if (state.screen === 'core_loop' && state.currentTab !== 'admin') {
+    const onboard = saveManager.evaluateOnboardingState(state.currentTab);
+    if (!onboard.isActive) {
+      maybeOpenLoginAnnouncementPopup({
+        onNavigate: (targetTab) => {
+          state.currentTab = targetTab;
+          renderApp();
+        },
+        onDataChanged: () => renderApp(),
+      });
+    }
+  }
+});
+
 renderApp();
+syncBanGuardOverlayInDom();

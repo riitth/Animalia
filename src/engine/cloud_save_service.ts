@@ -9,6 +9,7 @@
 
 import { authManager } from './auth_manager';
 import { saveManager, type PlayerSaveData } from './save_manager';
+import { notifyAccountBanned } from './announcement_service';
 
 export interface CloudAuthResponse {
   ok: boolean;
@@ -21,6 +22,8 @@ export interface CloudAuthResponse {
   saveJson?: PlayerSaveData;
   updatedAt?: string;
   code?: string;
+  banReason?: string;
+  bannedUntil?: string | null;
   error?: string;
 }
 
@@ -31,6 +34,8 @@ export interface CloudSaveResponse {
   serverVersion?: number;
   updatedAt?: string;
   code?: string;
+  banReason?: string;
+  bannedUntil?: string | null;
   error?: string;
 }
 
@@ -132,7 +137,19 @@ export async function cloudLoginAccount(params: {
   }
   const d = res.data;
   if (!d.ok) {
-    return { ok: false, error: String(d.error || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง') };
+    const code = d.code ? String(d.code) : undefined;
+    const banReason = d.ban_reason ? String(d.ban_reason) : undefined;
+    const bannedUntil = d.banned_until ? String(d.banned_until) : null;
+    if (code === 'ACCOUNT_BANNED') {
+      notifyAccountBanned({ reason: banReason, bannedUntil });
+    }
+    return {
+      ok: false,
+      code,
+      banReason,
+      bannedUntil,
+      error: String(d.error || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'),
+    };
   }
   return {
     ok: true,
@@ -167,9 +184,17 @@ export async function cloudPushSave(params: {
   }
   const d = res.data;
   if (!d.ok) {
+    const code = d.code ? String(d.code) : undefined;
+    const banReason = d.ban_reason ? String(d.ban_reason) : undefined;
+    const bannedUntil = d.banned_until ? String(d.banned_until) : null;
+    if (code === 'ACCOUNT_BANNED') {
+      notifyAccountBanned({ accountId: params.accountId, reason: banReason, bannedUntil });
+    }
     return {
       ok: false,
-      code: d.code ? String(d.code) : undefined,
+      code,
+      banReason,
+      bannedUntil,
       serverVersion: d.server_version ? Number(d.server_version) : undefined,
       error: String(d.error || 'อัปโหลดเซฟขึ้นคลาวด์ไม่สำเร็จ'),
     };
@@ -196,9 +221,17 @@ export async function cloudPullSave(params: {
   }
   const d = res.data;
   if (!d.ok) {
+    const code = d.code ? String(d.code) : undefined;
+    const banReason = d.ban_reason ? String(d.ban_reason) : undefined;
+    const bannedUntil = d.banned_until ? String(d.banned_until) : null;
+    if (code === 'ACCOUNT_BANNED') {
+      notifyAccountBanned({ accountId: params.accountId, reason: banReason, bannedUntil });
+    }
     return {
       ok: false,
-      code: d.code ? String(d.code) : undefined,
+      code,
+      banReason,
+      bannedUntil,
       error: String(d.error || 'ดึงข้อมูลเซฟจากคลาวด์ไม่สำเร็จ'),
     };
   }

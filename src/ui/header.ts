@@ -42,6 +42,11 @@ import {
 import { authManager } from '../engine/auth_manager';
 import { openAuthModal } from './intro_flow_view';
 import { openFeatureGuideModal, navTabToGuideTopic } from './feature_guide_modal';
+import {
+  getUnreadAnnouncementCount,
+  getUnclaimedGiftsCount,
+} from '../engine/announcement_service';
+import { openNoticeBoardModal } from './announcement_board';
 import type { WorkshopTab } from './workshop_modal';
 
 export const NAV_TAB_LIST = [
@@ -906,6 +911,31 @@ export function renderHeaderHtml(currentTab: NavTab): string {
 
           <button
             type="button"
+            class="btn-header-quests-shortcut btn-header-notice-shortcut${getUnclaimedGiftsCount() > 0 ? ' has-gift-alert' : getUnreadAnnouncementCount() > 0 ? ' has-alert' : ''}"
+            id="btn-header-notice-board"
+            title="${
+              getUnclaimedGiftsCount() > 0
+                ? `บอร์ดประกาศ & กล่องของขวัญ: มีของขวัญชดเชยรอรับ ${getUnclaimedGiftsCount()} รายการ!`
+                : getUnreadAnnouncementCount() > 0
+                ? `บอร์ดประกาศ: มีข่าวสารใหม่ ${getUnreadAnnouncementCount()} รายการ`
+                : 'บอร์ดประกาศข่าวสาร กิจกรรม และกล่องของขวัญชดเชย'
+            }"
+            aria-label="บอร์ดประกาศและกล่องของขวัญชดเชย"
+          >
+            <span class="header-quests-icon" aria-hidden="true">${getUnclaimedGiftsCount() > 0 ? '🎁' : '📢'}</span>
+            ${
+              getUnclaimedGiftsCount() + getUnreadAnnouncementCount() > 0
+                ? `<span class="header-quests-badge${getUnclaimedGiftsCount() > 0 ? ' is-gift' : ''}" id="header-notice-badge" aria-hidden="true">${
+                    getUnclaimedGiftsCount() + getUnreadAnnouncementCount() > 9
+                      ? '9+'
+                      : getUnclaimedGiftsCount() + getUnreadAnnouncementCount()
+                  }</span>`
+                : ''
+            }
+          </button>
+
+          <button
+            type="button"
             class="btn-header-quests-shortcut${currentTab === 'quests' ? ' active' : ''}${totalQuestAlerts > 0 ? ' has-alert' : ''}"
             id="btn-header-quests"
             title="${questNotif.isUnlocked ? (totalQuestAlerts > 0 ? `ภารกิจ & เควสย่อย: มี ${totalQuestAlerts} รางวัลพร้อมรับ!` : 'ภารกิจรายวัน, รายสัปดาห์ และเควสย่อยประจำบท') : (sideQuestClaimable > 0 ? `เควสย่อยประจำบท: มี ${sideQuestClaimable} รางวัลพร้อมรับ!` : 'ภารกิจ & เควสย่อยประจำบท')}"
@@ -1514,6 +1544,18 @@ export function bindHeaderEvents(
       closeAllBottomSubmenus();
       setMobileSidebarOpen(container, false);
       if (tab) onTabChange(tab);
+    });
+  });
+
+  container.querySelector('#btn-header-notice-board')?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    closeAllBottomSubmenus();
+    setMobileSidebarOpen(container, false);
+    openNoticeBoardModal({
+      initialTab: getUnclaimedGiftsCount() > 0 ? 'gifts' : 'announcements',
+      onNavigate: (tab) => onTabChange(tab),
+      onDataChanged: () => onSaveReset(),
     });
   });
 

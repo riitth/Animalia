@@ -16,6 +16,10 @@ import { researchManager } from '../engine/research_manager';
 import { wandManager } from '../engine/wand_manager';
 import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
+import {
+  renderTownAnnouncementSlideshowHtml,
+  bindTownAnnouncementSlideshowEvents,
+} from './announcement_board';
 import type { NavTab } from './header';
 
 export type TownSubmenuGroup = 'farm' | 'forge';
@@ -418,6 +422,7 @@ export function renderTownHubViewHtml(): string {
           <div class="town-pins-layer">
             ${pinsHtml}
           </div>
+          ${renderTownAnnouncementSlideshowHtml()}
         </div>
       </div>
 
@@ -469,5 +474,10 @@ export function bindTownHubEvents(
       activeTownSubmenu = null;
       onNavigate(tab);
     });
+  });
+
+  bindTownAnnouncementSlideshowEvents(container, {
+    onNavigate,
+    onRerender,
   });
 }
