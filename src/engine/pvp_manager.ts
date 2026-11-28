@@ -25,6 +25,27 @@ import {
 import { computeHeroEquippedAccessoryStats, type AccessoryStats } from './equipment_manager';
 import { wandManager, WAND_LIST, getWandScaledStats, type WandId } from './wand_manager';
 import { playerProfileManager } from './player_profile_manager';
+import {
+  fetchMyOnlineDefenseStats,
+  fetchOnlineMatchmakingOpponents,
+  fetchOnlinePvpLeaderboard,
+  isOnlinePvpConfigured,
+  reportOnlineDefenseResult,
+  upsertOnlinePvpRegistration,
+  type OnlinePvpSquadPayload,
+} from './pvp_online_service';
+
+export const PVP_DEFENSE_MEDAL_PER_WIN = 10;
+export const PVP_DEFENSE_MEDAL_DAILY_CAP = 50;
+
+function generateSafeRandomToken(prefix: string, len = 18): string {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let out = prefix;
+  for (let i = 0; i < len; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
 
 /** คีย์รีเซ็ตรายวัน (ตัดรอบเวลา 04:00 น. ตามเวลาท้องถิ่น) */
 function getDailyResetKey(now: Date = new Date()): string {
@@ -470,11 +491,21 @@ class PvpManager {
     const prog = save.pvpProgress;
     let dirty = false;
 
+    if (!prog.playerId) {
+      prog.playerId = generateSafeRandomToken('anm_', 16);
+      dirty = true;
+    }
+    if (!prog.editToken) {
+      prog.editToken = generateSafeRandomToken('tok_', 24);
+      dirty = true;
+    }
+
     if (prog.dailyKey !== dailyKey) {
       prog.dailyKey = dailyKey;
       prog.ticketsLeft = Math.max(prog.ticketsLeft || 0, PVP_DAILY_FREE_TICKETS);
       prog.ticketsBoughtToday = 0;
       prog.refreshesUsedToday = 0;
+      prog.defenseMedalsClaimedToday = 0;
       dirty = true;
     }
 
@@ -585,6 +616,277 @@ class PvpManager {
       message: isFree
         ? `🔄 สุ่มรายชื่อคู่แข่งใหม่ฟรีแล้ว (เหลือฟรี ${Math.max(0, PVP_DAILY_FREE_REFRESHES - prog.refreshesUsedToday)} ครั้ง)`
         : `🔄 ใช้ ${PVP_GOLD_REFRESH_COST} Gold สุ่มรายชื่อคู่แข่งใหม่เรียบร้อย!`,
+    };
+  }
+
+  public isOnlineRegistryReady(): boolean {
+    return isOnlinePvpConfigured();
+  }
+
+  /** สร้างข้อมูลทีมตั้งรับปัจจุบันของผู้เล่นสำหรับลงทะเบียนออนไลน์ */
+  private buildMyDefenseSquadPayload(save: PlayerSaveData): OnlinePvpSquadPayload {
+    const formation = this.getPlayer3v3Formation(save);
+    const heroIds: [string, string, string] = [
+      formation.front || this.getPlayer3v3SquadIds(save)[0],
+      formation.mid || this.getPlayer3v3SquadIds(save)[1],
+      formation.back || this.getPlayer3v3SquadIds(save)[2],
+    ];
+    const levels = heroIds.map((id) => Math.max(1, save.ownedHeroes[id]?.level || 1)) as [number, number, number];
+    const stars = heroIds.map((id) => Math.max(1, save.ownedHeroes[id]?.stars || 1)) as [number, number, number];
+    const customSkills = heroIds.map((id) => [...(save.ownedHeroes[id]?.customSkills || [])].slice(0, 4)) as [
+      string[],
+      string[],
+      string[],
+    ];
+    const eqWand = wandManager.getEquippedWand(save);
+    const rank = this.getRankTier(this.ensureProgress().trophies);
+    return {
+      heroIds,
+      levels,
+      stars,
+      positions: [
+        { row: 'front', col: 1 },
+        { row: 'mid', col: 1 },
+        { row: 'back', col: 1 },
+      ],
+      customSkills,
+      wandId: eqWand?.wandId || 'harmony_conductor',
+      wandLevel: eqWand?.level || 1,
+      themeName: `${rank.icon} ทีมตั้งรับ ${rank.name}`,
+    };
+  }
+
+  /** ลงทะเบียนหรืออัปเดตทีมตั้งรับ 3v3 ของผู้เล่นเข้าลานประลองออนไลน์ */
+  public async registerDefenseSquad(rawName?: string): Promise<{
+    success: boolean;
+    onlineSynced: boolean;
+    message: string;
+  }> {
+    const save = saveManager.getData();
+    const prog = this.ensureProgress();
+    const formation = this.getPlayer3v3Formation(save);
+    if (!formation.front || !formation.mid || !formation.back) {
+      return {
+        success: false,
+        onlineSynced: false,
+        message: 'กรุณาจัดสัตว์เลี้ยงในทีม 3v3 ให้ครบทั้ง 3 ตำแหน่ง (หน้า • กลาง • หลัง) ก่อนลงทะเบียน',
+      };
+    }
+
+    const cleanName = (rawName ?? prog.registeredName ?? save.playerName ?? 'ผู้อัญเชิญ')
+      .trim()
+      .slice(0, 28);
+    if (cleanName.length < 2) {
+      return { success: false, onlineSynced: false, message: 'ชื่อผู้อัญเชิญต้องมีอย่างน้อย 2 ตัวอักษร' };
+    }
+
+    const squad = this.buildMyDefenseSquadPayload(save);
+    const bp = this.getPlayerEstimatedBp('ranked', save);
+    const rank = this.getRankTier(prog.trophies);
+    const title = `${rank.icon} ${rank.name}`;
+
+    // บันทึกสถานะลงทะเบียนในเครื่องทันที
+    save.playerName = cleanName;
+    prog.registeredName = cleanName;
+    prog.registeredAt = Date.now();
+    prog.registeredBp = bp;
+    prog.registeredHeroIds = [...squad.heroIds];
+    saveManager.save();
+
+    const remote = await upsertOnlinePvpRegistration({
+      playerId: prog.playerId!,
+      editToken: prog.editToken!,
+      playerName: cleanName,
+      title,
+      trophies: prog.trophies,
+      estimatedBp: bp,
+      squad,
+    });
+
+    if (remote.ok) {
+      return {
+        success: true,
+        onlineSynced: true,
+        message: `🌐 ลงทะเบียนทีมตั้งรับ "${cleanName}" (BP ~${bp.toLocaleString()}) ขึ้นลานประลองออนไลน์สำเร็จ!`,
+      };
+    }
+
+    if (remote.offline) {
+      return {
+        success: true,
+        onlineSynced: false,
+        message: `📋 บันทึกทีมตั้งรับ "${cleanName}" ในเครื่องแล้ว (รอเชื่อมต่อ Supabase เพื่อเผยแพร่ออนไลน์)`,
+      };
+    }
+
+    return {
+      success: false,
+      onlineSynced: false,
+      message: `บันทึกในเครื่องแล้ว แต่อัปโหลดออนไลน์ไม่สำเร็จ: ${remote.error || 'โปรดลองอีกครั้ง'}`,
+    };
+  }
+
+  /** สุ่มจับคู่คู่แข่ง 3 ระดับ โดยดึงจากผู้เล่นจริงที่ลงทะเบียนออนไลน์ก่อน และเติมส่วนที่ขาดด้วยทีม Ghost อัตโนมัติ */
+  public async refreshOpponentsOnline(consumeQuota = true): Promise<{
+    success: boolean;
+    realCount: number;
+    message: string;
+  }> {
+    const save = saveManager.getData();
+    const prog = this.ensureProgress();
+
+    if (consumeQuota) {
+      const isFree = prog.refreshesUsedToday < PVP_DAILY_FREE_REFRESHES;
+      if (!isFree && !saveManager.consumeResources({ gold: PVP_GOLD_REFRESH_COST })) {
+        return { success: false, realCount: 0, message: `ทองไม่พอสำหรับสุ่มคู่แข่ง (ต้องการ ${PVP_GOLD_REFRESH_COST} Gold)` };
+      }
+      prog.refreshesUsedToday += 1;
+    }
+
+    const fallback = this.generateOpponents(save, prog.trophies);
+    let realCount = 0;
+
+    if (isOnlinePvpConfigured()) {
+      const validHeroSet = new Set(ALL_HERO_META.map((h) => h.id));
+      const validWandSet = new Set(WAND_LIST.map((w) => w.id));
+      const myBp = this.getPlayerEstimatedBp('ranked', save);
+      const online = await fetchOnlineMatchmakingOpponents({
+        myPlayerId: prog.playerId || '',
+        myBp,
+        validHeroSet,
+        validWandSet,
+      });
+
+      const merged: PvpOpponentRecord[] = (['easy', 'even', 'hard'] as const).map((tier, idx) => {
+        const real = online.opponents[tier];
+        if (real) {
+          realCount++;
+          return real;
+        }
+        return fallback[idx];
+      });
+      prog.opponents = merged;
+    } else {
+      prog.opponents = fallback;
+    }
+
+    saveManager.save();
+
+    if (realCount > 0) {
+      return {
+        success: true,
+        realCount,
+        message: `🌐 จับคู่สำเร็จ! พบทีมผู้เล่นจริงที่ลงทะเบียนไว้ ${realCount}/3 คู่แข่ง`,
+      };
+    }
+    return {
+      success: true,
+      realCount: 0,
+      message: consumeQuota
+        ? `🔄 สุ่มคู่แข่งใหม่เรียบร้อย!${isOnlinePvpConfigured() ? ' (ยังไม่มีผู้เล่นอื่นในช่วงพลังนี้ ใช้ทีมจำลองแทน)' : ''}`
+        : '🔄 โหลดรายชื่อคู่แข่งเรียบร้อย',
+    };
+  }
+
+  /** ดึงอันดับลานประลอง (ออนไลน์จริงหากเชื่อมต่อ หรือแสดงอันดับจำลองรวมทีมผู้เล่นหากออฟไลน์) */
+  public async fetchLeaderboardEntries(): Promise<{
+    isOnline: boolean;
+    entries: PvpOpponentRecord[];
+  }> {
+    const save = saveManager.getData();
+    const prog = this.ensureProgress();
+    const validHeroSet = new Set(ALL_HERO_META.map((h) => h.id));
+    const validWandSet = new Set(WAND_LIST.map((w) => w.id));
+
+    if (isOnlinePvpConfigured()) {
+      const res = await fetchOnlinePvpLeaderboard({ limit: 25, validHeroSet, validWandSet });
+      if (res.ok && res.entries.length > 0) {
+        return { isOnline: true, entries: res.entries };
+      }
+    }
+
+    // โหมดออฟไลน์/ยังไม่มีคนลงทะเบียน: แสดงทีมที่ผู้เล่นลงทะเบียนเอง + คู่แข่งจำลองปัจจุบันเรียงตามถ้วย
+    const list: PvpOpponentRecord[] = [...prog.opponents];
+    if (prog.registeredAt) {
+      const sq = this.buildMyDefenseSquadPayload(save);
+      const rank = this.getRankTier(prog.trophies);
+      list.push({
+        id: `me_${prog.playerId}`,
+        name: prog.registeredName || save.playerName || 'คุณ',
+        title: `${rank.icon} ${rank.name} (ทีมของคุณ)`,
+        tierDifficulty: 'even',
+        themeName: sq.themeName || 'ทีมตั้งรับของคุณ',
+        trophies: prog.trophies,
+        heroIds: sq.heroIds,
+        levels: sq.levels,
+        stars: sq.stars,
+        positions: sq.positions,
+        customSkills: sq.customSkills,
+        wandId: sq.wandId,
+        wandLevel: sq.wandLevel,
+        estimatedBp: prog.registeredBp || this.getPlayerEstimatedBp('ranked', save),
+        isRealPlayer: true,
+        remotePlayerId: prog.playerId,
+        defenseWins: prog.defenseWinsSynced || 0,
+      });
+    }
+    list.sort((a, b) => b.trophies - a.trophies || b.estimatedBp - a.estimatedBp);
+    return { isOnline: false, entries: list };
+  }
+
+  /** ซิงก์สถิติทีมตั้งรับออนไลน์และมอบเหรียญโบนัสหากทีมตั้งรับเอาชนะผู้ท้าชิงได้ */
+  public async syncDefenseWinRewards(): Promise<{
+    synced: boolean;
+    newWins: number;
+    medalsAwarded: number;
+    totalDefenseWins: number;
+    totalDefenseLosses: number;
+  }> {
+    const prog = this.ensureProgress();
+    if (!prog.registeredAt || !prog.playerId || !isOnlinePvpConfigured()) {
+      return {
+        synced: false,
+        newWins: 0,
+        medalsAwarded: 0,
+        totalDefenseWins: prog.defenseWinsSynced || 0,
+        totalDefenseLosses: prog.defenseLossesSynced || 0,
+      };
+    }
+
+    const stats = await fetchMyOnlineDefenseStats(prog.playerId);
+    if (!stats?.ok) {
+      return {
+        synced: false,
+        newWins: 0,
+        medalsAwarded: 0,
+        totalDefenseWins: prog.defenseWinsSynced || 0,
+        totalDefenseLosses: prog.defenseLossesSynced || 0,
+      };
+    }
+
+    const prevClaimed = prog.lastClaimedDefenseWins || 0;
+    const newWins = Math.max(0, stats.defenseWins - prevClaimed);
+    const claimedToday = prog.defenseMedalsClaimedToday || 0;
+    const remainingCap = Math.max(0, PVP_DEFENSE_MEDAL_DAILY_CAP - claimedToday);
+    const medalsAwarded = Math.min(remainingCap, newWins * PVP_DEFENSE_MEDAL_PER_WIN);
+
+    prog.defenseWinsSynced = stats.defenseWins;
+    prog.defenseLossesSynced = stats.defenseLosses;
+    if (newWins > 0) {
+      prog.lastClaimedDefenseWins = stats.defenseWins;
+      if (medalsAwarded > 0) {
+        prog.defenseMedalsClaimedToday = claimedToday + medalsAwarded;
+        saveManager.addArenaMedals(medalsAwarded);
+      }
+    }
+    saveManager.save();
+
+    return {
+      synced: true,
+      newWins,
+      medalsAwarded,
+      totalDefenseWins: stats.defenseWins,
+      totalDefenseLosses: stats.defenseLosses,
     };
   }
 
@@ -820,6 +1122,7 @@ class PvpManager {
       teamAPositions: this.getPlayer3v3Positions(save),
       teamBPositions: opponent.positions.map((p) => ({ row: p.row as GridRow, col: p.col })),
       customSkillsA: teamAHeroIds.map((id) => save.ownedHeroes[id]?.customSkills || []),
+      customSkillsB: opponent.customSkills,
       teamALevels,
       teamAStars,
       teamBLevels,
@@ -938,6 +1241,11 @@ class PvpManager {
     saveManager.addArenaMedals(medalsGained);
     saveManager.addGold(goldGained);
     playerProfileManager.addPlayerExp(playerExpGained);
+
+    // รายงานผลการประลองให้ทีมตั้งรับผู้เล่นจริง (เพิ่มสถิติ defense_wins / defense_losses ออนไลน์)
+    if (context.opponent.isRealPlayer && context.opponent.remotePlayerId) {
+      void reportOnlineDefenseResult(context.opponent.remotePlayerId, victory);
+    }
 
     // หากเอาชนะครบทั้ง 3 คู่แข่งแล้ว รีเฟรชชุดใหม่ให้อัตโนมัติ
     if (prog.opponents.every((o) => o.defeated)) {

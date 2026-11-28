@@ -9,6 +9,8 @@ import {
   pvpManager,
   PVP_DAILY_FREE_REFRESHES,
   PVP_DAILY_GOLD_TICKET_LIMIT,
+  PVP_DEFENSE_MEDAL_DAILY_CAP,
+  PVP_DEFENSE_MEDAL_PER_WIN,
   PVP_GOLD_REFRESH_COST,
   PVP_GOLD_TICKET_COST,
   PVP_MEDAL_SHOP_ITEMS,
@@ -23,7 +25,7 @@ import { openWandQuickModal } from './wand_view';
 import { showToast } from './toast';
 import { audioManager } from '../engine/audio_manager';
 
-type PvpSubTab = 'ranked' | 'theme_cup' | 'friend_duel' | 'shop';
+type PvpSubTab = 'ranked' | 'theme_cup' | 'leaderboard' | 'friend_duel' | 'shop';
 type PvpSlotKey = 'front' | 'mid' | 'back';
 
 const HERO_MAP = new Map<string, any>((heroesData.heroes as any[]).map((h) => [h.id, h]));
@@ -293,6 +295,120 @@ function renderMiniHeroAvatar(heroId: string, lv: number, stars: number, posBadg
   `;
 }
 
+// State สำหรับหน้าต่างลงทะเบียนทีมตั้งรับ & กระดานอันดับออนไลน์
+let isRegisterModalOpen = false;
+let registerNameDraft = '';
+let isRegisterSubmitting = false;
+let isRefreshingOnline = false;
+let isLeaderboardLoading = false;
+let leaderboardLoadedOnce = false;
+let leaderboardIsOnline = false;
+let leaderboardEntries: PvpOpponentRecord[] = [];
+let didInitialOnlineSync = false;
+
+function escapeHtml(raw: string): string {
+  return String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderRegisterDefenseModalHtml(): string {
+  if (!isRegisterModalOpen) return '';
+  const save = saveManager.getData();
+  const prog = pvpManager.ensureProgress();
+  const formation = pvpManager.getPlayer3v3Formation(save);
+  const eqWand = wandManager.getEquippedWand(save);
+  const bp = pvpManager.getPlayerEstimatedBp('ranked', save);
+  const isOnlineReady = pvpManager.isOnlineRegistryReady();
+  const nameVal = registerNameDraft || prog.registeredName || save.playerName || 'ผู้อัญเชิญ';
+  const isComplete = Boolean(formation.front && formation.mid && formation.back);
+
+  return `
+    <div class="modal-backdrop pvp-team-backdrop" id="pvp-register-modal-backdrop">
+      <div class="pvp-team-modal pvp-register-modal" role="dialog" aria-modal="true" aria-label="ลงทะเบียนทีมตั้งรับ PvP">
+        <div class="ptm-head">
+          <div class="ptm-head-title">
+            <h4>📤 ลงทะเบียนทีมตั้งรับเข้าลานประลอง</h4>
+            <span>${
+              isOnlineReady
+                ? '🌐 เชื่อมต่อฐานข้อมูลออนไลน์พร้อมแล้ว — ผู้เล่นอื่นจะสุ่มเจอทีมนี้ของคุณได้ทันที'
+                : '📋 โหมดบันทึกในเครื่อง (ตั้งค่า Supabase ใน .env / Vercel เพื่อเปิดสุ่มเจอผู้เล่นจริงออนไลน์)'
+            }</span>
+          </div>
+          <button type="button" class="ptm-close-x" id="btn-pvp-reg-close" aria-label="ปิด">✕</button>
+        </div>
+
+        <div class="pvp-reg-field">
+          <label for="pvp-reg-name-input">🏷️ ชื่อผู้อัญเชิญที่แสดงในลานประลอง</label>
+          <input
+            type="text"
+            id="pvp-reg-name-input"
+            class="pvp-reg-input"
+            maxlength="28"
+            placeholder="กรอกชื่อผู้อัญเชิญ (2–28 ตัวอักษร)"
+            value="${escapeHtml(nameVal)}"
+          />
+        </div>
+
+        <div class="pvp-reg-preview">
+          <div class="prp-head">
+            <strong>🐾 ทีมตั้งรับ 3v3 ที่จะลงทะเบียน</strong>
+            <span>⚡ BP ~${bp.toLocaleString()}</span>
+          </div>
+          <div class="prp-slots">
+            ${SLOT_META.map((slot) => {
+              const id = formation[slot.key];
+              const h = id ? save.ownedHeroes[id] : null;
+              if (!id || !h) {
+                return `<div class="prp-slot is-empty">${slot.icon} ${slot.shortLabel}: ยังว่าง</div>`;
+              }
+              return `
+                <div class="prp-slot">
+                  ${renderMiniHeroAvatar(id, h.level || 1, h.stars || 1, slot.shortLabel)}
+                  <span class="prp-slot-name">${HERO_MAP.get(id)?.name || id}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="prp-wand-row">
+            <span>🪄 ไม้กายสิทธิ์ตั้งรับ: <strong>${eqWand ? `${eqWand.def.shortName} Lv.${eqWand.level}` : 'คทาสันติภาพ Lv.1'}</strong></span>
+            <button type="button" class="btn btn-xs btn-outline" id="btn-pvp-reg-edit-team">✏️ แก้ไขทีม 3v3</button>
+          </div>
+        </div>
+
+        <div class="pvp-reg-perk">
+          🛡️ <strong>สิทธิพิเศษทีมตั้งรับ:</strong> ทุกครั้งที่ผู้เล่นอื่นมาท้าสู้แล้วแพ้ทีมของคุณ รับโบนัส <strong>+${PVP_DEFENSE_MEDAL_PER_WIN} เหรียญเกียรติยศ/ครั้ง</strong> (สูงสุด ${PVP_DEFENSE_MEDAL_DAILY_CAP} เหรียญ/วัน)
+          ${
+            prog.registeredAt
+              ? `<div class="prp-stats-line">📊 สถิติทีมตั้งรับล่าสุด: ชนะป้องกัน <strong>${prog.defenseWinsSynced || 0}</strong> • แพ้ <strong>${prog.defenseLossesSynced || 0}</strong></div>`
+              : ''
+          }
+        </div>
+
+        <div class="ptm-foot">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-pvp-reg-cancel">ยกเลิก</button>
+          <button
+            type="button"
+            class="btn btn-sm btn-gold"
+            id="btn-pvp-reg-submit"
+            ${!isComplete || isRegisterSubmitting ? 'disabled' : ''}
+          >
+            ${
+              isRegisterSubmitting
+                ? '⏳ กำลังลงทะเบียน...'
+                : prog.registeredAt
+                  ? '🔄 อัปเดตทีมลงทะเบียน'
+                  : '📤 ลงทะเบียนทีมเข้าลานประลอง'
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderPvpInlineIcon(id: 'arena_medal' | 'pvp_ticket' | 'pvp_trophy' | 'pvp_weekly_chest', fallback: string): string {
   return renderResourceIconHtml(id, fallback, 'pvp-inline-res-img');
 }
@@ -320,8 +436,12 @@ function renderOpponentCardsHtml(
         <div class="pvp-opp-card${opp.defeated ? ' is-defeated' : ''}">
           <div class="poc-head">
             <div class="poc-name-wrap">
-              <strong>${opp.name}</strong>
-              <span class="poc-title">${opp.title} • ${trophyIcon} ${opp.trophies}</span>
+              <strong>${escapeHtml(opp.name)} ${
+                opp.isRealPlayer
+                  ? '<span class="poc-origin-tag is-real" title="ทีมที่ผู้เล่นจริงลงทะเบียนไว้">🌐 ผู้เล่นจริง</span>'
+                  : '<span class="poc-origin-tag is-ghost" title="ทีมจำลองประจำลานประลอง">🤖 ทีมจำลอง</span>'
+              }</strong>
+              <span class="poc-title">${escapeHtml(opp.title)} • ${trophyIcon} ${opp.trophies}</span>
             </div>
             ${diffBadge}
           </div>
@@ -437,14 +557,91 @@ export function renderPvpViewHtml(): string {
             ${eqWand ? `${renderWandIconHtml(eqWand.wandId, 'pvp-inline-wand-img')} ${eqWand.def.shortName} Lv.${eqWand.level}` : '🪄 เลือกไม้กายสิทธิ์'}
           </button>
           <button type="button" class="btn btn-xs btn-outline" id="btn-pvp-open-team-modal">🐾 จัดทีม 3v3</button>
-          <button type="button" class="btn btn-xs btn-gold" id="btn-pvp-refresh">
-            🔄 สุ่มคู่แข่ง (${freeRefLeft > 0 ? `ฟรี ${freeRefLeft}` : `🪙 ${PVP_GOLD_REFRESH_COST}`})
+          <button
+            type="button"
+            class="btn btn-xs ${prog.registeredAt ? 'btn-outline pvp-reg-done-btn' : 'btn-success'}"
+            id="btn-pvp-open-register"
+            title="ลงทะเบียนทีม 3v3 เพื่อให้ผู้เล่นคนอื่นสุ่มเจอและเก็บโบนัสป้องกัน"
+          >
+            ${prog.registeredAt ? '🌐 อัปเดตทีมตั้งรับ' : '📤 ลงทะเบียนทีม PvP'}
+          </button>
+          <button type="button" class="btn btn-xs btn-gold" id="btn-pvp-refresh" ${isRefreshingOnline ? 'disabled' : ''}>
+            ${isRefreshingOnline ? '⏳ กำลังสุ่ม...' : `🔄 สุ่มคู่แข่ง (${freeRefLeft > 0 ? `ฟรี ${freeRefLeft}` : `🪙 ${PVP_GOLD_REFRESH_COST}`})`}
           </button>
         </div>
       </div>
 
+      ${
+        prog.registeredAt
+          ? `
+            <div class="pvp-reg-status-strip">
+              <span>${pvpManager.isOnlineRegistryReady() ? '🌐' : '📋'} ลงทะเบียนทีมตั้งรับแล้วในชื่อ <strong>${escapeHtml(prog.registeredName || save.playerName || 'ผู้อัญเชิญ')}</strong> (BP ~${(prog.registeredBp || myBp).toLocaleString()})</span>
+              <span>🛡️ ชนะป้องกัน: <strong>${prog.defenseWinsSynced || 0}</strong> ครั้ง</span>
+            </div>
+          `
+          : `
+            <div class="pvp-reg-status-strip is-prompt">
+              <span>💡 ยังไม่ได้ลงทะเบียนทีมตั้งรับ — กด <strong>📤 ลงทะเบียนทีม PvP</strong> เพื่อให้ผู้เล่นคนอื่นสุ่มเจอทีมของคุณและรับโบนัสเหรียญเกียรติยศ!</span>
+            </div>
+          `
+      }
+
       <div class="pvp-opp-grid">
         ${renderOpponentCardsHtml(prog.opponents, mode, prog.ticketsLeft)}
+      </div>
+    `;
+  } else if (activePvpSubTab === 'leaderboard') {
+    const trophyIcon = renderPvpInlineIcon('pvp_trophy', '🏆');
+    const rowsHtml = isLeaderboardLoading
+      ? `<div class="pvp-lb-empty">⏳ กำลังโหลดตารางอันดับผู้เล่นที่ลงทะเบียน...</div>`
+      : leaderboardEntries.length === 0
+        ? `<div class="pvp-lb-empty">ยังไม่มีข้อมูลผู้เล่นลงทะเบียน — กด <strong>📤 ลงทะเบียนทีม PvP</strong> เพื่อเป็นคนแรกบนกระดานอันดับ!</div>`
+        : leaderboardEntries
+            .map((entry, idx) => {
+              const rankNo = idx + 1;
+              const rankMedal = rankNo === 1 ? '🥇' : rankNo === 2 ? '🥈' : rankNo === 3 ? '🥉' : `#${rankNo}`;
+              const isMe = entry.remotePlayerId === prog.playerId;
+              return `
+                <div class="pvp-lb-row${isMe ? ' is-me' : ''}">
+                  <div class="plb-rank">${rankMedal}</div>
+                  <div class="plb-info">
+                    <div class="plb-name">
+                      <strong>${escapeHtml(entry.name)}</strong>
+                      ${isMe ? '<span class="poc-origin-tag is-real">คุณ</span>' : ''}
+                    </div>
+                    <div class="plb-sub">
+                      ${trophyIcon} ${entry.trophies.toLocaleString()} • ⚡ BP ~${entry.estimatedBp.toLocaleString()}
+                      ${typeof entry.defenseWins === 'number' ? ` • 🛡️ ชนะป้องกัน ${entry.defenseWins}` : ''}
+                    </div>
+                  </div>
+                  <div class="plb-squad">
+                    ${entry.heroIds.map((hid, i) => renderMiniHeroAvatar(hid, entry.levels[i], entry.stars[i])).join('')}
+                  </div>
+                  <div class="plb-act">
+                    ${
+                      isMe
+                        ? `<button type="button" class="btn btn-xs btn-outline" id="btn-pvp-lb-update-me">🔄 อัปเดตทีม</button>`
+                        : `<button type="button" class="btn btn-xs btn-gold" data-pvp-lb-spar="${idx}">⚔️ ดวลฟรี</button>`
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+    bodyHtml = `
+      <div class="pvp-lb-head">
+        <div>
+          <h4>👑 กระดานอันดับผู้เล่นที่ลงทะเบียน (${leaderboardIsOnline ? '🌐 ออนไลน์จริง' : '📋 โหมดในเครื่อง'})</h4>
+          <p>สามารถกด <strong>⚔️ ดวลฟรี</strong> เพื่อทดสอบฝีมือกับทีมตั้งรับของผู้เล่นบนอันดับได้โดยไม่เสียตั๋วประลอง</p>
+        </div>
+        <div class="pvp-lb-actions">
+          <button type="button" class="btn btn-xs btn-outline" id="btn-pvp-open-register">📤 ลงทะเบียน/อัปเดตทีม</button>
+          <button type="button" class="btn btn-xs btn-gold" id="btn-pvp-lb-refresh" ${isLeaderboardLoading ? 'disabled' : ''}>🔄 รีเฟรชอันดับ</button>
+        </div>
+      </div>
+      <div class="pvp-lb-list">
+        ${rowsHtml}
       </div>
     `;
   } else if (activePvpSubTab === 'friend_duel') {
@@ -539,6 +736,7 @@ export function renderPvpViewHtml(): string {
       <div class="pvp-subtabs">
         <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'ranked' ? ' active' : ''}" data-pvp-tab="ranked">${renderPvpInlineIcon('pvp_trophy', '🏆')} ลีกแรงก์ 3v3</button>
         <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'theme_cup' ? ' active' : ''}" data-pvp-tab="theme_cup">⚖️ ถ้วยสมดุลสัปดาห์</button>
+        <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'leaderboard' ? ' active' : ''}" data-pvp-tab="leaderboard">👑 อันดับผู้เล่น</button>
         <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'friend_duel' ? ' active' : ''}" data-pvp-tab="friend_duel">🤝 ท้าดวลเพื่อน</button>
         <button type="button" class="pvp-subtab-btn${activePvpSubTab === 'shop' ? ' active' : ''}" data-pvp-tab="shop">${renderPvpInlineIcon('arena_medal', '🏅')} ร้านเกียรติยศ</button>
       </div>
@@ -547,6 +745,7 @@ export function renderPvpViewHtml(): string {
         ${bodyHtml}
       </div>
       ${renderTeamSetupModalHtml(activePvpSubTab === 'theme_cup' ? 'theme_cup' : 'ranked')}
+      ${renderRegisterDefenseModalHtml()}
     </section>
   `;
 }
@@ -557,10 +756,50 @@ export function bindPvpEvents(
   onNavigate: (tab: any) => void,
   onRerender: () => void
 ): void {
+  const loadLeaderboard = () => {
+    if (isLeaderboardLoading) return;
+    isLeaderboardLoading = true;
+    onRerender();
+    void pvpManager.fetchLeaderboardEntries().then((res) => {
+      leaderboardIsOnline = res.isOnline;
+      leaderboardEntries = res.entries;
+      leaderboardLoadedOnce = true;
+      isLeaderboardLoading = false;
+      onRerender();
+    });
+  };
+
+  // ซิงก์สถิติป้องกันและคู่แข่งออนไลน์ครั้งแรกเมื่อเข้าลานประลอง
+  if (!didInitialOnlineSync && pvpManager.isOnlineRegistryReady()) {
+    didInitialOnlineSync = true;
+    void pvpManager.syncDefenseWinRewards().then((defRes) => {
+      if (defRes.newWins > 0) {
+        showToast(
+          `🛡️ ทีมตั้งรับของคุณชนะผู้ท้าชิง +${defRes.newWins} ครั้ง!${defRes.medalsAwarded > 0 ? ` รับ +${defRes.medalsAwarded} 🏅` : ''}`,
+          'success'
+        );
+        onRerender();
+      }
+    });
+    const curProg = pvpManager.ensureProgress();
+    if (!curProg.opponents.some((o) => o.isRealPlayer)) {
+      void pvpManager.refreshOpponentsOnline(false).then((mRes) => {
+        if (mRes.realCount > 0) onRerender();
+      });
+    }
+  }
+
+  if (activePvpSubTab === 'leaderboard' && !leaderboardLoadedOnce && !isLeaderboardLoading) {
+    loadLeaderboard();
+  }
+
   container.querySelectorAll<HTMLButtonElement>('[data-pvp-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       audioManager.playSfx('sfx_ui_click');
       activePvpSubTab = btn.dataset.pvpTab as PvpSubTab;
+      if (activePvpSubTab === 'leaderboard') {
+        leaderboardLoadedOnce = false;
+      }
       onRerender();
     });
   });
@@ -690,10 +929,78 @@ export function bindPvpEvents(
     });
   });
 
-  container.querySelector('#btn-pvp-refresh')?.addEventListener('click', () => {
-    const res = pvpManager.refreshOpponents();
-    showToast(res.message, res.success ? 'success' : 'error');
+  // เปิดหน้าต่างลงทะเบียนทีมตั้งรับ
+  const openRegisterModal = () => {
+    audioManager.playSfx('sfx_ui_click');
+    const prog = pvpManager.ensureProgress();
+    registerNameDraft = prog.registeredName || saveManager.getData().playerName || 'ผู้อัญเชิญ';
+    isRegisterModalOpen = true;
     onRerender();
+  };
+  container.querySelector('#btn-pvp-open-register')?.addEventListener('click', openRegisterModal);
+  container.querySelector('#btn-pvp-lb-update-me')?.addEventListener('click', openRegisterModal);
+
+  const closeRegisterModal = () => {
+    if (isRegisterSubmitting) return;
+    isRegisterModalOpen = false;
+    onRerender();
+  };
+  container.querySelector('#btn-pvp-reg-close')?.addEventListener('click', closeRegisterModal);
+  container.querySelector('#btn-pvp-reg-cancel')?.addEventListener('click', closeRegisterModal);
+  const regBackdrop = container.querySelector('#pvp-register-modal-backdrop');
+  regBackdrop?.addEventListener('click', (e) => {
+    if (e.target === regBackdrop) closeRegisterModal();
+  });
+
+  const regNameInput = container.querySelector<HTMLInputElement>('#pvp-reg-name-input');
+  regNameInput?.addEventListener('input', () => {
+    registerNameDraft = regNameInput.value;
+  });
+
+  container.querySelector('#btn-pvp-reg-edit-team')?.addEventListener('click', () => {
+    isRegisterModalOpen = false;
+    openPvpTeamModal(null);
+    onRerender();
+  });
+
+  container.querySelector('#btn-pvp-reg-submit')?.addEventListener('click', () => {
+    if (isRegisterSubmitting) return;
+    isRegisterSubmitting = true;
+    onRerender();
+    void pvpManager.registerDefenseSquad(registerNameDraft).then((res) => {
+      isRegisterSubmitting = false;
+      if (res.success) {
+        isRegisterModalOpen = false;
+        leaderboardLoadedOnce = false;
+      }
+      showToast(res.message, res.success ? 'success' : 'error');
+      onRerender();
+    });
+  });
+
+  // ปุ่มรีเฟรชและท้าดวลกระชับมิตรบนกระดานอันดับ
+  container.querySelector('#btn-pvp-lb-refresh')?.addEventListener('click', () => {
+    audioManager.playSfx('sfx_ui_click');
+    loadLeaderboard();
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-pvp-lb-spar]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.pvpLbSpar);
+      const entry = leaderboardEntries[idx];
+      if (!entry) return;
+      onStartPvpBattle('friend_duel', entry);
+    });
+  });
+
+  container.querySelector('#btn-pvp-refresh')?.addEventListener('click', () => {
+    if (isRefreshingOnline) return;
+    isRefreshingOnline = true;
+    onRerender();
+    void pvpManager.refreshOpponentsOnline(true).then((res) => {
+      isRefreshingOnline = false;
+      showToast(res.message, res.success ? 'success' : 'error');
+      onRerender();
+    });
   });
 
   container.querySelector('#btn-pvp-buy-ticket')?.addEventListener('click', () => {

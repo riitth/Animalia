@@ -19244,3 +19244,233 @@ body.is-mobile-landscape .exp-zone-sidebar {
   vertical-align: -3px;
   display: inline-block;
 }
+
+/* =========================================================================
+   Online PvP Defense Squad Registration & Leaderboard UI
+   ========================================================================= */
+.poc-origin-tag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+.poc-origin-tag.is-real {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+.poc-origin-tag.is-ghost {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.pvp-reg-done-btn {
+  border-color: #10b981 !important;
+  color: #047857 !important;
+  background: #ecfdf5 !important;
+}
+
+.pvp-reg-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(236, 253, 245, 0.85);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 0.76rem;
+  color: #065f46;
+  margin-bottom: 10px;
+}
+.pvp-reg-status-strip.is-prompt {
+  background: rgba(254, 249, 195, 0.85);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #78350f;
+}
+
+.pvp-reg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.pvp-reg-field label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #5c3618;
+}
+.pvp-reg-input {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1.5px solid #d4a66a;
+  background: #fffdf8;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #462a14;
+  box-sizing: border-box;
+}
+.pvp-reg-input:focus {
+  outline: none;
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+}
+
+.pvp-reg-preview {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 252, 244, 0.9);
+  border: 1.5px dashed #cfa065;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.prp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #5c3618;
+}
+.prp-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.prp-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: #fff8ea;
+  border: 1px solid rgba(196, 152, 92, 0.35);
+}
+.prp-slot.is-empty {
+  justify-content: center;
+  font-size: 0.74rem;
+  color: #9a6b3b;
+  min-height: 76px;
+}
+.prp-slot-name {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #5c3618;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prp-wand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: #6b4222;
+}
+
+.pvp-reg-perk {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(224, 242, 254, 0.72);
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  font-size: 0.75rem;
+  color: #0c4a6e;
+  line-height: 1.45;
+}
+.prp-stats-line {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: #0369a1;
+}
+
+/* Leaderboard Tab */
+.pvp-lb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.pvp-lb-head h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #5b3315;
+}
+.pvp-lb-head p {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: #7c5838;
+}
+.pvp-lb-actions {
+  display: flex;
+  gap: 6px;
+}
+.pvp-lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pvp-lb-row {
+  display: grid;
+  grid-template-columns: 42px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf1df 100%);
+  border: 1.5px solid #dec195;
+}
+.pvp-lb-row.is-me {
+  border-color: #10b981;
+  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+}
+.plb-rank {
+  font-size: 1.05rem;
+  font-weight: 900;
+  text-align: center;
+  color: #92400e;
+}
+.plb-name {
+  font-size: 0.86rem;
+  color: #462a14;
+}
+.plb-sub {
+  font-size: 0.72rem;
+  color: #7c5838;
+  margin-top: 2px;
+}
+.plb-squad {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.pvp-lb-empty {
+  text-align: center;
+  padding: 26px 14px;
+  border-radius: 12px;
+  background: rgba(255, 250, 240, 0.85);
+  border: 1.5px dashed #d4a66a;
+  font-size: 0.82rem;
+  color: #7c5838;
+}
+
+@media (max-width: 640px) {
+  .pvp-lb-row {
+    grid-template-columns: 34px 1fr auto;
+    gap: 6px 8px;
+  }
+  .plb-squad {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}

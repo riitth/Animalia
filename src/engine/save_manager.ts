@@ -407,10 +407,14 @@ export interface PvpOpponentRecord {
   levels: [number, number, number];
   stars: [number, number, number];
   positions: Array<{ row: 'front' | 'mid' | 'back'; col: number }>;
+  customSkills?: [string[], string[], string[]];
   wandId: WandId;
   wandLevel: number;
   estimatedBp: number;
   defeated?: boolean;
+  isRealPlayer?: boolean;
+  remotePlayerId?: string;
+  defenseWins?: number;
 }
 
 export interface PvpProgressData {
@@ -428,6 +432,17 @@ export interface PvpProgressData {
   claimedTierRewards: string[];
   claimedWeeklyKey?: string;
   weeklyShopPurchased: Record<string, number>;
+  /** ตัวตนและสถานะการลงทะเบียนทีมตั้งรับเข้าลานประลองออนไลน์ */
+  playerId?: string;
+  editToken?: string;
+  registeredName?: string;
+  registeredAt?: number;
+  registeredBp?: number;
+  registeredHeroIds?: [string, string, string];
+  defenseWinsSynced?: number;
+  defenseLossesSynced?: number;
+  lastClaimedDefenseWins?: number;
+  defenseMedalsClaimedToday?: number;
 }
 
 export interface PlayerProfileData {
