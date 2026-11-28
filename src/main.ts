@@ -137,18 +137,23 @@ import {
 } from './ui/intro_flow_view';
 import { CHAPTER_ENDING_CUTSCENES } from './data/intro_story';
 import {
-  renderSpriteStudioViewHtml,
-  bindSpriteStudioEvents,
   captureStudioScrollState,
   restoreStudioScrollState,
 } from './ui/sprite_studio_view';
 import {
-  renderAudioStudioViewHtml,
-  bindAudioStudioEvents,
   captureAudioStudioScrollState,
   restoreAudioStudioScrollState,
   syncAudioStatusFromServer,
 } from './ui/audio_studio_view';
+import {
+  renderAdminViewHtml,
+  bindAdminViewEvents,
+  isAdminUrlRequested,
+  isAdminUnlocked,
+  getActiveAdminTab,
+  setActiveAdminTab,
+  type AdminSubTab,
+} from './ui/admin_view';
 import {
   renderWorkshopPageHtml,
   bindWorkshopPageEvents,
@@ -319,9 +324,11 @@ function initActiveAccountOnBoot(): 'splash' | 'core_loop' {
   }
 }
 
+const bootAdminRequested = isAdminUrlRequested();
+
 const state: AppState = {
-  screen: initActiveAccountOnBoot(),
-  currentTab: getStoredNavTab(),
+  screen: bootAdminRequested ? 'core_loop' : initActiveAccountOnBoot(),
+  currentTab: bootAdminRequested ? 'admin' : getStoredNavTab(),
   battleSource: 'campaign',
   activeStageId: null,
   activeStageDifficulty: 'normal',
@@ -1600,11 +1607,23 @@ function renderApp() {
       );
     }
 
+    if (state.currentTab === 'sprites') {
+      setActiveAdminTab('sprites');
+      state.currentTab = 'admin';
+    } else if (state.currentTab === 'audio_studio') {
+      setActiveAdminTab('audio_studio');
+      state.currentTab = 'admin';
+    }
+
+    const activeAdminSubTab: AdminSubTab | null =
+      state.currentTab === 'admin' && isAdminUnlocked() ? getActiveAdminTab() : null;
     const preserveSameTabScroll = lastRenderedCoreTab !== null && lastRenderedCoreTab === state.currentTab;
-    const preserveSpritesScroll = lastRenderedCoreTab === 'sprites' && state.currentTab === 'sprites';
-    const preserveAudioScroll = lastRenderedCoreTab === 'audio_studio' && state.currentTab === 'audio_studio';
+    const preserveSpritesScroll =
+      lastRenderedCoreTab === 'admin' && activeAdminSubTab === 'sprites';
+    const preserveAudioScroll =
+      lastRenderedCoreTab === 'admin' && activeAdminSubTab === 'audio_studio';
     const preserveExpeditionScroll = lastRenderedCoreTab === 'expedition' && state.currentTab === 'expedition';
-    if (!preserveAudioScroll) {
+    if (activeAdminSubTab !== 'audio_studio') {
       audioManager.stopSfx({ exceptIds: ['sfx_ui_click', 'sfx_ui_modal'] });
       const bgmChapter =
         state.currentTab === 'campaign'
@@ -1856,12 +1875,19 @@ function renderApp() {
       startResearchTimer();
     } else if (state.currentTab === 'sandbox') {
       renderSetupScreen(content);
-    } else if (state.currentTab === 'sprites') {
-      content.innerHTML = renderSpriteStudioViewHtml();
-      bindSpriteStudioEvents(content, () => renderApp());
-    } else if (state.currentTab === 'audio_studio') {
-      content.innerHTML = renderAudioStudioViewHtml();
-      bindAudioStudioEvents(content, () => renderApp());
+    } else if (state.currentTab === 'admin') {
+      content.innerHTML = renderAdminViewHtml();
+      bindAdminViewEvents(content, {
+        onStateChange: () => renderApp(),
+        onExitToGame: () => {
+          state.currentTab = 'town';
+          renderApp();
+        },
+        onOpenSandbox: () => {
+          state.currentTab = 'sandbox';
+          renderApp();
+        },
+      });
     } else {
       const wsTab = navTabToWorkshopTab(state.currentTab);
       if (wsTab) {
@@ -1880,7 +1906,7 @@ function renderApp() {
         );
       }
     }
-    if (onboardInfo.isActive) {
+    if (onboardInfo.isActive && state.currentTab !== 'admin') {
       const coachHtml = renderOnboardingCoachBarHtml(onboardInfo, state.currentTab);
       if (coachHtml) {
         content.insertAdjacentHTML('afterbegin', coachHtml);
@@ -1942,7 +1968,9 @@ function renderApp() {
       });
     }
 
-    applyOnboardingSpotlightInDom(app, onboardInfo);
+    if (state.currentTab !== 'admin') {
+      applyOnboardingSpotlightInDom(app, onboardInfo);
+    }
 
     restoreSidebarScrollTop(app);
     lastRenderedCoreTab = state.currentTab;
@@ -6082,6 +6110,26 @@ if (typeof document !== 'undefined') {
     }
   };
   document.addEventListener('visibilitychange', handleResumePendingChapterCutscene);
+}
+
+// ช่องทางเข้าสู่ระบบจัดการหลังบ้านสำหรับแอดมินผ่าน URL (#admin / ?admin=1) และคีย์ลัด Ctrl+Shift+A
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', () => {
+    if (isAdminUrlRequested()) {
+      state.screen = 'core_loop';
+      state.currentTab = 'admin';
+      renderApp();
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a')) return;
+    const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    e.preventDefault();
+    state.screen = 'core_loop';
+    state.currentTab = state.currentTab === 'admin' ? 'town' : 'admin';
+    renderApp();
+  });
 }
 
 renderApp();

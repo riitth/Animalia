@@ -164,8 +164,8 @@ export const CHAPTER_ARENA_BACKGROUNDS: Record<number, string> = {
 export const DUNGEON_ARENA_BACKGROUNDS: Partial<Record<string, string>> = {
   elemental_sanctum: '/assets/backgrounds/dungeon_elemental_sanctum.webp',
   enhance_forge: '/assets/backgrounds/dungeon_enhance_forge.webp',
-  blueprint_vault: '/assets/backgrounds/dungeon_blueprint_vault.webp',
-  scroll_hall: '/assets/backgrounds/dungeon_scroll_hall.webp',
+  blueprint_vault: '/assets/backgrounds/dungeon_blueprint_vault.jpg',
+  scroll_hall: '/assets/backgrounds/dungeon_scroll_hall.jpg',
   spirit_shrine: '/assets/backgrounds/dungeon_spirit_shrine.webp',
   egg_nest: '/assets/backgrounds/dungeon_egg_nest.webp',
   food_hunting_ground: '/assets/backgrounds/dungeon_food_hunting.webp',

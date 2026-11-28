@@ -32,9 +32,8 @@ import { CRAFTING_RECIPES } from '../engine/crafting_manager';
 import { equipmentManager } from '../engine/equipment_manager';
 import { wandManager } from '../engine/wand_manager';
 import { renderResourceIconHtml } from '../engine/storage_manager';
-import { ACTIVE_SPRITE_IDS } from './pet_sprites';
 import { showToast } from './toast';
-import { ALL_AUDIO_SLOTS, audioManager } from '../engine/audio_manager';
+import { audioManager } from '../engine/audio_manager';
 import {
   renderHeaderAudioControlsHtml,
   openAudioSettingsModal,
@@ -70,12 +69,15 @@ export const NAV_TAB_LIST = [
   'sandbox',
   'sprites',
   'audio_studio',
+  'admin',
 ] as const;
 
 export type NavTab = (typeof NAV_TAB_LIST)[number];
 
 const VALID_NAV_TAB_SET: ReadonlySet<string> = new Set<string>(NAV_TAB_LIST);
+const ADMIN_ONLY_NAV_TABS: ReadonlySet<string> = new Set<string>(['admin', 'sprites', 'audio_studio']);
 export const ACTIVE_NAV_TAB_STORAGE_KEY = 'animalia_active_nav_tab';
+const ADMIN_SESSION_STORAGE_KEY = 'animalia_admin_session_v1';
 
 export function isValidNavTab(tab: string | null | undefined): tab is NavTab {
   return typeof tab === 'string' && VALID_NAV_TAB_SET.has(tab);
@@ -87,6 +89,10 @@ export function getStoredNavTab(storage?: Pick<Storage, 'getItem'> | null): NavT
     const target = storage ?? (typeof window !== 'undefined' ? window.sessionStorage : null);
     const saved = target?.getItem(ACTIVE_NAV_TAB_STORAGE_KEY);
     if (isValidNavTab(saved)) {
+      if (ADMIN_ONLY_NAV_TABS.has(saved)) {
+        const isAdminUnlocked = target?.getItem(ADMIN_SESSION_STORAGE_KEY) === '1';
+        return isAdminUnlocked ? 'admin' : 'town';
+      }
       return saved;
     }
   } catch {
@@ -655,26 +661,6 @@ function buildSidebarNavGroups(): SidebarNavGroup[] {
           icon: '☯️',
           label: 'ตารางธาตุ',
           badge: '12 ธาตุ',
-        },
-      ],
-    },
-    {
-      id: 'studio',
-      label: 'เครื่องมือ & สตูดิโอ',
-      items: [
-        {
-          id: 'sprites',
-          icon: '🎨',
-          label: 'จัดการสไปรต์',
-          title: 'ศูนย์จัดการสไปรต์ 2D Pixel Art: ภาพรวมสถานะและนำเข้าภาพอัตโนมัติ',
-          badge: `${ACTIVE_SPRITE_IDS.size}/210`,
-        },
-        {
-          id: 'audio_studio',
-          icon: '🎧',
-          label: 'จัดการเสียง',
-          title: 'ศูนย์จัดการเสียง (Audio Studio): นำเข้าเพลง BGM/SFX ทดสอบเทียบ A/B และปรับความดังรายแทร็ก',
-          badge: `${audioManager.getCustomTrackCount().total}/${ALL_AUDIO_SLOTS.length}`,
         },
       ],
     },
