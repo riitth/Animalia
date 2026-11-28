@@ -18,6 +18,13 @@ import {
   saveManager,
   type OnboardingStateInfo,
 } from '../engine/save_manager';
+import {
+  cloudLoginAccount,
+  cloudRegisterAccount,
+  isCloudSaveConfigured,
+  pullCurrentAccountFromCloudNow,
+  syncCurrentAccountToCloudNow,
+} from '../engine/cloud_save_service';
 import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
 
@@ -306,10 +313,46 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
   backdrop.className = 'auth-modal-backdrop';
 
   const renderModalInner = () => {
-    const isBindMode = mode === 'bind' && currentAcc?.type === 'guest';
+    const liveCurrentAcc = authManager.getCurrentAccount();
+    const isBindMode = mode === 'bind' && liveCurrentAcc?.type === 'guest';
+    const isCloudReady = isCloudSaveConfigured();
+    const isCurrentCloudEmail = liveCurrentAcc?.type === 'email';
+    const lastSyncText = liveCurrentAcc?.lastCloudSyncAt
+      ? new Date(liveCurrentAcc.lastCloudSyncAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+      : '';
     const existingAccounts = Object.values(authManager.getAllAccounts()).sort(
       (a, b) => b.lastLoginAt - a.lastLoginAt
     );
+
+    const cloudStatusBoxHtml = isCurrentCloudEmail
+      ? `
+        <div class="auth-cloud-box">
+          <div class="acb-top">
+            <span class="acb-badge ${liveCurrentAcc?.cloudSynced ? 'is-synced' : 'is-local'}">
+              ${liveCurrentAcc?.cloudSynced ? '☁️ ซิงก์คลาวด์แล้ว' : '📱 บัญชีในเครื่อง'}
+            </span>
+            <span class="acb-email">${escapeHtml(liveCurrentAcc?.email || '')}${lastSyncText ? ` • ซิงก์ล่าสุด ${lastSyncText}` : ''}</span>
+          </div>
+          <div class="acb-sub">
+            ${
+              isCloudReady
+                ? 'ระบบจะบันทึกเซฟขึ้นคลาวด์อัตโนมัติทุกครั้งที่เล่น — สามารถล็อกอินด้วยอีเมลนี้บนมือถือหรือคอมเครื่องอื่นเพื่อเล่นต่อได้ทันที'
+                : 'ยังไม่ได้ตั้งค่าคลาวด์ Supabase — เซฟยังคงบันทึกอยู่ในเครื่องนี้อย่างปลอดภัย'
+            }
+          </div>
+          ${
+            isCloudReady
+              ? `
+                <div class="auth-cloud-actions">
+                  <button type="button" class="btn btn-xs btn-gold" id="btn-auth-cloud-push">☁️ อัปโหลดเซฟขึ้นคลาวด์ตอนนี้</button>
+                  <button type="button" class="btn btn-xs btn-outline" id="btn-auth-cloud-pull">📥 ดึงเซฟล่าสุดจากคลาวด์</button>
+                </div>
+              `
+              : ''
+          }
+        </div>
+      `
+      : '';
 
     backdrop.innerHTML = `
       <div class="auth-modal-card" role="dialog" aria-modal="true">
@@ -319,17 +362,21 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
             <div class="auth-modal-sub">
               ${
                 isBindMode
-                  ? `อัปเกรดบัญชี Guest "${escapeHtml(currentAcc?.displayName || '')}" เป็นบัญชีอีเมล ข้อมูลสัตว์เลี้ยงและไอเท็มทั้งหมดจะคงอยู่ครบ 100%`
-                  : 'เลือกลงทะเบียนผูกอีเมล เข้าสู่ระบบ หรือเข้าเล่นแบบผู้เยี่ยมชม (Guest)'
+                  ? `อัปเกรดบัญชี Guest "${escapeHtml(liveCurrentAcc?.displayName || '')}" เป็นบัญชีอีเมล${isCloudReady ? 'พร้อมซิงก์เซฟขึ้นคลาวด์ ย้ายเครื่องเล่นได้ 100%!' : ' ข้อมูลสัตว์เลี้ยงและไอเท็มทั้งหมดจะคงอยู่ครบ 100%'}`
+                  : isCloudReady
+                    ? '☁️ รองรับ Cloud Save ข้ามอุปกรณ์ — ล็อกอินด้วยอีเมลเพื่อย้ายเครื่องเล่นได้ทันที'
+                    : 'เลือกลงทะเบียนผูกอีเมล เข้าสู่ระบบ หรือเข้าเล่นแบบผู้เยี่ยมชม (Guest)'
               }
             </div>
           </div>
           <button type="button" class="auth-modal-close" id="btn-auth-modal-close" aria-label="ปิด">✕</button>
         </div>
 
+        ${cloudStatusBoxHtml}
+
         <div class="auth-tabs-bar">
           ${
-            currentAcc?.type === 'guest'
+            liveCurrentAcc?.type === 'guest'
               ? `<button type="button" class="auth-tab-btn ${mode === 'bind' ? 'active' : ''}" data-auth-tab="bind">🔗 ผูกอีเมล (+${EMAIL_BIND_CRYSTAL_REWARD}💎)</button>`
               : ''
           }
@@ -470,18 +517,76 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
     });
 
     const form = backdrop.querySelector<HTMLFormElement>('#auth-modal-form');
+    const submitBtn = backdrop.querySelector<HTMLButtonElement>('.btn-auth-submit');
     const errorBox = backdrop.querySelector<HTMLElement>('#auth-error-box');
     const showError = (msg: string) => {
       if (!errorBox) return;
       errorBox.textContent = `⚠️ ${msg}`;
       errorBox.style.display = 'block';
     };
+    const clearError = () => {
+      if (!errorBox) return;
+      errorBox.textContent = '';
+      errorBox.style.display = 'none';
+    };
 
-    form?.addEventListener('submit', e => {
+    // ปุ่มซิงก์เซฟคลาวด์ด้วยตนเอง (อัปโหลด / ดึงเซฟล่าสุด)
+    const cloudPushBtn = backdrop.querySelector<HTMLButtonElement>('#btn-auth-cloud-push');
+    cloudPushBtn?.addEventListener('click', async () => {
+      if (!cloudPushBtn) return;
+      const origText = cloudPushBtn.textContent || '';
+      cloudPushBtn.disabled = true;
+      cloudPushBtn.textContent = '⏳ กำลังอัปโหลด...';
+      const res = await syncCurrentAccountToCloudNow({ forceIgnoreVersion: true });
+      cloudPushBtn.disabled = false;
+      cloudPushBtn.textContent = origText;
+      if (res.ok) {
+        audioManager.playSfx('sfx_upgrade_success');
+        showToast(res.message, 'success');
+        renderModalInner();
+      } else {
+        showToast(`⚠️ ${res.message}`, 'error');
+      }
+    });
+
+    const cloudPullBtn = backdrop.querySelector<HTMLButtonElement>('#btn-auth-cloud-pull');
+    cloudPullBtn?.addEventListener('click', async () => {
+      if (!cloudPullBtn) return;
+      const origText = cloudPullBtn.textContent || '';
+      cloudPullBtn.disabled = true;
+      cloudPullBtn.textContent = '⏳ กำลังโหลด...';
+      const res = await pullCurrentAccountFromCloudNow();
+      cloudPullBtn.disabled = false;
+      cloudPullBtn.textContent = origText;
+      if (res.ok) {
+        audioManager.playSfx('sfx_upgrade_success');
+        showToast(res.message, 'success');
+        const refreshedAcc = authManager.getCurrentAccount();
+        backdrop.remove();
+        if (refreshedAcc) {
+          options.onAuthenticated?.({ account: refreshedAcc, isNewAccount: false });
+        }
+      } else {
+        showToast(`⚠️ ${res.message}`, 'error');
+      }
+    });
+
+    let isSubmitting = false;
+    form?.addEventListener('submit', async e => {
       e.preventDefault();
+      if (isSubmitting) return;
+      clearError();
+
       const nameVal = backdrop.querySelector<HTMLInputElement>('#auth-input-name')?.value.trim() || '';
       const emailVal = backdrop.querySelector<HTMLInputElement>('#auth-input-email')?.value.trim() || '';
       const passVal = backdrop.querySelector<HTMLInputElement>('#auth-input-password')?.value || '';
+
+      const setLoading = (loading: boolean, label?: string) => {
+        isSubmitting = loading;
+        if (!submitBtn) return;
+        submitBtn.disabled = loading;
+        if (label) submitBtn.textContent = label;
+      };
 
       if (mode === 'bind') {
         const res = authManager.bindCurrentGuestToEmail(emailVal, passVal, nameVal || undefined);
@@ -494,11 +599,42 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
           saveData.playerName = nameVal;
         }
         const rewarded = saveManager.claimEmailBindRewardIfEligible(EMAIL_BIND_CRYSTAL_REWARD);
+
+        let cloudTag = '';
+        if (isCloudSaveConfigured()) {
+          setLoading(true, '⏳ กำลังผูกบัญชีและอัปโหลดเซฟขึ้นคลาวด์...');
+          const cloudRes = await cloudRegisterAccount({
+            accountId: res.account.accountId,
+            email: emailVal,
+            password: passVal,
+            displayName: res.account.displayName,
+            saveData: saveManager.getData(),
+          });
+          setLoading(false);
+          if (cloudRes.ok && cloudRes.accountId && cloudRes.sessionToken) {
+            const finalAcc = authManager.upsertCloudSessionAccount({
+              accountId: cloudRes.accountId,
+              email: emailVal,
+              displayName: cloudRes.displayName || res.account.displayName,
+              password: passVal,
+              cloudSessionToken: cloudRes.sessionToken,
+              cloudSaveVersion: cloudRes.saveVersion || 1,
+            });
+            if (cloudRes.accountId !== res.account.accountId) {
+              saveManager.importAccountSaveData(cloudRes.accountId, saveManager.getData(), finalAcc.displayName);
+            }
+            res.account = finalAcc;
+            cloudTag = ' ☁️ (ซิงก์คลาวด์พร้อมย้ายเครื่องแล้ว!)';
+          } else if (!cloudRes.offline && cloudRes.error) {
+            cloudTag = ` (บันทึกในเครื่องแล้ว • คลาวด์: ${cloudRes.error})`;
+          }
+        }
+
         audioManager.playSfx('sfx_upgrade_success');
         showToast(
           rewarded > 0
-            ? `🎉 ผูกอีเมล ${res.account.email} สำเร็จ! ได้รับโบนัส +${rewarded} คริสตัล 💎`
-            : `🎉 ผูกอีเมล ${res.account.email} สำเร็จ!`,
+            ? `🎉 ผูกอีเมล ${res.account.email} สำเร็จ! รับโบนัส +${rewarded} 💎${cloudTag}`
+            : `🎉 ผูกอีเมล ${res.account.email} สำเร็จ!${cloudTag}`,
           'success'
         );
         backdrop.remove();
@@ -507,6 +643,48 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
       }
 
       if (mode === 'register') {
+        const normEmail = emailVal.trim().toLowerCase();
+        const displayName = nameVal || normEmail.split('@')[0] || 'ผู้อัญเชิญ';
+
+        if (isCloudSaveConfigured()) {
+          setLoading(true, '⏳ กำลังลงทะเบียนบัญชีคลาวด์...');
+          const tempId = `acc_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`;
+          const starterSave = saveManager.getNewAccountOnboardingStarterData(displayName);
+          const cloudRes = await cloudRegisterAccount({
+            accountId: tempId,
+            email: normEmail,
+            password: passVal,
+            displayName,
+            saveData: starterSave,
+          });
+          setLoading(false, '📝 ลงทะเบียน & เริ่มการผจญภัย');
+
+          if (cloudRes.ok && cloudRes.accountId && cloudRes.sessionToken) {
+            const acc = authManager.upsertCloudSessionAccount({
+              accountId: cloudRes.accountId,
+              email: normEmail,
+              displayName: cloudRes.displayName || displayName,
+              password: passVal,
+              cloudSessionToken: cloudRes.sessionToken,
+              cloudSaveVersion: cloudRes.saveVersion || 1,
+            });
+            saveManager.switchAccountSave(acc.accountId, {
+              isNewAccount: true,
+              playerName: acc.displayName,
+            });
+            audioManager.playSfx('sfx_upgrade_success');
+            showToast(`☁️ ลงทะเบียนบัญชีคลาวด์ "${acc.displayName}" สำเร็จ!`, 'success');
+            backdrop.remove();
+            options.onAuthenticated?.({ account: acc, isNewAccount: true });
+            return;
+          }
+
+          if (!cloudRes.offline) {
+            showError(cloudRes.error || 'ลงทะเบียนคลาวด์ไม่สำเร็จ');
+            return;
+          }
+        }
+
         const res = authManager.registerWithEmail(emailVal, passVal, nameVal || undefined);
         if (!res.success || !res.account) {
           showError(res.error || 'ลงทะเบียนไม่สำเร็จ');
@@ -524,6 +702,73 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
       }
 
       if (mode === 'login') {
+        if (isCloudSaveConfigured()) {
+          setLoading(true, '⏳ กำลังเข้าสู่ระบบและโหลดเซฟจากคลาวด์...');
+          const cloudRes = await cloudLoginAccount({ email: emailVal, password: passVal });
+          setLoading(false, '🔑 เข้าสู่ระบบ');
+
+          if (cloudRes.ok && cloudRes.accountId && cloudRes.sessionToken) {
+            const acc = authManager.upsertCloudSessionAccount({
+              accountId: cloudRes.accountId,
+              email: cloudRes.email || emailVal,
+              displayName: cloudRes.displayName || 'ผู้อัญเชิญ',
+              password: passVal,
+              cloudSessionToken: cloudRes.sessionToken,
+              cloudSaveVersion: cloudRes.saveVersion || 1,
+            });
+            if (cloudRes.saveJson && typeof cloudRes.saveJson === 'object' && Object.keys(cloudRes.saveJson).length > 0) {
+              saveManager.importAccountSaveData(acc.accountId, cloudRes.saveJson, acc.displayName);
+            } else {
+              saveManager.switchAccountSave(acc.accountId, {
+                isNewAccount: false,
+                playerName: acc.displayName,
+              });
+            }
+            audioManager.playSfx('sfx_upgrade_success');
+            showToast(`☁️ ยินดีต้อนรับกลับมา "${acc.displayName}"! โหลดเซฟคลาวด์สำเร็จ`, 'success');
+            backdrop.remove();
+            options.onAuthenticated?.({ account: acc, isNewAccount: false });
+            return;
+          }
+
+          // หากบัญชีเดิมเคยสมัครแบบ Local ไว้ก่อนมีคลาวด์ ให้ลองตรวจ Local แล้วช่วยอัปโหลดขึ้นคลาวด์อัตโนมัติ
+          if (!cloudRes.offline) {
+            const localFallback = authManager.loginWithEmail(emailVal, passVal);
+            if (localFallback.success && localFallback.account) {
+              saveManager.switchAccountSave(localFallback.account.accountId, {
+                isNewAccount: false,
+                playerName: localFallback.account.displayName,
+              });
+              const migrated = await cloudRegisterAccount({
+                accountId: localFallback.account.accountId,
+                email: emailVal,
+                password: passVal,
+                displayName: localFallback.account.displayName,
+                saveData: saveManager.getData(),
+              });
+              if (migrated.ok && migrated.accountId && migrated.sessionToken) {
+                const upgraded = authManager.upsertCloudSessionAccount({
+                  accountId: migrated.accountId,
+                  email: emailVal,
+                  displayName: localFallback.account.displayName,
+                  password: passVal,
+                  cloudSessionToken: migrated.sessionToken,
+                  cloudSaveVersion: migrated.saveVersion || 1,
+                });
+                if (migrated.accountId !== localFallback.account.accountId) {
+                  saveManager.importAccountSaveData(migrated.accountId, saveManager.getData(), upgraded.displayName);
+                }
+                showToast(`☁️ เข้าสู่ระบบ "${upgraded.displayName}" และอัปเกรดเซฟขึ้นคลาวด์ให้อัตโนมัติแล้ว!`, 'success');
+                backdrop.remove();
+                options.onAuthenticated?.({ account: upgraded, isNewAccount: false });
+                return;
+              }
+            }
+            showError(cloudRes.error || 'เข้าสู่ระบบไม่สำเร็จ');
+            return;
+          }
+        }
+
         const res = authManager.loginWithEmail(emailVal, passVal);
         if (!res.success || !res.account) {
           showError(res.error || 'เข้าสู่ระบบไม่สำเร็จ');

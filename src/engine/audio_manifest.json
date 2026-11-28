@@ -840,6 +840,26 @@
       "volumeScale": 1,
       "sizeBytes": 4726196,
       "updatedAt": "2026-11-27T03:35:14.851Z"
+    },
+    "bgm_battle_sandbox": {
+      "id": "bgm_battle_sandbox",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_sandbox.mp3",
+      "fileName": "Colosseum Duel.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4242224,
+      "updatedAt": "2026-11-28T04:45:52.102Z"
+    },
+    "bgm_battle_pvp": {
+      "id": "bgm_battle_pvp",
+      "category": "bgm",
+      "url": "/assets/audio/bgm/bgm_battle_pvp.mp3",
+      "fileName": "Colosseum Duel.mp3",
+      "ext": "mp3",
+      "volumeScale": 1,
+      "sizeBytes": 4242224,
+      "updatedAt": "2026-11-28T04:45:57.118Z"
     }
   }
 }

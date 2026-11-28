@@ -17,6 +17,11 @@ export interface PlayerAccount {
   createdAt: number;
   lastLoginAt: number;
   boundEmailAt?: number;
+  /** ข้อมูลซิงก์คลาวด์ข้ามอุปกรณ์ (Supabase) */
+  cloudSynced?: boolean;
+  cloudSessionToken?: string;
+  cloudSaveVersion?: number;
+  lastCloudSyncAt?: number;
 }
 
 export interface AuthSession {
@@ -324,6 +329,68 @@ class AuthManager {
 
   public logout(): void {
     this.setActiveSession(null);
+  }
+
+  /**
+   * บันทึก/อัปเดตบัญชีที่ผ่านการยืนยันจากระบบคลาวด์ลงเครื่องปัจจุบัน (รองรับการย้ายเครื่องเล่นใหม่ 100%)
+   */
+  public upsertCloudSessionAccount(params: {
+    accountId: string;
+    email: string;
+    displayName: string;
+    password?: string;
+    cloudSessionToken: string;
+    cloudSaveVersion: number;
+  }): PlayerAccount {
+    const accounts = this.getAllAccounts();
+    const normEmail = params.email.trim().toLowerCase();
+    const existing = accounts[params.accountId];
+    const now = Date.now();
+
+    const updated: PlayerAccount = {
+      accountId: params.accountId,
+      type: 'email',
+      displayName: params.displayName.trim() || existing?.displayName || normEmail.split('@')[0] || 'ผู้อัญเชิญ',
+      email: normEmail,
+      passwordHash: params.password
+        ? hashPasswordDeterministic(params.password, normEmail)
+        : existing?.passwordHash,
+      createdAt: existing?.createdAt || now,
+      lastLoginAt: now,
+      boundEmailAt: existing?.boundEmailAt || now,
+      cloudSynced: true,
+      cloudSessionToken: params.cloudSessionToken,
+      cloudSaveVersion: params.cloudSaveVersion,
+      lastCloudSyncAt: now,
+    };
+
+    // ลบบัญชีซ้ำในเครื่องที่ใช้อีเมลเดียวกันแต่คนละ accountId (ถ้ามี)
+    for (const [k, acc] of Object.entries(accounts)) {
+      if (k !== params.accountId && acc.email?.toLowerCase() === normEmail) {
+        delete accounts[k];
+      }
+    }
+
+    accounts[params.accountId] = updated;
+    this.saveAllAccounts(accounts);
+    this.setActiveSession(params.accountId);
+    return updated;
+  }
+
+  /** อัปเดตสถานะเวอร์ชันและเวลาซิงก์คลาวด์ล่าสุดของบัญชี */
+  public updateCloudSyncMeta(
+    accountId: string,
+    meta: { cloudSaveVersion?: number; lastCloudSyncAt?: number; cloudSynced?: boolean; cloudSessionToken?: string }
+  ): void {
+    const accounts = this.getAllAccounts();
+    const acc = accounts[accountId];
+    if (!acc) return;
+    if (typeof meta.cloudSaveVersion === 'number') acc.cloudSaveVersion = meta.cloudSaveVersion;
+    if (typeof meta.lastCloudSyncAt === 'number') acc.lastCloudSyncAt = meta.lastCloudSyncAt;
+    if (typeof meta.cloudSynced === 'boolean') acc.cloudSynced = meta.cloudSynced;
+    if (meta.cloudSessionToken !== undefined) acc.cloudSessionToken = meta.cloudSessionToken;
+    accounts[accountId] = acc;
+    this.saveAllAccounts(accounts);
   }
 
   /** สำหรับชุดทดสอบ: ล้างข้อมูลบัญชีทั้งหมดในหน่วยความจำและ Storage */

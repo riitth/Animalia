@@ -826,6 +826,41 @@ export class SaveManager {
   }
 
   /**
+   * นำเข้าเซฟจากระบบคลาวด์ (Cloud Save) ลงบัญชีเป้าหมายแล้วรันระบบตรวจสอบ/Migration ให้สมบูรณ์
+   */
+  public importAccountSaveData(
+    accountId: string,
+    remoteSave: PlayerSaveData,
+    fallbackName?: string
+  ): PlayerSaveData {
+    this.activeSaveKey = this.getAccountSaveKey(accountId);
+    const hasStorage = typeof window !== 'undefined' && Boolean(window.localStorage);
+
+    if (remoteSave && typeof remoteSave === 'object') {
+      const prepared: PlayerSaveData = {
+        ...remoteSave,
+        playerName: remoteSave.playerName || fallbackName || 'ผู้อัญเชิญ',
+      };
+      if (hasStorage) {
+        try {
+          const serialized = JSON.stringify(prepared);
+          window.localStorage.setItem(this.activeSaveKey, serialized);
+          if (this.activeSaveKey !== SAVE_KEY) {
+            window.localStorage.setItem(SAVE_KEY, serialized);
+          }
+        } catch {
+          // Ignore quota errors
+        }
+      }
+      this.data = this.load();
+      this.emitSave();
+      return this.data;
+    }
+
+    return this.switchAccountSave(accountId, { isNewAccount: false, playerName: fallbackName });
+  }
+
+  /**
    * รีเซ็ตเซฟปัจจุบันเป็นบัญชีผู้เล่นใหม่พร้อมระบบนำทางช่วยสอน (Onboarding Mode)
    */
   public initNewOnboardingAccount(playerName = 'ผู้อัญเชิญ'): PlayerSaveData {

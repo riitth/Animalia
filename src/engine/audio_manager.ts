@@ -33,6 +33,7 @@ export type BgmTrackId =
   | 'bgm_battle_ch10_nexus'
   | 'bgm_battle_boss'
   | 'bgm_battle_sandbox'
+  | 'bgm_battle_pvp'
   | 'bgm_wand_ember_baton'
   | 'bgm_wand_verdant_wand'
   | 'bgm_wand_aegis_scepter'
@@ -137,7 +138,7 @@ export interface PlaySfxOptions {
 export interface StageBgmContext {
   chapter?: number;
   stageId?: string | null;
-  battleSource?: 'campaign' | 'dungeon' | 'sandbox';
+  battleSource?: 'campaign' | 'dungeon' | 'sandbox' | 'pvp';
   isBoss?: boolean;
 }
 
@@ -287,6 +288,13 @@ export const BGM_TRACK_METADATA: Readonly<Record<BgmTrackId, BgmTrackMeta>> = {
     title: 'ลานประลองยุทธจำลอง (Sandbox Arena)',
     subtitle: 'เพลงประจำโหมดทดสอบจัดทัพ 1v1 และ 2v2',
     bpm: 140,
+  },
+  bgm_battle_pvp: {
+    id: 'bgm_battle_pvp',
+    title: 'สังเวียนพันธสัญญา PvP (Grand Sanctuary Arena)',
+    subtitle: 'เพลงประลองโหมด PvP 3v3 — ฮึกเหิม กระฉับกระเฉง สไตล์ทัวร์นาเมนต์แฟนตาซี',
+    bpm: 148,
+    defaultExternalUrl: '/assets/audio/bgm/bgm_battle_pvp.mp3',
   },
   bgm_wand_ember_baton: {
     id: 'bgm_wand_ember_baton',
@@ -582,6 +590,16 @@ const BGM_SYNTH_PATTERNS: Record<BgmTrackId, SynthStepPattern> = {
     bassWave: 'triangle',
     percussionEverySteps: 2,
   },
+  // D Dorian / Heroic Tournament Fanfare — สังเวียน PvP 3v3 ฮึกเหิมเร้าใจ
+  bgm_battle_pvp: {
+    lead: [62, 69, null, 72, 74, null, 72, 69, 65, 69, null, 72, 76, 74, 72, null],
+    arp: [50, 57, 62, 57, 53, 57, 60, 57, 55, 59, 62, 59, 57, 60, 64, 60],
+    bass: [38, null, 38, 45, 41, null, 41, 45, 43, null, 43, 47, 45, null, 43, 40],
+    leadWave: 'sawtooth',
+    arpWave: 'triangle',
+    bassWave: 'triangle',
+    percussionEverySteps: 1,
+  },
   // E Phrygian Dominant — บทเพลงโหมโจมตี (Ember Baton)
   bgm_wand_ember_baton: {
     lead: [76, 76, 79, 81, 79, 76, 74, 76, 79, 81, 83, 81, 79, 76, 79, 83],
@@ -708,6 +726,9 @@ export function getChapterBattleTrackId(chapter: number): BgmTrackId {
  * ตัดสินใจเลือกเพลง BGM สำหรับฉากต่อสู้จากบริบทของด่าน
  */
 export function resolveStageBgmTrack(context: StageBgmContext = {}): BgmTrackId {
+  if (context.battleSource === 'pvp') {
+    return 'bgm_battle_pvp';
+  }
   if (context.battleSource === 'sandbox') {
     return 'bgm_battle_sandbox';
   }
@@ -1021,7 +1042,16 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     groupLabel: 'เพลงประกอบฉาก (BGM)',
     title: 'Battle: Arena & Sandbox',
     description: 'เพลงต่อสู้โหมดซ้อมรบ 1v1 / 2v2 Sandbox',
-    keywords: ['sandbox', 'arena', 'training', 'pvp', 'duel'],
+    keywords: ['sandbox', 'arena', 'training', 'duel'],
+  },
+  {
+    id: 'bgm_battle_pvp',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: PvP Sanctuary Colosseum',
+    description: 'เพลงต่อสู้โหมดลานประลอง PvP 3v3 (รองรับไฟล์ /assets/audio/bgm/bgm_battle_pvp.mp3)',
+    keywords: ['pvp', 'colosseum', 'arena', 'tournament', 'duel'],
   },
 
   // BGM: บทเพลงไม้กายสิทธิ์วาทยากร (6 เพลง — เล่นอัตโนมัติระหว่างกดใช้ไม้กายสิทธิ์ในสนามรบ)

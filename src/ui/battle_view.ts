@@ -171,6 +171,7 @@ export const DUNGEON_ARENA_BACKGROUNDS: Partial<Record<string, string>> = {
   food_hunting_ground: '/assets/backgrounds/dungeon_food_hunting.webp',
   gold_treasury: '/assets/backgrounds/dungeon_gold_treasury.webp',
   tower_eclipsed_spire: '/assets/backgrounds/tower_eclipsed_spire.webp',
+  pvp_sanctuary_arena: '/assets/backgrounds/pvp_sanctuary_arena.jpg',
 };
 
 const PRELOADED_BG_URLS = new Set<string>();

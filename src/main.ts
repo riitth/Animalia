@@ -122,6 +122,7 @@ import {
 } from './ui/inventory_view';
 import { renderShopViewHtml, bindShopViewEvents } from './ui/shop_view';
 import { authManager } from './engine/auth_manager';
+import { initCloudAutoSync } from './engine/cloud_save_service';
 import {
   renderStudioSplashHtml,
   bindStudioSplashEvents,
@@ -299,6 +300,7 @@ const defaultHeroB1 = HERO_MAP.get('buffalo') ?? HEROES[3];
 const INTRO_SESSION_ACTIVE_KEY = 'animalia_intro_session_active';
 
 function initActiveAccountOnBoot(): 'splash' | 'core_loop' {
+  initCloudAutoSync();
   const activeAcc = authManager.getCurrentAccount();
   if (activeAcc) {
     saveManager.switchAccountSave(activeAcc.accountId, {
@@ -2729,7 +2731,9 @@ function renderBattleScreen(container: HTMLElement) {
     chapter: stageInfo?.chapter || towerFloorInfo?.zone.chapterLink,
     stageId: state.battleSource === 'campaign' ? state.activeStageId : null,
     dungeonId:
-      state.battleSource === 'tower'
+      state.battleSource === 'pvp'
+        ? 'pvp_sanctuary_arena'
+        : state.battleSource === 'tower'
         ? 'tower_eclipsed_spire'
         : state.battleSource === 'boss_rush'
         ? 'spirit_shrine'
@@ -2762,7 +2766,7 @@ function renderBattleScreen(container: HTMLElement) {
       state.battleSource === 'tower' || state.battleSource === 'boss_rush'
         ? 'dungeon'
         : state.battleSource === 'pvp'
-          ? 'sandbox'
+          ? 'pvp'
           : state.battleSource,
     isBoss: Boolean(
       stageInfo?.isBossStage ||

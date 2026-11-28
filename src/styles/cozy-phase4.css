@@ -19474,3 +19474,54 @@ body.is-mobile-landscape .exp-zone-sidebar {
     justify-content: flex-start;
   }
 }
+
+/* =========================================================================
+   Auth Modal — Cloud Save Status & Manual Sync Controls
+   ========================================================================= */
+.auth-cloud-box {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+  border: 1.5px solid #86efac;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.auth-cloud-box .acb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.auth-cloud-box .acb-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.auth-cloud-box .acb-badge.is-synced {
+  background: #16a34a;
+  color: #fff;
+}
+.auth-cloud-box .acb-badge.is-local {
+  background: #d97706;
+  color: #fff;
+}
+.auth-cloud-box .acb-email {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #14532d;
+}
+.auth-cloud-box .acb-sub {
+  font-size: 0.73rem;
+  color: #166534;
+  line-height: 1.4;
+}
+.auth-cloud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}

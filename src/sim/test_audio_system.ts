@@ -45,6 +45,7 @@ const EXHAUSTIVE_TRACK_CHECK: Record<BgmTrackId | SfxId, true> = {
   bgm_battle_ch10_nexus: true,
   bgm_battle_boss: true,
   bgm_battle_sandbox: true,
+  bgm_battle_pvp: true,
   bgm_wand_ember_baton: true,
   bgm_wand_verdant_wand: true,
   bgm_wand_aegis_scepter: true,

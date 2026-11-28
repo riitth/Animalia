@@ -1,0 +1,348 @@
+/**
+ * Cloud Save & Email Account Service (Supabase RPC)
+ *
+ * - รองรับการสมัครสมาชิก, ผูกบัญชี Guest -> Email และเข้าสู่ระบบย้ายเครื่องข้ามอุปกรณ์
+ * - ใช้ตาราง public.player_cloud_saves บน Supabase โปรเจกต์เดียวกับระบบ PvP
+ * - หากยังไม่ได้ตั้งค่า VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY หรือไม่มีอินเทอร์เน็ต
+ *   จะสลับกลับสู่การทำงานแบบ Local Vault ให้อัตโนมัติโดยไม่ทำให้เกมสะดุด
+ */
+
+import { authManager } from './auth_manager';
+import { saveManager, type PlayerSaveData } from './save_manager';
+
+export interface CloudAuthResponse {
+  ok: boolean;
+  offline?: boolean;
+  accountId?: string;
+  email?: string;
+  displayName?: string;
+  sessionToken?: string;
+  saveVersion?: number;
+  saveJson?: PlayerSaveData;
+  updatedAt?: string;
+  code?: string;
+  error?: string;
+}
+
+export interface CloudSaveResponse {
+  ok: boolean;
+  offline?: boolean;
+  saveVersion?: number;
+  serverVersion?: number;
+  updatedAt?: string;
+  code?: string;
+  error?: string;
+}
+
+function getSupabaseConfig(): { url: string; anonKey: string } | null {
+  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  const rawUrl = (env?.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const rawKey = (env?.VITE_SUPABASE_ANON_KEY || '').trim();
+  if (!rawUrl || !rawKey) return null;
+  return { url: rawUrl, anonKey: rawKey };
+}
+
+export function isCloudSaveConfigured(): boolean {
+  return Boolean(getSupabaseConfig());
+}
+
+function buildHeaders(anonKey: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: anonKey,
+    'Content-Type': 'application/json',
+  };
+  if (anonKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${anonKey}`;
+  }
+  return headers;
+}
+
+async function callRpc<T>(fnName: string, body: Record<string, unknown>): Promise<{ ok: boolean; offline?: boolean; data?: T; error?: string }> {
+  const cfg = getSupabaseConfig();
+  if (!cfg) {
+    return { ok: false, offline: true, error: 'ยังไม่ได้ตั้งค่าการเชื่อมต่อคลาวด์' };
+  }
+  try {
+    const res = await fetch(`${cfg.url}/rest/v1/rpc/${fnName}`, {
+      method: 'POST',
+      headers: buildHeaders(cfg.anonKey),
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      return { ok: false, error: txt || `HTTP ${res.status}` };
+    }
+    const data = (await res.json()) as T;
+    return { ok: true, data };
+  } catch (err) {
+    return {
+      ok: false,
+      offline: true,
+      error: err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์คลาวด์ได้',
+    };
+  }
+}
+
+/** ลงทะเบียนบัญชีอีเมลใหม่ หรือผูกบัญชี Guest ปัจจุบันขึ้นคลาวด์พร้อมอัปโหลดเซฟ */
+export async function cloudRegisterAccount(params: {
+  accountId: string;
+  email: string;
+  password: string;
+  displayName: string;
+  saveData: PlayerSaveData;
+}): Promise<CloudAuthResponse> {
+  const res = await callRpc<Record<string, unknown>>('cloud_register_account', {
+    p_account_id: params.accountId,
+    p_email: params.email,
+    p_password: params.password,
+    p_display_name: params.displayName,
+    p_save_json: params.saveData,
+  });
+
+  if (!res.ok || !res.data) {
+    return { ok: false, offline: res.offline, error: res.error };
+  }
+  const d = res.data;
+  if (!d.ok) {
+    return { ok: false, error: String(d.error || 'ไม่สามารถลงทะเบียนบัญชีคลาวด์ได้') };
+  }
+  return {
+    ok: true,
+    accountId: String(d.account_id),
+    email: String(d.email),
+    displayName: String(d.display_name || params.displayName),
+    sessionToken: String(d.session_token),
+    saveVersion: Number(d.save_version) || 1,
+    updatedAt: String(d.updated_at || ''),
+  };
+}
+
+/** เข้าสู่ระบบบัญชีอีเมลจากเครื่องใดก็ได้ พร้อมรับข้อมูลเซฟล่าสุดจากคลาวด์ */
+export async function cloudLoginAccount(params: {
+  email: string;
+  password: string;
+}): Promise<CloudAuthResponse> {
+  const res = await callRpc<Record<string, unknown>>('cloud_login_account', {
+    p_email: params.email,
+    p_password: params.password,
+  });
+
+  if (!res.ok || !res.data) {
+    return { ok: false, offline: res.offline, error: res.error };
+  }
+  const d = res.data;
+  if (!d.ok) {
+    return { ok: false, error: String(d.error || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง') };
+  }
+  return {
+    ok: true,
+    accountId: String(d.account_id),
+    email: String(d.email),
+    displayName: String(d.display_name || 'ผู้อัญเชิญ'),
+    sessionToken: String(d.session_token),
+    saveVersion: Number(d.save_version) || 1,
+    saveJson: d.save_json as PlayerSaveData,
+    updatedAt: String(d.updated_at || ''),
+  };
+}
+
+/** อัปโหลดความคืบหน้าล่าสุดขึ้นคลาวด์ (ใช้ทั้ง Auto-Sync และปุ่มซิงก์มือ) */
+export async function cloudPushSave(params: {
+  accountId: string;
+  sessionToken: string;
+  displayName: string;
+  saveData: PlayerSaveData;
+  expectedMinVersion?: number;
+}): Promise<CloudSaveResponse> {
+  const res = await callRpc<Record<string, unknown>>('cloud_save_progress', {
+    p_account_id: params.accountId,
+    p_session_token: params.sessionToken,
+    p_display_name: params.displayName,
+    p_save_json: params.saveData,
+    p_expected_min_version: params.expectedMinVersion ?? 0,
+  });
+
+  if (!res.ok || !res.data) {
+    return { ok: false, offline: res.offline, error: res.error };
+  }
+  const d = res.data;
+  if (!d.ok) {
+    return {
+      ok: false,
+      code: d.code ? String(d.code) : undefined,
+      serverVersion: d.server_version ? Number(d.server_version) : undefined,
+      error: String(d.error || 'อัปโหลดเซฟขึ้นคลาวด์ไม่สำเร็จ'),
+    };
+  }
+  return {
+    ok: true,
+    saveVersion: Number(d.save_version) || 1,
+    updatedAt: String(d.updated_at || ''),
+  };
+}
+
+/** ดึงข้อมูลเซฟล่าสุดจากคลาวด์ลงเครื่องปัจจุบัน */
+export async function cloudPullSave(params: {
+  accountId: string;
+  sessionToken: string;
+}): Promise<CloudAuthResponse> {
+  const res = await callRpc<Record<string, unknown>>('cloud_load_progress', {
+    p_account_id: params.accountId,
+    p_session_token: params.sessionToken,
+  });
+
+  if (!res.ok || !res.data) {
+    return { ok: false, offline: res.offline, error: res.error };
+  }
+  const d = res.data;
+  if (!d.ok) {
+    return {
+      ok: false,
+      code: d.code ? String(d.code) : undefined,
+      error: String(d.error || 'ดึงข้อมูลเซฟจากคลาวด์ไม่สำเร็จ'),
+    };
+  }
+  return {
+    ok: true,
+    accountId: String(d.account_id),
+    email: String(d.email),
+    displayName: String(d.display_name || 'ผู้อัญเชิญ'),
+    saveVersion: Number(d.save_version) || 1,
+    saveJson: d.save_json as PlayerSaveData,
+    updatedAt: String(d.updated_at || ''),
+  };
+}
+
+/* =========================================================================
+   Cloud Save Auto-Sync Coordinator (Debounced + Manual Sync)
+   ========================================================================= */
+
+let cloudAutoSyncTimer: ReturnType<typeof setTimeout> | null = null;
+let cloudAutoSyncInFlight = false;
+let cloudAutoSyncInitialized = false;
+let suppressNextAutoSync = false;
+
+/** ซิงก์เซฟบัญชีอีเมลปัจจุบันขึ้นคลาวด์ทันที (ใช้ได้ทั้ง Auto-Sync และปุ่มกดเอง) */
+export async function syncCurrentAccountToCloudNow(opts?: {
+  forceIgnoreVersion?: boolean;
+}): Promise<{ ok: boolean; offline?: boolean; code?: string; message: string }> {
+  if (!isCloudSaveConfigured()) {
+    return { ok: false, offline: true, message: 'ยังไม่ได้ตั้งค่าการเชื่อมต่อคลาวด์ (Supabase)' };
+  }
+  const acc = authManager.getCurrentAccount();
+  if (!acc || acc.type !== 'email' || !acc.cloudSessionToken) {
+    return {
+      ok: false,
+      code: 'NOT_CLOUD_SESSION',
+      message: 'บัญชีนี้ยังไม่ได้ยืนยันเซสชันคลาวด์ กรุณาเข้าสู่ระบบด้วยอีเมลใหม่อีกครั้ง',
+    };
+  }
+  if (cloudAutoSyncInFlight) {
+    return { ok: true, message: 'กำลังซิงก์เซฟขึ้นคลาวด์อยู่...' };
+  }
+
+  cloudAutoSyncInFlight = true;
+  try {
+    const save = saveManager.getData();
+    const res = await cloudPushSave({
+      accountId: acc.accountId,
+      sessionToken: acc.cloudSessionToken,
+      displayName: save.playerName || acc.displayName,
+      saveData: save,
+      expectedMinVersion: opts?.forceIgnoreVersion ? 0 : acc.cloudSaveVersion || 0,
+    });
+
+    if (res.ok) {
+      authManager.updateCloudSyncMeta(acc.accountId, {
+        cloudSynced: true,
+        cloudSaveVersion: res.saveVersion ?? (acc.cloudSaveVersion || 0) + 1,
+        lastCloudSyncAt: Date.now(),
+      });
+      return { ok: true, message: '☁️ บันทึกเซฟขึ้นคลาวด์เรียบร้อยแล้ว!' };
+    }
+
+    if (res.code === 'SESSION_EXPIRED') {
+      authManager.updateCloudSyncMeta(acc.accountId, { cloudSessionToken: '' });
+    }
+    return {
+      ok: false,
+      offline: res.offline,
+      code: res.code,
+      message: res.error || 'ไม่สามารถซิงก์เซฟขึ้นคลาวด์ได้',
+    };
+  } finally {
+    cloudAutoSyncInFlight = false;
+  }
+}
+
+/** ดึงเซฟล่าสุดจากคลาวด์ลงเครื่องปัจจุบัน */
+export async function pullCurrentAccountFromCloudNow(): Promise<{
+  ok: boolean;
+  code?: string;
+  message: string;
+}> {
+  if (!isCloudSaveConfigured()) {
+    return { ok: false, message: 'ยังไม่ได้ตั้งค่าการเชื่อมต่อคลาวด์ (Supabase)' };
+  }
+  const acc = authManager.getCurrentAccount();
+  if (!acc || acc.type !== 'email' || !acc.cloudSessionToken) {
+    return {
+      ok: false,
+      code: 'NOT_CLOUD_SESSION',
+      message: 'กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านเพื่อดึงเซฟจากคลาวด์',
+    };
+  }
+
+  const res = await cloudPullSave({
+    accountId: acc.accountId,
+    sessionToken: acc.cloudSessionToken,
+  });
+  if (!res.ok || !res.saveJson) {
+    if (res.code === 'SESSION_EXPIRED') {
+      authManager.updateCloudSyncMeta(acc.accountId, { cloudSessionToken: '' });
+    }
+    return { ok: false, code: res.code, message: res.error || 'ดึงข้อมูลเซฟจากคลาวด์ไม่สำเร็จ' };
+  }
+
+  suppressNextAutoSync = true;
+  try {
+    saveManager.importAccountSaveData(acc.accountId, res.saveJson, res.displayName || acc.displayName);
+    authManager.updateCloudSyncMeta(acc.accountId, {
+      cloudSynced: true,
+      cloudSaveVersion: res.saveVersion ?? acc.cloudSaveVersion ?? 1,
+      lastCloudSyncAt: Date.now(),
+    });
+  } finally {
+    suppressNextAutoSync = false;
+  }
+  return { ok: true, message: `📥 ดึงเซฟคลาวด์ล่าสุด (v${res.saveVersion || 1}) เรียบร้อยแล้ว!` };
+}
+
+/** เปิดใช้งาน Auto-Sync อัตโนมัติทุกครั้งที่มีการเซฟ (Debounce 6 วินาที เพื่อความลื่นไหล) */
+export function initCloudAutoSync(): void {
+  if (cloudAutoSyncInitialized) return;
+  cloudAutoSyncInitialized = true;
+
+  saveManager.onSave(() => {
+    if (suppressNextAutoSync) return;
+    if (!isCloudSaveConfigured()) return;
+    const acc = authManager.getCurrentAccount();
+    if (!acc || acc.type !== 'email' || !acc.cloudSessionToken) return;
+
+    if (cloudAutoSyncTimer) clearTimeout(cloudAutoSyncTimer);
+    cloudAutoSyncTimer = setTimeout(() => {
+      cloudAutoSyncTimer = null;
+      void syncCurrentAccountToCloudNow();
+    }, 6000);
+  });
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && cloudAutoSyncTimer) {
+        clearTimeout(cloudAutoSyncTimer);
+        cloudAutoSyncTimer = null;
+        void syncCurrentAccountToCloudNow();
+      }
+    });
+  }
+}
