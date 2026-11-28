@@ -149,7 +149,8 @@ export interface PvpShopItemDef {
     | 'cert_genetic_potential'
     | 'omni_shard_b'
     | 'omni_shard_a'
-    | 'omni_shard_s';
+    | 'omni_shard_s'
+    | 'tower_key';
   quantity: number;
 }
 
@@ -174,6 +175,17 @@ export const PVP_MEDAL_SHOP_ITEMS: readonly PvpShopItemDef[] = [
     medalCost: 55,
     weeklyLimit: 4,
     rewardKind: 'enhance_luck_ore',
+    quantity: 1,
+  },
+  {
+    id: 'pvp_shop_tower_key',
+    name: 'กุญแจหอคอย ×1',
+    icon: '🔑',
+    resourceIconId: 'tower_key',
+    desc: 'เพิ่มรอบพิชิตหอคอยท้าทาย +1 รอบเมื่อโควต้าฟรี (5/5) หมด (หักเฉพาะตอนชนะ)',
+    medalCost: 45,
+    weeklyLimit: 3,
+    rewardKind: 'tower_key',
     quantity: 1,
   },
   {
@@ -963,6 +975,9 @@ class PvpManager {
         break;
       case 'omni_shard_a':
         saveManager.addOmniShards('A', item.quantity);
+        break;
+      case 'tower_key':
+        saveManager.addTowerKeys(item.quantity);
         break;
       case 'omni_shard_s':
         saveManager.addOmniShards('S', item.quantity);

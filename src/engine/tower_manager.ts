@@ -24,6 +24,7 @@ import {
 import { computeHeroEquippedAccessoryStats } from './equipment_manager';
 import { codexManager } from './codex_manager';
 import {
+  getDailyResetKey,
   getWeeklyResetKey,
   getMsUntilNextWeeklyReset,
   formatQuestCountdown,
@@ -132,11 +133,13 @@ export interface TowerBattleResult {
   isFirstClearThisWeek: boolean;
   unlockedNextFloor: number | null;
   rewardsGranted: TowerRewardBundle;
+  usedTowerKey?: boolean;
 }
 
 export const TOWER_UNLOCK_STAGE_ID = 'stage_2_5';
 export const TOWER_MAX_FLOOR = 100;
 export const TOWER_WEEKLY_ROLLBACK_FLOORS = 5;
+export const TOWER_DAILY_FREE_CLEARS = 5;
 
 export const TOWER_ZONES: readonly TowerZoneDefinition[] = [
   {
@@ -495,7 +498,7 @@ function pickEnemyPoolForZone(zone: TowerZoneDefinition, floor: number): RawHero
 }
 
 function buildFloorEnemies(floor: number, zone: TowerZoneDefinition): StageEnemyConfig[] {
-  const recLevel = Math.min(50, Math.max(2, Math.round(2 + floor * 0.48)));
+  const recLevel = Math.min(55, Math.max(6, Math.round(6 + floor * 0.50)));
   const stars = floor >= 75 ? 5 : floor >= 55 ? 4 : floor >= 35 ? 3 : floor >= 15 ? 2 : 1;
   const pool = pickEnemyPoolForZone(zone, floor);
   const mod = floor % 10;
@@ -606,7 +609,7 @@ function buildFirstClearRewards(floor: number): TowerRewardBundle {
   const isZoneBoss = mod === 0;
   const isMiniBoss = mod === 5;
   const baseGold = Math.round(350 + floor * 65);
-  const baseFood = Math.round(220 + floor * 42);
+  const baseFood = Math.round(180 + floor * 33);
 
   if (isZoneBoss) {
     const omniRarity: Rarity = floor >= 80 ? 'SS' : floor >= 50 ? 'S' : floor >= 20 ? 'A' : 'B';
@@ -673,7 +676,7 @@ export class TowerManager {
     const mod = clamped % 10;
     const isMiniBoss = mod === 5;
     const isZoneBoss = mod === 0;
-    const recLevel = Math.min(50, Math.max(2, Math.round(2 + clamped * 0.48)));
+    const recLevel = Math.min(55, Math.max(6, Math.round(6 + clamped * 0.50)));
     const leylineRule = buildLeylineRuleForFloor(clamped, zone);
     const enemies = buildFloorEnemies(clamped, zone);
 
@@ -743,11 +746,14 @@ export class TowerManager {
   public ensureWeeklyReset(now: Date = new Date()): TowerProgressData {
     const save = saveManager.getData();
     const weekKey = getWeeklyResetKey(now);
+    const dayKey = getDailyResetKey(now);
     let dirty = false;
 
     if (!save.towerProgress) {
       save.towerProgress = {
         weeklyKey: weekKey,
+        dailyKey: dayKey,
+        dailyClearsUsed: 0,
         currentFloor: 1,
         highestFloorEver: 0,
         highestFloorThisWeek: 0,
@@ -760,6 +766,11 @@ export class TowerManager {
     }
 
     const t = save.towerProgress;
+    if (t.dailyKey !== dayKey) {
+      t.dailyKey = dayKey;
+      t.dailyClearsUsed = 0;
+      dirty = true;
+    }
     if (t.weeklyKey !== weekKey) {
       const prevReached = Math.max(t.highestFloorThisWeek || 0, (t.currentFloor || 1) - 1);
       const prevWeekKey = t.weeklyKey;
@@ -804,6 +815,31 @@ export class TowerManager {
 
   public getProgress(now: Date = new Date()): TowerProgressData {
     return this.ensureWeeklyReset(now);
+  }
+
+  /** สถานะโควต้าพิชิตหอคอยประจำวัน (ฟรี 5 รอบ/วัน + กุญแจหอคอย • หักเฉพาะเมื่อชนะ) */
+  public getDailyQuotaStatus(now: Date = new Date()): {
+    freeLimit: number;
+    freeUsed: number;
+    freeRemaining: number;
+    towerKeys: number;
+    canChallenge: boolean;
+    willUseKey: boolean;
+  } {
+    const t = this.ensureWeeklyReset(now);
+    const freeUsed = Math.max(0, t.dailyClearsUsed || 0);
+    const freeRemaining = Math.max(0, TOWER_DAILY_FREE_CLEARS - freeUsed);
+    const towerKeys = Math.max(0, saveManager.getData().inventory.towerKeys || 0);
+    const canChallenge = freeRemaining > 0 || towerKeys > 0;
+    const willUseKey = freeRemaining <= 0 && towerKeys > 0;
+    return {
+      freeLimit: TOWER_DAILY_FREE_CLEARS,
+      freeUsed,
+      freeRemaining,
+      towerKeys,
+      canChallenge,
+      willUseKey,
+    };
   }
 
   public getCountdownText(now: Date = new Date()): string {
@@ -1333,6 +1369,15 @@ export class TowerManager {
       };
     }
 
+    // หักโควต้ารายวัน (5 รอบฟรี) หรือ กุญแจหอคอย 1 ดอก เฉพาะเมื่อชนะเท่านั้น (แพ้ไม่เสียรอบ!)
+    const freeUsed = Math.max(0, t.dailyClearsUsed || 0);
+    let usedTowerKey = false;
+    if (freeUsed < TOWER_DAILY_FREE_CLEARS) {
+      t.dailyClearsUsed = freeUsed + 1;
+    } else if (saveManager.consumeTowerKey()) {
+      usedTowerKey = true;
+    }
+
     const isFirstClearEver = !t.firstClearedFloors.includes(floorDef.floor);
     const isFirstClearThisWeek = !t.weeklyClearedFloors.includes(floorDef.floor);
     const rewardsGranted: TowerRewardBundle = isFirstClearEver
@@ -1378,6 +1423,7 @@ export class TowerManager {
       isFirstClearThisWeek,
       unlockedNextFloor: floorDef.floor < TOWER_MAX_FLOOR ? floorDef.floor + 1 : null,
       rewardsGranted,
+      usedTowerKey,
     };
   }
 }

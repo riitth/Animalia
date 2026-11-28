@@ -22,6 +22,7 @@ import {
 import { getFighterAvatarEmoji } from './battle_view';
 import { openCustomStageBriefingModal } from './campaign_view';
 import { audioManager } from '../engine/audio_manager';
+import { renderResourceIconHtml } from '../engine/storage_manager';
 
 export interface TowerStartPayload {
   floor: number;
@@ -233,6 +234,7 @@ export function renderTowerViewHtml(now: Date = new Date()): string {
   const activeRewardBundle = isFirstClearAvailable
     ? selectedFloorDef.firstClearRewards
     : selectedFloorDef.weeklyClearRewards;
+  const quota = towerManager.getDailyQuotaStatus(now);
   const rewardHeaderLabel = isFirstClearAvailable
     ? '🎁 รางวัลพิชิตชั้นครั้งแรก (First Clear Bonus)'
     : isWeeklyClearAvailable
@@ -247,6 +249,12 @@ export function renderTowerViewHtml(now: Date = new Date()): string {
           <span class="tower-title">🗼 หอคอยพันธสัญญาแห่งสมดุล</span>
           <span class="tower-floor-pill">ชั้นปัจจุบัน: <strong>${Math.min(TOWER_MAX_FLOOR, prog.currentFloor)}</strong>/${TOWER_MAX_FLOOR}</span>
           <span class="tower-best-pill" title="สถิติชั้นสูงสุดตลอดกาล">🏆 สูงสุด: ชั้น ${prog.highestFloorEver}</span>
+          <span class="tower-quota-pill${quota.freeRemaining <= 0 ? ' is-empty' : ''}" title="โควต้าพิชิตหอคอยฟรีประจำวัน (รีเซ็ต 04:00 น. • หักเฉพาะตอนชนะ แพ้ไม่เสียรอบ)">
+            ⚔️ โควต้าวันนี้: <strong>${quota.freeRemaining}/${quota.freeLimit}</strong>
+          </span>
+          <span class="tower-key-pill" title="กุญแจหอคอย: ใช้ลงเพิ่มเมื่อโควต้าฟรีหมด (ซื้อได้ในร้านพรีเมียมวันละ 2 ดอก หรือแลกในร้าน PvP)">
+            ${renderResourceIconHtml('tower_key', '🔑', 'tower-key-inline-img')} กุญแจ: <strong>${quota.towerKeys}</strong>
+          </span>
         </div>
         <div class="tower-header-right">
           <span class="tower-reset-pill" title="รีเซ็ตทุกวันจันทร์ 04:00 น. (ถอยลง 5 ชั้น)">⏳ สรุปผลใน <strong id="tower-countdown-val">${countdownText}</strong></span>
@@ -370,19 +378,38 @@ export function renderTowerViewHtml(now: Date = new Date()): string {
             </div>
 
             <div class="tower-action-bar">
-              <button
-                type="button"
-                class="btn ${isSelectedFloorUnlocked ? 'btn-gold' : 'btn-outline-disabled'} tower-start-btn"
-                id="btn-tower-prep-battle"
-                data-floor="${selectedFloorDef.floor}"
-                ${isSelectedFloorUnlocked ? '' : 'disabled'}
-              >
-                ${
-                  isSelectedFloorUnlocked
-                    ? `⚔️ เตรียมรบชั้นที่ ${selectedFloorDef.floor} (${selectedFloorDef.battleMode.toUpperCase()})`
-                    : `🔒 ต้องผ่านชั้นที่ ${selectedFloorDef.floor - 1} ก่อน`
-                }
-              </button>
+              ${
+                !isSelectedFloorUnlocked
+                  ? `
+                    <button type="button" class="btn btn-outline-disabled tower-start-btn" disabled>
+                      🔒 ต้องผ่านชั้นที่ ${selectedFloorDef.floor - 1} ก่อน
+                    </button>
+                  `
+                  : quota.canChallenge
+                    ? `
+                      <button
+                        type="button"
+                        class="btn ${quota.willUseKey ? 'btn-primary' : 'btn-gold'} tower-start-btn"
+                        id="btn-tower-prep-battle"
+                        data-floor="${selectedFloorDef.floor}"
+                      >
+                        ${
+                          quota.willUseKey
+                            ? `🔑 เตรียมรบชั้นที่ ${selectedFloorDef.floor} (ใช้กุญแจ 1 ดอกเมื่อชนะ • มี ${quota.towerKeys})`
+                            : `⚔️ เตรียมรบชั้นที่ ${selectedFloorDef.floor} (${selectedFloorDef.battleMode.toUpperCase()} • เหลือ ${quota.freeRemaining}/${quota.freeLimit} รอบ)`
+                        }
+                      </button>
+                      <span class="tower-lose-safe-note">💡 หักรอบเฉพาะตอนชนะเท่านั้น (แพ้ลองจัดทีมใหม่ได้ฟรี!)</span>
+                    `
+                    : `
+                      <div class="tower-quota-exhausted-box">
+                        <span class="tqe-text">⏳ โควต้าพิชิตหอคอยฟรีวันนี้ครบ <strong>${quota.freeLimit}/${quota.freeLimit}</strong> แล้ว (รีเซ็ต 04:00 น.)</span>
+                        <button type="button" class="btn btn-xs btn-gold" id="btn-tower-go-buy-key">
+                          🔑 ซื้อกุญแจหอคอยที่ร้านค้า (15 💎 • วันละ 2 ดอก)
+                        </button>
+                      </div>
+                    `
+              }
             </div>
           </div>
         </section>
@@ -445,6 +472,7 @@ function renderWeeklySettlementModalHtml(now: Date = new Date()): string {
 
 export function renderTowerResultModalHtml(result: TowerBattleResult): string {
   const f = result.floorDef;
+  const quotaAfter = towerManager.getDailyQuotaStatus();
   const starIcons = result.isVictory
     ? '⭐'.repeat(result.stars) + '☆'.repeat(Math.max(0, 3 - result.stars))
     : '💔 พ่ายแพ้';
@@ -459,6 +487,11 @@ export function renderTowerResultModalHtml(result: TowerBattleResult): string {
           <div class="tr-stars">${starIcons} <span class="tr-rounds">(${result.rounds} เทิร์น)</span></div>
           <div class="tr-floor-name">${f.name} (${f.battleMode.toUpperCase()})</div>
           ${
+            result.isVictory
+              ? `<div class="tr-quota-tag">${result.usedTowerKey ? '🔑 ใช้กุญแจหอคอย 1 ดอก' : `⚔️ โควต้าฟรีวันนี้เหลือ ${quotaAfter.freeRemaining}/${quotaAfter.freeLimit}`} • 🔑 กุญแจคงเหลือ ${quotaAfter.towerKeys} ดอก</div>`
+              : ''
+          }
+          ${
             result.isVictory && f.echoDialogue
               ? `<div class="tower-echo-box is-victory-echo"><span>${f.echoDialogue.speakerIcon}</span><div><strong>${f.echoDialogue.speaker}:</strong> ${f.echoDialogue.victory}</div></div>`
               : ''
@@ -471,15 +504,17 @@ export function renderTowerResultModalHtml(result: TowerBattleResult): string {
               <div class="tower-rewards-pills">${formatTowerRewardPillsHtml(result.rewardsGranted)}</div>
             </div>
           `
-              : `<div class="tr-defeat-hint">💡 แพ้ในหอคอยไม่เสียทรัพยากร ลองปรับธาตุหรือสกิลตามกฎสนามพลังแล้วท้าทายใหม่ได้ทันที!</div>`
+              : `<div class="tr-defeat-hint">💡 แพ้ในหอคอยไม่เสียโควต้าและไม่เสียกุญแจ ลองปรับธาตุหรือสกิลตามกฎสนามพลังแล้วท้าทายใหม่ได้ทันที!</div>`
           }
         </div>
         <div class="tower-result-actions">
           <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-tower-result-back">🗼 กลับหอคอย</button>
           ${
             result.isVictory && result.unlockedNextFloor
-              ? `<button type="button" class="btn btn-sm btn-gold" id="btn-tower-result-next" data-next-floor="${result.unlockedNextFloor}">⚔️ ลุยต่อชั้นที่ ${result.unlockedNextFloor} ➜</button>`
-              : `<button type="button" class="btn btn-sm btn-gold" id="btn-tower-result-retry" data-retry-floor="${result.floor}">🔄 ลองอีกครั้ง</button>`
+              ? quotaAfter.canChallenge
+                ? `<button type="button" class="btn btn-sm btn-gold" id="btn-tower-result-next" data-next-floor="${result.unlockedNextFloor}">${quotaAfter.willUseKey ? '🔑 ' : '⚔️ '}ลุยต่อชั้นที่ ${result.unlockedNextFloor} ➜</button>`
+                : `<button type="button" class="btn btn-sm btn-outline-secondary" disabled>⏳ ครบโควต้าวันนี้แล้ว</button>`
+              : `<button type="button" class="btn btn-sm btn-gold" id="btn-tower-result-retry" data-retry-floor="${result.floor}">🔄 ลองอีกครั้ง (ไม่เสียรอบ)</button>`
           }
         </div>
       </div>
@@ -493,7 +528,8 @@ export function bindTowerViewEvents(
   onRerender: () => void,
   onGoCampaign: () => void,
   onNavigateToHeroes?: () => void,
-  onNavigateToElements?: (elementId?: string) => void
+  onNavigateToElements?: (elementId?: string) => void,
+  onGoShop?: () => void
 ): void {
   clearTowerCountdownTimer();
 
@@ -585,6 +621,12 @@ export function bindTowerViewEvents(
   const openFloorBriefing = (f: number) => {
     const prog = towerManager.getProgress();
     if (f > prog.currentFloor) return;
+    const quota = towerManager.getDailyQuotaStatus();
+    if (!quota.canChallenge) {
+      towerViewState.lastBannerMessage = '⏳ โควต้าพิชิตหอคอยวันนี้ครบ 5/5 แล้ว — ซื้อกุญแจหอคอยเพิ่มได้วันละ 2 ดอกที่ร้านค้าพรีเมียม หรือรอรีเซ็ต 04:00 น.';
+      onRerender();
+      return;
+    }
     audioManager.playSfx('sfx_ui_modal');
     const stageDef = towerManager.toStageBriefingDefinition(f);
     const fDef = towerManager.getFloor(f);
@@ -602,10 +644,17 @@ export function bindTowerViewEvents(
         headerTag: `🗼 หอคอยชั้นที่ ${f} • เขตที่ ${fDef.zone.zone} • โหมด ${fDef.battleMode.toUpperCase()} • แนะนำ Lv.${fDef.recommendedLevel}`,
         guideIcon: fDef.leylineRule.icon,
         guideHeading: 'ข้อมูลชั้น ศัตรู และทริกเอาชนะ:',
-        launchButtonLabel: `⚔️ เริ่มศึกหอคอยชั้นที่ ${f}`,
+        launchButtonLabel: quota.willUseKey
+          ? `🔑 เริ่มศึกหอคอยชั้นที่ ${f} (ใช้กุญแจ 1 ดอกเมื่อชนะ)`
+          : `⚔️ เริ่มศึกหอคอยชั้นที่ ${f} (ฟรีเหลือ ${quota.freeRemaining}/${quota.freeLimit})`,
       }
     );
   };
+
+  container.querySelector('#btn-tower-go-buy-key')?.addEventListener('click', () => {
+    audioManager.playSfx('sfx_ui_click');
+    if (onGoShop) onGoShop();
+  });
 
   container.querySelector<HTMLButtonElement>('#btn-tower-prep-battle')?.addEventListener('click', (e) => {
     const f = Number((e.currentTarget as HTMLButtonElement).dataset.floor || 1);

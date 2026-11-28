@@ -178,6 +178,8 @@ export interface TowerWeeklySettlementReport {
 
 export interface TowerProgressData {
   weeklyKey: string; // 'YYYY-MM-DD' วันจันทร์ของสัปดาห์ (ตัดรอบ 04:00 น.)
+  dailyKey?: string; // 'YYYY-MM-DD' รอบวันปัจจุบัน (ตัดรอบ 04:00 น.) สำหรับจำกัดโควต้าพิชิตหอคอย 5 รอบ/วัน
+  dailyClearsUsed?: number; // จำนวนครั้งที่ชนะผ่านชั้นด้วยโควต้าฟรีวันนี้ (0..5 • แพ้ไม่เสียรอบ)
   currentFloor: number; // ชั้นปัจจุบันที่พร้อมท้าทาย (1..101)
   highestFloorEver: number; // ชั้นสูงสุดตลอดกาลที่เคยผ่าน (0..100)
   highestFloorThisWeek: number; // ชั้นสูงสุดที่ผ่านแล้วในสัปดาห์นี้ (0..100)
@@ -356,6 +358,7 @@ export interface PlayerInventory {
   arcaneDust: number; // ผงมนตราวิญญาณสัตว์
   dungeonTickets?: number; // ตั๋วเพิ่มรอบดันเจี้ยน +1 รอบ (ซื้อจากร้านค้าพรีเมียม)
   campaignSweepTickets?: number; // ตั๋วเพิ่มรอบล้างด่านเนื้อเรื่อง +1 รอบ (ซื้อจากร้านค้าพรีเมียมด้วยคริสตัล)
+  towerKeys?: number; // 🔑 กุญแจหอคอยท้าทาย +1 รอบ (ใช้เมื่อโควต้าฟรี 5/5 หมด • หักเฉพาะตอนชนะ)
   expeditionCompasses?: number; // เข็มทิศเร่งเดินทาง (เร่งเวลาสำรวจ -2 ชั่วโมง/ชิ้น)
   researchMagnifiers?: number; // แว่นขยายนักวิจัย (เร่งเวลาวิจัย -2 ชั่วโมง/ชิ้น)
   battleItems?: Partial<Record<BattleItemId, number>>; // ไอเท็มถือต่อสู้ (ยา/ลูกอม/เครื่องราง 8 ชนิด)
@@ -1577,6 +1580,7 @@ export class SaveManager {
     expeditionCompasses?: number;
     researchMagnifiers?: number;
     campaignSweepTickets?: number;
+    towerKeys?: number;
     wandCores?: number;
     conductorCrystals?: number;
     enhanceLuckOres?: number;
@@ -1595,6 +1599,7 @@ export class SaveManager {
     if ((costs.expeditionCompasses ?? 0) > (inv.expeditionCompasses || 0)) return false;
     if ((costs.researchMagnifiers ?? 0) > (inv.researchMagnifiers || 0)) return false;
     if ((costs.campaignSweepTickets ?? 0) > (inv.campaignSweepTickets || 0)) return false;
+    if ((costs.towerKeys ?? 0) > (inv.towerKeys || 0)) return false;
     if ((costs.wandCores ?? 0) > (inv.wandCores || 0)) return false;
     if ((costs.conductorCrystals ?? 0) > (inv.conductorCrystals || 0)) return false;
     if ((costs.enhanceLuckOres ?? 0) > (inv.enhanceLuckOres || 0)) return false;
@@ -1612,6 +1617,7 @@ export class SaveManager {
     if (costs.expeditionCompasses) inv.expeditionCompasses = (inv.expeditionCompasses || 0) - costs.expeditionCompasses;
     if (costs.researchMagnifiers) inv.researchMagnifiers = (inv.researchMagnifiers || 0) - costs.researchMagnifiers;
     if (costs.campaignSweepTickets) inv.campaignSweepTickets = (inv.campaignSweepTickets || 0) - costs.campaignSweepTickets;
+    if (costs.towerKeys) inv.towerKeys = (inv.towerKeys || 0) - costs.towerKeys;
     if (costs.wandCores) inv.wandCores = (inv.wandCores || 0) - costs.wandCores;
     if (costs.conductorCrystals) inv.conductorCrystals = (inv.conductorCrystals || 0) - costs.conductorCrystals;
     if (costs.enhanceLuckOres) inv.enhanceLuckOres = (inv.enhanceLuckOres || 0) - costs.enhanceLuckOres;
@@ -1643,6 +1649,20 @@ export class SaveManager {
     if (amount <= 0) return;
     this.data.inventory.campaignSweepTickets = Math.max(0, (this.data.inventory.campaignSweepTickets || 0) + amount);
     this.save();
+  }
+
+  public addTowerKeys(amount = 1): void {
+    if (amount <= 0) return;
+    this.data.inventory.towerKeys = Math.max(0, (this.data.inventory.towerKeys || 0) + amount);
+    this.save();
+  }
+
+  public consumeTowerKey(): boolean {
+    const cur = this.data.inventory.towerKeys || 0;
+    if (cur <= 0) return false;
+    this.data.inventory.towerKeys = cur - 1;
+    this.save();
+    return true;
   }
 
   public addExpeditionCompasses(amount = 1): void {

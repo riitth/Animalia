@@ -72,6 +72,7 @@ export interface ShopCatalogItem {
     | 'omni_shard'
     | 'dungeon_ticket'
     | 'campaign_sweep_ticket'
+    | 'tower_key'
     | 'expedition_compass'
     | 'research_magnifier'
     | 'battle_item'
@@ -636,6 +637,22 @@ export const STATIC_SHOP_CATALOG: readonly ShopCatalogItem[] = [
     rewardType: 'campaign_sweep_ticket',
   },
   {
+    id: 'prem_tower_key',
+    tab: 'premium',
+    name: 'กุญแจหอคอย +1 รอบ',
+    description: 'ใช้พิชิตหอคอยท้าทายเพิ่มอีก 1 รอบเมื่อโควต้าฟรีประจำวัน (5/5) หมด (ซื้อได้วันละ 2 ดอก • หักเฉพาะตอนชนะ • เก็บสะสมได้)',
+    icon: '🔑',
+    resourceIconId: 'tower_key',
+    currency: 'crystals',
+    price: 15,
+    quantity: 1,
+    limitPeriod: 'daily',
+    baseLimit: 2,
+    minShopRank: 1,
+    badge: 'รายวัน',
+    rewardType: 'tower_key',
+  },
+  {
     id: 'prem_storage_expand',
     tab: 'premium',
     name: `ขยายคลัง +${STORAGE_EXPANSION_STEP} ช่อง`,
@@ -1069,6 +1086,10 @@ export class ShopManager {
       case 'campaign_sweep_ticket':
         saveManager.addCampaignSweepTickets(item.quantity);
         rewardSummary = `⚡ ตั๋วล้างด่าน +${item.quantity}`;
+        break;
+      case 'tower_key':
+        saveManager.addTowerKeys(item.quantity);
+        rewardSummary = `🔑 กุญแจหอคอย +${item.quantity}`;
         break;
       case 'expedition_compass':
         saveManager.addExpeditionCompasses(item.quantity);

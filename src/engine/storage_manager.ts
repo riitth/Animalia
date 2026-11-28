@@ -746,6 +746,17 @@ export class StorageManager {
         ],
       },
       {
+        id: 'tower_key',
+        name: 'กุญแจหอคอย (Tower Key)',
+        count: inv.towerKeys || 0,
+        icon: '🔑',
+        description: 'ใช้พิชิตหอคอยท้าทายเพิ่มอีก 1 รอบเมื่อโควต้าฟรีประจำวัน (5/5) หมด — หักเฉพาะตอนชนะผ่านชั้นเท่านั้น (แพ้ไม่เสียกุญแจ)',
+        obtainSources: [
+          { icon: '💎', label: 'ร้านค้าพรีเมียม', detail: 'ซื้อด้วยคริสตัล 15 💎/ดอก (จำกัด 2 ดอก/วัน • เก็บสะสมได้)' },
+          { icon: '🏅', label: 'ร้านเกียรติยศ PvP', detail: 'แลกด้วยเหรียญเกียรติยศ 45 🏅 (จำกัด 3 ดอก/สัปดาห์)' },
+        ],
+      },
+      {
         id: 'normal_eggs',
         name: 'ไข่สัตว์ป่าธรรมดา (Normal Egg)',
         count: inv.normalEggs,

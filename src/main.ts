@@ -1028,6 +1028,11 @@ function startTowerBattle(payload: TowerStartPayload): void {
   clearPendingStageResult();
   audioManager.stopBattleAudio();
   if (!towerManager.isUnlocked()) return;
+  const towerQuota = towerManager.getDailyQuotaStatus();
+  if (!towerQuota.canChallenge) {
+    showToast('⏳ โควต้าพิชิตหอคอยวันนี้ครบ 5/5 แล้ว (ซื้อกุญแจหอคอยเพิ่มได้วันละ 2 ดอกที่ร้านค้าพรีเมียม)', 'error');
+    return;
+  }
 
   const floorDef = towerManager.getFloor(payload.floor);
   const save = saveManager.getData();
@@ -1766,6 +1771,10 @@ function renderApp() {
         (elementId) => {
           state.selectedElementId = elementId;
           state.currentTab = 'elements';
+          renderApp();
+        },
+        () => {
+          state.currentTab = 'shop';
           renderApp();
         }
       );

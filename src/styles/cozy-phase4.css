@@ -19525,3 +19525,65 @@ body.is-mobile-landscape .exp-zone-sidebar {
   gap: 6px;
   margin-top: 2px;
 }
+
+/* =========================================================================
+   Tower Daily Quota & Tower Key UI
+   ========================================================================= */
+.tower-quota-pill,
+.tower-key-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(255, 250, 236, 0.92);
+  border: 1px solid rgba(196, 152, 92, 0.45);
+  color: #5c3618;
+}
+.tower-quota-pill.is-empty {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+.tower-key-inline-img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  vertical-align: -2px;
+}
+.tower-lose-safe-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: #7c5838;
+  text-align: center;
+}
+.tower-quota-exhausted-box {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1.5px dashed #d97706;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+}
+.tower-quota-exhausted-box .tqe-text {
+  font-size: 0.78rem;
+  color: #92400e;
+}
+.tr-quota-tag {
+  display: inline-block;
+  margin: 4px 0 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(254, 243, 199, 0.85);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #78350f;
+}
