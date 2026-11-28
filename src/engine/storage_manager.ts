@@ -98,6 +98,7 @@ export const CUSTOM_RESOURCE_ICON_IDS: ReadonlySet<string> = new Set([
   'pvp_ticket',
   'pvp_trophy',
   'pvp_weekly_chest',
+  'tower_key',
 ]);
 
 /** เส้นทางไฟล์รูปคัสตอมที่ไม่ได้ใช้ชื่อตรงกับ resourceId หรือมีชื่อย่อ */
