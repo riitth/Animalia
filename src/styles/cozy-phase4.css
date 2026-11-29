@@ -17068,7 +17068,7 @@ body.is-mobile-landscape .exp-zone-sidebar {
 }
 
 /* ============================================================================
- * IPAD & TABLET ONLY: LIFT ARENA FIGHTERS HIGHER FOR COMFORTABLE VIEWING
+ * IPAD & TABLET ONLY: GROUND ARENA FIGHTERS FIRMLY ON THE BATTLE FLOOR
  * (Strictly excludes mobile phones via min-width: 768px & min-height: 600px)
  * ============================================================================ */
 @media
@@ -17076,12 +17076,12 @@ body.is-mobile-landscape .exp-zone-sidebar {
   (min-width: 768px) and (max-width: 1366px) and (min-height: 680px) and (max-aspect-ratio: 16/10) {
   .battle-arena-stage[data-mode='1v1_tag'] .arena-field-grid {
     align-items: flex-end;
-    padding-bottom: clamp(96px, 14vh, 148px);
+    padding-bottom: clamp(24px, 3.8vh, 42px);
   }
 
   .battle-arena-stage[data-mode='2v2_grid'] .arena-field-grid {
     align-items: flex-end;
-    padding-bottom: clamp(68px, 10.5vh, 118px);
+    padding-bottom: clamp(6px, 1.4vh, 16px);
   }
 }
 
