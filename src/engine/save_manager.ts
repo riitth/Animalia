@@ -9,6 +9,7 @@
 
 import heroesData from '../data/heroes.json';
 import skillsData from '../data/skills.json';
+import elementsData from '../data/elements.json';
 import { codexManager } from './codex_manager';
 import {
   getDeterministicInitialNature,
@@ -1399,6 +1400,34 @@ export class SaveManager {
       // Migration: ผู้เล่นที่ผ่านด่าน 7-10 แล้วก่อนมีบทที่ 8 จะปลดล็อกด่าน 8-1 อัตโนมัติ
       if (parsed.clearedStages['stage_7_10'] && !parsed.unlockedStages.includes('stage_8_1')) {
         parsed.unlockedStages.push('stage_8_1');
+      }
+
+      // Migration: ถอดสกิลธาตุแพ้ทางที่อาจค้างอยู่ในเซฟเก่าออกอย่างปลอดภัย (กฎห้ามสวมใส่สกิลธาตุแพ้ทางตัวละคร)
+      const weakMap = new Map<string, Set<string>>(
+        (elementsData.elements as Array<{ id: string; weakAgainst?: string[] }>).map(e => [
+          e.id,
+          new Set(e.weakAgainst || []),
+        ])
+      );
+      const heroElemMap = new Map<string, string>(
+        (heroesData.heroes as Array<{ id: string; element: string }>).map(h => [h.id, h.element])
+      );
+      const skillElemMap = new Map<string, string>(
+        (skillsData.skills as Array<{ id: string; element: string }>).map(s => [s.id, s.element])
+      );
+      for (const [hId, owned] of Object.entries(parsed.ownedHeroes || {})) {
+        if (!owned || !Array.isArray(owned.customSkills)) continue;
+        const hEl = heroElemMap.get(hId);
+        const weakSet = hEl ? weakMap.get(hEl) : undefined;
+        if (!weakSet || weakSet.size === 0) continue;
+        owned.customSkills = owned.customSkills.map(sId => {
+          if (!sId) return '';
+          const skEl = skillElemMap.get(sId);
+          if (skEl && skEl !== 'neutral' && weakSet.has(skEl)) {
+            return '';
+          }
+          return sId;
+        });
       }
 
       return parsed;

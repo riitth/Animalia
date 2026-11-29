@@ -23,6 +23,53 @@ export interface HeroMetaDef {
 
 const HERO_MAP = new Map<string, HeroMetaDef>((heroesData as any).heroes.map((h: any) => [h.id, h]));
 
+const ELEMENT_DEF_MAP = new Map<
+  string,
+  { id: string; name: string; icon: string; weakAgainst?: string[] }
+>(
+  (elementsData.elements as Array<{ id: string; name: string; icon: string; weakAgainst?: string[] }>).map(e => [
+    e.id,
+    e,
+  ])
+);
+
+const SKILL_ELEMENT_MAP = new Map<string, string>(
+  (skillsData.skills as Array<{ id: string; element: string }>).map(s => [s.id, s.element])
+);
+
+/** ตรวจสอบว่าสกิลธาตุนี้เป็นธาตุที่แพ้ทางตัวละครหรือไม่ (สายไร้ธาตุใส่ได้เสมอ) */
+export function isSkillWeakAgainstElement(heroElement: string, skillElement: string): boolean {
+  if (!heroElement || !skillElement || skillElement === 'neutral') return false;
+  const elDef = ELEMENT_DEF_MAP.get(heroElement);
+  return Boolean(elDef?.weakAgainst?.includes(skillElement));
+}
+
+/** ตรวจสอบว่าสัตว์เลี้ยงตัวนี้ไม่สามารถสวมใส่สกิลนี้ได้เนื่องจากเป็นธาตุแพ้ทางหรือไม่ */
+export function isSkillWeakAgainstHero(heroId: string, skillId: string): boolean {
+  if (!heroId || !skillId) return false;
+  const heroMeta = HERO_MAP.get(heroId);
+  const skillElement = SKILL_ELEMENT_MAP.get(skillId);
+  if (!heroMeta || !skillElement) return false;
+  return isSkillWeakAgainstElement(heroMeta.element, skillElement);
+}
+
+/** ดึงรายการ ID ธาตุที่แพ้ทางของสัตว์เลี้ยง (3 ธาตุจากตาราง 12 ธาตุ) */
+export function getWeakAgainstElementsForHero(heroId: string): string[] {
+  const heroMeta = HERO_MAP.get(heroId);
+  if (!heroMeta) return [];
+  return [...(ELEMENT_DEF_MAP.get(heroMeta.element)?.weakAgainst || [])];
+}
+
+/** ข้อความอธิบายเหตุผลเมื่อสกิลถูกบล็อกเพราะเป็นธาตุแพ้ทาง */
+export function getWeakElementBlockReason(heroId: string, skillId: string): string | null {
+  if (!isSkillWeakAgainstHero(heroId, skillId)) return null;
+  const heroMeta = HERO_MAP.get(heroId);
+  const skillElement = SKILL_ELEMENT_MAP.get(skillId) || '';
+  const heroEl = heroMeta ? ELEMENT_DEF_MAP.get(heroMeta.element) : undefined;
+  const skEl = ELEMENT_DEF_MAP.get(skillElement);
+  return `สัตว์เลี้ยงธาตุ${heroEl?.icon || ''}${heroEl?.name || heroMeta?.element || ''} ไม่สามารถใส่สกิลธาตุ${skEl?.icon || ''}${skEl?.name || skillElement} ได้ (ธาตุแพ้ทาง)`;
+}
+
 export type SkillTier = 'S' | 'M' | 'L' | 'AOE';
 
 export interface AutoEquipSkillsOptions {
@@ -650,7 +697,7 @@ export class SkillBoardManager {
    * 2. ห้ามมีสกิลซ้ำกัน
    * 3. ธาตุหรือสายเดียวกันใส่ได้ไม่เกิน 2 ท่า
    */
-  public validateLoadout(skillIds: string[]): { valid: boolean; errors: string[] } {
+  public validateLoadout(skillIds: string[], heroId?: string): { valid: boolean; errors: string[] } {
     const errors: string[] = [];
     const save = saveManager.getData();
     const seen = new Set<string>();
@@ -674,6 +721,14 @@ export class SkillBoardManager {
       // ตรวจสอบว่าปลดล็อกหรือยัง
       if (!save.unlockedSkills.includes(id)) {
         errors.push(`ช่องที่ ${i + 1}: สกิล [${sk.name}] ยังไม่ได้ปลดล็อกในกระดานสกิล`);
+      }
+
+      // ตรวจสอบกฎห้ามใส่สกิลธาตุแพ้ทางตัวละคร
+      if (heroId) {
+        const weakReason = getWeakElementBlockReason(heroId, id);
+        if (weakReason) {
+          errors.push(`ช่องที่ ${i + 1}: ${weakReason}`);
+        }
       }
 
       // ตรวจสอบสกิลซ้ำ
@@ -730,6 +785,12 @@ export class SkillBoardManager {
 
     if (!save.unlockedSkills.includes(skillId)) {
       return { valid: false, errors: [`สกิล [${sk.name}] ยังไม่ได้ปลดล็อกในกระดานสกิล`] };
+    }
+
+    // ตรวจสอบกฎห้ามสวมใส่สกิลที่มีธาตุแพ้ทางตัวละคร
+    const weakReason = getWeakElementBlockReason(heroId, skillId);
+    if (weakReason) {
+      return { valid: false, errors: [weakReason] };
     }
 
     // ดึง 4 ช่องปัจจุบันของฮีโร่
@@ -808,7 +869,7 @@ export class SkillBoardManager {
 
     // หากส่งมาครบ 4 ช่อง หรือไม่อนุญาตให้เว้นว่าง
     if (activeSkills.length === 4 || !allowPartial) {
-      const check = this.validateLoadout(skillIds);
+      const check = this.validateLoadout(skillIds, heroId);
       if (!check.valid) {
         return { success: false, error: check.errors.join(' | ') };
       }
@@ -826,6 +887,8 @@ export class SkillBoardManager {
       const sk = this.getSkill(id);
       if (!sk) return { success: false, error: `ช่องที่ ${i + 1}: ไม่พบสกิลรหัส [${id}]` };
       if (!save.unlockedSkills.includes(id)) return { success: false, error: `ช่องที่ ${i + 1}: สกิล [${sk.name}] ยังไม่ได้ปลดล็อก` };
+      const weakReason = getWeakElementBlockReason(heroId, id);
+      if (weakReason) return { success: false, error: `ช่องที่ ${i + 1}: ${weakReason}` };
       if (seen.has(id)) return { success: false, error: `สกิล [${sk.name}] ถูกสวมใส่ซ้ำ` };
       seen.add(id);
       const count = (branchCounts.get(sk.branch) || 0) + 1;
@@ -950,13 +1013,15 @@ export class SkillBoardManager {
     ];
     const currentFilledCount = currentSlots.filter(Boolean).length;
 
-    // คำนวณคะแนนของสกิลที่ปลดล็อกแล้วทั้งหมด
-    const candidateList = unlockedSkillIds.map(skId => {
-      const sk = this.getSkill(skId)!;
-      const level = saveManager.getSkillLevel(skId);
-      const score = computeSkillScoreForHero(sk, heroMeta, level);
-      return { sk, level, score };
-    });
+    // คำนวณคะแนนของสกิลที่ปลดล็อกแล้วทั้งหมด (ตัดสกิลธาตุแพ้ทางตัวละครออกเสมอ)
+    const candidateList = unlockedSkillIds
+      .filter(skId => !isSkillWeakAgainstHero(heroId, skId))
+      .map(skId => {
+        const sk = this.getSkill(skId)!;
+        const level = saveManager.getSkillLevel(skId);
+        const score = computeSkillScoreForHero(sk, heroMeta, level);
+        return { sk, level, score };
+      });
     // เรียงลำดับตามคะแนนความเหมาะสมสูงสุดลงมา
     candidateList.sort((a, b) => b.score - a.score);
 
@@ -981,6 +1046,8 @@ export class SkillBoardManager {
     let newlyEquippedCount = 0;
     let replacedCount = 0;
 
+    const hasIllegalWeakInCurrent = currentSlots.some(sId => Boolean(sId) && isSkillWeakAgainstHero(heroId, sId));
+
     if (options?.forceRebuild) {
       // โหมดบังคับสร้างใหม่ทั้งหมด (Force Rebuild)
       const optimal = pickOptimalSkills(4);
@@ -990,8 +1057,8 @@ export class SkillBoardManager {
         optimal[2] || '',
         optimal[3] || '',
       ];
-    } else if (currentFilledCount < 4) {
-      // โหมดเติมเต็มช่องว่าง (Fill Empty Slots)
+    } else if (currentFilledCount < 4 || hasIllegalWeakInCurrent) {
+      // โหมดเติมเต็มช่องว่าง (Fill Empty Slots) หรือแทนที่สกิลธาตุแพ้ทางเดิม
       // ตรวจสอบและเก็บรักษาช่องที่ใส่สกิลถูกต้องไว้
       const preservedSlots: string[] = ['', '', '', ''];
       const seenSkills = new Set<string>();
@@ -1001,8 +1068,8 @@ export class SkillBoardManager {
         const sId = currentSlots[i];
         if (!sId) continue;
         const sk = this.getSkill(sId);
-        if (!sk || !unlockedSkillIds.includes(sId) || seenSkills.has(sId)) {
-          // สกิลไม่ถูกต้องหรือซ้ำ จะถูกล้างเพื่อให้เลือกใหม่
+        if (!sk || !unlockedSkillIds.includes(sId) || seenSkills.has(sId) || isSkillWeakAgainstHero(heroId, sId)) {
+          // สกิลไม่ถูกต้อง ซ้ำ หรือเป็นธาตุแพ้ทาง จะถูกล้างเพื่อให้เลือกใหม่
           continue;
         }
         const b = sk.branch;

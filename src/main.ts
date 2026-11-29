@@ -87,6 +87,7 @@ import {
   formatResearchDurationMs,
 } from './ui/research_view';
 import { researchManager } from './engine/research_manager';
+import { isSkillWeakAgainstHero } from './engine/skill_board_manager';
 import { renderElementsViewHtml, bindElementsViewEvents } from './ui/elements_view';
 import { renderCodexViewHtml, bindCodexEvents } from './ui/codex_view';
 import { captureCoreTabScrollSnapshot, restoreCoreTabScrollSnapshot } from './ui/scroll_lock';
@@ -2106,17 +2107,22 @@ function renderSetupScreen(container: HTMLElement) {
               const bonusTag = isSameElem ? ' ★ตรงธาตุ' : '';
               const sel = sk.id === currentSkillId ? 'selected' : '';
 
+              // Check Rule 3: Weak-against element skill blocked
+              const isWeakBlocked = isSkillWeakAgainstHero(heroId, sk.id);
+
               // Check Rule 2: Duplicate skill in another slot
               const duplicateSlotIdx = skillIds.findIndex((sid, idx) => idx !== sIdx && sid === sk.id);
               const isDuplicate = duplicateSlotIdx !== -1;
 
               // Check Rule 1: Max 2 skills per element/branch
-              const isOverBranchLimit = !isDuplicate && sk.id !== currentSkillId && isBranchFullInOthers;
+              const isOverBranchLimit = !isDuplicate && !isWeakBlocked && sk.id !== currentSkillId && isBranchFullInOthers;
 
-              const isDisabled = isDuplicate || isOverBranchLimit;
+              const isDisabled = isWeakBlocked || isDuplicate || isOverBranchLimit;
               const disabledAttr = isDisabled ? 'disabled' : '';
               let statusSuffix = '';
-              if (isDuplicate) {
+              if (isWeakBlocked) {
+                statusSuffix = ' 🚫 [ธาตุแพ้ทาง — ใส่ไม่ได้]';
+              } else if (isDuplicate) {
                 statusSuffix = ` ⛔ [ใส่ในช่องที่ ${duplicateSlotIdx + 1} แล้ว]`;
               } else if (isOverBranchLimit) {
                 statusSuffix = ` 🔒 [ครบโควตา ${branch.shortName} ${MAX_SKILLS_PER_BRANCH}/${MAX_SKILLS_PER_BRANCH} ท่าแล้ว]`;
@@ -2364,16 +2370,21 @@ function renderSetupScreen(container: HTMLElement) {
       const slot = Number(sel.dataset.slot) as 0 | 1;
       const sIdx = Number(sel.dataset.skillIdx);
       const newSkillId = sel.value;
+      const heroId = side === 'A' ? state.teamAHeroes[slot] : state.teamBHeroes[slot];
       const currentList = side === 'A' ? state.teamASkills[slot] : state.teamBSkills[slot];
 
-      // Validate Rule 2 (no duplicate skill) and Rule 1 (max 2 per element/branch)
+      // Validate Rule 3 (no weak-against element skill), Rule 2 (no duplicate), Rule 1 (max 2 per branch)
+      const isWeakBlocked = isSkillWeakAgainstHero(heroId, newSkillId);
       const isDuplicate = currentList.some((id, idx) => idx !== sIdx && id === newSkillId);
       const newBranch = getSkillBranch(newSkillId);
       const branchCountInOthers = currentList.filter(
         (id, idx) => idx !== sIdx && getSkillBranch(id) === newBranch
       ).length;
 
-      if (isDuplicate || branchCountInOthers >= MAX_SKILLS_PER_BRANCH) {
+      if (isWeakBlocked || isDuplicate || branchCountInOthers >= MAX_SKILLS_PER_BRANCH) {
+        if (isWeakBlocked) {
+          showToast('🚫 ไม่สามารถใส่สกิลที่มีธาตุแพ้ทางตัวละครได้', 'error');
+        }
         renderSetupScreen(container);
         return;
       }

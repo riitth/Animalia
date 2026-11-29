@@ -21950,3 +21950,45 @@ body.is-mobile-landscape .exp-zone-sidebar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* ==========================================================================
+   Skill Picker — Weak-Against Element Skill Lock Styling
+   ========================================================================== */
+.picker-cat-btn.is-weak-elem {
+  opacity: 0.65;
+  background: #fef2f2;
+  border-color: rgba(239, 68, 68, 0.25);
+  color: #991b1b;
+}
+
+.picker-cat-btn.is-weak-elem .picker-cat-cnt {
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 0.65rem;
+}
+
+.picker-skill-row.is-weak-element {
+  opacity: 0.62;
+  background: #fff5f5;
+  border-color: rgba(239, 68, 68, 0.24);
+}
+
+.p-sk-weak-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.slot-status-badge.is-weak-blocked {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  font-weight: 800;
+}
