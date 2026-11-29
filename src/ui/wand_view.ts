@@ -1,9 +1,10 @@
 /**
  * Conductor's Wand Workshop & Quick Equip UI (🪄 หน้าโรงหลอม & หน้าต่างเลือกไม้กายสิทธิ์วาทยากร)
  *
- * - renderWandWorkshopHtml / bindWandWorkshopEvents: แท็บ "🪄 ไม้กายสิทธิ์" ในโรงหลอม (Workshop)
- * - รองรับคลิกวัสดุทุกชิ้นเพื่อดูแหล่งหาของ + ปุ่มนำทางไปโหมดที่เกี่ยวข้องได้ทันที แบบกระชับไม่ทับเมนูอื่น
- * - openWandQuickModal: หน้าต่างเลือกสวมใส่/สร้าง/อัปเกรดไม้กายสิทธิ์อย่างรวดเร็วจากหน้าก่อนเริ่มต่อสู้ (Briefing)
+ * UI/UX Layout แบบ Split Master-Detail:
+ * - ด้านซ้าย: รายการไอคอนไม้กายสิทธิ์ทั้งหมด (Icon List) พร้อมสถานะสวมใส่/เลเวล/จุดแจ้งเตือนพร้อมสร้าง
+ * - ด้านขวา: พื้นที่รายละเอียดครบถ้วนของไม้ที่เลือก (ค่าพลัง, วัตถุดิบ, แหล่งหาพร้อมปุ่มนำทาง, ปุ่มหลอม/อัปเกรด/สวมใส่)
+ * - รองรับ Responsive มือถืออัตโนมัติ (จัดไอคอนเป็นแถบกริดด้านบน และรายละเอียดด้านล่าง ไม่ทับเมนูอื่น)
  */
 
 import elementsData from '../data/elements.json';
@@ -48,6 +49,9 @@ interface WandMaterialGuide {
   sources: WandMaterialSourceEntry[];
 }
 
+/** เก็บไม้กายสิทธิ์ที่กำลังเลือกดูรายละเอียดใน Master-Detail */
+let selectedWandId: WandId | null = null;
+
 /** เก็บ ID วัสดุที่ผู้เล่นกำลังกดดูแหล่งหาของอยู่ (null = พับไว้แบบกะทัดรัด) */
 let activeInspectMaterialId: string | null = null;
 
@@ -56,6 +60,26 @@ let globalWandNavigateHandler: ((targetTab: string) => void) | null = null;
 
 export function registerWandNavigateHandler(handler: (targetTab: string) => void): void {
   globalWandNavigateHandler = handler;
+}
+
+function resolveActiveSelectedWandId(): WandId {
+  if (selectedWandId && WAND_LIST.some((w) => w.id === selectedWandId)) {
+    return selectedWandId;
+  }
+  const save = saveManager.getData();
+  const craftStatus = wandManager.getCraftingStatus(save);
+  if (craftStatus) {
+    selectedWandId = craftStatus.wandId;
+    return selectedWandId;
+  }
+  const equipped = wandManager.getEquippedWand(save);
+  if (equipped) {
+    selectedWandId = equipped.wandId;
+    return selectedWandId;
+  }
+  const firstOwned = WAND_LIST.find((w) => wandManager.getWandLevel(w.id, save) > 0);
+  selectedWandId = firstOwned?.id || WAND_LIST[0].id;
+  return selectedWandId;
 }
 
 function getWandMaterialGuide(matId: string): WandMaterialGuide | null {
@@ -270,11 +294,11 @@ function renderMaterialSourceDrawerHtml(): string {
   if (!activeInspectMaterialId) {
     return `
       <div class="wand-source-hint-bar" id="wand-source-panel">
-        <span class="wsh-text">💡 <strong>แหล่งหาวัสดุ:</strong> แตะที่ไอคอนวัสดุชิ้นใดก็ได้ด้านบนหรือบนการ์ดคทา เพื่อดูแหล่งหาและปุ่มนำทางทันที</span>
+        <span class="wsh-text">💡 แตะที่วัสดุชิ้นใดก็ได้เพื่อดู <strong>แหล่งหา</strong> และ <strong>ปุ่มนำทาง</strong> ทันที</span>
         <div class="wsh-quick-btns">
-          <button type="button" class="wsh-chip" data-wand-inspect-mat="wand_core">🪵 หาแก่นไม้</button>
-          <button type="button" class="wsh-chip" data-wand-inspect-mat="conductor_crystal">💠 หาผลึกวาทยากร</button>
-          <button type="button" class="wsh-chip" data-wand-inspect-mat="arcane_dust">✨ หาผงมนตรา</button>
+          <button type="button" class="wsh-chip" data-wand-inspect-mat="wand_core">🪵 แก่นไม้</button>
+          <button type="button" class="wsh-chip" data-wand-inspect-mat="conductor_crystal">💠 ผลึกวาทยากร</button>
+          <button type="button" class="wsh-chip" data-wand-inspect-mat="arcane_dust">✨ ผงมนตรา</button>
         </div>
       </div>
     `;
@@ -340,6 +364,7 @@ export function renderWandWorkshopHtml(): string {
   const gold = inv.gold || 0;
   const magnifiers = inv.researchMagnifiers || 0;
   const craftStatus = wandManager.getCraftingStatus(save);
+  const currentId = resolveActiveSelectedWandId();
 
   const craftingBannerHtml = craftStatus
     ? (() => {
@@ -384,149 +409,266 @@ export function renderWandWorkshopHtml(): string {
       })()
     : '';
 
-  const cardsHtml = WAND_LIST.map((def) => {
+  // ด้านซ้าย: รายการไอคอนไม้กายสิทธิ์ (Left Icon List)
+  const iconListHtml = WAND_LIST.map((def) => {
     const lv = wandManager.getWandLevel(def.id, save);
     const owned = lv > 0;
-    const isCraftingThis = craftStatus?.wandId === def.id;
-    const isOtherCrafting = Boolean(craftStatus && craftStatus.wandId !== def.id);
     const isEq = equipped?.wandId === def.id;
+    const isCraftingThis = craftStatus?.wandId === def.id;
     const isMax = lv >= WAND_MAX_LEVEL;
-    const stats = getWandScaledStats(def.id, Math.max(1, lv));
-    const nextStats = owned && !isMax ? getWandScaledStats(def.id, lv + 1) : null;
+    const isSelected = currentId === def.id;
     const cost = owned ? getWandUpgradeCost(def.id, lv) : def.craftCost;
-    const craftHours = Math.round(getWandCraftDurationMs(def.id) / (60 * 60 * 1000));
-    const el = ELEMENT_MAP.get(def.element);
     const elStock = inv.elementStones?.[def.element] || 0;
-    const elMatId = `el_stone_${def.element}`;
-
     const canAfford =
+      !isMax &&
+      !isCraftingThis &&
       gold >= cost.gold &&
       cores >= cost.wandCores &&
       crystals >= cost.conductorCrystals &&
       dust >= cost.arcaneDust &&
-      elStock >= cost.elementStones;
+      elStock >= cost.elementStones &&
+      (owned || !craftStatus);
+
+    const statusBadge = isEq
+      ? `<span class="wml-tag is-eq">✓ ใส่ • Lv.${lv}</span>`
+      : owned
+        ? `<span class="wml-tag is-lv">Lv.${lv}/${WAND_MAX_LEVEL}</span>`
+        : isCraftingThis
+          ? `<span class="wml-tag is-craft">${craftStatus?.isReady ? '✨ พร้อมรับ' : '🔥 หลอมอยู่'}</span>`
+          : `<span class="wml-tag is-lock">ยังไม่สร้าง</span>`;
 
     return `
-      <div class="wand-card${owned ? ' is-owned' : ''}${isEq ? ' is-equipped' : ''}${isCraftingThis ? ' is-crafting' : ''}" style="--wand-accent:${def.accentColor};">
-        <div class="wc-top">
-          <span class="wc-icon">${renderWandIconHtml(def.id, 'wc-icon-img')}</span>
-          <div class="wc-title-col">
-            <div class="wc-name-row">
-              <strong>${def.name}</strong>
-              ${
-                owned
-                  ? `<span class="wc-lv-pill">Lv.${lv}/${WAND_MAX_LEVEL}</span>`
-                  : isCraftingThis
-                    ? `<span class="wc-lv-pill is-crafting">${craftStatus?.isReady ? '✨ พร้อมรับ!' : '🔥 กำลังหลอม...'}</span>`
-                    : '<span class="wc-lv-pill is-unowned">ยังไม่สร้าง</span>'
-              }
-              ${isEq ? '<span class="wc-eq-pill">✓ สวมใส่อยู่</span>' : ''}
-            </div>
-            <div class="wc-cmd">🎵 ${def.commandName}</div>
-          </div>
-        </div>
-
-        <p class="wc-desc">${def.description}</p>
-        <div class="wc-stats-box">
-          <div class="wc-stat-line"><strong>${owned ? `ผล Lv.${lv}:` : 'ผลเมื่อสร้าง (Lv.1):'}</strong> ${stats.summaryText}</div>
-          ${nextStats ? `<div class="wc-stat-next">⬆️ Lv.${lv + 1}: ${nextStats.summaryText}</div>` : ''}
-        </div>
-
-        ${
-          def.id === 'elemental_prism' && owned
-            ? (() => {
-                const unlockedEls = wandManager.getUnlockedPrismElements(save);
-                const selectedEl = wandManager.getSelectedPrismElement(save);
-                return `
-                  <div class="wc-prism-box">
-                    <div class="wcp-head">💎 หัวผลึกธาตุที่เลือก (ปลดธาตุใหม่: 🪙 ${PRISM_ELEMENT_UNLOCK_GOLD.toLocaleString()} + หินธาตุ ×${PRISM_ELEMENT_UNLOCK_STONES})</div>
-                    <div class="wcp-grid">
-                      ${ALL_12_WAND_ELEMENTS.map((eid) => {
-                        const em = ELEMENT_MAP.get(eid);
-                        const isUnl = unlockedEls.includes(eid);
-                        const isSel = selectedEl === eid;
-                        const stCnt = inv.elementStones?.[eid] || 0;
-                        return `
-                          <button
-                            type="button"
-                            class="wcp-btn${isSel ? ' active' : ''}${isUnl ? ' is-unlocked' : ' is-locked'}"
-                            data-wand-prism-el="${eid}"
-                            data-wand-prism-unlocked="${isUnl ? '1' : '0'}"
-                            title="${isUnl ? `คลิกเพื่อสลับเป็นธาตุ${em?.name || eid}` : `ปลดล็อกหัวผลึกธาตุ${em?.name || eid} (ใช้ 🪙 ${PRISM_ELEMENT_UNLOCK_GOLD} + หินธาตุ ${stCnt}/${PRISM_ELEMENT_UNLOCK_STONES})`}"
-                          >
-                            ${em?.icon || '🔮'} ${em?.name || eid}${isUnl ? '' : ' 🔒'}
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
-                  </div>
-                `;
-              })()
-            : ''
-        }
-
-        ${
-          !isMax && !isCraftingThis
-            ? `
-              <div class="wc-cost-row">
-                <button type="button" class="wcc-pill is-clickable${gold >= cost.gold ? '' : ' is-lack'}${activeInspectMaterialId === 'gold' ? ' is-inspecting' : ''}" data-wand-inspect-mat="gold" title="คลิกดูแหล่งหาทองคำและปุ่มนำทาง">
-                  ${renderResourceIconHtml('gold', '🪙', 'wand-inline-res-icon')} ${cost.gold.toLocaleString()}
-                </button>
-                <button type="button" class="wcc-pill is-clickable${cores >= cost.wandCores ? '' : ' is-lack'}${activeInspectMaterialId === 'wand_core' ? ' is-inspecting' : ''}" data-wand-inspect-mat="wand_core" title="คลิกดูแหล่งหาแก่นไม้โบราณและปุ่มนำทาง">
-                  ${renderResourceIconHtml('wand_core', '🪵', 'wand-inline-res-icon')} ${cost.wandCores}/${cores}
-                </button>
-                <button type="button" class="wcc-pill is-clickable${crystals >= cost.conductorCrystals ? '' : ' is-lack'}${activeInspectMaterialId === 'conductor_crystal' ? ' is-inspecting' : ''}" data-wand-inspect-mat="conductor_crystal" title="คลิกดูแหล่งหาผลึกวาทยากรและปุ่มนำทาง">
-                  ${renderResourceIconHtml('conductor_crystal', '💠', 'wand-inline-res-icon')} ${cost.conductorCrystals}/${crystals}
-                </button>
-                <button type="button" class="wcc-pill is-clickable${dust >= cost.arcaneDust ? '' : ' is-lack'}${activeInspectMaterialId === 'arcane_dust' ? ' is-inspecting' : ''}" data-wand-inspect-mat="arcane_dust" title="คลิกดูแหล่งหาผงมนตราและปุ่มนำทาง">
-                  ${renderResourceIconHtml('arcane_dust', '✨', 'wand-inline-res-icon')} ${cost.arcaneDust}
-                </button>
-                <button type="button" class="wcc-pill is-clickable${elStock >= cost.elementStones ? '' : ' is-lack'}${activeInspectMaterialId === elMatId ? ' is-inspecting' : ''}" data-wand-inspect-mat="${elMatId}" title="คลิกดูแหล่งหาศิลาธาตุ${el?.name || ''}และปุ่มนำทาง">
-                  ${renderResourceIconHtml(elMatId, el?.icon || '🔮', 'wand-inline-res-icon')} ${cost.elementStones}/${elStock}
-                </button>
-                ${!owned ? `<span class="wcc-pill is-time" title="ระยะเวลาหลอมสร้าง (ใช้แว่นขยายเร่งเวลา -2 ชม./ชิ้นได้)">⏱️ ${craftHours} ชม.</span>` : ''}
-              </div>
-            `
-            : isCraftingThis
-              ? `<div class="wc-crafting-note">🔥 กำลังหลอมอยู่ในเตาด้านบน (${craftStatus?.isReady ? 'เสร็จแล้ว!' : formatWandCraftRemaining(craftStatus?.remainingMs || 0)})</div>`
-              : '<div class="wc-max-note">🏅 อัปเกรดถึงระดับสูงสุด Lv.5 แล้ว!</div>'
-        }
-
-        <div class="wc-actions">
-          ${
-            !owned
-              ? isCraftingThis
-                ? craftStatus?.isReady
-                  ? `<button type="button" class="wc-btn-claim" data-wand-claim="1">🎁 รับไม้กายสิทธิ์เข้าคลัง!</button>`
-                  : `<button type="button" class="wc-btn-speedup" data-wand-speedup="1" ${magnifiers > 0 ? '' : 'disabled'}>${renderResourceIconHtml('research_magnifier', '🔍', 'wand-inline-res-icon')} เร่งเวลา -2 ชม. (มี ${magnifiers})</button>`
-                : `<button type="button" class="wc-btn-primary" data-wand-craft="${def.id}" ${canAfford && !isOtherCrafting ? '' : 'disabled'}>${isOtherCrafting ? '⏳ รอเตาหลอมว่าง' : `🔨 เริ่มหลอม (${craftHours} ชม.)`}</button>`
-              : `
-                ${
-                  isEq
-                    ? `<button type="button" class="wc-btn-outline" data-wand-equip="">ถอดออก</button>`
-                    : `<button type="button" class="wc-btn-equip" data-wand-equip="${def.id}">🪄 สวมใส่</button>`
-                }
-                ${
-                  !isMax
-                    ? `<button type="button" class="wc-btn-primary" data-wand-upgrade="${def.id}" ${canAfford ? '' : 'disabled'}>⬆️ อัปเกรด Lv.${lv + 1}</button>`
-                    : ''
-                }
-              `
-          }
-        </div>
-      </div>
+      <button
+        type="button"
+        class="wand-list-item${isSelected ? ' active' : ''}${owned ? ' is-owned' : ' is-unowned'}${isEq ? ' is-equipped' : ''}${isCraftingThis ? ' is-crafting' : ''}"
+        data-wand-select="${def.id}"
+        style="--wand-accent:${def.accentColor};"
+        aria-pressed="${isSelected ? 'true' : 'false'}"
+        title="${def.name}"
+      >
+        <span class="wml-icon-wrap">
+          ${renderWandIconHtml(def.id, 'wml-icon-img')}
+          ${canAfford ? '<span class="wml-ready-dot" title="วัตถุดิบพร้อมสร้าง/อัปเกรด!"></span>' : ''}
+        </span>
+        <span class="wml-meta">
+          <strong class="wml-name">${def.shortName}</strong>
+          ${statusBadge}
+        </span>
+        <span class="wml-caret" aria-hidden="true">›</span>
+      </button>
     `;
   }).join('');
+
+  // ด้านขวา: รายละเอียดของไม้กายสิทธิ์ที่เลือก (Right Detail Panel)
+  const def = WAND_LIST.find((w) => w.id === currentId) || WAND_LIST[0];
+  const lv = wandManager.getWandLevel(def.id, save);
+  const owned = lv > 0;
+  const isCraftingThis = craftStatus?.wandId === def.id;
+  const isOtherCrafting = Boolean(craftStatus && craftStatus.wandId !== def.id);
+  const isEq = equipped?.wandId === def.id;
+  const isMax = lv >= WAND_MAX_LEVEL;
+  const stats = getWandScaledStats(def.id, Math.max(1, lv));
+  const nextStats = owned && !isMax ? getWandScaledStats(def.id, lv + 1) : null;
+  const cost = owned ? getWandUpgradeCost(def.id, lv) : def.craftCost;
+  const craftHours = Math.round(getWandCraftDurationMs(def.id) / (60 * 60 * 1000));
+  const el = ELEMENT_MAP.get(def.element);
+  const elStock = inv.elementStones?.[def.element] || 0;
+  const elMatId = `el_stone_${def.element}`;
+
+  const canAfford =
+    gold >= cost.gold &&
+    cores >= cost.wandCores &&
+    crystals >= cost.conductorCrystals &&
+    dust >= cost.arcaneDust &&
+    elStock >= cost.elementStones;
+
+  const costMaterials = [
+    {
+      id: 'gold',
+      iconKey: 'gold',
+      fallback: '🪙',
+      label: 'ทองคำ',
+      need: cost.gold,
+      have: gold,
+      displayVal: `${cost.gold.toLocaleString()}`,
+      subVal: `มี ${gold.toLocaleString()}`,
+    },
+    {
+      id: 'wand_core',
+      iconKey: 'wand_core',
+      fallback: '🪵',
+      label: 'แก่นไม้โบราณ',
+      need: cost.wandCores,
+      have: cores,
+      displayVal: `${cores}/${cost.wandCores}`,
+      subVal: cores >= cost.wandCores ? 'เพียงพอ' : `ขาด ${cost.wandCores - cores}`,
+    },
+    {
+      id: 'conductor_crystal',
+      iconKey: 'conductor_crystal',
+      fallback: '💠',
+      label: 'ผลึกวาทยากร',
+      need: cost.conductorCrystals,
+      have: crystals,
+      displayVal: `${crystals}/${cost.conductorCrystals}`,
+      subVal: crystals >= cost.conductorCrystals ? 'เพียงพอ' : `ขาด ${cost.conductorCrystals - crystals}`,
+    },
+    {
+      id: 'arcane_dust',
+      iconKey: 'arcane_dust',
+      fallback: '✨',
+      label: 'ผงมนตรา',
+      need: cost.arcaneDust,
+      have: dust,
+      displayVal: `${dust}/${cost.arcaneDust}`,
+      subVal: dust >= cost.arcaneDust ? 'เพียงพอ' : `ขาด ${cost.arcaneDust - dust}`,
+    },
+    {
+      id: elMatId,
+      iconKey: elMatId,
+      fallback: el?.icon || '🔮',
+      label: `ศิลา${el?.name || def.element}`,
+      need: cost.elementStones,
+      have: elStock,
+      displayVal: `${elStock}/${cost.elementStones}`,
+      subVal: elStock >= cost.elementStones ? 'เพียงพอ' : `ขาด ${cost.elementStones - elStock}`,
+    },
+  ];
+
+  const detailPanelHtml = `
+    <div class="wand-detail-pane${owned ? ' is-owned' : ''}${isEq ? ' is-equipped' : ''}${isCraftingThis ? ' is-crafting' : ''}" style="--wand-accent:${def.accentColor};">
+      <div class="wd-header">
+        <div class="wd-hero-icon">${renderWandIconHtml(def.id, 'wd-hero-icon-img')}</div>
+        <div class="wd-header-info">
+          <div class="wc-name-row">
+            <h3 class="wd-name">${def.name}</h3>
+            ${
+              owned
+                ? `<span class="wc-lv-pill">Lv.${lv}/${WAND_MAX_LEVEL}</span>`
+                : isCraftingThis
+                  ? `<span class="wc-lv-pill is-crafting">${craftStatus?.isReady ? '✨ พร้อมรับ!' : '🔥 กำลังหลอม...'}</span>`
+                  : '<span class="wc-lv-pill is-unowned">ยังไม่สร้าง</span>'
+            }
+            ${isEq ? '<span class="wc-eq-pill">✓ สวมใส่อยู่</span>' : ''}
+          </div>
+          <div class="wc-cmd">🎵 คำสั่งวาทยากร: ${def.commandName}</div>
+          <p class="wd-desc">${def.description}</p>
+        </div>
+      </div>
+
+      <div class="wd-stats-card">
+        <div class="wc-stat-line"><strong>${owned ? `✨ พลังปัจจุบัน (Lv.${lv}):` : '✨ พลังเมื่อสร้าง (Lv.1):'}</strong> ${stats.summaryText}</div>
+        ${nextStats ? `<div class="wc-stat-next">⬆️ อัปเกรด Lv.${lv + 1}: ${nextStats.summaryText}</div>` : ''}
+      </div>
+
+      ${
+        def.id === 'elemental_prism' && owned
+          ? (() => {
+              const unlockedEls = wandManager.getUnlockedPrismElements(save);
+              const selectedEl = wandManager.getSelectedPrismElement(save);
+              return `
+                <div class="wc-prism-box">
+                  <div class="wcp-head">💎 หัวผลึกธาตุที่เลือก (ปลดธาตุใหม่: 🪙 ${PRISM_ELEMENT_UNLOCK_GOLD.toLocaleString()} + หินธาตุ ×${PRISM_ELEMENT_UNLOCK_STONES})</div>
+                  <div class="wcp-grid">
+                    ${ALL_12_WAND_ELEMENTS.map((eid) => {
+                      const em = ELEMENT_MAP.get(eid);
+                      const isUnl = unlockedEls.includes(eid);
+                      const isSel = selectedEl === eid;
+                      const stCnt = inv.elementStones?.[eid] || 0;
+                      return `
+                        <button
+                          type="button"
+                          class="wcp-btn${isSel ? ' active' : ''}${isUnl ? ' is-unlocked' : ' is-locked'}"
+                          data-wand-prism-el="${eid}"
+                          data-wand-prism-unlocked="${isUnl ? '1' : '0'}"
+                          title="${isUnl ? `คลิกเพื่อสลับเป็นธาตุ${em?.name || eid}` : `ปลดล็อกหัวผลึกธาตุ${em?.name || eid} (ใช้ 🪙 ${PRISM_ELEMENT_UNLOCK_GOLD} + หินธาตุ ${stCnt}/${PRISM_ELEMENT_UNLOCK_STONES})`}"
+                        >
+                          ${em?.icon || '🔮'} ${em?.name || eid}${isUnl ? '' : ' 🔒'}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            })()
+          : ''
+      }
+
+      ${
+        !isMax && !isCraftingThis
+          ? `
+            <div class="wd-materials-section">
+              <div class="wd-mat-head">
+                <span>📦 ${owned ? `วัตถุดิบอัปเกรด Lv.${lv + 1}` : 'วัตถุดิบหลอมสร้าง'} <small>(แตะวัสดุเพื่อดูแหล่งหาและนำทาง)</small></span>
+                ${!owned ? `<span class="wcc-pill is-time" title="ระยะเวลาหลอมสร้าง (ใช้แว่นขยายเร่งเวลา -2 ชม./ชิ้นได้)">⏱️ ใช้เวลาหลอม ${craftHours} ชม.</span>` : ''}
+              </div>
+              <div class="wd-cost-grid">
+                ${costMaterials
+                  .map((m) => {
+                    const isLack = m.have < m.need;
+                    const isInsp = activeInspectMaterialId === m.id;
+                    return `
+                      <button
+                        type="button"
+                        class="wd-mat-tile${isLack ? ' is-lack' : ' is-ok'}${isInsp ? ' is-inspecting' : ''}"
+                        data-wand-inspect-mat="${m.id}"
+                        title="คลิกดูแหล่งหา${m.label}และปุ่มนำทาง"
+                      >
+                        <span class="wd-mat-ico">${renderResourceIconHtml(m.iconKey, m.fallback, 'wand-inline-res-icon')}</span>
+                        <span class="wd-mat-text">
+                          <span class="wd-mat-label">${m.label}</span>
+                          <strong class="wd-mat-val">${m.displayVal}</strong>
+                          <span class="wd-mat-sub">${m.subVal}</span>
+                        </span>
+                        <span class="wd-mat-q" aria-hidden="true">?</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `
+          : isCraftingThis
+            ? `<div class="wc-crafting-note">🔥 กำลังหลอมอยู่ในเตาด้านบน (${craftStatus?.isReady ? 'เสร็จแล้ว!' : formatWandCraftRemaining(craftStatus?.remainingMs || 0)})</div>`
+            : '<div class="wc-max-note">🏅 อัปเกรดถึงระดับสูงสุด Lv.5 แล้ว!</div>'
+      }
+
+      ${renderMaterialSourceDrawerHtml()}
+
+      <div class="wd-actions">
+        ${
+          !owned
+            ? isCraftingThis
+              ? craftStatus?.isReady
+                ? `<button type="button" class="wc-btn-claim" data-wand-claim="1">🎁 รับไม้กายสิทธิ์เข้าคลัง!</button>`
+                : `<button type="button" class="wc-btn-speedup" data-wand-speedup="1" ${magnifiers > 0 ? '' : 'disabled'}>${renderResourceIconHtml('research_magnifier', '🔍', 'wand-inline-res-icon')} เร่งเวลา -2 ชม. (มี ${magnifiers})</button>`
+              : `<button type="button" class="wc-btn-primary" data-wand-craft="${def.id}" ${canAfford && !isOtherCrafting ? '' : 'disabled'}>${isOtherCrafting ? '⏳ รอเตาหลอมว่าง' : `🔨 เริ่มหลอมสร้าง (${craftHours} ชม.)`}</button>`
+            : `
+              ${
+                isEq
+                  ? `<button type="button" class="wc-btn-outline" data-wand-equip="">ถอดไม้กายสิทธิ์</button>`
+                  : `<button type="button" class="wc-btn-equip" data-wand-equip="${def.id}">🪄 สวมใส่ออกรบ</button>`
+              }
+              ${
+                !isMax
+                  ? `<button type="button" class="wc-btn-primary" data-wand-upgrade="${def.id}" ${canAfford ? '' : 'disabled'}>⬆️ อัปเกรดเป็น Lv.${lv + 1}</button>`
+                  : ''
+              }
+            `
+        }
+      </div>
+    </div>
+  `;
 
   return `
     <div class="wand-workshop-wrap">
       <div class="wand-top-strip">
         <div class="wts-materials">
           <button type="button" class="wts-pill is-clickable${activeInspectMaterialId === 'wand_core' ? ' is-active' : ''}" data-wand-inspect-mat="wand_core" title="คลิกเพื่อดูแหล่งหาแก่นไม้โบราณและปุ่มนำทาง">
-            ${renderResourceIconHtml('wand_core', '🪵', 'wand-inline-res-icon')} แก่นไม้โบราณ: <strong>${cores}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
+            ${renderResourceIconHtml('wand_core', '🪵', 'wand-inline-res-icon')} แก่นไม้: <strong>${cores}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
           </button>
           <button type="button" class="wts-pill is-clickable${activeInspectMaterialId === 'conductor_crystal' ? ' is-active' : ''}" data-wand-inspect-mat="conductor_crystal" title="คลิกเพื่อดูแหล่งหาผลึกวาทยากรและปุ่มนำทาง">
-            ${renderResourceIconHtml('conductor_crystal', '💠', 'wand-inline-res-icon')} ผลึกวาทยากร: <strong>${crystals}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
+            ${renderResourceIconHtml('conductor_crystal', '💠', 'wand-inline-res-icon')} ผลึก: <strong>${crystals}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
           </button>
           <button type="button" class="wts-pill is-clickable${activeInspectMaterialId === 'research_magnifier' ? ' is-active' : ''}" data-wand-inspect-mat="research_magnifier" title="คลิกเพื่อดูแหล่งหาแว่นขยายนักวิจัยและปุ่มนำทาง">
             ${renderResourceIconHtml('research_magnifier', '🔍', 'wand-inline-res-icon')} แว่นขยาย: <strong>${magnifiers}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
@@ -540,15 +682,21 @@ export function renderWandWorkshopHtml(): string {
         </div>
         <label class="wts-auto-toggle" title="หากเปิดไว้ ระบบจะโบกไม้กายสิทธิ์ให้อัตโนมัติเมื่อถึงจังหวะวิกฤตหรือเทิร์นที่เหมาะสม">
           <input type="checkbox" id="chk-wand-auto-cast" ${autoWand ? 'checked' : ''} />
-          <span>🪄 โบกไม้อัตโนมัติเมื่อถึงจังหวะเหมาะสม</span>
+          <span>🪄 โบกไม้อัตโนมัติ</span>
         </label>
       </div>
 
-      ${renderMaterialSourceDrawerHtml()}
-
       ${craftingBannerHtml}
 
-      <div class="wand-cards-grid">${cardsHtml}</div>
+      <div class="wand-split-layout">
+        <aside class="wand-master-list" role="listbox" aria-label="รายการไม้กายสิทธิ์">
+          <div class="wml-header">🪄 ไม้กายสิทธิ์ (${WAND_LIST.filter((w) => wandManager.getWandLevel(w.id, save) > 0).length}/${WAND_LIST.length})</div>
+          <div class="wml-items">${iconListHtml}</div>
+        </aside>
+        <section class="wand-detail-col" aria-label="รายละเอียดไม้กายสิทธิ์">
+          ${detailPanelHtml}
+        </section>
+      </div>
     </div>
   `;
 }
@@ -568,20 +716,26 @@ export function bindWandWorkshopEvents(
     }
   };
 
+  // เลือกไม้กายสิทธิ์จากแถบไอคอนด้านซ้าย
+  container.querySelectorAll<HTMLButtonElement>('[data-wand-select]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wid = btn.dataset.wandSelect as WandId | undefined;
+      if (!wid || wid === selectedWandId) return;
+      audioManager.playSfx('sfx_ui_click');
+      selectedWandId = wid;
+      activeInspectMaterialId = null;
+      onUpdate();
+    });
+  });
+
+  // คลิกวัสดุเพื่อเปิด/ปิดแถบแหล่งหาและปุ่มนำทาง
   container.querySelectorAll<HTMLButtonElement>('[data-wand-inspect-mat]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const matId = btn.dataset.wandInspectMat || '';
       if (!matId) return;
       audioManager.playSfx('sfx_ui_click');
-      const wasFromCard = btn.classList.contains('wcc-pill');
-      activeInspectMaterialId = activeInspectMaterialId === matId && !wasFromCard ? null : matId;
+      activeInspectMaterialId = activeInspectMaterialId === matId ? null : matId;
       onUpdate();
-      if (wasFromCard && typeof window !== 'undefined') {
-        window.requestAnimationFrame(() => {
-          const panel = document.getElementById('wand-source-panel');
-          panel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-      }
     });
   });
 
@@ -705,7 +859,7 @@ export function openWandQuickModal(onChanged?: () => void): void {
 
   const mount = () => {
     backdrop.innerHTML = `
-      <div class="wand-modal-card">
+      <div class="wand-modal-card wand-modal-wide">
         <div class="wand-modal-head">
           <h3>🪄 ไม้กายสิทธิ์วาทยากร (ควบคุม Smart Combat AI)</h3>
           <button type="button" class="ppm-close-btn" id="btn-wand-modal-close" aria-label="ปิด">✕</button>
