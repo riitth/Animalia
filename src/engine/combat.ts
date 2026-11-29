@@ -16,7 +16,12 @@ import {
   getWandDef,
   getWandScaledStats,
   shouldAutoTriggerWandCommand,
+  WAND_ON_CAST_MAX_HP_CAP,
+  WAND_RANDOM_CC_POOL,
+  WAND_CC_LABELS,
   type ActiveWandBattleState,
+  type WandCommandResult,
+  type WandOnCastTargetImpact,
 } from './wand_manager';
 import { computeEquipmentCombatModifiers, computeEquipmentSkillProcBonus, type AccessoryStats } from './equipment_manager';
 
@@ -67,6 +72,9 @@ export interface FighterState {
   hp: number;
   sp: number;
   shield: number;
+  /** เกราะชั่วคราวจากไม้กายสิทธิ์ (สลายเฉพาะส่วนที่เหลือเมื่อครบระยะเวลา ไม่ลบเกราะสกิลเดิม) */
+  wandTempShield?: number;
+  wandTempShieldTurns?: number;
   gauge: number;
   skillSlots: string[];
   signatureName: string;
@@ -1519,14 +1527,54 @@ export function computeAntSwarmDamage(
   return Math.max(1, Math.round(queenAtk * mult * (K / (K + targetDef)) * elemMult * (0.95 + Math.random() * 0.1)));
 }
 
-export function applyShieldedDirectDamage(target: { shield: number; hp: number }, dmg: number): void {
+export function applyShieldedDirectDamage(
+  target: { shield: number; hp: number; wandTempShield?: number },
+  dmg: number
+): void {
   let rem = dmg;
   if (target.shield > 0) {
     const abs = Math.min(target.shield, rem);
     target.shield -= abs;
+    if ((target.wandTempShield || 0) > 0) {
+      target.wandTempShield = Math.max(0, (target.wandTempShield || 0) - abs);
+    }
     rem -= abs;
   }
   target.hp = Math.max(0, target.hp - rem);
+}
+
+/** มอบเกราะชั่วคราวจากไม้กายสิทธิ์ (อยู่ตามจำนวนเทิร์นที่กำหนด และไม่ลบเกราะจากสกิลเดิม) */
+export function grantWandTempShield(
+  target: { shield: number; wandTempShield?: number; wandTempShieldTurns?: number },
+  amount: number,
+  turns = 1
+): number {
+  const safeAmt = Math.max(0, Math.round(amount));
+  if (safeAmt <= 0) return 0;
+  target.shield += safeAmt;
+  target.wandTempShield = (target.wandTempShield || 0) + safeAmt;
+  target.wandTempShieldTurns = Math.max(target.wandTempShieldTurns || 0, turns);
+  return safeAmt;
+}
+
+/** นับถอยหลังและสลายเกราะชั่วคราวจากไม้กายสิทธิ์เมื่อหมดระยะเวลา (1 เทิร์น/รอบ) */
+export function tickWandTempShield(
+  fighters: Array<{ shield: number; wandTempShield?: number; wandTempShieldTurns?: number; effects: ActiveEffect[] }>
+): void {
+  for (const f of fighters) {
+    if ((f.wandTempShieldTurns || 0) > 0) {
+      f.wandTempShieldTurns = Math.max(0, (f.wandTempShieldTurns || 0) - 1);
+      if (f.wandTempShieldTurns === 0 && (f.wandTempShield || 0) > 0) {
+        const expireAmt = Math.min(f.shield, f.wandTempShield || 0);
+        f.shield = Math.max(0, f.shield - expireAmt);
+        f.wandTempShield = 0;
+        if (f.shield <= 0) {
+          f.shield = 0;
+          f.effects = f.effects.filter(e => e.type !== 'shield' && e.type !== 'golden_bell_shield');
+        }
+      }
+    }
+  }
 }
 
 let activeSelfBuffActor1v1: FighterState | null = null;
@@ -3076,8 +3124,8 @@ export class BattleSession {
     this.logs.push(ev);
   }
 
-  /** สั่งโบกไม้กายสิทธิ์วาทยากรกลางสนามรบ (ไม่เสียเทิร์นสัตว์เลี้ยง) */
-  public triggerWandCommand(): { success: boolean; message: string } {
+  /** สั่งโบกไม้กายสิทธิ์วาทยากรกลางสนามรบ (ไม่เสียเทิร์นสัตว์เลี้ยง) พร้อมเอฟเฟกต์ On-Cast ทันที */
+  public triggerWandCommand(): WandCommandResult {
     const ws = this.wandStateA;
     if (!ws) return { success: false, message: 'ยังไม่ได้สวมใส่ไม้กายสิทธิ์' };
     if (ws.activeTurnsLeft > 0) return { success: false, message: `บทเพลงควบคุมกำลังทำงานอยู่ (เหลือ ${ws.activeTurnsLeft} เทิร์น)` };
@@ -3086,25 +3134,163 @@ export class BattleSession {
 
     const def = getWandDef(ws.wandId);
     const st = getWandScaledStats(ws.wandId, ws.level);
+    const onCast = st.onCast;
     ws.activeTurnsLeft = st.durationTurns;
     ws.usesLeft -= 1;
     ws.cooldownLeft = st.cooldownTurns;
 
-    // 🔮 คทาจังหวะมนตรา: ฟื้น +3 SP ทันทีให้ทีมผู้เล่น
-    if (ws.wandId === 'arcane_tempo') {
+    const impacts: WandOnCastTargetImpact[] = [];
+    const summaryParts: string[] = [];
+    let totalDmg = 0;
+    let totalHeal = 0;
+    let totalShield = 0;
+    let winnerTriggered = false;
+    const appliedLogNotes: string[] = [];
+
+    // 1) ฟื้น SP ทันที (จังหวะมนตรา +3 SP)
+    if (onCast.spGain > 0) {
       for (const f of this.teamA.fighters) {
-        if (f.hp > 0) f.sp = Math.min(f.baseStats.maxSp, f.sp + 3);
+        if (f.hp > 0) f.sp = Math.min(f.baseStats.maxSp, f.sp + onCast.spGain);
       }
+      summaryParts.push(`+${onCast.spGain} SP`);
+      appliedLogNotes.push(`ฟื้น +${onCast.spGain} SP ฝั่งเรา`);
+    }
+
+    // 2) ฮีลทีมตัวเองทันที (พฤกษาเยียวยา / ประสานจตุรธาตุ)
+    if (onCast.healPct > 0) {
+      for (const ally of this.teamA.fighters) {
+        if (ally.hp <= 0) continue;
+        const rawHeal = Math.max(1, Math.round(ally.baseStats.maxHp * onCast.healPct * (ally.natureHealShieldMult ?? 1)));
+        const before = ally.hp;
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + rawHeal);
+        const actualHeal = Math.max(0, Math.round(ally.hp - before));
+        totalHeal += actualHeal;
+        if (actualHeal > 0) {
+          impacts.push({ side: 'A', fighterId: ally.id, fighterName: ally.name, healed: actualHeal });
+        }
+      }
+      if (totalHeal > 0) {
+        summaryParts.push(`ฮีล +${totalHeal} HP`);
+        appliedLogNotes.push(`ฟื้นฟูทีมรวม +${totalHeal} HP`);
+      }
+    }
+
+    // 3) สร้างเกราะชั่วคราว 1 เทิร์นให้ทีมตัวเองทันที (ปราการศิลา / ประสานจตุรธาตุ)
+    if (onCast.shieldPct > 0) {
+      for (const ally of this.teamA.fighters) {
+        if (ally.hp <= 0) continue;
+        const shAmt = grantWandTempShield(
+          ally,
+          Math.max(1, Math.round(ally.baseStats.maxHp * onCast.shieldPct * (ally.natureHealShieldMult ?? 1))),
+          onCast.shieldDurationTurns || 1
+        );
+        totalShield += shAmt;
+        if (shAmt > 0) {
+          const existing = impacts.find(i => i.side === 'A' && i.fighterId === ally.id);
+          if (existing) existing.shieldGained = (existing.shieldGained || 0) + shAmt;
+          else impacts.push({ side: 'A', fighterId: ally.id, fighterName: ally.name, shieldGained: shAmt });
+        }
+      }
+      if (totalShield > 0) {
+        summaryParts.push(`เกราะ +${totalShield} (${onCast.shieldDurationTurns} เทิร์น)`);
+        appliedLogNotes.push(`กางเกราะชั่วคราว +${totalShield} (1 เทิร์น)`);
+      }
+    }
+
+    // 4) ดาเมจทันทีใส่ศัตรูในสนาม (เพลิงโหมบุก / ประสานจตุรธาตุ / คทาสื่อธาตุ — เพดาน Max HP 5,000)
+    const activeEnemy = this.getActive(this.teamB);
+    if (onCast.damagePct > 0 && activeEnemy && activeEnemy.hp > 0) {
+      const cappedMaxHp = Math.min(activeEnemy.baseStats.maxHp, WAND_ON_CAST_MAX_HP_CAP);
+      let rawDmg = cappedMaxHp * onCast.damagePct;
+      let elemMult = 1;
+      let wandEl: ElementId | undefined;
+      if (onCast.damageIsElemental) {
+        wandEl = (ws.targetElement || def?.element || 'fire') as ElementId;
+        elemMult = getElementMultiplier(wandEl, getEffectiveElement(activeEnemy), 'A', this.options.forcedElementAdvantage);
+        rawDmg *= elemMult * (1 + st.bonusPct);
+      }
+      const finalDmg = Math.max(1, Math.round(rawDmg));
+      applyShieldedDirectDamage(activeEnemy, finalDmg);
+      totalDmg += finalDmg;
+      const isKo = activeEnemy.hp <= 0;
+      impacts.push({
+        side: 'B',
+        fighterId: activeEnemy.id,
+        fighterName: activeEnemy.name,
+        damage: finalDmg,
+        elementMult: elemMult,
+        elementId: wandEl,
+        ko: isKo,
+      });
+      const elNote = onCast.damageIsElemental && elemMult !== 1 ? ` (ธาตุ ×${elemMult.toFixed(2)})` : '';
+      summaryParts.push(`ดาเมจ ${finalDmg}${elNote}`);
+      appliedLogNotes.push(`โจมตี ${activeEnemy.name} ${finalDmg} ดาเมจ${elNote}`);
+
+      if (isKo) {
+        const nextAliveIdx = this.teamB.fighters.findIndex(f => f.hp > 0);
+        if (nextAliveIdx >= 0) {
+          this.teamB.activeIndex = nextAliveIdx;
+          appliedLogNotes.push(`${activeEnemy.name} หมดสภาพ! ${this.teamB.fighters[nextAliveIdx].name} เข้าสนามแทน`);
+        } else {
+          this.winner = 'A';
+          winnerTriggered = true;
+          appliedLogNotes.push(`${activeEnemy.name} หมดสภาพ! ฝ่ายผู้เล่นชนะการต่อสู้!`);
+        }
+      }
+    }
+
+    // 5) สุ่มดีบัพ CC 1 อย่างใส่ศัตรู (จังหวะมนตรา — เคารพภูมิคุ้มกันและกฎบอสผ่าน applyEffectToTarget)
+    if (onCast.randomCcAllEnemies && activeEnemy && activeEnemy.hp > 0) {
+      const ccType = WAND_RANDOM_CC_POOL[Math.floor(Math.random() * WAND_RANDOM_CC_POOL.length)];
+      const ccLabel = WAND_CC_LABELS[ccType] || ccType;
+      const resNote = applyEffectToTarget(activeEnemy, { type: ccType, duration: 1 }, this.options.enableAbilities);
+      const resisted = Boolean(resNote && (resNote.includes('ภูมิคุ้มกัน') || resNote.includes('ต้านทาน') || resNote.includes('ป้องกันสถานะ')));
+      if (resisted) {
+        impacts.push({ side: 'B', fighterId: activeEnemy.id, fighterName: activeEnemy.name, resistedCc: ccLabel });
+        summaryParts.push(`${activeEnemy.name} ต้านทาน ${ccLabel}`);
+        appliedLogNotes.push(resNote || `${activeEnemy.name} ต้านทานสถานะ ${ccLabel}`);
+      } else {
+        impacts.push({ side: 'B', fighterId: activeEnemy.id, fighterName: activeEnemy.name, appliedCc: ccLabel });
+        summaryParts.push(`ติด ${ccLabel} 1 เทิร์น`);
+        appliedLogNotes.push(`${activeEnemy.name} ติดสถานะ [${ccLabel}] 1 เทิร์น`);
+      }
+    }
+
+    const detailSuffix = summaryParts.length > 0 ? ` — ${summaryParts.join(' • ')}` : '';
+    const fullMsg = `🪄 ${def?.icon || ''} ${def?.name || 'ไม้กายสิทธิ์'} Lv.${ws.level}: ${def?.commandName || 'เริ่มควบคุมจังหวะ!'}${detailSuffix} (${st.durationTurns} เทิร์น)`;
+
+    const actor = this.getActive(this.teamA);
+    if (actor) {
+      this.logs.push({
+        turn: this.turn,
+        actorSide: 'A',
+        actorName: actor.name,
+        targetName: activeEnemy?.name || '-',
+        actionType: 'ability',
+        actionName: `🪄 ${def?.name || 'ไม้กายสิทธิ์'} Lv.${ws.level}`,
+        damage: totalDmg,
+        healed: totalHeal,
+        shieldGained: totalShield,
+        isCrit: false,
+        isMiss: false,
+        elementMult: 1,
+        appliedEffects: appliedLogNotes,
+        message: `[เทิร์น ${this.turn}] ${fullMsg}`,
+        snapshot: this.captureSnapshot(),
+      });
     }
 
     return {
       success: true,
-      message: `🪄 ${def?.icon || ''} ${def?.name || 'ไม้กายสิทธิ์'} Lv.${ws.level}: ${def?.commandName || 'เริ่มควบคุมจังหวะ!'} (${st.durationTurns} เทิร์น)`,
+      message: fullMsg,
+      impacts,
+      winnerTriggered,
     };
   }
 
   /** นับถอยหลังระยะเวลาและคูลดาวน์ของไม้กายสิทธิ์วาทยากรเมื่อจบเทิร์นฝั่งผู้เล่น */
   public tickPlayerWandAfterTurn(): void {
+    tickWandTempShield(this.teamA.fighters);
     const ws = this.wandStateA;
     if (!ws) return;
     if (ws.activeTurnsLeft > 0) {
@@ -5939,9 +6125,13 @@ export class BattleSession {
     if (def.shield > 0) {
       const absorbed = Math.min(def.shield, remainingDmg);
       def.shield -= absorbed;
+      if ((def.wandTempShield || 0) > 0) {
+        def.wandTempShield = Math.max(0, (def.wandTempShield || 0) - absorbed);
+      }
       remainingDmg -= absorbed;
       if (def.shield <= 0) {
         def.shield = 0;
+        def.wandTempShield = 0;
         def.effects = def.effects.filter(e => e.type !== 'shield' && e.type !== 'golden_bell_shield');
       }
     }

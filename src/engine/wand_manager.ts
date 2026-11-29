@@ -13,6 +13,22 @@ import { saveManager, type PlayerSaveData } from './save_manager';
 export const WAND_UNLOCK_STAGE_ID = 'stage_2_3';
 export const WAND_MAX_LEVEL = 5;
 
+/** เพดาน Max HP สูงสุดของศัตรูที่ใช้คำนวณดาเมจ % Max HP จากไม้กายสิทธิ์ (กันบอสไททันโดนดาเมจเกินสมดุล) */
+export const WAND_ON_CAST_MAX_HP_CAP = 5000;
+
+/** พูลสถานะ CC ที่สุ่มใส่ศัตรูเมื่อเปิดใช้คทาจังหวะมนตรา (1 เทิร์น เคารพภูมิคุ้มกันบอสและสกิลต้านสถานะ) */
+export const WAND_RANDOM_CC_POOL = ['stun', 'freeze', 'silence', 'blind', 'confusion', 'slow'] as const;
+export type WandRandomCcType = (typeof WAND_RANDOM_CC_POOL)[number];
+
+export const WAND_CC_LABELS: Record<WandRandomCcType, string> = {
+  stun: 'มึนงง',
+  freeze: 'แช่แข็ง',
+  silence: 'ใบ้',
+  blind: 'ตาบอด',
+  confusion: 'สับสน',
+  slow: 'เชื่องช้า',
+};
+
 /** แว่นขยายนักวิจัยลดเวลาหลอมไม้กายสิทธิ์ -2 ชั่วโมง/ชิ้น (เท่ากับศูนย์วิจัย) */
 export const WAND_MAGNIFIER_REDUCE_MS = 2 * 60 * 60 * 1000;
 
@@ -97,6 +113,38 @@ export interface WandDef {
   };
 }
 
+export interface WandOnCastStats {
+  damagePct: number;
+  damageIsElemental: boolean;
+  healPct: number;
+  shieldPct: number;
+  shieldDurationTurns: number;
+  randomCcAllEnemies: boolean;
+  spGain: number;
+  summaryText: string;
+}
+
+export interface WandOnCastTargetImpact {
+  side: 'A' | 'B';
+  fighterId: string;
+  fighterName: string;
+  damage?: number;
+  healed?: number;
+  shieldGained?: number;
+  elementMult?: number;
+  elementId?: string;
+  appliedCc?: string;
+  resistedCc?: string;
+  ko?: boolean;
+}
+
+export interface WandCommandResult {
+  success: boolean;
+  message: string;
+  impacts?: WandOnCastTargetImpact[];
+  winnerTriggered?: boolean;
+}
+
 export interface WandScaledStats {
   level: number;
   aiMult: number;
@@ -104,6 +152,7 @@ export interface WandScaledStats {
   durationTurns: number;
   maxUsesPerBattle: number;
   cooldownTurns: number;
+  onCast: WandOnCastStats;
   summaryText: string;
 }
 
@@ -129,7 +178,7 @@ export const WAND_DEFINITIONS: Record<WandId, WandDef> = {
     focus: 'damage',
     accentColor: '#ef4444',
     commandName: 'บทเพลงโหมโจมตี!',
-    description: 'สั่งการให้สัตว์เลี้ยงเร่งออกสกิลโจมตีและปิดฉากศัตรูที่เลือดน้อย พร้อมเพิ่มความแรงสกิลชั่วคราว',
+    description: 'เมื่อเริ่มใช้: ยิงดาเมจไร้ธาตุใส่ศัตรูทันที 8%–12% Max HP (เพดานคำนวณ 5,000) และเร่งให้สัตว์เลี้ยงออกสกิลโจมตีพร้อมเพิ่มความแรงสกิล',
     baseAiMult: 1.35,
     aiMultPerLv: 0.075,
     baseBonusPct: 0.04,
@@ -145,7 +194,7 @@ export const WAND_DEFINITIONS: Record<WandId, WandDef> = {
     focus: 'heal',
     accentColor: '#10b981',
     commandName: 'บทเพลงฟื้นฟูชีวิต!',
-    description: 'สั่งการให้ทีมเร่งใช้สกิลรักษาและล้างดีบัฟทันที พร้อมเพิ่มประสิทธิภาพการฟื้นฟู HP',
+    description: 'เมื่อเริ่มใช้: ฮีลทีมตัวเองทันที 5%–11% Max HP และเร่งให้ทีมใช้สกิลรักษา/ล้างดีบัฟพร้อมเพิ่มประสิทธิภาพการฮีล',
     baseAiMult: 1.50,
     aiMultPerLv: 0.0875,
     baseBonusPct: 0.06,
@@ -161,7 +210,7 @@ export const WAND_DEFINITIONS: Record<WandId, WandDef> = {
     focus: 'shield',
     accentColor: '#0ea5e9',
     commandName: 'บทเพลงตั้งรับปราการ!',
-    description: 'สั่งการให้ทีมเร่งกางโล่และสกิลป้องกันเพื่อรับมือท่าไม้ตายศัตรู พร้อมลดดาเมจที่ได้รับ',
+    description: 'เมื่อเริ่มใช้: กางเกราะป้องกัน 25%–35% Max HP นาน 1 เทิร์นให้ทีมตัวเองทันที และเร่งสกิลโล่/ลดดาเมจที่ได้รับ',
     baseAiMult: 1.50,
     aiMultPerLv: 0.0875,
     baseBonusPct: 0.04,
@@ -177,7 +226,7 @@ export const WAND_DEFINITIONS: Record<WandId, WandDef> = {
     focus: 'debuff',
     accentColor: '#8b5cf6',
     commandName: 'บทเพลงสะกดศัตรู!',
-    description: 'สั่งการให้ทีมเร่งใช้สกิลดีบัฟและควบคุมสถานะ (CC) พร้อมเพิ่มโอกาสติดสถานะและฟื้น +3 SP เมื่อกดใช้',
+    description: 'เมื่อเริ่มใช้: สุ่มดีบัพ CC 1 อย่าง (1 เทิร์น, เคารพภูมิคุ้มกันบอส) ใส่ศัตรูทุกตัว + ฟื้น +3 SP และเพิ่มโอกาสติดสถานะของทีม',
     baseAiMult: 1.45,
     aiMultPerLv: 0.0875,
     baseBonusPct: 0.05,
@@ -193,7 +242,7 @@ export const WAND_DEFINITIONS: Record<WandId, WandDef> = {
     focus: 'adaptive',
     accentColor: '#f59e0b',
     commandName: 'บทเพลงประสานจตุรธาตุ!',
-    description: 'คทาระดับสูงที่ปรับคำสั่งตามสภาพทีมอัตโนมัติ (เลือดน้อยเร่งฮีล/โล่, เลือดดีเร่งบุก) พร้อมเร่งเกจท่าไม้ตาย',
+    description: 'เมื่อเริ่มใช้: โจมตีไร้ธาตุศัตรูทุกตัว + ฮีลฝั่งเราทุกตัว + กางเกราะ 1 เทิร์นฝั่งเราทุกตัว (3%–6% Max HP) พร้อมปรับจังหวะทีมและเร่งเกจไม้ตาย',
     baseAiMult: 1.45,
     aiMultPerLv: 0.075,
     baseBonusPct: 4, // +4..+8 gauge/turn
@@ -209,7 +258,7 @@ export const WAND_DEFINITIONS: Record<WandId, WandDef> = {
     focus: 'elemental',
     accentColor: '#ec4899',
     commandName: 'บทเพลงเรโซแนนซ์ธาตุ!',
-    description: 'คทาควบคุมธาตุแบบเจาะจง (สลับหัวผลึกได้ทั้ง 12 ธาตุ) เร่งโอกาสออกสกิลธาตุที่เลือกสูงกว่าไม้ทั่วไปอย่างมาก + ลด SP -1 ที่ Lv.5',
+    description: 'เมื่อเริ่มใช้: โจมตีด้วยธาตุหัวผลึกที่เลือกใส่ศัตรูทันที 5%–9% Max HP (คำนวณแพ้-ชนะธาตุ & โบนัสพลังธาตุ, เพดาน 5,000) + เร่งสกิลธาตุที่เลือก',
     baseAiMult: 1.60,
     aiMultPerLv: 0.125, // 1.60 -> 2.10
     baseBonusPct: 0.08, // +8% -> +16%
@@ -251,13 +300,55 @@ export function getWandScaledStats(wandId: WandId, level = 1): WandScaledStats {
   const maxUsesPerBattle = lv >= 3 ? 2 : 1;
   const cooldownTurns = lv >= 5 ? 4 : 5;
 
+  const fmtPct = (p: number) => {
+    const val = Math.round(p * 1000) / 10;
+    return Number.isInteger(val) ? `${val}%` : `${val.toFixed(1)}%`;
+  };
+
+  const onCast: WandOnCastStats = {
+    damagePct: 0,
+    damageIsElemental: false,
+    healPct: 0,
+    shieldPct: 0,
+    shieldDurationTurns: 1,
+    randomCcAllEnemies: false,
+    spGain: 0,
+    summaryText: '',
+  };
+
   let bonusDesc = '';
-  if (def.focus === 'damage') bonusDesc = `โอกาสสกิลโจมตี ×${aiMult.toFixed(2)} • ดาเมจสกิล +${Math.round(bonusPct * 100)}%`;
-  else if (def.focus === 'heal') bonusDesc = `โอกาสสกิลรักษา ×${aiMult.toFixed(2)} • ฮีลแรงขึ้น +${Math.round(bonusPct * 100)}%`;
-  else if (def.focus === 'shield') bonusDesc = `โอกาสสกิลโล่/ป้องกัน ×${aiMult.toFixed(2)} • ลดดาเมจ -${Math.round(bonusPct * 100)}%`;
-  else if (def.focus === 'debuff') bonusDesc = `โอกาสดีบัฟ/CC ×${aiMult.toFixed(2)} • ติดสถานะ +${Math.round(bonusPct * 100)}% • +3 SP`;
-  else if (def.focus === 'elemental') bonusDesc = `โอกาสสกิลธาตุที่เลือก ×${aiMult.toFixed(2)} (เพดาน 75%) • พลังธาตุ +${Math.round(bonusPct * 100)}%${lv >= 5 ? ' • ลด SP -1' : ''}`;
-  else bonusDesc = `ปรับจังหวะทีมอัจฉริยะ ×${aiMult.toFixed(2)} • เกจท่าไม้ตาย +${Math.round(bonusPct)}/เทิร์น`;
+  if (def.focus === 'damage') {
+    onCast.damagePct = Math.round((0.08 + (lv - 1) * 0.01) * 1000) / 1000; // 8% -> 12%
+    onCast.summaryText = `เริ่มใช้: ดาเมจไร้ธาตุ ${fmtPct(onCast.damagePct)} Max HP ศัตรู (เพดาน 5,000)`;
+    bonusDesc = `${onCast.summaryText} • สกิลโจมตี ×${aiMult.toFixed(2)} • ดาเมจสกิล +${Math.round(bonusPct * 100)}%`;
+  } else if (def.focus === 'heal') {
+    onCast.healPct = Math.round((0.05 + (lv - 1) * 0.015) * 1000) / 1000; // 5% -> 11%
+    onCast.summaryText = `เริ่มใช้: ฮีลทีม ${fmtPct(onCast.healPct)} Max HP`;
+    bonusDesc = `${onCast.summaryText} • สกิลรักษา ×${aiMult.toFixed(2)} • ฮีลแรงขึ้น +${Math.round(bonusPct * 100)}%`;
+  } else if (def.focus === 'shield') {
+    onCast.shieldPct = Math.round((0.25 + (lv - 1) * 0.025) * 1000) / 1000; // 25% -> 35%
+    onCast.shieldDurationTurns = 1;
+    onCast.summaryText = `เริ่มใช้: เกราะ ${fmtPct(onCast.shieldPct)} Max HP (1 เทิร์น) ทั้งทีม`;
+    bonusDesc = `${onCast.summaryText} • สกิลโล่ ×${aiMult.toFixed(2)} • ลดดาเมจ -${Math.round(bonusPct * 100)}%`;
+  } else if (def.focus === 'debuff') {
+    onCast.randomCcAllEnemies = true;
+    onCast.spGain = 3;
+    onCast.summaryText = 'เริ่มใช้: สุ่ม CC 1 อย่างใส่ศัตรูทุกตัว (1 เทิร์น) + 3 SP';
+    bonusDesc = `${onCast.summaryText} • สกิล CC ×${aiMult.toFixed(2)} • ติดสถานะ +${Math.round(bonusPct * 100)}%`;
+  } else if (def.focus === 'elemental') {
+    onCast.damagePct = Math.round((0.05 + (lv - 1) * 0.01) * 1000) / 1000; // 5% -> 9%
+    onCast.damageIsElemental = true;
+    onCast.summaryText = `เริ่มใช้: ดาเมจธาตุที่เลือก ${fmtPct(onCast.damagePct)} Max HP ศัตรู (คูณธาตุ, เพดาน 5,000)`;
+    bonusDesc = `${onCast.summaryText} • สกิลธาตุ ×${aiMult.toFixed(2)} • พลังธาตุ +${Math.round(bonusPct * 100)}%${lv >= 5 ? ' • ลด SP -1' : ''}`;
+  } else {
+    const triPct = Math.round((0.03 + (lv - 1) * 0.0075) * 10000) / 10000; // 3% -> 6%
+    onCast.damagePct = triPct;
+    onCast.healPct = triPct;
+    onCast.shieldPct = triPct;
+    onCast.shieldDurationTurns = 1;
+    onCast.summaryText = `เริ่มใช้: ตีไร้ธาตุ + ฮีลทีม + เกราะ 1 เทิร์น (${fmtPct(triPct)} Max HP)`;
+    bonusDesc = `${onCast.summaryText} • ปรับจังหวะ ×${aiMult.toFixed(2)} • เกจไม้ตาย +${Math.round(bonusPct)}/เทิร์น`;
+  }
 
   return {
     level: lv,
@@ -266,6 +357,7 @@ export function getWandScaledStats(wandId: WandId, level = 1): WandScaledStats {
     durationTurns,
     maxUsesPerBattle,
     cooldownTurns,
+    onCast,
     summaryText: `${bonusDesc} (${durationTurns} เทิร์น • ${maxUsesPerBattle} ครั้ง/ไฟต์)`,
   };
 }

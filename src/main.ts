@@ -3060,7 +3060,80 @@ function renderBattleScreen(container: HTMLElement) {
       }
     },
     onTriggerWandCommand: () => {
+      const renderWandImpacts = (
+        res: { impacts?: Array<{ side: 'A' | 'B'; fighterName: string; damage?: number; healed?: number; shieldGained?: number; elementMult?: number; elementId?: string; appliedCc?: string; resistedCc?: string; ko?: boolean }>; winnerTriggered?: boolean },
+        snap: { teamA: TeamSnapshot; teamB: TeamSnapshot; winner: 'A' | 'B' | 'draw' | null },
+        latestLog: TurnEvent | undefined,
+        activeSessionObj: BattleSession | TeamBattleSession
+      ) => {
+        currentSnap = snap;
+        applySnapshotBarsToDOM(currentSnap);
+        for (const imp of res.impacts || []) {
+          const box =
+            getArenaFighterBox(imp.side, imp.fighterName, currentSnap) ??
+            document.getElementById(imp.side === 'A' ? 'arena-fighter-A' : 'arena-fighter-B');
+          if (!box) continue;
+          if (imp.damage && imp.damage > 0) {
+            triggerHitImpactSpark(box, 'normal', 260, imp.elementId || 'neutral');
+            spawnFloatingCombatNumber(box, {
+              side: imp.side,
+              value: imp.damage,
+              kind: 'damage',
+              element: imp.elementId,
+              elemMult: imp.elementMult,
+              subLabel: '🪄 พลังคทา',
+            });
+          }
+          if (imp.healed && imp.healed > 0) {
+            triggerHealGlow(box, 720);
+            spawnFloatingCombatNumber(box, {
+              side: imp.side,
+              value: imp.healed,
+              kind: 'heal',
+              subLabel: '💚 ฟื้นฟูคทา',
+            });
+          }
+          if (imp.shieldGained && imp.shieldGained > 0) {
+            triggerStatusCCOverlay(box, 'shield', 850);
+            spawnFloatingCombatNumber(box, {
+              side: imp.side,
+              value: imp.shieldGained,
+              kind: 'shield',
+              subLabel: '🛡️ เกราะ 1 เทิร์น',
+            });
+          }
+          if (imp.appliedCc) {
+            triggerStatusCCOverlay(box, 'debuff', 900);
+          } else if (imp.resistedCc) {
+            triggerStatusCCOverlay(box, 'shield', 700);
+          }
+          if (imp.ko) {
+            triggerKoDramaticExit(box, imp.elementId || 'neutral', 500);
+          }
+        }
+        if (latestLog) appendCombatLog(latestLog);
+        updateArenaUI();
+
+        if (res.winnerTriggered) {
+          stopAutoPlay();
+          const epoch = activeBattleEpoch;
+          if (state.battleSource === 'campaign' && state.activeStageId) {
+            scheduleCampaignVictoryOrDefeat(state.activeStageId, activeSessionObj, epoch);
+          } else if (state.battleSource === 'tower' && state.activeTowerFloor) {
+            scheduleTowerVictoryOrDefeat(state.activeTowerFloor, activeSessionObj, epoch);
+          } else if (state.battleSource === 'pvp' && state.activePvpContext && activeSessionObj instanceof TeamBattleSession) {
+            schedulePvpResult(state.activePvpContext, activeSessionObj, epoch);
+          } else if (state.battleSource === 'dungeon' && state.activeDungeonRun) {
+            scheduleDungeonVictoryOrDefeat(state.activeDungeonRun, activeSessionObj, epoch);
+          } else {
+            audioManager.stopBattleAudio();
+            audioManager.playSfx('sfx_victory_fanfare');
+          }
+        }
+      };
+
       if (state.mode === '1v1_tag' && session && !session.winner) {
+        const prevLen = session.logs.length;
         const res = session.triggerWandCommand();
         showToast(res.message, res.success ? 'success' : 'info');
         if (res.success) {
@@ -3073,9 +3146,11 @@ function renderBattleScreen(container: HTMLElement) {
             triggerBuffWave(aBox, 750, 'item');
             arenaCanvas.spawnBuffParticles(aBox, 'item');
           }
-          updateArenaUI();
+          const latestLog = session.logs.length > prevLen ? session.logs[session.logs.length - 1] : undefined;
+          renderWandImpacts(res, session.captureSnapshot(), latestLog, session);
         }
       } else if (state.mode === '2v2_grid' && teamSession && !teamSession.winner) {
+        const prevLen = teamSession.logs.length;
         const res = teamSession.triggerWandCommand();
         showToast(res.message, res.success ? 'success' : 'info');
         if (res.success) {
@@ -3087,7 +3162,8 @@ function renderBattleScreen(container: HTMLElement) {
             triggerBuffWave(box, 750, 'item');
             arenaCanvas.spawnBuffParticles(box, 'item');
           });
-          updateArenaUI();
+          const latestLog = teamSession.logs.length > prevLen ? teamSession.logs[teamSession.logs.length - 1] : undefined;
+          renderWandImpacts(res, teamSession.captureSnapshot(), latestLog, teamSession);
         }
       }
     },
