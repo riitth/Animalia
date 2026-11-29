@@ -2483,9 +2483,27 @@ function bindWorkshopInteractiveEvents(
     }
   });
 
-  // 🪄 Bind Conductor's Wand workshop actions (craft / upgrade / equip / auto-cast)
+  // 🪄 Bind Conductor's Wand workshop actions (craft / upgrade / equip / auto-cast / material navigation)
   if (state.activeTab === 'wand') {
-    bindWandWorkshopEvents(rootEl, remountPreservingScroll);
+    bindWandWorkshopEvents(rootEl, remountPreservingScroll, (targetTab) => {
+      if (targetTab.startsWith('workshop_') && opts?.onNavigateTab) {
+        const wsMap: Record<string, WorkshopTab> = {
+          workshop_craft: 'craft',
+          workshop_enhance: 'enhance',
+          workshop_enchant: 'enchant',
+          workshop_salvage: 'salvage',
+          workshop_wand: 'wand',
+        };
+        const mapped = wsMap[targetTab];
+        if (mapped) {
+          opts.onNavigateTab(mapped);
+          return;
+        }
+      }
+      if (opts?.onReturnBack) {
+        opts.onReturnBack(targetTab);
+      }
+    });
   }
 }
 

@@ -175,6 +175,7 @@ import {
   clearWorkshopReturnTab,
   openWorkshopItemForOnboarding,
 } from './ui/workshop_modal';
+import { registerWandNavigateHandler } from './ui/wand_view';
 import { installMobileOrientationGuard } from './ui/mobile_orientation';
 import {
   renderBattleViewHtml,
@@ -6108,6 +6109,12 @@ registerWorkshopRouteHandler(
   },
   () => state.currentTab
 );
+
+registerWandNavigateHandler((targetTab) => {
+  state.screen = 'core_loop';
+  state.currentTab = targetTab as NavTab;
+  renderApp();
+});
 
 // Start application
 playerProfileManager.syncRetroactivePlayerProgress();

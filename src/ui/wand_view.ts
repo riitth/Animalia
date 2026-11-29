@@ -2,12 +2,14 @@
  * Conductor's Wand Workshop & Quick Equip UI (🪄 หน้าโรงหลอม & หน้าต่างเลือกไม้กายสิทธิ์วาทยากร)
  *
  * - renderWandWorkshopHtml / bindWandWorkshopEvents: แท็บ "🪄 ไม้กายสิทธิ์" ในโรงหลอม (Workshop)
+ * - รองรับคลิกวัสดุทุกชิ้นเพื่อดูแหล่งหาของ + ปุ่มนำทางไปโหมดที่เกี่ยวข้องได้ทันที แบบกระชับไม่ทับเมนูอื่น
  * - openWandQuickModal: หน้าต่างเลือกสวมใส่/สร้าง/อัปเกรดไม้กายสิทธิ์อย่างรวดเร็วจากหน้าก่อนเริ่มต่อสู้ (Briefing)
  */
 
 import elementsData from '../data/elements.json';
 import { saveManager } from '../engine/save_manager';
 import { renderResourceIconHtml } from '../engine/storage_manager';
+import { audioManager } from '../engine/audio_manager';
 import {
   wandManager,
   WAND_LIST,
@@ -28,6 +30,294 @@ import { showToast } from './toast';
 const ELEMENT_MAP = new Map<string, { id: string; name: string; icon: string }>(
   ((elementsData as any).elements || []).map((e: any) => [e.id, e])
 );
+
+interface WandMaterialSourceEntry {
+  icon: string;
+  label: string;
+  note: string;
+  targetTab: string;
+  ctaLabel: string;
+}
+
+interface WandMaterialGuide {
+  id: string;
+  name: string;
+  iconKey: string;
+  fallbackIcon: string;
+  stock: number;
+  sources: WandMaterialSourceEntry[];
+}
+
+/** เก็บ ID วัสดุที่ผู้เล่นกำลังกดดูแหล่งหาของอยู่ (null = พับไว้แบบกะทัดรัด) */
+let activeInspectMaterialId: string | null = null;
+
+/** Handler กลางสำหรับนำทางไปยังแท็บหลักของเกม (ใช้ได้ทั้งจากหน้า Workshop และ Quick Modal) */
+let globalWandNavigateHandler: ((targetTab: string) => void) | null = null;
+
+export function registerWandNavigateHandler(handler: (targetTab: string) => void): void {
+  globalWandNavigateHandler = handler;
+}
+
+function getWandMaterialGuide(matId: string): WandMaterialGuide | null {
+  const save = saveManager.getData();
+  const inv = save.inventory;
+
+  if (matId === 'wand_core') {
+    return {
+      id: 'wand_core',
+      name: 'แก่นไม้โบราณ',
+      iconKey: 'wand_core',
+      fallbackIcon: '🪵',
+      stock: inv.wandCores || 0,
+      sources: [
+        {
+          icon: '🧭',
+          label: 'ศูนย์สำรวจ (ป่าโบราณ / ซากวิหาร)',
+          note: 'ส่งทีมสัตว์เลี้ยงออกสำรวจเพื่อหาแก่นไม้',
+          targetTab: 'expedition',
+          ctaLabel: 'ไปสำรวจ',
+        },
+        {
+          icon: '🏪',
+          label: 'ร้านค้าเสบียง (จำกัด 3 ชิ้น/วัน)',
+          note: 'แลกซื้อด้วยทองคำได้ทุกวัน',
+          targetTab: 'shop',
+          ctaLabel: 'ไปร้านค้า',
+        },
+        {
+          icon: '⚔️',
+          label: 'ร้านสังเวียน PvP',
+          note: 'แลกด้วยเหรียญสังเวียนจากการประลอง 3v3',
+          targetTab: 'pvp',
+          ctaLabel: 'ไป PvP',
+        },
+      ],
+    };
+  }
+
+  if (matId === 'conductor_crystal') {
+    return {
+      id: 'conductor_crystal',
+      name: 'ผลึกวาทยากร',
+      iconKey: 'conductor_crystal',
+      fallbackIcon: '💠',
+      stock: inv.conductorCrystals || 0,
+      sources: [
+        {
+          icon: '🏪',
+          label: 'ร้านค้าพรีเมียม (จำกัด 4 ชิ้น/สัปดาห์)',
+          note: 'แลกซื้อด้วยคริสตัลในแท็บพรีเมียม',
+          targetTab: 'shop',
+          ctaLabel: 'ไปร้านค้า',
+        },
+        {
+          icon: '⚔️',
+          label: 'ร้านสังเวียน PvP',
+          note: 'แลกซื้อด้วยเหรียญสังเวียน PvP',
+          targetTab: 'pvp',
+          ctaLabel: 'ไป PvP',
+        },
+        {
+          icon: '🗼',
+          label: 'หอคอยท้าทาย & ล่าบอส',
+          note: 'รางวัลพิเศษจากการไต่หอคอยและ Boss Rush',
+          targetTab: 'tower',
+          ctaLabel: 'ไปหอคอย',
+        },
+      ],
+    };
+  }
+
+  if (matId === 'research_magnifier') {
+    return {
+      id: 'research_magnifier',
+      name: 'แว่นขยายนักวิจัย',
+      iconKey: 'research_magnifier',
+      fallbackIcon: '🔍',
+      stock: inv.researchMagnifiers || 0,
+      sources: [
+        {
+          icon: '🏪',
+          label: 'ร้านค้า (เสบียง / พรีเมียม)',
+          note: 'ซื้อไว้เร่งเวลาหลอมไม้กายสิทธิ์ -2 ชม./ชิ้น',
+          targetTab: 'shop',
+          ctaLabel: 'ไปร้านค้า',
+        },
+        {
+          icon: '📋',
+          label: 'ภารกิจรายวัน & รายสัปดาห์',
+          note: 'รับฟรีจากหีบรางวัลภารกิจประจำวัน',
+          targetTab: 'quests',
+          ctaLabel: 'ไปภารกิจ',
+        },
+        {
+          icon: '🔬',
+          label: 'ห้องวิจัย & ศูนย์สำรวจ',
+          note: 'ได้รับจากรางวัลความคืบหน้าและการสำรวจ',
+          targetTab: 'research',
+          ctaLabel: 'ไปวิจัย',
+        },
+      ],
+    };
+  }
+
+  if (matId === 'arcane_dust') {
+    return {
+      id: 'arcane_dust',
+      name: 'ผงมนตราวิญญาณสัตว์',
+      iconKey: 'arcane_dust',
+      fallbackIcon: '✨',
+      stock: inv.arcaneDust || 0,
+      sources: [
+        {
+          icon: '🌀',
+          label: 'ดันเจี้ยน: เหมืองศิลาตีบวก & มนตรา',
+          note: 'การันตีดรอป 8–70 ชิ้น/รอบ (2 รอบ/วัน)',
+          targetTab: 'dungeon',
+          ctaLabel: 'ไปดันเจี้ยน',
+        },
+        {
+          icon: '♻️',
+          label: 'ย่อยสลายเครื่องประดับ',
+          note: 'ย่อยอุปกรณ์ส่วนเกินรับผงมนตรา 5–60 ชิ้น',
+          targetTab: 'workshop_salvage',
+          ctaLabel: 'ไปย่อยสลาย',
+        },
+        {
+          icon: '🗺️',
+          label: 'ด่านผจญภัย First Clear',
+          note: 'รางวัลผ่านด่านครั้งแรกในบทที่ 2–4',
+          targetTab: 'campaign',
+          ctaLabel: 'ไปผจญภัย',
+        },
+      ],
+    };
+  }
+
+  if (matId === 'gold') {
+    return {
+      id: 'gold',
+      name: 'ทองคำ (Gold)',
+      iconKey: 'gold',
+      fallbackIcon: '🪙',
+      stock: inv.gold || 0,
+      sources: [
+        {
+          icon: '🗺️',
+          label: 'ด่านผจญภัยเนื้อเรื่อง',
+          note: 'ฟาร์มทองและกวาดล้างด่านที่ผ่าน 3 ดาวแล้ว',
+          targetTab: 'campaign',
+          ctaLabel: 'ไปผจญภัย',
+        },
+        {
+          icon: '📋',
+          label: 'ภารกิจรายวัน & หีบรางวัล',
+          note: 'รับทองจำนวนมากจากการทำเควสประจำวัน',
+          targetTab: 'quests',
+          ctaLabel: 'ไปภารกิจ',
+        },
+        {
+          icon: '🌀',
+          label: 'ดันเจี้ยน & ศูนย์สำรวจ',
+          note: 'รับทองเพิ่มเติมจากดันเจี้ยนและส่งทีมสำรวจ',
+          targetTab: 'dungeon',
+          ctaLabel: 'ไปดันเจี้ยน',
+        },
+      ],
+    };
+  }
+
+  if (matId.startsWith('el_stone_')) {
+    const elId = matId.replace('el_stone_', '');
+    const elInfo = ELEMENT_MAP.get(elId);
+    const elName = elInfo ? `ศิลาธาตุ${elInfo.name}` : 'ศิลาธาตุ';
+    return {
+      id: matId,
+      name: elName,
+      iconKey: matId,
+      fallbackIcon: elInfo?.icon || '🔮',
+      stock: inv.elementStones?.[elId] || 0,
+      sources: [
+        {
+          icon: '🌀',
+          label: 'ดันเจี้ยน: วิหารศิลาธาตุบรรพกาล',
+          note: 'ดรอป 1–8 ก้อน/รอบ (วันอาทิตย์เปิดครบทุกธาตุ!)',
+          targetTab: 'dungeon',
+          ctaLabel: 'ไปดันเจี้ยน',
+        },
+        {
+          icon: '🏪',
+          label: 'ร้านค้าเสบียง / ตลาดมืด',
+          note: 'มีหีบ/ศิลาธาตุหมุนเวียนให้แลกซื้อ',
+          targetTab: 'shop',
+          ctaLabel: 'ไปร้านค้า',
+        },
+        {
+          icon: '🧭',
+          label: 'ศูนย์สำรวจ & ผจญภัย',
+          note: 'ส่งทีมสำรวจและรับรางวัลผ่านด่านเนื้อเรื่อง',
+          targetTab: 'expedition',
+          ctaLabel: 'ไปสำรวจ',
+        },
+      ],
+    };
+  }
+
+  return null;
+}
+
+function renderMaterialSourceDrawerHtml(): string {
+  if (!activeInspectMaterialId) {
+    return `
+      <div class="wand-source-hint-bar" id="wand-source-panel">
+        <span class="wsh-text">💡 <strong>แหล่งหาวัสดุ:</strong> แตะที่ไอคอนวัสดุชิ้นใดก็ได้ด้านบนหรือบนการ์ดคทา เพื่อดูแหล่งหาและปุ่มนำทางทันที</span>
+        <div class="wsh-quick-btns">
+          <button type="button" class="wsh-chip" data-wand-inspect-mat="wand_core">🪵 หาแก่นไม้</button>
+          <button type="button" class="wsh-chip" data-wand-inspect-mat="conductor_crystal">💠 หาผลึกวาทยากร</button>
+          <button type="button" class="wsh-chip" data-wand-inspect-mat="arcane_dust">✨ หาผงมนตรา</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const guide = getWandMaterialGuide(activeInspectMaterialId);
+  if (!guide) return '';
+
+  return `
+    <div class="wand-source-panel" id="wand-source-panel" role="region" aria-label="แหล่งหาวัสดุ ${guide.name}">
+      <div class="wsp-head">
+        <div class="wsp-title">
+          ${renderResourceIconHtml(guide.iconKey, guide.fallbackIcon, 'wand-inline-res-icon')}
+          <strong>แหล่งหา ${guide.name}</strong>
+          <span class="wsp-stock-pill">มีในคลัง: ${guide.stock.toLocaleString()}</span>
+        </div>
+        <button type="button" class="wsp-close-btn" id="btn-wand-source-close" title="พับแถบแหล่งหาวัสดุ" aria-label="ปิด">✕</button>
+      </div>
+      <div class="wsp-sources-grid">
+        ${guide.sources
+          .map(
+            (src) => `
+              <div class="wsp-source-item">
+                <div class="wsp-src-info">
+                  <div class="wsp-src-label"><span aria-hidden="true">${src.icon}</span> ${src.label}</div>
+                  <div class="wsp-src-note">${src.note}</div>
+                </div>
+                <button
+                  type="button"
+                  class="wsp-go-btn"
+                  data-wand-goto-tab="${src.targetTab}"
+                  title="นำทางไปยัง ${src.label}"
+                >
+                  ${src.ctaLabel} ›
+                </button>
+              </div>
+            `
+          )
+          .join('')}
+      </div>
+    </div>
+  `;
+}
 
 export function renderWandWorkshopHtml(): string {
   if (!wandManager.isUnlocked()) {
@@ -107,6 +397,7 @@ export function renderWandWorkshopHtml(): string {
     const craftHours = Math.round(getWandCraftDurationMs(def.id) / (60 * 60 * 1000));
     const el = ELEMENT_MAP.get(def.element);
     const elStock = inv.elementStones?.[def.element] || 0;
+    const elMatId = `el_stone_${def.element}`;
 
     const canAfford =
       gold >= cost.gold &&
@@ -178,11 +469,21 @@ export function renderWandWorkshopHtml(): string {
           !isMax && !isCraftingThis
             ? `
               <div class="wc-cost-row">
-                <span class="wcc-pill${gold >= cost.gold ? '' : ' is-lack'}">${renderResourceIconHtml('gold', '🪙', 'wand-inline-res-icon')} ${cost.gold.toLocaleString()}</span>
-                <span class="wcc-pill${cores >= cost.wandCores ? '' : ' is-lack'}">${renderResourceIconHtml('wand_core', '🪵', 'wand-inline-res-icon')} ${cost.wandCores}/${cores}</span>
-                <span class="wcc-pill${crystals >= cost.conductorCrystals ? '' : ' is-lack'}">${renderResourceIconHtml('conductor_crystal', '💠', 'wand-inline-res-icon')} ${cost.conductorCrystals}/${crystals}</span>
-                <span class="wcc-pill${dust >= cost.arcaneDust ? '' : ' is-lack'}">${renderResourceIconHtml('arcane_dust', '✨', 'wand-inline-res-icon')} ${cost.arcaneDust}</span>
-                <span class="wcc-pill${elStock >= cost.elementStones ? '' : ' is-lack'}">${renderResourceIconHtml(`el_stone_${def.element}`, el?.icon || '🔮', 'wand-inline-res-icon')} ${cost.elementStones}/${elStock}</span>
+                <button type="button" class="wcc-pill is-clickable${gold >= cost.gold ? '' : ' is-lack'}${activeInspectMaterialId === 'gold' ? ' is-inspecting' : ''}" data-wand-inspect-mat="gold" title="คลิกดูแหล่งหาทองคำและปุ่มนำทาง">
+                  ${renderResourceIconHtml('gold', '🪙', 'wand-inline-res-icon')} ${cost.gold.toLocaleString()}
+                </button>
+                <button type="button" class="wcc-pill is-clickable${cores >= cost.wandCores ? '' : ' is-lack'}${activeInspectMaterialId === 'wand_core' ? ' is-inspecting' : ''}" data-wand-inspect-mat="wand_core" title="คลิกดูแหล่งหาแก่นไม้โบราณและปุ่มนำทาง">
+                  ${renderResourceIconHtml('wand_core', '🪵', 'wand-inline-res-icon')} ${cost.wandCores}/${cores}
+                </button>
+                <button type="button" class="wcc-pill is-clickable${crystals >= cost.conductorCrystals ? '' : ' is-lack'}${activeInspectMaterialId === 'conductor_crystal' ? ' is-inspecting' : ''}" data-wand-inspect-mat="conductor_crystal" title="คลิกดูแหล่งหาผลึกวาทยากรและปุ่มนำทาง">
+                  ${renderResourceIconHtml('conductor_crystal', '💠', 'wand-inline-res-icon')} ${cost.conductorCrystals}/${crystals}
+                </button>
+                <button type="button" class="wcc-pill is-clickable${dust >= cost.arcaneDust ? '' : ' is-lack'}${activeInspectMaterialId === 'arcane_dust' ? ' is-inspecting' : ''}" data-wand-inspect-mat="arcane_dust" title="คลิกดูแหล่งหาผงมนตราและปุ่มนำทาง">
+                  ${renderResourceIconHtml('arcane_dust', '✨', 'wand-inline-res-icon')} ${cost.arcaneDust}
+                </button>
+                <button type="button" class="wcc-pill is-clickable${elStock >= cost.elementStones ? '' : ' is-lack'}${activeInspectMaterialId === elMatId ? ' is-inspecting' : ''}" data-wand-inspect-mat="${elMatId}" title="คลิกดูแหล่งหาศิลาธาตุ${el?.name || ''}และปุ่มนำทาง">
+                  ${renderResourceIconHtml(elMatId, el?.icon || '🔮', 'wand-inline-res-icon')} ${cost.elementStones}/${elStock}
+                </button>
                 ${!owned ? `<span class="wcc-pill is-time" title="ระยะเวลาหลอมสร้าง (ใช้แว่นขยายเร่งเวลา -2 ชม./ชิ้นได้)">⏱️ ${craftHours} ชม.</span>` : ''}
               </div>
             `
@@ -221,17 +522,29 @@ export function renderWandWorkshopHtml(): string {
     <div class="wand-workshop-wrap">
       <div class="wand-top-strip">
         <div class="wts-materials">
-          <span class="wts-pill" title="หาได้จากศูนย์สำรวจ (ป่าโบราณ/ซากโบราณ) และร้านเสบียง">${renderResourceIconHtml('wand_core', '🪵', 'wand-inline-res-icon')} แก่นไม้โบราณ: <strong>${cores}</strong></span>
-          <span class="wts-pill" title="หาได้จากร้านพรีเมียม / หอคอย / Boss Rush">${renderResourceIconHtml('conductor_crystal', '💠', 'wand-inline-res-icon')} ผลึกวาทยากร: <strong>${crystals}</strong></span>
-          <span class="wts-pill" title="ใช้เร่งเวลาหลอมสร้างไม้กายสิทธิ์ -2 ชั่วโมง/ชิ้น">${renderResourceIconHtml('research_magnifier', '🔍', 'wand-inline-res-icon')} แว่นขยาย: <strong>${magnifiers}</strong></span>
-          <span class="wts-pill">${renderResourceIconHtml('arcane_dust', '✨', 'wand-inline-res-icon')} ผงมนตรา: <strong>${dust}</strong></span>
-          <span class="wts-pill">${renderResourceIconHtml('gold', '🪙', 'wand-inline-res-icon')} ทอง: <strong>${gold.toLocaleString()}</strong></span>
+          <button type="button" class="wts-pill is-clickable${activeInspectMaterialId === 'wand_core' ? ' is-active' : ''}" data-wand-inspect-mat="wand_core" title="คลิกเพื่อดูแหล่งหาแก่นไม้โบราณและปุ่มนำทาง">
+            ${renderResourceIconHtml('wand_core', '🪵', 'wand-inline-res-icon')} แก่นไม้โบราณ: <strong>${cores}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
+          </button>
+          <button type="button" class="wts-pill is-clickable${activeInspectMaterialId === 'conductor_crystal' ? ' is-active' : ''}" data-wand-inspect-mat="conductor_crystal" title="คลิกเพื่อดูแหล่งหาผลึกวาทยากรและปุ่มนำทาง">
+            ${renderResourceIconHtml('conductor_crystal', '💠', 'wand-inline-res-icon')} ผลึกวาทยากร: <strong>${crystals}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
+          </button>
+          <button type="button" class="wts-pill is-clickable${activeInspectMaterialId === 'research_magnifier' ? ' is-active' : ''}" data-wand-inspect-mat="research_magnifier" title="คลิกเพื่อดูแหล่งหาแว่นขยายนักวิจัยและปุ่มนำทาง">
+            ${renderResourceIconHtml('research_magnifier', '🔍', 'wand-inline-res-icon')} แว่นขยาย: <strong>${magnifiers}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
+          </button>
+          <button type="button" class="wts-pill is-clickable${activeInspectMaterialId === 'arcane_dust' ? ' is-active' : ''}" data-wand-inspect-mat="arcane_dust" title="คลิกเพื่อดูแหล่งหาผงมนตราและปุ่มนำทาง">
+            ${renderResourceIconHtml('arcane_dust', '✨', 'wand-inline-res-icon')} ผงมนตรา: <strong>${dust}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
+          </button>
+          <button type="button" class="wts-pill is-clickable${activeInspectMaterialId === 'gold' ? ' is-active' : ''}" data-wand-inspect-mat="gold" title="คลิกเพื่อดูแหล่งหาทองคำและปุ่มนำทาง">
+            ${renderResourceIconHtml('gold', '🪙', 'wand-inline-res-icon')} ทอง: <strong>${gold.toLocaleString()}</strong> <span class="wts-info-mark" aria-hidden="true">?</span>
+          </button>
         </div>
         <label class="wts-auto-toggle" title="หากเปิดไว้ ระบบจะโบกไม้กายสิทธิ์ให้อัตโนมัติเมื่อถึงจังหวะวิกฤตหรือเทิร์นที่เหมาะสม">
           <input type="checkbox" id="chk-wand-auto-cast" ${autoWand ? 'checked' : ''} />
           <span>🪄 โบกไม้อัตโนมัติเมื่อถึงจังหวะเหมาะสม</span>
         </label>
       </div>
+
+      ${renderMaterialSourceDrawerHtml()}
 
       ${craftingBannerHtml}
 
@@ -240,7 +553,53 @@ export function renderWandWorkshopHtml(): string {
   `;
 }
 
-export function bindWandWorkshopEvents(container: HTMLElement, onUpdate: () => void): void {
+export function bindWandWorkshopEvents(
+  container: HTMLElement,
+  onUpdate: () => void,
+  onNavigateAppTab?: (targetTab: string) => void
+): void {
+  const navigateTo = (targetTab: string) => {
+    if (!targetTab) return;
+    audioManager.playSfx('sfx_ui_click');
+    if (onNavigateAppTab) {
+      onNavigateAppTab(targetTab);
+    } else if (globalWandNavigateHandler) {
+      globalWandNavigateHandler(targetTab);
+    }
+  };
+
+  container.querySelectorAll<HTMLButtonElement>('[data-wand-inspect-mat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const matId = btn.dataset.wandInspectMat || '';
+      if (!matId) return;
+      audioManager.playSfx('sfx_ui_click');
+      const wasFromCard = btn.classList.contains('wcc-pill');
+      activeInspectMaterialId = activeInspectMaterialId === matId && !wasFromCard ? null : matId;
+      onUpdate();
+      if (wasFromCard && typeof window !== 'undefined') {
+        window.requestAnimationFrame(() => {
+          const panel = document.getElementById('wand-source-panel');
+          panel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+    });
+  });
+
+  container.querySelector('#btn-wand-source-close')?.addEventListener('click', () => {
+    audioManager.playSfx('sfx_ui_click');
+    activeInspectMaterialId = null;
+    onUpdate();
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-wand-goto-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.wandGotoTab;
+      if (!tab) return;
+      activeInspectMaterialId = null;
+      navigateTo(tab);
+    });
+  });
+
   container.querySelector<HTMLInputElement>('#chk-wand-auto-cast')?.addEventListener('change', (e) => {
     wandManager.setAutoCastWandEnabled((e.currentTarget as HTMLInputElement).checked);
     onUpdate();
@@ -357,10 +716,17 @@ export function openWandQuickModal(onChanged?: () => void): void {
       </div>
     `;
     backdrop.querySelector('#btn-wand-modal-close')?.addEventListener('click', () => backdrop.remove());
-    bindWandWorkshopEvents(backdrop, () => {
-      mount();
-      onChanged?.();
-    });
+    bindWandWorkshopEvents(
+      backdrop,
+      () => {
+        mount();
+        onChanged?.();
+      },
+      (targetTab) => {
+        backdrop.remove();
+        globalWandNavigateHandler?.(targetTab);
+      }
+    );
   };
 
   backdrop.addEventListener('click', (e) => {
@@ -370,4 +736,3 @@ export function openWandQuickModal(onChanged?: () => void): void {
   mount();
   document.body.appendChild(backdrop);
 }
-
