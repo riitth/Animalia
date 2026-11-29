@@ -715,7 +715,11 @@ function renderUpgradeTrackDetailHtml(
 
     <div class="res-launch-bar">
       <div class="res-launch-cost">
-        ${cfg.dustCost > 0 ? `<span class="rlc-chip${enoughDust ? '' : ' is-lack'}">✨ ผงมนตรา ${cfg.dustCost} (มี ${dustOwned})</span>` : ''}
+        ${
+          cfg.dustCost > 0
+            ? `<span class="rlc-chip${enoughDust ? '' : ' is-lack'}">${renderResourceIconHtml('arcane_dust', '✨', 'res-inline-png')} ผงมนตรา ${cfg.dustCost} (มี ${dustOwned})</span>`
+            : ''
+        }
         <span class="rlc-chip">🧪 ห้อง #${selectedLabSlotIndex + 1}</span>
       </div>
       <button
@@ -742,8 +746,109 @@ function renderUpgradeTrackDetailHtml(
   `;
 }
 
+const SPECIES_PROJECT_ICON_ID: Record<ResearchProjectId, string> = {
+  quick: 'research_magnifier',
+  standard: 'research_cert_expedition',
+  deep: 'research_cert_nature_deep',
+};
+
+function renderSpeciesMilestoneRewardsHtml(
+  cfg: (typeof RESEARCH_LEVEL_CONFIG)[number],
+  targetMeta: any
+): string {
+  const rows: string[] = [];
+  const heroElem = String(targetMeta?.element || 'fire');
+  const elName = ELEMENT_MAP.get(heroElem)?.name || '';
+  const rarity = String(targetMeta?.rarity || 'B').toUpperCase();
+
+  const pushItemRow = (iconHtml: string, label: string, qty: string, titleText?: string) => {
+    rows.push(`
+      <div class="res-ms-rew-row"${titleText ? ` title="${escapeHtml(titleText)}"` : ''}>
+        <span class="res-ms-icon-wrap">${iconHtml}</span>
+        <span class="res-ms-rew-name">${escapeHtml(label)}</span>
+        <strong class="res-ms-rew-qty">${escapeHtml(qty)}</strong>
+      </div>
+    `);
+  };
+
+  if (cfg.arcaneDust) {
+    pushItemRow(
+      renderResourceIconHtml('arcane_dust', '✨', 'res-ms-png'),
+      'ผงมนตรา',
+      `×${cfg.arcaneDust}`,
+      `ผงมนตรา ×${cfg.arcaneDust}`
+    );
+  }
+  if (cfg.elementStones) {
+    const stoneId = `el_stone_${heroElem}`;
+    pushItemRow(
+      renderResourceIconHtml(stoneId, '🔮', 'res-ms-png'),
+      elName ? `หินธาตุ${elName}` : 'หินธาตุ',
+      `×${cfg.elementStones}`,
+      `หินธาตุ${elName || 'สายพันธุ์นี้'} ×${cfg.elementStones}`
+    );
+  }
+  if (cfg.randomLowSkillBook) {
+    pushItemRow(
+      renderResourceIconHtml('skill_book', '📘', 'res-ms-png'),
+      'คัมภีร์สกิลสุ่ม',
+      '×1',
+      'คัมภีร์สกิลสุ่ม ×1'
+    );
+  }
+  if (cfg.enhanceStones) {
+    pushItemRow(
+      renderResourceIconHtml('enhance_stones', '🔨', 'res-ms-png'),
+      'หินเสริมพลัง',
+      `×${cfg.enhanceStones}`,
+      `หินเสริมพลัง ×${cfg.enhanceStones}`
+    );
+  }
+  if (cfg.grantsOmniShardByRarity) {
+    if (rarity === 'B') {
+      pushItemRow(
+        renderResourceIconHtml('omni_shard_b', '💎', 'res-ms-png'),
+        'เศษบริสุทธิ์ B',
+        '×3',
+        'เศษบริสุทธิ์ระดับ B ×3'
+      );
+    } else if (rarity === 'A') {
+      pushItemRow(
+        renderResourceIconHtml('omni_shard_a', '💎', 'res-ms-png'),
+        'เศษบริสุทธิ์ A',
+        '×2',
+        'เศษบริสุทธิ์ระดับ A ×2'
+      );
+    } else if (rarity === 'S') {
+      pushItemRow(
+        renderResourceIconHtml('omni_shard_s', '💎', 'res-ms-png'),
+        'เศษบริสุทธิ์ S',
+        '×1',
+        'เศษบริสุทธิ์ระดับ S ×1'
+      );
+    } else {
+      pushItemRow('<span class="res-ms-emoji">🏅</span>', 'ปราชญ์สายพันธุ์', 'ตรา', 'ตราปราชญ์สายพันธุ์');
+    }
+  }
+  if (cfg.codexExp > 0) {
+    const label = cfg.grantsOmniShardByRarity && rarity !== 'SS' ? 'ปราชญ์ • EXP' : 'EXP สมุด';
+    const badge = cfg.grantsOmniShardByRarity && rarity !== 'SS' ? '🏅' : '📖';
+    pushItemRow(
+      `<span class="res-ms-emoji">${badge}</span>`,
+      label,
+      `+${cfg.codexExp}`,
+      cfg.grantsOmniShardByRarity
+        ? `ตราปราชญ์สายพันธุ์ + EXP สมุดสะสม +${cfg.codexExp}`
+        : `EXP สมุดสะสม +${cfg.codexExp}`
+    );
+  }
+
+  return `<div class="res-ms-rewards">${rows.join('')}</div>`;
+}
+
 function renderSpeciesTrackDetailHtml(targetHeroId: string, now: Date, hasFreeSlot: boolean): string {
   const save = saveManager.getData();
+  const targetMeta = HERO_MAP.get(targetHeroId);
   const rec = researchManager.getSpeciesRecord(targetHeroId, now);
   const currentLv = researchManager.computeSpeciesLevel(targetHeroId, rec.rp);
   const maxAllowed = researchManager.getMaxAllowedLevelForSpecies(targetHeroId);
@@ -754,7 +859,9 @@ function renderSpeciesTrackDetailHtml(targetHeroId: string, now: Date, hasFreeSl
   const proj = RESEARCH_PROJECTS[selectedProjectId];
   const ev = researchManager.evaluateResearcher(targetHeroId, selectedResearcherId, selectedProjectId);
   const researcherMeta = selectedResearcherId ? HERO_MAP.get(selectedResearcherId) : null;
-  const canStart = hasFreeSlot && currentLv < maxAllowed && Boolean(selectedResearcherId) && (save.inventory.gold || 0) >= proj.goldCost;
+  const goldOwned = save.inventory.gold || 0;
+  const enoughGold = goldOwned >= proj.goldCost;
+  const canStart = hasFreeSlot && currentLv < maxAllowed && Boolean(selectedResearcherId) && enoughGold;
 
   const milestonesHtml = RESEARCH_LEVEL_CONFIG.map((cfg) => {
     const reached = currentLv >= cfg.level;
@@ -764,19 +871,21 @@ function renderSpeciesTrackDetailHtml(targetHeroId: string, now: Date, hasFreeSl
     return `
       <div class="res-ms-card${claimed ? ' is-claimed' : canClaim ? ' is-ready' : lockedByOwned ? ' is-locked' : ''}">
         <div class="res-ms-top">
-          <strong>Lv.${cfg.level}</strong>
-          <span class="res-ms-rp">${cfg.rpRequired} RP</span>
+          <span class="res-ms-lv">Lv.${cfg.level}</span>
+          <span class="res-ms-rp">${cfg.rpRequired.toLocaleString()} RP</span>
         </div>
-        <div class="res-ms-reward">${cfg.rewardLabel}</div>
-        ${
-          claimed
-            ? '<span class="res-ms-state done">✓ รับแล้ว</span>'
-            : canClaim
-              ? `<button type="button" class="res-btn-ms-claim" data-res-claim-ms="${targetHeroId}:${cfg.level}">🎁 รับรางวัล</button>`
-              : lockedByOwned
-                ? '<span class="res-ms-state lock">🔒 ต้องครอบครอง</span>'
-                : '<span class="res-ms-state">ยังไม่ถึงขั้น</span>'
-        }
+        ${renderSpeciesMilestoneRewardsHtml(cfg, targetMeta)}
+        <div class="res-ms-foot">
+          ${
+            claimed
+              ? '<span class="res-ms-state done">✓ รับแล้ว</span>'
+              : canClaim
+                ? `<button type="button" class="res-btn-ms-claim" data-res-claim-ms="${targetHeroId}:${cfg.level}">🎁 รับรางวัล</button>`
+                : lockedByOwned
+                  ? '<span class="res-ms-state lock">🔒 ครอบครองก่อน</span>'
+                  : '<span class="res-ms-state">ยังไม่ถึงขั้น</span>'
+          }
+        </div>
       </div>
     `;
   }).join('');
@@ -784,23 +893,38 @@ function renderSpeciesTrackDetailHtml(targetHeroId: string, now: Date, hasFreeSl
   return `
     <div class="res-species-progress">
       <div class="rsp-head">
-        <strong>📖 ระดับการศึกษาสายพันธุ์ Lv.${currentLv} / ${maxAllowed}</strong>
-        <span>${rec.rp.toLocaleString()} / ${rpTarget.toLocaleString()} RP</span>
+        <div class="rsp-title-group">
+          <strong>📖 ระดับการศึกษาสายพันธุ์</strong>
+          <span class="rsp-lv-pill">Lv.${currentLv} / ${maxAllowed}</span>
+        </div>
+        <span class="rsp-rp-num">${rec.rp.toLocaleString()} / ${rpTarget.toLocaleString()} RP</span>
       </div>
       <div class="rsp-bar"><div class="rsp-bar-fill" style="width:${rpPct}%"></div></div>
     </div>
 
     <div class="res-ms-grid">${milestonesHtml}</div>
 
-    <div class="res-species-start-box">
+    <div class="res-species-start-box res-section-box">
+      <div class="res-sec-label">
+        <span>🔬 เลือกรูปแบบการวิจัยสายพันธุ์</span>
+        <span class="res-sec-hint">ห้อง #${selectedLabSlotIndex + 1}</span>
+      </div>
       <div class="res-proj-row">
         ${(['quick', 'standard', 'deep'] as ResearchProjectId[])
           .map((pid) => {
             const p = RESEARCH_PROJECTS[pid];
+            const isActive = selectedProjectId === pid;
             return `
-              <button type="button" class="res-proj-btn${selectedProjectId === pid ? ' active' : ''}" data-res-project="${pid}">
-                <strong>${p.icon} ${p.name}</strong>
-                <span>${p.durationHours} ชม. • +${p.baseRp} RP • 🪙 ${p.goldCost}</span>
+              <button type="button" class="res-proj-btn${isActive ? ' active' : ''}" data-res-project="${pid}">
+                <div class="rpb-top">
+                  <span class="rpb-icon">${renderResourceIconHtml(SPECIES_PROJECT_ICON_ID[pid], p.icon, 'res-proj-png')}</span>
+                  <strong class="rpb-title">${p.name}</strong>
+                  <span class="rpb-dur">${p.durationHours} ชม.</span>
+                </div>
+                <div class="rpb-meta">
+                  <span class="rpb-rp">+${p.baseRp} RP</span>
+                  <span class="rpb-cost">${renderResourceIconHtml('gold', '🪙', 'res-inline-png')} ${p.goldCost.toLocaleString()}</span>
+                </div>
               </button>
             `;
           })
@@ -833,8 +957,14 @@ function renderSpeciesTrackDetailHtml(targetHeroId: string, now: Date, hasFreeSl
         </div>
 
         <div class="res-species-cta">
-          <div class="rsc-preview">
-            คาดว่าจะได้ <strong>+${ev.estimatedRp} RP</strong> • โอกาสดรอปเสริม <strong>${ev.eurekaChancePct}%</strong>
+          <div class="rsc-preview-chips">
+            <span class="rsc-chip is-rp">คาดว่าจะได้ <strong>+${ev.estimatedRp} RP</strong></span>
+            <span class="rsc-chip is-eureka">ดรอปเสริม <strong>${ev.eurekaChancePct}%</strong></span>
+            ${
+              !enoughGold
+                ? `<span class="rsc-chip is-lack">${renderResourceIconHtml('gold', '🪙', 'res-inline-png')} ทองไม่พอ (${goldOwned.toLocaleString()}/${proj.goldCost.toLocaleString()})</span>`
+                : ''
+            }
           </div>
           <button type="button" class="res-btn-primary res-btn-launch" id="btn-res-start" ${!canStart ? 'disabled' : ''}>
             ${
@@ -845,8 +975,10 @@ function renderSpeciesTrackDetailHtml(targetHeroId: string, now: Date, hasFreeSl
                 : !hasFreeSlot
                   ? '⏳ ห้องวิจัยเต็มทั้งหมด'
                   : !selectedResearcherId
-                    ? 'กรุณาเลือกนักวิจัย'
-                    : `🔬 เริ่ม${proj.name} (🪙 ${proj.goldCost})`
+                    ? 'กรุณาเลือกนักวิจัยก่อน'
+                    : !enoughGold
+                      ? `ทองไม่พอ (${proj.goldCost.toLocaleString()})`
+                      : `เริ่ม${proj.name} (${renderResourceIconHtml('gold', '🪙', 'res-btn-icon')} ${proj.goldCost.toLocaleString()})`
             }
           </button>
         </div>

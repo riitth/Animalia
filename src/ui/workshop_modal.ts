@@ -1266,30 +1266,32 @@ export function renderEnchantTabHtml(
         <!-- ช่องซ้าย: สถานะ Milestone + ช่องมนตรา 4 ช่องแบบกระชับ -->
         <div class="enchant-info-col">
           <div class="enchant-top-strip">
-            <div class="enchant-strip-title">
-              <span>✨ ช่องมนตรา <b>${maxSlots}/4</b></span>
-              <span class="m-enhance-pill" title="ระดับเสริมพลังปัจจุบัน">+${item.enhanceLevel || 0}</span>
-            </div>
-            <div class="milestone-mini-pills" aria-label="ระดับปลดล็อกช่องมนตรา">
-              ${[0, 1, 2, 3].map(idx => {
-                const reqLvl = (idx + 1) * 3;
-                const isUnlocked = idx < maxSlots;
-                const isNextTarget = !isUnlocked && idx === maxSlots;
-                return `
-                  <span
-                    class="m-step-pill ${isUnlocked ? 'unlocked' : isNextTarget ? 'next-target' : 'locked'}"
-                    title="ช่อง ${idx + 1} ปลดที่เสริมพลัง +${reqLvl}"
-                  >${isUnlocked ? '💎' : isNextTarget ? '🎯' : '🔒'}+${reqLvl}</span>
-                `;
-              }).join('')}
+            <div class="enchant-strip-left">
+              <div class="enchant-strip-title">
+                <span>✨ ช่องมนตรา <b>${maxSlots}/4</b></span>
+                <span class="m-enhance-pill" title="ระดับเสริมพลังปัจจุบัน">+${item.enhanceLevel || 0}</span>
+              </div>
+              <div class="milestone-mini-pills" aria-label="ระดับปลดล็อกช่องมนตรา">
+                ${[0, 1, 2, 3].map(idx => {
+                  const reqLvl = (idx + 1) * 3;
+                  const isUnlocked = idx < maxSlots;
+                  const isNextTarget = !isUnlocked && idx === maxSlots;
+                  return `
+                    <span
+                      class="m-step-pill ${isUnlocked ? 'unlocked' : isNextTarget ? 'next-target' : 'locked'}"
+                      title="ช่อง ${idx + 1} ปลดที่เสริมพลัง +${reqLvl}"
+                    >${isUnlocked ? '💎' : isNextTarget ? '🎯' : '🔒'}+${reqLvl}</span>
+                  `;
+                }).join('')}
+              </div>
             </div>
             <div class="enchant-strip-tools">
               ${isLevelGated || nextMilestone ? `
-                <button type="button" class="btn btn-xs btn-quick-goto-enhance" id="btn-goto-enhance-from-enchant" title="ไปหน้าตีบวกเพื่อปลดล็อกช่องถัดไป">
-                  🔨 ${isLevelGated ? 'ตีบวกสู่ +3' : `ปลด +${nextMilestone?.nextLevel}`}
+                <button type="button" class="enchant-tool-chip is-accent btn-quick-goto-enhance" id="btn-goto-enhance-from-enchant" title="ไปหน้าตีบวกเพื่อปลดล็อกช่องถัดไป">
+                  🔨 ${isLevelGated ? 'ตีบวก +3' : `ปลด +${nextMilestone?.nextLevel}`}
                 </button>
               ` : ''}
-              <button type="button" class="btn btn-xs btn-outline btn-workshop-tribe-guide" title="ดูรายละเอียด 7 เผ่าสัตว์เลี้ยงและค่าขีดจำกัดมนตรา">📘 7 เผ่า</button>
+              <button type="button" class="enchant-tool-chip btn-workshop-tribe-guide" title="ดูรายละเอียด 7 เผ่าสัตว์เลี้ยงและค่าขีดจำกัดมนตรา">📘 7 เผ่า</button>
             </div>
           </div>
 
@@ -1305,7 +1307,7 @@ export function renderEnchantTabHtml(
                 return `
                   <div class="enchant-milestone-slot-card locked-slot is-compact-slot">
                     <div class="slot-inline-row">
-                      <span class="slot-badge locked">ช่อง ${slotIdx + 1}</span>
+                      <span class="slot-badge locked">#${slotIdx + 1}</span>
                       <span class="slot-locked-inline">🔒 ปลดที่ <strong>+${reqLevel}</strong></span>
                       <span class="milestone-pill-tag">${diff > 0 ? `อีก ${diff}` : 'ล็อก'}</span>
                     </div>
@@ -1317,7 +1319,7 @@ export function renderEnchantTabHtml(
                 return `
                   <div class="enchant-milestone-slot-card empty-slot is-compact-slot">
                     <div class="slot-inline-row">
-                      <span class="slot-badge unlocked">ช่อง ${slotIdx + 1}</span>
+                      <span class="slot-badge unlocked">#${slotIdx + 1}</span>
                       <span class="slot-empty-inline">✨ ว่าง — กดสลักมนตราด้านขวา</span>
                       <span class="slot-status-pill empty">พร้อม</span>
                     </div>
@@ -1338,6 +1340,7 @@ export function renderEnchantTabHtml(
                       <strong class="affix-title">${affix.name}</strong>
                       ${affix.sizeTarget ? `<span class="size-pill size-${affix.sizeTarget.toLowerCase()}">ไซส์ ${affix.sizeTarget}</span>` : ''}
                       ${tribeInfo ? `<span class="tribe-pill tribe-${affix.tribeTarget}">${tribeInfo.icon} ${tribeInfo.shortName}</span>` : ''}
+                      ${rangeText ? `<span class="fair-play-range-pill" title="ขอบเขต Min-Max">${rangeText}</span>` : ''}
                     </div>
                     <button
                       type="button"
@@ -1350,7 +1353,6 @@ export function renderEnchantTabHtml(
                   </div>
                   <div class="enchant-card-body-row">
                     <span class="enchant-card-desc">${affix.description}</span>
-                    ${rangeText ? `<span class="fair-play-range-pill" title="ขอบเขต Min-Max">${rangeText}</span>` : ''}
                   </div>
                 </div>
               `;
