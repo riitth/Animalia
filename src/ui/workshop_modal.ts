@@ -1320,7 +1320,7 @@ export function renderEnchantTabHtml(
                   <div class="enchant-milestone-slot-card empty-slot is-compact-slot">
                     <div class="slot-inline-row">
                       <span class="slot-badge unlocked">#${slotIdx + 1}</span>
-                      <span class="slot-empty-inline">✨ ว่าง — กดสลักมนตราด้านขวา</span>
+                      <span class="slot-empty-inline">✨ ว่าง — พร้อมสลักมนตรา</span>
                       <span class="slot-status-pill empty">พร้อม</span>
                     </div>
                   </div>
