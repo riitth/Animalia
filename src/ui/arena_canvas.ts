@@ -154,6 +154,7 @@ export type BeamWaveKind =
   | 'wave'
   | 'pillar'
   | 'volcano'
+  | 'flame_wave'
   | 'tsunami'
   | 'tornado'
   | 'quake_fissure'
@@ -182,6 +183,7 @@ export const ALL_BEAM_WAVE_KINDS: readonly BeamWaveKind[] = [
   'wave',
   'pillar',
   'volcano',
+  'flame_wave',
   'tsunami',
   'tornado',
   'quake_fissure',
@@ -258,7 +260,11 @@ export type SpecialImpactStyle =
   | 'water_splash_pop'
   | 'ice_crystal_shatter'
   | 'shadow_eclipse_claw'
-  | 'solar_halo_burst';
+  | 'solar_halo_burst'
+  | 'flame_armor'
+  | 'water_veil'
+  | 'ocean_cleanse'
+  | 'pollen_bloom';
 
 export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'fang_bite',
@@ -298,6 +304,10 @@ export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'ice_crystal_shatter',
   'shadow_eclipse_claw',
   'solar_halo_burst',
+  'flame_armor',
+  'water_veil',
+  'ocean_cleanse',
+  'pollen_bloom',
 ] as const;
 
 export interface SpecialEffectData {
@@ -1760,6 +1770,64 @@ export class ArenaCanvasController {
       ctx.beginPath();
       ctx.ellipse(bw.x1, footY, bw.width * (1.2 + progress * 0.7), bw.width * 0.3, 0, 0, Math.PI * 2);
       ctx.stroke();
+    } else if (bw.kind === 'flame_wave') {
+      // 🔥 คลื่นเพลิงผลาญทัพ (fire_aoe): กำแพงเปลวเพลิงหยัก 3 ชั้น + ประกายไฟพุ่งกวาดทั้งสนามศัตรู
+      const travel = Math.min(1.08, progress * 1.28);
+      const cx = bw.x0 + (bw.x1 - bw.x0) * travel;
+      const cy = bw.y0 + (bw.y1 - bw.y0) * travel;
+      const dirX = bw.x1 >= bw.x0 ? 1 : -1;
+      const halfSpan = Math.max(58, bw.width * (2.15 + travel * 1.35));
+      const depth = 36 + travel * 28;
+      const tongues = 9;
+      const phase = progress * 18 + bw.seed;
+
+      // 1) ชั้นนอก: กำแพงเปลวเพลิงแดงส้มหยักเป็นลิ้นไฟ
+      ctx.globalAlpha = envelope * 0.78;
+      ctx.fillStyle = bw.color || '#ff3d00';
+      ctx.beginPath();
+      ctx.moveTo(cx - dirX * depth * 0.95, cy - halfSpan);
+      for (let i = 0; i <= tongues; i++) {
+        const t = i / tongues;
+        const py = cy - halfSpan + t * halfSpan * 2;
+        const arch = Math.sin(t * Math.PI);
+        const flick = Math.sin(phase + i * 2.1) * 10;
+        const px = cx + dirX * (arch * depth + (i % 2 === 0 ? 14 : -4) + flick);
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(cx - dirX * depth * 0.95, cy + halfSpan);
+      ctx.quadraticCurveTo(cx - dirX * depth * 0.15, cy, cx - dirX * depth * 0.95, cy - halfSpan);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2) ชั้นกลาง: สันคลื่นไฟสีส้มทองร้อนแรง
+      ctx.globalAlpha = envelope * 0.92;
+      ctx.strokeStyle = bw.secondaryColor || '#ff9100';
+      ctx.lineWidth = 10 + travel * 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - dirX * 12, cy - halfSpan * 0.88);
+      ctx.quadraticCurveTo(cx + dirX * depth * 1.05, cy, cx - dirX * 12, cy + halfSpan * 0.88);
+      ctx.stroke();
+
+      // 3) แกนในสีเหลืองขาว + ประกายไฟปลิวตามแนวคลื่น
+      ctx.globalAlpha = envelope;
+      ctx.strokeStyle = bw.coreColor || '#fff59d';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - dirX * 4, cy - halfSpan * 0.76);
+      ctx.quadraticCurveTo(cx + dirX * depth * 0.92, cy, cx - dirX * 4, cy + halfSpan * 0.76);
+      ctx.stroke();
+
+      for (let e = 0; e < 8; e++) {
+        const et = (e + 0.5) / 8;
+        const ey = cy - halfSpan * 0.85 + et * halfSpan * 1.7 + Math.sin(phase + e * 1.7) * 6;
+        const ex = cx - dirX * (16 + ((e * 19 + progress * 48) % 38));
+        ctx.globalAlpha = envelope * 0.88;
+        ctx.fillStyle = e % 2 === 0 ? '#fff59d' : '#ffab00';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 2.5 + (e % 3) * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (bw.kind === 'tsunami') {
       // คลื่นยักษ์สึนามิม้วนเกลียว 3 ชั้น + ฟองคลื่นขาว
       const travel = Math.min(1.06, progress * 1.25);
@@ -3504,6 +3572,207 @@ export class ArenaCanvasController {
         }
         break;
       }
+      case 'flame_armor': {
+        // 🔥🛡️ เกราะเปลวอัคคี (fire_m2): โดมเกราะไฟสีส้ม-ทองห่อหุ้มตัวผู้ร่าย + ลิ้นไฟลุกโชนรอบวง
+        const baseR = Math.max(30, span * 0.62);
+        const r = baseR * (0.72 + Math.sin(Math.min(1, progress * 1.25) * Math.PI * 0.6) * 0.42);
+        const grad = ctx.createRadialGradient(se.x, se.y, r * 0.2, se.x, se.y, r * 1.15);
+        grad.addColorStop(0, 'rgba(255, 245, 157, 0.12)');
+        grad.addColorStop(0.65, 'rgba(255, 109, 0, 0.34)');
+        grad.addColorStop(1, 'rgba(255, 61, 0, 0)');
+
+        ctx.globalAlpha = envelope * 0.92;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // วงแหวนเกราะเพลิงชั้นนอก-ชั้นใน
+        ctx.strokeStyle = se.color || '#ff3d00';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = se.coreColor || '#fff59d';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r * 0.84, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // ลิ้นไฟ 8 แฉกลุกโชนหมุนรอบเกราะ
+        const tongues = 8;
+        for (let k = 0; k < tongues; k++) {
+          const a = (k / tongues) * Math.PI * 2 + progress * 2.4;
+          const bx = se.x + Math.cos(a) * r;
+          const by = se.y + Math.sin(a) * r;
+          const tipLen = 10 + Math.sin(progress * 14 + k * 1.9) * 5;
+          const tx = se.x + Math.cos(a) * (r + tipLen);
+          const ty = se.y + Math.sin(a) * (r + tipLen) - 4;
+          const perpX = -Math.sin(a) * 5;
+          const perpY = Math.cos(a) * 5;
+
+          ctx.globalAlpha = envelope * 0.9;
+          ctx.fillStyle = k % 2 === 0 ? '#ff9100' : '#ff3d00';
+          ctx.beginPath();
+          ctx.moveTo(bx - perpX, by - perpY);
+          ctx.lineTo(tx, ty);
+          ctx.lineTo(bx + perpX, by + perpY);
+          ctx.closePath();
+          ctx.fill();
+        }
+        break;
+      }
+      case 'water_veil': {
+        // 💧✨ ม่านน้ำชำระล้าง (water_m2): โดมม่านน้ำใสเรืองแสง + คลื่นกระเพื่อม + ฟองละอองชำระล้างลอยขึ้นรอบตัวผู้ร่าย
+        const baseR = Math.max(30, span * 0.64);
+        const r = baseR * (0.76 + Math.sin(Math.min(1, progress * 1.2) * Math.PI * 0.6) * 0.34);
+        const grad = ctx.createRadialGradient(se.x, se.y, r * 0.18, se.x, se.y, r * 1.12);
+        grad.addColorStop(0, 'rgba(224, 247, 250, 0.14)');
+        grad.addColorStop(0.68, 'rgba(79, 195, 247, 0.32)');
+        grad.addColorStop(1, 'rgba(2, 136, 209, 0)');
+
+        ctx.globalAlpha = envelope * 0.92;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r * 1.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // วงม่านน้ำชั้นนอก-ชั้นใน
+        ctx.strokeStyle = se.secondaryColor || '#4fc3f7';
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = se.coreColor || '#e0f7fa';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r * 0.82, progress * Math.PI, progress * Math.PI + Math.PI * 1.45);
+        ctx.stroke();
+
+        // ฟองน้ำชำระล้างลอยขึ้นรอบตัว
+        for (let b = 0; b < 7; b++) {
+          const angle = (b / 7) * Math.PI * 2 + progress * 1.4;
+          const bx = se.x + Math.cos(angle) * r * (0.45 + (b % 3) * 0.22);
+          const by = se.y + Math.sin(angle) * r * 0.55 - progress * 24;
+          const br = 3 + (b % 3) * 1.4;
+          ctx.globalAlpha = envelope * 0.9;
+          ctx.strokeStyle = '#e0f7fa';
+          ctx.fillStyle = 'rgba(128, 222, 234, 0.45)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        break;
+      }
+      case 'ocean_cleanse': {
+        // 🌊💧 คลื่นสมุทรชำระล้าง (water_aoe): วงคลื่นสมุทรขยายใต้เท้า + ริ้วสายน้ำเกลียวคู่ + ละอองฟื้นฟูสว่างรอบเพื่อนร่วมทีม
+        const footY = se.y + Math.max(24, se.height * 0.36);
+        const ringRx = Math.max(32, span * (0.65 + progress * 0.85));
+        const ringRy = ringRx * 0.3;
+
+        // วงคลื่นสมุทรขยายออกที่พื้น 2 ชั้น
+        ctx.globalAlpha = envelope * 0.88;
+        ctx.strokeStyle = se.color || '#00acc1';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(se.x, footY, ringRx, ringRy, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = envelope * 0.95;
+        ctx.strokeStyle = se.coreColor || '#e0f7fa';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(se.x, footY, ringRx * 0.72, ringRy * 0.72, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // ริ้วสายน้ำชำระล้างเกลียวคู่หมุนพวยพุ่งขึ้น
+        const riseH = Math.max(58, se.height * 0.85);
+        for (let strand = 0; strand < 2; strand++) {
+          const offset = strand * Math.PI;
+          ctx.globalAlpha = envelope * 0.86;
+          ctx.strokeStyle = strand === 0 ? (se.secondaryColor || '#80deea') : (se.coreColor || '#e0f7fa');
+          ctx.lineWidth = strand === 0 ? 3.5 : 2.2;
+          ctx.beginPath();
+          for (let s = 0; s <= 12; s++) {
+            const t = s / 12;
+            const sy = footY - t * riseH * Math.min(1, progress * 1.35);
+            const sx = se.x + Math.sin(t * Math.PI * 2.4 + progress * 7 + offset) * (span * 0.48 * (1 - t * 0.35));
+            if (s === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+
+        // ประกายหยดน้ำชำระล้างสีฟ้า-ขาว
+        for (let d = 0; d < 6; d++) {
+          const dt = (d + 0.5) / 6;
+          const dx = se.x + Math.cos(dt * Math.PI * 2 + progress * 3.5) * span * 0.55;
+          const dy = footY - (0.2 + dt * 0.75) * riseH * progress;
+          ctx.globalAlpha = envelope * 0.95;
+          ctx.fillStyle = d % 2 === 0 ? '#e0f7fa' : '#4dd0e1';
+          ctx.beginPath();
+          ctx.arc(dx, dy, 2.4 + (d % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
+      case 'pollen_bloom': {
+        // 🌿✨ ละอองเกสรฟื้นไพร (plant_aoe): วงแสงพฤกษา + กลีบใบไม้เขียวอ่อน + ละอองเกสรสีทองลอยฟื้นฟูรอบเพื่อนร่วมทีม
+        const footY = se.y + Math.max(22, se.height * 0.34);
+        const r = Math.max(28, span * (0.62 + progress * 0.55));
+
+        // วงแสงสีเขียว-ทองอ่อนใต้เท้า
+        const grad = ctx.createRadialGradient(se.x, se.y, r * 0.15, se.x, se.y, r * 1.15);
+        grad.addColorStop(0, 'rgba(255, 245, 157, 0.22)');
+        grad.addColorStop(0.6, 'rgba(174, 213, 129, 0.26)');
+        grad.addColorStop(1, 'rgba(85, 139, 47, 0)');
+        ctx.globalAlpha = envelope * 0.9;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = envelope * 0.85;
+        ctx.strokeStyle = se.secondaryColor || '#aed581';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.ellipse(se.x, footY, r * 0.95, r * 0.28, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // กลีบใบไม้เขียวอ่อน 5 ใบหมุนลอยขึ้น
+        const riseH = Math.max(54, se.height * 0.8);
+        for (let l = 0; l < 5; l++) {
+          const a = (l / 5) * Math.PI * 2 + progress * 2.6;
+          const lx = se.x + Math.cos(a) * (span * 0.52);
+          const ly = footY - (0.15 + ((l * 0.19 + progress * 0.85) % 0.85)) * riseH;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(a + progress * 2);
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.fillStyle = l % 2 === 0 ? '#aed581' : '#7cb342';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 6.5, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // ละอองเกสรสีทองเรืองแสง 9 เม็ดลอยฟุ้ง
+        for (let p = 0; p < 9; p++) {
+          const pa = (p / 9) * Math.PI * 2 + progress * 1.8;
+          const px = se.x + Math.cos(pa) * (r * (0.35 + (p % 3) * 0.24));
+          const py = footY - (0.1 + ((p * 0.13 + progress * 0.9) % 0.9)) * riseH;
+          ctx.globalAlpha = envelope * 0.95;
+          ctx.fillStyle = p % 2 === 0 ? '#fff59d' : '#dce775';
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2 + (p % 3) * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
     }
 
     ctx.restore();
@@ -3914,16 +4183,16 @@ export class ArenaCanvasController {
             ? 'wave'
             : 'beam');
     const duration = Math.max(0.16, (options.durationMs ?? 360) / 1000);
-    const width = options.width ?? (kind === 'pillar' ? 34 : kind === 'wave' ? 44 : 18);
+    const width = options.width ?? (kind === 'pillar' ? 34 : kind === 'wave' || kind === 'flame_wave' ? 44 : 18);
 
-    if (kind === 'wave' && resolvedDefs.length > 1) {
+    if ((kind === 'wave' || kind === 'flame_wave') && resolvedDefs.length > 1) {
       const avgX = resolvedDefs.reduce((s, d) => s + d.x, 0) / resolvedDefs.length;
       const avgY = resolvedDefs.reduce((s, d) => s + d.y, 0) / resolvedDefs.length;
       const minY = Math.min(...resolvedDefs.map(d => d.y));
       const maxY = Math.max(...resolvedDefs.map(d => d.y));
       const bw = this.allocBeamWave();
       if (bw) {
-        bw.kind = 'wave';
+        bw.kind = kind;
         bw.x0 = att.x;
         bw.y0 = att.y;
         bw.x1 = avgX;

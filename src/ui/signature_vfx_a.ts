@@ -611,5 +611,61 @@ export const A_SIGNATURE_VFX_MAP: Record<string, SignatureVfxProfile> = {
       { kind: 'buff_wave', delayMs: 190, fxType: 'heal' },
     ],
   },
+  // ===== ⚙️ METAL RANK A (5) =====
+  oryx: {
+    heroId: 'oryx',
+    rarity: 'A',
+    accentColor: '#607d8b',
+    glowColor: '#fbbf24',
+    phases: [
+      { kind: 'rune_sigil', delayMs: 0, on: 'caster', scale: 1.0 },
+      { kind: 'projectile_volley', delayMs: 85, style: 'steel_spear', count: 2 },
+      { kind: 'special_impact', delayMs: 190, style: 'metal_xslash', on: 'targets' },
+    ],
+  },
+  sturgeon: {
+    heroId: 'sturgeon',
+    rarity: 'A',
+    accentColor: '#546e7a',
+    glowColor: '#e2e8f0',
+    phases: [
+      { kind: 'rune_sigil', delayMs: 0, on: 'caster', scale: 1.05 },
+      { kind: 'special_impact', delayMs: 90, style: 'iron_body_forge', on: 'caster' },
+      { kind: 'buff_wave', delayMs: 185, fxType: 'shield' },
+    ],
+  },
+  barracuda: {
+    heroId: 'barracuda',
+    rarity: 'A',
+    accentColor: '#94a3b8',
+    glowColor: '#f8fafc',
+    phases: [
+      { kind: 'slash_flurry', delayMs: 0, hits: 3, intervalMs: 65, heavy: false },
+      { kind: 'special_impact', delayMs: 120, style: 'fang_bite', on: 'targets' },
+      { kind: 'special_impact', delayMs: 210, style: 'metal_xslash', on: 'targets' },
+    ],
+  },
+  archerfish: {
+    heroId: 'archerfish',
+    rarity: 'A',
+    accentColor: '#64748b',
+    glowColor: '#bae6fd',
+    phases: [
+      { kind: 'rune_sigil', delayMs: 0, on: 'targets', scale: 1.0 },
+      { kind: 'projectile_volley', delayMs: 80, style: 'steel_spear', count: 3 },
+      { kind: 'debuff_sigil', delayMs: 200, fxType: 'debuff' },
+    ],
+  },
+  beaver: {
+    heroId: 'beaver',
+    rarity: 'A',
+    accentColor: '#78909c',
+    glowColor: '#fde68a',
+    phases: [
+      { kind: 'rune_sigil', delayMs: 0, on: 'caster', scale: 1.05 },
+      { kind: 'special_impact', delayMs: 95, style: 'fortress_bastion_wall', on: 'caster' },
+      { kind: 'buff_wave', delayMs: 195, fxType: 'heal' },
+    ],
+  },
 };
 

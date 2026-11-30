@@ -997,6 +997,30 @@
     height: 64px;
   }
 
+  /* Chapter Boss & Boss Rush Titan Scaling on Smartphone Portrait */
+  .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
+    min-width: 128px;
+    max-width: none;
+  }
+  .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 132px;
+    height: 132px;
+  }
+  .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-emoji {
+    font-size: 3.4rem;
+  }
+  .arena-unit-box.side-enemy.is-boss-rush-titan {
+    min-width: 158px;
+    max-width: none;
+  }
+  .arena-unit-box.side-enemy.is-boss-rush-titan .unit-sprite-frame.has-pixel-sprite {
+    width: 162px;
+    height: 162px;
+  }
+  .arena-unit-box.side-enemy.is-boss-rush-titan .unit-sprite-emoji {
+    font-size: 4.1rem;
+  }
+
   /* Compact 2v2 Stage on Smartphone */
   .arena-2v2-grid-layout {
     flex-direction: column;
@@ -2688,6 +2712,38 @@ body.is-mobile-landscape .arena-unit-box.unit-size-l .unit-sprite-emoji {
 body.is-mobile-landscape .arena-unit-box.unit-size-l.compact .unit-sprite-frame.has-pixel-sprite {
   width: 76px;
   height: 76px;
+}
+
+/* Chapter Boss & Boss Rush Titan Scaling on Smartphone Landscape */
+body.is-mobile-landscape .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
+  min-width: 132px;
+  max-width: none;
+}
+body.is-mobile-landscape .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 142px;
+  height: 142px;
+}
+body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 134px;
+  height: 134px;
+}
+body.is-mobile-landscape .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-emoji {
+  font-size: 3.6rem;
+}
+body.is-mobile-landscape .arena-unit-box.side-enemy.is-boss-rush-titan {
+  min-width: 156px;
+  max-width: none;
+}
+body.is-mobile-landscape .arena-unit-box.side-enemy.is-boss-rush-titan .unit-sprite-frame.has-pixel-sprite {
+  width: 168px;
+  height: 168px;
+}
+body.is-mobile-landscape .arena-unit-box.side-enemy.is-boss-rush-titan .unit-sprite-emoji {
+  font-size: 4.2rem;
+}
+body.is-mobile-landscape .unit-boss-crown-tag {
+  font-size: 0.52rem;
+  padding: 0 5px;
 }
 
 /* Compact Battle Loading Screen (Fits 100% Centered Within Smartphone Landscape Height) */

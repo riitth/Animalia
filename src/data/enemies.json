@@ -2075,6 +2075,7 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.25,
+      "size": "L",
       "tribe": "mythic"
     },
     {
@@ -2299,6 +2300,7 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.2,
+      "size": "L",
       "tribe": "mythic"
     }
   ]

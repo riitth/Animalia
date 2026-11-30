@@ -716,5 +716,58 @@ export const S_SIGNATURE_VFX_MAP: Record<string, SignatureVfxProfile> = {
       { kind: 'buff_wave', delayMs: 210, fxType: 'heal' },
     ],
   },
+  // ===== ⚙️ METAL RANK S (4) =====
+  sawfish: {
+    heroId: 'sawfish',
+    rarity: 'S',
+    accentColor: '#607d8b',
+    glowColor: '#fbbf24',
+    domainStyle: 'elemental_surge',
+    phases: [
+      { kind: 'domain_burst', delayMs: 0, domainStyle: 'elemental_surge', intensity: 1.15 },
+      { kind: 'projectile_volley', delayMs: 75, style: 'saw_gear', count: 3 },
+      { kind: 'beam_wave', delayMs: 190, waveKind: 'blade_tempest', width: 30 },
+      { kind: 'heavy_crush', delayMs: 290 },
+    ],
+  },
+  secretary_bird: {
+    heroId: 'secretary_bird',
+    rarity: 'S',
+    accentColor: '#94a3b8',
+    glowColor: '#fef08a',
+    domainStyle: 'elemental_surge',
+    phases: [
+      { kind: 'domain_burst', delayMs: 0, domainStyle: 'elemental_surge', intensity: 1.1 },
+      { kind: 'special_impact', delayMs: 80, style: 'sweep_kick_arc', on: 'targets' },
+      { kind: 'slash_flurry', delayMs: 170, hits: 3, intervalMs: 65, heavy: true },
+      { kind: 'special_impact', delayMs: 290, style: 'metal_xslash', on: 'targets' },
+    ],
+  },
+  shoebill: {
+    heroId: 'shoebill',
+    rarity: 'S',
+    accentColor: '#546e7a',
+    glowColor: '#e2e8f0',
+    domainStyle: 'fortress_quake',
+    phases: [
+      { kind: 'domain_burst', delayMs: 0, domainStyle: 'fortress_quake', intensity: 1.1 },
+      { kind: 'beam_wave', delayMs: 90, waveKind: 'anvil_crush', width: 30 },
+      { kind: 'heavy_crush', delayMs: 210 },
+      { kind: 'debuff_sigil', delayMs: 290, fxType: 'stun' },
+    ],
+  },
+  albatross: {
+    heroId: 'albatross',
+    rarity: 'S',
+    accentColor: '#cbd5e1',
+    glowColor: '#ffffff',
+    domainStyle: 'radiant_feathers',
+    phases: [
+      { kind: 'domain_burst', delayMs: 0, domainStyle: 'radiant_feathers', intensity: 1.1 },
+      { kind: 'rune_sigil', delayMs: 75, on: 'caster', scale: 1.25 },
+      { kind: 'buff_wave', delayMs: 185, fxType: 'heal' },
+      { kind: 'buff_wave', delayMs: 280, fxType: 'shield' },
+    ],
+  },
 };
 

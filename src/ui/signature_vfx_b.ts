@@ -559,5 +559,56 @@ export const B_SIGNATURE_VFX_MAP: Record<string, SignatureVfxProfile> = {
       { kind: 'buff_wave', delayMs: 0, fxType: 'buff' },
     ],
   },
+  // ===== ⚙️ METAL RANK B (5) =====
+  mantis_shrimp: {
+    heroId: 'mantis_shrimp',
+    rarity: 'B',
+    accentColor: '#607d8b',
+    glowColor: '#fbbf24',
+    phases: [
+      { kind: 'special_impact', delayMs: 0, style: 'qi_fist', on: 'targets' },
+      { kind: 'heavy_crush', delayMs: 85 },
+    ],
+  },
+  echidna: {
+    heroId: 'echidna',
+    rarity: 'B',
+    accentColor: '#78909c',
+    glowColor: '#e2e8f0',
+    phases: [
+      { kind: 'special_impact', delayMs: 0, style: 'shield_bash', on: 'caster' },
+      { kind: 'buff_wave', delayMs: 90, fxType: 'shield' },
+    ],
+  },
+  shrike: {
+    heroId: 'shrike',
+    rarity: 'B',
+    accentColor: '#64748b',
+    glowColor: '#f8fafc',
+    phases: [
+      { kind: 'slash_flurry', delayMs: 0, hits: 2, intervalMs: 65, heavy: false },
+      { kind: 'special_impact', delayMs: 90, style: 'metal_xslash', on: 'targets' },
+    ],
+  },
+  antlion: {
+    heroId: 'antlion',
+    rarity: 'B',
+    accentColor: '#78716c',
+    glowColor: '#fcd34d',
+    phases: [
+      { kind: 'special_impact', delayMs: 0, style: 'sinkhole_trap', on: 'targets' },
+      { kind: 'special_impact', delayMs: 95, style: 'fang_bite', on: 'targets' },
+    ],
+  },
+  weaver_bird: {
+    heroId: 'weaver_bird',
+    rarity: 'B',
+    accentColor: '#94a3b8',
+    glowColor: '#fef3c7',
+    phases: [
+      { kind: 'buff_wave', delayMs: 0, fxType: 'heal' },
+      { kind: 'buff_wave', delayMs: 90, fxType: 'shield' },
+    ],
+  },
 };
 

@@ -5253,6 +5253,69 @@ body.is-mobile-landscape .arena-unit-box.side-enemy.is-ko .ko-skull-stamp {
 .sl-flame.f2 { left: 46%; font-size: 0.94rem; animation-delay: 0.42s; }
 .sl-flame.f3 { right: 16%; font-size: 0.78rem; animation-delay: 0.84s; }
 
+/* --- 8b. Fire Skin (เกราะเปลวอัคคี): Glowing Protective Flame Aura --- */
+.sl-fire-skin-ring {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 145, 0, 0.82);
+  background: radial-gradient(circle, rgba(255, 245, 157, 0.06) 45%, rgba(255, 61, 0, 0.24) 100%);
+  box-shadow:
+    0 0 12px rgba(255, 109, 0, 0.65),
+    inset 0 0 10px rgba(255, 213, 79, 0.42);
+  animation: slFireSkinPulse 1.6s ease-in-out infinite;
+}
+
+.sl-fire-skin-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9c4 0%, #ff9100 65%, #ff3d00 100%);
+  box-shadow: 0 0 7px rgba(255, 145, 0, 0.95);
+  animation: slRiseFade 1.35s ease-out infinite;
+}
+
+.sl-fire-skin-spark.s1 { bottom: 14%; left: 12%; animation-delay: 0s; }
+.sl-fire-skin-spark.s2 { bottom: 22%; right: 10%; width: 7px; height: 7px; animation-delay: 0.45s; }
+.sl-fire-skin-spark.s3 { bottom: 10%; left: 48%; width: 5px; height: 5px; animation-delay: 0.9s; }
+
+@keyframes slFireSkinPulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+/* --- 8c. Ice Skin (เกราะเหมันต์): Shimmering Frost Barrier Aura --- */
+.sl-ice-skin-ring {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 2px solid rgba(125, 211, 252, 0.88);
+  background: radial-gradient(circle, rgba(224, 242, 254, 0.08) 45%, rgba(14, 165, 233, 0.24) 100%);
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 0.62),
+    inset 0 0 10px rgba(224, 242, 254, 0.48);
+  animation: slFireSkinPulse 1.85s ease-in-out infinite;
+}
+
+.sl-ice-skin-crystal {
+  position: absolute;
+  font-size: 0.72rem;
+  color: #e0f2fe;
+  text-shadow: 0 0 7px rgba(56, 189, 248, 0.95);
+  animation: slPulseBadge 1.5s ease-in-out infinite;
+}
+
+.sl-ice-skin-crystal.c1 { top: 10%; left: 10%; animation-delay: 0s; }
+.sl-ice-skin-crystal.c2 { top: 20%; right: 8%; font-size: 0.66rem; animation-delay: 0.5s; }
+.sl-ice-skin-crystal.c3 { bottom: 14%; left: 14%; font-size: 0.68rem; animation-delay: 1s; }
+
 /* --- 9. Poison (พิษ): Rising Toxic Bubbles --- */
 .sl-bubble {
   position: absolute;
@@ -8183,20 +8246,111 @@ body.is-mobile-landscape .tower-floor-card {
 }
 
 /* ==========================================================================
-   🔥 Boss Rush (มหกรรมล่าบอส) + Giant Titan Boss Arena Scaling
+   🔥 Chapter Bosses (บอสประจำบท 1-10..10-10) & Boss Rush Giant Titan Scaling
+   Uses real sprite-frame width/height (not transform: scale) so ground alignment,
+   overhead HP/SP HUD, cast-lift, lunge, and CC body animations stay rock-solid.
    ========================================================================== */
-.battle-arena-stage.is-boss-rush-stage .arena-unit-box.is-boss-rush-titan .unit-overhead-bar-wrap {
-  margin-bottom: 22px;
+
+.unit-boss-crown-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 1px 7px;
+  margin-bottom: 2px;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #fef3c7;
+  background: linear-gradient(135deg, rgba(153, 27, 27, 0.92) 0%, rgba(180, 83, 9, 0.92) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.85);
+  box-shadow: 0 2px 6px rgba(127, 29, 29, 0.45);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
-.battle-arena-stage.is-boss-rush-stage .arena-unit-box.is-boss-rush-titan .unit-sprite-frame {
-  transform: scale(1.42);
+.unit-boss-crown-tag.is-titan {
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.96) 0%, rgba(220, 38, 38, 0.94) 55%, rgba(217, 119, 6, 0.95) 100%);
+  border-color: #fde047;
+  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.55);
+}
+
+/* Chapter Boss (บอสประจำบท 1-10 ถึง 10-10) — Larger than Size L (154px) */
+.arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
+  min-width: 196px;
+  z-index: 8;
+}
+
+.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
+  transform: scale(1);
   transform-origin: bottom center;
-  filter: drop-shadow(0 12px 24px rgba(220, 38, 38, 0.48));
+  min-width: 186px;
 }
 
-.battle-arena-stage.is-boss-rush-stage .arena-unit-box.is-boss-rush-titan.is-lunging .unit-sprite-frame {
-  transform: scale(1.48);
+.arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 216px;
+  height: 216px;
+}
+
+.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 204px;
+  height: 204px;
+}
+
+.arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-emoji {
+  font-size: 5.4rem;
+}
+
+.arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-overhead-bar-wrap {
+  max-width: 196px;
+}
+
+.arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-img {
+  filter: drop-shadow(0 8px 16px rgba(185, 28, 28, 0.42)) drop-shadow(0 5px 9px rgba(0, 0, 0, 0.72));
+}
+
+.arena-unit-box.side-enemy.is-stage-boss:not(.is-backup).has-pixel-sprite .unit-sprite-frame::after {
+  width: 112%;
+  height: 28px;
+  bottom: -5px;
+}
+
+/* Boss Rush World Titan (บอสยักษ์อมตะยืนเดี่ยวปะทะ 3 ตัว) — Colossal Titan Scale */
+.arena-unit-box.side-enemy.is-boss-rush-titan {
+  min-width: 236px;
+  z-index: 9;
+}
+
+.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-enemy.is-boss-rush-titan {
+  transform: scale(1);
+  transform-origin: bottom center;
+  min-width: 236px;
+}
+
+.arena-unit-box.side-enemy.is-boss-rush-titan .unit-sprite-frame.has-pixel-sprite {
+  width: 260px;
+  height: 260px;
+}
+
+.arena-unit-box.side-enemy.is-boss-rush-titan .unit-sprite-emoji {
+  font-size: 6.2rem;
+}
+
+.arena-unit-box.side-enemy.is-boss-rush-titan .unit-overhead-bar-wrap {
+  max-width: 224px;
+  margin-bottom: 4px;
+}
+
+.arena-unit-box.side-enemy.is-boss-rush-titan .unit-sprite-img {
+  filter: drop-shadow(0 12px 22px rgba(220, 38, 38, 0.52)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.78));
+}
+
+.arena-unit-box.side-enemy.is-boss-rush-titan.has-pixel-sprite .unit-sprite-frame::after {
+  width: 118%;
+  height: 34px;
+  bottom: -6px;
+  filter: blur(5px);
 }
 
 .boss-rush-live-banner {
@@ -8218,12 +8372,36 @@ body.is-mobile-landscape .tower-floor-card {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
-@media (max-width: 900px), (max-height: 540px) {
-  .battle-arena-stage.is-boss-rush-stage .arena-unit-box.is-boss-rush-titan .unit-sprite-frame {
-    transform: scale(1.26);
+/* Tablet / iPad & Shorter Desktop Viewports */
+@media (max-width: 1024px) {
+  .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
+    min-width: 174px;
   }
-  .battle-arena-stage.is-boss-rush-stage .arena-unit-box.is-boss-rush-titan .unit-overhead-bar-wrap {
-    margin-bottom: 14px;
+  .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 192px;
+    height: 192px;
+  }
+  .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 182px;
+    height: 182px;
+  }
+  .arena-unit-box.side-enemy.is-boss-rush-titan {
+    min-width: 212px;
+  }
+  .arena-unit-box.side-enemy.is-boss-rush-titan .unit-sprite-frame.has-pixel-sprite {
+    width: 232px;
+    height: 232px;
+  }
+}
+
+@media (max-height: 540px) {
+  .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 152px;
+    height: 152px;
+  }
+  .arena-unit-box.side-enemy.is-boss-rush-titan .unit-sprite-frame.has-pixel-sprite {
+    width: 178px;
+    height: 178px;
   }
 }
 

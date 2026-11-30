@@ -86,6 +86,7 @@ export interface BattleFighterViewData {
   isKo: boolean;
   isActive: boolean; // Currently active in turn or deployed on field
   isBackup?: boolean; // Is backup fighter (for 1v1 tag relay)
+  isStageBoss?: boolean; // True for Chapter Bosses (1-10..10-10) & Boss Rush Titans
   side: CombatSide;
   pos?: GridCoord;
   roleAffinityActive?: boolean;
@@ -2027,6 +2028,7 @@ export function renderArenaUnitHtml(
     isTargeted?: boolean;
     isActiveTurn?: boolean;
     isCompact?: boolean;
+    isStageBoss?: boolean;
     isBossRushTitan?: boolean;
     gridRow?: GridRow;
   } = {}
@@ -2036,22 +2038,25 @@ export function renderArenaUnitHtml(
   const elemIcon = el?.icon || '✨';
   const elemColor = el?.color || '#ffd54f';
 
-  const isTitanBoss = Boolean(opts.isBossRushTitan || f.maxHp >= 99_999_999);
+  const isPlayer = f.side === 'A';
+  const isBackupUnit = Boolean(opts.isBackup || f.isBackup);
+  const isTitanBoss = Boolean((opts.isBossRushTitan || f.maxHp >= 99_999_999) && !isPlayer);
+  const isStageBoss = Boolean((opts.isStageBoss || f.isStageBoss) && !isPlayer && !isBackupUnit && !isTitanBoss);
   const hpPct = isTitanBoss ? 100 : Math.max(0, Math.min(100, Math.round((f.hp / Math.max(1, f.maxHp)) * 100)));
   const spPct = Math.max(0, Math.min(100, Math.round((f.sp / Math.max(1, f.maxSp)) * 100)));
   const shieldPct = Math.max(0, Math.min(100, Math.round((f.shield / Math.max(1, f.maxHp)) * 100)));
   const hpColor = hpPct > 50 ? '#4caf50' : hpPct > 20 ? '#ffa726' : '#ef5350';
 
-  const isPlayer = f.side === 'A';
   const sideClass = isPlayer ? 'side-player' : 'side-enemy';
   const spriteSet = getPetSpriteSet(f.id);
   const hasSprite = Boolean(spriteSet);
   const spriteClass = hasSprite ? 'has-pixel-sprite' : '';
   const activeTurnClass = opts.isActiveTurn ? 'active-turn' : '';
-  const backupClass = opts.isBackup || f.isBackup ? 'is-backup' : '';
+  const backupClass = isBackupUnit ? 'is-backup' : '';
   const koClass = f.isKo ? 'is-ko' : '';
   const compactClass = opts.isCompact ? 'compact' : '';
-  const titanClass = isTitanBoss && !isPlayer ? 'is-boss-rush-titan' : '';
+  const stageBossClass = isStageBoss ? 'is-stage-boss' : '';
+  const titanClass = isTitanBoss ? 'is-boss-rush-titan' : '';
   const enragedClass = (f.effects || []).some(e => e.type === 'campaign_enrage') ? 'is-enraged' : '';
   const overheadEffectsHtml = renderOverheadEffectsHtml(f.effects);
   const statusVisuals = resolvePersistentStatusVisuals(f.effects, f.isKo);
@@ -2059,7 +2064,7 @@ export function renderArenaUnitHtml(
 
   return `
     <div 
-      class="arena-unit-box ${sideClass} ${spriteClass} ${activeTurnClass} ${backupClass} ${koClass} ${compactClass} ${titanClass} ${enragedClass} unit-size-${(f.size || 'M').toLowerCase()}"
+      class="arena-unit-box ${sideClass} ${spriteClass} ${activeTurnClass} ${backupClass} ${koClass} ${compactClass} ${stageBossClass} ${titanClass} ${enragedClass} unit-size-${(f.size || 'M').toLowerCase()}"
       id="${opts.isBackup ? `box-unit-${f.side}-backup` : `box-unit-${f.side}`}"
       data-fighter-id="${f.id}"
       data-side="${f.side}"
@@ -2074,6 +2079,13 @@ export function renderArenaUnitHtml(
       
       <!-- Overhead Status, Level Circle & Floating HP/SP Bars Above Character -->
       <div class="unit-overhead-bar-wrap">
+        ${
+          isTitanBoss
+            ? '<div class="unit-boss-crown-tag is-titan">🔥 TITAN BOSS</div>'
+            : isStageBoss
+            ? '<div class="unit-boss-crown-tag">👑 BOSS</div>'
+            : ''
+        }
         <div class="unit-overhead-effects" id="overhead-effects-${f.side}${opts.isBackup ? '-backup' : ''}">${overheadEffectsHtml}</div>
         <div class="unit-overhead-hud-row">
           <span class="unit-overhead-lv-circle" title="เลเวล ${unitLv}">${unitLv}</span>
@@ -4370,16 +4382,16 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   // === 🔥 Fire (5) ===
   fire_s: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, renderProjectileStyle: 'fireball' },
   fire_m1: { archetype: 'melee_rush', specialImpact: 'fang_bite', colorOverride: { primary: '#ff3d00', secondary: '#ffab00', glow: '#fff59d' } },
-  fire_m2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 2, renderProjectileStyle: 'fireball' },
+  fire_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'flame_armor', colorOverride: { primary: '#ff3d00', secondary: '#ff9100', glow: '#fff59d' } },
   fire_l: { archetype: 'beam_wave', beamKind: 'volcano', renderBeamKind: 'volcano' },
-  fire_aoe: { archetype: 'beam_wave', beamKind: 'wave' },
+  fire_aoe: { archetype: 'beam_wave', beamKind: 'flame_wave', renderBeamKind: 'flame_wave' },
 
   // === 💧 Water (5) ===
   water_s: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 2, renderProjectileStyle: 'water_droplet' },
   water_m1: { archetype: 'beam_wave', beamKind: 'wave' },
-  water_m2: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'wave' },
+  water_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'water_veil', colorOverride: { primary: '#0288d1', secondary: '#4fc3f7', glow: '#e0f7fa' } },
   water_l: { archetype: 'beam_wave', beamKind: 'wave', renderBeamKind: 'tsunami' },
-  water_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'tsunami' },
+  water_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'ocean_cleanse', colorOverride: { primary: '#00acc1', secondary: '#80deea', glow: '#e0f7fa' } },
 
   // === 🌪️ Wind (5 - โทนสีเทาเงินสำหรับใบมีดลมและพายุ) ===
   wind_s: { archetype: 'projectile', projectileStyle: 'crescent_blade', projectileCount: 2, renderProjectileStyle: 'crescent_blade' },
@@ -4414,7 +4426,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   plant_m1: { archetype: 'beam_wave', beamKind: 'vine_snare', renderBeamKind: 'vine_snare' },
   plant_m2: { archetype: 'projectile', projectileStyle: 'leaf_petal', projectileCount: 2, renderProjectileStyle: 'leaf_petal' },
   plant_l: { archetype: 'beam_wave', beamKind: 'vine_snare', renderBeamKind: 'vine_snare' },
-  plant_aoe: { archetype: 'support_aura', hitCount: 0, renderProjectileStyle: 'leaf_petal', colorOverride: { primary: '#558b2f', secondary: '#aed581', glow: '#fff59d' } },
+  plant_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'pollen_bloom', colorOverride: { primary: '#558b2f', secondary: '#aed581', glow: '#fff59d' } },
 
   // === ☠️ Poison (5) ===
   poison_s: { archetype: 'projectile', projectileStyle: 'poison_needle', projectileCount: 3, renderProjectileStyle: 'poison_needle' },
@@ -4435,7 +4447,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   light_m1: { archetype: 'beam_wave', beamKind: 'holy_judgement', renderBeamKind: 'holy_judgement' },
   light_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
   light_l: { archetype: 'beam_wave', beamKind: 'beam', renderBeamKind: 'holy_judgement' },
-  light_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'holy_judgement' },
+  light_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'holy_judgement', specialImpact: 'solar_halo_burst', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
 
   // === 🔮 Psychic (5 — แยกคลื่นพลังจิตไม่ซ้ำกัน) ===
   psychic_s: { archetype: 'projectile', projectileStyle: 'spirit_pulse', projectileCount: 2, renderProjectileStyle: 'spirit_pulse' },
@@ -4447,7 +4459,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   // === ⚙️ Metal (5) ===
   metal_s: { archetype: 'multi_strike', hitCount: 2, colorOverride: { primary: '#607d8b', secondary: '#e2e8f0', glow: '#fbbf24' } },
   metal_m1: { archetype: 'heavy_impact', beamKind: 'anvil_crush', renderBeamKind: 'anvil_crush', colorOverride: { primary: '#546e7a', secondary: '#e2e8f0', glow: '#fbbf24' } },
-  metal_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#78909c', secondary: '#e2e8f0', glow: '#fbbf24' } },
+  metal_m2: { archetype: 'heavy_impact', specialImpact: 'shield_bash', colorOverride: { primary: '#78909c', secondary: '#e2e8f0', glow: '#fbbf24' } },
   metal_l: { archetype: 'projectile', projectileStyle: 'steel_spear', projectileCount: 2, renderProjectileStyle: 'steel_spear', renderBeamKind: 'anvil_crush', colorOverride: { primary: '#455a64', secondary: '#f1f5f9', glow: '#fbbf24' } },
   metal_aoe: { archetype: 'projectile', projectileStyle: 'saw_gear', projectileCount: 3, renderProjectileStyle: 'saw_gear', renderBeamKind: 'blade_tempest', colorOverride: { primary: '#607d8b', secondary: '#e2e8f0', glow: '#fbbf24' } },
 
@@ -4832,7 +4844,9 @@ export type PersistentStatusKey =
   | 'burn'
   | 'poison'
   | 'bleed'
-  | 'curse';
+  | 'curse'
+  | 'fire_skin'
+  | 'ice_skin';
 
 const PERSISTENT_CC_PRIORITY: readonly PersistentStatusKey[] = [
   'freeze',
@@ -4894,6 +4908,10 @@ function mapEffectTypeToPersistentKey(type: string): PersistentStatusKey | null 
     case 'death_curse':
     case 'curse':
       return 'curse';
+    case 'fire_skin':
+      return 'fire_skin';
+    case 'ice_skin':
+      return 'ice_skin';
     default:
       return null;
   }
@@ -4924,6 +4942,8 @@ export function resolvePersistentStatusVisuals(
   const primaryCc = PERSISTENT_CC_PRIORITY.find(k => activeSet.has(k)) || null;
   const primaryDot = PERSISTENT_DOT_PRIORITY.find(k => activeSet.has(k)) || null;
   const overlayKeys: PersistentStatusKey[] = [];
+  if (activeSet.has('fire_skin')) overlayKeys.push('fire_skin');
+  if (activeSet.has('ice_skin')) overlayKeys.push('ice_skin');
   if (primaryCc) overlayKeys.push(primaryCc);
   if (primaryDot) overlayKeys.push(primaryDot);
 
@@ -5039,6 +5059,24 @@ function renderSingleStatusLoopMarkup(key: PersistentStatusKey): string {
           <span class="sl-wisp w1"></span>
           <span class="sl-wisp w2"></span>
           <span class="sl-wisp w3"></span>
+        </div>
+      `;
+    case 'fire_skin':
+      return `
+        <div class="status-loop-fx status-loop-fire-skin" aria-hidden="true">
+          <div class="sl-fire-skin-ring"></div>
+          <span class="sl-fire-skin-spark s1"></span>
+          <span class="sl-fire-skin-spark s2"></span>
+          <span class="sl-fire-skin-spark s3"></span>
+        </div>
+      `;
+    case 'ice_skin':
+      return `
+        <div class="status-loop-fx status-loop-ice-skin" aria-hidden="true">
+          <div class="sl-ice-skin-ring"></div>
+          <span class="sl-ice-skin-crystal c1">❄</span>
+          <span class="sl-ice-skin-crystal c2">✦</span>
+          <span class="sl-ice-skin-crystal c3">❄</span>
         </div>
       `;
   }

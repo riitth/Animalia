@@ -2773,6 +2773,8 @@ function renderBattleScreen(container: HTMLElement) {
     swapCooldown = currentSnap.teamA.swapCooldown;
   }
 
+  applyStageBossFlagsToEnemies(enemies);
+
   const activeHero =
     party.find(p => p.isActive && !p.isKo) ||
     party.find(p => !p.isKo) ||
@@ -3283,6 +3285,7 @@ function updateArenaUI() {
   if (!session || !currentSnap) return;
 
   const { party, enemies } = adapt1v1BattleData(session, currentSnap);
+  applyStageBossFlagsToEnemies(enemies);
   const activeHero =
     party.find(p => p.isActive && !p.isKo) ||
     party.find(p => !p.isKo) ||
@@ -3414,10 +3417,45 @@ function updateArenaUI() {
   }
 }
 
+/**
+ * ระบุตัวละครบอสประจำบท (ด่าน X-10) และบอสยักษ์ในโหมด Boss Rush
+ * เพื่อให้สนามต่อสู้ขยายสเกลและแสดงป้ายบอสอย่างเหมาะสมเฉพาะตัวบอส (ไม่ขยายลูกสมุน)
+ */
+function applyStageBossFlagsToEnemies(enemies: BattleFighterViewData[]): void {
+  if (!enemies || enemies.length === 0) return;
+
+  if (state.battleSource === 'boss_rush') {
+    for (const en of enemies) {
+      en.isStageBoss = true;
+    }
+    return;
+  }
+
+  if (state.battleSource === 'campaign' && state.activeStageId) {
+    const st = campaignManager.getStage(state.activeStageId);
+    if (st?.isBossStage) {
+      const bossIds = new Set<string>(
+        st.enemies
+          .filter(e => (e.statModifiers?.hpMult ?? 1) > 1)
+          .map(e => e.heroId)
+      );
+      if (bossIds.size === 0 && st.enemies.length > 0) {
+        bossIds.add(st.enemies[st.enemies.length - 1].heroId);
+      }
+      for (const en of enemies) {
+        if (bossIds.has(en.id)) {
+          en.isStageBoss = true;
+        }
+      }
+    }
+  }
+}
+
 function updateArena2v2UI() {
   if (!teamSession) return;
 
   const { party, enemies } = adapt2v2BattleData(teamSession, currentSnap);
+  applyStageBossFlagsToEnemies(enemies);
   const activeHero = party.find(p => !p.isKo) || party[0] || null;
   const snapWinner = currentSnap ? currentSnap.winner : (teamSession.winner === 'DRAW' ? 'draw' : teamSession.winner);
 
@@ -4361,11 +4399,12 @@ async function animateTurnEvent(ev: TurnEvent) {
         await delay(flyMs);
         if (!ev.isMiss) {
           triggerStageShake();
-          if (attBox && defBoxes.length > 0 && beamKind === 'siphon_tether') {
+          if (attBox && defBoxes.length > 0 && beamKind) {
             arenaCanvas.spawnBeamWave(attBox, defBoxes, {
               element: actionElem,
-              kind: 'siphon_tether',
-              durationMs: 320 / speedDiv,
+              kind: beamKind,
+              durationMs: (beamKind === 'siphon_tether' ? 320 : 380) / speedDiv,
+              width: ev.skillTier === 'L' ? 28 : 22,
               colorOverride: vfxProfile.colorOverride,
             });
           }
@@ -4614,7 +4653,18 @@ async function animateTurnEvent(ev: TurnEvent) {
       if (attBox) {
         if (vfxProfile.specialImpact) {
           const isEnemyTargeted = vfxProfile.specialImpact === 'smoke_bomb' || vfxProfile.specialImpact === 'trap_snare' || vfxProfile.specialImpact === 'sinkhole_trap';
-          const impactTargets = isEnemyTargeted && defBoxes.length > 0 ? defBoxes : [attBox];
+          const isAllAlliesSupport =
+            vfxProfile.specialImpact === 'ocean_cleanse' ||
+            (vfxProfile.archetype === 'support_aura' && Boolean(ev.skillId?.endsWith('_aoe')));
+          const allySideClass = attSide === 'A' ? 'side-player' : 'side-enemy';
+          const allyBoxes = isAllAlliesSupport
+            ? Array.from(document.querySelectorAll<HTMLElement>(`.arena-unit-box.${allySideClass}:not(.is-ko):not(.is-backup)`))
+            : [];
+          const impactTargets = isEnemyTargeted && defBoxes.length > 0
+            ? defBoxes
+            : allyBoxes.length > 0
+            ? allyBoxes
+            : [attBox];
           for (const bx of impactTargets) {
             arenaCanvas.spawnSpecialImpact(attBox, bx, {
               style: vfxProfile.specialImpact,
@@ -4626,7 +4676,19 @@ async function animateTurnEvent(ev: TurnEvent) {
         }
         if (supBeam) {
           const isDebuffBeam = supBeam === 'toxic_cloud' || supBeam === 'void_hole' || supBeam === 'vine_snare';
-          const beamTargets = isDebuffBeam && defBoxes.length > 0 ? defBoxes : [attBox];
+          const isAllAlliesBeam =
+            !isDebuffBeam &&
+            vfxProfile.archetype === 'support_aura' &&
+            Boolean(ev.skillId?.endsWith('_aoe'));
+          const allySideClass = attSide === 'A' ? 'side-player' : 'side-enemy';
+          const allyBoxes = isAllAlliesBeam
+            ? Array.from(document.querySelectorAll<HTMLElement>(`.arena-unit-box.${allySideClass}:not(.is-ko):not(.is-backup)`))
+            : [];
+          const beamTargets = isDebuffBeam && defBoxes.length > 0
+            ? defBoxes
+            : allyBoxes.length > 0
+            ? allyBoxes
+            : [attBox];
           arenaCanvas.spawnBeamWave(attBox, beamTargets, {
             element: actionElem,
             kind: supBeam,
