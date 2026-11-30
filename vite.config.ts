@@ -655,6 +655,14 @@ function audioStudioPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [spriteStudioPlugin(), audioStudioPlugin()],
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(rootDir, 'index.html'),
+        guide: path.resolve(rootDir, 'guide.html'),
+      },
+    },
+  },
   server: {
     port: 5173,
     host: true,

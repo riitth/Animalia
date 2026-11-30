@@ -22805,6 +22805,61 @@ body.is-mobile-landscape .exp-zone-sidebar {
   user-select: none;
 }
 
+/* Workshop Set Focus Crafting Pills */
+.craft-focus-set-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(254, 243, 199, 0.55);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+}
+
+.craft-focus-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #92400e;
+}
+
+.craft-focus-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.craft-focus-pill {
+  border: 1.5px solid rgba(180, 145, 98, 0.45);
+  background: #fffdf8;
+  color: #5c4033;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.craft-focus-pill:hover {
+  border-color: #d97706;
+  background: #fef9c3;
+}
+
+.craft-focus-pill.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-color: #b45309;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.28);
+}
+
+.craft-outcome-mini-card.is-set-focused {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+  background: linear-gradient(180deg, #fffbeb 0%, #fffdf8 100%);
+}
+
 @media (max-width: 760px) {
   .sprite-bg-pill span {
     display: none;

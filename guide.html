@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Animalia: Wild Heroes — แนะนำเกม &amp; คู่มือผู้เล่นฉบับสมบูรณ์</title>
+    <meta
+      name="description"
+      content="หน้าเว็บแนะนำเกมและคู่มือผู้เล่น Animalia: Wild Heroes (Balance of Beasts) — แนวคิดเกม บรรยากาศ เนื้อเรื่อง 10 บท ตาราง 12 ธาตุ สัตว์ฮีโร่ 241 ชนิด และคู่มือทุกระบบการเล่น"
+    />
+    <meta name="theme-color" content="#2d5a3d" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Animalia: Wild Heroes — แนะนำเกม &amp; คู่มือผู้เล่น" />
+    <meta
+      property="og:description"
+      content="เกม RPG แฟนตาซีสัตว์ป่าแสนอบอุ่น สะสมสัตว์ฮีโร่ 241 ชนิด ลุยเนื้อเรื่อง 10 บท 8 ดันเจี้ยน หอคอย ล่าบอส และ PvP 3v3"
+    />
+    <meta property="og:image" content="/assets/promo/animalia_banner_16x9_lanna.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Prompt:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/guide/guide.css" />
+  </head>
+  <body>
+    <!-- STICKY TOP NAVBAR -->
+    <header class="guide-navbar" id="top">
+      <div class="guide-container nav-inner">
+        <a href="#top" class="nav-brand">
+          <span class="nav-brand-badge">🦁</span>
+          <span class="nav-brand-text">
+            <strong>ANIMALIA</strong>
+            <small>WILD HEROES • GUIDE</small>
+          </span>
+        </a>
+
+        <button
+          type="button"
+          class="nav-mobile-toggle"
+          id="nav-mobile-toggle"
+          aria-label="เปิดเมนูนำทาง"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+
+        <nav class="nav-links" id="nav-links" aria-label="หมวดหมู่คู่มือเกม">
+          <a href="#concept">แนวคิด &amp; เรื่องราว</a>
+          <a href="#atmosphere">บรรยากาศเกม</a>
+          <a href="#chapters">เนื้อหา 10 บท</a>
+          <a href="#systems">ระบบการเล่น</a>
+          <a href="#roadmap">เริ่มต้นเล่น</a>
+          <a href="/" class="btn-nav-play">🎮 เข้าเล่นเกม</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="hero-bg-wrap">
+        <img
+          src="/assets/promo/animalia_banner_16x9_lanna.jpg"
+          alt="Animalia: Wild Heroes Banner"
+          class="hero-bg-img"
+        />
+        <div class="hero-bg-overlay"></div>
+      </div>
+
+      <div class="guide-container hero-content">
+        <div class="hero-text-col">
+          <div class="hero-studio-pill">🐾 LANNA GAMING STUDIO • COZY TACTICAL CREATURE RPG</div>
+          <h1 class="hero-title">
+            ANIMALIA<br />
+            <span>WILD HEROES</span>
+          </h1>
+          <p class="hero-subtitle">
+            <strong>แอนิมาเลีย: สัตว์โลกฮีโร่ กอบกู้สมดุลโลก</strong> —
+            ออกผจญภัยในโลกแฟนตาซีแสนอบอุ่นที่เหล่าสัตว์โลกและสัตว์ในตำนานกว่า 241 ชนิด
+            ตื่นขึ้นด้วยพลังแห่งธาตุทั้ง 12 เพื่อต่อกรกับ “ราชา Void” และทวงคืนสีสันให้ผืนป่า มหาสมุทร และฟากฟ้า
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="/" class="btn-hero-primary">🎮 เข้าสู่โลกเกมทันที</a>
+            <a href="#systems" class="btn-hero-secondary">📖 ศึกษาระบบการเล่น</a>
+            <a href="#chapters" class="btn-hero-ghost">🗺️ ดูเนื้อเรื่อง 10 บท</a>
+          </div>
+        </div>
+
+        <div class="hero-keyart-col">
+          <div class="hero-keyart-frame" data-lightbox="/assets/intro/title_key_art.webp" data-caption="Animalia: Wild Heroes — ภาพหน้าปกหลัก (Title Key Art)">
+            <img src="/assets/intro/title_key_art.webp" alt="Animalia Key Art" />
+            <span class="zoom-badge">🔍 คลิกดูภาพขยาย</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KEY NUMBERS STRIP -->
+      <div class="guide-container">
+        <div class="hero-stats-strip">
+          <div class="stat-pill">
+            <span class="stat-num">241</span>
+            <span class="stat-lbl">สัตว์ฮีโร่สะสมได้<br /><small>B / A / S / SS</small></span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num">12 + 6</span>
+            <span class="stat-lbl">12 ธาตุหลัก<br /><small>&amp; 6 สายไร้ธาตุ</small></span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num">10 บท</span>
+            <span class="stat-lbl">100 ด่านเนื้อเรื่อง<br /><small>1v1 → 2v2 → 3v3</small></span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num">8 โหมด</span>
+            <span class="stat-lbl">ดันเจี้ยน หอคอย<br /><small>ล่าบอส &amp; PvP 3v3</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <!-- SECTION 1: CONCEPT & PROLOGUE LORE -->
+      <section class="guide-section" id="concept">
+        <div class="guide-container">
+          <div class="section-header">
+            <span class="section-kicker">✨ GAME CONCEPT &amp; STORY</span>
+            <h2>แนวคิดของเกม &amp; ปฐมบทแห่ง Animalia</h2>
+            <p>
+              จุดเริ่มต้นจากความฝันในวัยเด็ก “ถ้าสัตว์ทุกตัวบนโลกนี้กลายเป็นฮีโร่ที่มีพลังวิเศษจะเป็นยังไงนะ?”
+              สู่เกม Turn-Based Tactical RPG ที่ผสมผสานความอบอุ่นแบบนิทานภาพเข้ากับกลยุทธ์การจัดทีมที่ลึกซึ้ง
+            </p>
+          </div>
+
+          <!-- 4 DESIGN PILLARS -->
+          <div class="pillars-grid">
+            <article class="pillar-card">
+              <div class="pillar-icon">🌿</div>
+              <h3>อบอุ่นแบบ Cozy Fantasy</h3>
+              <p>
+                ภาพวาดโทนอบอุ่น สบายตา มีศูนย์พักพิงสัตว์เลี้ยง เมืองหลักที่เต็มไปด้วยชีวิตชีวา และคัตซีนเนื้อเรื่องท้ายบททุกบท
+              </p>
+            </article>
+            <article class="pillar-card">
+              <div class="pillar-icon">🧠</div>
+              <h3>กลยุทธ์ลึกแต่เข้าใจง่าย</h3>
+              <p>
+                ค่อยๆ ไล่ระดับจาก 1v1 เพื่อเรียนรู้พื้นฐาน → 2v2 บนกระดาน 3×3 → 3v3 Squad เต็มรูปแบบ พร้อมระบบ SP และท่าไม้ตายเฉพาะตัว
+              </p>
+            </article>
+            <article class="pillar-card">
+              <div class="pillar-icon">🐾</div>
+              <h3>สัตว์โลก + สัตว์ตำนาน 241 ชนิด</h3>
+              <p>
+                ตั้งแต่นกพัฟฟิน ตัวนิ่ม ปลากระเบน ไปจนถึงพญานาค มังกรฟ้า เฟนริร์ และจิ้งจอกเก้าหาง ทุกตัวมีสกิลและท่าไม้ตายของตัวเอง
+              </p>
+            </article>
+            <article class="pillar-card">
+              <div class="pillar-icon">⚖️</div>
+              <h3>สายฟาร์มก็เก่งได้ทุกตัว</h3>
+              <p>
+                มีระบบอัปดาว ฟาร์มเศษวิญญาณ วิจัยสายพันธุ์ คราฟต์อาวุธ ตีบวก ปลุกมนตรา และเครื่องประดับเซต ให้ปั้นทีมโปรดได้จริง
+              </p>
+            </article>
+          </div>
+
+          <!-- 4-SCENE PROLOGUE STORYBOARD -->
+          <div class="subsection-title">
+            <h3>📖 ปฐมบท 4 ฉาก: จุดเริ่มต้นของการเดินทาง</h3>
+            <span>คลิกที่ภาพเพื่อขยายดูรายละเอียดได้</span>
+          </div>
+
+          <div class="prologue-grid">
+            <article class="prologue-card">
+              <div class="prologue-img-wrap" data-lightbox="/assets/intro/prologue_01_dream.webp" data-caption="ฉากที่ 1: ความฝันในวัยเด็ก — หนังสือสัตว์โลกเปล่งแสงสีทอง">
+                <img src="/assets/intro/prologue_01_dream.webp" alt="ความฝันในวัยเด็ก" loading="lazy" />
+                <span class="step-badge">ฉากที่ 1</span>
+              </div>
+              <div class="prologue-body">
+                <h4>ความฝันในวัยเด็ก</h4>
+                <p>หนังสือสัตว์โลกเล่มเก่าบนโต๊ะไม้สั่นสะเทือน อักขระสีทองลอยขึ้นจากหน้ากระดาษพร้อมแสงสว่างเจิดจ้า</p>
+              </div>
+            </article>
+
+            <article class="prologue-card">
+              <div class="prologue-img-wrap" data-lightbox="/assets/intro/prologue_02_portal.webp" data-caption="ฉากที่ 2: ประตูมิติแห่งหนังสือสัตว์โลก — จิตวิญญาณผู้พิทักษ์เรียกขานผู้ถูกเลือก">
+                <img src="/assets/intro/prologue_02_portal.webp" alt="ประตูมิติแห่งหนังสือสัตว์โลก" loading="lazy" />
+                <span class="step-badge">ฉากที่ 2</span>
+              </div>
+              <div class="prologue-body">
+                <h4>ประตูมิติแห่งหนังสือสัตว์โลก</h4>
+                <p>จิตวิญญาณแห่งหนังสือเปิดประตูมิติแห่งพันธสัญญา พาผู้เล่นข้ามมิติสู่อาณาจักร Animalia</p>
+              </div>
+            </article>
+
+            <article class="prologue-card">
+              <div class="prologue-img-wrap" data-lightbox="/assets/intro/prologue_03_void_king.webp" data-caption="ฉากที่ 3: การรุกรานของราชา Void — ภัยคุกคามแห่งความว่างเปล่า">
+                <img src="/assets/intro/prologue_03_void_king.webp" alt="การรุกรานแห่งราชา Void" loading="lazy" />
+                <span class="step-badge">ฉากที่ 3</span>
+              </div>
+              <div class="prologue-body">
+                <h4>การรุกรานของราชา Void</h4>
+                <p>ราชา Void และกองทัพความว่างเปล่าบุกกลืนกินทุกสีสัน ครอบงำสัตว์เทพผู้พิทักษ์ประจำภูมิภาคให้คลุ้มคลั่ง</p>
+              </div>
+            </article>
+
+            <article class="prologue-card">
+              <div class="prologue-img-wrap" data-lightbox="/assets/intro/prologue_04_summon_heroes.webp" data-caption="ฉากที่ 4: ปลุกพลังสัตว์โลกฮีโร่ — ผสานสายสัมพันธ์เพื่อทวงคืนสมดุล">
+                <img src="/assets/intro/prologue_04_summon_heroes.webp" alt="ปลุกพลังเหล่าสัตว์ฮีโร่" loading="lazy" />
+                <span class="step-badge">ฉากที่ 4</span>
+              </div>
+              <div class="prologue-body">
+                <h4>ปลุกพลังเหล่าสัตว์ฮีโร่</h4>
+                <p>ถึงเวลาที่ “ผู้อัญเชิญ” จะปลุกพลังคู่หูสัตว์ป่า ผสานธาตุและสายสัมพันธ์เพื่อทวงคืนสมดุลของโลก</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: VISUALS & ATMOSPHERE -->
+      <section class="guide-section is-tinted" id="atmosphere">
+        <div class="guide-container">
+          <div class="section-header">
+            <span class="section-kicker">🎨 VISUALS &amp; ATMOSPHERE</span>
+            <h2>ภาพและบรรยากาศภายในเกม</h2>
+            <p>
+              สัมผัสบรรยากาศที่หลากหลาย ตั้งแต่หมู่บ้านพักพิงอันอบอุ่น ป่าฝนโบราณ ก้นบึ้งมหาสมุทร ปล่องภูเขาไฟ
+              ทะเลทรายสุริยคราส ไปจนถึงหอคอยสุญญากาศและลานประลอง Colosseum
+            </p>
+          </div>
+
+          <div class="atmosphere-showcase">
+            <figure class="atmo-card is-featured" data-lightbox="/assets/maps/town_sanctuary_hub.webp" data-caption="เมืองศูนย์กลาง Sanctuary Hub — จุดรวมโรงหลอม ศูนย์ฟักไข่ ตลาด หอคอย และศูนย์พักพิงสัตว์เลี้ยง">
+              <img src="/assets/maps/town_sanctuary_hub.webp" alt="เมืองศูนย์กลาง Sanctuary Hub" loading="lazy" />
+              <figcaption>
+                <span class="atmo-tag">🏡 เมืองหลัก</span>
+                <h4>Sanctuary Town Hub</h4>
+                <p>ศูนย์กลางการผจญภัย เชื่อมต่อศูนย์ฟักไข่ โรงตีเหล็ก ห้องวิจัย ดันเจี้ยน หอคอย และลานประลองในหน้าเดียว</p>
+              </figcaption>
+            </figure>
+
+            <figure class="atmo-card" data-lightbox="/assets/backgrounds/chapter1_primordial_rainforest.webp" data-caption="ป่าฝนต้นกำเนิดวิญญาณ — สมรภูมิบทที่ 1">
+              <img src="/assets/backgrounds/chapter1_primordial_rainforest.webp" alt="ป่าฝนต้นกำเนิดวิญญาณ" loading="lazy" />
+              <figcaption>
+                <span class="atmo-tag">🌿 บทที่ 1</span>
+                <h4>ป่าฝนต้นกำเนิดวิญญาณ</h4>
+              </figcaption>
+            </figure>
+
+            <figure class="atmo-card" data-lightbox="/assets/backgrounds/chapter2_abyssal_ocean.webp" data-caption="ห้วงสมุทรครามไร้ก้นบึ้ง — สมรภูมิบทที่ 2">
+              <img src="/assets/backgrounds/chapter2_abyssal_ocean.webp" alt="ห้วงสมุทรครามไร้ก้นบึ้ง" loading="lazy" />
+              <figcaption>
+                <span class="atmo-tag">🌊 บทที่ 2</span>
+                <h4>ห้วงสมุทรครามไร้ก้นบึ้ง</h4>
+              </figcaption>
+            </figure>
+
+            <figure class="atmo-card" data-lightbox="/assets/backgrounds/chapter3_volcanic_caldera.webp" data-caption="หุบเขาภูเขาไฟอัคนีพิโรธ — สมรภูมิบทที่ 3">
+              <img src="/assets/backgrounds/chapter3_volcanic_caldera.webp" alt="หุบเขาภูเขาไฟอัคนีพิโรธ" loading="lazy" />
+              <figcaption>
+                <span class="atmo-tag">🌋 บทที่ 3</span>
+                <h4>หุบเขาภูเขาไฟอัคนีพิโรธ</h4>
+              </figcaption>
+            </figure>
+
+            <figure class="atmo-card" data-lightbox="/assets/backgrounds/tower_eclipsed_spire.webp" data-caption="หอคอยสุริยคราส (Infinite Tower) — โหมดไต่หอคอยไร้ขีดจำกัด">
+              <img src="/assets/backgrounds/tower_eclipsed_spire.webp" alt="หอคอยสุริยคราส" loading="lazy" />
+              <figcaption>
+                <span class="atmo-tag">🗼 หอคอย</span>
+                <h4>หอคอยสุริยคราส</h4>
+              </figcaption>
+            </figure>
+
+            <figure class="atmo-card" data-lightbox="/assets/backgrounds/pvp_sanctuary_arena.jpg" data-caption="ลานประลอง Colosseum — ศึก PvP 3v3 วัดกลยุทธ์จัดทัพ">
+              <img src="/assets/backgrounds/pvp_sanctuary_arena.jpg" alt="ลานประลอง Colosseum" loading="lazy" />
+              <figcaption>
+                <span class="atmo-tag">⚔️ PvP 3v3</span>
+                <h4>ลานประลอง Colosseum</h4>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: 10 STORY CHAPTERS -->
+      <section class="guide-section" id="chapters">
+        <div class="guide-container">
+          <div class="section-header">
+            <span class="section-kicker">🗺️ CAMPAIGN STORY • 10 CHAPTERS / 100 STAGES</span>
+            <h2>เนื้อหาการผจญภัยทั้ง 10 บท</h2>
+            <p>
+              เดินทางข้าม 10 ภูมิภาคอันยิ่งใหญ่ บทละ 10 ด่าน (รวม 100 ด่าน)
+              ปลดล็อกรูปแบบการต่อสู้และระบบใหม่ๆ ไปทีละขั้น จนถึงศึกตัดสินใจกลางอาณาจักร Void
+            </p>
+          </div>
+
+          <!-- Interactive Chapter Selector & Spotlight -->
+          <div class="chapter-pills-bar" id="chapter-pills-bar" role="tablist" aria-label="เลือกบทเนื้อเรื่อง">
+            <!-- Populated by guide.ts -->
+          </div>
+
+          <div class="chapter-spotlight" id="chapter-spotlight">
+            <!-- Populated by guide.ts -->
+          </div>
+
+          <!-- Compact Progression Overview -->
+          <div class="chapter-roadmap-strip">
+            <div class="cr-step">
+              <span class="cr-badge">บท 1 – 2</span>
+              <strong>โหมด 1v1 &amp; Tag Relay</strong>
+              <p>เรียนรู้พื้นฐาน SP, ธาตุแพ้ทาง และสลับตัวสู้</p>
+            </div>
+            <div class="cr-arrow">➜</div>
+            <div class="cr-step">
+              <span class="cr-badge">บท 3 – 4</span>
+              <strong>ปลดล็อกศึก 2v2 (ด่าน 3-6)</strong>
+              <p>วางแผนแถวหน้า-แถวหลัง คู่หูคอมโบ + ใบคราฟต์ SS</p>
+            </div>
+            <div class="cr-arrow">➜</div>
+            <div class="cr-step">
+              <span class="cr-badge">บท 5 – 8</span>
+              <strong>ปลดล็อก 3v3 SQUAD (ด่าน 5-6)</strong>
+              <p>จัดทีม 3 ตัวเต็มรูปแบบ ผสาน Tank / DPS / Support</p>
+            </div>
+            <div class="cr-arrow">➜</div>
+            <div class="cr-step">
+              <span class="cr-badge">บท 9 – 10</span>
+              <strong>สู่ใจกลางอาณาจักร Void</strong>
+              <p>เผชิญหน้าร่างแยก &amp; ราชา Void ร่างจริงที่ไร้จุดอ่อนธาตุ!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: COMPREHENSIVE GAMEPLAY SYSTEMS GUIDE -->
+      <section class="guide-section is-tinted" id="systems">
+        <div class="guide-container">
+          <div class="section-header">
+            <span class="section-kicker">📚 PLAYER ENCYCLOPEDIA &amp; SYSTEMS GUIDE</span>
+            <h2>คู่มือระบบการเล่นครบทุกหมวดหมู่</h2>
+            <p>
+              เลือกหมวดที่ต้องการศึกษาด้านล่าง — แยกหัวข้อชัดเจนทั้งการต่อสู้ ตาราง 12 ธาตุ การปั้นสัตว์ฮีโร่
+              อุปกรณ์/ตีบวก/มนตรา และโหมดฟาร์มทั้งหมดในเกม
+            </p>
+          </div>
+
+          <!-- SYSTEM CATEGORY TABS -->
+          <div class="sys-tabs-bar" id="sys-tabs-bar" role="tablist" aria-label="หมวดหมู่ระบบเกม">
+            <button type="button" class="sys-tab active" data-sys-tab="combat">⚔️ ระบบต่อสู้ &amp; ยุทธวิธี</button>
+            <button type="button" class="sys-tab" data-sys-tab="elements">🔮 12 ธาตุ &amp; 6 สายไร้ธาตุ</button>
+            <button type="button" class="sys-tab" data-sys-tab="heroes">🐾 สัตว์ฮีโร่ &amp; การพัฒนา</button>
+            <button type="button" class="sys-tab" data-sys-tab="gear">⚒️ อาวุธ ตีบวก &amp; มนตรา</button>
+            <button type="button" class="sys-tab" data-sys-tab="modes">🏰 โหมดทั้งหมด &amp; 8 ดันเจี้ยน</button>
+          </div>
+
+          <!-- PANEL 1: COMBAT & TACTICS -->
+          <div class="sys-panel active" data-sys-panel="combat">
+            <div class="sys-grid-2">
+              <div class="info-card">
+                <div class="info-card-head">
+                  <span class="info-icon">🎯</span>
+                  <div>
+                    <h3>1. รูปแบบสนามรบ &amp; ตำแหน่งยืน 3×3</h3>
+                    <small>วางตำแหน่งให้ถูก ช่วยลดดาเมจและคุมจังหวะทีมได้มหาศาล</small>
+                  </div>
+                </div>
+                <ul class="guide-list">
+                  <li><strong>1v1 / Tag Relay (บท 1–2):</strong> ดวลตัวต่อตัวและสลับตัวสำรองเพื่อแก้ทางธาตุ</li>
+                  <li><strong>2v2 &amp; 3v3 Squad (ตั้งแต่ด่าน 3-6 / 5-6):</strong> จัดทีมลงกระดานแถวหน้า–แถวหลัง</li>
+                  <li><strong>แถวหน้า (Front Row):</strong> เหมาะกับสาย <em>Tank / Bruiser</em> รับแรงปะทะและปกป้องเพื่อน</li>
+                  <li><strong>แถวหลัง (Back Row):</strong> เหมาะกับสาย <em>Striker / Assassin / Supporter</em> ทำดาเมจหรือฮีลจากระยะปลอดภัย</li>
+                </ul>
+              </div>
+
+              <div class="info-card">
+                <div class="info-card-head">
+                  <span class="info-icon">⚡</span>
+                  <div>
+                    <h3>2. ระบบค่า SP &amp; ท่าไม้ตาย Signature</h3>
+                    <small>บริหาร SP ให้ดีระหว่างโจมตีปกติกับสกิล 4 ช่อง</small>
+                  </div>
+                </div>
+                <ul class="guide-list">
+                  <li><strong>โจมตีธรรมดา (Normal Attack):</strong> ไม่เสีย SP และช่วย<strong>ฟื้นฟู SP +6 แต้ม</strong>ทันที</li>
+                  <li><strong>สกิลระดับ S (20–28 SP):</strong> ออกไว ใช้กดดันหรือแปะสถานะต่อเนื่อง</li>
+                  <li><strong>สกิลระดับ M (35–50 SP):</strong> ดาเมจแรงขึ้น หรือสกิลบัฟ/ฮีลหมู่</li>
+                  <li><strong>สกิลระดับ L (55–70 SP):</strong> สกิลใหญ่ปิดฉากหรือโจมตีหมู่รุนแรง</li>
+                  <li><strong>🔥 ท่าไม้ตาย Signature (เกจ 100%):</strong> สัตว์ทุกตัวมีท่าไม้ตายประจำสายพันธุ์พร้อมแอนิเมชันเฉพาะตัว (ครบ 241 ท่า!)</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="roles-showcase">
+              <h4>🛡️ บทบาทหน้าที่ของสัตว์ฮีโร่ (Roles)</h4>
+              <div class="roles-grid">
+                <div class="role-chip">
+                  <strong>⚔️ Striker</strong>
+                  <span>ตัวทำดาเมจหลัก โจมตีรุนแรงทั้งเดี่ยวและหมู่</span>
+                </div>
+                <div class="role-chip">
+                  <strong>🛡️ Tank</strong>
+                  <span>เลือดและเกราะสูง ยืนแถวหน้า ยั่วยุ และกางโล่ให้ทีม</span>
+                </div>
+                <div class="role-chip">
+                  <strong>🗡️ Assassin</strong>
+                  <span>ความเร็วสูง ชิงออกตัวก่อน ล้วงเก็บตัวบางแถวหลัง</span>
+                </div>
+                <div class="role-chip">
+                  <strong>💚 Supporter</strong>
+                  <span>ฟื้นฟู HP ล้างสถานะ เพิ่มพลังโจมตี/ป้องกันให้เพื่อน</span>
+                </div>
+                <div class="role-chip">
+                  <strong>🌀 Controller</strong>
+                  <span>ป่วนจังหวะศัตรูด้วยมึนงง แช่แข็ง เผาไหม้ พิษ หรือลดเกราะ</span>
+                </div>
+                <div class="role-chip">
+                  <strong>🥊 Bruiser</strong>
+                  <span>สมดุลทั้งอึดและตีแรง ยืนแลกได้ยาวในศึกยืดเยื้อ</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 2: 12 ELEMENTS & 6 NEUTRAL BRANCHES -->
+          <div class="sys-panel" data-sys-panel="elements">
+            <div class="elem-explainer-banner">
+              <div>
+                <h3>🔮 ระบบแพ้ทาง 12 ธาตุแบบสมมาตร (คลิกเลือกธาตุเพื่อตรวจสอบ)</h3>
+                <p>
+                  ทุกธาตุจะ<strong>ชนะทาง 3 ธาตุ (+30% ดาเมจ / ×1.30)</strong> และ<strong>แพ้ทาง 3 ธาตุ (-15% ดาเมจ / ×0.85)</strong>
+                  และหากใช้สกิลธาตุเดียวกับตัวสัตว์ จะได้รับ<strong>โบนัสธาตุตรงกัน +20% ดาเมจ</strong> และเพิ่มโอกาสติดสถานะ ×1.2!
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive 12-Element Picker -->
+            <div class="elem-picker-grid" id="elem-picker-grid">
+              <!-- Populated by guide.ts -->
+            </div>
+
+            <div class="elem-detail-card" id="elem-detail-card">
+              <!-- Populated by guide.ts -->
+            </div>
+
+            <!-- 6 Neutral Branches -->
+            <div class="neutral-branches-box">
+              <h4>✨ 6 สายไร้ธาตุ (Neutral Skill Branches) — ไม่แพ้ทางธาตุใดๆ</h4>
+              <p class="neutral-sub">
+                นอกจากสกิล 12 ธาตุแล้ว สัตว์ฮีโร่ยังสามารถเรียนรู้คัมภีร์สกิลไร้ธาตุ 6 สาย เพื่ออุดจุดอ่อนของทีมได้ทุกสถานการณ์:
+              </p>
+              <div class="neutral-grid">
+                <div class="neutral-chip"><strong>🥊 กายภาพ (Physical)</strong><span>โจมตีตรงไปตรงมา ดาเมจเสถียร ไม่ติดต้านทานธาตุ</span></div>
+                <div class="neutral-chip"><strong>🌟 เวทมนตร์ (Magic)</strong><span>พลังเวทบริสุทธิ์ เจาะเกราะกายภาพได้ดี</span></div>
+                <div class="neutral-chip"><strong>🛡️ ป้องกัน (Defense)</strong><span>เสริมโล่ เพิ่ม DEF/RES และยั่วยุดึงการโจมตี</span></div>
+                <div class="neutral-chip"><strong>🩺 แพทย์ (Medical)</strong><span>ฟื้นฟู HP เดี่ยว/หมู่ และชำระล้างดีบัฟ</span></div>
+                <div class="neutral-chip"><strong>⚗️ สนับสนุน (Catalyst)</strong><span>เร่งความเร็ว เพิ่มพลังโจมตี และเติม SP ให้ทีม</span></div>
+                <div class="neutral-chip"><strong>☠️ คำสาป (Curse)</strong><span>ลดเกราะ ลดพลังโจมตี และสะสมดีบัฟกดดันบอส</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 3: HEROES & PROGRESSION -->
+          <div class="sys-panel" data-sys-panel="heroes">
+            <div class="sys-grid-2">
+              <div class="info-card">
+                <div class="info-card-head">
+                  <span class="info-icon">🥚</span>
+                  <div>
+                    <h3>การอัญเชิญ &amp; ระดับความหายาก (241 ตัว)</h3>
+                    <small>สะสมได้ทั้งจากไข่สุ่ม, เศษวิญญาณดันเจี้ยน และรางวัลเนื้อเรื่อง</small>
+                  </div>
+                </div>
+                <div class="rarity-bars">
+                  <div class="r-row"><span class="r-tag r-ss">SS</span><strong>60 ตัว</strong><span>สัตว์เทพและตำนานระดับสูงสุด สเตตัสและไม้ตายโดดเด่น</span></div>
+                  <div class="r-row"><span class="r-tag r-s">S</span><strong>60 ตัว</strong><span>นักล่าและผู้พิทักษ์ระดับสูง ปั้นง่าย ใช้งานได้ยันเอนด์เกม</span></div>
+                  <div class="r-row"><span class="r-tag r-a">A</span><strong>60 ตัว</strong><span>กำลังหลักช่วงต้น–กลางเกม หาง่าย อัปดาวไว</span></div>
+                  <div class="r-row"><span class="r-tag r-b">B</span><strong>61 ตัว</strong><span>คู่หูเริ่มต้น ปลดล็อกโบนัสสมุดภาพและวิจัยสายพันธุ์</span></div>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="info-card-head">
+                  <span class="info-icon">📈</span>
+                  <div>
+                    <h3>5 ช่องทางพัฒนาความเก่งของสัตว์ฮีโร่</h3>
+                    <small>อัปเกรดควบคู่กันเพื่อผ่านด่านยากและไต่หอคอย</small>
+                  </div>
+                </div>
+                <ul class="guide-list">
+                  <li><strong>1. อัปเลเวลด้วยอาหาร:</strong> ฟาร์มอาหารจากด่านเนื้อเรื่องหรือดันเจี้ยนล่าอาหารเพื่อเพิ่มค่าพลังพื้นฐาน</li>
+                  <li><strong>2. อัปดาว (Star Up):</strong> ใช้เศษวิญญาณของตัวนั้นๆ หรือ “เศษวิญญาณบริสุทธิ์” เพิ่มเพดานพลังและตัวคูณสเตตัส</li>
+                  <li><strong>3. ติดตั้ง &amp; อัปเกรดสกิล 4 ช่อง:</strong> เลือกผสมสกิลระดับ S / M / L ให้เข้ากับธาตุและบทบาททีม</li>
+                  <li><strong>4. วิวัฒนาการ &amp; ศิลาธาตุ:</strong> ใช้หินธาตุจากวิหารศิลาธาตุปลดล็อกขีดจำกัดพลัง</li>
+                  <li><strong>5. 🔬 วิจัยสายพันธุ์ (Species Research):</strong> ส่งข้อมูลและวัตถุดิบวิจัยเพื่อรับ<strong>โบนัสสเตตัสถาวรให้ทั้งบัญชี</strong></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Live Sprite Showcase of Iconic SS Heroes -->
+            <div class="hero-showcase-block">
+              <div class="subsection-title">
+                <h3>👑 ตัวอย่างสัตว์ฮีโร่ระดับ SS ที่รอให้คุณอัญเชิญ</h3>
+                <span>สไปรต์จริงจากภายในเกม</span>
+              </div>
+              <div class="hero-sprites-grid" id="hero-sprites-grid">
+                <!-- Populated by guide.ts -->
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 4: GEAR, CRAFTING, ENHANCING & ENCHANTING -->
+          <div class="sys-panel" data-sys-panel="gear">
+            <div class="sys-grid-2">
+              <div class="info-card">
+                <div class="info-card-head">
+                  <span class="info-icon">🔨</span>
+                  <div>
+                    <h3>คราฟต์อุปกรณ์ &amp; เครื่องประดับเซต</h3>
+                    <small>หาวัตถุดิบจากหอแบบร่างโบราณ (Blueprint Vault)</small>
+                  </div>
+                </div>
+                <ul class="guide-list">
+                  <li><strong>ใบคราฟต์ระดับ B / A / S / SS:</strong> ปลดล็อกระดับสูงขึ้นตามบทเนื้อเรื่อง (เช่น จบบท 3 ปลดล็อกใบคราฟต์ SS)</li>
+                  <li><strong>เครื่องประดับเซต (Accessories):</strong> สะสมเศษศิลาเครื่องประดับสร้างเซตเพิ่มโบนัสพิเศษ เช่น อัตราคริ, ความเร็ว, ดูดเลือด หรือโล่เปิดฉาก</li>
+                  <li><strong>หลอมแยกชิ้นส่วน (Salvage):</strong> ย่อยอุปกรณ์เก่าที่ไม่ใช้แล้วคืนเป็นวัสดุตีบวกและผงมนตรา ไม่เสียเปล่า!</li>
+                </ul>
+              </div>
+
+              <div class="info-card">
+                <div class="info-card-head">
+                  <span class="info-icon">✨</span>
+                  <div>
+                    <h3>ตีบวก (Enhance) &amp; ปลุกมนตรา (Enchanting)</h3>
+                    <small>เพิ่มพลังแบบก้าวกระโดดด้วยหินตีบวกและผงมนตรา</small>
+                  </div>
+                </div>
+                <ul class="guide-list">
+                  <li><strong>ระบบตีบวก (+1 ถึงขั้นสูงสุด):</strong> ใช้หินตีบวกและทองคำเพื่อเพิ่มสเตตัสหลักของอาวุธ/ชุดเกราะ</li>
+                  <li><strong>ระบบปลุกมนตรา (Enchanting):</strong> ใช้<em>ผงมนตรา (Arcane Dust)</em> สุ่มและสลักออปชันเสริมให้ตรงสายตัวละคร</li>
+                  <li><strong>เคล็ดลับสายฟาร์ม:</strong> แวะลง<strong>เหมืองศิลาตีบวก &amp; มนตรา</strong> ทุกวันเพื่อสะสมหินตีบวกและผงมนตราแบบต่อเนื่อง</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 5: ALL GAME MODES & 8 DUNGEONS -->
+          <div class="sys-panel" data-sys-panel="modes">
+            <div class="modes-highlight-grid">
+              <article class="mode-big-card">
+                <img src="/assets/backgrounds/tower_eclipsed_spire.webp" alt="หอคอยสุริยคราส" loading="lazy" />
+                <div class="mode-big-body">
+                  <span class="mode-badge">🗼 INFINITE TOWER</span>
+                  <h4>หอคอยสุริยคราส</h4>
+                  <p>ไต่ชั้นท้าทายศัตรูสุดแกร่งและบอสประจำชั้นทุกๆ 5–10 ชั้น รับเพชร ไข่ทอง และไอเทมหายากมากมาย</p>
+                </div>
+              </article>
+
+              <article class="mode-big-card">
+                <img src="/assets/backgrounds/pvp_sanctuary_arena.jpg" alt="ลานประลอง PvP" loading="lazy" />
+                <div class="mode-big-body">
+                  <span class="mode-badge">🏆 PVP COLOSSEUM 3v3</span>
+                  <h4>ลานประลองสัตว์ฮีโร่</h4>
+                  <p>จัดทัพ 3v3 ประชันกลยุทธ์กับทีมคู่แข่ง ไต่อันดับแรงก์รับเหรียญเกียรติยศแลกของรางวัลพิเศษ</p>
+                </div>
+              </article>
+
+              <article class="mode-big-card">
+                <img src="/assets/backgrounds/chapter10_hollow_nexus.webp" alt="ล่าบอสไททัน" loading="lazy" />
+                <div class="mode-big-body">
+                  <span class="mode-badge">🔥 BOSS RUSH TITANS</span>
+                  <h4>ศึกท้าทายบอสไททัน</h4>
+                  <p>รวมทีมปะทะบอสยักษ์ขนาดมหึมาที่เต็มไปด้วยเมคานิกเฉพาะตัว ทำดาเมจสูงสุดเพื่อรับรางวัลระดับท็อป</p>
+                </div>
+              </article>
+            </div>
+
+            <div class="subsection-title" style="margin-top: 28px;">
+              <h3>🗝️ 8 ดันเจี้ยนฟาร์มทรัพยากร (หอจดหมายเหตุแห่งรอยแยก)</h3>
+              <span>รองรับกฎท้าทาย Challenge Modifiers เพิ่มอัตราดรอป +15% ถึง +20%</span>
+            </div>
+
+            <div class="dungeons-grid" id="dungeons-grid">
+              <!-- Populated by guide.ts -->
+            </div>
+
+            <div class="daily-loop-box">
+              <h4>🏡 กิจกรรมเสริมในเมือง Sanctuary</h4>
+              <div class="daily-loop-chips">
+                <span>📋 <strong>ภารกิจรายวัน &amp; รายสัปดาห์:</strong> เก็บแต้มเปิดหีบเพชรและไข่สุ่มทุกวัน</span>
+                <span>🧭 <strong>ส่งสำรวจ (Expedition):</strong> ส่งสัตว์สำรองออกหาทอง อาหาร และหินธาตุแม้ตอนพักเกม</span>
+                <span>🐾 <strong>ศูนย์พักพิง (Sanctuary):</strong> ดูแลสัตว์เลี้ยงสะสมค่าความอบอุ่น (Warmth) ปลดล็อกโบนัส</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: BEGINNER ROADMAP -->
+      <section class="guide-section" id="roadmap">
+        <div class="guide-container">
+          <div class="section-header">
+            <span class="section-kicker">🚀 QUICK-START ROADMAP</span>
+            <h2>เส้นทางแนะนำสำหรับผู้เล่นใหม่ (4 ขั้นตอนสู่เซียน)</h2>
+            <p>เพิ่งเริ่มเล่นควรทำอะไรก่อน? ทำตาม 4 ขั้นตอนนี้รับรองผ่านด่านไว ไม่มีสะดุด!</p>
+          </div>
+
+          <div class="roadmap-grid">
+            <article class="roadmap-card">
+              <div class="rm-num">01</div>
+              <h4>ลุยบทที่ 1–2 ให้ไว</h4>
+              <p>เก็บเพชรและไข่สุ่มจากการผ่านด่านครั้งแรก พร้อมเรียนรู้จังหวะเก็บ SP +6 และการเลือกธาตุชนะทาง (+30% ดาเมจ)</p>
+            </article>
+            <article class="roadmap-card">
+              <div class="rm-num">02</div>
+              <h4>ปั้นแกนหลัก 3 ตัวสมดุล</h4>
+              <p>เตรียมทีม <strong>1 Tank + 1 Striker + 1 Supporter/Controller</strong> ต่างธาตุกัน เพื่อรองรับศึก 2v2 (ด่าน 3-6) และ 3v3 (ด่าน 5-6)</p>
+            </article>
+            <article class="roadmap-card">
+              <div class="rm-num">03</div>
+              <h4>ลงดันเจี้ยน &amp; ส่งสำรวจทุกวัน</h4>
+              <p>ฟาร์มหินธาตุ หินตีบวก และคัมภีร์สกิลเป็นประจำ อย่าลืมแวะ <strong>ดันเจี้ยนล่าไข่</strong> ทุกวันอังคาร / พฤหัสบดี / อาทิตย์</p>
+            </article>
+            <article class="roadmap-card">
+              <div class="rm-num">04</div>
+              <h4>คราฟต์เซต &amp; ไต่หอคอย/PvP</h4>
+              <p>คราฟต์อาวุธระดับ S/SS ปลุกมนตรา อัปเกรดวิจัยสายพันธุ์ แล้วส่งทีมสุดแกร่งลุยหอคอยสุริยคราสและศึกตัดสินราชา Void!</p>
+            </article>
+          </div>
+
+          <!-- FINAL CTA BANNER -->
+          <div class="final-cta-banner">
+            <div class="final-cta-text">
+              <h3>พร้อมออกเดินทางกอบกู้โลก Animalia แล้วหรือยัง?</h3>
+              <p>เหล่าสัตว์ฮีโร่ทั้ง 241 ชนิดกำลังรอคอย “ผู้อัญเชิญ” อย่างคุณอยู่!</p>
+            </div>
+            <a href="/" class="btn-hero-primary">🎮 เริ่มเล่น Animalia: Wild Heroes</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="guide-footer">
+      <div class="guide-container footer-inner">
+        <div>
+          <strong>🦁 ANIMALIA: WILD HEROES — Balance of Beasts</strong>
+          <p>พัฒนาโดย Lanna Gaming Studio • หน้าเว็บแนะนำเกมและคู่มือผู้เล่นอย่างเป็นทางการ</p>
+        </div>
+        <div class="footer-links">
+          <a href="#top">กลับขึ้นด้านบน ↑</a>
+          <a href="#systems">คู่มือระบบเกม</a>
+          <a href="/">เข้าเล่นเกม</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- IMAGE LIGHTBOX MODAL -->
+    <div class="guide-lightbox" id="guide-lightbox" aria-hidden="true">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="ปิดภาพขยาย">✕</button>
+      <figure class="lightbox-figure">
+        <img id="lightbox-img" src="" alt="" />
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+    </div>
+
+    <script type="module" src="/src/guide/guide.ts"></script>
+  </body>
+</html>

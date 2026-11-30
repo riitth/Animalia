@@ -96,6 +96,12 @@ export interface FighterState {
   natureStatusChanceBonus?: number;
   heldItemId?: BattleItemId | null;
   heldItemUsed?: boolean;
+  /** สแต็ค ATK +6% สูงสุด 5 ชั้น จากเซ็ต Celestial Dragon 4 ชิ้น */
+  celestialDragonStacks?: number;
+  /** ใช้สิทธิ์ฟื้นคืนชีพจากเซ็ต Immortal Phoenix 4 ชิ้นแล้วหรือยัง (1 ครั้ง/ศึก) */
+  phoenixSetReviveUsed?: boolean;
+  /** ใช้โบนัสโจมตีเทิร์นแรก +25% จากเซ็ต Storm Garuda 4 ชิ้นแล้วหรือยัง */
+  stormGarudaTurn1Used?: boolean;
 }
 
 export interface TeamState {
@@ -448,10 +454,13 @@ export function createFighter(
   const rawSkills = hasCustom ? customSkills : h.defaultSkills;
   const validSkills = sanitizeSkillLoadout(rawSkills, hasCustom ? [] : h.defaultSkills, !hasCustom);
 
-  // 4-piece Set Bonus: Zephyr Swift (เกจท่าไม้ตาย Signature เริ่มต้นทันที +25%)
+  // 4-piece Set Bonus: Zephyr Swift (+25% เกจไม้ตาย) / Storm Garuda (+35% เกจไม้ตาย)
   let startGauge = sigCfg.startGauge;
   if (accessoryStats?.activeSet4pc?.includes('zephyr_swift')) {
     startGauge = Math.min(100, startGauge + 25);
+  }
+  if (accessoryStats?.activeSet4pc?.includes('storm_garuda')) {
+    startGauge = Math.min(100, startGauge + 35);
   }
 
   // 4-piece Set Bonus: Forest Guardian (กางม่านเกราะป้องกัน 25% Max HP นาน 2 เทิร์น)
@@ -504,6 +513,17 @@ export function createFighter(
     fighter.natureLevel = 1;
     fighter.natureHealShieldMult = 1;
     fighter.natureStatusChanceBonus = 0;
+  }
+
+  // 4-piece Set Bonuses: Sacred Lotus (+20% Heal/Shield), Immortal Phoenix (+25% Heal/Shield), Venomous Oracle (+20% Status Chance)
+  if (accessoryStats?.activeSet4pc?.includes('sacred_lotus')) {
+    fighter.natureHealShieldMult = (fighter.natureHealShieldMult ?? 1) * 1.20;
+  }
+  if (accessoryStats?.activeSet4pc?.includes('immortal_phoenix')) {
+    fighter.natureHealShieldMult = (fighter.natureHealShieldMult ?? 1) * 1.25;
+  }
+  if (accessoryStats?.activeSet4pc?.includes('venomous_oracle')) {
+    fighter.natureStatusChanceBonus = (fighter.natureStatusChanceBonus ?? 0) + 0.20;
   }
 
   return fighter;
@@ -4084,21 +4104,22 @@ export class BattleSession {
 
     if (this.options.enableSkillEffects) {
       const dotReduction = this.options.enableAbilities && f.abilityId === 'mud_hide' ? 0.60 : (this.options.enableAbilities && f.abilityId === 'duat_soul_eater' ? 0.65 : 1.0);
+      const venomDotMult = enemy.accessoryStats?.activeSet4pc?.includes('venomous_oracle') ? 1.25 : 1.0;
       for (const ef of f.effects) {
         if (ef.type === 'burn') {
           const wineMistMult = hasStatus(f, 'wine_mist') ? 1.5 : 1.0;
-          const d = f.baseStats.maxHp * skillsData.statusRules.burn.hpLossPctPerTurn * dotReduction * wineMistMult;
+          const d = f.baseStats.maxHp * skillsData.statusRules.burn.hpLossPctPerTurn * dotReduction * wineMistMult * venomDotMult;
           dotDmg += d;
           notes.push(wineMistMult > 1 ? `เผาไหม้สุราทวีคูณ -${Math.round(d)}` : `เผาไหม้ -${Math.round(d)}`);
         }
         if (ef.type === 'poison') {
           const stacks = ef.stacks ?? 1;
-          const d = f.baseStats.maxHp * skillsData.statusRules.poison.hpLossPctPerTurn * stacks * dotReduction;
+          const d = f.baseStats.maxHp * skillsData.statusRules.poison.hpLossPctPerTurn * stacks * dotReduction * venomDotMult;
           dotDmg += d;
           notes.push(`พิษ(${stacks}) -${Math.round(d)}`);
         }
         if (ef.type === 'curse') {
-          const d = f.baseStats.maxHp * skillsData.statusRules.curse.hpLossPctPerTurn * dotReduction;
+          const d = f.baseStats.maxHp * skillsData.statusRules.curse.hpLossPctPerTurn * dotReduction * venomDotMult;
           dotDmg += d;
           notes.push(`คำสาปมรณะ 🔮 -${Math.round(d)} HP`);
         }
@@ -4163,6 +4184,14 @@ export class BattleSession {
     if (f.ccResistTurns > 0) {
       f.ccResistTurns--;
       if (f.ccResistTurns <= 0) f.ccResistStacks = 0;
+    }
+    if (f.hp > 0) {
+      if (f.accessoryStats?.activeSet4pc?.includes('abyssal_leviathan')) {
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 6);
+      }
+      if (f.accessoryStats?.activeSet4pc?.includes('sacred_lotus')) {
+        f.sp = Math.min(f.baseStats.maxSp, f.sp + 4);
+      }
     }
     f.effects = tickFighterEndOfTurnEffects(f.effects, { forceZeroHardCc: true });
     if (!hasStatus(f, 'shield') && !hasStatus(f, 'golden_bell_shield')) f.shield = 0;
@@ -5721,6 +5750,31 @@ export class BattleSession {
       }
     }
 
+    // 4-piece Set Offensive/Defensive Damage Modifiers
+    if (att.accessoryStats?.activeSet4pc?.includes('feral_fang') && def.hp < def.baseStats.maxHp * 0.50) {
+      dmg *= 1.15;
+      appliedEffects.push('🐺 เขี้ยวหมาป่า 4 ชิ้น: ศัตรู HP < 50% ดาเมจ +15%');
+    }
+    if (att.accessoryStats?.activeSet4pc?.includes('storm_garuda') && !att.stormGarudaTurn1Used) {
+      att.stormGarudaTurn1Used = true;
+      dmg *= 1.25;
+      appliedEffects.push('⚡ พายุการูด้า 4 ชิ้น: โจมตีเทิร์นแรกแรงขึ้น +25%');
+    }
+    if (att.accessoryStats?.activeSet4pc?.includes('celestial_dragon')) {
+      if (isCrit) {
+        att.celestialDragonStacks = Math.min(5, (att.celestialDragonStacks || 0) + 1);
+      }
+      const cdStacks = att.celestialDragonStacks || 0;
+      if (cdStacks > 0) {
+        dmg *= 1 + cdStacks * 0.06;
+        appliedEffects.push(`🐉 มังกรสวรรค์ 4 ชิ้น: พลังคริสะสม +${cdStacks * 6}% (${cdStacks}/5)`);
+      }
+    }
+    if (def.accessoryStats?.activeSet4pc?.includes('primordial_behemoth') && def.hp < def.baseStats.maxHp * 0.50) {
+      dmg *= 0.80;
+      appliedEffects.push('🪨 เบฮีมอธ 4 ชิ้น: HP < 50% ลดดาเมจที่ได้รับ -20%');
+    }
+
     if (this.options.enableSkillEffects && hasStatus(def, 'wine_mist') && (skillElement === 'fire' || att.element === 'fire')) {
       dmg *= 1.30;
       appliedEffects.push('สุราติดไฟ (ดาเมจไฟ +30%)');
@@ -6119,6 +6173,20 @@ export class BattleSession {
       const redPct = fortEf?.value ?? (skillsData.statusRules as any).iron_fortress?.dmgRedPct ?? 0.15;
       dmg *= (1 - redPct);
       appliedEffects.push(`🏰 ค่ายกลปราการเหล็ก: ลดดาเมจที่ได้รับลง ${Math.round(redPct * 100)}%`);
+    }
+
+    // 4-piece Set Post-Hit Effects: Crimson Vampire (ดูดเลือด 15%) & Tartarus Thorn (สะท้อนดาเมจ 20%/30% + SP +5)
+    if (dmg > 0 && att.hp > 0 && att.accessoryStats?.activeSet4pc?.includes('crimson_vampire') && !hasStatus(att, 'stone_curse')) {
+      const vampHeal = Math.max(1, Math.round(dmg * 0.15));
+      att.hp = Math.min(att.baseStats.maxHp, att.hp + vampHeal);
+      appliedEffects.push(`🦇 ค้างคาวโลหิต 4 ชิ้น: ดูดเลือด +${vampHeal} HP (15%)`);
+    }
+    if (dmg > 0 && def.hp > 0 && def.accessoryStats?.activeSet4pc?.includes('tartarus_thorn')) {
+      const thornPct = isBlocked ? 0.30 : 0.20;
+      const thornReflect = Math.max(1, Math.round(dmg * thornPct));
+      att.hp = Math.max(0, att.hp - thornReflect);
+      def.sp = Math.min(def.baseStats.maxSp, def.sp + 5);
+      appliedEffects.push(`🌋 หนามทาร์ทารัส 4 ชิ้น: สะท้อน ${thornReflect} ดาเมจ (${Math.round(thornPct * 100)}%) & ฟื้น +5 SP`);
     }
 
     let remainingDmg = dmg;
@@ -7151,6 +7219,31 @@ export class BattleSession {
         elementMult: 1,
         appliedEffects: [`คืนชีพ HP ${hpDesc}`],
         message: `[เทิร์น ${this.turn}] 🔥 ${active.name} แสดงผล Ability [${active.abilityName}] ฟื้นคืนชีพจากกองเถ้าถ่าน 100% พร้อม HP ${Math.round(active.hp)} (${hpDesc})!`,
+      };
+      this.recordEvent(events, ev);
+      return;
+    }
+
+    // 4-piece Set Bonus: Immortal Phoenix (ฟื้นคืนชีพ 1 ครั้งต่อศึกด้วย HP 35% + ล้างดีบัฟ!)
+    if (active.accessoryStats?.activeSet4pc?.includes('immortal_phoenix') && !active.phoenixSetReviveUsed) {
+      active.phoenixSetReviveUsed = true;
+      active.hp = Math.max(1, Math.round(active.baseStats.maxHp * 0.35));
+      active.effects = active.effects.filter(e => e.type.startsWith('buff_') || e.type === 'shield' || e.type === 'fire_skin');
+      const ev: TurnEvent = {
+        turn: this.turn,
+        actorSide: team.side,
+        actorName: active.name,
+        targetName: active.name,
+        actionType: 'ability',
+        actionName: 'เซ็ตฟีนิกซ์สุริยันอมตะ',
+        damage: 0,
+        healed: Math.round(active.hp),
+        shieldGained: 0,
+        isCrit: false,
+        isMiss: false,
+        elementMult: 1,
+        appliedEffects: ['คืนชีพ HP 35% & ล้างดีบัฟ'],
+        message: `[เทิร์น ${this.turn}] 🔥 ${active.name} แสดงผล [เซ็ตฟีนิกซ์สุริยันอมตะ 4 ชิ้น] ฟื้นคืนชีพพร้อม HP ${Math.round(active.hp)} (35%) และล้างดีบัฟทั้งหมด!`,
       };
       this.recordEvent(events, ev);
       return;

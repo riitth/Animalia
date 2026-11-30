@@ -63,6 +63,7 @@ export interface WorkshopModalState {
   slotFilter: CraftSlotFilter;
   rarityFilter: CraftRarityFilter;
   useGemUpgrade: boolean;
+  focusSetId?: string | null;
   lastCraftResult: CraftResult | null;
   lockedAffixIds: Set<string>;
   useLuckOre?: boolean;
@@ -456,20 +457,44 @@ function renderCraftWorkbenchCardHtml(
         <!-- Possible Outcomes Preview -->
         <div class="craft-outcomes-section">
           <h5 class="wb-subtitle">📦 ผลลัพธ์ที่เป็นไปได้ (Possible Outcomes):</h5>
+          ${(() => {
+            const recipeSetIds = Array.from(
+              new Set(
+                activeRecipe.possibleOutcomeDefs
+                  .map(defId => ACCESSORY_TEMPLATES[defId]?.setId)
+                  .filter((sid): sid is string => Boolean(sid && ACCESSORY_SETS[sid]))
+              )
+            );
+            if (recipeSetIds.length < 2) return '';
+            const activeFocus = state.focusSetId && recipeSetIds.includes(state.focusSetId) ? state.focusSetId : null;
+            return `
+              <div class="craft-focus-set-bar">
+                <span class="craft-focus-label">🎯 เน้นเซตเป้าหมาย (โอกาสออก 60% ฟรี):</span>
+                <div class="craft-focus-pills">
+                  <button type="button" class="craft-focus-pill ${!activeFocus ? 'active' : ''}" data-focus-set="">สุ่มเท่ากัน</button>
+                  ${recipeSetIds.map(sid => {
+                    const sName = ACCESSORY_SETS[sid].name.split(' (')[0].replace(/^เซ็ต/, '');
+                    return `<button type="button" class="craft-focus-pill ${activeFocus === sid ? 'active' : ''}" data-focus-set="${sid}">${sName}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          })()}
           <div class="craft-outcomes-grid">
             ${activeRecipe.possibleOutcomeDefs.map(defId => {
               const tpl = ACCESSORY_TEMPLATES[defId];
               if (!tpl) return '';
               const setCfg = tpl.setId ? ACCESSORY_SETS[tpl.setId] : null;
               const statSnippets = formatBaseStatsSnippets(tpl.baseStats);
+              const isFocused = Boolean(state.focusSetId && tpl.setId === state.focusSetId);
 
               return `
-                <div class="craft-outcome-mini-card rarity-${tpl.rarity.toLowerCase()}">
+                <div class="craft-outcome-mini-card rarity-${tpl.rarity.toLowerCase()} ${isFocused ? 'is-set-focused' : ''}">
                   <div class="mini-card-head">
                     <span class="mini-card-icon">${renderAccessoryIconHtml(tpl.defId, tpl.icon || '💍')}</span>
                     <strong class="mini-card-name">${tpl.name}</strong>
                   </div>
-                  ${setCfg ? `<div class="mini-card-set">✨ ${setCfg.name.split(' (')[0]}</div>` : ''}
+                  ${setCfg ? `<div class="mini-card-set">${isFocused ? '🎯 ' : '✨ '}${setCfg.name.split(' (')[0]}</div>` : ''}
                   <div class="mini-card-stats">${statSnippets.join(', ')}</div>
                 </div>
               `;
@@ -2204,9 +2229,20 @@ function bindWorkshopInteractiveEvents(
         audioManager.unlockAudioContext();
         audioManager.playSfx('sfx_ui_click');
         state.selectedRecipeId = recipeId;
+        state.focusSetId = null;
         state.lastCraftResult = null;
         remountPreservingScroll();
       }
+    });
+  });
+
+  rootEl.querySelectorAll<HTMLButtonElement>('[data-focus-set]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      const sid = btn.dataset.focusSet || '';
+      state.focusSetId = sid ? sid : null;
+      remountPreservingScroll();
     });
   });
 
@@ -2220,7 +2256,10 @@ function bindWorkshopInteractiveEvents(
 
   rootEl.querySelector('#btn-do-craft')?.addEventListener('click', () => {
     audioManager.unlockAudioContext();
-    const res = saveManager.craftAccessory(state.selectedRecipeId, { useGems: state.useGemUpgrade });
+    const res = saveManager.craftAccessory(state.selectedRecipeId, {
+      useGems: state.useGemUpgrade,
+      focusSetId: state.focusSetId || null,
+    });
     if (res.success && res.craftedItem) {
       audioManager.playSfx(
         'sfx_craft_success',

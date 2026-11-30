@@ -209,8 +209,8 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 30,
     gemUpgradeChance: 0.35, // 35% โอกาสอัปเกรดเป็น Rank A
     blueprintRefundChance: 0.20, // 20% โอกาสคืนใบคราฟท์
-    possibleOutcomeDefs: ['acc_bracelet_titan', 'acc_bracelet_leather'],
-    upgradedOutcomeDefs: ['acc_bracelet_guardian', 'acc_bracelet_zephyr'],
+    possibleOutcomeDefs: ['acc_bracelet_titan', 'acc_bracelet_fang', 'acc_bracelet_leather'],
+    upgradedOutcomeDefs: ['acc_bracelet_guardian', 'acc_bracelet_zephyr', 'acc_bracelet_lotus'],
   },
   recipe_necklace_b: {
     recipeId: 'recipe_necklace_b',
@@ -225,8 +225,8 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 30,
     gemUpgradeChance: 0.35,
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_necklace_titan', 'acc_necklace_wood'],
-    upgradedOutcomeDefs: ['acc_necklace_guardian', 'acc_necklace_zephyr'],
+    possibleOutcomeDefs: ['acc_necklace_titan', 'acc_necklace_fang', 'acc_necklace_wood'],
+    upgradedOutcomeDefs: ['acc_necklace_guardian', 'acc_necklace_zephyr', 'acc_necklace_lotus'],
   },
   recipe_ring_b: {
     recipeId: 'recipe_ring_b',
@@ -241,8 +241,16 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 30,
     gemUpgradeChance: 0.35,
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_ring_titan_1', 'acc_ring_titan_2', 'acc_ring_copper_left', 'acc_ring_copper_right'],
-    upgradedOutcomeDefs: ['acc_ring_guardian_1', 'acc_ring_guardian_2', 'acc_ring_zephyr_1', 'acc_ring_zephyr_2'],
+    possibleOutcomeDefs: [
+      'acc_ring_titan_1', 'acc_ring_titan_2',
+      'acc_ring_fang_1', 'acc_ring_fang_2',
+      'acc_ring_copper_left', 'acc_ring_copper_right',
+    ],
+    upgradedOutcomeDefs: [
+      'acc_ring_guardian_1', 'acc_ring_guardian_2',
+      'acc_ring_zephyr_1', 'acc_ring_zephyr_2',
+      'acc_ring_lotus_1', 'acc_ring_lotus_2',
+    ],
   },
 
   // --- Tier A Recipes ---
@@ -259,8 +267,8 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 60,
     gemUpgradeChance: 0.30, // 30% โอกาสอัปเกรดเป็น Rank S
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_bracelet_guardian', 'acc_bracelet_zephyr'],
-    upgradedOutcomeDefs: ['acc_bracelet_beast', 'acc_bracelet_leviathan'],
+    possibleOutcomeDefs: ['acc_bracelet_guardian', 'acc_bracelet_zephyr', 'acc_bracelet_lotus'],
+    upgradedOutcomeDefs: ['acc_bracelet_beast', 'acc_bracelet_leviathan', 'acc_bracelet_venom', 'acc_bracelet_vampire'],
   },
   recipe_necklace_a: {
     recipeId: 'recipe_necklace_a',
@@ -275,8 +283,8 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 60,
     gemUpgradeChance: 0.30,
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_necklace_guardian', 'acc_necklace_zephyr'],
-    upgradedOutcomeDefs: ['acc_necklace_beast', 'acc_necklace_leviathan'],
+    possibleOutcomeDefs: ['acc_necklace_guardian', 'acc_necklace_zephyr', 'acc_necklace_lotus'],
+    upgradedOutcomeDefs: ['acc_necklace_beast', 'acc_necklace_leviathan', 'acc_necklace_venom', 'acc_necklace_vampire'],
   },
   recipe_ring_a: {
     recipeId: 'recipe_ring_a',
@@ -291,8 +299,17 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 60,
     gemUpgradeChance: 0.30,
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_ring_guardian_1', 'acc_ring_guardian_2', 'acc_ring_zephyr_1', 'acc_ring_zephyr_2'],
-    upgradedOutcomeDefs: ['acc_ring_beast_1', 'acc_ring_beast_2', 'acc_ring_leviathan_1', 'acc_ring_leviathan_2'],
+    possibleOutcomeDefs: [
+      'acc_ring_guardian_1', 'acc_ring_guardian_2',
+      'acc_ring_zephyr_1', 'acc_ring_zephyr_2',
+      'acc_ring_lotus_1', 'acc_ring_lotus_2',
+    ],
+    upgradedOutcomeDefs: [
+      'acc_ring_beast_1', 'acc_ring_beast_2',
+      'acc_ring_leviathan_1', 'acc_ring_leviathan_2',
+      'acc_ring_venom_1', 'acc_ring_venom_2',
+      'acc_ring_vampire_1', 'acc_ring_vampire_2',
+    ],
   },
 
   // --- Tier S Recipes ---
@@ -309,8 +326,8 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 120,
     gemUpgradeChance: 0.25, // 25% โชคพิเศษ (การันตีสเตตัสสูงสุด/โบนัสพิเศษ)
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_bracelet_beast', 'acc_bracelet_leviathan'],
-    upgradedOutcomeDefs: ['acc_bracelet_beast', 'acc_bracelet_leviathan'],
+    possibleOutcomeDefs: ['acc_bracelet_beast', 'acc_bracelet_leviathan', 'acc_bracelet_venom', 'acc_bracelet_vampire'],
+    upgradedOutcomeDefs: ['acc_bracelet_beast', 'acc_bracelet_leviathan', 'acc_bracelet_venom', 'acc_bracelet_vampire'],
   },
   recipe_necklace_s: {
     recipeId: 'recipe_necklace_s',
@@ -325,8 +342,8 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 120,
     gemUpgradeChance: 0.25,
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_necklace_beast', 'acc_necklace_leviathan'],
-    upgradedOutcomeDefs: ['acc_necklace_beast', 'acc_necklace_leviathan'],
+    possibleOutcomeDefs: ['acc_necklace_beast', 'acc_necklace_leviathan', 'acc_necklace_venom', 'acc_necklace_vampire'],
+    upgradedOutcomeDefs: ['acc_necklace_beast', 'acc_necklace_leviathan', 'acc_necklace_venom', 'acc_necklace_vampire'],
   },
   recipe_ring_s: {
     recipeId: 'recipe_ring_s',
@@ -341,8 +358,18 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 120,
     gemUpgradeChance: 0.25,
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_ring_beast_1', 'acc_ring_beast_2', 'acc_ring_leviathan_1', 'acc_ring_leviathan_2'],
-    upgradedOutcomeDefs: ['acc_ring_beast_1', 'acc_ring_beast_2', 'acc_ring_leviathan_1', 'acc_ring_leviathan_2'],
+    possibleOutcomeDefs: [
+      'acc_ring_beast_1', 'acc_ring_beast_2',
+      'acc_ring_leviathan_1', 'acc_ring_leviathan_2',
+      'acc_ring_venom_1', 'acc_ring_venom_2',
+      'acc_ring_vampire_1', 'acc_ring_vampire_2',
+    ],
+    upgradedOutcomeDefs: [
+      'acc_ring_beast_1', 'acc_ring_beast_2',
+      'acc_ring_leviathan_1', 'acc_ring_leviathan_2',
+      'acc_ring_venom_1', 'acc_ring_venom_2',
+      'acc_ring_vampire_1', 'acc_ring_vampire_2',
+    ],
   },
 
   // --- Tier SS Recipes (Mythical) ---
@@ -359,7 +386,13 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 0,
     gemUpgradeChance: 0,
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_bracelet_dragon', 'acc_bracelet_behemoth'],
+    possibleOutcomeDefs: [
+      'acc_bracelet_dragon',
+      'acc_bracelet_behemoth',
+      'acc_bracelet_garuda',
+      'acc_bracelet_phoenix',
+      'acc_bracelet_thorn',
+    ],
   },
   recipe_necklace_ss: {
     recipeId: 'recipe_necklace_ss',
@@ -374,7 +407,13 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 0,
     gemUpgradeChance: 0,
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_necklace_dragon', 'acc_necklace_behemoth'],
+    possibleOutcomeDefs: [
+      'acc_necklace_dragon',
+      'acc_necklace_behemoth',
+      'acc_necklace_garuda',
+      'acc_necklace_phoenix',
+      'acc_necklace_thorn',
+    ],
   },
   recipe_ring_ss: {
     recipeId: 'recipe_ring_ss',
@@ -389,7 +428,13 @@ export const CRAFTING_RECIPES: Record<string, CraftingRecipe> = {
     gemUpgradeCost: 0,
     gemUpgradeChance: 0,
     blueprintRefundChance: 0.20,
-    possibleOutcomeDefs: ['acc_ring_dragon_1', 'acc_ring_dragon_2', 'acc_ring_behemoth_1', 'acc_ring_behemoth_2'],
+    possibleOutcomeDefs: [
+      'acc_ring_dragon_1', 'acc_ring_dragon_2',
+      'acc_ring_behemoth_1', 'acc_ring_behemoth_2',
+      'acc_ring_garuda_1', 'acc_ring_garuda_2',
+      'acc_ring_phoenix_1', 'acc_ring_phoenix_2',
+      'acc_ring_thorn_1', 'acc_ring_thorn_2',
+    ],
   },
 };
 
@@ -416,6 +461,8 @@ export interface CraftResult {
 
 export interface CraftOptions {
   useGems?: boolean;
+  /** เลือกเซตเป้าหมาย (Set Focus): เพิ่มโอกาสออกชิ้นส่วนในเซตนี้เป็น 60% ฟรี */
+  focusSetId?: string | null;
   forceUpgradeSuccess?: boolean;
   forceUpgradeFail?: boolean;
   forceBlueprintRefund?: boolean;
@@ -550,12 +597,25 @@ export function craftAccessory(
     inv.blueprints![recipe.blueprintId] = (inv.blueprints![recipe.blueprintId] || 0) - recipe.blueprintCount;
   }
 
-  // 4. สุ่มเลือกแม่แบบผลลัพธ์
+  // 4. สุ่มเลือกแม่แบบผลลัพธ์ (รองรับ Set Focus โอกาสออกเซตเป้าหมาย 60%)
   const candidatePool = (isUpgraded && recipe.upgradedOutcomeDefs && recipe.upgradedOutcomeDefs.length > 0)
     ? recipe.upgradedOutcomeDefs
     : recipe.possibleOutcomeDefs;
 
-  const chosenTplId = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+  let chosenTplId: string;
+  const focusSetId = options?.focusSetId || null;
+  if (focusSetId) {
+    const focusedDefs = candidatePool.filter(defId => ACCESSORY_TEMPLATES[defId]?.setId === focusSetId);
+    const otherDefs = candidatePool.filter(defId => ACCESSORY_TEMPLATES[defId]?.setId !== focusSetId);
+    if (focusedDefs.length > 0 && otherDefs.length > 0) {
+      const targetPool = Math.random() < 0.60 ? focusedDefs : otherDefs;
+      chosenTplId = targetPool[Math.floor(Math.random() * targetPool.length)];
+    } else {
+      chosenTplId = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+    }
+  } else {
+    chosenTplId = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+  }
   const tpl = ACCESSORY_TEMPLATES[chosenTplId] || ACCESSORY_TEMPLATES[recipe.possibleOutcomeDefs[0]];
 
   // 5. สร้างอินสแตนซ์เครื่องประดับใหม่
