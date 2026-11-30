@@ -8,8 +8,10 @@ import {
   skillBoardManager,
   getElementStoneMeta,
   isSkillWeakAgainstHero,
+  isSkillRestrictedForHero,
+  isOffElementHighTierBlockedForHero,
   getWeakAgainstElementsForHero,
-  getWeakElementBlockReason,
+  getSkillElementRestrictionReason,
   SkillRow,
   SkillBoardItem,
   NEUTRAL_BRANCHES,
@@ -2044,9 +2046,9 @@ export function openSkillPickerModal(
       ? unlockedSkills
       : unlockedSkills.filter(sk => getSkillCatKey(sk) === cat)
     ).slice().sort((a, b) => {
-      const aWeak = isSkillWeakAgainstHero(heroId, a.id) ? 1 : 0;
-      const bWeak = isSkillWeakAgainstHero(heroId, b.id) ? 1 : 0;
-      if (aWeak !== bWeak) return aWeak - bWeak;
+      const aRest = isSkillRestrictedForHero(heroId, a.id) ? 1 : 0;
+      const bRest = isSkillRestrictedForHero(heroId, b.id) ? 1 : 0;
+      if (aRest !== bRest) return aRest - bRest;
       const aCur = heroData.customSkills[targetSlotIdx] === a.id ? -2 : 0;
       const bCur = heroData.customSkills[targetSlotIdx] === b.id ? -2 : 0;
       if (aCur !== bCur) return aCur - bCur;
@@ -2070,15 +2072,17 @@ export function openSkillPickerModal(
       .map(sk => {
         const isCurrentSlot = heroData.customSkills[targetSlotIdx] === sk.id;
         const isEquippedInOtherSlot = heroData.customSkills.includes(sk.id) && !isCurrentSlot;
-        const weakReason = getWeakElementBlockReason(heroId, sk.id);
-        const isWeakBlocked = Boolean(weakReason);
+        const isWeakBlocked = isSkillWeakAgainstHero(heroId, sk.id);
+        const isHighTierBlocked = !isWeakBlocked && isOffElementHighTierBlockedForHero(heroId, sk.id);
+        const restrictReason = getSkillElementRestrictionReason(heroId, sk.id);
+        const isElementBlocked = Boolean(restrictReason);
         const catInfo = getPickerCategoryInfo(getSkillCatKey(sk));
         const elemColor = catInfo.color;
         const skillEmoji = renderSkillIconHtml(sk);
         const isSameElement = Boolean(heroElement && sk.element === heroElement);
 
         return `
-          <div class="picker-skill-row ${isEquippedInOtherSlot || isWeakBlocked ? 'disabled' : ''} ${isWeakBlocked ? 'is-weak-element' : ''} ${isCurrentSlot ? 'current-slot' : ''}" data-skill-id="${sk.id}">
+          <div class="picker-skill-row ${isEquippedInOtherSlot || isElementBlocked ? 'disabled' : ''} ${isElementBlocked ? 'is-weak-element' : ''} ${isCurrentSlot ? 'current-slot' : ''}" data-skill-id="${sk.id}">
             <div class="picker-skill-avatar tier-${sk.tier}" style="border-color: ${elemColor};" title="${sk.name} (${sk.tier})">
               <span class="p-sk-icon">${skillEmoji}</span>
               <span class="p-sk-tier-badge tier-${sk.tier}">${sk.tier}</span>
@@ -2093,6 +2097,7 @@ export function openSkillPickerModal(
                 <span class="p-sk-level-tag">Lv.${sk.level}</span>
                 ${isSameElement ? '<span class="p-sk-same-tag">⭐ ตรงธาตุ</span>' : ''}
                 ${isWeakBlocked ? '<span class="p-sk-weak-tag">🚫 ธาตุแพ้ทาง</span>' : ''}
+                ${isHighTierBlocked ? `<span class="p-sk-weak-tag">🔒 เฉพาะธาตุ${catInfo.name}</span>` : ''}
               </div>
               <div class="p-sk-desc">${sk.description}</div>
             </div>
@@ -2101,7 +2106,9 @@ export function openSkillPickerModal(
               ${isCurrentSlot ? `
                 <span class="slot-status-badge equipped" title="ติดตั้งอยู่ในช่องที่ ${targetSlotIdx + 1} แล้ว">✓ ใส่อยู่</span>
               ` : isWeakBlocked ? `
-                <span class="slot-status-badge is-weak-blocked" title="${weakReason}">🚫 แพ้ทาง</span>
+                <span class="slot-status-badge is-weak-blocked" title="${restrictReason}">🚫 แพ้ทาง</span>
+              ` : isHighTierBlocked ? `
+                <span class="slot-status-badge is-weak-blocked" title="${restrictReason}">🔒 เฉพาะธาตุ</span>
               ` : isEquippedInOtherSlot ? `
                 <span class="slot-status-badge in-other" title="สกิลนี้ถูกสวมใส่ในช่องอื่นแล้ว">🔒 ช่องอื่น</span>
               ` : `
@@ -2117,7 +2124,7 @@ export function openSkillPickerModal(
   };
 
   const renderSidebarHtml = (): string => {
-    const equippableCount = unlockedSkills.filter(sk => !isSkillWeakAgainstHero(heroId, sk.id)).length;
+    const equippableCount = unlockedSkills.filter(sk => !isSkillRestrictedForHero(heroId, sk.id)).length;
     const allItem = `
       <button type="button" class="picker-cat-btn${activeCategory === 'all' ? ' active' : ''}" data-picker-cat="all">
         <span class="picker-cat-left"><span class="picker-cat-ico">✨</span><span class="picker-cat-name">ทั้งหมด</span></span>

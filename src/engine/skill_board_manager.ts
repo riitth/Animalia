@@ -37,6 +37,10 @@ const SKILL_ELEMENT_MAP = new Map<string, string>(
   (skillsData.skills as Array<{ id: string; element: string }>).map(s => [s.id, s.element])
 );
 
+const SKILL_META_MAP = new Map<string, { id: string; element: string; tier: SkillTier; name: string }>(
+  (skillsData.skills as Array<{ id: string; element: string; tier: SkillTier; name: string }>).map(s => [s.id, s])
+);
+
 /** ตรวจสอบว่าสกิลธาตุนี้เป็นธาตุที่แพ้ทางตัวละครหรือไม่ (สายไร้ธาตุใส่ได้เสมอ) */
 export function isSkillWeakAgainstElement(heroElement: string, skillElement: string): boolean {
   if (!heroElement || !skillElement || skillElement === 'neutral') return false;
@@ -68,6 +72,32 @@ export function getWeakElementBlockReason(heroId: string, skillId: string): stri
   const heroEl = heroMeta ? ELEMENT_DEF_MAP.get(heroMeta.element) : undefined;
   const skEl = ELEMENT_DEF_MAP.get(skillElement);
   return `สัตว์เลี้ยงธาตุ${heroEl?.icon || ''}${heroEl?.name || heroMeta?.element || ''} ไม่สามารถใส่สกิลธาตุ${skEl?.icon || ''}${skEl?.name || skillElement} ได้ (ธาตุแพ้ทาง)`;
+}
+
+/** ตรวจสอบว่าสกิลเป็นระดับ L หรือ AOE ของธาตุอื่น (สัตว์ต่างธาตุใส่ได้เฉพาะ S และ M ส่วนสายไร้ธาตุใส่ได้ทุก Tier) */
+export function isOffElementHighTierBlockedForHero(heroId: string, skillId: string): boolean {
+  if (!heroId || !skillId) return false;
+  const heroMeta = HERO_MAP.get(heroId);
+  const skMeta = SKILL_META_MAP.get(skillId);
+  if (!heroMeta || !skMeta) return false;
+  if (!skMeta.element || skMeta.element === 'neutral') return false;
+  if (skMeta.element === heroMeta.element) return false;
+  return skMeta.tier === 'L' || skMeta.tier === 'AOE';
+}
+
+/** ตรวจสอบรวมว่าสกิลนี้ถูกจำกัดไม่ให้สัตว์เลี้ยงตัวนี้สวมใส่หรือไม่ (ธาตุแพ้ทาง หรือ สกิลระดับ L/AOE ต่างธาตุ) */
+export function isSkillRestrictedForHero(heroId: string, skillId: string): boolean {
+  return isSkillWeakAgainstHero(heroId, skillId) || isOffElementHighTierBlockedForHero(heroId, skillId);
+}
+
+/** ข้อความอธิบายเหตุผลรวมเมื่อสกิลถูกจำกัดธาตุหรือระดับ Tier ต่างธาตุ */
+export function getSkillElementRestrictionReason(heroId: string, skillId: string): string | null {
+  const weakReason = getWeakElementBlockReason(heroId, skillId);
+  if (weakReason) return weakReason;
+  if (!isOffElementHighTierBlockedForHero(heroId, skillId)) return null;
+  const skMeta = SKILL_META_MAP.get(skillId);
+  const skEl = skMeta ? ELEMENT_DEF_MAP.get(skMeta.element) : undefined;
+  return `สกิลระดับ ${skMeta?.tier || 'L'} ธาตุ${skEl?.icon || ''}${skEl?.name || skMeta?.element || ''} สวมใส่ได้เฉพาะสัตว์เลี้ยงธาตุ${skEl?.name || skMeta?.element || ''}เท่านั้น (ต่างธาตุใส่ได้เฉพาะระดับ S และ M)`;
 }
 
 export type SkillTier = 'S' | 'M' | 'L' | 'AOE';
@@ -723,11 +753,11 @@ export class SkillBoardManager {
         errors.push(`ช่องที่ ${i + 1}: สกิล [${sk.name}] ยังไม่ได้ปลดล็อกในกระดานสกิล`);
       }
 
-      // ตรวจสอบกฎห้ามใส่สกิลธาตุแพ้ทางตัวละคร
+      // ตรวจสอบกฎจำกัดธาตุ (ธาตุแพ้ทาง และสกิลระดับ L/AOE ต่างธาตุ)
       if (heroId) {
-        const weakReason = getWeakElementBlockReason(heroId, id);
-        if (weakReason) {
-          errors.push(`ช่องที่ ${i + 1}: ${weakReason}`);
+        const restrictReason = getSkillElementRestrictionReason(heroId, id);
+        if (restrictReason) {
+          errors.push(`ช่องที่ ${i + 1}: ${restrictReason}`);
         }
       }
 
@@ -787,10 +817,10 @@ export class SkillBoardManager {
       return { valid: false, errors: [`สกิล [${sk.name}] ยังไม่ได้ปลดล็อกในกระดานสกิล`] };
     }
 
-    // ตรวจสอบกฎห้ามสวมใส่สกิลที่มีธาตุแพ้ทางตัวละคร
-    const weakReason = getWeakElementBlockReason(heroId, skillId);
-    if (weakReason) {
-      return { valid: false, errors: [weakReason] };
+    // ตรวจสอบกฎจำกัดธาตุ (ธาตุแพ้ทาง และสกิลระดับ L/AOE ต่างธาตุ)
+    const restrictReason = getSkillElementRestrictionReason(heroId, skillId);
+    if (restrictReason) {
+      return { valid: false, errors: [restrictReason] };
     }
 
     // ดึง 4 ช่องปัจจุบันของฮีโร่
@@ -887,8 +917,8 @@ export class SkillBoardManager {
       const sk = this.getSkill(id);
       if (!sk) return { success: false, error: `ช่องที่ ${i + 1}: ไม่พบสกิลรหัส [${id}]` };
       if (!save.unlockedSkills.includes(id)) return { success: false, error: `ช่องที่ ${i + 1}: สกิล [${sk.name}] ยังไม่ได้ปลดล็อก` };
-      const weakReason = getWeakElementBlockReason(heroId, id);
-      if (weakReason) return { success: false, error: `ช่องที่ ${i + 1}: ${weakReason}` };
+      const restrictReason = getSkillElementRestrictionReason(heroId, id);
+      if (restrictReason) return { success: false, error: `ช่องที่ ${i + 1}: ${restrictReason}` };
       if (seen.has(id)) return { success: false, error: `สกิล [${sk.name}] ถูกสวมใส่ซ้ำ` };
       seen.add(id);
       const count = (branchCounts.get(sk.branch) || 0) + 1;
@@ -1013,9 +1043,9 @@ export class SkillBoardManager {
     ];
     const currentFilledCount = currentSlots.filter(Boolean).length;
 
-    // คำนวณคะแนนของสกิลที่ปลดล็อกแล้วทั้งหมด (ตัดสกิลธาตุแพ้ทางตัวละครออกเสมอ)
+    // คำนวณคะแนนของสกิลที่ปลดล็อกแล้วทั้งหมด (ตัดสกิลธาตุแพ้ทางและสกิลระดับ L/AOE ต่างธาตุออกเสมอ)
     const candidateList = unlockedSkillIds
-      .filter(skId => !isSkillWeakAgainstHero(heroId, skId))
+      .filter(skId => !isSkillRestrictedForHero(heroId, skId))
       .map(skId => {
         const sk = this.getSkill(skId)!;
         const level = saveManager.getSkillLevel(skId);
@@ -1046,7 +1076,7 @@ export class SkillBoardManager {
     let newlyEquippedCount = 0;
     let replacedCount = 0;
 
-    const hasIllegalWeakInCurrent = currentSlots.some(sId => Boolean(sId) && isSkillWeakAgainstHero(heroId, sId));
+    const hasIllegalWeakInCurrent = currentSlots.some(sId => Boolean(sId) && isSkillRestrictedForHero(heroId, sId));
 
     if (options?.forceRebuild) {
       // โหมดบังคับสร้างใหม่ทั้งหมด (Force Rebuild)
@@ -1058,7 +1088,7 @@ export class SkillBoardManager {
         optimal[3] || '',
       ];
     } else if (currentFilledCount < 4 || hasIllegalWeakInCurrent) {
-      // โหมดเติมเต็มช่องว่าง (Fill Empty Slots) หรือแทนที่สกิลธาตุแพ้ทางเดิม
+      // โหมดเติมเต็มช่องว่าง (Fill Empty Slots) หรือแทนที่สกิลที่ไม่เข้ากฎธาตุเดิม
       // ตรวจสอบและเก็บรักษาช่องที่ใส่สกิลถูกต้องไว้
       const preservedSlots: string[] = ['', '', '', ''];
       const seenSkills = new Set<string>();
@@ -1068,8 +1098,8 @@ export class SkillBoardManager {
         const sId = currentSlots[i];
         if (!sId) continue;
         const sk = this.getSkill(sId);
-        if (!sk || !unlockedSkillIds.includes(sId) || seenSkills.has(sId) || isSkillWeakAgainstHero(heroId, sId)) {
-          // สกิลไม่ถูกต้อง ซ้ำ หรือเป็นธาตุแพ้ทาง จะถูกล้างเพื่อให้เลือกใหม่
+        if (!sk || !unlockedSkillIds.includes(sId) || seenSkills.has(sId) || isSkillRestrictedForHero(heroId, sId)) {
+          // สกิลไม่ถูกต้อง ซ้ำ หรือติดกฎจำกัดธาตุ จะถูกล้างเพื่อให้เลือกใหม่
           continue;
         }
         const b = sk.branch;
