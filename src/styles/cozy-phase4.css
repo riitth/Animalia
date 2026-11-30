@@ -22529,3 +22529,284 @@ body.is-mobile-landscape .exp-zone-sidebar {
   border: 1px solid rgba(239, 68, 68, 0.35);
   font-weight: 800;
 }
+
+
+/* ============================================================================
+ * AUDIO SETTINGS MODAL: ENHANCE SUCCESS / FAIL SFX CONTROLS
+ * ============================================================================ */
+.audio-enhance-sfx-card .slider-header-row {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.audio-enhance-sfx-sub {
+  font-size: 0.72rem;
+  color: #7c6248;
+  font-weight: 600;
+}
+
+.audio-enhance-sfx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.audio-enhance-sfx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(180, 145, 98, 0.28);
+}
+
+.audio-enhance-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  user-select: none;
+}
+
+.audio-enhance-toggle-label input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: #d97706;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.audio-enhance-sfx-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #3d281e;
+}
+
+.audio-enhance-state-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.audio-enhance-state-pill.is-on {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.audio-enhance-state-pill.is-off {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+
+/* ============================================================================
+ * SPRITE STUDIO: GREEN SCREEN / MAGENTA / DARK PREVIEW & WHITE-BG INSPECTOR
+ * ============================================================================ */
+.sprite-bg-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #f3eadb;
+  border: 1px solid rgba(180, 145, 98, 0.35);
+}
+
+.sprite-bg-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #5c4033;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sprite-bg-pill:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.sprite-bg-pill.active {
+  background: #ffffff;
+  border-color: #d99b43;
+  color: #3d281e;
+  box-shadow: 0 1px 3px rgba(61, 40, 30, 0.12);
+}
+
+.sprite-bg-pill.is-greenscreen.active {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #14532d;
+}
+
+.sprite-bg-pill.is-magenta.active {
+  background: #fae8ff;
+  border-color: #c026d3;
+  color: #701a75;
+}
+
+.sprite-bg-pill.is-dark.active {
+  background: #1e293b;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+.is-modal-bg-switcher .sprite-bg-pill {
+  padding: 2px 5px;
+  font-size: 0.72rem;
+}
+
+.live-preview-card .preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Apply selected inspection background across avatars, 3 pose slots, and Live Preview */
+.sprite-studio-container[data-preview-bg='greenscreen'] .sprite-row-avatar,
+.sprite-studio-container[data-preview-bg='greenscreen'] .slot-preview-box,
+.sprite-studio-container[data-preview-bg='greenscreen'] .preview-stage-arena {
+  background: #00e640 !important;
+  background-image: none !important;
+}
+
+.sprite-studio-container[data-preview-bg='greenscreen'] .preview-ground-platform {
+  opacity: 0.18;
+}
+
+.sprite-studio-container[data-preview-bg='magenta'] .sprite-row-avatar,
+.sprite-studio-container[data-preview-bg='magenta'] .slot-preview-box,
+.sprite-studio-container[data-preview-bg='magenta'] .preview-stage-arena {
+  background: #ff00cc !important;
+  background-image: none !important;
+}
+
+.sprite-studio-container[data-preview-bg='magenta'] .preview-ground-platform {
+  opacity: 0.18;
+}
+
+.sprite-studio-container[data-preview-bg='dark'] .sprite-row-avatar,
+.sprite-studio-container[data-preview-bg='dark'] .slot-preview-box,
+.sprite-studio-container[data-preview-bg='dark'] .preview-stage-arena {
+  background: #0f172a !important;
+  background-image: none !important;
+}
+
+.sprite-studio-container[data-preview-bg='dark'] .preview-ground-platform {
+  opacity: 0.25;
+}
+
+/* White-BG Scan Badges */
+.sprite-topbar-stat.is-white-warn {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.sprite-bg-scan-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.sprite-bg-scan-tag.is-warn {
+  background: #fee2e2;
+  border: 1px solid #f87171;
+  color: #b91c1c;
+}
+
+.sprite-bg-scan-tag.is-clean {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #15803d;
+}
+
+.preview-bg-check-pill {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 8px;
+  text-align: center;
+  line-height: 1.3;
+  background: #f5efe6;
+  border: 1px solid rgba(180, 145, 98, 0.28);
+  color: #6b5244;
+}
+
+.preview-bg-check-pill.is-clean {
+  background: #ecfdf5;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.preview-bg-check-pill.is-warn {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.preview-bg-tools-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.preview-bg-tools-row .btn {
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border-radius: 7px;
+  line-height: 1.2;
+}
+
+.preview-bg-tools-row .btn.is-wand-on {
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  border-color: #3730a3;
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
+}
+
+.preview-stage-arena.is-wand-mode {
+  outline: 2.5px dashed #2563eb;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+.preview-sprite-img.is-wand-paused {
+  animation: none !important;
+  transform: none !important;
+  cursor: crosshair;
+  user-select: none;
+}
+
+@media (max-width: 760px) {
+  .sprite-bg-pill span {
+    display: none;
+  }
+}

@@ -33,9 +33,17 @@ export interface UnitSpriteStatus {
   };
 }
 
-export type StatusFilter = 'all' | 'complete' | 'incomplete' | 'missing';
+export type StatusFilter = 'all' | 'complete' | 'incomplete' | 'missing' | 'white_bg';
 export type ToleranceLevel = 'low' | 'normal' | 'high';
 export type SpriteUploadMode = 'multi' | 'single_all';
+export type PreviewBgMode = 'default' | 'greenscreen' | 'magenta' | 'dark';
+
+export interface SpriteBgInspectResult {
+  hasWhiteBg: boolean;
+  whiteBorderPct: number;
+  whiteHaloPct: number;
+  whitePocketCount: number;
+}
 
 export const ALL_SPRITE_POSES: readonly PetSpritePose[] = ['idle', 'attack', 'hit'] as const;
 
@@ -44,6 +52,8 @@ export interface SpriteStudioState {
   selectedElement: string;
   selectedRarity: string;
   selectedStatus: StatusFilter;
+  previewBgMode: PreviewBgMode;
+  magicWandActive: boolean;
   activeModalUnitId: string | null;
   activePreviewPose: PetSpritePose;
   uploadMode: SpriteUploadMode;
@@ -59,9 +69,12 @@ export interface SpriteStudioState {
     attack?: string;
     hit?: string;
   };
+  wandUndoStack: Partial<Record<PetSpritePose, string[]>>;
   isProcessing: boolean;
   isSaving: boolean;
+  isScanningBg: boolean;
   statusCache: Record<string, { idle: boolean; attack: boolean; hit: boolean }>;
+  bgScanCache: Record<string, SpriteBgInspectResult>;
   unitVersions: Record<string, number>;
 }
 
@@ -71,6 +84,8 @@ const studioState: SpriteStudioState = {
   selectedElement: 'all',
   selectedRarity: 'all',
   selectedStatus: 'all',
+  previewBgMode: 'default',
+  magicWandActive: false,
   activeModalUnitId: null,
   activePreviewPose: 'idle',
   uploadMode: 'multi',
@@ -78,9 +93,12 @@ const studioState: SpriteStudioState = {
   bgTolerance: 'normal',
   stagedRawFiles: {},
   stagedImages: {},
+  wandUndoStack: {},
   isProcessing: false,
   isSaving: false,
+  isScanningBg: false,
   statusCache: {},
+  bgScanCache: {},
   unitVersions: {},
 };
 
@@ -373,6 +391,7 @@ export function renderSpriteStudioViewHtml(): string {
     if (studioState.selectedStatus === 'complete' && pCount !== 3) return false;
     if (studioState.selectedStatus === 'incomplete' && (pCount === 0 || pCount === 3)) return false;
     if (studioState.selectedStatus === 'missing' && pCount !== 0) return false;
+    if (studioState.selectedStatus === 'white_bg' && !studioState.bgScanCache[u.id]?.hasWhiteBg) return false;
     return true;
   });
 
@@ -403,8 +422,19 @@ export function renderSpriteStudioViewHtml(): string {
     elemStats.set(u.element, cur);
   }
 
+  const bgSwitchBtn = (mode: PreviewBgMode, icon: string, label: string, title: string) => `
+    <button
+      type="button"
+      class="sprite-bg-pill ${studioState.previewBgMode === mode ? 'active' : ''} is-${mode}"
+      data-preview-bg-mode="${mode}"
+      title="${title}"
+    >${icon} <span>${label}</span></button>
+  `;
+
+  const scannedWhiteCount = Object.values(studioState.bgScanCache).filter(r => r.hasWhiteBg).length;
+
   return `
-    <div class="sprite-studio-container is-compact-sprite-studio">
+    <div class="sprite-studio-container is-compact-sprite-studio" data-preview-bg="${studioState.previewBgMode}">
       <!-- SLIM TOP BAR & COMPACT STATS -->
       <div class="sprite-compact-topbar">
         <div class="sprite-topbar-left">
@@ -412,11 +442,27 @@ export function renderSpriteStudioViewHtml(): string {
           <span class="sprite-topbar-stat is-complete" title="ครบทั้ง 3 ท่าทาง">🟢 ${completeCount}/${totalCount} <strong>(${completionPercent}%)</strong></span>
           ${partialCount > 0 ? `<span class="sprite-topbar-stat is-partial" title="มีบางท่าทาง">🟡 ${partialCount}</span>` : ''}
           <span class="sprite-topbar-stat is-missing" title="ยังไม่มีภาพ">⚪ ${missingCount}</span>
+          ${scannedWhiteCount > 0 ? `<span class="sprite-topbar-stat is-white-warn" title="จำนวนภาพที่ตรวจพบพื้นหลังสีขาวตกค้าง">⚠️ พื้นขาว ${scannedWhiteCount}</span>` : ''}
           <div class="sprite-topbar-progress" title="ความคืบหน้า ${completionPercent}%">
             <div class="studio-progress-bar-fill" style="width: ${completionPercent}%;"></div>
           </div>
         </div>
         <div class="sprite-topbar-actions">
+          <div class="sprite-bg-switcher" role="group" aria-label="เปลี่ยนพื้นหลังพรีวิวตรวจขอบขาว">
+            ${bgSwitchBtn('default', '🏁', 'ปกติ', 'พื้นหลังโปร่งใสปกติ')}
+            ${bgSwitchBtn('greenscreen', '🟩', 'Green', 'พื้นหลัง Green Screen สำหรับตรวจเช็คพื้นขาวตกค้าง')}
+            ${bgSwitchBtn('magenta', '🟪', 'Magenta', 'พื้นหลังสีม่วงบานเย็น (เหมาะกับสัตว์ตัวสีเขียว)')}
+            ${bgSwitchBtn('dark', '⬛', 'มืด', 'พื้นหลังสีเข้มสำหรับตรวจขอบฟุ้งสีขาว')}
+          </div>
+          <button
+            type="button"
+            class="btn btn-xs btn-outline"
+            id="btn-studio-scan-bg"
+            ${studioState.isScanningBg ? 'disabled' : ''}
+            title="สแกนภาพตัวละครในรายการปัจจุบันเพื่อตรวจหาพื้นหลังสีขาวที่ยังติดอยู่"
+          >
+            ${studioState.isScanningBg ? '⏳ กำลังสแกน...' : '🔬 สแกนพื้นขาว'}
+          </button>
           <button type="button" class="btn btn-xs btn-outline" id="btn-studio-refresh" title="ตรวจสอบไฟล์สไปรต์ล่าสุดจากเซิร์ฟเวอร์">
             🔄 รีเฟรช
           </button>
@@ -476,6 +522,7 @@ export function renderSpriteStudioViewHtml(): string {
               <option value="complete" ${studioState.selectedStatus === 'complete' ? 'selected' : ''}>🟢 ครบ 3 ท่า</option>
               <option value="incomplete" ${studioState.selectedStatus === 'incomplete' ? 'selected' : ''}>🟡 บางท่า</option>
               <option value="missing" ${studioState.selectedStatus === 'missing' ? 'selected' : ''}>⚪ รอภาพ</option>
+              <option value="white_bg" ${studioState.selectedStatus === 'white_bg' ? 'selected' : ''}>⚠️ พบพื้นขาว</option>
             </select>
 
             <span class="sprite-filter-count" title="แสดง ${filtered.length} จาก ${totalCount} ตัว"><strong>${filtered.length}</strong>/${totalCount}</span>
@@ -532,6 +579,18 @@ function renderUnitCardHtml(u: UnitSpriteStatus): string {
       </div>
 
       <div class="sprite-row-right">
+        ${(() => {
+          const scan = studioState.bgScanCache[u.id];
+          if (!scan) return '';
+          if (scan.hasWhiteBg) {
+            const label =
+              scan.whitePocketCount > 0
+                ? `⚠️ ช่องขาว ${scan.whitePocketCount} จุด`
+                : '⚠️ พื้นขาว';
+            return `<span class="sprite-bg-scan-tag is-warn" title="พบพื้นขาวตกค้าง (ขอบ ${scan.whiteBorderPct}% • ช่องขาวด้านใน ${scan.whitePocketCount} จุด) — คลิกอัปโหลดเพื่อจิ้มลบได้เลย">${label}</span>`;
+          }
+          return `<span class="sprite-bg-scan-tag is-clean" title="ไม่พบพื้นหลังสีขาวตกค้างบริเวณขอบภาพ">✅ พื้นใส</span>`;
+        })()}
         <div class="sprite-row-poses">
           <span class="sprite-pose-chip ${u.poses.idle ? 'is-ok' : 'is-no'}" title="ท่ายืน (Idle)">🧍${u.poses.idle ? '✓' : '✕'}</span>
           <span class="sprite-pose-chip ${u.poses.attack ? 'is-ok' : 'is-no'}" title="ท่าโจมตี (Attack)">⚔️${u.poses.attack ? '✓' : '✕'}</span>
@@ -786,9 +845,15 @@ export function renderUploadModalHtml(unitId: string): string {
             <div class="live-preview-card">
               <div class="preview-header">
                 <span class="preview-badge">🎮 พรีวิวแอนิเมชัน</span>
+                <div class="sprite-bg-switcher is-modal-bg-switcher" role="group" aria-label="พื้นหลังตรวจภาพ">
+                  <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'default' ? 'active' : ''} is-default" data-preview-bg-mode="default" title="พื้นหลังปกติ">🏁</button>
+                  <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'greenscreen' ? 'active' : ''} is-greenscreen" data-preview-bg-mode="greenscreen" title="Green Screen ตรวจพื้นหลังสีขาว">🟩</button>
+                  <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'magenta' ? 'active' : ''} is-magenta" data-preview-bg-mode="magenta" title="Magenta ตรวจตัวละครสีเขียว">🟪</button>
+                  <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'dark' ? 'active' : ''} is-dark" data-preview-bg-mode="dark" title="พื้นหลังสีเข้มตรวจขอบฟุ้ง">⬛</button>
+                </div>
               </div>
 
-              <div class="preview-stage-arena">
+              <div class="preview-stage-arena ${studioState.magicWandActive ? 'is-wand-mode' : ''}">
                 <div class="preview-ground-platform"></div>
                 <div class="preview-sprite-wrapper" id="preview-sprite-wrapper">
                   ${activeSrc ? `
@@ -796,7 +861,8 @@ export function renderUploadModalHtml(unitId: string): string {
                       src="${activeSrc}" 
                       alt="${unit.name}" 
                       id="preview-sprite-img" 
-                      class="preview-sprite-img pose-${studioState.activePreviewPose}"
+                      class="preview-sprite-img ${studioState.magicWandActive ? 'is-wand-paused' : `pose-${studioState.activePreviewPose}`}"
+                      title="${studioState.magicWandActive ? 'คลิกที่ช่องพื้นหลังสีขาวเพื่อเจาะลบเฉพาะจุด' : unit.name}"
                     />
                   ` : `
                     <div class="preview-no-image">
@@ -805,6 +871,36 @@ export function renderUploadModalHtml(unitId: string): string {
                     </div>
                   `}
                 </div>
+              </div>
+
+              <div class="preview-bg-check-pill ${activeSrc ? 'is-checking' : 'is-empty'}" id="preview-bg-check-pill">
+                ${activeSrc ? '🔬 กำลังตรวจพื้นหลังขาว...' : 'ℹ️ ยังไม่มีภาพสำหรับตรวจสอบ'}
+              </div>
+
+              <div class="preview-bg-tools-row">
+                <button
+                  type="button"
+                  class="btn btn-xs ${studioState.magicWandActive ? 'btn-primary is-wand-on' : 'btn-outline'}"
+                  id="btn-toggle-magic-wand"
+                  ${!activeSrc ? 'disabled' : ''}
+                  title="เปิดโหมดจิ้มลบ: คลิกตรงช่องสีขาวด้านในตัวละคร (เช่น ระหว่างขา) เพื่อเจาะลบเฉพาะจุด"
+                >
+                  🪄 ${studioState.magicWandActive ? 'กำลังจิ้มลบ (คลิกในภาพ)' : 'จิ้มลบพื้นขาว'}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-xs btn-outline"
+                  id="btn-clean-inner-white"
+                  ${!activeSrc ? 'disabled' : ''}
+                  title="สแกนและลบช่องพื้นหลังสีขาวด้านใน (เช่น ระหว่างขา/แขน) ของท่าที่เลือกอัตโนมัติ"
+                >
+                  🕳️ ลบช่องขาวด้านใน
+                </button>
+                ${
+                  (studioState.wandUndoStack[studioState.activePreviewPose]?.length || 0) > 0
+                    ? `<button type="button" class="btn btn-xs btn-outline-danger" id="btn-wand-undo" title="ย้อนกลับการลบครั้งล่าสุด">↩️</button>`
+                    : ''
+                }
               </div>
 
               <div class="preview-controls-row">
@@ -1111,7 +1207,438 @@ export function renderUploadModalHtml(unitId: string): string {
         });
   }
 
-  function rerenderStudioPreservingScroll(
+/**
+ * ตรวจเช็คว่าภาพสไปรต์ยังมีพื้นหลังสีขาว/สว่างทึบตกค้างบริเวณขอบภาพ ขอบฟุ้ง หรือช่องขาวด้านใน (เช่น ระหว่างขา) หรือไม่
+ * (ใช้ offscreen canvas ขนาด 128x128 ตรวจอย่างรวดเร็ว)
+ */
+async function inspectSpriteWhiteBg(imgUrl: string): Promise<SpriteBgInspectResult> {
+  return new Promise(resolve => {
+    if (typeof document === 'undefined' || !imgUrl) {
+      resolve({ hasWhiteBg: false, whiteBorderPct: 0, whiteHaloPct: 0, whitePocketCount: 0 });
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const size = 128;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) {
+          resolve({ hasWhiteBg: false, whiteBorderPct: 0, whiteHaloPct: 0, whitePocketCount: 0 });
+          return;
+        }
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(img, 0, 0, size, size);
+        const { data } = ctx.getImageData(0, 0, size, size);
+
+        const isNearWhiteOpaque = (idx: number): boolean => {
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          const a = data[idx + 3];
+          return a >= 160 && r >= 232 && g >= 232 && b >= 232 && Math.max(r, g, b) - Math.min(r, g, b) <= 24;
+        };
+
+        const isPureInteriorWhite = (idx: number): boolean => {
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          const a = data[idx + 3];
+          return a >= 180 && r >= 238 && g >= 238 && b >= 238 && Math.max(r, g, b) - Math.min(r, g, b) <= 18;
+        };
+
+        let borderTotal = 0;
+        let borderWhite = 0;
+        let opaqueCount = 0;
+        let whiteHaloCount = 0;
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = (y * size + x) * 4;
+            const a = data[idx + 3];
+            const onBorder = x < 3 || x >= size - 3 || y < 3 || y >= size - 3;
+            if (onBorder) {
+              borderTotal++;
+              if (isNearWhiteOpaque(idx)) borderWhite++;
+            }
+            if (a >= 160) {
+              opaqueCount++;
+              if (isNearWhiteOpaque(idx) && x > 0 && x < size - 1 && y > 0 && y < size - 1) {
+                const touchesTrans =
+                  data[((y - 1) * size + x) * 4 + 3] < 40 ||
+                  data[((y + 1) * size + x) * 4 + 3] < 40 ||
+                  data[(y * size + (x - 1)) * 4 + 3] < 40 ||
+                  data[(y * size + (x + 1)) * 4 + 3] < 40;
+                if (touchesTrans) whiteHaloCount++;
+              }
+            }
+          }
+        }
+
+        // BFS ตรวจจับช่องพื้นหลังสีขาวที่ถูกขังอยู่ด้านในตัวละคร (เช่น ระหว่างขา/แขน/ใต้ท้อง)
+        const visited = new Uint8Array(size * size);
+        const queue = new Int32Array(size * size);
+        let whitePocketCount = 0;
+
+        for (let y = 1; y < size - 1; y++) {
+          for (let x = 1; x < size - 1; x++) {
+            const pos = y * size + x;
+            if (visited[pos] || !isPureInteriorWhite(pos * 4)) continue;
+
+            let head = 0;
+            let tail = 0;
+            queue[tail++] = pos;
+            visited[pos] = 1;
+            let touchesEdge = false;
+            let compSize = 0;
+
+            while (head < tail) {
+              const curr = queue[head++];
+              compSize++;
+              const cx = curr % size;
+              const cy = (curr - cx) / size;
+              if (cx === 0 || cx === size - 1 || cy === 0 || cy === size - 1) {
+                touchesEdge = true;
+              }
+
+              const neighbors = [
+                cx > 0 ? curr - 1 : -1,
+                cx < size - 1 ? curr + 1 : -1,
+                cy > 0 ? curr - size : -1,
+                cy < size - 1 ? curr + size : -1,
+              ];
+              for (let n = 0; n < 4; n++) {
+                const nPos = neighbors[n];
+                if (nPos >= 0 && !visited[nPos] && isPureInteriorWhite(nPos * 4)) {
+                  visited[nPos] = 1;
+                  queue[tail++] = nPos;
+                }
+              }
+            }
+
+            // ช่องขาวที่ไม่ติดขอบนอกและมีขนาด >= 14 px (บน 128x128) ถือเป็นช่องพื้นขาวตกค้างด้านใน
+            if (!touchesEdge && compSize >= 14) {
+              whitePocketCount++;
+            }
+          }
+        }
+
+        const whiteBorderPct = borderTotal > 0 ? Math.round((borderWhite / borderTotal) * 100) : 0;
+        const whiteHaloPct = opaqueCount > 0 ? Math.round((whiteHaloCount / opaqueCount) * 100) : 0;
+        const hasWhiteBg = whiteBorderPct >= 3 || whiteHaloPct >= 6 || whitePocketCount > 0;
+        resolve({ hasWhiteBg, whiteBorderPct, whiteHaloPct, whitePocketCount });
+      } catch {
+        resolve({ hasWhiteBg: false, whiteBorderPct: 0, whiteHaloPct: 0, whitePocketCount: 0 });
+      }
+    };
+    img.onerror = () => resolve({ hasWhiteBg: false, whiteBorderPct: 0, whiteHaloPct: 0, whitePocketCount: 0 });
+    img.src = imgUrl;
+  });
+}
+
+/**
+ * สแกนและเจาะลบช่องพื้นหลังสีขาวที่ถูกขังอยู่ด้านในตัวละคร (เช่น ระหว่างขา/แขน/ใต้ท้อง)
+ */
+async function removeInteriorWhitePocketsFromUrl(
+  imgUrl: string,
+  toleranceMode: ToleranceLevel = 'normal'
+): Promise<{ dataUrl: string; removedPockets: number; erasedPixels: number }> {
+  return new Promise(resolve => {
+    if (typeof document === 'undefined' || !imgUrl) {
+      resolve({ dataUrl: imgUrl, removedPockets: 0, erasedPixels: 0 });
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || 512;
+        const h = img.naturalHeight || 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) {
+          resolve({ dataUrl: imgUrl, removedPockets: 0, erasedPixels: 0 });
+          return;
+        }
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        const minLum = toleranceMode === 'low' ? 244 : toleranceMode === 'high' ? 224 : 236;
+        const maxChroma = toleranceMode === 'low' ? 14 : toleranceMode === 'high' ? 28 : 20;
+        const minPocketPixels = Math.max(40, Math.round(w * h * 0.00022));
+
+        const isPocketWhite = (idx: number): boolean => {
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          const a = data[idx + 3];
+          return a >= 150 && r >= minLum && g >= minLum && b >= minLum && Math.max(r, g, b) - Math.min(r, g, b) <= maxChroma;
+        };
+
+        const total = w * h;
+        const visited = new Uint8Array(total);
+        const erasedMask = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let removedPockets = 0;
+        let erasedPixels = 0;
+
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const startPos = y * w + x;
+            if (visited[startPos] || !isPocketWhite(startPos * 4)) continue;
+
+            let head = 0;
+            let tail = 0;
+            queue[tail++] = startPos;
+            visited[startPos] = 1;
+            let touchesEdge = false;
+
+            while (head < tail) {
+              const curr = queue[head++];
+              const cx = curr % w;
+              const cy = (curr - cx) / w;
+              if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1) {
+                touchesEdge = true;
+              }
+              const neighbors = [
+                cx > 0 ? curr - 1 : -1,
+                cx < w - 1 ? curr + 1 : -1,
+                cy > 0 ? curr - w : -1,
+                cy < h - 1 ? curr + w : -1,
+              ];
+              for (let n = 0; n < 4; n++) {
+                const nPos = neighbors[n];
+                if (nPos >= 0 && !visited[nPos] && isPocketWhite(nPos * 4)) {
+                  visited[nPos] = 1;
+                  queue[tail++] = nPos;
+                }
+              }
+            }
+
+            if (!touchesEdge && tail >= minPocketPixels) {
+              removedPockets++;
+              for (let i = 0; i < tail; i++) {
+                const p = queue[i];
+                erasedMask[p] = 1;
+                data[p * 4 + 3] = 0;
+                erasedPixels++;
+              }
+            }
+          }
+        }
+
+        if (removedPockets === 0) {
+          resolve({ dataUrl: imgUrl, removedPockets: 0, erasedPixels: 0 });
+          return;
+        }
+
+        // เก็บขอบฟุ้งสีขาว 1px รอบช่องที่เพิ่งเจาะลบออกให้เนียนขึ้น
+        const fringeLum = minLum - 34;
+        const fringeChroma = maxChroma + 18;
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const pos = y * w + x;
+            if (erasedMask[pos]) continue;
+            const idx = pos * 4;
+            const a = data[idx + 3];
+            if (a < 20) continue;
+            const touchesErased =
+              erasedMask[pos - 1] ||
+              erasedMask[pos + 1] ||
+              erasedMask[pos - w] ||
+              erasedMask[pos + w];
+            if (!touchesErased) continue;
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+            if (r >= fringeLum && g >= fringeLum && b >= fringeLum && Math.max(r, g, b) - Math.min(r, g, b) <= fringeChroma) {
+              data[idx + 3] = r >= minLum - 10 ? 0 : Math.round(a * 0.25);
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        resolve({ dataUrl: canvas.toDataURL('image/png'), removedPockets, erasedPixels });
+      } catch {
+        resolve({ dataUrl: imgUrl, removedPockets: 0, erasedPixels: 0 });
+      }
+    };
+    img.onerror = () => resolve({ dataUrl: imgUrl, removedPockets: 0, erasedPixels: 0 });
+    img.src = imgUrl;
+  });
+}
+
+/**
+ * Magic Wand จิ้มลบพื้นหลังเฉพาะจุดจากพิกัด (normX, normY) ในภาพพรีวิว
+ */
+async function eraseWhitePocketAtPoint(
+  imgUrl: string,
+  normX: number,
+  normY: number,
+  toleranceMode: ToleranceLevel = 'normal'
+): Promise<{ dataUrl: string; erasedPixels: number; skippedTransparent?: boolean }> {
+  return new Promise(resolve => {
+    if (typeof document === 'undefined' || !imgUrl) {
+      resolve({ dataUrl: imgUrl, erasedPixels: 0 });
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || 512;
+        const h = img.naturalHeight || 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) {
+          resolve({ dataUrl: imgUrl, erasedPixels: 0 });
+          return;
+        }
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        const startX = Math.max(0, Math.min(w - 1, Math.floor(normX * w)));
+        const startY = Math.max(0, Math.min(h - 1, Math.floor(normY * h)));
+        const startPos = startY * w + startX;
+        const seedIdx = startPos * 4;
+        const seedA = data[seedIdx + 3];
+
+        if (seedA < 30) {
+          resolve({ dataUrl: imgUrl, erasedPixels: 0, skippedTransparent: true });
+          return;
+        }
+
+        const sr = data[seedIdx];
+        const sg = data[seedIdx + 1];
+        const sb = data[seedIdx + 2];
+
+        const rgbTol = toleranceMode === 'low' ? 26 : toleranceMode === 'high' ? 62 : 42;
+        const euclidLimitSq = (rgbTol * 1.38) * (rgbTol * 1.38);
+
+        const matchesSeed = (idx: number): boolean => {
+          if (data[idx + 3] < 25) return false;
+          const dr = data[idx] - sr;
+          const dg = data[idx + 1] - sg;
+          const db = data[idx + 2] - sb;
+          if (Math.abs(dr) > rgbTol || Math.abs(dg) > rgbTol || Math.abs(db) > rgbTol) return false;
+          return dr * dr + dg * dg + db * db <= euclidLimitSq;
+        };
+
+        const total = w * h;
+        const visited = new Uint8Array(total);
+        const erasedMask = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let head = 0;
+        let tail = 0;
+        queue[tail++] = startPos;
+        visited[startPos] = 1;
+
+        while (head < tail) {
+          const curr = queue[head++];
+          erasedMask[curr] = 1;
+          data[curr * 4 + 3] = 0;
+
+          const cx = curr % w;
+          const cy = (curr - cx) / w;
+          const neighbors = [
+            cx > 0 ? curr - 1 : -1,
+            cx < w - 1 ? curr + 1 : -1,
+            cy > 0 ? curr - w : -1,
+            cy < h - 1 ? curr + w : -1,
+          ];
+          for (let n = 0; n < 4; n++) {
+            const nPos = neighbors[n];
+            if (nPos >= 0 && !visited[nPos] && matchesSeed(nPos * 4)) {
+              visited[nPos] = 1;
+              queue[tail++] = nPos;
+            }
+          }
+        }
+
+        // เก็บขอบฟุ้ง 1px รอบจุดที่จิ้มลบ
+        const fringeTol = rgbTol * 1.55;
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const pos = y * w + x;
+            if (erasedMask[pos]) continue;
+            const idx = pos * 4;
+            const a = data[idx + 3];
+            if (a < 20) continue;
+            if (!erasedMask[pos - 1] && !erasedMask[pos + 1] && !erasedMask[pos - w] && !erasedMask[pos + w]) {
+              continue;
+            }
+            const dr = Math.abs(data[idx] - sr);
+            const dg = Math.abs(data[idx + 1] - sg);
+            const db = Math.abs(data[idx + 2] - sb);
+            if (dr <= fringeTol && dg <= fringeTol && db <= fringeTol) {
+              data[idx + 3] = Math.round(a * 0.2);
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        resolve({ dataUrl: canvas.toDataURL('image/png'), erasedPixels: tail });
+      } catch {
+        resolve({ dataUrl: imgUrl, erasedPixels: 0 });
+      }
+    };
+    img.onerror = () => resolve({ dataUrl: imgUrl, erasedPixels: 0 });
+    img.src = imgUrl;
+  });
+}
+
+function applyPreviewBgModeToDom(container: HTMLElement, mode: PreviewBgMode): void {
+  studioState.previewBgMode = mode;
+  const root = container.querySelector<HTMLElement>('.sprite-studio-container');
+  if (root) {
+    root.dataset.previewBg = mode;
+  }
+  container.querySelectorAll<HTMLButtonElement>('[data-preview-bg-mode]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.previewBgMode === mode);
+  });
+}
+
+function runModalLiveBgCheck(container: HTMLElement): void {
+  const pill = container.querySelector<HTMLElement>('#preview-bg-check-pill');
+  const imgEl = container.querySelector<HTMLImageElement>('#preview-sprite-img');
+  if (!pill || !imgEl || !imgEl.getAttribute('src')) return;
+  const src = imgEl.getAttribute('src') || '';
+  pill.className = 'preview-bg-check-pill is-checking';
+  pill.textContent = '🔬 กำลังตรวจพื้นหลังขาว...';
+
+  void inspectSpriteWhiteBg(src).then(res => {
+    if (!pill.isConnected) return;
+    if (studioState.activeModalUnitId && studioState.activePreviewPose === 'idle') {
+      studioState.bgScanCache[studioState.activeModalUnitId] = res;
+    }
+    if (res.hasWhiteBg) {
+      pill.className = 'preview-bg-check-pill is-warn';
+      if (res.whitePocketCount > 0) {
+        pill.textContent = `⚠️ พบช่องขาวด้านใน (${res.whitePocketCount} จุด) — กด "ลบช่องขาวด้านใน" หรือ "จิ้มลบพื้นขาว"`;
+      } else if (res.whiteBorderPct >= 3) {
+        pill.textContent = `⚠️ พบพื้นหลังขาวติดขอบ (${res.whiteBorderPct}%) — แนะนำเปิด Green Screen ตรวจ`;
+      } else {
+        pill.textContent = `⚠️ พบขอบขาวฟุ้งรอบตัว (${res.whiteHaloPct}%) — ลองปรับความไวลบพื้นเป็น "สูง"`;
+      }
+    } else {
+      pill.className = 'preview-bg-check-pill is-clean';
+      pill.textContent = '✅ พื้นหลังโปร่งใสสะอาด ไม่พบพื้นขาวหรือช่องขาวตกค้าง';
+    }
+  });
+}
+
+function rerenderStudioPreservingScroll(
     container: HTMLElement,
     onStateChange: () => void,
     resetModalScroll = false
@@ -1208,6 +1735,55 @@ export function renderUploadModalHtml(unitId: string): string {
       rerenderStudioPreservingScroll(container, onStateChange);
     });
 
+    // Preview background mode switcher (Default / Green Screen / Magenta / Dark)
+    container.querySelectorAll<HTMLButtonElement>('[data-preview-bg-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = (btn.dataset.previewBgMode || 'default') as PreviewBgMode;
+        applyPreviewBgModeToDom(container, mode);
+      });
+    });
+
+    // Scan visible sprites for leftover white background
+    const scanBgBtn = container.querySelector<HTMLButtonElement>('#btn-studio-scan-bg');
+    scanBgBtn?.addEventListener('click', async () => {
+      if (studioState.isScanningBg) return;
+      const rows = Array.from(container.querySelectorAll<HTMLElement>('.sprite-unit-row[data-unit-id]'));
+      const targets = rows
+        .map(r => r.dataset.unitId || '')
+        .filter(id => id && studioState.statusCache[id]?.idle);
+
+      if (targets.length === 0) {
+        showToast('ℹ️ ไม่พบภาพสไปรต์ในรายการปัจจุบันสำหรับสแกน', 'info');
+        return;
+      }
+
+      studioState.isScanningBg = true;
+      rerenderStudioPreservingScroll(container, onStateChange);
+      showToast(`🔬 กำลังสแกนตรวจพื้นหลังสีขาว (${targets.length} ตัว)...`, 'info');
+
+      let foundWhite = 0;
+      const batchSize = 8;
+      for (let i = 0; i < targets.length; i += batchSize) {
+        const chunk = targets.slice(i, i + batchSize);
+        const results = await Promise.all(
+          chunk.map(async id => ({ id, res: await inspectSpriteWhiteBg(getSpriteAssetUrl(id, 'idle')) }))
+        );
+        for (const item of results) {
+          studioState.bgScanCache[item.id] = item.res;
+          if (item.res.hasWhiteBg) foundWhite++;
+        }
+      }
+
+      studioState.isScanningBg = false;
+      if (foundWhite > 0) {
+        studioState.previewBgMode = 'greenscreen';
+        showToast(`⚠️ สแกนครบ ${targets.length} ตัว — พบพื้นขาวตกค้าง ${foundWhite} ตัว (สลับเป็น Green Screen ให้แล้ว)`, 'gold');
+      } else {
+        showToast(`✅ สแกนครบ ${targets.length} ตัว — พื้นหลังโปร่งใสสะอาดทุกตัว!`, 'success');
+      }
+      rerenderStudioPreservingScroll(container, onStateChange);
+    });
+
     // Refresh button
     const refreshBtn = container.querySelector('#btn-studio-refresh');
     refreshBtn?.addEventListener('click', async () => {
@@ -1226,6 +1802,8 @@ export function renderUploadModalHtml(unitId: string): string {
           studioState.stagedImages = {};
           studioState.stagedRawFiles = {};
           studioState.activePreviewPose = 'idle';
+          studioState.magicWandActive = false;
+          studioState.wandUndoStack = {};
           rerenderModalOnly(container, onStateChange, true);
         }
       });
@@ -1248,6 +1826,8 @@ export function renderUploadModalHtml(unitId: string): string {
       studioState.activeModalUnitId = null;
       studioState.stagedImages = {};
       studioState.stagedRawFiles = {};
+      studioState.magicWandActive = false;
+      studioState.wandUndoStack = {};
       rerenderModalOnly(container, onStateChange, true);
     };
 
@@ -1307,6 +1887,136 @@ export function renderUploadModalHtml(unitId: string): string {
         }
       });
     });
+
+    // Modal Green Screen / Magenta / Dark background toggle
+    container.querySelectorAll<HTMLButtonElement>('.is-modal-bg-switcher [data-preview-bg-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = (btn.dataset.previewBgMode || 'default') as PreviewBgMode;
+        applyPreviewBgModeToDom(container, mode);
+      });
+    });
+
+    // Run live white-BG pixel inspection on current preview image
+    runModalLiveBgCheck(container);
+
+    // Helper: push current active pose image onto undo stack and apply edited PNG
+    const getActivePoseSrc = (pose: PetSpritePose): string | null => {
+      const stagedSrc = studioState.stagedImages[pose];
+      if (stagedSrc) return stagedSrc;
+      const cached = studioState.statusCache[unitId] || { idle: false, attack: false, hit: false };
+      return cached[pose] ? getSpriteAssetUrl(unitId, pose) : null;
+    };
+
+    const pushWandUndoSnapshot = (pose: PetSpritePose, prevSrc: string) => {
+      const stack = studioState.wandUndoStack[pose] || [];
+      stack.push(prevSrc);
+      if (stack.length > 12) stack.shift();
+      studioState.wandUndoStack[pose] = stack;
+    };
+
+    const applyEditedPoseDataUrl = (pose: PetSpritePose, newDataUrl: string) => {
+      if (studioState.uploadMode === 'single_all') {
+        ALL_SPRITE_POSES.forEach(p => {
+          studioState.stagedImages[p] = newDataUrl;
+        });
+      } else {
+        studioState.stagedImages[pose] = newDataUrl;
+      }
+    };
+
+    // Toggle Click-to-Erase Magic Wand mode
+    container.querySelector<HTMLButtonElement>('#btn-toggle-magic-wand')?.addEventListener('click', () => {
+      studioState.magicWandActive = !studioState.magicWandActive;
+      if (studioState.magicWandActive && studioState.previewBgMode === 'default') {
+        studioState.previewBgMode = 'greenscreen';
+        applyPreviewBgModeToDom(container, 'greenscreen');
+      }
+      if (studioState.magicWandActive) {
+        showToast('🪄 เปิดโหมดจิ้มลบแล้ว — คลิกที่ช่องสีขาวด้านในตัวละครเพื่อเจาะลบเฉพาะจุด', 'info');
+      }
+      rerenderModalOnly(container, onStateChange);
+    });
+
+    // 1-click Auto Clean Interior White Pockets on current pose
+    container.querySelector<HTMLButtonElement>('#btn-clean-inner-white')?.addEventListener('click', async () => {
+      const pose = studioState.activePreviewPose;
+      const src = getActivePoseSrc(pose);
+      if (!src) return;
+      const res = await removeInteriorWhitePocketsFromUrl(src, studioState.bgTolerance);
+      if (res.removedPockets === 0) {
+        showToast('ℹ️ ไม่พบช่องสีขาวด้านในอัตโนมัติ (ลองกด "🪄 จิ้มลบพื้นขาว" แล้วคลิกตรงจุดที่ต้องการได้เลย)', 'info');
+        return;
+      }
+      pushWandUndoSnapshot(pose, src);
+      applyEditedPoseDataUrl(pose, res.dataUrl);
+      showToast(`🕳️ ลบช่องขาวด้านในออกแล้ว ${res.removedPockets} จุด! กด "บันทึกสไปรต์" เพื่อเซฟทับไฟล์จริง`, 'success');
+      rerenderModalOnly(container, onStateChange);
+    });
+
+    // Undo last Magic Wand / Auto-Clean edit on active pose
+    container.querySelector<HTMLButtonElement>('#btn-wand-undo')?.addEventListener('click', () => {
+      const pose = studioState.activePreviewPose;
+      const stack = studioState.wandUndoStack[pose];
+      if (!stack || stack.length === 0) return;
+      const prev = stack.pop()!;
+      if (prev.startsWith('data:')) {
+        applyEditedPoseDataUrl(pose, prev);
+      } else {
+        // Reverted back to original saved file
+        if (studioState.uploadMode === 'single_all') {
+          ALL_SPRITE_POSES.forEach(p => {
+            delete studioState.stagedImages[p];
+          });
+        } else {
+          delete studioState.stagedImages[pose];
+        }
+      }
+      showToast('↩️ ย้อนกลับการลบครั้งล่าสุดแล้ว', 'info');
+      rerenderModalOnly(container, onStateChange);
+    });
+
+    // Click directly on preview sprite image while Magic Wand is active
+    const previewImgEl = container.querySelector<HTMLImageElement>('#preview-sprite-img');
+    if (previewImgEl && studioState.magicWandActive) {
+      previewImgEl.addEventListener('click', async e => {
+        const pose = studioState.activePreviewPose;
+        const src = getActivePoseSrc(pose);
+        if (!src) return;
+
+        const rect = previewImgEl.getBoundingClientRect();
+        const natW = previewImgEl.naturalWidth || 512;
+        const natH = previewImgEl.naturalHeight || 512;
+        // Calculate rendered box inside object-fit: contain
+        const boxAspect = rect.width / Math.max(1, rect.height);
+        const imgAspect = natW / Math.max(1, natH);
+        let drawW = rect.width;
+        let drawH = rect.height;
+        let offsetX = 0;
+        let offsetY = 0;
+        if (imgAspect > boxAspect) {
+          drawH = rect.width / imgAspect;
+          offsetY = (rect.height - drawH) / 2;
+        } else {
+          drawW = rect.height * imgAspect;
+          offsetX = (rect.width - drawW) / 2;
+        }
+        const relX = (e.clientX - rect.left - offsetX) / Math.max(1, drawW);
+        const relY = (e.clientY - rect.top - offsetY) / Math.max(1, drawH);
+        if (relX < 0 || relX > 1 || relY < 0 || relY > 1) return;
+
+        const res = await eraseWhitePocketAtPoint(src, relX, relY, studioState.bgTolerance);
+        if (res.skippedTransparent) {
+          showToast('ℹ️ จุดที่คลิกโปร่งใสอยู่แล้ว — ลองคลิกให้ตรงพื้นที่สีขาว', 'info');
+          return;
+        }
+        if (res.erasedPixels <= 0) return;
+
+        pushWandUndoSnapshot(pose, src);
+        applyEditedPoseDataUrl(pose, res.dataUrl);
+        showToast(`🪄 เจาะลบพื้นหลังจุดนี้แล้ว (${res.erasedPixels.toLocaleString()} px) — กด "บันทึกสไปรต์" เมื่อพอใจ`, 'success');
+        rerenderModalOnly(container, onStateChange);
+      });
+    }
 
     // Apply existing idle image to all 3 poses
     container.querySelector('#btn-apply-idle-to-all')?.addEventListener('click', () => {

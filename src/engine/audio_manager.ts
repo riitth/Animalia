@@ -124,6 +124,10 @@ export interface AudioSettings {
   bgmVolume: number; // 0.0 - 1.0
   sfxVolume: number; // 0.0 - 1.0
   isMuted: boolean;
+  /** เปิด/ปิดเสียงตอนตีบวกสำเร็จ (sfx_enhance_success) */
+  enhanceSuccessSfxEnabled: boolean;
+  /** เปิด/ปิดเสียงตอนตีบวกล้มเหลว (sfx_enhance_fail) */
+  enhanceFailSfxEnabled: boolean;
 }
 
 export interface PlaySfxOptions {
@@ -133,6 +137,8 @@ export interface PlaySfxOptions {
   volumeScale?: number;
   /** ปรับความถี่เสียงเล็กน้อยเพื่อความหลากหลาย */
   pitchShift?: number;
+  /** ข้ามตัวปิดเสียงเฉพาะหมวด (ใช้สำหรับปุ่มทดสอบเสียงในหน้าตั้งค่า) */
+  ignoreCategoryToggle?: boolean;
 }
 
 export interface StageBgmContext {
@@ -148,6 +154,8 @@ export const DEFAULT_AUDIO_SETTINGS: Readonly<AudioSettings> = {
   bgmVolume: 0.55,
   sfxVolume: 0.75,
   isMuted: false,
+  enhanceSuccessSfxEnabled: true,
+  enhanceFailSfxEnabled: true,
 };
 
 export const BGM_TRACK_METADATA: Readonly<Record<BgmTrackId, BgmTrackMeta>> = {
@@ -1733,6 +1741,14 @@ export class AudioManager {
             bgmVolume: typeof parsed.bgmVolume === 'number' ? clamp01(parsed.bgmVolume) : DEFAULT_AUDIO_SETTINGS.bgmVolume,
             sfxVolume: typeof parsed.sfxVolume === 'number' ? clamp01(parsed.sfxVolume) : DEFAULT_AUDIO_SETTINGS.sfxVolume,
             isMuted: typeof parsed.isMuted === 'boolean' ? parsed.isMuted : DEFAULT_AUDIO_SETTINGS.isMuted,
+            enhanceSuccessSfxEnabled:
+              typeof parsed.enhanceSuccessSfxEnabled === 'boolean'
+                ? parsed.enhanceSuccessSfxEnabled
+                : DEFAULT_AUDIO_SETTINGS.enhanceSuccessSfxEnabled,
+            enhanceFailSfxEnabled:
+              typeof parsed.enhanceFailSfxEnabled === 'boolean'
+                ? parsed.enhanceFailSfxEnabled
+                : DEFAULT_AUDIO_SETTINGS.enhanceFailSfxEnabled,
           };
         }
       }
@@ -1798,6 +1814,18 @@ export class AudioManager {
   public toggleMute(): boolean {
     this.setMuted(!this.settings.isMuted);
     return this.settings.isMuted;
+  }
+
+  public setEnhanceSuccessSfxEnabled(enabled: boolean): void {
+    this.settings.enhanceSuccessSfxEnabled = Boolean(enabled);
+    this.persistSettings();
+    this.notifyListeners();
+  }
+
+  public setEnhanceFailSfxEnabled(enabled: boolean): void {
+    this.settings.enhanceFailSfxEnabled = Boolean(enabled);
+    this.persistSettings();
+    this.notifyListeners();
   }
 
   public resetSettings(): void {
@@ -2518,6 +2546,15 @@ export class AudioManager {
 
     if (this.settings.isMuted || this.settings.sfxVolume <= 0.01) {
       return;
+    }
+
+    if (!options.ignoreCategoryToggle) {
+      if (sfxId === 'sfx_enhance_success' && !this.settings.enhanceSuccessSfxEnabled) {
+        return;
+      }
+      if (sfxId === 'sfx_enhance_fail' && !this.settings.enhanceFailSfxEnabled) {
+        return;
+      }
     }
 
     const combinedScale = clampTrackVolumeScale(

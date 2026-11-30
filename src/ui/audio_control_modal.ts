@@ -192,6 +192,59 @@ export function renderAudioSettingsModalHtml(): string {
             </div>
           </div>
 
+          <!-- Enhance Success & Fail SFX Settings Card -->
+          <div class="audio-slider-card audio-enhance-sfx-card">
+            <div class="slider-header-row">
+              <span class="slider-label"><span>🔨 ตั้งค่าเสียงตอนตีบวกเสริมพลัง</span></span>
+              <span class="audio-enhance-sfx-sub">เปิด-ปิดแยกเสียงตีบวกสำเร็จและล้มเหลวได้อิสระ</span>
+            </div>
+            <div class="audio-enhance-sfx-list">
+              <div class="audio-enhance-sfx-row">
+                <label class="audio-enhance-toggle-label" for="chk-enhance-success-sfx">
+                  <input
+                    type="checkbox"
+                    id="chk-enhance-success-sfx"
+                    ${s.enhanceSuccessSfxEnabled ? 'checked' : ''}
+                  />
+                  <span class="audio-enhance-sfx-title">✨ เสียงตีบวกสำเร็จ</span>
+                  <span class="audio-enhance-state-pill ${s.enhanceSuccessSfxEnabled ? 'is-on' : 'is-off'}" id="lbl-enhance-success-state">
+                    ${s.enhanceSuccessSfxEnabled ? 'เปิด' : 'ปิด'}
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  class="btn btn-xs btn-outline btn-test-sfx"
+                  data-sfx="sfx_enhance_success"
+                  title="ทดสอบฟังเสียงตีบวกสำเร็จ"
+                >
+                  🔊 ทดสอบ
+                </button>
+              </div>
+
+              <div class="audio-enhance-sfx-row">
+                <label class="audio-enhance-toggle-label" for="chk-enhance-fail-sfx">
+                  <input
+                    type="checkbox"
+                    id="chk-enhance-fail-sfx"
+                    ${s.enhanceFailSfxEnabled ? 'checked' : ''}
+                  />
+                  <span class="audio-enhance-sfx-title">💥 เสียงตีบวกล้มเหลว</span>
+                  <span class="audio-enhance-state-pill ${s.enhanceFailSfxEnabled ? 'is-on' : 'is-off'}" id="lbl-enhance-fail-state">
+                    ${s.enhanceFailSfxEnabled ? 'เปิด' : 'ปิด'}
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  class="btn btn-xs btn-outline btn-test-sfx"
+                  data-sfx="sfx_enhance_fail"
+                  title="ทดสอบฟังเสียงตีบวกล้มเหลว"
+                >
+                  🔊 ทดสอบ
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- BGM Track Preview / Jukebox -->
           <div class="audio-jukebox-card">
             <div class="jukebox-header">
@@ -260,6 +313,10 @@ export function openAudioSettingsModal(options: { onClose?: () => void } = {}): 
     const sfxRange = overlayEl.querySelector<HTMLInputElement>('#rng-sfx-volume');
     const bgmLbl = overlayEl.querySelector('#lbl-bgm-volume-pct');
     const sfxLbl = overlayEl.querySelector('#lbl-sfx-volume-pct');
+    const enhSuccChk = overlayEl.querySelector<HTMLInputElement>('#chk-enhance-success-sfx');
+    const enhFailChk = overlayEl.querySelector<HTMLInputElement>('#chk-enhance-fail-sfx');
+    const enhSuccLbl = overlayEl.querySelector('#lbl-enhance-success-state');
+    const enhFailLbl = overlayEl.querySelector('#lbl-enhance-fail-state');
 
     masterBox?.classList.toggle('is-muted', s.isMuted);
     if (masterIcon) masterIcon.textContent = s.isMuted ? '🔇' : '🔊';
@@ -275,6 +332,18 @@ export function openAudioSettingsModal(options: { onClose?: () => void } = {}): 
     if (sfxRange && Number(sfxRange.value) !== sfxPct) sfxRange.value = String(sfxPct);
     if (bgmLbl) bgmLbl.textContent = `${bgmPct}%`;
     if (sfxLbl) sfxLbl.textContent = `${sfxPct}%`;
+    if (enhSuccChk) enhSuccChk.checked = s.enhanceSuccessSfxEnabled;
+    if (enhFailChk) enhFailChk.checked = s.enhanceFailSfxEnabled;
+    if (enhSuccLbl) {
+      enhSuccLbl.textContent = s.enhanceSuccessSfxEnabled ? 'เปิด' : 'ปิด';
+      enhSuccLbl.classList.toggle('is-on', s.enhanceSuccessSfxEnabled);
+      enhSuccLbl.classList.toggle('is-off', !s.enhanceSuccessSfxEnabled);
+    }
+    if (enhFailLbl) {
+      enhFailLbl.textContent = s.enhanceFailSfxEnabled ? 'เปิด' : 'ปิด';
+      enhFailLbl.classList.toggle('is-on', s.enhanceFailSfxEnabled);
+      enhFailLbl.classList.toggle('is-off', !s.enhanceFailSfxEnabled);
+    }
 
     syncAudioMuteButtonsInDom();
   };
@@ -322,6 +391,24 @@ export function openAudioSettingsModal(options: { onClose?: () => void } = {}): 
     audioManager.playSfx('sfx_ui_click');
   });
 
+  overlayEl.querySelector<HTMLInputElement>('#chk-enhance-success-sfx')?.addEventListener('change', e => {
+    const checked = (e.currentTarget as HTMLInputElement).checked;
+    audioManager.setEnhanceSuccessSfxEnabled(checked);
+    if (checked) {
+      audioManager.playSfx('sfx_enhance_success', { ignoreCategoryToggle: true });
+    }
+    syncModalState();
+  });
+
+  overlayEl.querySelector<HTMLInputElement>('#chk-enhance-fail-sfx')?.addEventListener('change', e => {
+    const checked = (e.currentTarget as HTMLInputElement).checked;
+    audioManager.setEnhanceFailSfxEnabled(checked);
+    if (checked) {
+      audioManager.playSfx('sfx_enhance_fail', { ignoreCategoryToggle: true });
+    }
+    syncModalState();
+  });
+
   overlayEl.querySelectorAll<HTMLButtonElement>('.btn-test-sfx').forEach(btn => {
     btn.addEventListener('click', () => {
       const sfxId = btn.dataset.sfx as any;
@@ -330,7 +417,7 @@ export function openAudioSettingsModal(options: { onClose?: () => void } = {}): 
           audioManager.setMuted(false);
           syncModalState();
         }
-        audioManager.playSfx(sfxId);
+        audioManager.playSfx(sfxId, { ignoreCategoryToggle: true });
       }
     });
   });
