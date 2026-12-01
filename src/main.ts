@@ -92,6 +92,14 @@ import { renderElementsViewHtml, bindElementsViewEvents } from './ui/elements_vi
 import { renderCodexViewHtml, bindCodexEvents } from './ui/codex_view';
 import { captureCoreTabScrollSnapshot, restoreCoreTabScrollSnapshot } from './ui/scroll_lock';
 import { openFeatureUnlockModalIfPending } from './ui/feature_unlock_modal';
+import {
+  renderBeginnerGuideBannerHtml,
+  bindBeginnerGuideBannerEvents,
+  maybeAutoStartTourForTab,
+  startInteractiveTour,
+  closeActiveInteractiveTour,
+} from './ui/tutorial_overlay';
+import type { SpotlightTourId } from './engine/tutorial_manager';
 import { playerProfileManager } from './engine/player_profile_manager';
 import {
   renderQuestViewHtml,
@@ -1473,6 +1481,9 @@ function startFirstTickWhenArenaBgReady(startFn: () => void): void {
 }
 
 let lastRenderedCoreTab: NavTab | null = null;
+const navHistoryStack: NavTab[] = [];
+let isNavigatingBack = false;
+let pendingForcedTourId: SpotlightTourId | null = null;
 
 function tryActivatePendingChapterCutscene(): boolean {
   const pending = saveManager.getPendingChapterEndingCutscene();
@@ -1553,6 +1564,7 @@ function renderApp() {
   }
 
   if (state.screen === 'prologue') {
+    closeActiveInteractiveTour();
     lastRenderedCoreTab = null;
     audioManager.stopSfx({ exceptIds: ['sfx_ui_click', 'sfx_ui_modal'] });
     audioManager.playBgm('bgm_hub_sanctuary');
@@ -1660,10 +1672,23 @@ function renderApp() {
     if (preserveExpeditionScroll) {
       captureExpeditionScrollState(app.querySelector<HTMLElement>('#core-tab-content'));
     }
+    // บันทึกประวัติหน้าเดิมอัตโนมัติเมื่อมีการเปลี่ยนหน้า (รองรับปุ่ม "← กลับ" จากทุกหน้าในเกม)
+    if (lastRenderedCoreTab !== null && lastRenderedCoreTab !== state.currentTab) {
+      if (!isNavigatingBack) {
+        if (navHistoryStack[navHistoryStack.length - 1] !== lastRenderedCoreTab) {
+          navHistoryStack.push(lastRenderedCoreTab);
+          if (navHistoryStack.length > 12) navHistoryStack.shift();
+        }
+      }
+      isNavigatingBack = false;
+    }
+    const previousNavTab: NavTab | null =
+      navHistoryStack.length > 0 ? navHistoryStack[navHistoryStack.length - 1] : null;
+
     // บันทึกตำแหน่ง scroll ของเมนูด้านซ้ายก่อน re-render shell เพื่อไม่ให้ scrollbar เด้งขึ้นบนสุด
     captureSidebarScrollTop(app);
     persistActiveNavTab(state.currentTab);
-    app.innerHTML = renderCoreShellHtml(state.currentTab);
+    app.innerHTML = renderCoreShellHtml(state.currentTab, previousNavTab);
 
     bindHeaderEvents(
       app,
@@ -1682,6 +1707,17 @@ function renderApp() {
         renderApp();
       },
       {
+        onGoBack: () => {
+          const prev = navHistoryStack.pop();
+          if (!prev) return;
+          isNavigatingBack = true;
+          clearQuestCountdownTimer();
+          if (!isWorkshopNavTab(prev) || !isWorkshopNavTab(state.currentTab)) {
+            clearWorkshopReturnTab();
+          }
+          state.currentTab = prev;
+          renderApp();
+        },
         onOpenPrologue: () => {
           state.screen = 'prologue';
           renderApp();
@@ -1932,6 +1968,30 @@ function renderApp() {
         );
       }
     }
+    // แถบ “🧭 เส้นทางผู้อัญเชิญมือใหม่ (Phase 1)” + บทสอน Interactive Spotlight อัตโนมัติเมื่อเข้า 6 หน้าหลักครั้งแรก
+    const beginnerBannerHtml = renderBeginnerGuideBannerHtml(state.currentTab);
+    if (beginnerBannerHtml) {
+      content.insertAdjacentHTML('afterbegin', beginnerBannerHtml);
+      bindBeginnerGuideBannerEvents(content, {
+        onNavigateToTab: (targetTab, autoTourId) => {
+          pendingForcedTourId = autoTourId || null;
+          state.currentTab = targetTab;
+          renderApp();
+        },
+        onStateChange: () => renderApp(),
+      });
+    }
+
+    if (pendingForcedTourId) {
+      const forcedId = pendingForcedTourId;
+      pendingForcedTourId = null;
+      window.setTimeout(() => {
+        startInteractiveTour(forcedId, { force: true, onComplete: () => renderApp() });
+      }, 220);
+    } else if (state.screen === 'core_loop') {
+      maybeAutoStartTourForTab(state.currentTab, () => renderApp());
+    }
+
     if (onboardInfo.isActive && state.currentTab !== 'admin') {
       const coachHtml = renderOnboardingCoachBarHtml(onboardInfo, state.currentTab);
       if (coachHtml) {

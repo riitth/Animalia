@@ -33,6 +33,8 @@ import { equipmentManager } from '../engine/equipment_manager';
 import { wandManager } from '../engine/wand_manager';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import { showToast } from './toast';
+import { startInteractiveTour } from './tutorial_overlay';
+import { mapNavTabToSpotlightTourId, tutorialManager } from '../engine/tutorial_manager';
 import { audioManager } from '../engine/audio_manager';
 import {
   renderHeaderAudioControlsHtml,
@@ -78,6 +80,34 @@ export const NAV_TAB_LIST = [
 ] as const;
 
 export type NavTab = (typeof NAV_TAB_LIST)[number];
+
+const NAV_TAB_BACK_LABELS: Record<NavTab, { icon: string; label: string }> = {
+  town: { icon: '🏡', label: 'เมืองหลัก' },
+  campaign: { icon: '🗺️', label: 'ผจญภัย' },
+  dungeon: { icon: '🏰', label: 'ดันเจี้ยน' },
+  tower: { icon: '🗼', label: 'หอคอย' },
+  boss_rush: { icon: '🔥', label: 'ล่าบอส' },
+  pvp: { icon: '🏆', label: 'ประลอง PvP' },
+  quests: { icon: '📋', label: 'ภารกิจ' },
+  shop: { icon: '🛒', label: 'ร้านค้า' },
+  heroes: { icon: '🐾', label: 'สัตว์เลี้ยง' },
+  inventory: { icon: '🎒', label: 'กระเป๋า' },
+  codex: { icon: '📖', label: 'สมุดภาพ' },
+  skill_board: { icon: '📜', label: 'กระดานสกิล' },
+  elements: { icon: '☯️', label: 'ตารางธาตุ' },
+  incubator: { icon: '🥚', label: 'ตู้ฟักไข่' },
+  expedition: { icon: '🧭', label: 'ศูนย์สำรวจ' },
+  research: { icon: '🔬', label: 'ศูนย์วิจัย' },
+  workshop_craft: { icon: '🔨', label: 'คราฟต์' },
+  workshop_enhance: { icon: '⚒️', label: 'ตีบวก' },
+  workshop_enchant: { icon: '✨', label: 'ปลุกมนตรา' },
+  workshop_salvage: { icon: '♻️', label: 'ย่อยสลาย' },
+  workshop_wand: { icon: '🪄', label: 'ไม้กายสิทธิ์' },
+  sandbox: { icon: '🥊', label: 'Sandbox' },
+  sprites: { icon: '🖼️', label: 'สไปรต์' },
+  audio_studio: { icon: '🎵', label: 'สตูดิโอเสียง' },
+  admin: { icon: '🛡️', label: 'แอดมิน' },
+};
 
 const VALID_NAV_TAB_SET: ReadonlySet<string> = new Set<string>(NAV_TAB_LIST);
 const ADMIN_ONLY_NAV_TABS: ReadonlySet<string> = new Set<string>(['admin', 'sprites', 'audio_studio']);
@@ -784,7 +814,7 @@ export function renderSidebarHtml(currentTab: NavTab): string {
   `;
 }
 
-export function renderHeaderHtml(currentTab: NavTab): string {
+export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null): string {
   const save = saveManager.getData();
   const inv = save.inventory;
   const totalStars = saveManager.getTotalStars();
@@ -795,6 +825,7 @@ export function renderHeaderHtml(currentTab: NavTab): string {
   const totalQuestAlerts = questNotif.totalClaimable + sideQuestClaimable;
   const questAlertLabel =
     totalQuestAlerts > 9 ? '9+' : String(totalQuestAlerts);
+  const backInfo = previousTab && previousTab !== currentTab ? NAV_TAB_BACK_LABELS[previousTab] : null;
 
   return `
     <header class="core-header" data-current-tab="${currentTab}">
@@ -807,6 +838,19 @@ export function renderHeaderHtml(currentTab: NavTab): string {
             title="เปิดเมนูหลัก"
             aria-label="เปิดเมนูหลัก"
           >☰</button>
+          ${backInfo ? `
+            <button
+              type="button"
+              class="btn-header-nav-back"
+              id="btn-header-nav-back"
+              title="ย้อนกลับไปยังหน้า ${backInfo.label}"
+              aria-label="ย้อนกลับไปยังหน้า ${backInfo.label}"
+            >
+              <span class="hnb-arrow" aria-hidden="true">←</span>
+              <span class="hnb-icon" aria-hidden="true">${backInfo.icon}</span>
+              <span class="hnb-label">กลับ ${backInfo.label}</span>
+            </button>
+          ` : ''}
           ${(() => {
             const pLv = save.playerLevel || 1;
             const pExp = save.playerExp || 0;
@@ -882,6 +926,15 @@ export function renderHeaderHtml(currentTab: NavTab): string {
               title="เปิดคู่มือวิธีการใช้งานของเมนูนี้และระบบต่างๆ ในเกม"
             >
               <span aria-hidden="true">❓</span><span class="btn-reset-text"> คู่มือ</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-xs btn-outline-secondary btn-header-more-tour"
+              id="btn-header-replay-tour"
+              data-current-tab="${currentTab}"
+              title="เปิดบทสอนชี้ปุ่มแบบทีละขั้นของหน้านี้ (Interactive Tour)"
+            >
+              <span aria-hidden="true">🎓</span><span class="btn-reset-text"> สอนเล่น</span>
             </button>
             <button
               type="button"
@@ -982,6 +1035,14 @@ export function renderHeaderHtml(currentTab: NavTab): string {
                   data-current-tab="${currentTab}"
                 >
                   ❓ คู่มือระบบ
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-xs btn-outline-secondary btn-header-more-tour"
+                  data-current-tab="${currentTab}"
+                  title="เปิดบทสอนชี้ปุ่มแบบทีละขั้น (Interactive Tour)"
+                >
+                  🎓 บทสอนหน้านี้
                 </button>
                 <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-prologue">
                   📖 เนื้อเรื่อง
@@ -1356,7 +1417,7 @@ export function renderMobileBottomNavHtml(currentTab: NavTab): string {
   `;
 }
 
-export function renderCoreShellHtml(currentTab: NavTab): string {
+export function renderCoreShellHtml(currentTab: NavTab, previousTab?: NavTab | null): string {
   const collapsedClass = coreSidebarState.isCollapsed ? ' sidebar-collapsed' : '';
   const mobileOpenClass = coreSidebarState.isMobileOpen ? ' sidebar-mobile-open' : '';
 
@@ -1365,7 +1426,7 @@ export function renderCoreShellHtml(currentTab: NavTab): string {
       <div class="sidebar-mobile-backdrop" id="sidebar-mobile-backdrop" aria-hidden="true"></div>
       ${renderSidebarHtml(currentTab)}
       <div class="core-main-column">
-        ${renderHeaderHtml(currentTab)}
+        ${renderHeaderHtml(currentTab, previousTab)}
         <main id="core-tab-content"></main>
       </div>
       ${renderMobileBottomNavHtml(currentTab)}
@@ -1411,8 +1472,16 @@ export function bindHeaderEvents(
   extraCallbacks?: {
     onOpenPrologue?: () => void;
     onGoTitleScreen?: () => void;
+    onGoBack?: () => void;
   }
 ) {
+  container.querySelector<HTMLButtonElement>('#btn-header-nav-back')?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    captureSidebarScrollTop(container);
+    setMobileSidebarOpen(container, false);
+    extraCallbacks?.onGoBack?.();
+  });
   const navEl = container.querySelector<HTMLElement>('.sidebar-nav-container');
   restoreSidebarScrollTop(container);
   navEl?.addEventListener(
@@ -1613,6 +1682,23 @@ export function bindHeaderEvents(
     audioManager.unlockAudioContext();
     audioManager.playSfx('sfx_ui_click');
     openFeatureGuideModal(navTabToGuideTopic(featureGuideBtn.dataset.currentTab));
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('.btn-header-more-tour').forEach((tourBtn) => {
+    tourBtn.addEventListener('click', () => {
+      const tab = (tourBtn.dataset.currentTab || 'town') as NavTab;
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      const popover = container.querySelector<HTMLElement>('#header-more-popover');
+      if (popover) popover.hidden = true;
+      tutorialManager.setBannerDismissed(false);
+      const tourId = mapNavTabToSpotlightTourId(tab);
+      if (tourId) {
+        startInteractiveTour(tourId, { force: true, onComplete: () => onSaveReset() });
+      } else {
+        openFeatureGuideModal(navTabToGuideTopic(tab));
+      }
+    });
   });
 
   const profileBlock = container.querySelector('#btn-open-player-profile');

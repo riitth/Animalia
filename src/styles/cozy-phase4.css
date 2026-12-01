@@ -23094,21 +23094,41 @@ body.is-mobile-landscape .exp-zone-sidebar {
 .stage-briefing-modal .e-skills-tags,
 .stage-briefing-modal .h-skills-chips {
   gap: 4px;
-  margin-top: 5px;
+  margin-top: 4px;
 }
 
+.stage-briefing-modal .e-skills-tags .sk-brief-chip,
+.stage-briefing-modal .h-skills-chips .sk-brief-chip,
 .stage-briefing-modal .sk-micro-chip,
 .stage-briefing-modal .sk-brief-badge {
   font-size: 0.66rem;
-  padding: 2px 5px;
-  border-radius: 6px;
-  line-height: 1.2;
+  padding: 2px 5px 2px 3px;
+  gap: 4px;
+  border-radius: 7px;
+  line-height: 1.15;
+  min-height: 0;
 }
 
+.stage-briefing-modal .sk-brief-chip img,
 .stage-briefing-modal .sk-micro-chip img,
 .stage-briefing-modal .sk-brief-badge img {
-  width: 14px;
-  height: 14px;
+  width: 17px;
+  height: 17px;
+}
+
+.stage-briefing-modal .sk-brief-chip .sk-brief-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 0.78rem;
+}
+
+.stage-briefing-modal .sk-brief-chip .sk-brief-name {
+  font-size: 0.68rem;
+}
+
+.stage-briefing-modal .sk-brief-chip .sk-brief-tier {
+  font-size: 0.6rem;
+  padding: 1px 4px;
 }
 
 /* Compact Player Squad Cards */
@@ -23279,12 +23299,6 @@ body.is-mobile-landscape .exp-zone-sidebar {
   font-size: 0.9rem;
 }
 
-@media (max-width: 1080px) {
-  .stage-briefing-modal .player-team-brief-grid.is-3v3-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 820px) {
   #stage-modal-backdrop.modal-backdrop {
     padding: 6px;
@@ -23299,6 +23313,61 @@ body.is-mobile-landscape .exp-zone-sidebar {
     gap: 8px;
   }
 
+  /* คงการเรียงทีมผู้เล่นให้อยู่ในแถวเดียวกัน (2 คอลัมน์สำหรับ 1v1/2v2, 3 คอลัมน์สำหรับ 3v3) บนจอมือถือแนวนอนเช่น 667x375 */
+  .stage-briefing-modal .player-team-brief-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .stage-briefing-modal .player-team-brief-grid.is-3v3-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .stage-briefing-modal .player-team-brief-grid.is-3v3-grid .h-skills-chips {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile Landscape (เช่น iPhone SE 667x375): กระชับแถบหัว/ท้ายและปุ่มให้เห็นทั้งทีมในแถวเดียวครบชัด */
+body.is-mobile-landscape .stage-briefing-modal .modal-header {
+  padding: 6px 12px !important;
+}
+
+body.is-mobile-landscape .stage-briefing-modal .modal-stage-title {
+  font-size: 0.96rem;
+}
+
+body.is-mobile-landscape .stage-briefing-modal .modal-body-scrollable.is-briefing-compact-body {
+  padding: 7px 10px;
+  gap: 7px;
+}
+
+body.is-mobile-landscape .stage-briefing-modal .briefing-section.is-compact-section {
+  padding: 7px 9px;
+}
+
+body.is-mobile-landscape .stage-briefing-modal .briefing-sweep-bar {
+  padding: 4px 12px;
+  font-size: 0.7rem;
+}
+
+body.is-mobile-landscape .stage-briefing-modal .modal-footer {
+  padding: 6px 12px !important;
+}
+
+body.is-mobile-landscape .stage-briefing-modal .modal-footer .btn {
+  padding: 5px 11px;
+  font-size: 0.78rem;
+}
+
+body.is-mobile-landscape .stage-briefing-modal .modal-footer .btn-primary.btn-lg {
+  padding: 6px 15px;
+  font-size: 0.82rem;
+}
+
+/* เฉพาะมือถือแนวตั้งแคบ (< 520px) ค่อยเรียงลงมาเป็น 1 คอลัมน์ */
+@media (max-width: 519px) {
   .stage-briefing-modal .player-team-brief-grid,
   .stage-briefing-modal .player-team-brief-grid.is-3v3-grid {
     grid-template-columns: 1fr;
@@ -23362,6 +23431,348 @@ body.is-mobile-landscape .exp-zone-sidebar {
   50% {
     transform: translateY(-2px);
     box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.65), 0 12px 28px rgba(217, 119, 6, 0.42);
+  }
+}
+
+/* Global Header Back Navigation Pill (← กลับหน้าเดิม) */
+.btn-header-nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #e5b869;
+  background: linear-gradient(180deg, #fffdf5 0%, #fef3c7 100%);
+  color: #78350f;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 0 #d97706, 0 2px 6px rgba(120, 53, 15, 0.14);
+  transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.btn-header-nav-back:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 #d97706, 0 4px 10px rgba(120, 53, 15, 0.2);
+}
+
+.btn-header-nav-back:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #d97706;
+}
+
+.btn-header-nav-back .hnb-arrow {
+  font-weight: 900;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.btn-header-nav-back .hnb-icon {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+@media (max-width: 720px) {
+  .btn-header-nav-back {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    gap: 3px;
+  }
+}
+
+@media (max-width: 440px) {
+  .btn-header-nav-back .hnb-label {
+    max-width: 72px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ==========================================================================
+   Phase 1 Onboarding: Beginner Guide Banner & Interactive Spotlight Overlay
+   ========================================================================== */
+.beginner-guide-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 12px 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 3px 10px rgba(180, 83, 9, 0.12);
+}
+
+.beginner-guide-banner.is-ready {
+  background: linear-gradient(90deg, #ecfdf5 0%, #fef9c3 100%);
+  border-color: #16a34a;
+}
+
+.bgb-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.bgb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #78350f;
+  color: #fef3c7;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bgb-step-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.bgb-step-text strong {
+  font-size: 0.82rem;
+  color: #3d281c;
+}
+
+.bgb-sub {
+  font-size: 0.72rem;
+  color: #6b4f3b;
+}
+
+.bgb-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bgb-reward-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #92400e;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #f5d08a;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.bgb-close-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 53, 15, 0.25);
+  background: rgba(255, 255, 255, 0.7);
+  color: #78350f;
+  font-size: 0.72rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* Interactive Spotlight Overlay */
+.tut-spotlight-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: auto;
+}
+
+.tut-spotlight-dimmer {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  pointer-events: auto;
+}
+
+.tut-spotlight-dimmer.has-cutout {
+  background: transparent;
+}
+
+.tut-spotlight-ring {
+  position: fixed;
+  border-radius: 14px;
+  border: 2.5px solid #fbbf24;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72), 0 0 22px rgba(251, 191, 36, 0.75);
+  pointer-events: none;
+  z-index: 9991;
+  transition: left 0.22s ease, top 0.22s ease, width 0.22s ease, height 0.22s ease;
+  animation: tutRingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes tutRingPulse {
+  0%, 100% {
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72), 0 0 16px rgba(251, 191, 36, 0.65);
+  }
+  50% {
+    border-color: #fef08a;
+    box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72), 0 0 28px rgba(254, 240, 138, 0.95);
+  }
+}
+
+.tut-mascot-card {
+  position: fixed;
+  z-index: 9992;
+  width: min(350px, calc(100vw - 24px));
+  background: linear-gradient(180deg, #fffdf8 0%, #f9f1e2 100%);
+  border: 2px solid #e0a944;
+  border-radius: 16px;
+  padding: 13px 15px;
+  color: #3d281c;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.42);
+  animation: tutCardPop 0.2s ease;
+}
+
+@keyframes tutCardPop {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tut-mc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tut-mc-speaker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tut-mc-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+}
+
+.tut-mc-tour-name {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #b45309;
+  line-height: 1.2;
+}
+
+.tut-mc-title {
+  margin: 1px 0 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #2c1d13;
+  line-height: 1.25;
+}
+
+.tut-mc-skip {
+  border: none;
+  background: rgba(120, 53, 15, 0.1);
+  color: #78350f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tut-mc-body {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: #4a3527;
+}
+
+.tut-mc-tip {
+  margin-bottom: 10px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-size: 0.74rem;
+  line-height: 1.38;
+  font-weight: 600;
+}
+
+.tut-mc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tut-mc-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tut-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #d6c5ad;
+}
+
+.tut-dot.is-active {
+  width: 18px;
+  background: #d97706;
+}
+
+.tut-dot.is-done {
+  background: #16a34a;
+}
+
+.tut-mc-step-num {
+  margin-left: 3px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #785d49;
+}
+
+.tut-mc-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 720px) {
+  .beginner-guide-banner {
+    margin: 6px 8px 4px;
+    padding: 6px 9px;
+    gap: 6px;
+  }
+
+  .bgb-sub {
+    display: none;
+  }
+
+  .tut-mascot-card {
+    padding: 10px 12px;
+  }
+
+  .tut-mc-body {
+    font-size: 0.77rem;
   }
 }
 

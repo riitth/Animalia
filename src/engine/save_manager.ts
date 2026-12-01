@@ -557,6 +557,12 @@ export interface PlayerSaveData {
       nextStageId?: string | null;
     } | null;
     seenChapterEndings?: number[];
+    /** รายการ Interactive Spotlight Tours ที่ผู้เล่นดู/ผ่านแล้ว (Phase 1+ Guided Onboarding) */
+    completedSpotlightTours?: string[];
+    /** รายการขั้นภารกิจนำทางมือใหม่ที่กดรับรางวัลแล้ว */
+    claimedGuideSteps?: string[];
+    /** ซ่อนแถบภารกิจนำทางมือใหม่ชั่วคราว/ถาวร */
+    beginnerBannerDismissed?: boolean;
   };
   lastSavedAt: number;
 }
