@@ -121,7 +121,7 @@ import {
   bindInventoryEvents,
   focusActionableInventoryItem,
 } from './ui/inventory_view';
-import { renderShopViewHtml, bindShopViewEvents } from './ui/shop_view';
+import { renderShopViewHtml, bindShopViewEvents, focusShopTabAndItem } from './ui/shop_view';
 import { authManager } from './engine/auth_manager';
 import { initCloudAutoSync } from './engine/cloud_save_service';
 import {
@@ -1889,6 +1889,12 @@ function renderApp() {
         () => renderApp(),
         () => {
           state.currentTab = 'campaign';
+          renderApp();
+        },
+        (shopTab, itemId) => {
+          const catalogId = shopTab === 'premium' ? `prem_res_${itemId}` : `supply_res_${itemId}`;
+          focusShopTabAndItem(shopTab, catalogId);
+          state.currentTab = 'shop';
           renderApp();
         }
       );

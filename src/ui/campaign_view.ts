@@ -1404,188 +1404,199 @@ export function renderStageBriefingModalHtml(
           </div>
         </div>
 
-        <div class="modal-body-scrollable">
-          <!-- Story intro -->
-          <div class="story-dialogue-box">
-            <span class="story-icon">📜</span>
-            <div class="story-text">"${stage.storyDialogue.intro}"</div>
+        <div class="modal-body-scrollable is-briefing-compact-body">
+          <!-- Top Compact Story & Collapsible Guides Strip -->
+          <div class="briefing-top-strip">
+            <div class="story-dialogue-box is-compact-story">
+              <span class="story-icon">📜</span>
+              <div class="story-text">"${stage.storyDialogue.intro}"</div>
+            </div>
+
+            <div class="briefing-guides-inline">
+              <details class="tutorial-guide-card is-compact-guide">
+                <summary class="tut-header">
+                  <span class="tut-icon">${overrides?.guideIcon || (stage.chapter >= 2 ? '🧭' : '🎓')}</span>
+                  <span class="tut-topic">${overrides?.guideHeading || (stage.chapter >= 2 ? 'กลยุทธ์รับมือ:' : 'บทเรียน:')} ${stage.tutorialTopic}</span>
+                  <span class="tut-toggle-hint">ดูรายละเอียด ▾</span>
+                </summary>
+                <ul class="tut-points">
+                  ${(stage.tutorialGuide || []).map(point => `<li>${point}</li>`).join('')}
+                </ul>
+              </details>
+
+              ${isGridMode ? `
+                <details class="tutorial-guide-card tutorial-2v2-box is-compact-guide">
+                  <summary class="tut-header">
+                    <span class="tut-icon">📘</span>
+                    <span class="tut-topic">${is3v3 ? 'กฎ 3v3 กระดาน 3×3: หน้า=Tank/Striker • กลาง=Assassin • หลัง=Support (3★ ≤ 12 รอบ)' : 'กฎ 2v2 กระดาน 3×3: หน้า=Tank/Striker • กลาง=Assassin • หลัง=Support (3★ ≤ 10 รอบ)'}</span>
+                    <span class="tut-toggle-hint">คู่มือ ▾</span>
+                  </summary>
+                  <ul class="tut-points">
+                    <li><strong>รูปแบบกระดาน 3×3:</strong> ส่งฮีโร่ลงสนามพร้อมกัน ${is3v3 ? '3 ตัว' : '2 ตัว'} (เลือกยืนใน <strong>แถวหน้า · แถวกลาง · แถวหลัง</strong>) ผลัดกันออกแอ็กชันเป็นรอบ (Round) ตามความเร็ว SPD</li>
+                    <li><strong>ระยะโจมตี &amp; การกำบัง:</strong> การโจมตีปกติจะเล็งศัตรูที่อยู่ <strong>แถวหน้าสุด</strong> ก่อน ส่วนสกิลสาย Assassin หรือสกิล AOE สามารถโจมตีข้ามไปแนวหลังได้</li>
+                    <li><strong>โบนัสตำแหน่งประจำสาย (Role Affinity):</strong> <strong>Tank / Striker</strong> → <code>หน้า</code> • <strong>Assassin</strong> → <code>กลาง</code> • <strong>Controller</strong> → <code>กลาง/หลัง</code> • <strong>Supporter</strong> → <code>หลัง</code></li>
+                    <li><strong>เงื่อนไข 3 ดาว (${is3v3 ? '3v3' : '2v2'}):</strong> ชนะการต่อสู้ + ชนะภายใน <strong>${is3v3 ? '12 รอบ' : '10 รอบ'}</strong> + สมาชิกทั้ง ${is3v3 ? '3 ตัว' : '2 ตัว'}<strong>รอดชีวิตครบ</strong></li>
+                  </ul>
+                </details>
+              ` : ''}
+            </div>
           </div>
 
-          <!-- Tutorial Guide -->
-          <div class="tutorial-guide-card">
-            <div class="tut-header">
-              <span class="tut-icon">${overrides?.guideIcon || (stage.chapter >= 2 ? '🧭' : '🎓')}</span>
-              <span class="tut-topic">${overrides?.guideHeading || (stage.chapter >= 2 ? 'กลยุทธ์รับมือ:' : 'บทเรียน:')} ${stage.tutorialTopic}</span>
-            </div>
-            <ul class="tut-points">
-              ${(stage.tutorialGuide || []).map(point => `<li>${point}</li>`).join('')}
-            </ul>
-          </div>
-
-          ${isGridMode ? `
-            <!-- 2v2 / 3v3 Grid Battle Gameplay Guide -->
-            <div class="tutorial-guide-card tutorial-2v2-box">
-              <div class="tut-header">
-                <span class="tut-icon">📘</span>
-                <span class="tut-topic">${is3v3 ? 'คู่มือระบบต่อสู้ 3v3 SQUAD กระดาน 3×3 (จัดทัพ 3 แถว & โบนัสพ้องเผ่า)' : 'คู่มือระบบต่อสู้ 2v2 กระดาน 3×3 (วิธีการเล่น &amp; โบนัสตำแหน่ง)'}</span>
-              </div>
-              <ul class="tut-points">
-                <li><strong>รูปแบบกระดาน 3×3:</strong> ส่งฮีโร่ลงสนามพร้อมกัน ${is3v3 ? '3 ตัว' : '2 ตัว'} (เลือกยืนใน <strong>แถวหน้า · แถวกลาง · แถวหลัง</strong>) ผลัดกันออกแอ็กชันเป็นรอบ (Round) ตามความเร็ว SPD</li>
-                <li><strong>ระยะโจมตี &amp; การกำบัง:</strong> การโจมตีปกติจะเล็งศัตรูที่อยู่ <strong>แถวหน้าสุด</strong> ก่อน ส่วนสกิลสาย Assassin หรือสกิล AOE สามารถโจมตีข้ามไปแนวหลังได้</li>
-                <li><strong>โบนัสตำแหน่งประจำสาย (Role Affinity):</strong> <strong>Tank / Striker</strong> → <code>หน้า</code> • <strong>Assassin</strong> → <code>กลาง</code> • <strong>Controller</strong> → <code>กลาง/หลัง</code> • <strong>Supporter</strong> → <code>หลัง</code></li>
-                <li><strong>เงื่อนไข 3 ดาว (${is3v3 ? '3v3' : '2v2'}):</strong> ชนะการต่อสู้ + ชนะภายใน <strong>${is3v3 ? '12 รอบ' : '10 รอบ'}</strong> + สมาชิกทั้ง ${is3v3 ? '3 ตัว' : '2 ตัว'}<strong>รอดชีวิตครบ</strong></li>
-              </ul>
-            </div>
-          ` : ''}
-
-          <!-- Enemies Section -->
-          <div class="briefing-section">
-            <h4 class="section-title">👾 ศัตรูที่ต้องเผชิญหน้า (Enemies)</h4>
-            <div class="enemy-cards-row">
-              ${stage.enemies.map((en, idx) => {
-                const eMeta = HERO_MAP.get(en.heroId) || ENEMY_MAP.get(en.heroId);
-                const eEl = eMeta ? ELEMENT_MAP.get(eMeta.element) : null;
-                const eTribe = getTribeInfo((eMeta as any)?.tribe);
-                const eSize = getSizeInfo((eMeta as any)?.size);
-                const enemyRow = ((en as { row?: GridRow }).row || 'front') as GridRow;
-                const roleTag = isGridMode
-                  ? ROW_LABELS_TH[enemyRow]
-                  : idx === 0
-                  ? 'ตัวหลัก (Main)'
-                  : 'ตัวสำรอง (Backup)';
-                return `
-                  <div class="briefing-enemy-card">
-                    <div class="e-card-top">
-                      <div class="role-badge ${idx === 0 ? 'main' : 'backup'}">${roleTag}</div>
-                      <span class="e-lv-pill">Lv.${en.level} (★${en.stars})</span>
-                    </div>
-                    <div class="e-header">
-                      <span class="e-icon">${eEl?.icon || '👾'}</span>
-                      <div class="e-info-col">
-                        <div class="e-name">${eMeta?.name || en.heroId}</div>
-                        <div class="e-details">ธาตุ${eEl?.name} • สาย ${eMeta?.role || 'Fighter'}</div>
+          <!-- Main 2-Column Compact Workspace (Left: Enemies & Rewards | Right: Player Squad & Controls) -->
+          <div class="briefing-workspace-grid">
+            <div class="briefing-col-left">
+              <!-- Enemies Section -->
+              <div class="briefing-section is-compact-section">
+                <h4 class="section-title">👾 ศัตรูที่ต้องเผชิญหน้า (${stage.enemies.length})</h4>
+                <div class="enemy-cards-row">
+                  ${stage.enemies.map((en, idx) => {
+                    const eMeta = HERO_MAP.get(en.heroId) || ENEMY_MAP.get(en.heroId);
+                    const eEl = eMeta ? ELEMENT_MAP.get(eMeta.element) : null;
+                    const eTribe = getTribeInfo((eMeta as any)?.tribe);
+                    const eSize = getSizeInfo((eMeta as any)?.size);
+                    const enemyRow = ((en as { row?: GridRow }).row || 'front') as GridRow;
+                    const roleTag = isGridMode
+                      ? ROW_LABELS_TH[enemyRow]
+                      : idx === 0
+                      ? 'ตัวหลัก'
+                      : 'ตัวสำรอง';
+                    return `
+                      <div class="briefing-enemy-card">
+                        <div class="e-card-top">
+                          <div class="role-badge ${idx === 0 ? 'main' : 'backup'}">${roleTag}</div>
+                          <span class="e-lv-pill">Lv.${en.level} (★${en.stars})</span>
+                        </div>
+                        <div class="e-header">
+                          <span class="e-icon">${eEl?.icon || '👾'}</span>
+                          <div class="e-info-col">
+                            <div class="e-name">${eMeta?.name || en.heroId}</div>
+                            <div class="e-details">ธาตุ${eEl?.name} • ${eMeta?.role || 'Fighter'}</div>
+                          </div>
+                        </div>
+                        <div class="e-tribe-size-row">
+                          ${eTribe.badgeHtml}
+                          <span class="size-pill size-${((eMeta as any)?.size || 'M').toLowerCase()}">${eSize.icon} ${eSize.label}</span>
+                          ${renderNatureBadgeHtml(
+                            resolveEnemyNatureId({
+                              heroId: en.heroId,
+                              role: eMeta?.role,
+                              mode: 'campaign',
+                              chapter: stage.chapter,
+                              stageNumber: stage.stageNumber,
+                              isBoss: Boolean(stage.isBossStage || stage.stageNumber === 10),
+                              isMiniBoss: stage.stageNumber === 5,
+                              difficulty,
+                            }),
+                            true
+                          )}
+                        </div>
+                        <div class="e-skills-tags">
+                          ${(en.customSkills || []).filter(Boolean).map(skId => renderSkillBriefBadge(skId)).join('')}
+                        </div>
                       </div>
-                    </div>
-                    <div class="e-tribe-size-row">
-                      ${eTribe.badgeHtml}
-                      <span class="size-pill size-${((eMeta as any)?.size || 'M').toLowerCase()}">${eSize.icon} ${eSize.label}</span>
-                      ${renderNatureBadgeHtml(
-                        resolveEnemyNatureId({
-                          heroId: en.heroId,
-                          role: eMeta?.role,
-                          mode: 'campaign',
-                          chapter: stage.chapter,
-                          stageNumber: stage.stageNumber,
-                          isBoss: Boolean(stage.isBossStage || stage.stageNumber === 10),
-                          isMiniBoss: stage.stageNumber === 5,
-                          difficulty,
-                        }),
-                        true
-                      )}
-                    </div>
-                    <div class="e-skills-tags">
-                      ${(en.customSkills || []).filter(Boolean).map(skId => renderSkillBriefBadge(skId)).join('')}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- Player Team Section -->
-          <div class="briefing-section">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <h4 class="section-title" style="margin-bottom:0;">${is3v3 ? '🐾 ทีมของคุณ (Active 3v3 Squad — กระดาน 3×3)' : is2v2 ? '🐾 ทีมของคุณ (Active 2v2 Team — กระดาน 3×3)' : '🐾 ทีมของคุณ (Active 1v1 Team)'}</h4>
-              <div>${matchupBadge}</div>
-            </div>
-
-            <div class="player-team-brief-grid${is3v3 ? ' is-3v3-grid' : ''}">
-              ${playerCardsHtml}
-            </div>
-
-            ${isGridMode ? (() => {
-              const m0 = HERO_MAP.get(slot0.heroId);
-              const m1 = HERO_MAP.get(slot1.heroId);
-              const m2 = is3v3 ? HERO_MAP.get(slot2.heroId) : null;
-              const res = is3v3
-                ? computeTeamTribeResonance((m0 as any)?.tribe, (m1 as any)?.tribe, (m2 as any)?.tribe)
-                : computeTeamTribeResonance((m0 as any)?.tribe, (m1 as any)?.tribe);
-              if (!res) return '';
-              return `
-                <div class="tribe-resonance-banner ${res.mode === 'same_tribe' ? 'is-same' : 'is-mixed'}">
-                  <span class="trb-icon">${res.icon}</span>
-                  <div class="trb-text">
-                    <strong>${res.title}:</strong> ${res.description}
-                  </div>
-                  <button type="button" class="btn btn-xs btn-outline btn-campaign-tribe-guide" title="เปิดคู่มือระบบ 7 เผ่า">📘 คู่มือเผ่า</button>
-                </div>
-              `;
-            })() : ''}
-
-            <div class="briefing-stance-row">
-              <div class="bsr-left">
-                <span class="bsr-label" title="ปรับน้ำหนักโอกาสสกิลบุก/ตั้งรับของ Smart AI (Zero-sum ไม่ใช่บัฟพลังฟรี)">🧠 แผนการรบ:</span>
-                <div class="briefing-stance-toggle" role="group" aria-label="เลือกแผนการรบของทีม">
-                  ${(['aggressive', 'balanced', 'defensive'] as BattleStance[]).map(stId => {
-                    const cfg = BATTLE_STANCE_CONFIG[stId];
-                    const curStance = saveManager.getBattleStance();
-                    return `<button type="button" class="bst-btn btn-set-battle-stance${curStance === stId ? ' active' : ''} is-${stId}" data-stance="${stId}" title="${cfg.shortDesc}">${cfg.icon} ${cfg.label}</button>`;
+                    `;
                   }).join('')}
                 </div>
               </div>
-              ${!isGridMode ? `
-                <label class="bsr-autoswap-toggle" title="สลับตัวอัตโนมัติในโหมด 1v1 เมื่อตัวหลักแพ้ธาตุหรือ HP < 25%">
-                  <input type="checkbox" id="chk-auto-smart-swap" ${saveManager.isAutoSmartSwap1v1Enabled() ? 'checked' : ''} />
-                  <span>🔄 สลับตัวอัตโนมัติ (1v1)</span>
-                </label>
-              ` : ''}
+
+              <!-- Rewards Preview -->
+              <div class="briefing-section is-compact-section">
+                <h4 class="section-title">🎁 รางวัลจากการต่อสู้</h4>
+                <div class="rewards-preview-box">
+                  ${overrides?.customRewardsHtml
+                    ? overrides.customRewardsHtml
+                    : !isCleared
+                    ? `
+                      <div class="reward-col first-clear">
+                        <div class="rw-title">🏆 รางวัลผ่านด่านครั้งแรก (First Clear):</div>
+                        <div class="rw-items">
+                          ${renderRewardChipsHtml(stage.rewards.firstClear, false)}
+                        </div>
+                      </div>
+                    `
+                    : `
+                      <div class="reward-col repeat-clear">
+                        <div class="rw-title">🌾 รางวัลฟาร์มด่านซ้ำ (Repeat Clear):</div>
+                        <div class="rw-items">
+                          ${renderRewardChipsHtml(stage.rewards.repeatClear, false)}
+                        </div>
+                      </div>
+                    `
+                  }
+                </div>
+              </div>
             </div>
 
-            <div class="team-adjust-actions">
-              <button class="btn btn-xs btn-outline" id="btn-swap-main-backup" title="${is3v3 ? 'หมุนสลับลำดับสมาชิกทั้ง 3 ตัว' : is2v2 ? 'สลับคู่หู 1 และ 2' : 'สลับตำแหน่งระหว่างตัวหลักและตัวสำรอง'}">${is3v3 ? '🔄 หมุนสลับทีม (1→2→3)' : is2v2 ? '🔄 สลับคู่หู (1 ⇋ 2)' : '🔄 สลับตัวหลัก ⇋ ตัวสำรอง'}</button>
-              <button class="btn btn-xs btn-gold" id="btn-open-quick-selector" title="เปิดหน้าต่างเลือกฮีโร่จัดทัพสำหรับด่านนี้">👥 เลือกจัดทัพด่วน</button>
-              <button class="btn btn-xs btn-outline btn-bhi-open-manager" id="btn-open-team-held-items" title="ตั้งค่าไอเท็มถือต่อสู้ให้ทั้งทีม (ยา/ลูกอม/เครื่องราง)">🎒 กระเป๋ายุทธภัณฑ์</button>
-              ${(() => {
-                const eqWand = wandManager.getEquippedWand();
-                const wandLabel = eqWand
-                  ? `${renderWandIconHtml(eqWand.wandId, 'wand-brief-btn-img')} ${eqWand.def.shortName} Lv.${eqWand.level}`
-                  : wandManager.isUnlocked()
-                    ? '🪄 ไม้กายสิทธิ์'
-                    : '🪄🔒 ไม้กายสิทธิ์ (2-3)';
-                return `<button class="btn btn-xs btn-outline btn-wand-brief-open${eqWand ? ' is-equipped' : ''}" id="btn-open-wand-manager" title="เลือกหรืออัปเกรดไม้กายสิทธิ์วาทยากรสำหรับควบคุม Smart Combat AI">${wandLabel}</button>`;
-              })()}
-              <button class="btn btn-xs btn-outline" id="btn-goto-heroes" title="ไปหน้าคลังสัตว์เลี้ยงเพื่ออัปเกรดหรือดูข้อมูลสัตว์โลก">🐾 คลังสัตว์เลี้ยง</button>
-              <button class="btn btn-xs btn-outline btn-campaign-tribe-guide" title="เปิดคู่มือระบบ 7 เผ่า, พ้องเผ่าพันธุ์ และออปชั่นรอง">📘 คู่มือ 7 เผ่า</button>
-            </div>
-          </div>
+            <div class="briefing-col-right">
+              <!-- Player Team Section -->
+              <div class="briefing-section is-compact-section">
+                <div class="briefing-team-head">
+                  <h4 class="section-title" style="margin-bottom:0;">${is3v3 ? '🐾 ทีมของคุณ (3v3 Squad)' : is2v2 ? '🐾 ทีมของคุณ (2v2 Team)' : '🐾 ทีมของคุณ (1v1 Team)'}</h4>
+                  <div>${matchupBadge}</div>
+                </div>
 
-          <!-- Quick Hero Selector Root (เปิดหน้าต่างเลือกฮีโร่ในหน้านี้ทันที) -->
-          <div id="quick-team-selector-root"></div>
+                <div class="player-team-brief-grid${is3v3 ? ' is-3v3-grid' : ''}">
+                  ${playerCardsHtml}
+                </div>
 
-          <!-- Rewards Preview -->
-          <div class="briefing-section">
-            <h4 class="section-title">🎁 รางวัลจากการต่อสู้ (Rewards)</h4>
-            <div class="rewards-preview-box">
-              ${overrides?.customRewardsHtml
-                ? overrides.customRewardsHtml
-                : !isCleared
-                ? `
-                  <div class="reward-col first-clear">
-                    <div class="rw-title">🏆 รางวัลผ่านด่านครั้งแรก (First Clear):</div>
-                    <div class="rw-items">
-                      ${renderRewardChipsHtml(stage.rewards.firstClear, false)}
+                ${isGridMode ? (() => {
+                  const m0 = HERO_MAP.get(slot0.heroId);
+                  const m1 = HERO_MAP.get(slot1.heroId);
+                  const m2 = is3v3 ? HERO_MAP.get(slot2.heroId) : null;
+                  const res = is3v3
+                    ? computeTeamTribeResonance((m0 as any)?.tribe, (m1 as any)?.tribe, (m2 as any)?.tribe)
+                    : computeTeamTribeResonance((m0 as any)?.tribe, (m1 as any)?.tribe);
+                  if (!res) return '';
+                  return `
+                    <div class="tribe-resonance-banner ${res.mode === 'same_tribe' ? 'is-same' : 'is-mixed'}">
+                      <span class="trb-icon">${res.icon}</span>
+                      <div class="trb-text">
+                        <strong>${res.title}:</strong> ${res.description}
+                      </div>
+                      <button type="button" class="btn btn-xs btn-outline btn-campaign-tribe-guide" title="เปิดคู่มือระบบ 7 เผ่า">📘 คู่มือเผ่า</button>
+                    </div>
+                  `;
+                })() : ''}
+
+                <div class="briefing-stance-row">
+                  <div class="bsr-left">
+                    <span class="bsr-label" title="ปรับน้ำหนักโอกาสสกิลบุก/ตั้งรับของ Smart AI (Zero-sum ไม่ใช่บัฟพลังฟรี)">🧠 แผนการรบ:</span>
+                    <div class="briefing-stance-toggle" role="group" aria-label="เลือกแผนการรบของทีม">
+                      ${(['aggressive', 'balanced', 'defensive'] as BattleStance[]).map(stId => {
+                        const cfg = BATTLE_STANCE_CONFIG[stId];
+                        const curStance = saveManager.getBattleStance();
+                        return `<button type="button" class="bst-btn btn-set-battle-stance${curStance === stId ? ' active' : ''} is-${stId}" data-stance="${stId}" title="${cfg.shortDesc}">${cfg.icon} ${cfg.label}</button>`;
+                      }).join('')}
                     </div>
                   </div>
-                `
-                : `
-                  <div class="reward-col repeat-clear">
-                    <div class="rw-title">🌾 รางวัลฟาร์มด่านซ้ำ (Repeat Clear):</div>
-                    <div class="rw-items">
-                      ${renderRewardChipsHtml(stage.rewards.repeatClear, false)}
-                    </div>
-                  </div>
-                `
-              }
+                  ${!isGridMode ? `
+                    <label class="bsr-autoswap-toggle" title="สลับตัวอัตโนมัติในโหมด 1v1 เมื่อตัวหลักแพ้ธาตุหรือ HP < 25%">
+                      <input type="checkbox" id="chk-auto-smart-swap" ${saveManager.isAutoSmartSwap1v1Enabled() ? 'checked' : ''} />
+                      <span>🔄 สลับตัวอัตโนมัติ (1v1)</span>
+                    </label>
+                  ` : ''}
+                </div>
+
+                <div class="team-adjust-actions">
+                  <button class="btn btn-xs btn-outline" id="btn-swap-main-backup" title="${is3v3 ? 'หมุนสลับลำดับสมาชิกทั้ง 3 ตัว' : is2v2 ? 'สลับคู่หู 1 และ 2' : 'สลับตำแหน่งระหว่างตัวหลักและตัวสำรอง'}">${is3v3 ? '🔄 หมุนทีม (1→2→3)' : is2v2 ? '🔄 สลับคู่หู (1⇋2)' : '🔄 สลับหลัก⇋สำรอง'}</button>
+                  <button class="btn btn-xs btn-gold" id="btn-open-quick-selector" title="เปิดหน้าต่างเลือกฮีโร่จัดทัพสำหรับด่านนี้">👥 จัดทัพด่วน</button>
+                  <button class="btn btn-xs btn-outline btn-bhi-open-manager" id="btn-open-team-held-items" title="ตั้งค่าไอเท็มถือต่อสู้ให้ทั้งทีม (ยา/ลูกอม/เครื่องราง)">🎒 ยุทธภัณฑ์</button>
+                  ${(() => {
+                    const eqWand = wandManager.getEquippedWand();
+                    const wandLabel = eqWand
+                      ? `${renderWandIconHtml(eqWand.wandId, 'wand-brief-btn-img')} ${eqWand.def.shortName} Lv.${eqWand.level}`
+                      : wandManager.isUnlocked()
+                        ? '🪄 ไม้กายสิทธิ์'
+                        : '🪄🔒 ไม้กายสิทธิ์ (2-3)';
+                    return `<button class="btn btn-xs btn-outline btn-wand-brief-open${eqWand ? ' is-equipped' : ''}" id="btn-open-wand-manager" title="เลือกหรืออัปเกรดไม้กายสิทธิ์วาทยากรสำหรับควบคุม Smart Combat AI">${wandLabel}</button>`;
+                  })()}
+                  <button class="btn btn-xs btn-outline" id="btn-goto-heroes" title="ไปหน้าคลังสัตว์เลี้ยงเพื่ออัปเกรดหรือดูข้อมูลสัตว์โลก">🐾 คลังสัตว์</button>
+                  <button class="btn btn-xs btn-outline btn-campaign-tribe-guide" title="เปิดคู่มือระบบ 7 เผ่า, พ้องเผ่าพันธุ์ และออปชั่นรอง">📘 7 เผ่า</button>
+                </div>
+              </div>
+
+              <!-- Quick Hero Selector Root (เปิดหน้าต่างเลือกฮีโร่ในหน้านี้ทันที) -->
+              <div id="quick-team-selector-root"></div>
             </div>
           </div>
         </div>

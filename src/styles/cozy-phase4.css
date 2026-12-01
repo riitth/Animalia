@@ -22860,6 +22860,511 @@ body.is-mobile-landscape .exp-zone-sidebar {
   background: linear-gradient(180deg, #fffbeb 0%, #fffdf8 100%);
 }
 
+/* ==========================================================================
+   Pre-Battle Stage Briefing Modal — Full-Width Compact 2-Column Dashboard
+   ========================================================================== */
+#stage-modal-backdrop.modal-backdrop {
+  padding: 10px 12px;
+}
+
+.stage-briefing-modal {
+  width: calc(100vw - 24px) !important;
+  max-width: 1460px !important;
+  max-height: 94dvh !important;
+  border-radius: 16px;
+}
+
+.stage-briefing-modal .modal-header {
+  padding: 9px 16px !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.stage-briefing-modal .modal-chapter-tag {
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.stage-briefing-modal .modal-stage-title {
+  font-size: 1.08rem;
+  line-height: 1.22;
+  margin: 1px 0 0;
+}
+
+.stage-briefing-modal .modal-close-btn {
+  width: 30px;
+  height: 30px;
+  font-size: 1rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.stage-briefing-modal .modal-body-scrollable.is-briefing-compact-body {
+  padding: 10px 14px;
+  gap: 9px;
+}
+
+/* Top Story + Collapsible Guides Strip */
+.briefing-top-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage-briefing-modal .story-dialogue-box.is-compact-story {
+  padding: 6px 10px;
+  gap: 7px;
+  font-size: 0.77rem;
+  line-height: 1.35;
+  border-radius: 8px;
+  align-items: center;
+}
+
+.stage-briefing-modal .story-dialogue-box.is-compact-story .story-icon {
+  font-size: 0.92rem;
+  flex-shrink: 0;
+}
+
+.briefing-guides-inline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 6px;
+}
+
+.stage-briefing-modal details.tutorial-guide-card.is-compact-guide {
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.stage-briefing-modal details.is-compact-guide > summary.tut-header {
+  margin-bottom: 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.77rem;
+  gap: 6px;
+  user-select: none;
+}
+
+.stage-briefing-modal details.is-compact-guide > summary.tut-header::-webkit-details-marker {
+  display: none;
+}
+
+.stage-briefing-modal details.is-compact-guide .tut-icon {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.stage-briefing-modal details.is-compact-guide .tut-topic {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-briefing-modal details.is-compact-guide[open] .tut-topic {
+  white-space: normal;
+}
+
+.stage-briefing-modal details.is-compact-guide .tut-toggle-hint {
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.8;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(120, 82, 42, 0.12);
+}
+
+.stage-briefing-modal details.is-compact-guide[open] > summary.tut-header {
+  margin-bottom: 6px;
+}
+
+.stage-briefing-modal details.is-compact-guide .tut-points {
+  margin: 0 0 0 18px;
+  font-size: 0.74rem;
+  gap: 3px;
+  line-height: 1.38;
+}
+
+/* Main 2-Column Tactical Grid */
+.briefing-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.92fr) minmax(420px, 1.28fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.briefing-col-left,
+.briefing-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.stage-briefing-modal .briefing-section.is-compact-section {
+  background: rgba(255, 253, 248, 0.72);
+  border: 1px solid rgba(180, 145, 98, 0.28);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+
+.stage-briefing-modal .section-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin: 0 0 6px;
+  line-height: 1.2;
+}
+
+.briefing-team-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.stage-briefing-modal .matchup-pill {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+}
+
+/* Compact Enemy Cards */
+.stage-briefing-modal .enemy-cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 7px;
+}
+
+.stage-briefing-modal .briefing-enemy-card {
+  padding: 7px 9px;
+  border-radius: 9px;
+}
+
+.stage-briefing-modal .briefing-enemy-card .e-card-top {
+  margin-bottom: 4px;
+  gap: 4px;
+}
+
+.stage-briefing-modal .briefing-enemy-card .role-badge {
+  position: static;
+  font-size: 0.62rem;
+  padding: 1px 6px;
+}
+
+.stage-briefing-modal .briefing-enemy-card .e-lv-pill {
+  font-size: 0.66rem;
+  padding: 1px 6px;
+}
+
+.stage-briefing-modal .briefing-enemy-card .e-header {
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.stage-briefing-modal .briefing-enemy-card .e-icon {
+  font-size: 1.08rem;
+  line-height: 1;
+}
+
+.stage-briefing-modal .briefing-enemy-card .e-name {
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
+.stage-briefing-modal .briefing-enemy-card .e-details {
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.stage-briefing-modal .briefing-enemy-card .e-tribe-size-row {
+  gap: 3px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+
+.stage-briefing-modal .briefing-enemy-card .e-tribe-size-row > * {
+  font-size: 0.64rem;
+  padding: 1px 5px;
+}
+
+.stage-briefing-modal .e-skills-tags,
+.stage-briefing-modal .h-skills-chips {
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.stage-briefing-modal .sk-micro-chip,
+.stage-briefing-modal .sk-brief-badge {
+  font-size: 0.66rem;
+  padding: 2px 5px;
+  border-radius: 6px;
+  line-height: 1.2;
+}
+
+.stage-briefing-modal .sk-micro-chip img,
+.stage-briefing-modal .sk-brief-badge img {
+  width: 14px;
+  height: 14px;
+}
+
+/* Compact Player Squad Cards */
+.stage-briefing-modal .player-team-brief-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.stage-briefing-modal .player-team-brief-grid.is-3v3-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stage-briefing-modal .player-hero-brief {
+  padding: 7px 9px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.stage-briefing-modal .brief-card-header {
+  margin-bottom: 2px;
+  gap: 4px;
+}
+
+.stage-briefing-modal .player-hero-brief .slot-tag {
+  font-size: 0.65rem;
+  padding: 1px 6px;
+}
+
+.stage-briefing-modal .btn-quick-change-hero {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+}
+
+.stage-briefing-modal .h-name-row {
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.stage-briefing-modal .h-elem {
+  font-size: 1.02rem;
+  line-height: 1;
+}
+
+.stage-briefing-modal .h-name {
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.stage-briefing-modal .h-lvl,
+.stage-briefing-modal .h-role-tag {
+  font-size: 0.66rem;
+  padding: 1px 5px;
+}
+
+.stage-briefing-modal .row-selector-controls {
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.stage-briefing-modal .row-ctrl-label {
+  font-size: 0.66rem;
+}
+
+.stage-briefing-modal .row-pill-btn {
+  font-size: 0.66rem;
+  padding: 2px 6px;
+}
+
+.stage-briefing-modal .affinity-pill {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  line-height: 1.25;
+}
+
+.stage-briefing-modal .brief-held-item-btn {
+  margin-top: 3px;
+  padding: 3px 7px;
+  font-size: 0.68rem;
+  border-radius: 7px;
+}
+
+.stage-briefing-modal .brief-held-item-btn .bhi-mini-icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* Compact Tribe Resonance, Stance & Actions */
+.stage-briefing-modal .tribe-resonance-banner {
+  margin-top: 6px;
+  padding: 5px 9px;
+  gap: 7px;
+  font-size: 0.73rem;
+}
+
+.stage-briefing-modal .briefing-stance-row {
+  margin-top: 6px;
+  padding: 5px 8px;
+  gap: 8px;
+}
+
+.stage-briefing-modal .bsr-label,
+.stage-briefing-modal .bst-btn,
+.stage-briefing-modal .bsr-autoswap-toggle {
+  font-size: 0.72rem;
+}
+
+.stage-briefing-modal .bst-btn {
+  padding: 3px 8px;
+}
+
+.stage-briefing-modal .team-adjust-actions {
+  margin-top: 6px;
+  gap: 5px;
+}
+
+.stage-briefing-modal .team-adjust-actions .btn {
+  font-size: 0.71rem;
+  padding: 4px 8px;
+}
+
+.stage-briefing-modal .wand-brief-btn-img {
+  width: 15px;
+  height: 15px;
+}
+
+/* Compact Rewards Box */
+.stage-briefing-modal .rewards-preview-box {
+  padding: 7px 9px;
+  border-radius: 9px;
+}
+
+.stage-briefing-modal .rw-title {
+  font-size: 0.74rem;
+  margin-bottom: 5px;
+}
+
+.stage-briefing-modal .rw-items {
+  gap: 5px;
+}
+
+.stage-briefing-modal .rw-items > *,
+.stage-briefing-modal .dungeon-reward-chip {
+  font-size: 0.71rem;
+  padding: 3px 7px;
+}
+
+/* Slim Sweep Bar & Modal Footer */
+.stage-briefing-modal .briefing-sweep-bar {
+  padding: 6px 14px;
+  font-size: 0.74rem;
+}
+
+.stage-briefing-modal .modal-footer {
+  padding: 8px 16px !important;
+  gap: 8px;
+  align-items: center;
+}
+
+.stage-briefing-modal .modal-footer .btn {
+  padding: 7px 14px;
+  font-size: 0.84rem;
+}
+
+.stage-briefing-modal .modal-footer .btn-primary.btn-lg {
+  padding: 8px 20px;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1080px) {
+  .stage-briefing-modal .player-team-brief-grid.is-3v3-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  #stage-modal-backdrop.modal-backdrop {
+    padding: 6px;
+  }
+
+  .stage-briefing-modal {
+    width: calc(100vw - 12px) !important;
+  }
+
+  .briefing-workspace-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .stage-briefing-modal .player-team-brief-grid,
+  .stage-briefing-modal .player-team-brief-grid.is-3v3-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Research Item Picker -> Shop Navigation CTA & Target Card Highlight */
+.res-item-shop-cta-box {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ries-price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #854d0e;
+  background: #fef3c7;
+  border: 1px solid #f5d08a;
+  border-radius: 999px;
+  padding: 3px 11px;
+}
+
+.res-item-go-shop-btn {
+  font-weight: 800;
+}
+
+.res-item-picker-footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(180, 145, 98, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ripf-hint {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #6b5244;
+}
+
+.shop-card.is-nav-highlighted {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.42), 0 8px 22px rgba(217, 119, 6, 0.28) !important;
+  animation: shopNavHighlightPulse 0.9s ease-in-out 3;
+}
+
+@keyframes shopNavHighlightPulse {
+  0%, 100% {
+    transform: translateY(0);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.42), 0 8px 22px rgba(217, 119, 6, 0.28);
+  }
+  50% {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.65), 0 12px 28px rgba(217, 119, 6, 0.42);
+  }
+}
+
 @media (max-width: 760px) {
   .sprite-bg-pill span {
     display: none;

@@ -365,13 +365,29 @@ function renderItemPickerModalHtml(mode: PetResearchTrackMode): string {
         ? '🛡️ เลือกบัตรประกันกันลดระดับ'
         : '✨ เลือกบัตรประกันหลักสูตรวิจัย';
 
+  const primaryDef = getResearchItemDef(candidateIds[0]);
+  const shopTabLabel = primaryDef.shopTab === 'premium' ? 'ร้านพรีเมียม' : 'ร้านเสบียง';
+  const priceIcon = primaryDef.currency === 'crystals' ? '💎' : '🪙';
+
   const bodyHtml =
     ownedItems.length === 0
       ? `
         <div class="res-item-empty-state">
-          <div class="ries-icon">🎒</div>
-          <div class="ries-title">ยังไม่มีไอเท็มที่ใช้ได้ในคลัง</div>
-          <div class="ries-sub">สามารถหาซื้อใบรับรองและบัตรประกันการวิจัยได้ที่ <strong>ร้านค้า (ร้านเสบียง / ร้านพรีเมียม)</strong></div>
+          <div class="ries-icon">${renderResourceIconHtml(primaryDef.id, primaryDef.icon, 'res-item-icon-img')}</div>
+          <div class="ries-title">ยังไม่มี "${escapeHtml(primaryDef.name)}" ในคลัง</div>
+          <div class="ries-sub">${escapeHtml(primaryDef.effectText)}</div>
+          <div class="res-item-shop-cta-box">
+            <span class="ries-price-pill">ราคา ${priceIcon} ${primaryDef.price.toLocaleString()} • ${shopTabLabel}</span>
+            <button
+              type="button"
+              class="btn btn-gold res-item-go-shop-btn"
+              id="btn-res-item-go-shop"
+              data-shop-tab="${primaryDef.shopTab}"
+              data-research-item-id="${primaryDef.id}"
+            >
+              🛒 ไปซื้อที่${shopTabLabel} →
+            </button>
+          </div>
         </div>
       `
       : `
@@ -399,6 +415,18 @@ function renderItemPickerModalHtml(mode: PetResearchTrackMode): string {
               `;
             })
             .join('')}
+        </div>
+        <div class="res-item-picker-footer">
+          <span class="ripf-hint">ต้องการตุนเพิ่ม? (${priceIcon} ${primaryDef.price.toLocaleString()} / ชิ้น)</span>
+          <button
+            type="button"
+            class="btn btn-xs btn-outline res-item-go-shop-btn"
+            id="btn-res-item-go-shop"
+            data-shop-tab="${primaryDef.shopTab}"
+            data-research-item-id="${primaryDef.id}"
+          >
+            🛒 ไปซื้อเพิ่มที่${shopTabLabel} →
+          </button>
         </div>
       `;
 
@@ -1038,7 +1066,7 @@ export function renderResearchViewHtml(now: Date = new Date()): string {
     {
       id: 'nature',
       icon: '🧬',
-      title: 'วิจัยนิสัยสัตว์เลี้ยง',
+      title: 'วิจัยพฤติกรรมสัตว์เลี้ยง',
       sub: 'อัป LV นิสัย & ปรับเปลี่ยนพฤติกรรม',
     },
     {
@@ -1275,22 +1303,32 @@ export function renderResearchViewHtml(now: Date = new Date()): string {
   `;
 }
 
+let activeGoToShopHandler:
+  | ((shopTab: 'supply' | 'premium', itemId: ResearchItemId) => void)
+  | undefined;
+
 function rerenderResearchInPlace(
   container: HTMLElement,
   onUpdate: () => void,
-  onGoCampaign: () => void
+  onGoCampaign: () => void,
+  onGoToShop?: (shopTab: 'supply' | 'premium', itemId: ResearchItemId) => void
 ): void {
+  const nextShopHandler = onGoToShop ?? activeGoToShopHandler;
   const snap = captureCoreTabScrollSnapshot(container);
   container.innerHTML = renderResearchViewHtml();
-  bindResearchViewEvents(container, onUpdate, onGoCampaign);
+  bindResearchViewEvents(container, onUpdate, onGoCampaign, nextShopHandler);
   restoreCoreTabScrollSnapshot(snap, container);
 }
 
 export function bindResearchViewEvents(
   container: HTMLElement,
   onUpdate: () => void,
-  onGoCampaign: () => void
+  onGoCampaign: () => void,
+  onGoToShop?: (shopTab: 'supply' | 'premium', itemId: ResearchItemId) => void
 ): void {
+  if (onGoToShop !== undefined) {
+    activeGoToShopHandler = onGoToShop;
+  }
   container.querySelector('#btn-res-go-campaign')?.addEventListener('click', onGoCampaign);
   container.querySelector('#btn-res-guide')?.addEventListener('click', () => openFeatureGuideModal('research'));
 
@@ -1420,8 +1458,21 @@ export function bindResearchViewEvents(
       else if (activeItemPickerSlot === 'shield') slottedShield = true;
       else if (activeItemPickerSlot === 'boost') slottedBoost = true;
       activeItemPickerSlot = null;
-      rerenderResearchInPlace(container, onUpdate, onGoCampaign);
+      rerenderResearchInPlace(container, onUpdate, onGoCampaign, onGoToShop);
     });
+  });
+
+  // ปุ่มนำทางจากหน้าต่างเลือกไอเท็มวิจัยไปยังร้านค้าที่ขายไอเท็มนั้นโดยตรง
+  container.querySelector<HTMLButtonElement>('#btn-res-item-go-shop')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const shopTab = (btn.dataset.shopTab === 'premium' ? 'premium' : 'supply') as 'supply' | 'premium';
+    const itemId = (btn.dataset.researchItemId || 'cert_nature_reroll') as ResearchItemId;
+    activeItemPickerSlot = null;
+    if (onGoToShop) {
+      onGoToShop(shopTab, itemId);
+    } else {
+      rerenderResearchInPlace(container, onUpdate, onGoCampaign, onGoToShop);
+    }
   });
 
   // เลือกนักวิจัยพี่เลี้ยง

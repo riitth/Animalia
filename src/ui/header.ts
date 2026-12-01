@@ -514,11 +514,6 @@ function buildSidebarNavGroups(): SidebarNavGroup[] {
             : 'รายวัน',
           isReady: questNotif.isUnlocked && questNotif.totalClaimable > 0,
         },
-        {
-          id: 'sandbox',
-          icon: '🥊',
-          label: 'ประลอง Sandbox',
-        },
       ],
     },
     {

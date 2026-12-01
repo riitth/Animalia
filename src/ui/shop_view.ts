@@ -13,6 +13,15 @@ import { showToast } from './toast';
 
 let activeShopTab: ShopTabId = 'supply';
 let showHistoryModal = false;
+let pendingHighlightCatalogId: string | null = null;
+
+/** สลับแท็บร้านค้าและเลื่อนโฟกัสไปยังการ์ดสินค้าที่ต้องการ (ใช้เมื่อนำทางมาจากหน้าวิจัย) */
+export function focusShopTabAndItem(tab: ShopTabId, highlightCatalogId?: string): void {
+  activeShopTab = tab;
+  showHistoryModal = false;
+  pendingModal = null;
+  pendingHighlightCatalogId = highlightCatalogId || null;
+}
 
 interface PendingPurchaseModal {
   mode: 'confirm' | 'choose';
@@ -570,5 +579,19 @@ export function bindShopViewEvents(container: HTMLElement, onUpdate: () => void)
     }
     onUpdate();
   });
+
+  // หากนำทางมาจากหน้าวิจัย ให้เลื่อนไปยังการ์ดสินค้าเป้าหมายและกะพริบไฮไลต์ให้เห็นชัดเจน
+  if (pendingHighlightCatalogId) {
+    const targetId = pendingHighlightCatalogId;
+    pendingHighlightCatalogId = null;
+    requestAnimationFrame(() => {
+      const card = container.querySelector<HTMLElement>(`[data-shop-item-card="${targetId}"]`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('is-nav-highlighted');
+        window.setTimeout(() => card.classList.remove('is-nav-highlighted'), 2600);
+      }
+    });
+  }
 }
 

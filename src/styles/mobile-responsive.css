@@ -2084,7 +2084,6 @@ body.is-mobile-landscape .ws-action-modal-backdrop {
 body.is-mobile-landscape .inv-detail-modal-dialog,
 body.is-mobile-landscape .ws-action-modal-dialog,
 body.is-mobile-landscape .workshop-modal,
-body.is-mobile-landscape .stage-briefing-modal,
 body.is-mobile-landscape .quick-hero-selector-modal,
 body.is-mobile-landscape .stage-result-modal,
 body.is-mobile-landscape .skill-picker-modal,
@@ -2093,6 +2092,12 @@ body.is-mobile-landscape .growth-confirm-modal {
   width: min(94vw, 620px) !important;
   max-width: min(94vw, 620px) !important;
   max-height: 92dvh !important;
+}
+
+body.is-mobile-landscape .stage-briefing-modal {
+  width: calc(100vw - 12px) !important;
+  max-width: none !important;
+  max-height: 94dvh !important;
 }
 
 body.is-mobile-landscape .compact-modal-card,
