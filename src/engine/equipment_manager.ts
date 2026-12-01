@@ -2237,6 +2237,115 @@ export const ENHANCE_BASE_RATES: Record<number, number> = {
   11: 0.15, // +11 -> +12: 15%
 };
 
+export interface EnhanceRateConfig {
+  /** โอกาสสำเร็จพื้นฐานแต่ละขั้นในหน่วย % (0..11 => 1..100%) */
+  baseRatesPct: Record<number, number>;
+  /** โบนัสอีเวนต์รวมทุกขั้นในหน่วย % (เช่น +10% ช่วงอีเวนต์, 0 = ปกติ) */
+  globalBonusPct: number;
+  /** แต้ม Pity ที่สะสมเพิ่มเมื่อตีพลาด (%) ค่าเริ่มต้น 5% */
+  pityStepPct: number;
+  /** โบนัสจากแร่เสริมโชคตีบวก (%) ค่าเริ่มต้น 15% */
+  luckOreBonusPct: number;
+  /** อนุญาตให้ระดับลดลงเมื่อตีพลาดหรือไม่ (false = อีเวนต์ตีบวกไม่ลดระดับ) */
+  allowDowngradeOnFail: boolean;
+}
+
+export const ENHANCE_RATE_STORAGE_KEY = 'animalia_enhance_rate_config_v1';
+
+export const DEFAULT_ENHANCE_RATE_CONFIG: EnhanceRateConfig = {
+  baseRatesPct: {
+    0: 100,
+    1: 100,
+    2: 100,
+    3: 85,
+    4: 70,
+    5: 60,
+    6: 50,
+    7: 40,
+    8: 30,
+    9: 25,
+    10: 20,
+    11: 15,
+  },
+  globalBonusPct: 0,
+  pityStepPct: 5,
+  luckOreBonusPct: 15,
+  allowDowngradeOnFail: true,
+};
+
+function cloneDefaultEnhanceRateConfig(): EnhanceRateConfig {
+  return JSON.parse(JSON.stringify(DEFAULT_ENHANCE_RATE_CONFIG));
+}
+
+function sanitizeEnhanceRateConfig(raw: Partial<EnhanceRateConfig> | null | undefined): EnhanceRateConfig {
+  const base = cloneDefaultEnhanceRateConfig();
+  if (!raw || typeof raw !== 'object') return base;
+  if (raw.baseRatesPct && typeof raw.baseRatesPct === 'object') {
+    for (let lv = 0; lv <= 11; lv++) {
+      const n = Number(raw.baseRatesPct[lv]);
+      if (Number.isFinite(n)) {
+        base.baseRatesPct[lv] = Math.round(Math.max(1, Math.min(100, n)));
+      }
+    }
+  }
+  if (Number.isFinite(Number(raw.globalBonusPct))) {
+    base.globalBonusPct = Math.round(Math.max(-50, Math.min(80, Number(raw.globalBonusPct))));
+  }
+  if (Number.isFinite(Number(raw.pityStepPct))) {
+    base.pityStepPct = Math.round(Math.max(0, Math.min(50, Number(raw.pityStepPct))));
+  }
+  if (Number.isFinite(Number(raw.luckOreBonusPct))) {
+    base.luckOreBonusPct = Math.round(Math.max(0, Math.min(60, Number(raw.luckOreBonusPct))));
+  }
+  if (typeof raw.allowDowngradeOnFail === 'boolean') {
+    base.allowDowngradeOnFail = raw.allowDowngradeOnFail;
+  }
+  return base;
+}
+
+let cachedEnhanceRateConfig: EnhanceRateConfig | null = null;
+
+export function getEnhanceRateConfig(): EnhanceRateConfig {
+  if (cachedEnhanceRateConfig) return cachedEnhanceRateConfig;
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage?.getItem(ENHANCE_RATE_STORAGE_KEY) : null;
+    if (raw) {
+      cachedEnhanceRateConfig = sanitizeEnhanceRateConfig(JSON.parse(raw));
+      return cachedEnhanceRateConfig;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  cachedEnhanceRateConfig = cloneDefaultEnhanceRateConfig();
+  return cachedEnhanceRateConfig;
+}
+
+export function saveEnhanceRateConfig(next: Partial<EnhanceRateConfig>): EnhanceRateConfig {
+  const clean = sanitizeEnhanceRateConfig(next);
+  cachedEnhanceRateConfig = clean;
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage?.setItem(ENHANCE_RATE_STORAGE_KEY, JSON.stringify(clean));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return clean;
+}
+
+export function resetEnhanceRateConfig(): EnhanceRateConfig {
+  const clean = cloneDefaultEnhanceRateConfig();
+  cachedEnhanceRateConfig = clean;
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage?.removeItem(ENHANCE_RATE_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return clean;
+}
+
 /** จุดปลอดภัย (Safety Checkpoints): ระดับการตีบวกจะไม่ลดต่ำลงกว่าจุดนี้แม้จะล้มเหลว */
 export const ENHANCE_SAFETY_CHECKPOINTS = [3, 6, 9];
 
@@ -2262,10 +2371,14 @@ export function getEnhanceCostAndRate(
     };
   }
 
+  const rateCfg = getEnhanceRateConfig();
   const targetLevel = currentLevel + 1;
-  const baseSuccessRate = ENHANCE_BASE_RATES[currentLevel] ?? 0.15;
+  const rawBasePct = rateCfg.baseRatesPct[currentLevel] ?? Math.round((ENHANCE_BASE_RATES[currentLevel] ?? 0.15) * 100);
+  const adjustedBasePct = Math.max(1, Math.min(100, rawBasePct + rateCfg.globalBonusPct));
+  const baseSuccessRate = Number((adjustedBasePct / 100).toFixed(4));
   const pityBonusRate = item.pityBonusRate || 0;
-  const luckOreBonusRate = options?.useLuckOre && oreReq.canUseLuckOre ? ENHANCE_LUCK_ORE_BONUS_RATE : 0;
+  const luckOreBonusRate =
+    options?.useLuckOre && oreReq.canUseLuckOre ? Number((rateCfg.luckOreBonusPct / 100).toFixed(4)) : 0;
   const effectiveSuccessRate = Math.min(1.0, baseSuccessRate + pityBonusRate + luckOreBonusRate);
 
   // หินเสริมพลัง:
@@ -2428,16 +2541,18 @@ export function enhanceAccessory(
       message: `🎉 เสริมพลังสำเร็จ! ${item.name} เลื่อนระดับเป็น +${item.enhanceLevel}`,
     };
   } else {
-    // ล้มเหลว: สะสม Pity +5%
-    item.pityBonusRate = (item.pityBonusRate || 0) + 0.05;
+    // ล้มเหลว: สะสม Pity ตามการตั้งค่า (ค่าเริ่มต้น +5%)
+    const rateCfg = getEnhanceRateConfig();
+    item.pityBonusRate = Number(((item.pityBonusRate || 0) + rateCfg.pityStepPct / 100).toFixed(4));
 
-    // คำนวณจุดเซฟตี้ & แร่ศิลาพิทักษ์ระดับ
+    // คำนวณจุดเซฟตี้ & แร่ศิลาพิทักษ์ระดับ (รองรับโหมด No-Downgrade Event จาก Admin)
     const checkpoint = prevLevel >= 9 ? 9 : prevLevel >= 6 ? 6 : prevLevel >= 3 ? 3 : 0;
-    const rawNewLvl = Math.max(checkpoint, prevLevel - 1);
+    const rawNewLvl = rateCfg.allowDowngradeOnFail ? Math.max(checkpoint, prevLevel - 1) : prevLevel;
     const oreProtected = applyProtectOre && rawNewLvl < prevLevel;
     const newLvl = oreProtected ? prevLevel : rawNewLvl;
     const dropped = newLvl < prevLevel;
-    const safetyProtected = !oreProtected && (prevLevel === checkpoint || (dropped && newLvl === checkpoint));
+    const safetyProtected =
+      !oreProtected && (!rateCfg.allowDowngradeOnFail || prevLevel === checkpoint || (dropped && newLvl === checkpoint));
 
     item.enhanceLevel = newLvl;
 

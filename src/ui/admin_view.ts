@@ -48,9 +48,25 @@ import {
   bindAdminAnnouncementsPanelEvents,
   resetAdminAnnouncementsPanelCache,
 } from './admin_announcements_panel';
+import {
+  renderAdminDifficultyPanelHtml,
+  bindAdminDifficultyPanelEvents,
+} from './admin_difficulty_panel';
+import {
+  renderAdminEnhancePanelHtml,
+  bindAdminEnhancePanelEvents,
+} from './admin_enhance_panel';
 import { showToast } from './toast';
 
-export type AdminSubTab = 'overview' | 'players' | 'announcements' | 'sprites' | 'audio_studio' | 'sandbox';
+export type AdminSubTab =
+  | 'overview'
+  | 'players'
+  | 'announcements'
+  | 'difficulty'
+  | 'enhance_rates'
+  | 'sprites'
+  | 'audio_studio'
+  | 'sandbox';
 
 export const ADMIN_SESSION_STORAGE_KEY = 'animalia_admin_session_v1';
 const ADMIN_SUBTAB_STORAGE_KEY = 'animalia_admin_subtab_v1';
@@ -80,6 +96,8 @@ function loadStoredAdminSubTab(): AdminSubTab {
       saved === 'overview' ||
       saved === 'players' ||
       saved === 'announcements' ||
+      saved === 'difficulty' ||
+      saved === 'enhance_rates' ||
       saved === 'sprites' ||
       saved === 'audio_studio' ||
       saved === 'sandbox'
@@ -477,6 +495,10 @@ export function renderAdminViewHtml(): string {
     bodyHtml = renderAdminPlayersPanelHtml();
   } else if (activeAdminTab === 'announcements') {
     bodyHtml = renderAdminAnnouncementsPanelHtml();
+  } else if (activeAdminTab === 'difficulty') {
+    bodyHtml = renderAdminDifficultyPanelHtml();
+  } else if (activeAdminTab === 'enhance_rates') {
+    bodyHtml = renderAdminEnhancePanelHtml();
   } else if (activeAdminTab === 'sprites') {
     bodyHtml = renderSpriteStudioViewHtml();
   } else if (activeAdminTab === 'audio_studio') {
@@ -532,6 +554,20 @@ export function renderAdminViewHtml(): string {
           data-admin-tab="announcements"
         >
           <span>📢 ประกาศ &amp; Slideshow</span>
+        </button>
+        <button
+          type="button"
+          class="admin-subnav-btn${activeAdminTab === 'difficulty' ? ' active' : ''}"
+          data-admin-tab="difficulty"
+        >
+          <span>⚖️ ความยากเนื้อเรื่อง</span>
+        </button>
+        <button
+          type="button"
+          class="admin-subnav-btn${activeAdminTab === 'enhance_rates' ? ' active' : ''}"
+          data-admin-tab="enhance_rates"
+        >
+          <span>⚒️ เรทตีบวก</span>
         </button>
         <button
           type="button"
@@ -683,6 +719,16 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
       onStateChange: options.onStateChange,
       onUnauthorized: handleUnauthorized,
     });
+    return;
+  }
+
+  if (activeAdminTab === 'difficulty') {
+    bindAdminDifficultyPanelEvents(bodyEl, options.onStateChange);
+    return;
+  }
+
+  if (activeAdminTab === 'enhance_rates') {
+    bindAdminEnhancePanelEvents(bodyEl, options.onStateChange);
     return;
   }
 

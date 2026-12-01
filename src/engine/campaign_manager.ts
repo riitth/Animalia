@@ -425,45 +425,227 @@ export interface CampaignBattleResult {
  * - บท 1–3: คงเดิม 100% เพื่อการเริ่มต้นที่ลื่นไหล
  * - บท 4–10: เพิ่ม HP มากกว่า ATK เล็กน้อย เพื่อยืดจังหวะการสู้ให้ได้ใช้ไม้กายสิทธิ์/วิจัย/ธาตุ โดยไม่ทำดาเมจพุ่งจนสายฟรีโดนตีทีเดียวตาย
  */
+export interface CampaignBandMult {
+  hpMult: number;
+  atkMult: number;
+  defMult: number;
+}
+
+export interface CampaignDifficultyBand {
+  id: 'ch1' | 'ch2_3' | 'ch4_5' | 'ch6_7' | 'ch8_9' | 'ch10';
+  label: string;
+  normal: CampaignBandMult;
+  boss: CampaignBandMult;
+}
+
+export interface CampaignDifficultyConfig {
+  /** ตัวคูณรวมทั้งโหมดปกติ (100 = ค่ามาตรฐานตามตาราง, 120 = เพิ่มอีก +20%, 80 = ลด 20%) */
+  normalGlobalScalePct: number;
+  /** ด่านปลอดภัยช่วงสอนเล่นในบทที่ 1 (เช่น 3 = ด่าน 1-1..1-3 คงที่ ×1.00, 0 = ปิดโซนปลอดภัย) */
+  safeZoneMaxStageCh1: number;
+  /** เปิดให้ศัตรูโหมดปกติมี Skill Level เติบโตตามบท (บท 3-10) */
+  enableNormalEnemySkillScaling: boolean;
+  /** บทเริ่มต้นที่ศัตรูโหมดปกติใช้ AI IQ 2 (default: 3) */
+  normalAiIq2StartChapter: number;
+  /** บทเริ่มต้นที่บอสใหญ่โหมดปกติใช้ AI IQ 3 (default: 6) */
+  normalBossAiIq3StartChapter: number;
+  bands: Record<CampaignDifficultyBand['id'], CampaignDifficultyBand>;
+  hardNormal: CampaignBandMult;
+  hardBoss: CampaignBandMult & { blockBonus: number };
+}
+
+export const CAMPAIGN_DIFFICULTY_STORAGE_KEY = 'animalia_campaign_difficulty_config_v1';
+
+export const DEFAULT_CAMPAIGN_DIFFICULTY_CONFIG: CampaignDifficultyConfig = {
+  normalGlobalScalePct: 100,
+  safeZoneMaxStageCh1: 3,
+  enableNormalEnemySkillScaling: true,
+  normalAiIq2StartChapter: 3,
+  normalBossAiIq3StartChapter: 6,
+  bands: {
+    ch1: {
+      id: 'ch1',
+      label: 'บทที่ 1 (หลังโซนสอนเล่น)',
+      normal: { hpMult: 1.15, atkMult: 1.12, defMult: 1.10 },
+      boss: { hpMult: 1.25, atkMult: 1.18, defMult: 1.15 },
+    },
+    ch2_3: {
+      id: 'ch2_3',
+      label: 'บทที่ 2 – 3 (1v1 Tag / เริ่ม 2v2)',
+      normal: { hpMult: 1.28, atkMult: 1.22, defMult: 1.18 },
+      boss: { hpMult: 1.38, atkMult: 1.26, defMult: 1.22 },
+    },
+    ch4_5: {
+      id: 'ch4_5',
+      label: 'บทที่ 4 – 5 (2v2 / เริ่ม 3v3)',
+      normal: { hpMult: 1.40, atkMult: 1.32, defMult: 1.28 },
+      boss: { hpMult: 1.52, atkMult: 1.38, defMult: 1.32 },
+    },
+    ch6_7: {
+      id: 'ch6_7',
+      label: 'บทที่ 6 – 7 (3v3 กลางเกม)',
+      normal: { hpMult: 1.55, atkMult: 1.40, defMult: 1.35 },
+      boss: { hpMult: 1.70, atkMult: 1.46, defMult: 1.40 },
+    },
+    ch8_9: {
+      id: 'ch8_9',
+      label: 'บทที่ 8 – 9 (3v3 ท้ายเกม)',
+      normal: { hpMult: 1.72, atkMult: 1.48, defMult: 1.42 },
+      boss: { hpMult: 1.90, atkMult: 1.56, defMult: 1.50 },
+    },
+    ch10: {
+      id: 'ch10',
+      label: 'บทที่ 10 (ราชา Void)',
+      normal: { hpMult: 1.85, atkMult: 1.55, defMult: 1.48 },
+      boss: { hpMult: 2.05, atkMult: 1.65, defMult: 1.55 },
+    },
+  },
+  hardNormal: { hpMult: 1.95, atkMult: 1.50, defMult: 1.42 },
+  hardBoss: { hpMult: 2.35, atkMult: 1.65, defMult: 1.55, blockBonus: 10 },
+};
+
+function clampMult(val: unknown, fallback: number, min = 0.4, max = 5.0): number {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Number(Math.max(min, Math.min(max, n)).toFixed(2));
+}
+
+function cloneDefaultDifficultyConfig(): CampaignDifficultyConfig {
+  return JSON.parse(JSON.stringify(DEFAULT_CAMPAIGN_DIFFICULTY_CONFIG));
+}
+
+function sanitizeDifficultyConfig(raw: Partial<CampaignDifficultyConfig> | null | undefined): CampaignDifficultyConfig {
+  const base = cloneDefaultDifficultyConfig();
+  if (!raw || typeof raw !== 'object') return base;
+  base.normalGlobalScalePct = Math.round(
+    Math.max(50, Math.min(250, Number.isFinite(Number(raw.normalGlobalScalePct)) ? Number(raw.normalGlobalScalePct) : 100))
+  );
+  base.safeZoneMaxStageCh1 = Math.round(
+    Math.max(0, Math.min(10, Number.isFinite(Number(raw.safeZoneMaxStageCh1)) ? Number(raw.safeZoneMaxStageCh1) : 3))
+  );
+  base.enableNormalEnemySkillScaling =
+    typeof raw.enableNormalEnemySkillScaling === 'boolean' ? raw.enableNormalEnemySkillScaling : true;
+  base.normalAiIq2StartChapter = Math.round(
+    Math.max(1, Math.min(11, Number.isFinite(Number(raw.normalAiIq2StartChapter)) ? Number(raw.normalAiIq2StartChapter) : 3))
+  );
+  base.normalBossAiIq3StartChapter = Math.round(
+    Math.max(1, Math.min(11, Number.isFinite(Number(raw.normalBossAiIq3StartChapter)) ? Number(raw.normalBossAiIq3StartChapter) : 6))
+  );
+
+  if (raw.bands && typeof raw.bands === 'object') {
+    for (const key of Object.keys(base.bands) as Array<CampaignDifficultyBand['id']>) {
+      const rb = raw.bands[key];
+      if (!rb) continue;
+      base.bands[key].normal = {
+        hpMult: clampMult(rb.normal?.hpMult, base.bands[key].normal.hpMult),
+        atkMult: clampMult(rb.normal?.atkMult, base.bands[key].normal.atkMult),
+        defMult: clampMult(rb.normal?.defMult, base.bands[key].normal.defMult),
+      };
+      base.bands[key].boss = {
+        hpMult: clampMult(rb.boss?.hpMult, base.bands[key].boss.hpMult),
+        atkMult: clampMult(rb.boss?.atkMult, base.bands[key].boss.atkMult),
+        defMult: clampMult(rb.boss?.defMult, base.bands[key].boss.defMult),
+      };
+    }
+  }
+
+  if (raw.hardNormal) {
+    base.hardNormal = {
+      hpMult: clampMult(raw.hardNormal.hpMult, base.hardNormal.hpMult),
+      atkMult: clampMult(raw.hardNormal.atkMult, base.hardNormal.atkMult),
+      defMult: clampMult(raw.hardNormal.defMult, base.hardNormal.defMult),
+    };
+  }
+  if (raw.hardBoss) {
+    base.hardBoss = {
+      hpMult: clampMult(raw.hardBoss.hpMult, base.hardBoss.hpMult),
+      atkMult: clampMult(raw.hardBoss.atkMult, base.hardBoss.atkMult),
+      defMult: clampMult(raw.hardBoss.defMult, base.hardBoss.defMult),
+      blockBonus: Math.round(
+        Math.max(0, Math.min(40, Number.isFinite(Number(raw.hardBoss.blockBonus)) ? Number(raw.hardBoss.blockBonus) : 10))
+      ),
+    };
+  }
+
+  return base;
+}
+
+let cachedDifficultyConfig: CampaignDifficultyConfig | null = null;
+
+export function getCampaignDifficultyConfig(): CampaignDifficultyConfig {
+  if (cachedDifficultyConfig) return cachedDifficultyConfig;
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage?.getItem(CAMPAIGN_DIFFICULTY_STORAGE_KEY) : null;
+    if (raw) {
+      cachedDifficultyConfig = sanitizeDifficultyConfig(JSON.parse(raw));
+      return cachedDifficultyConfig;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  cachedDifficultyConfig = cloneDefaultDifficultyConfig();
+  return cachedDifficultyConfig;
+}
+
+export function saveCampaignDifficultyConfig(next: Partial<CampaignDifficultyConfig>): CampaignDifficultyConfig {
+  const clean = sanitizeDifficultyConfig(next);
+  cachedDifficultyConfig = clean;
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage?.setItem(CAMPAIGN_DIFFICULTY_STORAGE_KEY, JSON.stringify(clean));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return clean;
+}
+
+export function resetCampaignDifficultyConfig(): CampaignDifficultyConfig {
+  const clean = cloneDefaultDifficultyConfig();
+  cachedDifficultyConfig = clean;
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage?.removeItem(CAMPAIGN_DIFFICULTY_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return clean;
+}
+
 /**
- * ตัวคูณความยากแบบไต่ระดับสำหรับโหมดปกติ (Progressive +25% Balance Curve)
- * - ด่าน 1-1 ถึง 1-3 คงที่ (×1.00) เพื่อให้ผู้เล่นใหม่ผ่านบทสอนลื่นไหล
- * - ตั้งแต่ด่าน 1-4 และบท 2–10 ไต่ระดับความตึงมือให้สมดุลกับการอัปเลเวล สกิล และเครื่องประดับ
+ * ตัวคูณความยากแบบไต่ระดับสำหรับโหมดปกติ (อ่านค่าสดจากการตั้งค่าในหน้า Admin)
  */
 export function getNormalModeBalanceScale(
   chapter: number,
   isBossOrMini: boolean,
   stageNumber: number = 10
 ): { hpMult: number; atkMult: number; defMult: number } | null {
-  if (chapter === 1 && stageNumber <= 3) return null;
-  if (chapter === 1) {
-    return isBossOrMini
-      ? { hpMult: 1.25, atkMult: 1.18, defMult: 1.15 }
-      : { hpMult: 1.15, atkMult: 1.12, defMult: 1.10 };
-  }
-  if (chapter <= 3) {
-    return isBossOrMini
-      ? { hpMult: 1.38, atkMult: 1.26, defMult: 1.22 }
-      : { hpMult: 1.28, atkMult: 1.22, defMult: 1.18 };
-  }
-  if (chapter <= 5) {
-    return isBossOrMini
-      ? { hpMult: 1.52, atkMult: 1.38, defMult: 1.32 }
-      : { hpMult: 1.40, atkMult: 1.32, defMult: 1.28 };
-  }
-  if (chapter <= 7) {
-    return isBossOrMini
-      ? { hpMult: 1.70, atkMult: 1.46, defMult: 1.40 }
-      : { hpMult: 1.55, atkMult: 1.40, defMult: 1.35 };
-  }
-  if (chapter <= 9) {
-    return isBossOrMini
-      ? { hpMult: 1.90, atkMult: 1.56, defMult: 1.50 }
-      : { hpMult: 1.72, atkMult: 1.48, defMult: 1.42 };
-  }
-  return isBossOrMini
-    ? { hpMult: 2.05, atkMult: 1.65, defMult: 1.55 }
-    : { hpMult: 1.85, atkMult: 1.55, defMult: 1.48 };
+  const cfg = getCampaignDifficultyConfig();
+  if (chapter === 1 && stageNumber <= cfg.safeZoneMaxStageCh1) return null;
+
+  const bandId: CampaignDifficultyBand['id'] =
+    chapter <= 1
+      ? 'ch1'
+      : chapter <= 3
+        ? 'ch2_3'
+        : chapter <= 5
+          ? 'ch4_5'
+          : chapter <= 7
+            ? 'ch6_7'
+            : chapter <= 9
+              ? 'ch8_9'
+              : 'ch10';
+
+  const band = cfg.bands[bandId];
+  const base = isBossOrMini ? band.boss : band.normal;
+  const globalFactor = cfg.normalGlobalScalePct / 100;
+
+  return {
+    hpMult: Number((base.hpMult * globalFactor).toFixed(2)),
+    atkMult: Number((base.atkMult * globalFactor).toFixed(2)),
+    defMult: Number((base.defMult * globalFactor).toFixed(2)),
+  };
 }
 
 export class CampaignManager {
@@ -523,15 +705,16 @@ export class CampaignManager {
     return false;
   }
 
-  /** ดูระดับความฉลาด AI ศัตรูประจำด่าน (IQ 1: บท 1-2 ทั่วไป • IQ 2: บท 3-10 / มินิบอส-บอส • IQ 3: บอสบท 6-10 & โหมดยาก) */
+  /** ดูระดับความฉลาด AI ศัตรูประจำด่าน (อ่านค่าสดจาก Admin Campaign Difficulty Config) */
   public resolveCampaignEnemyAiIq(stageId: string, difficulty: CampaignDifficulty = 'normal'): AiIqTier {
     if (difficulty === 'hard') return 3;
     const st = this.getStage(stageId);
     if (!st) return 1;
+    const cfg = getCampaignDifficultyConfig();
     const isBoss = Boolean(st.isBossStage || st.stageNumber === 10);
     const isBossOrMini = isBoss || st.stageNumber === 5;
-    if (isBoss && st.chapter >= 6) return 3;
-    return st.chapter >= 3 || isBossOrMini ? 2 : 1;
+    if (isBoss && st.chapter >= cfg.normalBossAiIq3StartChapter) return 3;
+    return st.chapter >= cfg.normalAiIq2StartChapter || isBossOrMini ? 2 : 1;
   }
 
   /**
@@ -584,12 +767,14 @@ export class CampaignManager {
       : (ch <= 3 ? 6 : ch <= 6 ? 8 : ch <= 8 ? 10 : 6);
     const maxLevelCap = isBossOrMini ? 60 : 56;
 
+    const diffCfg = getCampaignDifficultyConfig();
     const hardEnemies: StageEnemyConfig[] = base.enemies.map((e) => {
       const prevMod = e.statModifiers || {};
-      const hpMult = (prevMod.hpMult ?? 1) * (isBossOrMini ? 2.35 : 1.95);
-      const atkMult = (prevMod.atkMult ?? 1) * (isBossOrMini ? 1.65 : 1.50);
-      const defMult = (prevMod.defMult ?? 1) * (isBossOrMini ? 1.55 : 1.42);
-      const blockBonus = (prevMod.blockBonus ?? 0) + (isBossOrMini ? 10 : 0);
+      const hMult = isBossOrMini ? diffCfg.hardBoss : diffCfg.hardNormal;
+      const hpMult = (prevMod.hpMult ?? 1) * hMult.hpMult;
+      const atkMult = (prevMod.atkMult ?? 1) * hMult.atkMult;
+      const defMult = (prevMod.defMult ?? 1) * hMult.defMult;
+      const blockBonus = (prevMod.blockBonus ?? 0) + (isBossOrMini ? diffCfg.hardBoss.blockBonus : 0);
       return {
         ...e,
         level: Math.min(maxLevelCap, Math.max(e.level + 4, e.level + levelAdd)),
@@ -667,6 +852,7 @@ export class CampaignManager {
         ? (stage.chapter <= 3 ? 4 : 5)
         : (stage.chapter <= 3 ? 3 : stage.chapter <= 7 ? 4 : 5);
     } else {
+      if (!getCampaignDifficultyConfig().enableNormalEnemySkillScaling) return undefined;
       if (stage.chapter <= 2) return undefined;
       if (stage.chapter <= 5) lv = isBossOrMini ? 3 : 2;
       else if (stage.chapter <= 8) lv = isBossOrMini ? 4 : 3;
