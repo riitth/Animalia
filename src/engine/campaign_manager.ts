@@ -425,29 +425,45 @@ export interface CampaignBattleResult {
  * - บท 1–3: คงเดิม 100% เพื่อการเริ่มต้นที่ลื่นไหล
  * - บท 4–10: เพิ่ม HP มากกว่า ATK เล็กน้อย เพื่อยืดจังหวะการสู้ให้ได้ใช้ไม้กายสิทธิ์/วิจัย/ธาตุ โดยไม่ทำดาเมจพุ่งจนสายฟรีโดนตีทีเดียวตาย
  */
+/**
+ * ตัวคูณความยากแบบไต่ระดับสำหรับโหมดปกติ (Progressive +25% Balance Curve)
+ * - ด่าน 1-1 ถึง 1-3 คงที่ (×1.00) เพื่อให้ผู้เล่นใหม่ผ่านบทสอนลื่นไหล
+ * - ตั้งแต่ด่าน 1-4 และบท 2–10 ไต่ระดับความตึงมือให้สมดุลกับการอัปเลเวล สกิล และเครื่องประดับ
+ */
 export function getNormalModeBalanceScale(
   chapter: number,
-  isBossOrMini: boolean
+  isBossOrMini: boolean,
+  stageNumber: number = 10
 ): { hpMult: number; atkMult: number; defMult: number } | null {
-  if (chapter <= 3) return null;
+  if (chapter === 1 && stageNumber <= 3) return null;
+  if (chapter === 1) {
+    return isBossOrMini
+      ? { hpMult: 1.25, atkMult: 1.18, defMult: 1.15 }
+      : { hpMult: 1.15, atkMult: 1.12, defMult: 1.10 };
+  }
+  if (chapter <= 3) {
+    return isBossOrMini
+      ? { hpMult: 1.38, atkMult: 1.26, defMult: 1.22 }
+      : { hpMult: 1.28, atkMult: 1.22, defMult: 1.18 };
+  }
   if (chapter <= 5) {
     return isBossOrMini
-      ? { hpMult: 1.20, atkMult: 1.10, defMult: 1.08 }
-      : { hpMult: 1.12, atkMult: 1.07, defMult: 1.06 };
+      ? { hpMult: 1.52, atkMult: 1.38, defMult: 1.32 }
+      : { hpMult: 1.40, atkMult: 1.32, defMult: 1.28 };
   }
   if (chapter <= 7) {
     return isBossOrMini
-      ? { hpMult: 1.32, atkMult: 1.16, defMult: 1.14 }
-      : { hpMult: 1.22, atkMult: 1.12, defMult: 1.10 };
+      ? { hpMult: 1.70, atkMult: 1.46, defMult: 1.40 }
+      : { hpMult: 1.55, atkMult: 1.40, defMult: 1.35 };
   }
   if (chapter <= 9) {
     return isBossOrMini
-      ? { hpMult: 1.45, atkMult: 1.22, defMult: 1.18 }
-      : { hpMult: 1.32, atkMult: 1.18, defMult: 1.15 };
+      ? { hpMult: 1.90, atkMult: 1.56, defMult: 1.50 }
+      : { hpMult: 1.72, atkMult: 1.48, defMult: 1.42 };
   }
   return isBossOrMini
-    ? { hpMult: 1.55, atkMult: 1.26, defMult: 1.22 }
-    : { hpMult: 1.40, atkMult: 1.22, defMult: 1.18 };
+    ? { hpMult: 2.05, atkMult: 1.65, defMult: 1.55 }
+    : { hpMult: 1.85, atkMult: 1.55, defMult: 1.48 };
 }
 
 export class CampaignManager {
@@ -507,13 +523,15 @@ export class CampaignManager {
     return false;
   }
 
-  /** ดูระดับความฉลาด AI ศัตรูประจำด่าน (IQ 1: บท 1-5 ทั่วไป • IQ 2: บท 6-10 / มินิบอส-บอส • IQ 3: โหมดยาก) */
+  /** ดูระดับความฉลาด AI ศัตรูประจำด่าน (IQ 1: บท 1-2 ทั่วไป • IQ 2: บท 3-10 / มินิบอส-บอส • IQ 3: บอสบท 6-10 & โหมดยาก) */
   public resolveCampaignEnemyAiIq(stageId: string, difficulty: CampaignDifficulty = 'normal'): AiIqTier {
     if (difficulty === 'hard') return 3;
     const st = this.getStage(stageId);
     if (!st) return 1;
-    const isBossOrMini = Boolean(st.isBossStage || st.stageNumber === 5 || st.stageNumber === 10);
-    return st.chapter >= 6 || isBossOrMini ? 2 : 1;
+    const isBoss = Boolean(st.isBossStage || st.stageNumber === 10);
+    const isBossOrMini = isBoss || st.stageNumber === 5;
+    if (isBoss && st.chapter >= 6) return 3;
+    return st.chapter >= 3 || isBossOrMini ? 2 : 1;
   }
 
   /**
@@ -541,7 +559,7 @@ export class CampaignManager {
     const isBossOrMini = isBoss || isMiniBoss;
 
     if (difficulty === 'normal') {
-      const normScale = getNormalModeBalanceScale(ch, isBossOrMini);
+      const normScale = getNormalModeBalanceScale(ch, isBossOrMini, base.stageNumber);
       if (!normScale) return base;
       const balancedEnemies: StageEnemyConfig[] = base.enemies.map((e) => {
         const prevMod = e.statModifiers || {};
@@ -568,10 +586,10 @@ export class CampaignManager {
 
     const hardEnemies: StageEnemyConfig[] = base.enemies.map((e) => {
       const prevMod = e.statModifiers || {};
-      const hpMult = (prevMod.hpMult ?? 1) * (isBossOrMini ? 2.0 : 1.65);
-      const atkMult = (prevMod.atkMult ?? 1) * (isBossOrMini ? 1.4 : 1.3);
-      const defMult = (prevMod.defMult ?? 1) * (isBossOrMini ? 1.35 : 1.25);
-      const blockBonus = (prevMod.blockBonus ?? 0) + (isBossOrMini ? 8 : 0);
+      const hpMult = (prevMod.hpMult ?? 1) * (isBossOrMini ? 2.35 : 1.95);
+      const atkMult = (prevMod.atkMult ?? 1) * (isBossOrMini ? 1.65 : 1.50);
+      const defMult = (prevMod.defMult ?? 1) * (isBossOrMini ? 1.55 : 1.42);
+      const blockBonus = (prevMod.blockBonus ?? 0) + (isBossOrMini ? 10 : 0);
       return {
         ...e,
         level: Math.min(maxLevelCap, Math.max(e.level + 4, e.level + levelAdd)),
@@ -641,11 +659,19 @@ export class CampaignManager {
   }
 
   /** สร้างตารางเลเวลสกิลฝั่งศัตรูสำหรับโหมดยาก (Lv.2-3 ทั่วไป • Lv.3-5 บอส) */
-  private buildHardEnemySkillLevels(stage: StageDefinition): Record<string, number> {
+  private buildCampaignEnemySkillLevels(stage: StageDefinition, isHard: boolean): Record<string, number> | undefined {
     const isBossOrMini = Boolean(stage.isBossStage || stage.stageNumber === 5 || stage.stageNumber === 10);
-    const lv = isBossOrMini
-      ? (stage.chapter <= 3 ? 3 : stage.chapter <= 7 ? 4 : 5)
-      : (stage.chapter <= 5 ? 2 : 3);
+    let lv = 1;
+    if (isHard) {
+      lv = isBossOrMini
+        ? (stage.chapter <= 3 ? 4 : 5)
+        : (stage.chapter <= 3 ? 3 : stage.chapter <= 7 ? 4 : 5);
+    } else {
+      if (stage.chapter <= 2) return undefined;
+      if (stage.chapter <= 5) lv = isBossOrMini ? 3 : 2;
+      else if (stage.chapter <= 8) lv = isBossOrMini ? 4 : 3;
+      else lv = isBossOrMini ? 5 : 4;
+    }
     const map: Record<string, number> = {};
     for (const en of stage.enemies) {
       for (const skId of en.customSkills || []) {
@@ -680,11 +706,10 @@ export class CampaignManager {
     if (!stage) throw new Error(`ไม่พบด่าน ${stageId}`);
 
     const isHard = difficulty === 'hard';
-    const hardSkillLevelsB = isHard ? this.buildHardEnemySkillLevels(stage) : undefined;
+    const hardSkillLevelsB = this.buildCampaignEnemySkillLevels(stage, isHard);
     const enrageWarn = isHard ? HARD_MODE_ENRAGE_WARN_TURN : undefined;
     const enrageTurn = isHard ? HARD_MODE_ENRAGE_TURN : undefined;
-    const isBossOrMini = Boolean(stage.isBossStage || stage.stageNumber === 5 || stage.stageNumber === 10);
-    const enemyAiIq: AiIqTier = isHard ? 3 : (stage.chapter >= 6 || isBossOrMini ? 2 : 1);
+    const enemyAiIq: AiIqTier = this.resolveCampaignEnemyAiIq(stageId, difficulty);
 
     const save = saveManager.getData();
     const is3v3 = stage.battleMode === '3v3';
