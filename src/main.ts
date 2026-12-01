@@ -1983,18 +1983,22 @@ function renderApp() {
         );
       }
     }
-    // แถบ “🧭 เส้นทางผู้อัญเชิญมือใหม่ (Phase 1)” + บทสอน Interactive Spotlight อัตโนมัติเมื่อเข้า 6 หน้าหลักครั้งแรก
-    const beginnerBannerHtml = renderBeginnerGuideBannerHtml(state.currentTab);
-    if (beginnerBannerHtml) {
-      content.insertAdjacentHTML('afterbegin', beginnerBannerHtml);
-      bindBeginnerGuideBannerEvents(content, {
-        onNavigateToTab: (targetTab, autoTourId) => {
-          pendingForcedTourId = autoTourId || null;
-          state.currentTab = targetTab;
-          renderApp();
-        },
-        onStateChange: () => renderApp(),
-      });
+    // แถบ “🧭 เส้นทางผู้อัญเชิญมือใหม่ (6 ขั้นรับรางวัล)” จะแสดงหลังจบหรือข้าม “คู่มือผู้อัญเชิญใหม่ (9 ขั้น)”
+    // เพื่อไม่ให้ขึ้นแถบแนะนำซ้อนกัน 2 แถบและสั่งงานขัดแย้งกันเอง
+    const isOnboardingCoachShowing = onboardInfo.isActive && state.currentTab !== 'admin';
+    if (!isOnboardingCoachShowing) {
+      const beginnerBannerHtml = renderBeginnerGuideBannerHtml(state.currentTab);
+      if (beginnerBannerHtml) {
+        content.insertAdjacentHTML('afterbegin', beginnerBannerHtml);
+        bindBeginnerGuideBannerEvents(content, {
+          onNavigateToTab: (targetTab, autoTourId) => {
+            pendingForcedTourId = autoTourId || null;
+            state.currentTab = targetTab;
+            renderApp();
+          },
+          onStateChange: () => renderApp(),
+        });
+      }
     }
 
     if (pendingForcedTourId) {
@@ -2003,7 +2007,7 @@ function renderApp() {
       window.setTimeout(() => {
         startInteractiveTour(forcedId, { force: true, onComplete: () => renderApp() });
       }, 220);
-    } else if (state.screen === 'core_loop') {
+    } else if (state.screen === 'core_loop' && !isOnboardingCoachShowing) {
       maybeAutoStartTourForTab(state.currentTab, () => renderApp());
     }
 
