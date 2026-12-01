@@ -25018,3 +25018,36 @@ tr.is-price-modified {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Admin Live Config Cloud Sync Status Banner */
+.adm-cloud-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.adm-cloud-status-bar.is-synced {
+  background: rgba(34, 197, 94, 0.13);
+  border: 1.5px solid rgba(22, 163, 74, 0.42);
+  color: #14532d;
+}
+
+.adm-cloud-status-bar.is-ready {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1.5px solid rgba(37, 99, 235, 0.35);
+  color: #1e3a8a;
+}
+
+.adm-cloud-status-bar.is-offline {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid rgba(217, 119, 6, 0.45);
+  color: #78350f;
+}

@@ -353,9 +353,10 @@ function initActiveAccountOnBoot(): 'splash' | 'core_loop' {
 }
 
 const bootAdminRequested = isAdminUrlRequested();
+const initialBootScreen = initActiveAccountOnBoot();
 
 const state: AppState = {
-  screen: bootAdminRequested ? 'core_loop' : initActiveAccountOnBoot(),
+  screen: bootAdminRequested ? 'core_loop' : initialBootScreen,
   currentTab: bootAdminRequested ? 'admin' : getStoredNavTab(),
   battleSource: 'campaign',
   activeStageId: null,

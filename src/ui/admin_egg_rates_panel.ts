@@ -18,7 +18,7 @@ import {
 import type { Rarity } from '../engine/combat';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import { audioManager } from '../engine/audio_manager';
-import { pushAdminLiveConfig } from '../engine/live_config_service';
+import { pushAdminLiveConfig, renderLiveConfigCloudBannerHtml } from '../engine/live_config_service';
 import { showToast } from './toast';
 
 interface EggMeta {
@@ -205,6 +205,7 @@ export function renderAdminEggRatesPanelHtml(): string {
 
   return `
     <div class="adm-egg-panel">
+      ${renderLiveConfigCloudBannerHtml('egg_hatch_rates')}
       <div class="adm-diff-header-card">
         <div>
           <h3>🥚 ตั้งค่าเรทการฟักไข่ (Egg Hatch Rate Tuner)</h3>

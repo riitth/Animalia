@@ -13,7 +13,7 @@ import {
   type EnhanceRateConfig,
 } from '../engine/equipment_manager';
 import { audioManager } from '../engine/audio_manager';
-import { pushAdminLiveConfig } from '../engine/live_config_service';
+import { pushAdminLiveConfig, renderLiveConfigCloudBannerHtml } from '../engine/live_config_service';
 import { showToast } from './toast';
 
 export function renderAdminEnhancePanelHtml(): string {
@@ -65,6 +65,7 @@ export function renderAdminEnhancePanelHtml(): string {
 
   return `
     <div class="admin-diff-panel" id="admin-enhance-panel">
+      ${renderLiveConfigCloudBannerHtml('enhance_rates')}
       <div class="adm-diff-header">
         <div>
           <h3>⚒️ ตั้งค่าเรทการตีบวกเครื่องประดับ (Enhance Rate Tuner)</h3>

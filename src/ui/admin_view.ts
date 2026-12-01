@@ -64,6 +64,7 @@ import {
   renderAdminEggRatesPanelHtml,
   bindAdminEggRatesPanelEvents,
 } from './admin_egg_rates_panel';
+import { fetchAndApplyLiveGameConfig } from '../engine/live_config_service';
 import { showToast } from './toast';
 
 export type AdminSubTab =
@@ -752,22 +753,42 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
     return;
   }
 
+  // ปุ่มโหลดค่าตั้งค่าล่าสุดจาก Supabase Cloud (ใช้ร่วมกันใน 4 แท็บจูนค่าเกม)
+  bodyEl.querySelectorAll<HTMLButtonElement>('.btn-adm-refresh-cloud-cfg').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      audioManager.playSfx('sfx_ui_click');
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังโหลด...';
+      const ok = await fetchAndApplyLiveGameConfig(true);
+      if (ok) {
+        showToast('☁️ โหลดค่าตั้งค่าล่าสุดจาก Supabase เรียบร้อยแล้ว!', 'success');
+      } else {
+        showToast('⚠️ ไม่สามารถดึงค่าจาก Supabase ได้ (ตรวจสถานะที่แถบด้านบน)', 'error');
+      }
+      options.onStateChange();
+    });
+  });
+
   if (activeAdminTab === 'difficulty') {
+    void fetchAndApplyLiveGameConfig(false);
     bindAdminDifficultyPanelEvents(bodyEl, options.onStateChange);
     return;
   }
 
   if (activeAdminTab === 'enhance_rates') {
+    void fetchAndApplyLiveGameConfig(false);
     bindAdminEnhancePanelEvents(bodyEl, options.onStateChange);
     return;
   }
 
   if (activeAdminTab === 'egg_rates') {
+    void fetchAndApplyLiveGameConfig(false);
     bindAdminEggRatesPanelEvents(bodyEl, options.onStateChange);
     return;
   }
 
   if (activeAdminTab === 'shop_items') {
+    void fetchAndApplyLiveGameConfig(false);
     bindAdminShopItemsPanelEvents(bodyEl, options.onStateChange);
     return;
   }

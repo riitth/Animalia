@@ -13,7 +13,7 @@ import {
   type CampaignDifficultyConfig,
 } from '../engine/campaign_manager';
 import { audioManager } from '../engine/audio_manager';
-import { pushAdminLiveConfig } from '../engine/live_config_service';
+import { pushAdminLiveConfig, renderLiveConfigCloudBannerHtml } from '../engine/live_config_service';
 import { showToast } from './toast';
 
 const BAND_ORDER: Array<CampaignDifficultyBand['id']> = ['ch1', 'ch2_3', 'ch4_5', 'ch6_7', 'ch8_9', 'ch10'];
@@ -38,6 +38,7 @@ export function renderAdminDifficultyPanelHtml(): string {
 
   return `
     <div class="admin-diff-panel" id="admin-diff-panel">
+      ${renderLiveConfigCloudBannerHtml('campaign_difficulty')}
       <div class="adm-diff-header">
         <div>
           <h3>⚖️ ตั้งค่าความยากโหมดเนื้อเรื่อง (Campaign Difficulty Tuner)</h3>

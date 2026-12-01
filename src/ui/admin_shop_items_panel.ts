@@ -19,7 +19,7 @@ import {
   registerUpdatedItemIcon,
   getCustomItemIconDataUrlMap,
 } from '../engine/storage_manager';
-import { pushAdminLiveConfig } from '../engine/live_config_service';
+import { pushAdminLiveConfig, renderLiveConfigCloudBannerHtml } from '../engine/live_config_service';
 import { ACCESSORY_TEMPLATES, renderAccessoryIconHtml } from '../engine/equipment_manager';
 import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
@@ -255,6 +255,7 @@ export function renderAdminShopItemsPanelHtml(): string {
         </div>
       </div>
 
+      ${renderLiveConfigCloudBannerHtml(activeSubMode === 'icons' ? 'custom_item_icons' : 'shop_price_overrides')}
       ${activeSubMode === 'prices' ? renderPricesSubTabHtml() : renderIconsSubTabHtml()}
     </div>
   `;
