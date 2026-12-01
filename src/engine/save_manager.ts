@@ -1408,32 +1408,59 @@ export class SaveManager {
         parsed.unlockedStages.push('stage_8_1');
       }
 
-      // Migration: ถอดสกิลธาตุแพ้ทางที่อาจค้างอยู่ในเซฟเก่าออกอย่างปลอดภัย (กฎห้ามสวมใส่สกิลธาตุแพ้ทางตัวละคร)
+      // Migration: ถอดสกิลธาตุแพ้ทาง และสกิลระดับ L / AOE ต่างธาตุที่อาจค้างอยู่ในเซฟเก่าออกอย่างปลอดภัย
       const weakMap = new Map<string, Set<string>>(
         (elementsData.elements as Array<{ id: string; weakAgainst?: string[] }>).map(e => [
           e.id,
           new Set(e.weakAgainst || []),
         ])
       );
-      const heroElemMap = new Map<string, string>(
-        (heroesData.heroes as Array<{ id: string; element: string }>).map(h => [h.id, h.element])
+      const heroDefMap = new Map<string, { element: string; defaultSkills?: string[] }>(
+        (heroesData.heroes as Array<{ id: string; element: string; defaultSkills?: string[] }>).map(h => [h.id, h])
       );
-      const skillElemMap = new Map<string, string>(
-        (skillsData.skills as Array<{ id: string; element: string }>).map(s => [s.id, s.element])
+      const multiTargetScopes = new Set(['all_enemies', 'front_enemies', 'all_allies']);
+      const skillMetaMap = new Map<string, { element: string; isHighTierOrAoe: boolean }>(
+        (
+          skillsData.skills as Array<{ id: string; element: string; tier?: string; targetScope?: string }>
+        ).map(s => [
+          s.id,
+          {
+            element: s.element,
+            isHighTierOrAoe:
+              s.id.endsWith('_aoe') ||
+              s.tier === 'L' ||
+              s.tier === 'AOE' ||
+              Boolean(s.targetScope && multiTargetScopes.has(s.targetScope)),
+          },
+        ])
       );
       for (const [hId, owned] of Object.entries(parsed.ownedHeroes || {})) {
         if (!owned || !Array.isArray(owned.customSkills)) continue;
-        const hEl = heroElemMap.get(hId);
-        const weakSet = hEl ? weakMap.get(hEl) : undefined;
-        if (!weakSet || weakSet.size === 0) continue;
+        const hDef = heroDefMap.get(hId);
+        const hEl = hDef?.element;
+        if (!hEl) continue;
+        const weakSet = weakMap.get(hEl);
+        let strippedAny = false;
         owned.customSkills = owned.customSkills.map(sId => {
           if (!sId) return '';
-          const skEl = skillElemMap.get(sId);
-          if (skEl && skEl !== 'neutral' && weakSet.has(skEl)) {
+          const skMeta = skillMetaMap.get(sId);
+          if (!skMeta || !skMeta.element || skMeta.element === 'neutral') return sId;
+          if (weakSet?.has(skMeta.element)) {
+            strippedAny = true;
+            return '';
+          }
+          if (skMeta.element !== hEl && skMeta.isHighTierOrAoe) {
+            strippedAny = true;
             return '';
           }
           return sId;
         });
+        if (strippedAny && owned.customSkills.every(s => !s)) {
+          const fallbackS = hDef?.defaultSkills?.[0] || `${hEl}_s`;
+          if (fallbackS) {
+            owned.customSkills = [fallbackS];
+          }
+        }
       }
 
       return parsed;

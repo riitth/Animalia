@@ -387,10 +387,24 @@ export function validateSkillLoadout(skillIds: string[]): { valid: boolean; erro
   return { valid: errors.length === 0, errors };
 }
 
+export function isOffElementAoeOrHighTierSkill(heroElement: string, skillId: string): boolean {
+  if (!heroElement || !skillId) return false;
+  const sk = SKILL_MAP.get(skillId);
+  if (!sk || !sk.element || sk.element === 'neutral' || sk.element === heroElement) return false;
+  const isAoe =
+    skillId.endsWith('_aoe') ||
+    (sk.tier as string) === 'AOE' ||
+    sk.targetScope === 'all_enemies' ||
+    sk.targetScope === 'front_enemies' ||
+    sk.targetScope === 'all_allies';
+  return isAoe || sk.tier === 'L';
+}
+
 export function sanitizeSkillLoadout(
   skillIds: string[],
   defaultSkills: string[] = [],
-  fillEmptyWithDefaults = false
+  fillEmptyWithDefaults = false,
+  heroElement?: string
 ): string[] {
   const result: string[] = [];
   const usedIds = new Set<string>();
@@ -398,6 +412,7 @@ export function sanitizeSkillLoadout(
 
   const canEquip = (id: string): boolean => {
     if (!id || !SKILL_MAP.has(id) || usedIds.has(id)) return false;
+    if (heroElement && isOffElementAoeOrHighTierSkill(heroElement, id)) return false;
     const b = getSkillBranch(id);
     return (branchCounts.get(b) ?? 0) < MAX_SKILLS_PER_BRANCH;
   };
@@ -452,7 +467,10 @@ export function createFighter(
   // หากไม่มี customSkills (undefined) ให้ใช้ defaultSkills ของตัวละคร
   const hasCustom = customSkills !== undefined;
   const rawSkills = hasCustom ? customSkills : h.defaultSkills;
-  const validSkills = sanitizeSkillLoadout(rawSkills, hasCustom ? [] : h.defaultSkills, !hasCustom);
+  let validSkills = sanitizeSkillLoadout(rawSkills, hasCustom ? [] : h.defaultSkills, !hasCustom, h.element);
+  if (validSkills.length === 0 && h.defaultSkills.length > 0) {
+    validSkills = sanitizeSkillLoadout([h.defaultSkills[0]], [], false, h.element);
+  }
 
   // 4-piece Set Bonus: Zephyr Swift (+25% เกจไม้ตาย) / Storm Garuda (+35% เกจไม้ตาย)
   let startGauge = sigCfg.startGauge;

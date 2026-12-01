@@ -37,8 +37,44 @@ const SKILL_ELEMENT_MAP = new Map<string, string>(
   (skillsData.skills as Array<{ id: string; element: string }>).map(s => [s.id, s.element])
 );
 
-const SKILL_META_MAP = new Map<string, { id: string; element: string; tier: SkillTier; name: string }>(
-  (skillsData.skills as Array<{ id: string; element: string; tier: SkillTier; name: string }>).map(s => [s.id, s])
+const MULTI_TARGET_SCOPES = new Set(['all_enemies', 'front_enemies', 'all_allies']);
+
+const SKILL_META_MAP = new Map<
+  string,
+  { id: string; element: string; tier: SkillTier; name: string; targetScope?: string; isAoe: boolean }
+>(
+  (
+    skillsData.skills as Array<{
+      id: string;
+      element: string;
+      tier: SkillTier;
+      name: string;
+      targetScope?: string;
+    }>
+  ).map(s => {
+    const isAoe =
+      s.id.endsWith('_aoe') ||
+      s.tier === 'AOE' ||
+      Boolean(s.targetScope && MULTI_TARGET_SCOPES.has(s.targetScope));
+    const normalizedTier: SkillTier = isAoe
+      ? 'AOE'
+      : s.tier === 'L'
+        ? 'L'
+        : s.tier === 'M'
+          ? 'M'
+          : 'S';
+    return [
+      s.id,
+      {
+        id: s.id,
+        element: s.element,
+        tier: normalizedTier,
+        name: s.name,
+        targetScope: s.targetScope,
+        isAoe,
+      },
+    ];
+  })
 );
 
 /** ตรวจสอบว่าสกิลธาตุนี้เป็นธาตุที่แพ้ทางตัวละครหรือไม่ (สายไร้ธาตุใส่ได้เสมอ) */
@@ -82,7 +118,7 @@ export function isOffElementHighTierBlockedForHero(heroId: string, skillId: stri
   if (!heroMeta || !skMeta) return false;
   if (!skMeta.element || skMeta.element === 'neutral') return false;
   if (skMeta.element === heroMeta.element) return false;
-  return skMeta.tier === 'L' || skMeta.tier === 'AOE';
+  return skMeta.tier === 'L' || skMeta.tier === 'AOE' || skMeta.isAoe;
 }
 
 /** ตรวจสอบรวมว่าสกิลนี้ถูกจำกัดไม่ให้สัตว์เลี้ยงตัวนี้สวมใส่หรือไม่ (ธาตุแพ้ทาง หรือ สกิลระดับ L/AOE ต่างธาตุ) */
@@ -97,7 +133,8 @@ export function getSkillElementRestrictionReason(heroId: string, skillId: string
   if (!isOffElementHighTierBlockedForHero(heroId, skillId)) return null;
   const skMeta = SKILL_META_MAP.get(skillId);
   const skEl = skMeta ? ELEMENT_DEF_MAP.get(skMeta.element) : undefined;
-  return `สกิลระดับ ${skMeta?.tier || 'L'} ธาตุ${skEl?.icon || ''}${skEl?.name || skMeta?.element || ''} สวมใส่ได้เฉพาะสัตว์เลี้ยงธาตุ${skEl?.name || skMeta?.element || ''}เท่านั้น (ต่างธาตุใส่ได้เฉพาะระดับ S และ M)`;
+  const tierLabel = skMeta?.isAoe || skMeta?.tier === 'AOE' ? 'โจมตีหมู่/ทีม (AOE)' : `ระดับ ${skMeta?.tier || 'L'}`;
+  return `สกิล${tierLabel} ธาตุ${skEl?.icon || ''}${skEl?.name || skMeta?.element || ''} สวมใส่ได้เฉพาะสัตว์เลี้ยงธาตุ${skEl?.name || skMeta?.element || ''}เท่านั้น (ต่างธาตุใส่ได้เฉพาะระดับ S และ M)`;
 }
 
 export type SkillTier = 'S' | 'M' | 'L' | 'AOE';
