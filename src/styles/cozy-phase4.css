@@ -4386,31 +4386,18 @@ body.is-mobile-landscape .omni-hero-grid {
   color: #fff;
 }
 
-/* 3v3 Side-View JRPG Staggered Formation (Desktop) */
+/* 3v3 Side-View 2.5D Perspective Formation (Desktop) */
 .arena-2v2-grid-layout.is-3v3-formation {
-  max-width: 860px;
-  gap: clamp(20px, 3.2vw, 48px);
-  padding: 0 clamp(14px, 2.5vw, 32px);
+  max-width: 900px;
+  gap: clamp(18px, 3vw, 46px);
+  padding: 0 clamp(12px, 2.2vw, 28px);
 }
 
 .arena-2v2-grid-layout.is-3v3-formation .tactical-grid-board {
-  gap: clamp(6px, 1.3vw, 18px);
-  min-height: 235px;
-}
-
-.arena-2v2-grid-layout.is-3v3-formation .tactical-grid-cell.occupied-cell.formation-slot.depth-upper {
-  --slot-shift-y: -28px;
-  z-index: 3;
-}
-
-.arena-2v2-grid-layout.is-3v3-formation .tactical-grid-cell.occupied-cell.formation-slot.depth-middle {
-  --slot-shift-y: -6px;
-  z-index: 5;
-}
-
-.arena-2v2-grid-layout.is-3v3-formation .tactical-grid-cell.occupied-cell.formation-slot.depth-lower {
-  --slot-shift-y: 16px;
-  z-index: 7;
+  height: 260px;
+  min-height: 260px;
+  --form-base-bottom: 50px;
+  --form-depth-span: 42px;
 }
 
 .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box {

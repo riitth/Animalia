@@ -1030,23 +1030,11 @@
   }
 
   .tactical-grid-board {
-    min-height: 112px;
-    padding: 14px 2px 4px;
-    gap: 8px;
-    justify-content: center !important;
-  }
-
-  .tactical-grid-cell.occupied-cell.formation-slot.depth-upper {
-    --slot-shift-y: -12px;
-  }
-
-  .tactical-grid-cell.occupied-cell.formation-slot.depth-lower {
-    --slot-shift-y: 4px;
-  }
-
-  .tactical-grid-board.side-player .formation-slot.row-front,
-  .tactical-grid-board.side-enemy .formation-slot.row-front {
-    --slot-shift-x: 0px;
+    height: 144px;
+    min-height: 144px;
+    padding: 0;
+    --form-base-bottom: 24px;
+    --form-depth-span: 22px;
   }
 
   /* Battle Bottom HUD (Option A: Player / Enemy / Signature) */
@@ -2621,28 +2609,23 @@ body.is-mobile-landscape .arena-2v2-grid-layout {
   flex-direction: row;
   align-items: flex-end;
   justify-content: center !important;
-  gap: clamp(28px, 6.5vw, 68px) !important;
-  max-width: 560px;
+  gap: clamp(18px, 4vw, 46px) !important;
+  max-width: 600px;
   margin: 0 auto;
-  padding: 0 12px;
+  padding: 0 10px;
 }
 
 body.is-mobile-landscape .arena-grid-squad-box {
-  flex: 0 1 auto !important;
+  flex: 1 1 0 !important;
+  min-width: 0;
 }
 
 body.is-mobile-landscape .tactical-grid-board {
-  min-height: 96px;
-  padding: 6px 4px 2px;
-  gap: 10px;
-}
-
-body.is-mobile-landscape .tactical-grid-cell.occupied-cell.formation-slot.depth-upper {
-  --slot-shift-y: -15px;
-}
-
-body.is-mobile-landscape .tactical-grid-cell.occupied-cell.formation-slot.depth-lower {
-  --slot-shift-y: 8px;
+  height: 134px;
+  min-height: 134px;
+  padding: 0;
+  --form-base-bottom: 24px;
+  --form-depth-span: 22px;
 }
 
 /* Proportioned Unit Frames (~75% Scale for Expanded Arena) + Compact Overhead HUD */
@@ -6376,27 +6359,17 @@ body.is-mobile-landscape .sb-tile-icon {
  * ============================================================================ */
 
 body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation {
-  gap: clamp(16px, 4vw, 38px) !important;
-  max-width: 640px;
-  padding: 0 8px;
+  gap: clamp(14px, 3vw, 34px) !important;
+  max-width: 650px;
+  padding: 0 6px;
 }
 
 body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .tactical-grid-board {
-  min-height: 102px;
-  padding: 4px 2px 2px;
-  gap: 4px;
-}
-
-body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .tactical-grid-cell.occupied-cell.formation-slot.depth-upper {
-  --slot-shift-y: -26px;
-}
-
-body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .tactical-grid-cell.occupied-cell.formation-slot.depth-middle {
-  --slot-shift-y: -9px;
-}
-
-body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .tactical-grid-cell.occupied-cell.formation-slot.depth-lower {
-  --slot-shift-y: 8px;
+  height: 146px;
+  min-height: 146px;
+  padding: 0;
+  --form-base-bottom: 28px;
+  --form-depth-span: 23px;
 }
 
 body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box {

@@ -2340,15 +2340,6 @@ export function render2v2GridArenaHtml(
   _state?: BattleViewState,
   isBossRush = false
 ): string {
-  const getRowOrderForSide = (row: GridRow, side: CombatSide): number => {
-    // ทีมผู้เล่น (ซ้าย): ยืนเรียงจากซ้ายไปขวา = back (0) -> mid (1) -> front (2 ใกล้กลางสนาม)
-    // ทีมศัตรู (ขวา): ยืนเรียงจากซ้ายไปขวา = front (0 ใกล้กลางสนาม) -> mid (1) -> back (2)
-    if (side === 'A') {
-      return row === 'back' ? 0 : row === 'mid' ? 1 : 2;
-    }
-    return row === 'front' ? 0 : row === 'mid' ? 1 : 2;
-  };
-
   const renderSquadFormation = (
     fighters: BattleFighterViewData[],
     side: CombatSide
@@ -2359,49 +2350,129 @@ export function render2v2GridArenaHtml(
       return { fighter, origIdx, row, lane };
     });
 
-    // จัดลำดับความลึกแนวตั้ง (ตัวที่อยู่เลนบนกว่าจะได้ depthOrder = 0 ยืนเยื้องด้านบนของลานหิน)
-    const byVerticalLane = [...withCoords].sort((a, b) => {
-      if (a.lane !== b.lane) return a.lane - b.lane;
-      return a.origIdx - b.origIdx;
-    });
-    const depthMap = new Map<number, number>();
-    byVerticalLane.forEach((item, depthIdx) => {
-      depthMap.set(item.origIdx, depthIdx);
+    // จัดกลุ่มตัวละครตามแถวแนวรบจริง (front / mid / back) เพื่อวางตำแหน่ง 2.5D Perspective
+    const rowBuckets: Record<GridRow, typeof withCoords> = {
+      front: [],
+      mid: [],
+      back: [],
+    };
+    for (const item of withCoords) {
+      rowBuckets[item.row].push(item);
+    }
+    (['front', 'mid', 'back'] as GridRow[]).forEach(r => {
+      rowBuckets[r].sort((a, b) => (a.lane !== b.lane ? a.lane - b.lane : a.origIdx - b.origIdx));
     });
 
-    // จัดลำดับแนวนอนซ้าย->ขวา เพื่อให้ตัวแนวหน้า (front) ยืนก้าวชิดจุดปะทะตรงกลางเสมอ
-    const ordered = [...withCoords].sort((a, b) => {
-      const rA = getRowOrderForSide(a.row, side);
-      const rB = getRowOrderForSide(b.row, side);
-      if (rA !== rB) return rA - rB;
-      const dA = depthMap.get(a.origIdx) ?? 0;
-      const dB = depthMap.get(b.origIdx) ?? 0;
-      return side === 'A' ? dA - dB : dB - dA;
+    const occupiedRowCount = (['front', 'mid', 'back'] as GridRow[]).filter(r => rowBuckets[r].length > 0).length;
+    const hasPairedRow = (['front', 'mid', 'back'] as GridRow[]).some(r => rowBuckets[r].length >= 2);
+
+    // พิกัดแกน X (%) ของแต่ละแถว (ซ้าย = ผู้เล่นหันขวา, ขวา = ศัตรูหันซ้ายแบบกระจก)
+    const getBaseRowX = (row: GridRow): number => {
+      if (side === 'A') {
+        return row === 'back' ? 20 : row === 'mid' ? 49 : 78;
+      }
+      return row === 'front' ? 22 : row === 'mid' ? 51 : 80;
+    };
+
+    // เยื้องแกน X ตามมุมมองความลึก 2.5D (ตัวบนไกลกล้องเยื้องเข้าหลังเล็กน้อย ตัวล่างใกล้กล้องเยื้องออกหน้าเล็กน้อย)
+    const skewDir = side === 'A' ? 1 : -1;
+
+    const positioned = withCoords.map(item => {
+      const bucket = rowBuckets[item.row];
+      const countInRow = bucket.length;
+      const idxInRow = bucket.indexOf(item);
+      const baseX = getBaseRowX(item.row);
+
+      let xPct = baseX;
+      let yNorm = 0; // -1 = บน/ไกลกล้อง, 0 = กลาง, +1 = ล่าง/ใกล้กล้อง
+      let scale = 0.99;
+      let zIndex = 5;
+      let depthClass: 'depth-upper' | 'depth-middle' | 'depth-lower' = 'depth-middle';
+
+      if (countInRow === 1) {
+        if (occupiedRowCount >= 2 && !hasPairedRow) {
+          // กรณีกระจายหลายแถวแบบแถวละ 1 ตัว (เช่น 1F+1B หรือ 1F+1M+1B): ไล่มุมลึกเฉียงให้เห็นชัดไม่บังกัน
+          if (item.row === 'back') {
+            yNorm = -0.32;
+            scale = 0.93;
+            zIndex = 4;
+            depthClass = 'depth-upper';
+          } else if (item.row === 'front') {
+            yNorm = 0.26;
+            scale = 1.02;
+            zIndex = 6;
+            depthClass = 'depth-lower';
+          } else {
+            yNorm = -0.02;
+            scale = 0.97;
+            zIndex = 5;
+            depthClass = 'depth-middle';
+          }
+        } else {
+          // ตัวเดี่ยวในแถวที่มีแถวอื่นยืนคู่ (เช่น 2F+1B / 1F+2B) หรือบอสเดี่ยว -> ยืนกึ่งกลางความลึกเป็นทรงสามเหลี่ยมสมดุล
+          yNorm = 0;
+          scale = item.row === 'back' ? 0.96 : 1.0;
+          zIndex = 5;
+          depthClass = 'depth-middle';
+        }
+      } else if (countInRow === 2) {
+        // ยืน 2 ตัวในแถวเดียวกัน (เช่น หน้า 2 ตัว): เรียงหน้ากระดานเฉียงตามมุมมอง 2.5D บนแนวแถวเดียวกัน
+        if (idxInRow === 0) {
+          xPct = baseX - 4.5 * skewDir;
+          yNorm = -0.85;
+          scale = 0.91;
+          zIndex = 4;
+          depthClass = 'depth-upper';
+        } else {
+          xPct = baseX + 4.5 * skewDir;
+          yNorm = 0.78;
+          scale = 1.03;
+          zIndex = 7;
+          depthClass = 'depth-lower';
+        }
+      } else {
+        // ยืน 3 ตัวในแถวเดียวกัน (เช่น 3v3 หน้า 3 ตัว): เรียงหน้ากระดานเฉียง 3 ระดับความลึก
+        if (idxInRow === 0) {
+          xPct = baseX - 6.5 * skewDir;
+          yNorm = -1.12;
+          scale = 0.85;
+          zIndex = 3;
+          depthClass = 'depth-upper';
+        } else if (idxInRow === 1) {
+          xPct = baseX;
+          yNorm = -0.08;
+          scale = 0.94;
+          zIndex = 5;
+          depthClass = 'depth-middle';
+        } else {
+          xPct = baseX + 6.5 * skewDir;
+          yNorm = 0.96;
+          scale = 1.03;
+          zIndex = 7;
+          depthClass = 'depth-lower';
+        }
+      }
+
+      return { ...item, xPct, yNorm, scale, zIndex, depthClass, countInRow, idxInRow };
     });
+
+    // เรียงลำดับ DOM จากไกลกล้องไปใกล้กล้อง (zIndex น้อย -> มาก)
+    positioned.sort((a, b) => (a.zIndex !== b.zIndex ? a.zIndex - b.zIndex : a.origIdx - b.origIdx));
 
     return `
-      <div class="tactical-grid-board side-${side === 'A' ? 'player' : 'enemy'}">
-        ${ordered
+      <div class="tactical-grid-board is-perspective-stage side-${side === 'A' ? 'player' : 'enemy'}">
+        ${positioned
           .map(item => {
-            const { fighter, row, lane, origIdx } = item;
-            const depthIdx = depthMap.get(origIdx) ?? 0;
-            const depthClass =
-              fighters.length >= 3
-                ? depthIdx === 0
-                  ? 'depth-upper'
-                  : depthIdx === 1
-                  ? 'depth-middle'
-                  : 'depth-lower'
-                : depthIdx === 0
-                ? 'depth-upper'
-                : 'depth-lower';
+            const { fighter, row, lane, origIdx, xPct, yNorm, scale, zIndex, depthClass } = item;
             const isActiveTurn = activeId ? fighter.id === activeId : Boolean(fighter.isActive);
+            const posStyle = `--form-x: ${xPct.toFixed(1)}%; --form-y-norm: ${yNorm.toFixed(2)}; --form-scale: ${scale.toFixed(2)}; --form-z: ${zIndex};`;
             return `
               <div
-                class="tactical-grid-cell occupied-cell formation-slot slot-${depthIdx} ${depthClass} row-${row} lane-${lane}"
+                class="tactical-grid-cell occupied-cell formation-slot slot-${origIdx} ${depthClass} row-${row} lane-${lane}"
+                style="${posStyle}"
                 data-row="${row}"
                 data-lane="${lane}"
-                data-slot="${depthIdx}"
+                data-slot="${origIdx}"
               >
                 ${renderArenaUnitHtml(fighter, {
                   isActiveTurn,
