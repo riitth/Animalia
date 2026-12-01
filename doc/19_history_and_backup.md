@@ -5954,3 +5954,17 @@
   - ปรับ **Element Inspector** (ชิป 12 ธาตุแบบ wrap ครบไม่ต้องเลื่อนข้าง, การ์ดแพ้ชนะและสัตว์เด่นย่อระยะขอบ) และ **กริด 6 สายวิชาไร้ธาตุ** ให้คำอธิบายสั้นกระชับ 1 บรรทัด อ่านง่ายสบายตา
 - **การตรวจสอบ:**
   - `npm run typecheck` และ `npm run build` ผ่านสมบูรณ์ (Exit code 0)
+
+
+---
+## [Backup #168] ปรับเอฟเฟกต์สถานะอัมพาต (Paralysis) เป็นคลื่นไฟฟ้ารอบตัวและอาการไฟช็อต (แนวทางที่ 1)
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/ui/battle_view.ts`
+  - `Animalia/src/styles/cozy-phase4.css`
+  - `Animalia/src/style.css`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  - เปลี่ยนแอนิเมชันสถานะอัมพาตแบบต่อเนื่อง (`status-loop-paralysis` ใน `battle_view.ts`) จากอีโมจิ `⚡` 3 จุด เป็น **วงคลื่นไฟฟ้าแผ่รอบตัว (`.sl-electric-ring`) + เส้นสายฟ้าหยัก SVG 4 เส้น (`.sl-electric-svg` / `.sl-arc-path a1–a4`) + จุดประกายไฟ 4 จุด (`.sl-spark s1–s4`)**
+  - เพิ่มคีย์เฟรม `slArcCrackle`, `slElectricRingPulse`, `slSparkPop` และปรับแต่ง `statusBodyParalysis` ใน `cozy-phase4.css` ให้ตัวละครกระตุกสั่นสั้นๆ พร้อมแสงวาบเหลือง-ฟ้าเป็นจังหวะเสมือนถูกไฟช็อต
+  - ปรับ `.fx-paralysis-spark` ใน `style.css` จากกรอบสี่เหลี่ยมเส้นประ เป็นวงคลื่นไฟช็อตแรงสูงสีเหลือง-ฟ้าตอนเพิ่งติดอัมพาตหรือชะงักข้ามเทิร์น
+- **การตรวจสอบ:**
+  - `npm run typecheck` และ `npm run build` ผ่านสมบูรณ์ (Exit code 0)

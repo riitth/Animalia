@@ -1602,25 +1602,37 @@ body {
 
 /* 13. 犧ｭ犧ｱ犧｡犧樅ｸｲ犧� (Paralysis Electric Spark) */
 .fx-paralysis-spark {
-  animation: paralysisSparkCrackle 0.4s ease-in-out infinite alternate;
-  background: radial-gradient(circle, rgba(255, 235, 59, 0.45) 0%, rgba(255, 193, 7, 0.25) 50%, transparent 80%);
-  border: 2px dashed rgba(255, 255, 141, 0.85);
-  box-shadow: 0 0 20px rgba(255, 238, 88, 0.9), inset 0 0 14px rgba(255, 214, 0, 0.7);
-  border-radius: 12px;
+  animation: paralysisSparkCrackle 0.28s steps(2, end) infinite;
+  background: radial-gradient(
+    circle,
+    rgba(254, 249, 195, 0.55) 0%,
+    rgba(250, 204, 21, 0.32) 38%,
+    rgba(56, 189, 248, 0.22) 66%,
+    transparent 85%
+  );
+  border: 2px solid rgba(254, 240, 138, 0.9);
+  box-shadow:
+    0 0 18px rgba(250, 204, 21, 0.92),
+    0 0 28px rgba(56, 189, 248, 0.72),
+    inset 0 0 14px rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
 }
 
 @keyframes paralysisSparkCrackle {
   0% {
-    filter: brightness(1.1) drop-shadow(0 0 4px #ffee58);
-    transform: scale(0.98) rotate(-1deg);
+    filter: brightness(1.25) drop-shadow(0 0 6px #fde047) drop-shadow(0 0 10px #38bdf8);
+    transform: translate(-2px, -1px) scale(0.95);
+    opacity: 0.95;
   }
   50% {
-    filter: brightness(1.7) drop-shadow(0 0 10px #fff59d);
-    transform: scale(1.03) rotate(1deg);
+    filter: brightness(1.8) drop-shadow(0 0 12px #fef9c3) drop-shadow(0 0 16px #38bdf8);
+    transform: translate(2px, 1px) scale(1.08);
+    opacity: 1;
   }
   100% {
-    filter: brightness(1.2) drop-shadow(0 0 6px #ffd600);
-    transform: scale(1.0) rotate(0deg);
+    filter: brightness(1.35) drop-shadow(0 0 8px #facc15);
+    transform: translate(-1px, 1px) scale(1.0);
+    opacity: 0.85;
   }
 }
 

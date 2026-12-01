@@ -5179,9 +5179,17 @@ function renderSingleStatusLoopMarkup(key: PersistentStatusKey): string {
     case 'paralysis':
       return `
         <div class="status-loop-fx status-loop-paralysis" aria-hidden="true">
-          <span class="sl-bolt b1">⚡</span>
-          <span class="sl-bolt b2">⚡</span>
-          <span class="sl-bolt b3">⚡</span>
+          <div class="sl-electric-ring"></div>
+          <svg class="sl-electric-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="sl-arc-path a1" d="M22 84 L12 64 L26 52 L16 32 L36 18 L56 12" />
+            <path class="sl-arc-path a2" d="M98 34 L108 54 L94 68 L104 86 L82 102 L60 108" />
+            <path class="sl-arc-path a3" d="M26 28 L46 38 L40 56 L66 64 L58 84 L88 92" />
+            <path class="sl-arc-path a4" d="M88 22 L70 36 L78 52 L52 62 L60 78 L32 94" />
+          </svg>
+          <span class="sl-spark s1"></span>
+          <span class="sl-spark s2"></span>
+          <span class="sl-spark s3"></span>
+          <span class="sl-spark s4"></span>
         </div>
       `;
     case 'confusion':
