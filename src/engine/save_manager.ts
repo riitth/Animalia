@@ -626,6 +626,121 @@ export const EGG_CONFIG: Record<EggType, { durationMs: number; rates: Record<Rar
   },
 };
 
+export type EggRarityRatesPct = Record<Rarity, number>;
+export type EggHatchRateConfig = Record<EggType, EggRarityRatesPct>;
+
+export const EGG_HATCH_RATES_STORAGE_KEY = 'animalia_egg_hatch_rates_v1';
+export const EGG_RARITY_ORDER: Rarity[] = ['B', 'A', 'S', 'SS'];
+
+export const DEFAULT_EGG_HATCH_RATE_CONFIG: EggHatchRateConfig = {
+  normal: { B: 80, A: 18, S: 2, SS: 0 },
+  gold: { B: 0, A: 55, S: 35, SS: 10 },
+  mythic: { B: 0, A: 0, S: 70, SS: 30 },
+};
+
+/**
+ * เทียบบัญญัติไตรยางค์ปรับสัดส่วนเรทฟักไข่ให้ผลรวมเท่ากับ 100.00% พอดี
+ */
+export function normalizeRarityRatesTo100(
+  raw: Partial<Record<Rarity, number>> | undefined,
+  fallback: EggRarityRatesPct
+): EggRarityRatesPct {
+  const clean: EggRarityRatesPct = { B: 0, A: 0, S: 0, SS: 0 };
+  let sum = 0;
+  for (const r of EGG_RARITY_ORDER) {
+    const v = Number(raw?.[r]);
+    clean[r] = Number.isFinite(v) && v > 0 ? v : 0;
+    sum += clean[r];
+  }
+  if (sum <= 0) {
+    return { ...fallback };
+  }
+  const normalized: EggRarityRatesPct = { B: 0, A: 0, S: 0, SS: 0 };
+  let roundedSum = 0;
+  let largestKey: Rarity = 'B';
+  let largestVal = -1;
+  for (const r of EGG_RARITY_ORDER) {
+    const pct = Math.round((clean[r] / sum) * 10000) / 100;
+    normalized[r] = pct;
+    roundedSum += pct;
+    if (clean[r] > largestVal) {
+      largestVal = clean[r];
+      largestKey = r;
+    }
+  }
+  const residual = Math.round((100 - roundedSum) * 100) / 100;
+  if (residual !== 0) {
+    normalized[largestKey] = Math.max(0, Math.round((normalized[largestKey] + residual) * 100) / 100);
+  }
+  return normalized;
+}
+
+let cachedEggHatchRateConfig: EggHatchRateConfig | null = null;
+
+function sanitizeEggHatchRateConfig(raw: Partial<EggHatchRateConfig> | null | undefined): EggHatchRateConfig {
+  return {
+    normal: normalizeRarityRatesTo100(raw?.normal, DEFAULT_EGG_HATCH_RATE_CONFIG.normal),
+    gold: normalizeRarityRatesTo100(raw?.gold, DEFAULT_EGG_HATCH_RATE_CONFIG.gold),
+    mythic: normalizeRarityRatesTo100(raw?.mythic, DEFAULT_EGG_HATCH_RATE_CONFIG.mythic),
+  };
+}
+
+export function getEggHatchRateConfig(): EggHatchRateConfig {
+  if (cachedEggHatchRateConfig) {
+    return {
+      normal: { ...cachedEggHatchRateConfig.normal },
+      gold: { ...cachedEggHatchRateConfig.gold },
+      mythic: { ...cachedEggHatchRateConfig.mythic },
+    };
+  }
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage?.getItem(EGG_HATCH_RATES_STORAGE_KEY) : null;
+    if (raw) {
+      cachedEggHatchRateConfig = sanitizeEggHatchRateConfig(JSON.parse(raw));
+      return getEggHatchRateConfig();
+    }
+  } catch {
+    // ignore storage errors
+  }
+  cachedEggHatchRateConfig = sanitizeEggHatchRateConfig(DEFAULT_EGG_HATCH_RATE_CONFIG);
+  return getEggHatchRateConfig();
+}
+
+export function getEffectiveEggRates(eggType: EggType): Record<Rarity, number> {
+  const pct = getEggHatchRateConfig()[eggType] || DEFAULT_EGG_HATCH_RATE_CONFIG[eggType];
+  return {
+    B: pct.B / 100,
+    A: pct.A / 100,
+    S: pct.S / 100,
+    SS: pct.SS / 100,
+  };
+}
+
+export function saveEggHatchRateConfig(cfg: Partial<EggHatchRateConfig>): EggHatchRateConfig {
+  const sanitized = sanitizeEggHatchRateConfig(cfg);
+  cachedEggHatchRateConfig = sanitized;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(EGG_HATCH_RATES_STORAGE_KEY, JSON.stringify(sanitized));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return getEggHatchRateConfig();
+}
+
+export function resetEggHatchRateConfig(): EggHatchRateConfig {
+  cachedEggHatchRateConfig = sanitizeEggHatchRateConfig(DEFAULT_EGG_HATCH_RATE_CONFIG);
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(EGG_HATCH_RATES_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return getEggHatchRateConfig();
+}
+
 // เศษวิญญาณที่ได้รับเมื่อสุ่มได้สัตว์เลี้ยงซ้ำ (Duplicate Shards)
 export const SHARDS_PER_DUPLICATE: Record<Rarity, number> = {
   B: 10,
@@ -2229,7 +2344,7 @@ export class SaveManager {
       return { success: false, error: 'ไข่ยังไม่พร้อมฟัก (เวลายังไม่ครบ)' };
     }
 
-    const cfg = EGG_CONFIG[slot.eggType];
+    const effectiveRates = getEffectiveEggRates(slot.eggType);
     let selectedRarity: Rarity = 'B';
 
     // เช็ก Pity ไข่ทอง: ครบ 30 ฟอง (หรือ 28 ฟองหากมีบัฟ Codex Mastery Lv.15) การันตี SS แน่นอน
@@ -2248,7 +2363,7 @@ export class SaveManager {
       const roll = Math.random();
       let cumulative = 0;
       for (const r of ['B', 'A', 'S', 'SS'] as Rarity[]) {
-        cumulative += cfg.rates[r];
+        cumulative += effectiveRates[r];
         if (roll <= cumulative) {
           selectedRarity = r;
           break;

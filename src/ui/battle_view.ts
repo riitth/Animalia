@@ -5883,7 +5883,7 @@ export function renderBattleRetreatConfirmModalHtml(
   const modeLabel = isCampaign
     ? '🗺️ โหมดด่านผจญภัย (Campaign)'
     : mode === '2v2_grid'
-    ? '⚔️ โหมดประลอง Sandbox 2v2'
+    ? '⚔️ โหมดประลอง Sandbox 2v2 / 3v3'
     : '🥊 โหมดประลอง Sandbox 1v1';
   const turnLabel =
     typeof turnOrRound === 'number' && turnOrRound > 0

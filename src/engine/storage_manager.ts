@@ -144,6 +144,35 @@ function getIconDataUrlMap(): Record<string, string> {
   return iconDataUrlMap!;
 }
 
+/** ดึงรายการภาพไอคอนที่ปรับแต่ง (DataURL) ทั้งหมดเพื่อซิงก์ขึ้นฐานข้อมูลกลาง */
+export function getCustomItemIconDataUrlMap(): Record<string, string> {
+  return { ...getIconDataUrlMap() };
+}
+
+/** นำเข้าภาพไอคอนจากฐานข้อมูลกลาง (Live Config) ลงแคชในเครื่อง */
+export function applyRemoteCustomItemIcons(remoteMap: Record<string, string> | null | undefined): void {
+  const clean: Record<string, string> = {};
+  if (remoteMap && typeof remoteMap === 'object') {
+    for (const [k, v] of Object.entries(remoteMap)) {
+      if (typeof v === 'string' && v.startsWith('data:image/')) {
+        clean[k] = v;
+      }
+    }
+  }
+  iconDataUrlMap = clean;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      if (Object.keys(clean).length === 0) {
+        window.localStorage.removeItem(CUSTOM_ICON_DATAURLS_KEY);
+      } else {
+        window.localStorage.setItem(CUSTOM_ICON_DATAURLS_KEY, JSON.stringify(clean));
+      }
+    }
+  } catch {
+    // ignore quota errors
+  }
+}
+
 /** บันทึกเวอร์ชัน cache-buster หรือ dataURL สำหรับภาพไอเท็ม/เครื่องประดับที่เพิ่งอัปโหลดในหน้า Admin */
 export function registerUpdatedItemIcon(
   category: 'resources' | 'accessories',

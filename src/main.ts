@@ -308,12 +308,13 @@ interface AppState {
   selectedSkillBoardHeroId?: string;
   selectedElementId?: string;
   mode: '1v1_tag' | '2v2_grid';
-  teamAHeroes: [string, string];
-  teamBHeroes: [string, string];
-  teamASkills: [string[], string[]];
-  teamBSkills: [string[], string[]];
-  teamAPositions: [GridCoord, GridCoord];
-  teamBPositions: [GridCoord, GridCoord];
+  sandboxTeamSize: 2 | 3;
+  teamAHeroes: [string, string, string];
+  teamBHeroes: [string, string, string];
+  teamASkills: [string[], string[], string[]];
+  teamBSkills: [string[], string[], string[]];
+  teamAPositions: [GridCoord, GridCoord, GridCoord];
+  teamBPositions: [GridCoord, GridCoord, GridCoord];
   autoCastSig: boolean;
   pauseOnSigReady: boolean;
   speed: 1 | 2 | 3;
@@ -323,8 +324,10 @@ interface AppState {
 
 const defaultHeroA0 = HERO_MAP.get('rooster') ?? HEROES[0];
 const defaultHeroA1 = HERO_MAP.get('cat') ?? HEROES[1];
+const defaultHeroA2 = HERO_MAP.get('turtle') ?? HEROES[4] ?? HEROES[0];
 const defaultHeroB0 = HERO_MAP.get('wolf') ?? HEROES[2];
 const defaultHeroB1 = HERO_MAP.get('buffalo') ?? HEROES[3];
+const defaultHeroB2 = HERO_MAP.get('eagle') ?? HEROES[5] ?? HEROES[1];
 
 const INTRO_SESSION_ACTIVE_KEY = 'animalia_intro_session_active';
 
@@ -364,17 +367,28 @@ const state: AppState = {
   selectedSkillBoardHeroId: undefined,
   selectedElementId: 'fire',
   mode: '1v1_tag',
-  teamAHeroes: [defaultHeroA0.id, defaultHeroA1.id],
-  teamBHeroes: [defaultHeroB0.id, defaultHeroB1.id],
-  teamASkills: [[...defaultHeroA0.defaultSkills], [...defaultHeroA1.defaultSkills]],
-  teamBSkills: [[...defaultHeroB0.defaultSkills], [...defaultHeroB1.defaultSkills]],
+  sandboxTeamSize: 2,
+  teamAHeroes: [defaultHeroA0.id, defaultHeroA1.id, defaultHeroA2.id],
+  teamBHeroes: [defaultHeroB0.id, defaultHeroB1.id, defaultHeroB2.id],
+  teamASkills: [
+    [...defaultHeroA0.defaultSkills],
+    [...defaultHeroA1.defaultSkills],
+    [...defaultHeroA2.defaultSkills],
+  ],
+  teamBSkills: [
+    [...defaultHeroB0.defaultSkills],
+    [...defaultHeroB1.defaultSkills],
+    [...defaultHeroB2.defaultSkills],
+  ],
   teamAPositions: [
-    { row: (defaultHeroA0.preferredRow as GridRow) || 'front', col: 1 },
-    { row: (defaultHeroA1.preferredRow as GridRow) || 'front', col: 2 },
+    { row: (defaultHeroA0.preferredRow as GridRow) || 'front', col: 0 },
+    { row: (defaultHeroA1.preferredRow as GridRow) || 'mid', col: 1 },
+    { row: (defaultHeroA2.preferredRow as GridRow) || 'back', col: 2 },
   ],
   teamBPositions: [
-    { row: (defaultHeroB0.preferredRow as GridRow) || 'mid', col: 1 },
-    { row: (defaultHeroB1.preferredRow as GridRow) || 'front', col: 1 },
+    { row: (defaultHeroB0.preferredRow as GridRow) || 'front', col: 0 },
+    { row: (defaultHeroB1.preferredRow as GridRow) || 'mid', col: 1 },
+    { row: (defaultHeroB2.preferredRow as GridRow) || 'back', col: 2 },
   ],
   autoCastSig: false,
   pauseOnSigReady: true,
@@ -2100,323 +2114,328 @@ function renderApp() {
 }
 
 /* ============================================================================
- * STEP 1.2: TEAM & SKILL SETUP SCREEN
+ * STEP 1.2: COMPACT SANDBOX TEAM & SKILL SETUP SCREEN (1v1 / 2v2 / 3v3)
  * ============================================================================ */
 
+const expandedSandboxSlots = new Set<string>();
+const SKILL_NAME_MAP = new Map(SKILLS.map(s => [s.id, s]));
+
 function renderSetupScreen(container: HTMLElement) {
-  const renderSlotCard = (side: 'A' | 'B', slotIdx: 0 | 1) => {
+  const isGridMode = state.mode === '2v2_grid';
+  const is3v3Mode = isGridMode && state.sandboxTeamSize === 3;
+  const activeSlotCount = is3v3Mode ? 3 : 2;
+  const slotIndices = is3v3Mode ? ([0, 1, 2] as const) : ([0, 1] as const);
+
+  const renderSlotCard = (side: 'A' | 'B', slotIdx: 0 | 1 | 2) => {
     const heroId = side === 'A' ? state.teamAHeroes[slotIdx] : state.teamBHeroes[slotIdx];
-    const hero = HERO_MAP.get(heroId)!;
+    const hero = HERO_MAP.get(heroId) ?? HEROES[0];
     const rawSkillIds = side === 'A' ? state.teamASkills[slotIdx] : state.teamBSkills[slotIdx];
-    const skillIds = sanitizeSkillLoadout(rawSkillIds, hero.defaultSkills);
+    const skillIds = sanitizeSkillLoadout(rawSkillIds, hero.defaultSkills, false, hero.element);
     if (side === 'A') state.teamASkills[slotIdx] = skillIds;
     else state.teamBSkills[slotIdx] = skillIds;
 
     const el = ELEMENT_MAP.get(hero.element)!;
     const stats = computeHeroStats(heroId);
     const sigCfg = getSignatureConfig(hero.rarity as Rarity);
+    const slotKey = `${side}-${slotIdx}`;
+    const isExpanded = expandedSandboxSlots.has(slotKey);
 
-    const oppFrontHeroId = side === 'A' ? state.teamBHeroes[0] : state.teamAHeroes[0];
-    const oppBackHeroId = side === 'A' ? state.teamBHeroes[1] : state.teamAHeroes[1];
-    const oppFrontHero = HERO_MAP.get(oppFrontHeroId)!;
-    const oppBackHero = HERO_MAP.get(oppBackHeroId)!;
-
-    const posLabel = state.mode === '2v2_grid'
-      ? (slotIdx === 0 ? '⚔️ นักสู้คนที่ 1' : '⚔️ นักสู้คนที่ 2')
-      : (slotIdx === 0 ? '⚔️ ตัวหลัก (Front)' : '🛡️ ตัวสำรอง (Backup)');
+    const posLabel = isGridMode
+      ? `#${slotIdx + 1}`
+      : slotIdx === 0
+      ? 'หลัก'
+      : 'สำรอง';
 
     const heroOptionsHtml = HEROES.map(h => {
       const hEl = ELEMENT_MAP.get(h.element);
       const selected = h.id === heroId ? 'selected' : '';
-      return `<option value="${h.id}" ${selected}>[${h.rarity}] ${h.name} — ${hEl?.icon ?? ''}ธาตุ${hEl?.name ?? h.element} (${h.role})</option>`;
+      return `<option value="${h.id}" ${selected}>[${h.rarity}] ${h.name} (${hEl?.icon ?? ''}${hEl?.name ?? h.element} • ${h.role})</option>`;
     }).join('');
 
-    // Total branch counts across all 4 slots for summary badge
-    const totalBranchCounts = new Map<string, number>();
-    for (const sid of skillIds) {
-      const b = getSkillBranch(sid);
-      totalBranchCounts.set(b, (totalBranchCounts.get(b) ?? 0) + 1);
-    }
-    const quotaBadgesHtml = Array.from(totalBranchCounts.entries())
-      .map(([bId, cnt]) => {
-        const bInfo = BRANCH_MAP.get(bId);
-        const name = bInfo?.shortName ?? bId;
-        const isFull = cnt >= MAX_SKILLS_PER_BRANCH;
-        return `<span style="background:${isFull ? 'rgba(245, 176, 65, 0.2)' : 'rgba(255,255,255,0.08)'}; border:1px solid ${isFull ? 'var(--accent-gold)' : 'var(--border-warm)'}; color:${isFull ? '#ffe082' : 'var(--text-main)'}; padding:1px 7px; border-radius:999px; font-size:0.74rem; font-weight:700;">${name} ${cnt}/${MAX_SKILLS_PER_BRANCH}</span>`;
-      })
-      .join(' ');
-
-    const skillSelectsHtml = [0, 1, 2, 3]
-      .map(sIdx => {
-        const currentSkillId = skillIds[sIdx] ?? hero.defaultSkills[sIdx];
-
-        // Count branches in the OTHER 3 slots to enforce max 2 per branch/element
-        const otherBranchCounts = new Map<string, number>();
-        skillIds.forEach((sid, idx) => {
-          if (idx !== sIdx) {
-            const b = getSkillBranch(sid);
-            otherBranchCounts.set(b, (otherBranchCounts.get(b) ?? 0) + 1);
-          }
-        });
-
-        const optgroupsHtml = SKILL_BRANCHES.map(branch => {
-          const branchSkills = SKILLS.filter(
-            sk => getBranchIdForSkill(sk.id, sk.element) === branch.id
-          );
-          const branchCountInOthers = otherBranchCounts.get(branch.id) ?? 0;
-          const isBranchFullInOthers = branchCountInOthers >= MAX_SKILLS_PER_BRANCH;
-
-          const options = branchSkills
-            .map(sk => {
-              const isSameElem = sk.element === hero.element;
-              const effChance = Math.round(sk.baseChance * (isSameElem ? 1.2 : 1) * 100);
-              const bonusTag = isSameElem ? ' ★ตรงธาตุ' : '';
-              const sel = sk.id === currentSkillId ? 'selected' : '';
-
-              // Check Rule 3: Weak-against element skill blocked
-              const isWeakBlocked = isSkillWeakAgainstHero(heroId, sk.id);
-
-              // Check Rule 2: Duplicate skill in another slot
-              const duplicateSlotIdx = skillIds.findIndex((sid, idx) => idx !== sIdx && sid === sk.id);
-              const isDuplicate = duplicateSlotIdx !== -1;
-
-              // Check Rule 1: Max 2 skills per element/branch
-              const isOverBranchLimit = !isDuplicate && !isWeakBlocked && sk.id !== currentSkillId && isBranchFullInOthers;
-
-              const isDisabled = isWeakBlocked || isDuplicate || isOverBranchLimit;
-              const disabledAttr = isDisabled ? 'disabled' : '';
-              let statusSuffix = '';
-              if (isWeakBlocked) {
-                statusSuffix = ' 🚫 [ธาตุแพ้ทาง — ใส่ไม่ได้]';
-              } else if (isDuplicate) {
-                statusSuffix = ` ⛔ [ใส่ในช่องที่ ${duplicateSlotIdx + 1} แล้ว]`;
-              } else if (isOverBranchLimit) {
-                statusSuffix = ` 🔒 [ครบโควตา ${branch.shortName} ${MAX_SKILLS_PER_BRANCH}/${MAX_SKILLS_PER_BRANCH} ท่าแล้ว]`;
-              }
-
-              const spCost = getSkillSpCost(sk.tier);
-              return `<option value="${sk.id}" ${sel} ${disabledAttr}>[${sk.tier}] ${sk.name} (ใช้ ${spCost} SP | โอกาส ${effChance}%${bonusTag} | ×${sk.damageMult}) — ${sk.description}${statusSuffix}</option>`;
-            })
-            .join('');
-          return `<optgroup label="${branch.label}">${options}</optgroup>`;
-        }).join('');
-
-        return `
-          <div class="skill-slot-row">
-            <span class="skill-slot-label">ช่องที่ ${sIdx + 1}</span>
-            <select class="skill-select" data-side="${side}" data-slot="${slotIdx}" data-skill-idx="${sIdx}">
-              ${optgroupsHtml}
-            </select>
-          </div>
-        `;
-      })
-      .join('');
-
-    let gridPlacementHtml = '';
-    if (state.mode === '2v2_grid') {
+    // Quick Position Bar for 2v2 / 3v3 (Inline 1-click Row + Lane pills)
+    let compactPosHtml = '';
+    if (isGridMode) {
       const pos = side === 'A' ? state.teamAPositions[slotIdx] : state.teamBPositions[slotIdx];
-      const otherPos = side === 'A' ? state.teamAPositions[1 - slotIdx] : state.teamBPositions[1 - slotIdx];
-
       const isTankOk = hero.role === 'Tank' && pos.row === 'front';
       const isStrikerOk = hero.role === 'Striker' && pos.row === 'front';
       const isAssOk = hero.role === 'Assassin' && pos.row === 'mid';
       const isCtrlOk = hero.role === 'Controller' && (pos.row === 'mid' || pos.row === 'back');
       const isSupOk = hero.role === 'Supporter' && pos.row === 'back';
       const isAffinityActive = isTankOk || isStrikerOk || isAssOk || isCtrlOk || isSupOk;
+      const prefLabel = hero.preferredRow === 'front' ? 'หน้า' : hero.preferredRow === 'back' ? 'หลัง' : 'กลาง';
+      const rowOrder: GridRow[] = side === 'A' ? ['back', 'mid', 'front'] : ['front', 'mid', 'back'];
+      const rowName: Record<GridRow, string> = { front: 'หน้า', mid: 'กลาง', back: 'หลัง' };
+      const laneName = ['บน', 'กลาง', 'ล่าง'];
 
-      const affinityDesc = isTankOk
-        ? 'Tank แนวหน้า: ได้รับ DEF +5%, Block +5%'
-        : isStrikerOk
-        ? 'Striker แนวหน้า: ได้รับ ATK +4%, AB +4%'
-        : isAssOk
-        ? 'Assassin แถวกลาง: ได้รับ CRI +4%, SPD +3'
-        : isCtrlOk
-        ? `Controller แถว${pos.row === 'mid' ? 'กลาง' : 'หลัง'}: ได้รับ HIT +6, โอกาสติดสถานะ +5%`
-        : isSupOk
-        ? 'Supporter แถวหลัง: ได้รับ ประสิทธิภาพฮีล/เกราะ +8%, Max SP +5'
-        : 'วางไม่ตรงสาย: แค่อดได้รับโบนัสตำแหน่ง (ไม่มีบทลงโทษ)';
-
-      const backlineInfo = (hero.backlineChance ?? 0) > 0
-        ? `🎯 โอกาสข้ามแนวหน้าไปตีแถวหลัง: ${Math.round((hero.backlineChance ?? 0) * 100)}%`
-        : '🛡️ โจมตีแนวหน้าศัตรูก่อน 100%';
-
-      // กำหนดคอลัมน์กระดาน 3x3 ให้แนวหน้าหันหน้าเข้าหาจุดกึ่งกลาง (VS)
-      // ทีม A (ฝั่งซ้าย): หลัง -> กลาง -> หน้า ➔
-      // ทีม B (ฝั่งขวา): ⬅ หน้า -> กลาง -> หลัง
-      const gridColumns: GridRow[] = side === 'A' ? ['back', 'mid', 'front'] : ['front', 'mid', 'back'];
-      const colHeaderLabels: Record<GridRow, string> = {
-        front: side === 'A' ? 'แนวหน้า ➔' : '⬅ แนวหน้า',
-        mid: 'แถวกลาง',
-        back: 'แถวหลัง',
-      };
-      const laneLabels = ['บน', 'กลาง', 'ล่าง'];
-
-      gridPlacementHtml = `
-        <div class="grid-placement-container">
-          <div class="grid-placement-header">
-            <span>📍 ตำแหน่งจัดทัพบนกระดาน 3x3 (คลิกเพื่อเลือกช่อง):</span>
-            <span style="color:var(--accent-gold);">แนะนำ: แถว<b>${hero.preferredRow?.toUpperCase() || 'MID'}</b></span>
+      compactPosHtml = `
+        <div class="sbx-pos-bar">
+          <div class="sbx-pill-group" title="เลือกแถวยืน (หน้า / กลาง / หลัง)">
+            <span class="sbx-pill-label">แถว:</span>
+            ${rowOrder
+              .map(
+                r => `
+              <button type="button" class="sbx-pos-btn${pos.row === r ? ' active' : ''}" data-side="${side}" data-slot="${slotIdx}" data-row="${r}" data-col="${pos.col}">
+                ${rowName[r]}
+              </button>
+            `
+              )
+              .join('')}
           </div>
-          <div class="grid-column-header-row">
-            ${gridColumns.map(r => `
-              <div class="grid-col-header ${r === 'front' ? 'frontline' : ''}">${colHeaderLabels[r]}</div>
-            `).join('')}
+          <div class="sbx-pill-group" title="เลือกลำดับเลนมุมลึก (บน / กลาง / ล่าง)">
+            <span class="sbx-pill-label">เลน:</span>
+            ${[0, 1, 2]
+              .map(
+                c => `
+              <button type="button" class="sbx-pos-btn is-lane${pos.col === c ? ' active' : ''}" data-side="${side}" data-slot="${slotIdx}" data-row="${pos.row}" data-col="${c}">
+                ${laneName[c]}
+              </button>
+            `
+              )
+              .join('')}
           </div>
-          <div class="grid-3x3-selector">
-            ${[0, 1, 2].map(laneIdx => `
-              ${gridColumns.map(r => {
-                const isSelected = pos.row === r && pos.col === laneIdx;
-                const isOther = otherPos.row === r && otherPos.col === laneIdx;
-                const shortRow = r === 'front' ? 'หน้า' : r === 'mid' ? 'กลาง' : 'หลัง';
-                return `
-                  <div class="grid-select-cell ${isSelected ? 'selected' : ''} ${isOther ? 'occupied-other' : ''}"
-                       data-side="${side}" data-slot="${slotIdx}" data-row="${r}" data-col="${laneIdx}"
-                       title="${isSelected ? 'ตำแหน่งปัจจุบันของตัวนี้' : isOther ? 'เพื่อนร่วมทีมยืนอยู่ช่องนี้' : 'คลิกเพื่อวางตำแหน่งนี้'}">
-                    ${shortRow}-${laneLabels[laneIdx]} ${isSelected ? '📍' : isOther ? '👥' : ''}
-                  </div>
-                `;
-              }).join('')}
-            `).join('')}
+          <span class="sbx-affinity-pill ${isAffinityActive ? 'is-ok' : ''}" title="แนะนำสำหรับสาย ${hero.role}: แถว${prefLabel}">
+            ${isAffinityActive ? '✨ ตรงสาย' : `แนะนำ: ${prefLabel}`}
+          </span>
+        </div>
+      `;
+    }
+
+    // Compact 4-Skill Summary Chips
+    const skillChipsHtml = [0, 1, 2, 3]
+      .map(sIdx => {
+        const sid = skillIds[sIdx] ?? hero.defaultSkills[sIdx];
+        const sk = SKILL_NAME_MAP.get(sid);
+        if (!sk) return '';
+        const isSame = sk.element === hero.element;
+        const tierTag = sid.endsWith('_aoe') ? 'AOE' : sk.tier;
+        return `<span class="sbx-skill-chip${isSame ? ' is-same' : ''}" title="${sk.description}">[${tierTag}] ${sk.name}</span>`;
+      })
+      .join('');
+
+    // Collapsible Skill & Ability Editor Drawer (only rendered when expanded!)
+    let editorDrawerHtml = '';
+    if (isExpanded) {
+      const totalBranchCounts = new Map<string, number>();
+      for (const sid of skillIds) {
+        const b = getSkillBranch(sid);
+        totalBranchCounts.set(b, (totalBranchCounts.get(b) ?? 0) + 1);
+      }
+      const quotaBadgesHtml = Array.from(totalBranchCounts.entries())
+        .map(([bId, cnt]) => {
+          const bInfo = BRANCH_MAP.get(bId);
+          const name = bInfo?.shortName ?? bId;
+          const isFull = cnt >= MAX_SKILLS_PER_BRANCH;
+          return `<span class="sbx-quota-chip${isFull ? ' is-full' : ''}">${name} ${cnt}/${MAX_SKILLS_PER_BRANCH}</span>`;
+        })
+        .join('');
+
+      const skillSelectsHtml = [0, 1, 2, 3]
+        .map(sIdx => {
+          const currentSkillId = skillIds[sIdx] ?? hero.defaultSkills[sIdx];
+          const otherBranchCounts = new Map<string, number>();
+          skillIds.forEach((sid, idx) => {
+            if (idx !== sIdx) {
+              const b = getSkillBranch(sid);
+              otherBranchCounts.set(b, (otherBranchCounts.get(b) ?? 0) + 1);
+            }
+          });
+
+          const optgroupsHtml = SKILL_BRANCHES.map(branch => {
+            const branchSkills = SKILLS.filter(
+              sk => getBranchIdForSkill(sk.id, sk.element) === branch.id
+            );
+            const branchCountInOthers = otherBranchCounts.get(branch.id) ?? 0;
+            const isBranchFullInOthers = branchCountInOthers >= MAX_SKILLS_PER_BRANCH;
+
+            const options = branchSkills
+              .map(sk => {
+                const isSameElem = sk.element === hero.element;
+                const effChance = Math.round(sk.baseChance * (isSameElem ? 1.2 : 1) * 100);
+                const sel = sk.id === currentSkillId ? 'selected' : '';
+                const isWeakBlocked = isSkillWeakAgainstHero(heroId, sk.id);
+                const isOffElemHighBlocked =
+                  sk.element !== 'neutral' &&
+                  sk.element !== hero.element &&
+                  (sk.id.endsWith('_aoe') || sk.tier === 'L');
+                const duplicateSlotIdx = skillIds.findIndex((sid, idx) => idx !== sIdx && sid === sk.id);
+                const isDuplicate = duplicateSlotIdx !== -1;
+                const isOverBranchLimit =
+                  !isDuplicate && !isWeakBlocked && !isOffElemHighBlocked && sk.id !== currentSkillId && isBranchFullInOthers;
+
+                const isDisabled = isWeakBlocked || isOffElemHighBlocked || isDuplicate || isOverBranchLimit;
+                let statusSuffix = '';
+                if (isWeakBlocked) statusSuffix = ' 🚫แพ้ทาง';
+                else if (isOffElemHighBlocked) statusSuffix = ' 🔒เฉพาะธาตุ';
+                else if (isDuplicate) statusSuffix = ` ⛔ซ้ำช่อง${duplicateSlotIdx + 1}`;
+                else if (isOverBranchLimit) statusSuffix = ' 🔒เต็มโควตา';
+
+                const spCost = getSkillSpCost(sk.tier);
+                const tierLabel = sk.id.endsWith('_aoe') ? 'AOE' : sk.tier;
+                return `<option value="${sk.id}" ${sel} ${isDisabled ? 'disabled' : ''}>[${tierLabel}] ${sk.name} (${spCost}SP | ${effChance}%${isSameElem ? '★' : ''} | ×${sk.damageMult})${statusSuffix}</option>`;
+              })
+              .join('');
+            return `<optgroup label="${branch.label}">${options}</optgroup>`;
+          }).join('');
+
+          return `
+            <div class="sbx-skill-select-row">
+              <span class="sbx-slot-num">${sIdx + 1}</span>
+              <select class="skill-select sbx-skill-select" data-side="${side}" data-slot="${slotIdx}" data-skill-idx="${sIdx}">
+                ${optgroupsHtml}
+              </select>
+            </div>
+          `;
+        })
+        .join('');
+
+      editorDrawerHtml = `
+        <div class="sbx-editor-drawer">
+          <div class="sbx-drawer-ability">
+            <div>✨ <b>${hero.ability.name}:</b> ${hero.ability.description}</div>
+            <div class="sbx-drawer-sig">🔥 <b>ไม้ตาย ${hero.signatureName}:</b> ×${sigCfg.damageMult} (เกจ ${sigCfg.startGauge}, +${sigCfg.gainPerTurn}/เทิร์น)</div>
           </div>
-          <div class="role-affinity-box ${isAffinityActive ? 'active' : 'inactive'}">
-            <div>${isAffinityActive ? '✨' : '⚪'} <b>${isAffinityActive ? 'โบนัสตำแหน่งทำงาน' : 'สถานะตำแหน่ง'}:</b> ${affinityDesc}</div>
-            <div style="font-size:0.73rem; opacity:0.85; margin-top:2px;">${backlineInfo}</div>
+          <div class="sbx-preset-strip">
+            <button type="button" class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="default">🔄 ค่าเริ่มต้น</button>
+            <button type="button" class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="martial">🥋 กระบวนท่า</button>
+            <button type="button" class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="medical">💚 พยาบาล</button>
+            <button type="button" class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="trick">🎭 เล่ห์กล</button>
+            <button type="button" class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="catalyst">⚡ เร่งพลัง</button>
+            <button type="button" class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="secret">📜 วิชาลับ</button>
+            <span class="sbx-quota-wrap">${quotaBadgesHtml}</span>
+          </div>
+          <div class="sbx-skill-selects-grid">
+            ${skillSelectsHtml}
           </div>
         </div>
       `;
     }
 
     return `
-      <div class="slot-card">
-        <div class="slot-header">
-          <div>
-            <span style="font-size:0.8rem; color:var(--accent-gold); font-weight:700;">${posLabel}</span>
-            <div style="margin-top:4px;">
-              <select class="hero-select" data-side="${side}" data-slot="${slotIdx}">
-                ${heroOptionsHtml}
-              </select>
-            </div>
+      <div class="sbx-slot-card${isExpanded ? ' is-expanded' : ''}">
+        <div class="sbx-card-top">
+          <span class="sbx-slot-tag">${posLabel}</span>
+          <select class="hero-select sbx-hero-select" data-side="${side}" data-slot="${slotIdx}">
+            ${heroOptionsHtml}
+          </select>
+          <span class="sbx-elem-pill" style="background:${el.color}; color:${el.textColor}; border-color:${el.borderColor};">
+            ${el.icon} ${hero.rarity} • ${hero.role}
+          </span>
+          <button type="button" class="btn btn-xs btn-outline-secondary sbx-toggle-drawer-btn" data-slot-key="${slotKey}">
+            ${isExpanded ? '▲ ซ่อน' : '⚙️ สกิล'}
+          </button>
+        </div>
+
+        <div class="sbx-card-meta-row">
+          <div class="sbx-mini-stats">
+            <span>HP <b>${Math.round(stats.maxHp)}</b></span>
+            <span>ATK <b>${Math.round(stats.atk)}</b></span>
+            <span>DEF <b>${Math.round(stats.def)}</b></span>
+            <span>SPD <b>${Math.round(stats.spd)}</b></span>
+            <span>CRI <b>${stats.cri.toFixed(0)}%</b></span>
           </div>
-          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-            <span class="elem-badge" style="background:${el.color}; color:${el.textColor}; border:2px solid ${el.borderColor};">
-              ${el.icon} ธาตุ${el.name} • คลาส ${hero.rarity} • ${hero.role}
-            </span>
-            <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
-              ${getTribeInfo((hero as any).tribe).badgeHtml}
-              ${getMatchupBadgeHtml(hero.element, oppFrontHero.element)}
-              ${getMatchupBadgeHtml(hero.element, oppBackHero.element)}
-            </div>
-          </div>
+          <div class="sbx-tribe-chip">${getTribeInfo((hero as any).tribe).badgeHtml}</div>
         </div>
 
-        <div class="stats-mini-bar">
-          <span>HP: <b>${Math.round(stats.maxHp)}</b></span>
-          <span>SP: <b>${stats.maxSp}</b> <small>(+${stats.spRegen}/เทิร์น)</small></span>
-          <span>ATK: <b>${Math.round(stats.atk)}</b></span>
-          <span>DEF: <b>${Math.round(stats.def)}</b></span>
-          <span>SPD: <b>${Math.round(stats.spd)}</b></span>
-          <span>CRI: <b>${stats.cri.toFixed(1)}%</b> (×${stats.criDmg.toFixed(2)})</span>
-          <span>HIT/FLEE: <b>${Math.round(stats.hit)}/${Math.round(stats.flee)}</b></span>
-          <span>AB/BLK: <b>${stats.ab.toFixed(1)}%/${stats.block.toFixed(1)}%</b></span>
+        ${compactPosHtml}
+
+        <div class="sbx-skills-summary" data-slot-key="${slotKey}" title="คลิกเพื่อปรับสกิล 4 ช่อง">
+          ${skillChipsHtml}
         </div>
 
-        <div class="ability-box">
-          <div>✨ <b>Ability [${hero.ability.name}]:</b> ${hero.ability.description}</div>
-          <div style="margin-top:3px; color:#ffd54f;">
-            🔥 <b>ท่าไม้ตาย [${hero.signatureName}]:</b> ดาเมจ ×${sigCfg.damageMult} (เริ่มเกจ ${sigCfg.startGauge}, +${sigCfg.gainPerTurn}/เทิร์น, โอกาสเอฟเฟกต์ ${Math.round(sigCfg.effectChance * 100)}%)
-          </div>
-        </div>
-
-        ${gridPlacementHtml}
-
-        <div class="preset-row">
-          <span style="font-size:0.75rem; color:var(--text-muted); align-self:center;">จัดสกิลด่วน (2 ธาตุหลัก + 2 สายเสริม):</span>
-          <button class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="default">🔄 ค่าเริ่มต้นแนะนำ</button>
-          <button class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="martial">🥋 ผสมกระบวนท่า</button>
-          <button class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="medical">💚 ผสมพยาบาล</button>
-          <button class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="trick">🎭 ผสมเล่ห์กล</button>
-          <button class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="catalyst">⚡ ผสมเร่งปฏิกิริยา</button>
-          <button class="btn btn-xs preset-btn" data-side="${side}" data-slot="${slotIdx}" data-preset="secret">📜 ผสมวิชาลับ</button>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px; padding:5px 8px; background:rgba(0,0,0,0.22); border-radius:6px; font-size:0.76rem;">
-          <span style="color:var(--text-muted);">📌 <b>เงื่อนไขสกิล:</b> สูงสุดธาตุ/สายละ ${MAX_SKILLS_PER_BRANCH} ท่า • ห้ามใส่สกิลซ้ำ</span>
-          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-            <span style="color:var(--text-muted);">สวมใส่:</span>
-            ${quotaBadgesHtml}
-          </div>
-        </div>
-
-        <div class="skill-slots-list">
-          ${skillSelectsHtml}
-        </div>
+        ${editorDrawerHtml}
       </div>
     `;
   };
 
+  const renderTeamResonanceInline = (side: 'A' | 'B') => {
+    if (!isGridMode) return '';
+    const ids = (side === 'A' ? state.teamAHeroes : state.teamBHeroes).slice(0, activeSlotCount);
+    const r = computeTeamTribeResonance(
+      (HERO_MAP.get(ids[0]) as any)?.tribe,
+      (HERO_MAP.get(ids[1]) as any)?.tribe
+    );
+    if (!r) return '';
+    return `<span class="sbx-resonance-pill ${r.mode === 'same_tribe' ? 'is-same' : 'is-mixed'}" title="${r.description}">${r.icon} ${r.title}</span>`;
+  };
+
   container.innerHTML = `
-    <header class="top-header">
-      <div>
-        <h1>🐾 Wild Heroes: Balance of Beasts — Battle Arena</h1>
-        <div class="subtitle">ระบบจัดทีม & ปรับแต่ง Skill Board 4 ช่อง (10 สายธาตุ + 5 สายไร้ธาตุ = 75 สกิล)</div>
+    <div class="sbx-compact-page">
+      <header class="sbx-topbar">
+        <div class="sbx-topbar-left">
+          <div class="sbx-title-group">
+            <h2>🥊 Sandbox Battle</h2>
+            <div class="mode-toggle-group sbx-mode-group">
+              <button type="button" class="mode-btn ${!isGridMode ? 'active' : ''}" id="btn-mode-1v1-setup">🥊 1v1</button>
+              <button type="button" class="mode-btn ${isGridMode && !is3v3Mode ? 'active' : ''}" id="btn-mode-2v2-setup">⚔️ 2v2</button>
+              <button type="button" class="mode-btn ${is3v3Mode ? 'active' : ''}" id="btn-mode-3v3-setup">🛡️ 3v3</button>
+            </div>
+          </div>
+          <div class="sbx-checks-inline">
+            <label class="sbx-check-label">
+              <input type="checkbox" id="chk-setup-autocast" ${state.autoCastSig ? 'checked' : ''} />
+              <span>Auto ไม้ตาย</span>
+            </label>
+            <label class="sbx-check-label">
+              <input type="checkbox" id="chk-setup-pause-sig" ${state.pauseOnSigReady ? 'checked' : ''} />
+              <span>หยุดรอไม้ตาย</span>
+            </label>
+          </div>
+        </div>
+        <div class="sbx-topbar-actions">
+          <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-sandbox-tribe-guide" title="คู่มือระบบ 7 เผ่า">📘 7 เผ่า</button>
+          <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-random-both">🎲 สุ่มทั้งคู่</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-start-battle-top">⚔️ เริ่มต่อสู้ (${is3v3Mode ? '3v3' : isGridMode ? '2v2' : '1v1'})</button>
+        </div>
+      </header>
+
+      <div class="sbx-teams-grid">
+        <section class="sbx-team-col is-player">
+          <div class="sbx-team-col-head">
+            <div class="sbx-team-title-row">
+              <span class="sbx-team-dot is-a"></span>
+              <h3>ทีมผู้เล่น (Team A)</h3>
+              ${renderTeamResonanceInline('A')}
+            </div>
+            <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-random-a">🎲 สุ่มทีม</button>
+          </div>
+          <div class="sbx-slots-stack">
+            ${slotIndices.map(idx => renderSlotCard('A', idx)).join('')}
+          </div>
+        </section>
+
+        <section class="sbx-team-col is-enemy">
+          <div class="sbx-team-col-head">
+            <div class="sbx-team-title-row">
+              <span class="sbx-team-dot is-b"></span>
+              <h3>ทีมศัตรู (Team B)</h3>
+              ${renderTeamResonanceInline('B')}
+            </div>
+            <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-random-b">🎲 สุ่มทีม</button>
+          </div>
+          <div class="sbx-slots-stack">
+            ${slotIndices.map(idx => renderSlotCard('B', idx)).join('')}
+          </div>
+        </section>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <div class="mode-toggle-group">
-          <button class="mode-btn ${state.mode === '1v1_tag' ? 'active' : ''}" id="btn-mode-1v1-setup">🥊 1v1 แท็กทีม</button>
-          <button class="mode-btn ${state.mode === '2v2_grid' ? 'active' : ''}" id="btn-mode-2v2-setup">⚔️ 2v2 กระดาน 3x3</button>
-        </div>
-        <button class="btn" id="btn-sandbox-tribe-guide" title="เปิดคู่มือระบบ 7 เผ่า &amp; พ้องเผ่าพันธุ์">📘 คู่มือ 7 เผ่า</button>
-        <button class="btn" id="btn-random-both">🎲 สุ่มทั้งสองทีม</button>
-        <button class="btn btn-primary" id="btn-start-battle-top">⚔️ เริ่มการต่อสู้ (Start Battle)</button>
-      </div>
-    </header>
-
-    <div class="setup-grid">
-      <section class="team-panel">
-        <div class="team-panel-header">
-          <h2 style="font-size:1.1rem; color:#81c784;">🟢 ทีมผู้เล่น (Player Team A)</h2>
-          <button class="btn btn-xs" id="btn-random-a">🎲 สุ่มทีมผู้เล่น</button>
-        </div>
-        ${state.mode === '2v2_grid' ? (() => {
-          const rA = computeTeamTribeResonance((HERO_MAP.get(state.teamAHeroes[0]) as any)?.tribe, (HERO_MAP.get(state.teamAHeroes[1]) as any)?.tribe);
-          return rA ? `<div class="tribe-resonance-banner ${rA.mode === 'same_tribe' ? 'is-same' : 'is-mixed'}" style="margin-bottom:8px;"><span class="trb-icon">${rA.icon}</span><div class="trb-text"><strong>${rA.title}:</strong> ${rA.description}</div></div>` : '';
-        })() : ''}
-        ${renderSlotCard('A', 0)}
-        ${renderSlotCard('A', 1)}
-      </section>
-
-      <section class="team-panel">
-        <div class="team-panel-header">
-          <h2 style="font-size:1.1rem; color:#e57373;">🔴 ทีมศัตรู (Enemy Team B)</h2>
-          <button class="btn btn-xs" id="btn-random-b">🎲 สุ่มทีมศัตรู</button>
-        </div>
-        ${state.mode === '2v2_grid' ? (() => {
-          const rB = computeTeamTribeResonance((HERO_MAP.get(state.teamBHeroes[0]) as any)?.tribe, (HERO_MAP.get(state.teamBHeroes[1]) as any)?.tribe);
-          return rB ? `<div class="tribe-resonance-banner ${rB.mode === 'same_tribe' ? 'is-same' : 'is-mixed'}" style="margin-bottom:8px;"><span class="trb-icon">${rB.icon}</span><div class="trb-text"><strong>${rB.title}:</strong> ${rB.description}</div></div>` : '';
-        })() : ''}
-        ${renderSlotCard('B', 0)}
-        ${renderSlotCard('B', 1)}
-      </section>
-    </div>
-
-    <div class="start-bar">
-      <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.9rem;">
-        <input type="checkbox" id="chk-setup-autocast" ${state.autoCastSig ? 'checked' : ''} />
-        เปิด Auto-Cast ท่าไม้ตายอัตโนมัติ
-      </label>
-      <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.9rem;">
-        <input type="checkbox" id="chk-setup-pause-sig" ${state.pauseOnSigReady ? 'checked' : ''} />
-        หยุดรอให้กดเองเมื่อเกจท่าไม้ตายเต็ม (โหมด Manual)
-      </label>
-      <button class="btn btn-primary" id="btn-start-battle">⚔️ เข้าสู่สนามรบ (Start Graybox Battle)</button>
     </div>
   `;
 
-  // Bind events
+  // Toggle skill drawer
+  container.querySelectorAll<HTMLElement>('.sbx-toggle-drawer-btn, .sbx-skills-summary').forEach(el => {
+    el.addEventListener('click', () => {
+      const key = el.dataset.slotKey;
+      if (!key) return;
+      if (expandedSandboxSlots.has(key)) expandedSandboxSlots.delete(key);
+      else expandedSandboxSlots.add(key);
+      renderSetupScreen(container);
+    });
+  });
+
+  // Bind hero select
   container.querySelectorAll<HTMLSelectElement>('.hero-select').forEach(sel => {
     sel.addEventListener('change', () => {
       const side = sel.dataset.side as 'A' | 'B';
-      const slot = Number(sel.dataset.slot) as 0 | 1;
+      const slot = Number(sel.dataset.slot) as 0 | 1 | 2;
       const newHeroId = sel.value;
       const h = HERO_MAP.get(newHeroId)!;
       if (side === 'A') {
@@ -2430,61 +2449,57 @@ function renderSetupScreen(container: HTMLElement) {
     });
   });
 
+  // Bind skill select
   container.querySelectorAll<HTMLSelectElement>('.skill-select').forEach(sel => {
     sel.addEventListener('change', () => {
       const side = sel.dataset.side as 'A' | 'B';
-      const slot = Number(sel.dataset.slot) as 0 | 1;
+      const slot = Number(sel.dataset.slot) as 0 | 1 | 2;
       const sIdx = Number(sel.dataset.skillIdx);
       const newSkillId = sel.value;
       const heroId = side === 'A' ? state.teamAHeroes[slot] : state.teamBHeroes[slot];
+      const hero = HERO_MAP.get(heroId)!;
       const currentList = side === 'A' ? state.teamASkills[slot] : state.teamBSkills[slot];
 
-      // Validate Rule 3 (no weak-against element skill), Rule 2 (no duplicate), Rule 1 (max 2 per branch)
+      const skObj = SKILL_NAME_MAP.get(newSkillId);
       const isWeakBlocked = isSkillWeakAgainstHero(heroId, newSkillId);
+      const isOffElemHigh = Boolean(
+        skObj && skObj.element !== 'neutral' && skObj.element !== hero.element && (skObj.id.endsWith('_aoe') || skObj.tier === 'L')
+      );
       const isDuplicate = currentList.some((id, idx) => idx !== sIdx && id === newSkillId);
       const newBranch = getSkillBranch(newSkillId);
       const branchCountInOthers = currentList.filter(
         (id, idx) => idx !== sIdx && getSkillBranch(id) === newBranch
       ).length;
 
-      if (isWeakBlocked || isDuplicate || branchCountInOthers >= MAX_SKILLS_PER_BRANCH) {
-        if (isWeakBlocked) {
-          showToast('🚫 ไม่สามารถใส่สกิลที่มีธาตุแพ้ทางตัวละครได้', 'error');
-        }
+      if (isWeakBlocked || isOffElemHigh || isDuplicate || branchCountInOthers >= MAX_SKILLS_PER_BRANCH) {
+        if (isWeakBlocked) showToast('🚫 ไม่สามารถใส่สกิลที่มีธาตุแพ้ทางตัวละครได้', 'error');
+        else if (isOffElemHigh) showToast('🔒 สกิลระดับ L / AOE สวมใส่ได้เฉพาะสัตว์เลี้ยงที่ธาตุตรงกันเท่านั้น', 'error');
         renderSetupScreen(container);
         return;
       }
 
-      if (side === 'A') {
-        state.teamASkills[slot][sIdx] = newSkillId;
-      } else {
-        state.teamBSkills[slot][sIdx] = newSkillId;
-      }
+      if (side === 'A') state.teamASkills[slot][sIdx] = newSkillId;
+      else state.teamBSkills[slot][sIdx] = newSkillId;
       renderSetupScreen(container);
     });
   });
 
+  // Bind preset buttons
   container.querySelectorAll<HTMLButtonElement>('.preset-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const side = btn.dataset.side as 'A' | 'B';
-      const slot = Number(btn.dataset.slot) as 0 | 1;
+      const slot = Number(btn.dataset.slot) as 0 | 1 | 2;
       const preset = btn.dataset.preset!;
       const heroId = side === 'A' ? state.teamAHeroes[slot] : state.teamBHeroes[slot];
       const h = HERO_MAP.get(heroId)!;
       const elemL = `${h.element}_l`;
       const elemM1 = `${h.element}_m1`;
       let newSkills = [...h.defaultSkills];
-      if (preset === 'martial') {
-        newSkills = [elemL, elemM1, 'martial_l', 'martial_m2'];
-      } else if (preset === 'medical') {
-        newSkills = [elemL, elemM1, 'medical_l', 'medical_m1'];
-      } else if (preset === 'trick') {
-        newSkills = [elemL, elemM1, 'trick_l', 'trick_m1'];
-      } else if (preset === 'catalyst') {
-        newSkills = [elemL, elemM1, 'catalyst_l', 'catalyst_m1'];
-      } else if (preset === 'secret') {
-        newSkills = [elemL, elemM1, 'secret_l', 'secret_m2'];
-      }
+      if (preset === 'martial') newSkills = [elemL, elemM1, 'martial_l', 'martial_m2'];
+      else if (preset === 'medical') newSkills = [elemL, elemM1, 'medical_l', 'medical_m1'];
+      else if (preset === 'trick') newSkills = [elemL, elemM1, 'trick_l', 'trick_m1'];
+      else if (preset === 'catalyst') newSkills = [elemL, elemM1, 'catalyst_l', 'catalyst_m1'];
+      else if (preset === 'secret') newSkills = [elemL, elemM1, 'secret_l', 'secret_m2'];
       if (side === 'A') state.teamASkills[slot] = newSkills;
       else state.teamBSkills[slot] = newSkills;
       renderSetupScreen(container);
@@ -2495,12 +2510,23 @@ function renderSetupScreen(container: HTMLElement) {
     const shuffled = [...HEROES].sort(() => Math.random() - 0.5);
     const h0 = shuffled[0];
     const h1 = shuffled[1];
+    const h2 = shuffled[2];
     if (side === 'A') {
-      state.teamAHeroes = [h0.id, h1.id];
-      state.teamASkills = [[...h0.defaultSkills], [...h1.defaultSkills]];
+      state.teamAHeroes = [h0.id, h1.id, h2.id];
+      state.teamASkills = [[...h0.defaultSkills], [...h1.defaultSkills], [...h2.defaultSkills]];
+      state.teamAPositions = [
+        { row: (h0.preferredRow as GridRow) || 'front', col: 0 },
+        { row: (h1.preferredRow as GridRow) || 'mid', col: 1 },
+        { row: (h2.preferredRow as GridRow) || 'back', col: 2 },
+      ];
     } else {
-      state.teamBHeroes = [h0.id, h1.id];
-      state.teamBSkills = [[...h0.defaultSkills], [...h1.defaultSkills]];
+      state.teamBHeroes = [h0.id, h1.id, h2.id];
+      state.teamBSkills = [[...h0.defaultSkills], [...h1.defaultSkills], [...h2.defaultSkills]];
+      state.teamBPositions = [
+        { row: (h0.preferredRow as GridRow) || 'front', col: 0 },
+        { row: (h1.preferredRow as GridRow) || 'mid', col: 1 },
+        { row: (h2.preferredRow as GridRow) || 'back', col: 2 },
+      ];
     }
   };
 
@@ -2521,28 +2547,32 @@ function renderSetupScreen(container: HTMLElement) {
     renderSetupScreen(container);
   });
 
-  container.querySelectorAll<HTMLElement>('.grid-select-cell').forEach(cell => {
-    cell.addEventListener('click', () => {
-      const side = cell.dataset.side as 'A' | 'B';
-      const slot = Number(cell.dataset.slot) as 0 | 1;
-      const row = cell.dataset.row as GridRow;
-      const col = Number(cell.dataset.col);
-      if (side === 'A') {
-        state.teamAPositions[slot] = { row, col };
-      } else {
-        state.teamBPositions[slot] = { row, col };
-      }
+  // Bind compact row/lane buttons
+  container.querySelectorAll<HTMLButtonElement>('.sbx-pos-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const side = btn.dataset.side as 'A' | 'B';
+      const slot = Number(btn.dataset.slot) as 0 | 1 | 2;
+      const row = btn.dataset.row as GridRow;
+      const col = Number(btn.dataset.col);
+      if (side === 'A') state.teamAPositions[slot] = { row, col };
+      else state.teamBPositions[slot] = { row, col };
       renderSetupScreen(container);
     });
   });
 
   container.querySelector('#btn-mode-1v1-setup')?.addEventListener('click', () => {
     state.mode = '1v1_tag';
+    state.sandboxTeamSize = 2;
     renderSetupScreen(container);
   });
-
   container.querySelector('#btn-mode-2v2-setup')?.addEventListener('click', () => {
     state.mode = '2v2_grid';
+    state.sandboxTeamSize = 2;
+    renderSetupScreen(container);
+  });
+  container.querySelector('#btn-mode-3v3-setup')?.addEventListener('click', () => {
+    state.mode = '2v2_grid';
+    state.sandboxTeamSize = 3;
     renderSetupScreen(container);
   });
 
@@ -2557,74 +2587,42 @@ function renderSetupScreen(container: HTMLElement) {
     state.battleSource = 'sandbox';
     state.activeStageId = null;
 
-    const mainA = HERO_MAP.get(state.teamAHeroes[0]);
-    const backA = HERO_MAP.get(state.teamAHeroes[1]);
-    const mainB = HERO_MAP.get(state.teamBHeroes[0]);
-    const backB = HERO_MAP.get(state.teamBHeroes[1]);
+    const count = state.mode === '2v2_grid' && state.sandboxTeamSize === 3 ? 3 : 2;
+    const teamAIds = state.teamAHeroes.slice(0, count);
+    const teamBIds = state.teamBHeroes.slice(0, count);
 
-    const playerTeam: LoadingHeroInfo[] = [];
-    if (mainA) {
-      const el = ELEMENT_MAP.get(mainA.element);
-      playerTeam.push({
-        name: mainA.name,
-        avatar: getFighterAvatarEmoji(mainA.id, mainA.element),
-        element: mainA.element,
-        elementName: el?.name,
-        elementIcon: el?.icon,
-        level: 1,
-        isMain: true,
-      });
-    }
-    if (backA) {
-      const el = ELEMENT_MAP.get(backA.element);
-      playerTeam.push({
-        name: backA.name,
-        avatar: getFighterAvatarEmoji(backA.id, backA.element),
-        element: backA.element,
-        elementName: el?.name,
-        elementIcon: el?.icon,
-        level: 1,
-        isMain: false,
-      });
-    }
-
-    const enemyTeam: LoadingHeroInfo[] = [];
-    if (mainB) {
-      const el = ELEMENT_MAP.get(mainB.element);
-      enemyTeam.push({
-        name: mainB.name,
-        avatar: getFighterAvatarEmoji(mainB.id, mainB.element),
-        element: mainB.element,
-        elementName: el?.name,
-        elementIcon: el?.icon,
-        level: 1,
-        isMain: true,
-      });
-    }
-    if (backB) {
-      const el = ELEMENT_MAP.get(backB.element);
-      enemyTeam.push({
-        name: backB.name,
-        avatar: getFighterAvatarEmoji(backB.id, backB.element),
-        element: backB.element,
-        elementName: el?.name,
-        elementIcon: el?.icon,
-        level: 1,
-        isMain: false,
-      });
-    }
+    const buildLoadingTeam = (ids: string[]): LoadingHeroInfo[] =>
+      ids
+        .map((id, idx) => {
+          const h = HERO_MAP.get(id);
+          if (!h) return null;
+          const el = ELEMENT_MAP.get(h.element);
+          return {
+            name: h.name,
+            avatar: getFighterAvatarEmoji(h.id, h.element),
+            element: h.element,
+            elementName: el?.name,
+            elementIcon: el?.icon,
+            level: 1,
+            isMain: idx === 0,
+          } as LoadingHeroInfo;
+        })
+        .filter((x): x is LoadingHeroInfo => Boolean(x));
 
     const loadingData: BattleLoadingData = {
-      stageTitle: state.mode === '2v2_grid' ? 'สนามรบ 2v2 กระดานยุทธวิธี 3x3' : 'สนามประลอง 1v1 Tag Relay',
-      stageSubtitle: 'ปาร์ตี้ฝ่ายเรา vs ศัตรู • ทดสอบระบบธาตุและสกิล',
-      stageBadge: state.mode === '2v2_grid' ? '⚔️ 2v2 GRID' : '🥊 1v1 TAG',
-      playerTeam,
-      enemyTeam,
-      durationMs: 2000,
+      stageTitle: is3v3Mode
+        ? 'สนามรบ 3v3 กระดานยุทธวิธี'
+        : isGridMode
+        ? 'สนามรบ 2v2 กระดานยุทธวิธี'
+        : 'สนามประลอง 1v1 Tag Relay',
+      stageSubtitle: 'ปาร์ตี้ฝ่ายเรา vs ศัตรู • ทดสอบระบบธาตุ ตำแหน่ง และสกิล',
+      stageBadge: is3v3Mode ? '🛡️ 3v3 TRIO' : isGridMode ? '⚔️ 2v2 DUO' : '🥊 1v1 TAG',
+      playerTeam: buildLoadingTeam(teamAIds),
+      enemyTeam: buildLoadingTeam(teamBIds),
+      durationMs: 1400,
     };
 
-    // บันทึกการค้นพบสัตว์ฝั่งตรงข้ามในสมุดสะสมสัตว์เลี้ยง (Codex Seen State)
-    for (const opp of state.teamBHeroes) {
+    for (const opp of teamBIds) {
       codexManager.registerSeenHero(opp);
     }
 
@@ -2635,7 +2633,6 @@ function renderSetupScreen(container: HTMLElement) {
     });
   };
 
-  container.querySelector('#btn-start-battle')?.addEventListener('click', startBattle);
   container.querySelector('#btn-start-battle-top')?.addEventListener('click', startBattle);
 }
 
@@ -2648,18 +2645,25 @@ function initBattleSession() {
   deferredStageResult = null;
   stopAutoPlay();
   const save = saveManager.getData();
-  const accA = state.teamAHeroes.map(id => computeHeroEquippedAccessoryStats(id, save));
+  const count = state.mode === '2v2_grid' && state.sandboxTeamSize === 3 ? 3 : 2;
+  const heroesA = state.teamAHeroes.slice(0, count);
+  const heroesB = state.teamBHeroes.slice(0, count);
+  const skillsA = state.teamASkills.slice(0, count);
+  const skillsB = state.teamBSkills.slice(0, count);
+  const posA = state.teamAPositions.slice(0, count);
+  const posB = state.teamBPositions.slice(0, count);
+  const accA = heroesA.map(id => computeHeroEquippedAccessoryStats(id, save));
 
   if (state.mode === '2v2_grid') {
-    teamSession = new TeamBattleSession(state.teamAHeroes, state.teamBHeroes, {
+    teamSession = new TeamBattleSession(heroesA, heroesB, {
       enableSkillEffects: true,
       enableSameElementBonus: true,
       enableAbilities: true,
       forcedElementAdvantage: 'actual',
-      teamAPositions: state.teamAPositions,
-      teamBPositions: state.teamBPositions,
-      customSkillsA: state.teamASkills,
-      customSkillsB: state.teamBSkills,
+      teamAPositions: posA,
+      teamBPositions: posB,
+      customSkillsA: skillsA,
+      customSkillsB: skillsB,
       skillLevelsA: save.skillLevels,
       accessoryStatsA: accA,
     });
@@ -2667,13 +2671,13 @@ function initBattleSession() {
     session = null;
     currentSnap = teamSession.captureSnapshot();
   } else {
-    session = new BattleSession(state.teamAHeroes, state.teamBHeroes, {
+    session = new BattleSession(heroesA as [string, string], heroesB as [string, string], {
       enableSkillEffects: true,
       enableSameElementBonus: true,
       enableAbilities: true,
       forcedElementAdvantage: 'actual',
-      customSkillsA: state.teamASkills,
-      customSkillsB: state.teamBSkills,
+      customSkillsA: skillsA as [string[], string[]],
+      customSkillsB: skillsB as [string[], string[]],
       skillLevelsA: save.skillLevels,
       accessoryStatsA: accA,
     });
@@ -6500,6 +6504,22 @@ subscribeLiveServiceUpdates(() => {
     }
   }
 });
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('animalia:live-config-updated', () => {
+    if (
+      state.screen === 'core_loop' &&
+      (state.currentTab === 'admin' ||
+        state.currentTab === 'shop' ||
+        state.currentTab === 'incubator' ||
+        state.currentTab === 'campaign' ||
+        state.currentTab === 'inventory' ||
+        state.currentTab === 'heroes')
+    ) {
+      renderApp();
+    }
+  });
+}
 
 renderApp();
 syncBanGuardOverlayInDom();

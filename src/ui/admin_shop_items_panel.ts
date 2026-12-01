@@ -17,7 +17,9 @@ import {
   CUSTOM_RESOURCE_ICON_IDS,
   renderResourceIconHtml,
   registerUpdatedItemIcon,
+  getCustomItemIconDataUrlMap,
 } from '../engine/storage_manager';
+import { pushAdminLiveConfig } from '../engine/live_config_service';
 import { ACCESSORY_TEMPLATES, renderAccessoryIconHtml } from '../engine/equipment_manager';
 import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
@@ -399,15 +401,22 @@ export function bindAdminShopItemsPanelEvents(root: HTMLElement, onStateChange: 
     }
   });
 
-  root.querySelector('#btn-adm-pr-save')?.addEventListener('click', () => {
+  root.querySelector('#btn-adm-pr-save')?.addEventListener('click', async () => {
     audioManager.playSfx('sfx_ui_click');
     const next = collectPriceOverridesFromDom(root);
     saveShopPriceOverrides(next);
-    showToast(`💾 บันทึกราคาสินค้าเรียบร้อยแล้ว (ปรับแต่ง ${Object.keys(next).length} รายการ)`, 'success');
+    const sync = await pushAdminLiveConfig('shop_price_overrides', next);
+    if (sync.synced) {
+      showToast(`☁️ บันทึกราคาสินค้าขึ้นคลาวด์แล้ว (${Object.keys(next).length} รายการ) มีผลทุกเบราว์เซอร์`, 'success');
+    } else if (!sync.ok) {
+      showToast(`⚠️ บันทึกในเครื่องแล้ว แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+    } else {
+      showToast(`💾 บันทึกราคาสินค้าเรียบร้อยแล้ว (ปรับแต่ง ${Object.keys(next).length} รายการ)`, 'success');
+    }
     onStateChange();
   });
 
-  root.querySelector('#btn-adm-pr-disc20')?.addEventListener('click', () => {
+  root.querySelector('#btn-adm-pr-disc20')?.addEventListener('click', async () => {
     audioManager.playSfx('sfx_ui_click');
     root.querySelectorAll<HTMLInputElement>('input[data-pr-field="price"]').forEach((inp) => {
       const cur = Number(inp.value || 1);
@@ -415,27 +424,46 @@ export function bindAdminShopItemsPanelEvents(root: HTMLElement, onStateChange: 
     });
     const next = collectPriceOverridesFromDom(root);
     saveShopPriceOverrides(next);
-    showToast('🏷️ ลดราคาสินค้าที่แสดงอยู่ -20% และบันทึกเรียบร้อยแล้ว!', 'success');
+    const sync = await pushAdminLiveConfig('shop_price_overrides', next);
+    if (sync.synced) {
+      showToast('☁️ ลดราคาสินค้า -20% และซิงก์ขึ้นคลาวด์เรียบร้อยแล้ว!', 'success');
+    } else if (!sync.ok) {
+      showToast(`⚠️ ลดราคาในเครื่องแล้ว แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+    } else {
+      showToast('🏷️ ลดราคาสินค้าที่แสดงอยู่ -20% และบันทึกเรียบร้อยแล้ว!', 'success');
+    }
     onStateChange();
   });
 
   root.querySelectorAll<HTMLButtonElement>('[data-pr-reset]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const id = btn.dataset.prReset || '';
       if (!id) return;
       audioManager.playSfx('sfx_ui_click');
       const cur = { ...getShopPriceOverrides() };
       delete cur[id];
       saveShopPriceOverrides(cur);
-      showToast('↩️ คืนค่าราคาเดิมของรายการนี้แล้ว', 'info');
+      const sync = await pushAdminLiveConfig('shop_price_overrides', cur);
+      if (sync.synced) {
+        showToast('☁️ คืนค่าราคาเดิมของรายการนี้บนคลาวด์แล้ว', 'info');
+      } else {
+        showToast('↩️ คืนค่าราคาเดิมของรายการนี้แล้ว', 'info');
+      }
       onStateChange();
     });
   });
 
-  root.querySelector('#btn-adm-pr-reset-all')?.addEventListener('click', () => {
+  root.querySelector('#btn-adm-pr-reset-all')?.addEventListener('click', async () => {
     audioManager.playSfx('sfx_ui_click');
     resetShopPriceOverrides();
-    showToast('🔄 คืนค่าราคาสินค้าทั้งหมดกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+    const sync = await pushAdminLiveConfig('shop_price_overrides', null);
+    if (sync.synced) {
+      showToast('☁️ คืนค่าราคาสินค้าทั้งหมดกลับเป็นค่าเริ่มต้นบนคลาวด์แล้ว', 'info');
+    } else if (!sync.ok) {
+      showToast(`⚠️ คืนค่าในเครื่องแล้ว แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+    } else {
+      showToast('🔄 คืนค่าราคาสินค้าทั้งหมดกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+    }
     onStateChange();
   });
 
@@ -524,11 +552,23 @@ export function bindAdminShopItemsPanelEvents(root: HTMLElement, onStateChange: 
       }
 
       if (savedToDisk) {
-        registerUpdatedItemIcon(category, iconId);
-        showToast(`✅ บันทึกไฟล์ public/assets/icons/${category}/${iconId}.png เรียบร้อยแล้ว!`, 'success');
+        registerUpdatedItemIcon(category, iconId, dataUrl);
+        const sync = await pushAdminLiveConfig('custom_item_icons', getCustomItemIconDataUrlMap());
+        if (sync.synced) {
+          showToast(`☁️ บันทึกไฟล์ ${iconId}.png และซิงก์ภาพขึ้นคลาวด์เรียบร้อยแล้ว!`, 'success');
+        } else {
+          showToast(`✅ บันทึกไฟล์ public/assets/icons/${category}/${iconId}.png เรียบร้อยแล้ว!`, 'success');
+        }
       } else {
         registerUpdatedItemIcon(category, iconId, dataUrl);
-        showToast(`✅ อัปเดตภาพ ${iconId} ในเบราว์เซอร์เรียบร้อยแล้ว (โหมด Static/Preview)`, 'success');
+        const sync = await pushAdminLiveConfig('custom_item_icons', getCustomItemIconDataUrlMap());
+        if (sync.synced) {
+          showToast(`☁️ อัปเดตภาพ ${iconId} ขึ้นคลาวด์แล้ว! มีผลทุกเบราว์เซอร์`, 'success');
+        } else if (!sync.ok) {
+          showToast(`⚠️ อัปเดตภาพ ${iconId} ในเครื่องแล้ว แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+        } else {
+          showToast(`✅ อัปเดตภาพ ${iconId} ในเบราว์เซอร์เรียบร้อยแล้ว`, 'success');
+        }
       }
       onStateChange();
     } catch (err: any) {

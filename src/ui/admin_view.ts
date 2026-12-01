@@ -60,6 +60,10 @@ import {
   renderAdminShopItemsPanelHtml,
   bindAdminShopItemsPanelEvents,
 } from './admin_shop_items_panel';
+import {
+  renderAdminEggRatesPanelHtml,
+  bindAdminEggRatesPanelEvents,
+} from './admin_egg_rates_panel';
 import { showToast } from './toast';
 
 export type AdminSubTab =
@@ -68,6 +72,7 @@ export type AdminSubTab =
   | 'announcements'
   | 'difficulty'
   | 'enhance_rates'
+  | 'egg_rates'
   | 'shop_items'
   | 'sprites'
   | 'audio_studio'
@@ -103,6 +108,7 @@ function loadStoredAdminSubTab(): AdminSubTab {
       saved === 'announcements' ||
       saved === 'difficulty' ||
       saved === 'enhance_rates' ||
+      saved === 'egg_rates' ||
       saved === 'shop_items' ||
       saved === 'sprites' ||
       saved === 'audio_studio' ||
@@ -505,6 +511,8 @@ export function renderAdminViewHtml(): string {
     bodyHtml = renderAdminDifficultyPanelHtml();
   } else if (activeAdminTab === 'enhance_rates') {
     bodyHtml = renderAdminEnhancePanelHtml();
+  } else if (activeAdminTab === 'egg_rates') {
+    bodyHtml = renderAdminEggRatesPanelHtml();
   } else if (activeAdminTab === 'shop_items') {
     bodyHtml = renderAdminShopItemsPanelHtml();
   } else if (activeAdminTab === 'sprites') {
@@ -576,6 +584,13 @@ export function renderAdminViewHtml(): string {
           data-admin-tab="enhance_rates"
         >
           <span>⚒️ เรทตีบวก</span>
+        </button>
+        <button
+          type="button"
+          class="admin-subnav-btn${activeAdminTab === 'egg_rates' ? ' active' : ''}"
+          data-admin-tab="egg_rates"
+        >
+          <span>🥚 เรทฟักไข่</span>
         </button>
         <button
           type="button"
@@ -744,6 +759,11 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
 
   if (activeAdminTab === 'enhance_rates') {
     bindAdminEnhancePanelEvents(bodyEl, options.onStateChange);
+    return;
+  }
+
+  if (activeAdminTab === 'egg_rates') {
+    bindAdminEggRatesPanelEvents(bodyEl, options.onStateChange);
     return;
   }
 

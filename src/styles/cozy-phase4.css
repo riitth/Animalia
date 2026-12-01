@@ -24372,3 +24372,649 @@ tr.is-price-modified {
     display: none;
   }
 }
+
+
+/* ============================================================================
+ * ADMIN EGG HATCH RATE TUNER (🥚 เรทฟักไข่ — Rule-of-Three 100%)
+ * ============================================================================ */
+
+.adm-egg-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adm-egg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.adm-egg-card {
+  background: linear-gradient(180deg, rgba(255, 252, 246, 0.96), rgba(248, 240, 226, 0.94));
+  border: 1.5px solid rgba(154, 114, 72, 0.28);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(92, 62, 34, 0.08);
+}
+
+.adm-egg-card.is-gold {
+  border-color: rgba(217, 155, 38, 0.48);
+}
+
+.adm-egg-card.is-mythic {
+  border-color: rgba(156, 86, 206, 0.45);
+}
+
+.adm-egg-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-egg-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-egg-icon {
+  font-size: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(154, 114, 72, 0.22);
+}
+
+.adm-egg-icon img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.adm-egg-title-wrap h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: #4a2e16;
+}
+
+.adm-egg-title-wrap p {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: #7c5c40;
+}
+
+.adm-egg-sum-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.adm-egg-sum-badge.is-exact {
+  background: rgba(46, 160, 67, 0.14);
+  color: #1f7a34;
+  border: 1px solid rgba(46, 160, 67, 0.32);
+}
+
+.adm-egg-sum-badge.is-scaled {
+  background: rgba(245, 158, 11, 0.16);
+  color: #9a5204;
+  border: 1px solid rgba(245, 158, 11, 0.42);
+}
+
+.adm-egg-stacked-bar {
+  display: flex;
+  width: 100%;
+  height: 20px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(74, 46, 22, 0.1);
+  border: 1px solid rgba(74, 46, 22, 0.15);
+}
+
+.adm-egg-bar-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #1f140a;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 0.2s ease;
+}
+
+.adm-egg-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.adm-egg-rarity-row {
+  display: grid;
+  grid-template-columns: 40px minmax(70px, 1fr) 64px 78px auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.adm-egg-tier-pill {
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+
+.adm-egg-slider {
+  width: 100%;
+  accent-color: #d97706;
+  cursor: pointer;
+}
+
+.adm-egg-num-input {
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 7px;
+  border: 1px solid rgba(138, 102, 66, 0.35);
+  background: #fff;
+  color: #3b2310;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.adm-egg-norm-pct {
+  font-size: 0.76rem;
+  color: #4a2e16;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.adm-egg-norm-pct strong {
+  color: #b45309;
+}
+
+.adm-egg-def-hint {
+  font-size: 0.68rem;
+  color: #8b6f55;
+  white-space: nowrap;
+}
+
+.adm-egg-sim-box {
+  font-size: 0.74rem;
+  color: #4a2e16;
+  background: rgba(255, 243, 214, 0.72);
+  border: 1px dashed rgba(217, 119, 6, 0.45);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.adm-egg-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px solid rgba(154, 114, 72, 0.16);
+}
+
+/* ============================================================================
+ * COMPACT SANDBOX BATTLE SETUP UI/UX (1v1 / 2v2 / 3v3)
+ * ============================================================================ */
+
+.sbx-compact-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 10px 18px;
+}
+
+.sbx-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.96), rgba(247, 236, 218, 0.96));
+  border: 1.5px solid rgba(168, 126, 80, 0.34);
+  box-shadow: 0 4px 14px rgba(84, 54, 24, 0.1);
+}
+
+.sbx-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sbx-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sbx-title-group h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #4a2c14;
+  white-space: nowrap;
+}
+
+.sbx-mode-group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgba(120, 82, 44, 0.12);
+}
+
+.sbx-mode-group .mode-btn {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border-radius: 7px;
+}
+
+.sbx-checks-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sbx-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #5c3d24;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sbx-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sbx-teams-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sbx-team-col {
+  background: rgba(255, 252, 245, 0.92);
+  border: 1.5px solid rgba(154, 114, 72, 0.25);
+  border-radius: 12px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sbx-team-col.is-player {
+  border-top: 3px solid #2e9e5b;
+}
+
+.sbx-team-col.is-enemy {
+  border-top: 3px solid #d94b4b;
+}
+
+.sbx-team-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sbx-team-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sbx-team-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.sbx-team-dot.is-a {
+  background: #2e9e5b;
+}
+
+.sbx-team-dot.is-b {
+  background: #d94b4b;
+}
+
+.sbx-team-col-head h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #3f2612;
+}
+
+.sbx-resonance-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #8f4d06;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.sbx-resonance-pill.is-same {
+  background: rgba(46, 158, 91, 0.14);
+  color: #1c6b3b;
+  border-color: rgba(46, 158, 91, 0.35);
+}
+
+.sbx-slots-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sbx-slot-card {
+  background: #fff;
+  border: 1px solid rgba(154, 114, 72, 0.24);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sbx-slot-card.is-expanded {
+  border-color: rgba(217, 119, 6, 0.55);
+  box-shadow: 0 3px 10px rgba(180, 100, 20, 0.12);
+}
+
+.sbx-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.sbx-slot-tag {
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(120, 82, 44, 0.12);
+  color: #5a3818;
+  white-space: nowrap;
+}
+
+.sbx-hero-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 7px;
+  border: 1px solid rgba(154, 114, 72, 0.34);
+  background: #fffdf8;
+  color: #36200f;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sbx-elem-pill {
+  font-size: 0.69rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  white-space: nowrap;
+}
+
+.sbx-toggle-drawer-btn {
+  white-space: nowrap;
+  padding: 3px 7px !important;
+  font-size: 0.72rem !important;
+}
+
+.sbx-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sbx-mini-stats {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 0.71rem;
+  color: #6b5038;
+}
+
+.sbx-mini-stats b {
+  color: #3a220e;
+}
+
+.sbx-tribe-chip {
+  transform: scale(0.86);
+  transform-origin: right center;
+}
+
+.sbx-pos-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: rgba(246, 237, 222, 0.68);
+  border: 1px solid rgba(154, 114, 72, 0.16);
+}
+
+.sbx-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sbx-pill-label {
+  font-size: 0.69rem;
+  font-weight: 800;
+  color: #7c5c40;
+  margin-right: 2px;
+}
+
+.sbx-pos-btn {
+  border: 1px solid rgba(154, 114, 72, 0.32);
+  background: #fff;
+  color: #5b3e24;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sbx-pos-btn:hover {
+  border-color: #d97706;
+  color: #9a4a04;
+}
+
+.sbx-pos-btn.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff;
+  border-color: #b45309;
+}
+
+.sbx-pos-btn.is-lane.active {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  border-color: #1d4ed8;
+}
+
+.sbx-affinity-pill {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #7c5c40;
+  white-space: nowrap;
+}
+
+.sbx-affinity-pill.is-ok {
+  color: #1e7d45;
+}
+
+.sbx-skills-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.sbx-skill-chip {
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(120, 82, 44, 0.08);
+  color: #4f351e;
+  border: 1px solid rgba(120, 82, 44, 0.18);
+}
+
+.sbx-skill-chip.is-same {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(217, 119, 6, 0.38);
+  color: #8f4704;
+}
+
+.sbx-editor-drawer {
+  margin-top: 3px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(154, 114, 72, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sbx-drawer-ability {
+  font-size: 0.72rem;
+  color: #54371e;
+  background: rgba(255, 248, 232, 0.85);
+  border: 1px solid rgba(217, 155, 38, 0.28);
+  border-radius: 7px;
+  padding: 5px 7px;
+  line-height: 1.35;
+}
+
+.sbx-drawer-sig {
+  margin-top: 2px;
+  color: #9a4a04;
+}
+
+.sbx-preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.sbx-quota-wrap {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.sbx-quota-chip {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(120, 82, 44, 0.1);
+  color: #5c3d24;
+}
+
+.sbx-quota-chip.is-full {
+  background: rgba(245, 158, 11, 0.2);
+  color: #92400e;
+}
+
+.sbx-skill-selects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sbx-skill-select-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sbx-slot-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(120, 82, 44, 0.14);
+  color: #4f3116;
+  font-size: 0.68rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.sbx-skill-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(154, 114, 72, 0.34);
+  background: #fffdf8;
+  color: #36200f;
+  font-size: 0.72rem;
+}
+
+@media (max-width: 860px) {
+  .sbx-teams-grid {
+    grid-template-columns: 1fr;
+  }
+  .sbx-skill-selects-grid {
+    grid-template-columns: 1fr;
+  }
+}

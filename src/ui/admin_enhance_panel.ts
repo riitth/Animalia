@@ -13,6 +13,7 @@ import {
   type EnhanceRateConfig,
 } from '../engine/equipment_manager';
 import { audioManager } from '../engine/audio_manager';
+import { pushAdminLiveConfig } from '../engine/live_config_service';
 import { showToast } from './toast';
 
 export function renderAdminEnhancePanelHtml(): string {
@@ -209,24 +210,46 @@ export function bindAdminEnhancePanelEvents(root: HTMLElement, onStateChange: ()
         collected.globalBonusPct = -10;
         collected.allowDowngradeOnFail = true;
       }
-      saveEnhanceRateConfig(collected);
-      showToast('⚒️ นำพรีเซ็ตเรทตีบวกไปใช้งานและบันทึกเรียบร้อยแล้ว!', 'success');
+      const saved = saveEnhanceRateConfig(collected);
+      void pushAdminLiveConfig('enhance_rates', saved).then((sync) => {
+        if (sync.synced) {
+          showToast('☁️ บันทึกพรีเซ็ตเรทตีบวกขึ้นคลาวด์แล้ว! มีผลทุกเบราว์เซอร์', 'success');
+        } else if (!sync.ok) {
+          showToast(`⚠️ บันทึกในเครื่องแล้ว แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+        } else {
+          showToast('⚒️ นำพรีเซ็ตเรทตีบวกไปใช้งานและบันทึกเรียบร้อยแล้ว!', 'success');
+        }
+      });
       onStateChange();
     });
   });
 
-  root.querySelector('#btn-adm-enh-save')?.addEventListener('click', () => {
+  root.querySelector('#btn-adm-enh-save')?.addEventListener('click', async () => {
     audioManager.playSfx('sfx_ui_click');
     const collected = collectEnhanceConfigFromDom(root);
-    saveEnhanceRateConfig(collected);
-    showToast('💾 บันทึกเรทการตีบวกเรียบร้อยแล้ว มีผลกับโรงตีเหล็กทันที!', 'success');
+    const saved = saveEnhanceRateConfig(collected);
+    const sync = await pushAdminLiveConfig('enhance_rates', saved);
+    if (sync.synced) {
+      showToast('☁️ บันทึกเรทการตีบวกขึ้นคลาวด์แล้ว! มีผลทุกเบราว์เซอร์', 'success');
+    } else if (!sync.ok) {
+      showToast(`⚠️ บันทึกในเครื่องแล้ว แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+    } else {
+      showToast('💾 บันทึกเรทการตีบวกเรียบร้อยแล้ว มีผลกับโรงตีเหล็กทันที!', 'success');
+    }
     onStateChange();
   });
 
-  root.querySelector('#btn-adm-enh-reset')?.addEventListener('click', () => {
+  root.querySelector('#btn-adm-enh-reset')?.addEventListener('click', async () => {
     audioManager.playSfx('sfx_ui_click');
     resetEnhanceRateConfig();
-    showToast('🔄 คืนค่าเรทการตีบวกกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+    const sync = await pushAdminLiveConfig('enhance_rates', null);
+    if (sync.synced) {
+      showToast('☁️ คืนค่าเรทการตีบวกเป็นค่าเริ่มต้นบนคลาวด์แล้ว', 'info');
+    } else if (!sync.ok) {
+      showToast(`⚠️ คืนค่าในเครื่องแล้ว แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+    } else {
+      showToast('🔄 คืนค่าเรทการตีบวกกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+    }
     onStateChange();
   });
 

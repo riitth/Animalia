@@ -3,7 +3,7 @@
  * หน้าจอตู้ฟักไข่ 2 ช่อง, การนับเวลาถอยหลังแบบเรียลไทม์, เร่งเวลาด้วยพลังอบอุ่น, และการกะเทาะสุ่มฮีโร่
  */
 
-import { saveManager, EggType, EGG_CONFIG } from '../engine/save_manager';
+import { saveManager, EggType, EGG_CONFIG, getEggHatchRateConfig, EGG_RARITY_ORDER } from '../engine/save_manager';
 import { renderNatureBadgeHtml } from '../engine/pet_nature';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import { getAllHeroes, getAllElements, computeHeroStats } from '../engine/combat';
@@ -133,16 +133,27 @@ export function renderIncubatorViewHtml(): string {
         }).join('')}
       </div>
 
-      <!-- Compact Gacha Rate Strip -->
+      <!-- Compact Gacha Rate Strip (Dynamic from Admin Egg Hatch Rate Config) -->
+      ${(() => {
+        const rateCfg = getEggHatchRateConfig();
+        const fmtEggRates = (t: EggType): string => {
+          const rMap = rateCfg[t];
+          return EGG_RARITY_ORDER
+            .filter(r => rMap[r] > 0)
+            .map(r => `${r} ${Number.isInteger(rMap[r]) ? rMap[r] : rMap[r].toFixed(1)}%`)
+            .join(' • ');
+        };
+        return `
       <div class="incubator-rates-strip">
         <div class="rates-strip-head">📊 อัตราการฟักฮีโร่:</div>
         <div class="rates-strip-items">
-          <span class="rate-chip">🥚 <b>ธรรมดา:</b> B 80% • A 18% • S 2%</span>
-          <span class="rate-chip">🟡 <b>ทองคำ:</b> A 55% • S 35% • SS 10%</span>
-          <span class="rate-chip">🟣 <b>มายา:</b> S 70% • SS 30%</span>
+          <span class="rate-chip">🥚 <b>ธรรมดา:</b> ${fmtEggRates('normal')}</span>
+          <span class="rate-chip">🟡 <b>ทองคำ:</b> ${fmtEggRates('gold')}</span>
+          <span class="rate-chip">🟣 <b>มายา:</b> ${fmtEggRates('mythic')}</span>
         </div>
         <div class="rates-strip-note">* ตัวซ้ำแปลงเป็นเศษวิญญาณอัตโนมัติ (B:10, A:20, S:50, SS:100)</div>
-      </div>
+      </div>`;
+      })()}
 
       <!-- Hatch Modal Root -->
       <div id="hatch-result-modal-root"></div>

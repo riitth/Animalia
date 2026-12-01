@@ -9,6 +9,7 @@
 
 import { authManager } from './auth_manager';
 import { saveManager } from './save_manager';
+import { fetchAndApplyLiveGameConfig } from './live_config_service';
 
 export type AnnouncementCategory = 'event' | 'update' | 'maintenance' | 'news';
 export type AnnouncementBannerTheme = 'emerald' | 'amber' | 'crimson' | 'royal' | 'ocean' | 'obsidian';
@@ -520,15 +521,17 @@ export function initPlayerLiveServices(): void {
 
   if (!isLiveServicesConfigured()) return;
 
-  // รายงานสถานะครั้งแรก + โหลดประกาศตอนเปิดเกม
+  // รายงานสถานะครั้งแรก + โหลดประกาศ + โหลดค่าตั้งค่าเกมกลาง (Live Config) ตอนเปิดเกม
   void reportPlayerPresenceNow({ force: true });
   void fetchActiveAnnouncements(true);
+  void fetchAndApplyLiveGameConfig(true);
 
   if (typeof window !== 'undefined') {
     window.setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       void reportPlayerPresenceNow();
       void fetchActiveAnnouncements(false);
+      void fetchAndApplyLiveGameConfig(false);
     }, PRESENCE_PERIODIC_MS);
   }
 
@@ -537,6 +540,7 @@ export function initPlayerLiveServices(): void {
       if (document.visibilityState === 'visible') {
         void reportPlayerPresenceNow();
         void fetchActiveAnnouncements(false);
+        void fetchAndApplyLiveGameConfig(false);
       }
     });
   }

@@ -13,6 +13,7 @@ import {
   type CampaignDifficultyConfig,
 } from '../engine/campaign_manager';
 import { audioManager } from '../engine/audio_manager';
+import { pushAdminLiveConfig } from '../engine/live_config_service';
 import { showToast } from './toast';
 
 const BAND_ORDER: Array<CampaignDifficultyBand['id']> = ['ch1', 'ch2_3', 'ch4_5', 'ch6_7', 'ch8_9', 'ch10'];
@@ -201,30 +202,51 @@ export function bindAdminDifficultyPanelEvents(root: HTMLElement, onStateChange:
   });
 
   root.querySelectorAll<HTMLButtonElement>('[data-diff-preset]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       audioManager.playSfx('sfx_ui_click');
       const pct = Number(btn.dataset.diffPreset || 100);
       if (rangeEl) rangeEl.value = String(pct);
       if (rangeValEl) rangeValEl.textContent = `${pct}%`;
       const collected = collectDifficultyConfigFromDom(root);
       collected.normalGlobalScalePct = pct;
-      saveCampaignDifficultyConfig(collected);
-      showToast(`⚖️ ตั้งค่าตัวคูณรวมโหมดปกติเป็น ${pct}% และบันทึกแล้ว`, 'success');
+      const saved = saveCampaignDifficultyConfig(collected);
+      const sync = await pushAdminLiveConfig('campaign_difficulty', saved);
+      if (sync.synced) {
+        showToast(`☁️ ตั้งค่าตัวคูณโหมดปกติ ${pct}% และซิงก์ขึ้นคลาวด์แล้ว (มีผลทุกเบราว์เซอร์)`, 'success');
+      } else if (!sync.ok) {
+        showToast(`⚠️ บันทึกในเครื่องแล้ว (${pct}%) แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+      } else {
+        showToast(`⚖️ ตั้งค่าตัวคูณรวมโหมดปกติเป็น ${pct}% และบันทึกแล้ว`, 'success');
+      }
     });
   });
 
-  root.querySelector('#btn-adm-diff-save')?.addEventListener('click', () => {
+  root.querySelector('#btn-adm-diff-save')?.addEventListener('click', async () => {
     audioManager.playSfx('sfx_ui_click');
     const collected = collectDifficultyConfigFromDom(root);
-    saveCampaignDifficultyConfig(collected);
-    showToast('💾 บันทึกการตั้งค่าความยากโหมดเนื้อเรื่องเรียบร้อยแล้ว!', 'success');
+    const saved = saveCampaignDifficultyConfig(collected);
+    const sync = await pushAdminLiveConfig('campaign_difficulty', saved);
+    if (sync.synced) {
+      showToast('☁️ บันทึกความยากโหมดเนื้อเรื่องขึ้นคลาวด์แล้ว! มีผลทุกเบราว์เซอร์', 'success');
+    } else if (!sync.ok) {
+      showToast(`⚠️ บันทึกในเครื่องแล้ว แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+    } else {
+      showToast('💾 บันทึกการตั้งค่าความยากโหมดเนื้อเรื่องเรียบร้อยแล้ว!', 'success');
+    }
     onStateChange();
   });
 
-  root.querySelector('#btn-adm-diff-reset')?.addEventListener('click', () => {
+  root.querySelector('#btn-adm-diff-reset')?.addEventListener('click', async () => {
     audioManager.playSfx('sfx_ui_click');
     resetCampaignDifficultyConfig();
-    showToast('🔄 คืนค่าความยากโหมดเนื้อเรื่องกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+    const sync = await pushAdminLiveConfig('campaign_difficulty', null);
+    if (sync.synced) {
+      showToast('☁️ คืนค่าความยากโหมดเนื้อเรื่องเป็นค่าเริ่มต้นบนคลาวด์แล้ว', 'info');
+    } else if (!sync.ok) {
+      showToast(`⚠️ คืนค่าในเครื่องแล้ว แต่ซิงก์คลาวด์ไม่สำเร็จ: ${sync.error}`, 'error');
+    } else {
+      showToast('🔄 คืนค่าความยากโหมดเนื้อเรื่องกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+    }
     onStateChange();
   });
 
