@@ -5038,15 +5038,24 @@ async function animateTurnEvent(ev: TurnEvent) {
             cssClass: 'float-ability',
             fxType: 'ability',
           });
+        } else if (effText.includes('กางโล่รับดาเมจแทน')) {
+          // แสดงป้าย "🛡️ รับแทน!" และตัวเลขดาเมจบนตัว Tank ไปแล้วใน dispatchAllTargetImpacts
+          continue;
         } else if (
-          // แยกข้อความบัพ/ฮีล/เกราะ/ล้างดีบัฟ/เร่งเกจ ของฝั่งผู้ร่าย ออกจากดีบัฟศัตรู (รองรับทั้งท่าซัพพอร์ตและท่าโจมตีที่มีบัพแถม)
-          /(ฮีล|บัฟ\s|เกราะ(?:ทีม|หลอมเหลว|อัสนี|ธารน้ำแข็ง|\s*\d+%)|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|ฟื้นฟู\s*\+|ฟื้น\s*\+|ดูดเลือด\s*\+|สูบเลือด\s*\+|อัญเชิญ|ฝูงมด|ฝูงผึ้ง)/.test(
+          // แยกข้อความบัพ/ฮีล/เกราะ/ล้างดีบัฟ/เร่งเกจ/โบนัสดาเมจ ของฝั่งผู้ร่าย ออกจากดีบัฟศัตรู (รองรับทั้งท่าซัพพอร์ต ท่าโจมตี และ Ability)
+          /(ฮีล|บัฟ|เกราะ(?:ทีม|หลอมเหลว|อัสนี|ธารน้ำแข็ง|หนาม|กระแทก|เขาเกลียว|ปฐพี|\s*\+?\d+%)|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|ฟื้นฟู\s*\+|ฟื้น\s*\+|ดูดเลือด\s*\+|สูบเลือด\s*\+|อัญเชิญ|ฝูงมด|ฝูงผึ้ง|ดาเมจ\s*\+|\+\d+%?\s*(?:ดาเมจ|คริ|AB)|(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE)(?:\/(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE))*\s*\+|เกจ\s*\+|แรงขึ้น\s*\+|พลังคริสะสม|คริติคอล\s*100%|ปลุกจากนิทรา)/.test(
             effText
           ) &&
           !effText.includes('บล็อกสำเร็จ') &&
           !effText.includes('บล็อคสำเร็จ') &&
           !effText.includes('สวนกลับ') &&
-          !effText.includes('สะท้อน')
+          !effText.includes('สะท้อน') &&
+          !effText.includes('ลดดาเมจ') &&
+          !effText.includes('กางเกราะพลังงาน') &&
+          !effText.includes('ดูดซับ SP') &&
+          !effText.includes('ดูดซับปราณ') &&
+          !effText.includes('ลดคริ') &&
+          !effText.includes('ปุยขนสุริยะ')
         ) {
           const colonIdx = effText.indexOf(':');
           const bodyText = colonIdx >= 0 ? effText.slice(colonIdx + 1).trim() : effText;
@@ -5056,7 +5065,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             .filter(Boolean);
 
           const negativePartRe = /(สตัน|แช่แข็ง|เผาไหม้|พิษ|สโลว์|ตาบอด|สับสน|เลือดไหล|ยั่วยุ|หลับ|ใบ้|เปราะบาง|กลายเป็นหิน|ตรึงร่าง|อัมพาต|คำสาป|ก่อกวน|ลด\s*(?:ATK|DEF|SPD|CRI|HIT|เกจ)|ตัด\s*(?:SP|เกจ)|เผา\s*SP|ดูด\s*SP|สูบ\s*[^+]*-\d+\s*SP|-\d+\s*SP|สลาย(?:บัฟ|\s*\d+\s*บัฟ)|ลบล้างบัฟ|ล้าง\s*\d+\s*บัฟ|ทำลายเกราะ)/;
-          const positivePartRe = /(ฮีล|บัฟ\s|เกราะ|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|ฟื้นฟู|ฟื้น\s*\+|ดูดเลือด|สูบเลือด|\+\d+\s*SP|อัญเชิญ|ฝูงมด|ฝูงผึ้ง|ขโมยเกจ)/;
+          const positivePartRe = /(ฮีล|บัฟ|เกราะ|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|ฟื้นฟู|ฟื้น\s*\+|ดูดเลือด|สูบเลือด|\+\d+\s*SP|อัญเชิญ|ฝูงมด|ฝูงผึ้ง|ขโมยเกจ|ดาเมจ\s*\+|\+\d+%?\s*(?:ดาเมจ|คริ|AB)|(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE)(?:\/(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE))*\s*\+|เกจ\s*\+|แรงขึ้น\s*\+|พลังคริสะสม|คริติคอล\s*100%|ปลุกจากนิทรา)/;
 
           const remainingDebuffParts: string[] = [];
           for (const part of parts) {
@@ -5517,15 +5526,34 @@ async function animateTurnEvent(ev: TurnEvent) {
             effText.includes('กันสถานะ') ||
             effText.includes('อมตะ') ||
             effText.includes('คืนชีพ') ||
-            effText.includes('ปราการ')
+            effText.includes('ปราการ') ||
+            effText.includes('ลดดาเมจ') ||
+            effText.includes('กางเกราะพลังงาน') ||
+            effText.includes('Energy Coat') ||
+            effText.includes('ดูดซับ SP') ||
+            effText.includes('ดูดซับปราณ') ||
+            effText.includes('แปลงดาเมจ') ||
+            effText.includes('เกราะ +') ||
+            effText.includes('ลดคริ')
           ) {
+            const isShieldOrMitigation =
+              effText.includes('ลดดาเมจ') ||
+              effText.includes('เกราะ') ||
+              effText.includes('ปราการ') ||
+              effText.includes('Energy Coat') ||
+              effText.includes('แปลงดาเมจ');
+            const isSelfTradeoff = effText.includes('ลดดาเมจผู้ใช้เอง');
             debuffCues.push({
-              side: defSide,
-              box: defBox,
-              text: `✨ ${effText}`,
-              cssClass: 'float-status-buff',
+              side: isSelfTradeoff ? attSide : defSide,
+              box: isSelfTradeoff ? attBox : defBox,
+              text: isShieldOrMitigation ? `🛡️ ${effText}` : `✨ ${effText}`,
+              cssClass: isShieldOrMitigation ? 'float-shield' : 'float-status-buff',
               isPositive: true,
-              positiveFxType: effText.includes('ฟื้น +') ? 'heal' : 'buff',
+              positiveFxType: effText.includes('ฟื้น +')
+                ? 'heal'
+                : isShieldOrMitigation
+                ? 'shield'
+                : 'buff',
             });
           } else {
             debuffCues.push({

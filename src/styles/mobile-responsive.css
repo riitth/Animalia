@@ -1033,7 +1033,7 @@
     height: 144px;
     min-height: 144px;
     padding: 0;
-    --form-base-bottom: 24px;
+    --form-base-bottom: 14px;
     --form-depth-span: 22px;
   }
 
@@ -5970,7 +5970,7 @@ body.is-mobile-landscape .sb-tile-icon {
   .battle-arena-stage[data-mode='2v2_grid'] .arena-field-grid {
     align-items: flex-end;
     justify-content: center;
-    padding-bottom: clamp(4px, 1.5dvh, 12px) !important;
+    padding-bottom: 0 !important;
   }
 
   /* 2. Floating Slim Top HUD Overlay (Frosted Glass) */
@@ -6368,8 +6368,8 @@ body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .tactical-grid-
   height: 146px;
   min-height: 146px;
   padding: 0;
-  --form-base-bottom: 28px;
-  --form-depth-span: 23px;
+  --form-base-bottom: 10px;
+  --form-depth-span: 21px;
 }
 
 body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box {

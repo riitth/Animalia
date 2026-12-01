@@ -4471,7 +4471,7 @@ body.is-mobile-landscape .omni-hero-grid {
 .arena-2v2-grid-layout.is-3v3-formation .tactical-grid-board {
   height: 260px;
   min-height: 260px;
-  --form-base-bottom: 50px;
+  --form-base-bottom: 28px;
   --form-depth-span: 42px;
 }
 
