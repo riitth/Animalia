@@ -787,7 +787,7 @@ export function renderSkillLoadoutPanelHtml(
 
   // Validate current loadout
   const loadoutValidation = activeHeroData
-    ? skillBoardManager.validateLoadout(activeHeroData.customSkills)
+    ? skillBoardManager.validateLoadout(activeHeroData.customSkills, activeHeroId)
     : { valid: true, errors: [] };
 
   return `
@@ -2103,7 +2103,7 @@ export function openSkillPickerModal(
             </div>
 
             <div class="p-sk-action">
-              ${isCurrentSlot ? `
+              ${isCurrentSlot && !isElementBlocked ? `
                 <span class="slot-status-badge equipped" title="ติดตั้งอยู่ในช่องที่ ${targetSlotIdx + 1} แล้ว">✓ ใส่อยู่</span>
               ` : isWeakBlocked ? `
                 <span class="slot-status-badge is-weak-blocked" title="${restrictReason}">🚫 แพ้ทาง</span>
