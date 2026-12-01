@@ -66,6 +66,7 @@ export interface ShopCatalogItem {
     | 'gold_egg'
     | 'mythic_egg'
     | 'blueprint'
+    | 'accessory_shard'
     | 'random_skill_book'
     | 'choose_skill_book'
     | 'element_stone'
@@ -320,6 +321,54 @@ export const STATIC_SHOP_CATALOG: readonly ShopCatalogItem[] = [
     minShopRank: 1,
     selectableKind: 'blueprint_b',
     rewardType: 'blueprint',
+  },
+  {
+    id: 'supply_shard_acc_b',
+    tab: 'supply',
+    name: 'เศษศิลาเครื่องประดับ B ×5',
+    description: 'วัตถุดิบหลักสำหรับหลอมเครื่องประดับระดับ B ที่เวิร์กช็อป',
+    icon: '🪨',
+    resourceIconId: 'shard_accessory_b',
+    currency: 'gold',
+    price: 350,
+    quantity: 5,
+    limitPeriod: 'daily',
+    baseLimit: 2,
+    minShopRank: 1,
+    rewardType: 'accessory_shard',
+    rewardSubId: 'shard_accessory_b',
+  },
+  {
+    id: 'supply_shard_acc_a',
+    tab: 'supply',
+    name: 'เศษผลึกเครื่องประดับ A ×5',
+    description: 'ผลึกเวทมนตร์สำหรับหลอมเครื่องประดับระดับ A ที่เวิร์กช็อป',
+    icon: '🔮',
+    resourceIconId: 'shard_accessory_a',
+    currency: 'gold',
+    price: 750,
+    quantity: 5,
+    limitPeriod: 'daily',
+    baseLimit: 2,
+    minShopRank: 2,
+    rewardType: 'accessory_shard',
+    rewardSubId: 'shard_accessory_a',
+  },
+  {
+    id: 'supply_shard_acc_s',
+    tab: 'supply',
+    name: 'เศษแกนพลังงานเทวะ S ×5',
+    description: 'แกนพลังงานโบราณสำหรับหลอมเครื่องประดับระดับ S และ SS',
+    icon: '💎',
+    resourceIconId: 'shard_accessory_s',
+    currency: 'gold',
+    price: 1600,
+    quantity: 5,
+    limitPeriod: 'daily',
+    baseLimit: 2,
+    minShopRank: 3,
+    rewardType: 'accessory_shard',
+    rewardSubId: 'shard_accessory_s',
   },
   {
     id: 'supply_random_skill_book',
@@ -1126,6 +1175,9 @@ export class ShopManager {
         break;
       case 'arcane_dust':
         saveManager.addArcaneDust(item.quantity);
+        break;
+      case 'accessory_shard':
+        saveManager.addAccessoryShard(item.rewardSubId || 'shard_accessory_b', item.quantity);
         break;
       case 'normal_egg':
         saveManager.addEggs('normal', item.quantity);

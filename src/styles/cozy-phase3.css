@@ -4068,41 +4068,70 @@ body.is-mobile-landscape .ch-tab-name {
 }
 
 .craft-materials-grid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  align-items: start;
+  gap: 7px;
 }
 
 .craft-mat-chip {
   flex-direction: column;
   align-items: stretch;
-  gap: 6px;
+  gap: 4px;
+  padding: 7px 9px;
 }
 
 .mat-chip-main {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .mat-chip-sources {
   border-top: 1px dashed #e2ccb1;
-  padding-top: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  padding-top: 4px;
+  margin-top: 1px;
 }
 
 .mat-chip-sources-title {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: #8c5a2b;
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+}
+
+.mat-chip-sources-title::-webkit-details-marker {
+  display: none;
+}
+
+.mat-chip-sources-title::after {
+  content: '▾';
+  font-size: 0.64rem;
+  opacity: 0.75;
+  transition: transform 0.15s ease;
+}
+
+.mat-chip-sources[open] > .mat-chip-sources-title::after {
+  transform: rotate(180deg);
+}
+
+.mat-chip-sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
 }
 
 .mat-chip-source-row {
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  font-size: 0.67rem;
-  line-height: 1.35;
+  font-size: 0.65rem;
+  line-height: 1.3;
   color: #5c4033;
 }
 

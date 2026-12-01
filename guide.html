@@ -369,9 +369,10 @@
                 </div>
                 <ul class="guide-list">
                   <li><strong>1v1 / Tag Relay (บท 1–2):</strong> ดวลตัวต่อตัวและสลับตัวสำรองเพื่อแก้ทางธาตุ</li>
-                  <li><strong>2v2 &amp; 3v3 Squad (ตั้งแต่ด่าน 3-6 / 5-6):</strong> จัดทีมลงกระดานแถวหน้า–แถวหลัง</li>
-                  <li><strong>แถวหน้า (Front Row):</strong> เหมาะกับสาย <em>Tank / Bruiser</em> รับแรงปะทะและปกป้องเพื่อน</li>
-                  <li><strong>แถวหลัง (Back Row):</strong> เหมาะกับสาย <em>Striker / Assassin / Supporter</em> ทำดาเมจหรือฮีลจากระยะปลอดภัย</li>
+                  <li><strong>2v2 &amp; 3v3 Squad (ตั้งแต่ด่าน 3-6 / 5-6):</strong> จัดทีมลงกระดาน 3 แถว (หน้า / กลาง / หลัง) เพื่อรับโบนัสตำแหน่ง (Role Affinity) และประสานเผ่าพันธุ์ (7 เผ่า)</li>
+                  <li><strong>แถวหน้า (Front):</strong> เหมาะกับ <em>Tank</em> (DEF+5%, Block+5% + โอกาส 60% รับดาเมจแทนเพื่อน 40% เมื่อ HP &gt; 50%) และ <em>Striker</em> (ATK+4%, AB+4%)</li>
+                  <li><strong>แถวกลาง / แถวหลัง (Mid / Back):</strong> เหมาะกับ <em>Assassin</em> (แถวกลาง CRI+4%, SPD+3), <em>Controller</em> (กลาง/หลัง HIT+6, สถานะ+5%) และ <em>Supporter</em> (แถวหลัง ฮีล/เกราะ+8%, Max SP+5)</li>
+                  <li><strong>คิวเทิร์นแบบเรียลไทม์:</strong> ลำดับออกเทิร์นคำนวณตามค่า SPD จริง ณ ขณะนั้น (รวมบัพเร่งความเร็วและดีบัพสโลว์/อัมพาต)</li>
                 </ul>
               </div>
 
@@ -394,31 +395,27 @@
             </div>
 
             <div class="roles-showcase">
-              <h4>🛡️ บทบาทหน้าที่ของสัตว์ฮีโร่ (Roles)</h4>
+              <h4>🛡️ บทบาทหน้าที่ของสัตว์ฮีโร่ทั้ง 5 สาย &amp; Smart Combat AI (Roles)</h4>
               <div class="roles-grid">
                 <div class="role-chip">
-                  <strong>⚔️ Striker</strong>
-                  <span>ตัวทำดาเมจหลัก โจมตีรุนแรงทั้งเดี่ยวและหมู่</span>
+                  <strong>🛡️ Tank (แนวหน้า)</strong>
+                  <span>DEF +5%, Block +5% • ยืนแถวหน้ามีโอกาส 60% กางโล่ช่วยรับดาเมจเดี่ยวแทนเพื่อนที่ไม่ใช่ Tank 40% (เมื่อ HP &gt; 50%)</span>
                 </div>
                 <div class="role-chip">
-                  <strong>🛡️ Tank</strong>
-                  <span>เลือดและเกราะสูง ยืนแถวหน้า ยั่วยุ และกางโล่ให้ทีม</span>
+                  <strong>⚔️ Striker (แนวหน้า)</strong>
+                  <span>ATK +4%, เจาะเกราะ AB +4% • เจาะแนวหน้าและพุ่งซ้ำแนวกลางเมื่อศัตรูใกล้ตายหรือติดดีบัพ</span>
                 </div>
                 <div class="role-chip">
-                  <strong>🗡️ Assassin</strong>
-                  <span>ความเร็วสูง ชิงออกตัวก่อน ล้วงเก็บตัวบางแถวหลัง</span>
+                  <strong>🗡️ Assassin (แถวกลาง)</strong>
+                  <span>CRI +4%, SPD +3 • ความเร็วสูง ชิงออกตัวก่อน ล้วงเก็บตัวบางและล่าปิดฉากทุกแถว</span>
                 </div>
                 <div class="role-chip">
-                  <strong>💚 Supporter</strong>
-                  <span>ฟื้นฟู HP ล้างสถานะ เพิ่มพลังโจมตี/ป้องกันให้เพื่อน</span>
+                  <strong>🌀 Controller (แถวกลาง/หลัง)</strong>
+                  <span>HIT +6, สถานะ +5% • ตัวป่วนแนวรบ เล็งขัดจังหวะศัตรูที่มีบัพและเลือดสูง (≥65%) พร้อมเสริมโอกาสใช้สกิล Dispel/CC/ดีบัพ</span>
                 </div>
                 <div class="role-chip">
-                  <strong>🌀 Controller</strong>
-                  <span>ป่วนจังหวะศัตรูด้วยมึนงง แช่แข็ง เผาไหม้ พิษ หรือลดเกราะ</span>
-                </div>
-                <div class="role-chip">
-                  <strong>🥊 Bruiser</strong>
-                  <span>สมดุลทั้งอึดและตีแรง ยืนแลกได้ยาวในศึกยืดเยื้อ</span>
+                  <strong>💚 Supporter (แถวหลัง)</strong>
+                  <span>ฮีล/เกราะ +8%, Max SP +5 • ฟื้นฟู HP มอบเกราะ ล้างดีบัพ และเสริมบัพทีมจากระยะปลอดภัย</span>
                 </div>
               </div>
             </div>
@@ -452,12 +449,12 @@
                 นอกจากสกิล 12 ธาตุแล้ว สัตว์ฮีโร่ยังสามารถเรียนรู้คัมภีร์สกิลไร้ธาตุ 6 สาย เพื่ออุดจุดอ่อนของทีมได้ทุกสถานการณ์:
               </p>
               <div class="neutral-grid">
-                <div class="neutral-chip"><strong>🥊 กายภาพ (Physical)</strong><span>โจมตีตรงไปตรงมา ดาเมจเสถียร ไม่ติดต้านทานธาตุ</span></div>
-                <div class="neutral-chip"><strong>🌟 เวทมนตร์ (Magic)</strong><span>พลังเวทบริสุทธิ์ เจาะเกราะกายภาพได้ดี</span></div>
-                <div class="neutral-chip"><strong>🛡️ ป้องกัน (Defense)</strong><span>เสริมโล่ เพิ่ม DEF/RES และยั่วยุดึงการโจมตี</span></div>
-                <div class="neutral-chip"><strong>🩺 แพทย์ (Medical)</strong><span>ฟื้นฟู HP เดี่ยว/หมู่ และชำระล้างดีบัฟ</span></div>
-                <div class="neutral-chip"><strong>⚗️ สนับสนุน (Catalyst)</strong><span>เร่งความเร็ว เพิ่มพลังโจมตี และเติม SP ให้ทีม</span></div>
-                <div class="neutral-chip"><strong>☠️ คำสาป (Curse)</strong><span>ลดเกราะ ลดพลังโจมตี และสะสมดีบัฟกดดันบอส</span></div>
+                <div class="neutral-chip"><strong>🥋 กระบวนท่า (Martial)</strong><span>โจมตีกายภาพตรง ไม่แพ้ทางธาตุ พร้อมโอกาสติดตาบอด / เลือดไหล</span></div>
+                <div class="neutral-chip"><strong>💚 พยาบาล (Medical)</strong><span>ฟื้นฟู HP เดี่ยว/หมู่ ชำระล้างดีบัฟ และฟื้นฟูแต้ม SP</span></div>
+                <div class="neutral-chip"><strong>🎭 เล่ห์กล (Trick)</strong><span>ตัด SP ลดความเร็ว SPD และปั่นป่วนจังหวะของศัตรู</span></div>
+                <div class="neutral-chip"><strong>⚡ เร่งปฏิกิริยา (Catalyst)</strong><span>เร่งเกจท่าไม้ตาย พร้อมเติมบัฟ ATK และคริติคอล</span></div>
+                <div class="neutral-chip"><strong>📜 วิชาลับ (Secret)</strong><span>เคล็ดวิชาโบราณ สะท้อนดาเมจ โต้กลับ และแยกร่างเงาหลบหลีก</span></div>
+                <div class="neutral-chip"><strong>🛡️ ป้องกัน (Defense)</strong><span>กางเกราะระฆังทอง สลายพลังธาตุ และตั้งค่ายกลปราการเหล็กคุ้มกันทีม</span></div>
               </div>
             </div>
           </div>
@@ -518,14 +515,14 @@
                 <div class="info-card-head">
                   <span class="info-icon">🔨</span>
                   <div>
-                    <h3>คราฟต์อุปกรณ์ &amp; เครื่องประดับเซต</h3>
-                    <small>หาวัตถุดิบจากหอแบบร่างโบราณ (Blueprint Vault)</small>
+                    <h3>คราฟต์เครื่องประดับเซต (กำไล / สร้อย / แหวน)</h3>
+                    <small>หาวัตถุดิบจากหอแบบร่างโบราณ, ส่งออกสำรวจ และร้านค้าเสบียง</small>
                   </div>
                 </div>
                 <ul class="guide-list">
-                  <li><strong>ใบคราฟต์ระดับ B / A / S / SS:</strong> ปลดล็อกระดับสูงขึ้นตามบทเนื้อเรื่อง (เช่น จบบท 3 ปลดล็อกใบคราฟต์ SS)</li>
-                  <li><strong>เครื่องประดับเซต (Accessories):</strong> สะสมเศษศิลาเครื่องประดับสร้างเซตเพิ่มโบนัสพิเศษ เช่น อัตราคริ, ความเร็ว, ดูดเลือด หรือโล่เปิดฉาก</li>
-                  <li><strong>หลอมแยกชิ้นส่วน (Salvage):</strong> ย่อยอุปกรณ์เก่าที่ไม่ใช้แล้วคืนเป็นวัสดุตีบวกและผงมนตรา ไม่เสียเปล่า!</li>
+                  <li><strong>ใบคราฟต์ระดับ B / A / S / SS:</strong> ปลดล็อกระดับสูงขึ้นตามบทเนื้อเรื่อง พร้อมโอกาสคืนใบคราฟต์ 20% เมื่อหลอมสร้าง</li>
+                  <li><strong>แหล่งหาเศษศิลาเครื่องประดับ (B / A / S):</strong> ฟาร์มได้จาก<strong>หอแบบร่างโบราณ (2 รอบ/วัน)</strong>, <strong>ส่งออกสำรวจ</strong> (เหมืองแร่ / เตาหลอมอาร์เคน / ซากโบราณ), <strong>ร้านค้าเสบียง (จำกัด 2 แพ็ก/วัน ด้วย Gold)</strong> และย่อยเครื่องประดับเก่า</li>
+                  <li><strong>หลอมแยกชิ้นส่วน (Salvage):</strong> ย่อยเครื่องประดับเก่าที่ไม่ใช้แล้วคืนเป็นเหรียญทอง, เศษศิลา และมีโอกาสคืนใบคราฟต์ ไม่เสียเปล่า!</li>
                 </ul>
               </div>
 
@@ -533,14 +530,14 @@
                 <div class="info-card-head">
                   <span class="info-icon">✨</span>
                   <div>
-                    <h3>ตีบวก (Enhance) &amp; ปลุกมนตรา (Enchanting)</h3>
-                    <small>เพิ่มพลังแบบก้าวกระโดดด้วยหินตีบวกและผงมนตรา</small>
+                    <h3>ตีบวก (Enhance), ปลุกมนตรา &amp; ไม้กายสิทธิ์</h3>
+                    <small>เพิ่มพลังแบบก้าวกระโดดด้วยหินตีบวก ผงมนตรา และไม้กายสิทธิ์วาทยากร</small>
                   </div>
                 </div>
                 <ul class="guide-list">
-                  <li><strong>ระบบตีบวก (+1 ถึงขั้นสูงสุด):</strong> ใช้หินตีบวกและทองคำเพื่อเพิ่มสเตตัสหลักของอาวุธ/ชุดเกราะ</li>
+                  <li><strong>ระบบตีบวก (+1 ถึง +15):</strong> ใช้หินเสริมพลังและทองคำเพื่อเพิ่มสเตตัสหลักของเครื่องประดับ พร้อมแร่เพิ่มโชคและแร่กันลดระดับ</li>
                   <li><strong>ระบบปลุกมนตรา (Enchanting):</strong> ใช้<em>ผงมนตรา (Arcane Dust)</em> สุ่มและสลักออปชันเสริมให้ตรงสายตัวละคร</li>
-                  <li><strong>เคล็ดลับสายฟาร์ม:</strong> แวะลง<strong>เหมืองศิลาตีบวก &amp; มนตรา</strong> ทุกวันเพื่อสะสมหินตีบวกและผงมนตราแบบต่อเนื่อง</li>
+                  <li><strong>🪄 ไม้กายสิทธิ์วาทยากร (Conductor Wand):</strong> อัปเกรดแกนไม้กายสิทธิ์เพื่อสั่งการจังหวะบัพ/เร่งพลังพิเศษให้ทีมระหว่างสู้ได้อัตโนมัติ</li>
                 </ul>
               </div>
             </div>
@@ -589,8 +586,9 @@
             <div class="daily-loop-box">
               <h4>🏡 กิจกรรมเสริมในเมือง Sanctuary</h4>
               <div class="daily-loop-chips">
-                <span>📋 <strong>ภารกิจรายวัน &amp; รายสัปดาห์:</strong> เก็บแต้มเปิดหีบเพชรและไข่สุ่มทุกวัน</span>
-                <span>🧭 <strong>ส่งสำรวจ (Expedition):</strong> ส่งสัตว์สำรองออกหาทอง อาหาร และหินธาตุแม้ตอนพักเกม</span>
+                <span>📋 <strong>ภารกิจรายวัน &amp; รายสัปดาห์:</strong> เก็บแต้มเปิดหีบเพชร, ไข่สุ่ม และเข็มทิศเร่งสำรวจทุกวัน</span>
+                <span>🧭 <strong>ส่งสำรวจ (Expedition):</strong> ส่งสัตว์ออกหาทอง, อาหาร, หินธาตุ, เศษศิลาเครื่องประดับ (B/A/S) และเศษสัตว์ B/A/S</span>
+                <span>🏪 <strong>ร้านค้าเสบียง &amp; ตลาดมืด:</strong> ซื้อแพ็กเศษศิลา (B/A/S จำกัด 2/วัน), หินตีบวก และล่าดีลลดราคา 20–40%</span>
                 <span>🐾 <strong>ศูนย์พักพิง (Sanctuary):</strong> ดูแลสัตว์เลี้ยงสะสมค่าความอบอุ่น (Warmth) ปลดล็อกโบนัส</span>
               </div>
             </div>
@@ -615,18 +613,18 @@
             </article>
             <article class="roadmap-card">
               <div class="rm-num">02</div>
-              <h4>ปั้นแกนหลัก 3 ตัวสมดุล</h4>
-              <p>เตรียมทีม <strong>1 Tank + 1 Striker + 1 Supporter/Controller</strong> ต่างธาตุกัน เพื่อรองรับศึก 2v2 (ด่าน 3-6) และ 3v3 (ด่าน 5-6)</p>
+              <h4>ปั้นแกนหลัก 3 ตัว &amp; วางแถวให้ถูก</h4>
+              <p>จัดทีม <strong>Tank แถวหน้า</strong> (ช่วยรับดาเมจแทนเพื่อน 40% เมื่อ HP &gt; 50%) + <strong>Striker/Assassin</strong> + <strong>Supporter/Controller แถวหลัง</strong> เพื่อรองรับ 2v2 (ด่าน 3-6) และ 3v3 (ด่าน 5-6)</p>
             </article>
             <article class="roadmap-card">
               <div class="rm-num">03</div>
-              <h4>ลงดันเจี้ยน &amp; ส่งสำรวจทุกวัน</h4>
-              <p>ฟาร์มหินธาตุ หินตีบวก และคัมภีร์สกิลเป็นประจำ อย่าลืมแวะ <strong>ดันเจี้ยนล่าไข่</strong> ทุกวันอังคาร / พฤหัสบดี / อาทิตย์</p>
+              <h4>ลงดันเจี้ยน, ส่งสำรวจ &amp; แวะร้านค้าทุกวัน</h4>
+              <p>ฟาร์มหินธาตุ หินตีบวก และเศษศิลาเครื่องประดับจากหอแบบร่าง + ส่งสำรวจ + ร้านค้าเสบียง อย่าลืมลง<strong>ดันเจี้ยนล่าไข่</strong> ทุกวันอังคาร / พฤหัสบดี / อาทิตย์</p>
             </article>
             <article class="roadmap-card">
               <div class="rm-num">04</div>
-              <h4>คราฟต์เซต &amp; ไต่หอคอย/PvP</h4>
-              <p>คราฟต์อาวุธระดับ S/SS ปลุกมนตรา อัปเกรดวิจัยสายพันธุ์ แล้วส่งทีมสุดแกร่งลุยหอคอยสุริยคราสและศึกตัดสินราชา Void!</p>
+              <h4>คราฟต์เซต S/SS &amp; ไต่หอคอย/PvP</h4>
+              <p>คราฟต์เครื่องประดับเซตระดับ S/SS ปลุกมนตรา อัปเกรดวิจัยสายพันธุ์และไม้กายสิทธิ์ แล้วส่งทีมสุดแกร่งลุยหอคอยสุริยคราสและศึกตัดสินราชา Void!</p>
             </article>
           </div>
 

@@ -177,6 +177,7 @@ export const DUNGEON_ARENA_BACKGROUNDS: Partial<Record<string, string>> = {
   gold_treasury: '/assets/backgrounds/dungeon_gold_treasury.webp',
   tower_eclipsed_spire: '/assets/backgrounds/tower_eclipsed_spire.webp',
   pvp_sanctuary_arena: '/assets/backgrounds/pvp_sanctuary_arena.jpg',
+  boss_rush_arena: '/assets/backgrounds/chapter10_hollow_nexus.webp',
 };
 
 const PRELOADED_BG_URLS = new Set<string>();

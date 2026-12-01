@@ -2887,7 +2887,7 @@ function renderBattleScreen(container: HTMLElement) {
         : state.battleSource === 'tower'
         ? 'tower_eclipsed_spire'
         : state.battleSource === 'boss_rush'
-        ? 'spirit_shrine'
+        ? 'boss_rush_arena'
         : state.battleSource === 'dungeon'
         ? state.activeDungeonRun?.dungeonId || null
         : null,

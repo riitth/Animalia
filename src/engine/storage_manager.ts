@@ -1124,6 +1124,40 @@ export class StorageManager {
         label: 'ดันเจี้ยน: หอแบบร่างโบราณ (2 รอบ/วัน)',
         detail: 'การันตีดรอปเศษศิลาเครื่องประดับตามระดับ Tier I–V ทุกรอบที่ชนะ',
       });
+      if (materialId === 'shard_accessory_b') {
+        sources.push({
+          icon: '🧭',
+          label: 'ส่งออกสำรวจ: เหมืองแร่ทองคำร้าง',
+          detail: 'ได้รับเศษศิลา B เพิ่มเติมทุกรอบสำรวจ (ประมาณ 2–8 ชิ้นตามระยะเวลา)',
+        });
+        sources.push({
+          icon: '🏪',
+          label: 'ร้านค้าเสบียง (จำกัด 2 แพ็ก/วัน)',
+          detail: 'ซื้อเศษศิลา B ×5 ได้ด้วย 350 Gold (ระดับร้านค้า Rank 1+)',
+        });
+      } else if (materialId === 'shard_accessory_a') {
+        sources.push({
+          icon: '🧭',
+          label: 'ส่งออกสำรวจ: เตาหลอมอาร์เคน',
+          detail: 'ได้รับเศษผลึก A เพิ่มเติมทุกรอบสำรวจ (ประมาณ 2–8 ชิ้นตามระยะเวลา)',
+        });
+        sources.push({
+          icon: '🏪',
+          label: 'ร้านค้าเสบียง (จำกัด 2 แพ็ก/วัน)',
+          detail: 'ซื้อเศษผลึก A ×5 ได้ด้วย 750 Gold (ระดับร้านค้า Rank 2+)',
+        });
+      } else if (materialId === 'shard_accessory_s') {
+        sources.push({
+          icon: '🧭',
+          label: 'ส่งออกสำรวจ: ซากโบราณสถานลึกลับ (ปลดล็อกด่าน 4-10)',
+          detail: 'ได้รับเศษแกนเทวะ S เพิ่มเติมต่อรอบสำรวจ (ประมาณ 6–12 ชิ้น/วัน)',
+        });
+        sources.push({
+          icon: '🏪',
+          label: 'ร้านค้าเสบียง (จำกัด 2 แพ็ก/วัน)',
+          detail: 'ซื้อเศษแกนเทวะ S ×5 ได้ด้วย 1,600 Gold (ระดับร้านค้า Rank 3+)',
+        });
+      }
       if (stages?.length) {
         sources.push({
           icon: '🗺️',

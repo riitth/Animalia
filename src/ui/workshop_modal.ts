@@ -553,7 +553,7 @@ function renderCraftWorkbenchCardHtml(
               <div class="mat-chip-main">
                 <span class="mat-chip-icon">${renderResourceIconHtml(activeRecipe.blueprintId, '📜')}</span>
                 <div class="mat-chip-info">
-                  <span class="mat-chip-name">${bpDef ? bpDef.name : 'ใบคราฟท์'}</span>
+                  <span class="mat-chip-name" title="${bpDef ? bpDef.name : 'ใบคราฟท์'}">${bpDef ? bpDef.name : 'ใบคราฟท์'}</span>
                   <span class="mat-chip-count">ใช้ ${activeRecipe.blueprintCount} ใบ (มี ${availability.currentBlueprints})</span>
                 </div>
               </div>
@@ -564,7 +564,7 @@ function renderCraftWorkbenchCardHtml(
               <div class="mat-chip-main">
                 <span class="mat-chip-icon">${renderResourceIconHtml(activeRecipe.shardId, shardDef ? shardDef.icon : '💎')}</span>
                 <div class="mat-chip-info">
-                  <span class="mat-chip-name">${shardDef ? shardDef.name : 'เศษวัตถุดิบ'}</span>
+                  <span class="mat-chip-name" title="${shardDef ? shardDef.name : 'เศษวัตถุดิบ'}">${shardDef ? shardDef.name : 'เศษวัตถุดิบ'}</span>
                   <span class="mat-chip-count">ใช้ ${activeRecipe.shardCount} ชิ้น (มี ${availability.currentShards})</span>
                 </div>
               </div>
@@ -737,15 +737,17 @@ export function renderCraftTabHtml(state: WorkshopModalState, save: PlayerSaveDa
 function renderCraftMatSourcesHtml(sources: ItemSourceInfo[]): string {
   if (!sources || sources.length === 0) return '';
   return `
-    <div class="mat-chip-sources">
-      <div class="mat-chip-sources-title">📍 แหล่งที่มา:</div>
-      ${sources.map(src => `
-        <div class="mat-chip-source-row">
-          <span class="src-mini-icon">${src.icon}</span>
-          <span class="src-mini-text"><strong>${src.label}:</strong> ${src.detail}</span>
-        </div>
-      `).join('')}
-    </div>
+    <details class="mat-chip-sources">
+      <summary class="mat-chip-sources-title">📍 แหล่งที่มา (${sources.length})</summary>
+      <div class="mat-chip-sources-list">
+        ${sources.map(src => `
+          <div class="mat-chip-source-row">
+            <span class="src-mini-icon">${src.icon}</span>
+            <span class="src-mini-text"><strong>${src.label}:</strong> ${src.detail}</span>
+          </div>
+        `).join('')}
+      </div>
+    </details>
   `;
 }
 

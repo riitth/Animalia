@@ -63,6 +63,7 @@ export interface ExpeditionZoneDef {
     enhanceStones?: number;
     arcaneDust?: number;
     elementStones?: number;
+    accessoryShards?: Record<string, number>;
   };
 }
 
@@ -85,13 +86,13 @@ export const EXPEDITION_ZONES: readonly ExpeditionZoneDef[] = [
     name: 'เหมืองแร่ทองคำร้าง',
     icon: '⛏️',
     description: 'ขุดค้นสายแร่ทองคำโบราณ (สัตว์ขนาดใหญ่ L ขนแร่ได้เยอะเป็นพิเศษ)',
-    rewardSummary: '🪙 เหรียญทองคำ',
+    rewardSummary: '🪙 เหรียญทองคำ + 🪨 เศษศิลา B',
     greatBonusSummary: 'ทอง ×1.5 + 🔨 หินเสริมพลัง',
     matchElements: ['earth', 'metal'],
     matchTribes: ['beast', 'reptile'],
     matchRoles: [],
     matchSizes: ['L'],
-    baseRewards2h: { gold: 550 },
+    baseRewards2h: { gold: 550, accessoryShards: { shard_accessory_b: 2 } },
   },
   {
     id: 'elemental_rift',
@@ -111,13 +112,13 @@ export const EXPEDITION_ZONES: readonly ExpeditionZoneDef[] = [
     name: 'เตาหลอมอาร์เคน',
     icon: '⚒️',
     description: 'เก็บเศษศิลาตีบวกและผงมนตราจากเตาหลอมบรรพกาล',
-    rewardSummary: '🔨 หินเสริมพลัง + ✨ ผงมนตรา',
+    rewardSummary: '🔨 หินเสริมพลัง + ✨ ผงมนตรา + 🔮 เศษศิลา A',
     greatBonusSummary: 'วัตถุดิบทั้งหมด ×1.5',
     matchElements: ['fire', 'lightning', 'metal'],
     matchTribes: [],
     matchRoles: ['Tank', 'Striker'],
     matchSizes: [],
-    baseRewards2h: { enhanceStones: 2, arcaneDust: 4 },
+    baseRewards2h: { enhanceStones: 2, arcaneDust: 4, accessoryShards: { shard_accessory_a: 2 } },
   },
   {
     id: 'warm_nest_valley',
@@ -137,7 +138,7 @@ export const EXPEDITION_ZONES: readonly ExpeditionZoneDef[] = [
     name: 'ซากโบราณสถานลึกลับ',
     icon: '🌌',
     description: 'สำรวจวิหารลับเพื่อปลุกเศษวิญญาณของสัตว์ที่ส่งไป (ระดับ B/A/S, จำกัด 1 ครั้ง/วัน)',
-    rewardSummary: '🪙 ทอง + ✨ ผงมนตรา + 🧩 เศษสัตว์ที่ส่ง (B/A/S)',
+    rewardSummary: '🪙 ทอง + ✨ ผงมนตรา + 💎 เศษศิลา S + 🧩 เศษสัตว์ (B/A/S)',
     greatBonusSummary: 'เศษสัตว์ ×2 + โอกาส 💎 10–20 คริสตัล',
     matchElements: ['dark', 'psychic'],
     matchTribes: ['spirit', 'predator', 'insect'],
@@ -147,7 +148,7 @@ export const EXPEDITION_ZONES: readonly ExpeditionZoneDef[] = [
     requiredStageLabel: 'ด่าน 4-10',
     dailyLimit: EXPEDITION_ANCIENT_RUINS_DAILY_LIMIT,
     defaultDuration: 12,
-    baseRewards2h: { gold: 300, arcaneDust: 3 },
+    baseRewards2h: { gold: 300, arcaneDust: 3, accessoryShards: { shard_accessory_s: 2 } },
   },
 ];
 
@@ -169,6 +170,7 @@ export interface ExpeditionClaimRewardSummary {
   normalEggs: number;
   elementStones: Record<string, number>;
   heroShards: Record<string, number>;
+  accessoryShards: Record<string, number>;
 }
 
 export interface ExpeditionClaimResult {
@@ -367,6 +369,13 @@ export class ExpeditionManager {
     if (zone.baseRewards2h.enhanceStones) parts.push(`🔨 ~${Math.max(1, Math.round(zone.baseRewards2h.enhanceStones * scale))}`);
     if (zone.baseRewards2h.arcaneDust) parts.push(`✨ ~${Math.max(1, Math.round(zone.baseRewards2h.arcaneDust * scale))}`);
     if (zone.baseRewards2h.elementStones) parts.push(`🔶 ~${Math.max(1, Math.round(zone.baseRewards2h.elementStones * scale))}`);
+    if (zone.baseRewards2h.accessoryShards) {
+      for (const [sid, baseCnt] of Object.entries(zone.baseRewards2h.accessoryShards)) {
+        const icon = sid === 'shard_accessory_s' ? '💎' : sid === 'shard_accessory_a' ? '🔮' : '🪨';
+        const tierTag = sid === 'shard_accessory_s' ? 'S' : sid === 'shard_accessory_a' ? 'A' : 'B';
+        parts.push(`${icon} เศษศิลา ${tierTag} ~${Math.max(1, Math.round(baseCnt * scale))}`);
+      }
+    }
     if (zone.id === 'ancient_ruins') parts.push('🧩 เศษสัตว์ B/A/S');
 
     return {
@@ -558,6 +567,7 @@ export class ExpeditionManager {
       normalEggs: 0,
       elementStones: {},
       heroShards: {},
+      accessoryShards: {},
     };
 
     if (zone.baseRewards2h.gold) rewards.gold = Math.round(zone.baseRewards2h.gold * finalMult);
@@ -565,6 +575,13 @@ export class ExpeditionManager {
     if (zone.baseRewards2h.warmth) rewards.warmth = Math.max(1, Math.round(zone.baseRewards2h.warmth * finalMult));
     if (zone.baseRewards2h.enhanceStones) rewards.enhanceStones = Math.max(1, Math.round(zone.baseRewards2h.enhanceStones * finalMult));
     if (zone.baseRewards2h.arcaneDust) rewards.arcaneDust = Math.max(1, Math.round(zone.baseRewards2h.arcaneDust * finalMult));
+    if (zone.baseRewards2h.accessoryShards) {
+      for (const [sid, baseCnt] of Object.entries(zone.baseRewards2h.accessoryShards)) {
+        if (baseCnt > 0) {
+          rewards.accessoryShards[sid] = Math.max(1, Math.round(baseCnt * finalMult));
+        }
+      }
+    }
 
     // โบนัสเฉพาะโซน
     if (zone.id === 'ancient_forest' && isGreatSuccess) {
@@ -618,6 +635,9 @@ export class ExpeditionManager {
     for (const [hid, cnt] of Object.entries(rewards.heroShards)) {
       if (cnt > 0) saveManager.addShards(hid, cnt);
     }
+    for (const [sid, cnt] of Object.entries(rewards.accessoryShards)) {
+      if (cnt > 0) saveManager.addAccessoryShard(sid, cnt);
+    }
 
     // 🧭 พัสดุลับนักสำรวจ (ปลดล็อกเมื่อสัตว์ในทีมมี LV สำรวจ >= 3 และสำรวจ 6–12 ชม. — ไม่แจกคริสตัล/เศษ SS)
     let explorerCacheNote = '';
@@ -659,6 +679,13 @@ export class ExpeditionManager {
     if (totalElStones) parts.push(`🔶 หินธาตุ +${totalElStones}`);
     const totalShards = Object.values(rewards.heroShards).reduce((s, n) => s + n, 0);
     if (totalShards) parts.push(`🧩 เศษสัตว์ +${totalShards}`);
+    for (const [sid, cnt] of Object.entries(rewards.accessoryShards)) {
+      if (cnt > 0) {
+        const icon = sid === 'shard_accessory_s' ? '💎' : sid === 'shard_accessory_a' ? '🔮' : '🪨';
+        const tierTag = sid === 'shard_accessory_s' ? 'S' : sid === 'shard_accessory_a' ? 'A' : 'B';
+        parts.push(`${icon} เศษศิลา ${tierTag} +${cnt}`);
+      }
+    }
 
     return {
       success: true,
@@ -691,6 +718,7 @@ export class ExpeditionManager {
       normalEggs: 0,
       elementStones: {},
       heroShards: {},
+      accessoryShards: {},
     };
 
     for (let i = 0; i < prog.activeSlots.length; i++) {
@@ -714,6 +742,9 @@ export class ExpeditionManager {
           }
           for (const [hid, cnt] of Object.entries(res.rewards.heroShards)) {
             aggregatedRewards.heroShards[hid] = (aggregatedRewards.heroShards[hid] || 0) + cnt;
+          }
+          for (const [sid, cnt] of Object.entries(res.rewards.accessoryShards)) {
+            aggregatedRewards.accessoryShards[sid] = (aggregatedRewards.accessoryShards[sid] || 0) + cnt;
           }
         }
       }
