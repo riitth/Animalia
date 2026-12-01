@@ -160,6 +160,60 @@ function spriteStudioPlugin(): Plugin {
           }
         }
 
+        // API: Upload custom item/accessory icon PNG directly to public/assets/icons/(resources|accessories)/
+        if (url.startsWith('/api/upload-item-icon') && req.method === 'POST') {
+          try {
+            let body = '';
+            req.on('data', chunk => {
+              body += chunk;
+            });
+            req.on('end', () => {
+              try {
+                const parsed = JSON.parse(body || '{}');
+                const category = parsed.category === 'accessories' ? 'accessories' : parsed.category === 'resources' ? 'resources' : null;
+                const cleanId = typeof parsed.iconId === 'string' ? parsed.iconId.trim().toLowerCase() : '';
+                const dataUrl = typeof parsed.dataUrl === 'string' ? parsed.dataUrl.trim() : '';
+
+                if (!category || !/^[a-z0-9_]{2,64}$/.test(cleanId) || !dataUrl) {
+                  res.writeHead(400, { 'Content-Type': 'application/json' });
+                  res.end(JSON.stringify({ success: false, error: 'Invalid category, iconId, or dataUrl' }));
+                  return;
+                }
+
+                const match = dataUrl.match(/^data:image\/[a-zA-Z0-9+.-]+;base64,(.+)$/);
+                const base64Data = match ? match[1] : dataUrl;
+                const buffer = Buffer.from(base64Data, 'base64');
+
+                const targetDir = path.resolve(rootDir, 'public/assets/icons', category);
+                if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
+                const filePath = path.join(targetDir, `${cleanId}.png`);
+                fs.writeFileSync(filePath, buffer);
+
+                const distIconsDir = path.resolve(rootDir, 'dist/assets/icons', category);
+                if (fs.existsSync(path.resolve(rootDir, 'dist'))) {
+                  if (!fs.existsSync(distIconsDir)) fs.mkdirSync(distIconsDir, { recursive: true });
+                  fs.writeFileSync(path.join(distIconsDir, `${cleanId}.png`), buffer);
+                }
+
+                res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({
+                  success: true,
+                  url: `/assets/icons/${category}/${cleanId}.png`,
+                  sizeBytes: buffer.length,
+                }));
+              } catch (innerErr: any) {
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: innerErr?.message || String(innerErr) }));
+              }
+            });
+            return;
+          } catch (err: any) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: false, error: err?.message || String(err) }));
+            return;
+          }
+        }
+
         next();
       });
     },
@@ -645,6 +699,60 @@ function audioStudioPlugin(): Plugin {
             sendAudioJson(res, 500, { ok: false, error: String(err) });
           }
           return;
+        }
+
+        // API: Upload custom item/accessory icon PNG directly to public/assets/icons/(resources|accessories)/
+        if (url.startsWith('/api/upload-item-icon') && req.method === 'POST') {
+          try {
+            let body = '';
+            req.on('data', chunk => {
+              body += chunk;
+            });
+            req.on('end', () => {
+              try {
+                const parsed = JSON.parse(body || '{}');
+                const category = parsed.category === 'accessories' ? 'accessories' : parsed.category === 'resources' ? 'resources' : null;
+                const cleanId = typeof parsed.iconId === 'string' ? parsed.iconId.trim().toLowerCase() : '';
+                const dataUrl = typeof parsed.dataUrl === 'string' ? parsed.dataUrl.trim() : '';
+
+                if (!category || !/^[a-z0-9_]{2,64}$/.test(cleanId) || !dataUrl) {
+                  res.writeHead(400, { 'Content-Type': 'application/json' });
+                  res.end(JSON.stringify({ success: false, error: 'Invalid category, iconId, or dataUrl' }));
+                  return;
+                }
+
+                const match = dataUrl.match(/^data:image\/[a-zA-Z0-9+.-]+;base64,(.+)$/);
+                const base64Data = match ? match[1] : dataUrl;
+                const buffer = Buffer.from(base64Data, 'base64');
+
+                const targetDir = path.resolve(rootDir, 'public/assets/icons', category);
+                if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
+                const filePath = path.join(targetDir, `${cleanId}.png`);
+                fs.writeFileSync(filePath, buffer);
+
+                const distIconsDir = path.resolve(rootDir, 'dist/assets/icons', category);
+                if (fs.existsSync(path.resolve(rootDir, 'dist'))) {
+                  if (!fs.existsSync(distIconsDir)) fs.mkdirSync(distIconsDir, { recursive: true });
+                  fs.writeFileSync(path.join(distIconsDir, `${cleanId}.png`), buffer);
+                }
+
+                res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({
+                  success: true,
+                  url: `/assets/icons/${category}/${cleanId}.png`,
+                  sizeBytes: buffer.length,
+                }));
+              } catch (innerErr: any) {
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: innerErr?.message || String(innerErr) }));
+              }
+            });
+            return;
+          } catch (err: any) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: false, error: err?.message || String(err) }));
+            return;
+          }
         }
 
         next();

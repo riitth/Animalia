@@ -24210,6 +24210,176 @@ body.is-mobile-landscape .overhead-effect-pill .ov-eff-stack {
   }
 }
 
+/* Admin Shop Pricing & Item Icon Studio */
+.adm-shop-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm-shop-search-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.adm-shop-search {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #d1bfa3;
+  background: #fff;
+  font-size: 0.78rem;
+  min-width: 190px;
+}
+
+.adm-shop-item-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left !important;
+}
+
+.adm-shop-mini-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #f5ebd6;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.adm-shop-icon-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.adm-shop-item-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.adm-shop-item-meta strong {
+  font-size: 0.8rem;
+  color: #2c1d13;
+}
+
+.adm-shop-item-meta small {
+  font-size: 0.68rem;
+  color: #7c624e;
+}
+
+.adm-shop-select {
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #d1bfa3;
+  background: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.adm-shop-price-inp {
+  width: 82px !important;
+}
+
+.adm-orig-hint {
+  font-size: 0.64rem;
+  color: #b45309;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+tr.is-price-modified {
+  background: #fffbeb;
+}
+
+.adm-icon-opt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #faf4e8;
+  border: 1px solid #d9c5a3;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #4a3527;
+  cursor: pointer;
+}
+
+.adm-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.adm-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: #faf4e8;
+  border: 1px solid #e2cdb2;
+  text-align: center;
+}
+
+.adm-icon-preview {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  background: #fffdf8;
+  border: 1px solid #e2cdb2;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+
+.adm-icon-preview.is-greenscreen {
+  background: #00e640;
+  border-color: #15803d;
+}
+
+.adm-icon-preview-img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.adm-icon-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.adm-icon-meta strong {
+  font-size: 0.74rem;
+  color: #2c1d13;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-icon-meta small {
+  font-size: 0.64rem;
+  color: #7c624e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-icon-upload-btn {
+  width: 100%;
+}
+
 @media (max-width: 760px) {
   .sprite-bg-pill span {
     display: none;

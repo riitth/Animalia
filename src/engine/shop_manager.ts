@@ -776,6 +776,91 @@ const BLACK_MARKET_POOL: readonly BlackMarketTemplate[] = [
   })),
 ];
 
+export interface ShopItemPriceOverride {
+  price?: number;
+  currency?: ShopCurrency;
+  baseLimit?: number;
+}
+
+export type ShopPriceOverrideMap = Record<string, ShopItemPriceOverride>;
+
+export const SHOP_PRICE_OVERRIDES_STORAGE_KEY = 'animalia_shop_price_overrides_v1';
+
+let cachedShopPriceOverrides: ShopPriceOverrideMap | null = null;
+
+function sanitizeShopPriceOverrides(raw: unknown): ShopPriceOverrideMap {
+  const out: ShopPriceOverrideMap = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [id, v] of Object.entries(raw as Record<string, any>)) {
+    if (!v || typeof v !== 'object') continue;
+    const entry: ShopItemPriceOverride = {};
+    if (Number.isFinite(Number(v.price)) && Number(v.price) >= 1) {
+      entry.price = Math.round(Math.min(9999999, Number(v.price)));
+    }
+    if (v.currency === 'gold' || v.currency === 'crystals') {
+      entry.currency = v.currency;
+    }
+    if (Number.isFinite(Number(v.baseLimit)) && Number(v.baseLimit) >= 1) {
+      entry.baseLimit = Math.round(Math.min(999, Number(v.baseLimit)));
+    }
+    if (Object.keys(entry).length > 0) {
+      out[id] = entry;
+    }
+  }
+  return out;
+}
+
+export function getShopPriceOverrides(): ShopPriceOverrideMap {
+  if (cachedShopPriceOverrides) return cachedShopPriceOverrides;
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage?.getItem(SHOP_PRICE_OVERRIDES_STORAGE_KEY) : null;
+    if (raw) {
+      cachedShopPriceOverrides = sanitizeShopPriceOverrides(JSON.parse(raw));
+      return cachedShopPriceOverrides;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  cachedShopPriceOverrides = {};
+  return cachedShopPriceOverrides;
+}
+
+export function saveShopPriceOverrides(next: ShopPriceOverrideMap): ShopPriceOverrideMap {
+  const clean = sanitizeShopPriceOverrides(next);
+  cachedShopPriceOverrides = clean;
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage?.setItem(SHOP_PRICE_OVERRIDES_STORAGE_KEY, JSON.stringify(clean));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return clean;
+}
+
+export function resetShopPriceOverrides(): ShopPriceOverrideMap {
+  cachedShopPriceOverrides = {};
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage?.removeItem(SHOP_PRICE_OVERRIDES_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return cachedShopPriceOverrides;
+}
+
+function applyPriceOverride(item: ShopCatalogItem): ShopCatalogItem {
+  const ov = getShopPriceOverrides()[item.id];
+  if (!ov) return item;
+  return {
+    ...item,
+    price: ov.price ?? item.price,
+    currency: ov.currency ?? item.currency,
+    baseLimit: ov.baseLimit ?? item.baseLimit,
+  };
+}
+
 export class ShopManager {
   private static instance: ShopManager;
 
@@ -913,10 +998,8 @@ export class ShopManager {
   /** ดึงสินค้าทั้งหมดในแท็บ supply / premium / bundles */
   public getCatalogForTab(tab: 'supply' | 'premium' | 'bundles', now: Date = new Date()): ShopCatalogItem[] {
     const base = STATIC_SHOP_CATALOG.filter((item) => item.tab === tab);
-    if (tab === 'supply') {
-      return [...base, ...this.getDailyElementStoneItems(now)];
-    }
-    return base;
+    const list = tab === 'supply' ? [...base, ...this.getDailyElementStoneItems(now)] : base;
+    return list.map(applyPriceOverride);
   }
 
   /** คำนวณจำนวนจำกัดสูงสุดจริงของสินค้านั้น (รวมตัวคูณ Shop Rank สำหรับสินค้าทอง) */

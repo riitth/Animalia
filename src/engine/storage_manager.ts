@@ -116,12 +116,93 @@ export const CUSTOM_RESOURCE_ICON_PATHS: Readonly<Record<string, string>> = {
   ins_curriculum_boost: '/assets/icons/resources/research_ins_curriculum_boost.png',
 };
 
+const CUSTOM_ICON_VERSIONS_KEY = 'animalia_custom_icon_versions_v1';
+const CUSTOM_ICON_DATAURLS_KEY = 'animalia_custom_icon_dataurls_v1';
+
+let iconVersionMap: Record<string, number> | null = null;
+let iconDataUrlMap: Record<string, string> | null = null;
+
+function getIconVersionMap(): Record<string, number> {
+  if (iconVersionMap) return iconVersionMap;
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage?.getItem(CUSTOM_ICON_VERSIONS_KEY) : null;
+    iconVersionMap = raw ? JSON.parse(raw) : {};
+  } catch {
+    iconVersionMap = {};
+  }
+  return iconVersionMap!;
+}
+
+function getIconDataUrlMap(): Record<string, string> {
+  if (iconDataUrlMap) return iconDataUrlMap;
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage?.getItem(CUSTOM_ICON_DATAURLS_KEY) : null;
+    iconDataUrlMap = raw ? JSON.parse(raw) : {};
+  } catch {
+    iconDataUrlMap = {};
+  }
+  return iconDataUrlMap!;
+}
+
+/** บันทึกเวอร์ชัน cache-buster หรือ dataURL สำหรับภาพไอเท็ม/เครื่องประดับที่เพิ่งอัปโหลดในหน้า Admin */
+export function registerUpdatedItemIcon(
+  category: 'resources' | 'accessories',
+  iconId: string,
+  fallbackDataUrl?: string
+): void {
+  const key = `${category}:${iconId}`;
+  const vMap = getIconVersionMap();
+  vMap[key] = Date.now();
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage?.setItem(CUSTOM_ICON_VERSIONS_KEY, JSON.stringify(vMap));
+    }
+  } catch {
+    // ignore
+  }
+  if (fallbackDataUrl) {
+    const dMap = getIconDataUrlMap();
+    dMap[key] = fallbackDataUrl;
+    try {
+      if (typeof window !== 'undefined') {
+        window.localStorage?.setItem(CUSTOM_ICON_DATAURLS_KEY, JSON.stringify(dMap));
+      }
+    } catch {
+      // ignore quota errors
+    }
+  } else {
+    const dMap = getIconDataUrlMap();
+    if (dMap[key]) {
+      delete dMap[key];
+      try {
+        if (typeof window !== 'undefined') {
+          window.localStorage?.setItem(CUSTOM_ICON_DATAURLS_KEY, JSON.stringify(dMap));
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
+export function resolveIconWithOverride(category: 'resources' | 'accessories', iconId: string, baseUrl: string): string {
+  const key = `${category}:${iconId}`;
+  const dUrl = getIconDataUrlMap()[key];
+  if (dUrl) return dUrl;
+  const ver = getIconVersionMap()[key];
+  return ver ? `${baseUrl}?v=${ver}` : baseUrl;
+}
+
 /** คืนค่า URL รูปไอคอนของทรัพยากร/วัตถุดิบจาก id (ถ้ามีไฟล์ภาพ) */
 export function getResourceIconUrl(resourceId?: string | null): string | null {
   if (!resourceId) return null;
-  if (CUSTOM_RESOURCE_ICON_PATHS[resourceId]) return CUSTOM_RESOURCE_ICON_PATHS[resourceId];
+  if (CUSTOM_RESOURCE_ICON_PATHS[resourceId]) {
+    const pathUrl = CUSTOM_RESOURCE_ICON_PATHS[resourceId];
+    const fileId = pathUrl.split('/').pop()?.replace(/\.png$/i, '') || resourceId;
+    return resolveIconWithOverride('resources', fileId, pathUrl);
+  }
   if (!CUSTOM_RESOURCE_ICON_IDS.has(resourceId)) return null;
-  return `/assets/icons/resources/${resourceId}.png`;
+  return resolveIconWithOverride('resources', resourceId, `/assets/icons/resources/${resourceId}.png`);
 }
 
 /** เรนเดอร์ HTML รูปไอคอนทรัพยากร PNG พร้อม Fallback เป็น Emoji อัตโนมัติ */

@@ -31,6 +31,23 @@ export type AccessoryRarity = 'B' | 'A' | 'S' | 'SS';
 export function getAccessoryIconUrl(defId?: string | null): string | null {
   if (!defId) return null;
   if (!(defId in ACCESSORY_TEMPLATES)) return null;
+  try {
+    if (typeof window !== 'undefined') {
+      const dRaw = window.localStorage?.getItem('animalia_custom_icon_dataurls_v1');
+      if (dRaw) {
+        const dMap = JSON.parse(dRaw);
+        if (dMap?.[`accessories:${defId}`]) return dMap[`accessories:${defId}`];
+      }
+      const vRaw = window.localStorage?.getItem('animalia_custom_icon_versions_v1');
+      if (vRaw) {
+        const vMap = JSON.parse(vRaw);
+        const ver = vMap?.[`accessories:${defId}`];
+        if (ver) return `/assets/icons/accessories/${defId}.png?v=${ver}`;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
   return `/assets/icons/accessories/${defId}.png`;
 }
 

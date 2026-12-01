@@ -56,6 +56,10 @@ import {
   renderAdminEnhancePanelHtml,
   bindAdminEnhancePanelEvents,
 } from './admin_enhance_panel';
+import {
+  renderAdminShopItemsPanelHtml,
+  bindAdminShopItemsPanelEvents,
+} from './admin_shop_items_panel';
 import { showToast } from './toast';
 
 export type AdminSubTab =
@@ -64,6 +68,7 @@ export type AdminSubTab =
   | 'announcements'
   | 'difficulty'
   | 'enhance_rates'
+  | 'shop_items'
   | 'sprites'
   | 'audio_studio'
   | 'sandbox';
@@ -98,6 +103,7 @@ function loadStoredAdminSubTab(): AdminSubTab {
       saved === 'announcements' ||
       saved === 'difficulty' ||
       saved === 'enhance_rates' ||
+      saved === 'shop_items' ||
       saved === 'sprites' ||
       saved === 'audio_studio' ||
       saved === 'sandbox'
@@ -499,6 +505,8 @@ export function renderAdminViewHtml(): string {
     bodyHtml = renderAdminDifficultyPanelHtml();
   } else if (activeAdminTab === 'enhance_rates') {
     bodyHtml = renderAdminEnhancePanelHtml();
+  } else if (activeAdminTab === 'shop_items') {
+    bodyHtml = renderAdminShopItemsPanelHtml();
   } else if (activeAdminTab === 'sprites') {
     bodyHtml = renderSpriteStudioViewHtml();
   } else if (activeAdminTab === 'audio_studio') {
@@ -568,6 +576,13 @@ export function renderAdminViewHtml(): string {
           data-admin-tab="enhance_rates"
         >
           <span>⚒️ เรทตีบวก</span>
+        </button>
+        <button
+          type="button"
+          class="admin-subnav-btn${activeAdminTab === 'shop_items' ? ' active' : ''}"
+          data-admin-tab="shop_items"
+        >
+          <span>🛒 สินค้า &amp; ไอเท็ม</span>
         </button>
         <button
           type="button"
@@ -729,6 +744,11 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
 
   if (activeAdminTab === 'enhance_rates') {
     bindAdminEnhancePanelEvents(bodyEl, options.onStateChange);
+    return;
+  }
+
+  if (activeAdminTab === 'shop_items') {
+    bindAdminShopItemsPanelEvents(bodyEl, options.onStateChange);
     return;
   }
 
