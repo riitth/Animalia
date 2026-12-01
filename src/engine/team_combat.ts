@@ -195,6 +195,138 @@ export function evaluateEnemyVitals(candidates: TeamFighterState[]): {
   };
 }
 
+export const CONTROLLER_HIGH_HP_RATIO = 0.65;
+
+/** นับจำนวนบัพที่ยังทำงานอยู่บนตัวละคร (ใช้เกณฑ์เดียวกับระบบ Dispel) */
+export function countActiveBuffs(f: TeamFighterState): number {
+  let count = 0;
+  let hasShieldEffect = false;
+  for (const e of f.effects) {
+    const t = e.type;
+    if (
+      t.startsWith('buff_') ||
+      t === 'shield' ||
+      t === 'regen' ||
+      t === 'regen_pct' ||
+      t === 'fire_skin' ||
+      t === 'ice_skin' ||
+      t === 'berserk' ||
+      t === 'counter_stance' ||
+      t === 'yata_mirror' ||
+      t === 'shadow_clone' ||
+      t === 'energy_coat' ||
+      t === 'golden_bell_shield' ||
+      t === 'elemental_ward' ||
+      t === 'iron_body' ||
+      t === 'iron_fortress'
+    ) {
+      count++;
+      if (t === 'shield' || t === 'golden_bell_shield') hasShieldEffect = true;
+    }
+  }
+  if (!hasShieldEffect && f.shield > 0) count++;
+  return count;
+}
+
+function hasHardCcStatus(f: TeamFighterState): boolean {
+  return (
+    hasStatus(f, 'stun') ||
+    hasStatus(f, 'freeze') ||
+    hasStatus(f, 'sleep') ||
+    hasStatus(f, 'stone_curse')
+  );
+}
+
+/** ระบบเลือกเป้าหมายสายป่วน (Controller Disruptor): ค้นหาศัตรูที่มีบัพและเลือดสูง */
+export function evaluateControllerDisruptorTargets(candidates: TeamFighterState[]): {
+  buffedHighHpTarget: TeamFighterState | null;
+  mostBuffedTarget: TeamFighterState | null;
+  highHpTarget: TeamFighterState | null;
+} {
+  if (!candidates.length) {
+    return { buffedHighHpTarget: null, mostBuffedTarget: null, highHpTarget: null };
+  }
+  const metrics = candidates.map(f => ({
+    fighter: f,
+    hpRatio: f.hp / Math.max(1, f.baseStats.maxHp),
+    buffCount: countActiveBuffs(f),
+    isHardCc: hasHardCcStatus(f),
+  }));
+
+  const buffedHighHpList = metrics
+    .filter(m => m.buffCount >= 1 && m.hpRatio >= CONTROLLER_HIGH_HP_RATIO)
+    .sort(
+      (a, b) =>
+        Number(a.isHardCc) - Number(b.isHardCc) ||
+        b.buffCount - a.buffCount ||
+        b.hpRatio - a.hpRatio ||
+        b.fighter.hp - a.fighter.hp
+    );
+
+  const mostBuffedList = metrics
+    .filter(m => m.buffCount >= 1)
+    .sort(
+      (a, b) =>
+        b.buffCount - a.buffCount ||
+        Number(a.isHardCc) - Number(b.isHardCc) ||
+        b.hpRatio - a.hpRatio
+    );
+
+  const highHpList = metrics
+    .filter(m => m.hpRatio >= CONTROLLER_HIGH_HP_RATIO && !m.isHardCc)
+    .sort((a, b) => b.hpRatio - a.hpRatio || b.fighter.hp - a.fighter.hp);
+
+  return {
+    buffedHighHpTarget: buffedHighHpList[0]?.fighter ?? null,
+    mostBuffedTarget: mostBuffedList[0]?.fighter ?? null,
+    highHpTarget: highHpList[0]?.fighter ?? null,
+  };
+}
+
+const CONTROLLER_DISPEL_EFFECTS = new Set(['dispel', 'dispel_and_sp_drain', 'dispel_all_and_blind']);
+const CONTROLLER_CC_EFFECTS = new Set([
+  'stun', 'freeze', 'sleep', 'silence', 'blind', 'slow', 'paralysis', 'root', 'confusion', 'stone_curse',
+]);
+const CONTROLLER_DEBUFF_EFFECTS = new Set([
+  'debuff_atk', 'debuff_def', 'debuff_spd', 'debuff_cri', 'debuff_hit',
+  'vulnerable', 'burn', 'poison', 'bleed', 'curse',
+]);
+
+/** เสริมน้ำหนักสกิลสายป่วน (Dispel / CC / Debuff) ให้ Controller เมื่อเป้าหมายมีบัพหรือเลือดสูง */
+export function computeControllerSkillDisruptMultiplier(
+  caster: TeamFighterState,
+  skill: { effects?: ReadonlyArray<{ type: string }>; targetScope?: string },
+  primaryEnemy: TeamFighterState | undefined,
+  livingEnemies: TeamFighterState[]
+): number {
+  const role = HERO_MAP.get(caster.id)?.role;
+  if (role !== 'Controller') return 1.0;
+
+  const effects = skill.effects ?? [];
+  if (!effects.length) return 1.0;
+
+  const hasDispel = effects.some(e => CONTROLLER_DISPEL_EFFECTS.has(e.type));
+  const hasCc = effects.some(e => CONTROLLER_CC_EFFECTS.has(e.type));
+  const hasDebuff = effects.some(e => CONTROLLER_DEBUFF_EFFECTS.has(e.type));
+  if (!hasDispel && !hasCc && !hasDebuff) return 1.0;
+
+  const checkTargets =
+    skill.targetScope === 'all_enemies'
+      ? livingEnemies
+      : primaryEnemy
+      ? [primaryEnemy]
+      : livingEnemies;
+
+  const hasBuffedTarget = checkTargets.some(t => countActiveBuffs(t) >= 1);
+  const hasHighHpFreeTarget = checkTargets.some(
+    t => t.hp / Math.max(1, t.baseStats.maxHp) >= CONTROLLER_HIGH_HP_RATIO && !hasHardCcStatus(t)
+  );
+
+  if (hasDispel && hasBuffedTarget) return 1.45;
+  if ((hasCc || hasDebuff) && (hasBuffedTarget || hasHighHpFreeTarget)) return 1.25;
+  return 1.0;
+}
+
 /**
  * คำนวณและมอบโบนัส Role Affinity เมื่อวางถูกแถวบนกระดาน 3x3:
  * - Tank อยู่ front: DEF +5%, Block +5%
@@ -218,7 +350,7 @@ export function applyRoleAffinityBonus(f: TeamFighterState): void {
     f.roleAffinityActive = true;
     f.baseStats.def = Math.round(f.baseStats.def * 1.05);
     f.baseStats.block += 5;
-    f.roleAffinityDesc = 'Tank แนวหน้า (DEF +5%, Block +5%)';
+    f.roleAffinityDesc = 'Tank แนวหน้า (DEF +5%, Block +5%, โอกาส 60% รับดาเมจแทนเพื่อน 40% เมื่อ HP > 50%)';
   } else if (role === 'Striker' && row === 'front') {
     f.roleAffinityActive = true;
     f.baseStats.atk = Math.round(f.baseStats.atk * 1.04);
@@ -482,6 +614,7 @@ function applyEffectToTargetCore(
       type.startsWith('buff_') ||
       type === 'shield' ||
       type === 'regen' ||
+      type === 'regen_pct' ||
       type === 'fire_skin' ||
       type === 'ice_skin' ||
       type === 'berserk' ||
@@ -770,7 +903,7 @@ function applyEffectToTargetCore(
   }
 
   if (effect.type === 'dispel_all_and_blind') {
-    const buffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
+    const buffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'regen_pct', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
     target.effects = target.effects.filter(e => !buffTypes.includes(e.type));
     target.shield = 0;
     const blindRes = applyEffectToTarget(target, { type: 'blind', duration: effect.duration ?? 2 }, enableAbilities);
@@ -1117,7 +1250,7 @@ export class TeamBattleSession {
    * 1. Tank (โดยเฉพาะแถวหน้า): ตีแถวหน้าสุดที่ยังมีชีวิต (front -> mid -> back) ทุกกรณี
    * 2. Striker แถวหน้า: ตีแถวหน้าสุด และมีโอกาสโจมตีแถวกลาง (20% พื้นฐาน / จับสัญญาณชีพแถวกลาง: ใกล้ตาย 55%, ดีบัฟเยอะ 40%, ทั้งคู่ 70%)
    * 3. Assassin แถวกลาง: จับสัญญาณชีพศัตรูทุกแถว (ใกล้ตาย 70%, ดีบัฟเยอะ 45%) ก่อนตกไปใช้ backlineChance เดิม
-   * 4. Controller แถวกลาง/หลัง: จับสัญญาณชีพเฉพาะแถวกลาง+หลัง (ใกล้ตาย 55%, ดีบัฟเยอะ 40%, ทั้งคู่ 65%) ก่อนตกไปใช้ backlineChance เดิม
+   * 4. Controller (ตัวป่วน): เล็งศัตรูที่มีบัพ + เลือดสูง (≥65%) เพื่อขัดจังหวะ (มีบัพ+เลือดสูง 75%, มีบัพ 60%, เลือดสูงไม่ติด CC 50%) ก่อนตกไปใช้ล่าธาตุแพ้ทาง/backlineChance เดิม
    * 5. ตำแหน่งและอาชีพอื่น (กลาง/หลัง): ใช้สัดส่วน backlineChance เดิม -> แถวหน้าสุดที่ยังมีชีวิต
    */
   public selectTargets(
@@ -1258,23 +1391,23 @@ export class TeamBattleSession {
       }
     }
 
-    // 4. Controller แถวกลางหรือหลัง: จับสัญญาณชีพเฉพาะแถวกลาง + แถวหลัง -> ล่าธาตุแพ้ทาง (35%)
-    if ((row === 'mid' || row === 'back') && role === 'Controller') {
-      const midBackEnemies = livingEnemies.filter(f => f.pos.row === 'mid' || f.pos.row === 'back');
-      if (midBackEnemies.length > 0) {
-        const vitals = evaluateEnemyVitals(midBackEnemies);
-        if (vitals.bothTarget && Math.random() < 0.65) {
-          this.lastTargetReasonTag = '🔮 [จับสัญญาณชีพ: ปิดฉากกลาง/หลัง]';
-          return [vitals.bothTarget];
-        }
-        if (vitals.lowHpTarget && Math.random() < 0.55) {
-          this.lastTargetReasonTag = '🔮 [จับสัญญาณชีพ: ปิดฉากกลาง/หลัง]';
-          return [vitals.lowHpTarget];
-        }
-        if (vitals.heavyDebuffTarget && Math.random() < 0.40) {
-          this.lastTargetReasonTag = '🔮 [จับสัญญาณชีพ: ซ้ำเติมกลาง/หลัง]';
-          return [vitals.heavyDebuffTarget];
-        }
+    // 4. Controller (ตัวป่วน): เน้นป่วนศัตรูที่มีบัพและเลือดสูง (ทุกแถว) -> ล่าธาตุแพ้ทาง (35%)
+    if (role === 'Controller') {
+      const disruptScale =
+        (row === 'mid' || row === 'back' ? 1.0 : 0.6) *
+        (aiIq <= 1 ? 0.5 : aiIq === 2 ? 0.75 : 1.0);
+      const disrupt = evaluateControllerDisruptorTargets(livingEnemies);
+      if (disrupt.buffedHighHpTarget && Math.random() < 0.75 * disruptScale) {
+        this.lastTargetReasonTag = '🔮 [ป่วนแนวรบ: ขัดตัวบัพเลือดสูง]';
+        return [disrupt.buffedHighHpTarget];
+      }
+      if (disrupt.mostBuffedTarget && Math.random() < 0.60 * disruptScale) {
+        this.lastTargetReasonTag = '🔮 [ป่วนแนวรบ: ล้าง/กดดันตัวมีบัพ]';
+        return [disrupt.mostBuffedTarget];
+      }
+      if (disrupt.highHpTarget && Math.random() < 0.50 * disruptScale) {
+        this.lastTargetReasonTag = '🔮 [ป่วนแนวรบ: คุมตัวเลือดสูง]';
+        return [disrupt.highHpTarget];
       }
       if (iqTargetScale > 0) {
         const weakTarget = findWeakElementTarget(livingEnemies);
@@ -1901,7 +2034,13 @@ export class TeamBattleSession {
             );
           }
         }
-        const rawCombined = rawProcChance * antiWasteMult * stanceMult * natureMult * wandMult;
+        const controllerDisruptMult = computeControllerSkillDisruptMultiplier(
+          f,
+          sk,
+          primaryEnemy,
+          livingEnemies
+        );
+        const rawCombined = rawProcChance * antiWasteMult * stanceMult * natureMult * wandMult * controllerDisruptMult;
         const wandCap = activeWandForSide?.wandId === 'elemental_prism' && wandMult > 1.2 ? 0.75 : 0.68;
         const effectiveChance =
           wandMult > 1.0
@@ -1967,7 +2106,7 @@ export class TeamBattleSession {
           dotDmg += dotBaseHp * skillsData.statusRules.poison.hpLossPctPerTurn * stacks * venomDotMult;
         } else if (ef.type === 'curse') {
           dotDmg += dotBaseHp * skillsData.statusRules.curse.hpLossPctPerTurn * venomDotMult;
-        } else if (ef.type === 'regen') {
+        } else if (ef.type === 'regen' || ef.type === 'regen_pct') {
           regenHeal += dotBaseHp * (ef.value ?? 0.06);
         } else if (ef.type === 'raging_thunder') {
           const enemySquad = f.side === 'A' ? this.squadB : this.squadA;
@@ -2607,7 +2746,7 @@ export class TeamBattleSession {
       }
     }
 
-    this.applyDamageToTarget(def, finalDmg);
+    const coverRes = this.applySingleTargetDamageWithTankCover(def, finalDmg, appliedEffects);
 
     if (this.options.enableAbilities && (att.abilityId === 'glacial_fang_hunt' || att.abilityId === 'duat_soul_eater') && finalDmg > 0 && !hasStatus(att, 'stone_curse')) {
       const ls = Math.round(finalDmg * 0.12);
@@ -2720,6 +2859,31 @@ export class TeamBattleSession {
     const critTag = isCrit ? ' [CRIT!]' : '';
     const elemTag = elemMult > 1 ? ' (ชนะธาตุ ×1.3)' : elemMult < 1 ? ' (แพ้ธาตุ ×0.85)' : '';
 
+    const normalTargetHits: TurnEvent['targetHits'] =
+      coverRes.coverTank && coverRes.tankAbsorbed > 0
+        ? [
+            {
+              targetName: def.name,
+              damage: coverRes.allyDmg,
+              isCrit,
+              isMiss: false,
+              isBlocked: blockRes.isBlocked,
+              isArmorBreak: blockRes.isArmorBreak,
+              elementMult: elemMult,
+            },
+            {
+              targetName: coverRes.coverTank.name,
+              damage: coverRes.tankAbsorbed,
+              isCrit: false,
+              isMiss: false,
+              isBlocked: true,
+              isArmorBreak: false,
+              elementMult: 1,
+              isTankCover: true,
+            },
+          ]
+        : undefined;
+
     this.recordEvent({
       turn: this.round,
       actorSide: att.side,
@@ -2728,6 +2892,7 @@ export class TeamBattleSession {
       actionType: 'normal',
       actionName: 'โจมตีธรรมดา',
       skillElement: att.element,
+      targetHits: normalTargetHits,
       damage: finalDmg,
       healed: 0,
       shieldGained: 0,
@@ -2737,7 +2902,7 @@ export class TeamBattleSession {
       isArmorBreak: blockRes.isArmorBreak,
       elementMult: elemMult,
       appliedEffects,
-      message: `[รอบ ${this.round}] ${att.name} ใช้ [โจมตีธรรมดา] โจมตี ${def.name} ทำดาเมจ ${finalDmg}${critTag}${elemTag} | พักหายใจ +${breathBonus} SP (HP ${def.name}: ${Math.round(def.hp)}/${def.baseStats.maxHp})`,
+      message: `[รอบ ${this.round}] ${att.name} ใช้ [โจมตีธรรมดา] โจมตี ${def.name} ทำดาเมจ ${finalDmg}${critTag}${elemTag}${coverRes.coverTank ? ` (🛡️ ${coverRes.coverTank.name} รับแทน ${coverRes.tankAbsorbed})` : ''} | พักหายใจ +${breathBonus} SP (HP ${def.name}: ${Math.round(def.hp)}/${def.baseStats.maxHp})`,
     });
   }
 
@@ -3098,7 +3263,16 @@ export class TeamBattleSession {
         }
       }
 
-      this.applyDamageToTarget(def, finalDmg);
+      let coverRes: { allyDmg: number; tankAbsorbed: number; coverTank: TeamFighterState | null } = {
+        allyDmg: finalDmg,
+        tankAbsorbed: 0,
+        coverTank: null,
+      };
+      if (scope === 'single_enemy') {
+        coverRes = this.applySingleTargetDamageWithTankCover(def, finalDmg, appliedEffects);
+      } else {
+        this.applyDamageToTarget(def, finalDmg);
+      }
 
       if (this.options.enableSkillEffects && skillLifestealPct > 0 && finalDmg > 0 && !hasStatus(att, 'stone_curse')) {
         const ls = Math.round(finalDmg * skillLifestealPct);
@@ -3245,14 +3419,28 @@ export class TeamBattleSession {
       elemMultSample = elemMult;
       targetHits.push({
         targetName: def.name,
-        damage: finalDmg,
+        damage: coverRes.allyDmg,
         isCrit,
         isMiss: false,
         isBlocked: blockRes.isBlocked,
         isArmorBreak: blockRes.isArmorBreak,
         elementMult: elemMult,
       });
-      hitReports.push(`${def.name} โดนดาเมจ ${finalDmg}${isCrit ? ' [CRIT!]' : ''}${blockRes.isBlocked ? ' [BLOCK]' : ''}`);
+      if (coverRes.coverTank && coverRes.tankAbsorbed > 0) {
+        targetHits.push({
+          targetName: coverRes.coverTank.name,
+          damage: coverRes.tankAbsorbed,
+          isCrit: false,
+          isMiss: false,
+          isBlocked: true,
+          isArmorBreak: false,
+          elementMult: 1,
+          isTankCover: true,
+        });
+      }
+      hitReports.push(
+        `${def.name} โดนดาเมจ ${coverRes.allyDmg}${coverRes.coverTank ? ` (🛡️ ${coverRes.coverTank.name} รับแทน ${coverRes.tankAbsorbed})` : ''}${isCrit ? ' [CRIT!]' : ''}${blockRes.isBlocked ? ' [BLOCK]' : ''}`
+      );
     }
 
     if (this.options.enableAbilities && att.abilityId === 'venomous_bee_hive' && hitLandedCount > 0 && getBeeSwarmCount(att) >= 1) {
@@ -3984,7 +4172,16 @@ export class TeamBattleSession {
           }
         }
 
-        this.applyDamageToTarget(def, finalDmg);
+        let sigCoverRes: { allyDmg: number; tankAbsorbed: number; coverTank: TeamFighterState | null } = {
+          allyDmg: finalDmg,
+          tankAbsorbed: 0,
+          coverTank: null,
+        };
+        if (scope === 'single_enemy') {
+          sigCoverRes = this.applySingleTargetDamageWithTankCover(def, finalDmg, appliedEffects);
+        } else {
+          this.applyDamageToTarget(def, finalDmg);
+        }
 
         if (this.options.enableAbilities && att.abilityId === 'glacial_fang_hunt' && finalDmg > 0 && !hasStatus(att, 'stone_curse')) {
           const ls = Math.round(finalDmg * 0.12);
@@ -4099,14 +4296,28 @@ export class TeamBattleSession {
         elemMultSample = elemMult;
         targetHits.push({
           targetName: def.name,
-          damage: finalDmg,
+          damage: sigCoverRes.allyDmg,
           isCrit,
           isMiss: false,
           isBlocked: blockRes.isBlocked,
           isArmorBreak: blockRes.isArmorBreak,
           elementMult: elemMult,
         });
-        hitReports.push(`${def.name} -${finalDmg} HP${isCrit ? ' [CRIT!]' : ''}${blockRes.isBlocked ? ' [BLOCK]' : ''}`);
+        if (sigCoverRes.coverTank && sigCoverRes.tankAbsorbed > 0) {
+          targetHits.push({
+            targetName: sigCoverRes.coverTank.name,
+            damage: sigCoverRes.tankAbsorbed,
+            isCrit: false,
+            isMiss: false,
+            isBlocked: true,
+            isArmorBreak: false,
+            elementMult: 1,
+            isTankCover: true,
+          });
+        }
+        hitReports.push(
+          `${def.name} -${sigCoverRes.allyDmg} HP${sigCoverRes.coverTank ? ` (🛡️ ${sigCoverRes.coverTank.name} รับแทน ${sigCoverRes.tankAbsorbed})` : ''}${isCrit ? ' [CRIT!]' : ''}${blockRes.isBlocked ? ' [BLOCK]' : ''}`
+        );
 
         // เอฟเฟกต์ดีบัฟจากข้อมูล signatureEffect พื้นฐาน (เช่น owl ตาบอด 100%, rat ติดพิษ ฯลฯ)
         if (heroMeta?.signatureEffect) {
@@ -4765,6 +4976,62 @@ export class TeamBattleSession {
     }
 
     return { finalDmg };
+  }
+
+  /**
+   * ค้นหา Tank แนวหน้าที่มีชีวิต (HP > 50%) และไม่ติดสถานะ CC รุนแรง เพื่อช่วยแบ่งรับดาเมจแทนพันธมิตรที่ไม่ใช่ Tank
+   */
+  private findFrontlineCoverTank(defender: TeamFighterState): TeamFighterState | null {
+    const defRole = HERO_MAP.get(defender.id)?.role ?? (defender as { role?: string }).role;
+    if (defRole === 'Tank') return null;
+
+    const livingAllies = this.getLivingFighters(this.getLivingSquad(defender.side));
+    const candidates = livingAllies.filter(f => {
+      if (f === defender || f.hp <= 0) return false;
+      if (f.hp / Math.max(1, f.baseStats.maxHp) <= 0.50) return false;
+      const role = HERO_MAP.get(f.id)?.role ?? (f as { role?: string }).role;
+      if (role !== 'Tank') return false;
+      if (f.pos?.row !== 'front') return false;
+      if (
+        hasStatus(f, 'stun') ||
+        hasStatus(f, 'freeze') ||
+        hasStatus(f, 'sleep') ||
+        hasStatus(f, 'stone_curse') ||
+        hasStatus(f, 'root')
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (candidates.length === 0) return null;
+    candidates.sort((a, b) => b.hp - a.hp);
+    return candidates[0];
+  }
+
+  /**
+   * ใช้กับการโจมตีเดี่ยว (Single-Target): หากมี Tank ยืนแถวหน้า จะมีโอกาส 60% ช่วยรับดาเมจแทน 40%
+   * (เช่น ดาเมจ 100 -> เป้าหมายรับ 60, Tank รับ 40)
+   */
+  private applySingleTargetDamageWithTankCover(
+    def: TeamFighterState,
+    finalDmg: number,
+    appliedEffects: string[]
+  ): { allyDmg: number; tankAbsorbed: number; coverTank: TeamFighterState | null } {
+    if (!Number.isFinite(finalDmg) || finalDmg <= 0) {
+      return { allyDmg: 0, tankAbsorbed: 0, coverTank: null };
+    }
+    const coverTank = finalDmg > 1 ? this.findFrontlineCoverTank(def) : null;
+    if (!coverTank || Math.random() >= 0.60) {
+      this.applyDamageToTarget(def, finalDmg);
+      return { allyDmg: finalDmg, tankAbsorbed: 0, coverTank: null };
+    }
+    const tankAbsorbed = Math.max(1, Math.round(finalDmg * 0.40));
+    const allyShare = Math.max(0, finalDmg - tankAbsorbed);
+    this.applyDamageToTarget(def, allyShare);
+    this.applyDamageToTarget(coverTank, tankAbsorbed);
+    appliedEffects.push(`🛡️ ${coverTank.name} กางโล่รับดาเมจแทน ${def.name} (${tankAbsorbed} ดาเมจ)`);
+    return { allyDmg: allyShare, tankAbsorbed, coverTank };
   }
 
   private applyDamageToTarget(target: TeamFighterState, damage: number) {

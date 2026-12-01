@@ -3398,7 +3398,7 @@ function updateArenaUI() {
   const currentActingFighterId = currentActiveFighterId || activeHero?.id;
 
   // Timeline ribbon
-  const timelineRibbon = document.getElementById('turn-order-timeline-ribbon');
+  const timelineRibbon = document.getElementById('turn-order-timeline-bar');
   if (timelineRibbon) {
     const timelineItems = computeTurnOrderTimeline([...party, ...enemies], currentActingFighterId);
     timelineRibbon.outerHTML = renderTurnOrderTimelineHtml(timelineItems, currentActingFighterId);
@@ -3571,7 +3571,7 @@ function updateArena2v2UI() {
   const currentActingFighterId = currentActiveFighterId || activeHero?.id;
 
   // Timeline ribbon
-  const timelineRibbon = document.getElementById('turn-order-timeline-ribbon');
+  const timelineRibbon = document.getElementById('turn-order-timeline-bar');
   if (timelineRibbon) {
     const timelineItems = computeTurnOrderTimeline([...party, ...enemies], currentActingFighterId);
     timelineRibbon.outerHTML = renderTurnOrderTimelineHtml(timelineItems, currentActingFighterId);
@@ -4434,6 +4434,9 @@ async function animateTurnEvent(ev: TurnEvent) {
               h.isArmorBreak ?? Boolean(ev.isArmorBreak),
               idx === 0,
             );
+            if (h.isTankCover && h.damage > 0 && targetBox) {
+              spawnFloatingText(defSide, '🛡️ รับแทน!', 'float-shield', targetBox);
+            }
           });
           return;
         }
@@ -5044,11 +5047,11 @@ async function animateTurnEvent(ev: TurnEvent) {
           const colonIdx = effText.indexOf(':');
           const bodyText = colonIdx >= 0 ? effText.slice(colonIdx + 1).trim() : effText;
           const parts = bodyText
-            .split(/(?:,|&| และ | พร้อม)/)
+            .split(/(?:,|&|·| และ | พร้อม)/)
             .map(s => s.trim())
             .filter(Boolean);
 
-          const negativePartRe = /(สตัน|แช่แข็ง|เผาไหม้|พิษ|สโลว์|ตาบอด|สับสน|เลือดไหล|ยั่วยุ|หลับ|ใบ้|เปราะบาง|กลายเป็นหิน|ตรึงร่าง|อัมพาต|คำสาป|ลด\s*(?:ATK|DEF|SPD|CRI|HIT|เกจ)|ตัด\s*(?:SP|เกจ)|เผา\s*SP|ดูด\s*SP|สลาย(?:บัฟ|\s*\d+\s*บัฟ)|ลบล้างบัฟ|ล้าง\s*\d+\s*บัฟ|ทำลายเกราะ)/;
+          const negativePartRe = /(สตัน|แช่แข็ง|เผาไหม้|พิษ|สโลว์|ตาบอด|สับสน|เลือดไหล|ยั่วยุ|หลับ|ใบ้|เปราะบาง|กลายเป็นหิน|ตรึงร่าง|อัมพาต|คำสาป|ก่อกวน|ลด\s*(?:ATK|DEF|SPD|CRI|HIT|เกจ)|ตัด\s*(?:SP|เกจ)|เผา\s*SP|ดูด\s*SP|สูบ\s*[^+]*-\d+\s*SP|-\d+\s*SP|สลาย(?:บัฟ|\s*\d+\s*บัฟ)|ลบล้างบัฟ|ล้าง\s*\d+\s*บัฟ|ทำลายเกราะ)/;
           const positivePartRe = /(ฮีล|บัฟ\s|เกราะ|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|ฟื้นฟู|ฟื้น\s*\+|ดูดเลือด|สูบเลือด|\+\d+\s*SP|อัญเชิญ|ฝูงมด|ฝูงผึ้ง|ขโมยเกจ)/;
 
           const remainingDebuffParts: string[] = [];

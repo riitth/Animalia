@@ -285,7 +285,7 @@ async function runBattleUIStateTests() {
   assert(layoutHtml.includes('class="mmorpg-battle-container'), 'มี Container หลัก mmorpg-battle-container');
   assert(layoutHtml.includes('class="battle-top-hud"'), 'มี Area 1: Top HUD');
   assert(layoutHtml.includes('class="turn-order-timeline-bar"'), 'มี Turn Order Timeline Bar');
-  assert(layoutHtml.includes('class="party-status-panel'), 'มี Area 2: Party Status Panel');
+  assert(!layoutHtml.includes('class="party-status-panel'), 'นำ Area 2: Party Status Panel ออกจากเลย์เอาต์ฉากต่อสู้แล้ว');
   assert(layoutHtml.includes('class="battle-arena-stage"'), 'มี Area 3: Center Battle Arena');
   assert(!layoutHtml.includes('class="target-info-panel-box'), 'ตัดระบบเล็งศัตรู Area 4 ออกตามคำสั่ง Game Director');
   assert(layoutHtml.includes('class="combat-log-panel-box'), 'มี Area 5A: Combat Log Panel พร้อมแท็บ');

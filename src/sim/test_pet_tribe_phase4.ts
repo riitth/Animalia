@@ -176,7 +176,7 @@ const battleHtml = renderBattleViewHtml(
 );
 assert(battleHtml.includes('arena-resonance-hud'), 'Battle View 2v2 แสดง .arena-resonance-hud');
 assert(battleHtml.includes('arena-res-pill side-a') && battleHtml.includes('arena-res-pill side-b'), 'Battle View 2v2 แสดงสถานะพ้องเผ่าทั้งสองฝั่ง');
-assert(battleHtml.includes('card-tribe-badge') && battleHtml.includes('unit-overhead-tribe-badge'), 'Battle View แสดงป้ายเผ่าบนการ์ดปาร์ตี้และด้านขวาหลอด HP/SP ของตัวละครในสนาม');
+assert(battleHtml.includes('card-tribe-badge') && !battleHtml.includes('unit-overhead-tribe-badge'), 'Battle View แสดงป้ายเผ่าบนการ์ดปาร์ตี้ และซ่อนป้ายเผ่าเหนือหัวตัวละครในสนามแล้ว');
 assert(!battleHtml.includes('unit-footer-tag'), 'Battle View ลบป้ายชื่อและไอคอนเผ่าด้านล่างตัวละครออกเรียบร้อย');
 const targetHtml = renderTargetInfoPanelHtml(d2.enemies[0], d2.party[0], bState);
 assert(targetHtml.includes('pet-tribe-badge tribe-insect'), 'Target Info Panel แสดงป้ายเผ่าของเป้าหมายศัตรู');

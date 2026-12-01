@@ -13,7 +13,7 @@
  * - Tabbed Combat Log (แท็บ Battle / System / Loot)
  */
 
-import { getElementMultiplier, type ElementId, type Rarity, type ActiveEffect, type TurnEvent, type FighterSnapshot, type TeamSnapshot, type BattleSession } from '../engine/combat';
+import { getElementMultiplier, getEffectiveStats, type FighterState, type ElementId, type Rarity, type ActiveEffect, type TurnEvent, type FighterSnapshot, type TeamSnapshot, type BattleSession } from '../engine/combat';
 import { getWandDef, renderWandIconHtml, type ActiveWandBattleState } from '../engine/wand_manager';
 import type { TeamBattleSession, TeamFighterState, TeamSquadState, GridRow, GridCoord } from '../engine/team_combat';
 import heroesData from '../data/heroes.json';
@@ -92,6 +92,8 @@ export interface BattleFighterViewData {
   roleAffinityActive?: boolean;
   roleAffinityDesc?: string;
   effectiveSpd: number;
+  baseSpd?: number;
+  spdDelta?: number;
 }
 
 export interface BattleTimelineItem {
@@ -102,6 +104,8 @@ export interface BattleTimelineItem {
   role: string;
   side: CombatSide;
   effectiveSpd: number;
+  baseSpd?: number;
+  spdDelta?: number;
   isActiveTurn: boolean;
   isKo: boolean;
   hpPct: number;
@@ -334,6 +338,29 @@ export function clampDisplayHp(hp: number): number {
 }
 
 /**
+ * คำนวณค่า SPD จริง ณ ขณะนั้น (รวมผลบัฟ/ดีบัฟความเร็ว เช่น buff_spd, debuff_spd, slow, paralysis, berserk, ice_skin, iron_body)
+ */
+function computeLiveFighterSpd(
+  f: any,
+  effects: ActiveEffect[]
+): { effectiveSpd: number; baseSpd: number; spdDelta: number } {
+  if (!f || !f.baseStats) {
+    return { effectiveSpd: 50, baseSpd: 50, spdDelta: 0 };
+  }
+  const baseSpd = Math.round(
+    getEffectiveStats({ ...f, effects: [] } as FighterState, true).spd || f.baseStats.spd || 50
+  );
+  const effectiveSpd = Math.round(
+    getEffectiveStats({ ...f, effects: effects || [] } as FighterState, true).spd || baseSpd
+  );
+  return {
+    effectiveSpd,
+    baseSpd,
+    spdDelta: effectiveSpd - baseSpd,
+  };
+}
+
+/**
  * แปลงข้อมูลการต่อสู้ 1v1 (Main + Backup) เข้าสู่โครงสร้าง BattleFighterViewData
  */
 export function adapt1v1BattleData(
@@ -366,7 +393,6 @@ export function adapt1v1BattleData(
     snapF?: FighterSnapshot
   ): BattleFighterViewData => {
     const meta = HERO_AND_ENEMY_MAP.get(f.id);
-    const effSpd = f.baseStats ? Math.round(f.baseStats.spd || 50) : 50;
     const rawHp = snapF !== undefined ? snapF.hp : f.hp;
     const hp = Math.max(0, Number.isFinite(rawHp) ? rawHp : 0);
     const maxHp = snapF !== undefined ? snapF.maxHp : (f.maxHp || f.baseStats?.maxHp || 100);
@@ -375,6 +401,7 @@ export function adapt1v1BattleData(
     const shield = snapF !== undefined ? snapF.shield : (f.shield || 0);
     const gauge = snapF !== undefined ? snapF.gauge : (f.gauge || 0);
     const effects = snapF !== undefined ? snapF.effects : (f.effects || []);
+    const { effectiveSpd: effSpd, baseSpd, spdDelta } = computeLiveFighterSpd(f, effects);
     return {
       id: f.id,
       name: f.name,
@@ -403,6 +430,8 @@ export function adapt1v1BattleData(
       isBackup,
       side,
       effectiveSpd: effSpd,
+      baseSpd,
+      spdDelta,
       pos: side === 'A' ? (isBackup ? { row: 'back', col: 1 } : { row: 'front', col: 1 }) : (isBackup ? { row: 'back', col: 1 } : { row: 'front', col: 1 }),
     };
   };
@@ -432,7 +461,6 @@ export function adapt2v2BattleData(
 } {
   const mapTeamFighter = (tf: TeamFighterState, side: CombatSide, snapF?: FighterSnapshot): BattleFighterViewData => {
     const meta = HERO_AND_ENEMY_MAP.get(tf.id);
-    const effSpd = tf.baseStats ? Math.round(tf.baseStats.spd || 50) : 50;
     const rawHp = snapF !== undefined ? snapF.hp : tf.hp;
     const hp = Math.max(0, Number.isFinite(rawHp) ? rawHp : 0);
     const maxHp = snapF !== undefined ? snapF.maxHp : (tf.baseStats?.maxHp || 100);
@@ -441,6 +469,7 @@ export function adapt2v2BattleData(
     const shield = snapF !== undefined ? snapF.shield : (tf.shield || 0);
     const gauge = snapF !== undefined ? snapF.gauge : (tf.gauge || 0);
     const effects = snapF !== undefined ? snapF.effects : (tf.effects || []);
+    const { effectiveSpd: effSpd, baseSpd, spdDelta } = computeLiveFighterSpd(tf, effects);
     return {
       id: tf.id,
       name: tf.name,
@@ -472,6 +501,8 @@ export function adapt2v2BattleData(
       roleAffinityActive: tf.roleAffinityActive,
       roleAffinityDesc: tf.roleAffinityDesc,
       effectiveSpd: effSpd,
+      baseSpd,
+      spdDelta,
     };
   };
 
@@ -668,6 +699,8 @@ export function computeTurnOrderTimeline(
       role: f.role,
       side: f.side,
       effectiveSpd: f.effectiveSpd,
+      baseSpd: f.baseSpd,
+      spdDelta: f.spdDelta ?? 0,
       isActiveTurn,
       isKo: f.isKo,
       hpPct,
@@ -857,15 +890,23 @@ export function renderTurnOrderTimelineHtml(
       const spriteSet = getPetSpriteSet(item.id);
       const isActive = activeFighterId ? item.id === activeFighterId : item.isActiveTurn;
       const hpColor = item.hpPct > 50 ? '#66bb6a' : item.hpPct > 20 ? '#ffa726' : '#ef5350';
+      const spdDelta = item.spdDelta ?? 0;
+      const spdModClass = spdDelta > 0 ? 'spd-up' : spdDelta < 0 ? 'spd-down' : '';
+      const spdDeltaTag = spdDelta !== 0 ? ` (${spdDelta > 0 ? `+${spdDelta}` : spdDelta})` : '';
+      const spdModPillHtml = spdDelta > 0
+        ? `<span class="t-badge-spd-mod up" title="ความเร็วเพิ่มขึ้น +${spdDelta}">▲</span>`
+        : spdDelta < 0
+        ? `<span class="t-badge-spd-mod down" title="ความเร็วลดลง ${spdDelta}">▼</span>`
+        : '';
 
       return `
         <div 
-          class="timeline-fighter-badge ${sideClass} ${isActive ? 'active-turn' : ''} ${item.isKo ? 'is-ko' : ''}"
+          class="timeline-fighter-badge ${sideClass} ${isActive ? 'active-turn' : ''} ${item.isKo ? 'is-ko' : ''} ${spdModClass}"
           data-fighter-id="${item.id}"
           data-side="${item.side}"
           role="button"
           tabindex="0"
-          title="${item.name} (${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) • SPD ${item.effectiveSpd} • HP ${item.hpPct}%"
+          title="${item.name} (${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) • SPD ${item.effectiveSpd}${spdDeltaTag} • HP ${item.hpPct}%"
         >
           <div class="t-badge-order-num">#${idx + 1}</div>
           <div class="t-badge-avatar-wrap ${spriteSet ? 'has-pixel-sprite' : ''}">
@@ -880,7 +921,8 @@ export function renderTurnOrderTimelineHtml(
               <span class="t-badge-side-tag ${sideClass}">${isPlayer ? 'เรา' : 'ศัตรู'}</span>
             </div>
             <div class="t-badge-stats-row">
-              <span class="t-badge-spd" title="ความเร็ว SPD">⚡${item.effectiveSpd}</span>
+              ${spdModPillHtml}
+              <span class="t-badge-spd" title="ความเร็ว SPD">⚡${item.effectiveSpd}${spdDeltaTag}</span>
               <div class="t-badge-hp-mini-bar" title="HP: ${item.hpPct}%">
                 <div class="t-badge-hp-fill" style="width: ${item.hpPct}%; background-color: ${hpColor};"></div>
               </div>
@@ -1294,8 +1336,9 @@ export function formatStatusEffectBadge(ef: ActiveEffect): FormattedStatusEffect
       };
     }
     case 'regen':
+    case 'regen_pct':
       return {
-        type: 'regen',
+        type: ef.type,
         name: 'ฟื้นฟู',
         icon: '💚',
         text: `💚 ฟื้นฟู ${dur}T`,
@@ -2178,10 +2221,6 @@ export function renderArenaUnitHtml(
               <div class="overhead-sp-fill" style="width: ${spPct}%;"></div>
             </div>
           </div>
-          ${(() => {
-            const ti = getTribeInfo(f.tribe);
-            return `<span class="unit-tribe-mini-badge unit-overhead-tribe-badge tribe-${ti.tribe}" title="${ti.name}: ${ti.resonanceDesc}">${ti.icon}</span>`;
-          })()}
         </div>
         <div class="unit-overhead-hp-text">
           <span class="hp-icon">❤️</span><span class="hp-val">${isTitanBoss ? '∞' : clampDisplayHp(f.hp)}</span><span class="hp-slash">/</span><span class="hp-max">${isTitanBoss ? '∞' : clampDisplayHp(f.maxHp)}</span>
@@ -3813,7 +3852,6 @@ export function renderBattleViewHtml(config: BattleLayoutConfig, state: BattleVi
   const topHudHtml = renderBattleTopHudHtml(topHudConfig, state);
   const timelineItems = computeTurnOrderTimeline([...party, ...enemies], activeFighterId);
   const timelineHtml = renderTurnOrderTimelineHtml(timelineItems, activeFighterId);
-  const partyPanelHtml = renderPartyStatusPanelHtml(party, state);
   const arenaHtml = renderBattleArenaHtml(
     {
       mode: mode || '1v1_tag',
@@ -3875,11 +3913,8 @@ export function renderBattleViewHtml(config: BattleLayoutConfig, state: BattleVi
       <!-- TURN ORDER TIMELINE RIBBON -->
       ${timelineHtml}
 
-      <!-- MAIN 3-COLUMN ARENA STAGE (AREA 2, 3, 4 + 5A) -->
+      <!-- MAIN 2-COLUMN ARENA STAGE (AREA 3 + 5A) -->
       <div class="battle-main-stage-layout">
-        <!-- AREA 2: PARTY STATUS PANEL (LEFT) -->
-        ${partyPanelHtml}
-
         <!-- AREA 3: BATTLE ARENA (CENTER MAIN STAGE) -->
         ${arenaHtml}
 

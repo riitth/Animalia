@@ -138,113 +138,67 @@ export function renderElementsViewHtml(selectedElemId = 'fire'): string {
       <!-- Top Title & Overview Banner -->
       <div class="elem-top-banner">
         <div class="elem-title-group">
-          <h2>☯️ ข้อมูลตารางธาตุ & กลยุทธ์การแพ้ชนะ (Elemental Guide)</h2>
+          <h2>☯️ ตารางธาตุ &amp; การแพ้ชนะ</h2>
           <p class="elem-subtitle">
-            ศึกษาความสัมพันธ์ของทั้ง 12 ธาตุ (สมดุล ชนะ 3 / แพ้ 3 ครบทุกธาตุ) ตัวคูณความเสียหาย และระบบสกิลเพื่อชิงความได้เปรียบในสมรภูมิ
+            สมดุล 12 ธาตุ (ชนะ 3 / แพ้ 3 ครบทุกธาตุ) • คลิกช่องหรือชื่อธาตุในตารางเพื่อดูรายละเอียด
           </p>
         </div>
         <div class="elem-badge-counter">
-          <span>🌟 12 ธาตุธรรมชาติ</span> • <span>6 สายวิชาไร้ธาตุ</span>
+          <span>🌟 12 ธาตุ</span> • <span>🥋 6 วิชาไร้ธาตุ</span>
         </div>
       </div>
 
-      <!-- Core Multipliers Overview Cards -->
+      <!-- Core Multipliers Compact Strip -->
       <div class="elem-rules-overview">
         <div class="rule-card advantage">
           <div class="rule-icon-circle">🟢</div>
           <div class="rule-content">
-            <div class="rule-val">×1.30 <small>(+30%)</small></div>
-            <div class="rule-title">ชนะธาตุ (Advantage)</div>
-            <p class="rule-desc">เมื่อโจมตีใส่ธาตุที่ตนเองได้เปรียบ สร้างดาเมจแรงขึ้น 30% และรับดาเมจลดลงเหลือ ×0.85</p>
+            <div class="rule-head"><span class="rule-title">ชนะธาตุ</span> <span class="rule-val">×1.30</span></div>
+            <p class="rule-desc">ตีแรง +30% • รับดาเมจ ×0.85</p>
           </div>
         </div>
 
         <div class="rule-card disadvantage">
           <div class="rule-icon-circle">🔴</div>
           <div class="rule-content">
-            <div class="rule-val">×0.85 <small>(-15%)</small></div>
-            <div class="rule-title">เสียเปรียบธาตุ (Disadvantage)</div>
-            <p class="rule-desc">เมื่อโจมตีใส่ธาตุที่แพ้ทาง ดาเมจลดลง 15% และรับดาเมจแรงขึ้น ×1.30 (แนะนำสลับตัวสำรอง)</p>
+            <div class="rule-head"><span class="rule-title">แพ้ธาตุ</span> <span class="rule-val">×0.85</span></div>
+            <p class="rule-desc">ตีเบา -15% • โดนแรง ×1.30</p>
           </div>
         </div>
 
         <div class="rule-card same-affinity">
           <div class="rule-icon-circle">🌟</div>
           <div class="rule-content">
-            <div class="rule-val">+20% <small>DMG & Proc</small></div>
-            <div class="rule-title">โบนัสสกิลตรงธาตุ (Affinity)</div>
-            <p class="rule-desc">ติดตั้งสกิลที่มีธาตุตรงกับสัตว์เลี้ยง เพิ่มดาเมจสกิล +20% และเพิ่มโอกาสออกท่า ×1.20</p>
+            <div class="rule-head"><span class="rule-title">สกิลตรงธาตุ</span> <span class="rule-val">+20%</span></div>
+            <p class="rule-desc">ดาเมจ +20% • ออกท่า ×1.20</p>
           </div>
         </div>
 
         <div class="rule-card neutral-art">
           <div class="rule-icon-circle">🥋</div>
           <div class="rule-content">
-            <div class="rule-val">×1.00 <small>ทุกธาตุ</small></div>
-            <div class="rule-title">สายวิชาไร้ธาตุ (Neutral Arts)</div>
-            <p class="rule-desc">5 สายวิชาไม่ได้รับผลกระทบจากความเสียเปรียบธาตุ เหมาะสำหรับอุดจุดอ่อนตัวละคร</p>
+            <div class="rule-head"><span class="rule-title">วิชาไร้ธาตุ</span> <span class="rule-val">×1.00</span></div>
+            <p class="rule-desc">6 สายวิชา ไม่แพ้ทางธาตุใดๆ</p>
           </div>
         </div>
       </div>
 
-      <!-- Interactive 1v1 Matchup Calculator -->
-      <section class="elem-calculator-card">
-        <div class="section-title-row">
-          <h4>🎯 เครื่องมือจำลองเปรียบเทียบธาตุ 1v1 (Interactive Matchup Simulator)</h4>
-          <span class="section-hint">เลือกธาตุฝ่ายเราและธาตุคู่ต่อสู้เพื่อดูผลลัพธ์ทันที</span>
-        </div>
-
-        <div class="calc-interface-row">
-          <!-- Attacker (Us) -->
-          <div class="calc-side-box">
-            <span class="side-tag attacker">🐾 ธาตุฝ่ายเรา (My Hero):</span>
-            <select class="elem-calc-select" id="calc-select-att">
-              ${ALL_ELEMENTS.map(e => `
-                <option value="${e.id}" ${e.id === activeElem.id ? 'selected' : ''}>
-                  ${e.icon} ธาตุ${e.name} (${e.id})
-                </option>
-              `).join('')}
-              <option value="neutral">⚪ ไร้ธาตุ (Neutral Arts)</option>
-            </select>
-          </div>
-
-          <div class="calc-vs-badge">VS</div>
-
-          <!-- Defender (Opponent) -->
-          <div class="calc-side-box">
-            <span class="side-tag defender">👾 ธาตุคู่ต่อสู้ (Opponent):</span>
-            <select class="elem-calc-select" id="calc-select-def">
-              ${ALL_ELEMENTS.map(e => {
-                const isSelected = activeElem.strongAgainst.includes(e.id);
-                return `
-                  <option value="${e.id}" ${isSelected ? 'selected' : ''}>
-                    ${e.icon} ธาตุ${e.name} (${e.id})
-                  </option>
-                `;
-              }).join('')}
-              <option value="neutral">⚪ ไร้ธาตุ (Neutral Arts)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Realtime Result Display -->
-        <div class="calc-result-box" id="calc-matchup-result">
-          <!-- Populated by JS -->
-        </div>
-      </section>
-
       <!-- 12x12 Elemental Matchup Matrix Table -->
       <section class="elem-matrix-card">
         <div class="section-title-row">
-          <h4>📊 ตารางความสัมพันธ์ธาตุ 12×12 (Full Elemental Matrix)</h4>
-          <span class="section-hint">แถวแนวนอน = ผู้โจมตี ⚔️ | คอลัมน์แนวตั้ง = ผู้ป้องกัน 🛡️</span>
+          <h4>📊 ตารางแพ้ชนะ 12×12</h4>
+          <div class="matrix-legend">
+            <span class="leg-adv">▲ 1.3 ชนะธาตุ</span>
+            <span class="leg-disadv">▼ 0.85 แพ้ธาตุ</span>
+            <span class="leg-neu">· สมดุล 1.0</span>
+          </div>
         </div>
 
         <div class="matrix-table-wrap">
           <table class="matrix-table" id="matrix-interactive-table">
             <thead>
               <tr>
-                <th class="matrix-corner-th">โจมตี ➔<br>ป้องกัน ⬇️</th>
+                <th class="matrix-corner-th">ตี ➔ / กัน ⬇</th>
                 ${ALL_ELEMENTS.map(e => `
                   <th class="matrix-def-th" data-elem-id="${e.id}" title="ผู้ป้องกัน: ${e.name}">
                     <span class="m-th-icon">${e.icon}</span>
@@ -263,17 +217,17 @@ export function renderElementsViewHtml(selectedElemId = 'fire'): string {
                   ${ALL_ELEMENTS.map(def => {
                     const matchup = getElementMatchup(att.id, def.id);
                     let cellClass = 'cell-neutral';
-                    let cellText = '1.0';
+                    let cellText = '·';
 
                     if (matchup.relation === 'advantage') {
                       cellClass = 'cell-adv';
-                      cellText = '🟢 ×1.3';
+                      cellText = '▲1.3';
                     } else if (matchup.relation === 'disadvantage') {
                       cellClass = 'cell-disadv';
-                      cellText = '🔴 ×0.85';
+                      cellText = '▼0.85';
                     } else if (matchup.relation === 'same') {
                       cellClass = 'cell-same';
-                      cellText = '⚪ 1.0';
+                      cellText = '—';
                     }
 
                     return `
@@ -292,21 +246,64 @@ export function renderElementsViewHtml(selectedElemId = 'fire'): string {
             </tbody>
           </table>
         </div>
-        <div class="matrix-legend">
-          <span><span class="legend-dot green"></span> 🟢 ชนะธาตุ (ดาเมจ ×1.30)</span>
-          <span><span class="legend-dot red"></span> 🔴 แพ้ธาตุ (ดาเมจ ×0.85)</span>
-          <span><span class="legend-dot gray"></span> ⚪ สมดุล/ธาตุเดียวกัน (ดาเมจ ×1.00)</span>
+      </section>
+
+      <!-- Interactive 1v1 Matchup Calculator -->
+      <section class="elem-calculator-card">
+        <div class="section-title-row">
+          <h4>🎯 จำลองเทียบธาตุ 1v1</h4>
+          <span class="section-hint">เลือกธาตุฝ่ายเราและคู่ต่อสู้เพื่อดูตัวคูณทันที</span>
+        </div>
+
+        <div class="calc-compact-grid">
+          <div class="calc-interface-row">
+            <!-- Attacker (Us) -->
+            <div class="calc-side-box">
+              <span class="side-tag attacker">🐾 ฝ่ายเรา</span>
+              <select class="elem-calc-select" id="calc-select-att">
+                ${ALL_ELEMENTS.map(e => `
+                  <option value="${e.id}" ${e.id === activeElem.id ? 'selected' : ''}>
+                    ${e.icon} ${e.name}
+                  </option>
+                `).join('')}
+                <option value="neutral">⚪ ไร้ธาตุ</option>
+              </select>
+            </div>
+
+            <div class="calc-vs-badge">VS</div>
+
+            <!-- Defender (Opponent) -->
+            <div class="calc-side-box">
+              <span class="side-tag defender">👾 คู่ต่อสู้</span>
+              <select class="elem-calc-select" id="calc-select-def">
+                ${ALL_ELEMENTS.map(e => {
+                  const isSelected = activeElem.strongAgainst.includes(e.id);
+                  return `
+                    <option value="${e.id}" ${isSelected ? 'selected' : ''}>
+                      ${e.icon} ${e.name}
+                    </option>
+                  `;
+                }).join('')}
+                <option value="neutral">⚪ ไร้ธาตุ</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Realtime Result Display -->
+          <div class="calc-result-box" id="calc-matchup-result">
+            <!-- Populated by JS -->
+          </div>
         </div>
       </section>
 
-      <!-- 11 Elements Deep Dive Explorer -->
+      <!-- 12 Elements Deep Dive Explorer -->
       <section class="elem-explorer-card">
         <div class="section-title-row">
-          <h4>🔍 เจาะลึกธาตุประจำตัว (Element Inspector)</h4>
-          <span class="section-hint">คลิกเลือกธาตุเพื่อดูรายละเอียดและสัตว์เลี้ยงในสังกัด</span>
+          <h4>🔍 เจาะลึกธาตุ</h4>
+          <span class="section-hint">คลิกเลือกธาตุเพื่อดูคู่แพ้ชนะและตัวเด่น</span>
         </div>
 
-        <!-- Horizontal Element Filter Chips -->
+        <!-- Element Filter Chips -->
         <div class="elem-chips-bar">
           ${ALL_ELEMENTS.map(e => `
             <button 
@@ -326,60 +323,42 @@ export function renderElementsViewHtml(selectedElemId = 'fire'): string {
         </div>
       </section>
 
-      <!-- 5 Neutral Arts Guide -->
+      <!-- 6 Neutral Arts Guide -->
       <section class="neutral-arts-card">
         <div class="section-title-row">
-          <h4>🥋 สายวิชาไร้ธาตุทั้ง 5 (5 Neutral Arts - Non-Elemental Synergy)</h4>
-          <span class="section-hint">วิชาที่เป็นกลาง ไม่ถูกลดทอนพลังจากธาตุใดๆ ในเกม</span>
+          <h4>🥋 สายวิชาไร้ธาตุ (6 สาย)</h4>
+          <span class="section-hint">ไม่ถูกหักดาเมจจากการแพ้ทางธาตุ</span>
         </div>
 
         <div class="neutral-branches-grid">
           <div class="neutral-branch-box martial">
-            <div class="n-branch-header">
-              <span class="n-icon">🥋</span>
-              <strong>สายกระบวนท่า (Martial Arts)</strong>
-            </div>
-            <p class="n-desc">การโจมตีกายภาพไร้ธาตุอันหนักหน่วง สร้างดาเมจตรง พร้อมโอกาสทำให้ศัตรูติดสถานะผิดปกติ เช่น ตาบอด (Blind), เลือดไหล (Bleed)</p>
+            <div class="n-branch-header"><span class="n-icon">🥋</span><strong>กระบวนท่า (Martial)</strong></div>
+            <p class="n-desc">โจมตีกายภาพตรง พร้อมโอกาสติดตาบอด / เลือดไหล</p>
           </div>
 
           <div class="neutral-branch-box medical">
-            <div class="n-branch-header">
-              <span class="n-icon">💚</span>
-              <strong>สายพยาบาล (Medical Arts)</strong>
-            </div>
-            <p class="n-desc">วิชาแพทย์ ฟื้นฟู HP ให้ตนเองและทีม ชำระล้างดีบัฟ/สถานะผิดปกติ และฟื้นฟูแต้ม SP อย่างต่อเนื่อง</p>
+            <div class="n-branch-header"><span class="n-icon">💚</span><strong>พยาบาล (Medical)</strong></div>
+            <p class="n-desc">ฮีล HP ล้างดีบัฟ และฟื้นฟู SP ให้ตนเองหรือทีม</p>
           </div>
 
           <div class="neutral-branch-box trick">
-            <div class="n-branch-header">
-              <span class="n-icon">🎭</span>
-              <strong>สายเล่ห์กล (Trick Arts)</strong>
-            </div>
-            <p class="n-desc">กลยุทธ์ปั่นป่วน ตัดแต้ม SP ศัตรู ลดค่าความเร็ว SPD และหลอกล่อให้เป้าหมายสูญเสียสมาธิการออกท่า</p>
+            <div class="n-branch-header"><span class="n-icon">🎭</span><strong>เล่ห์กล (Trick)</strong></div>
+            <p class="n-desc">ตัด SP ลด SPD และปั่นป่วนจังหวะของศัตรู</p>
           </div>
 
           <div class="neutral-branch-box catalyst">
-            <div class="n-branch-header">
-              <span class="n-icon">⚡</span>
-              <strong>สายเร่งปฏิกิริยา (Catalyst Arts)</strong>
-            </div>
-            <p class="n-desc">วิชาเร่งเร้าพลังชีวิต เร่งเกจท่าไม้ตาย (Ultimate Gauge) เติมบัฟพลังโจมตี ATK และคริติคอลให้พุ่งทะยาน</p>
+            <div class="n-branch-header"><span class="n-icon">⚡</span><strong>เร่งปฏิกิริยา (Catalyst)</strong></div>
+            <p class="n-desc">เร่งเกจท่าไม้ตาย พร้อมบัฟ ATK และคริติคอล</p>
           </div>
 
           <div class="neutral-branch-box secret">
-            <div class="n-branch-header">
-              <span class="n-icon">📜</span>
-              <strong>สายวิชาลับ (Secret Arts)</strong>
-            </div>
-            <p class="n-desc">เคล็ดวิชาโบราณ กลไกสะท้อนดาเมจ โต้กลับ (Counter-Attack) และแยกร่างเงามายาหลบหลีกการโจมตี</p>
+            <div class="n-branch-header"><span class="n-icon">📜</span><strong>วิชาลับ (Secret)</strong></div>
+            <p class="n-desc">สะท้อนดาเมจ โต้กลับ และแยกร่างเงาหลบหลีก</p>
           </div>
 
           <div class="neutral-branch-box defense">
-            <div class="n-branch-header">
-              <span class="n-icon">🛡️</span>
-              <strong>สายวิชาป้องกัน (Defense Arts)</strong>
-            </div>
-            <p class="n-desc">เคล็ดลับวิชาป้องกันความเสียหาย กางเกราะระฆังทอง สลายพลังธาตุ เปลี่ยน DEF เป็นพลังโจมตี และตั้งค่ายกลปราการเหล็กคุ้มกันทั้งทีม</p>
+            <div class="n-branch-header"><span class="n-icon">🛡️</span><strong>ป้องกัน (Defense)</strong></div>
+            <p class="n-desc">กางเกราะระฆังทอง สลายธาตุ และตั้งปราการเหล็กคุ้มกันทีม</p>
           </div>
         </div>
       </section>
@@ -423,13 +402,13 @@ function renderElementDetailCardHtml(
           <div class="breakdown-group strong">
             <div class="group-title">
               <span class="title-icon">⚔️</span>
-              <strong>ได้เปรียบธาตุ (สร้างดาเมจ ×1.30 • รับดาเมจ ×0.85):</strong>
+              <strong>ชนะธาตุ (ตี ×1.30 • รับ ×0.85)</strong>
             </div>
             <div class="relation-chips-row">
               ${strongList.map(s => `
                 <div class="rel-chip strong" style="border-color:${s.color};">
                   <span>${s.icon} ${s.name}</span>
-                  <small>+30% DMG</small>
+                  <small>+30%</small>
                 </div>
               `).join('')}
             </div>
@@ -439,13 +418,13 @@ function renderElementDetailCardHtml(
           <div class="breakdown-group weak">
             <div class="group-title">
               <span class="title-icon">🛡️</span>
-              <strong>เสียเปรียบธาตุ (สร้างดาเมจ ×0.85 • รับดาเมจ ×1.30):</strong>
+              <strong>แพ้ธาตุ (ตี ×0.85 • รับ ×1.30)</strong>
             </div>
             <div class="relation-chips-row">
               ${weakList.map(w => `
                 <div class="rel-chip weak" style="border-color:${w.color};">
                   <span>${w.icon} ${w.name}</span>
-                  <small>-15% DMG</small>
+                  <small>-15%</small>
                 </div>
               `).join('')}
             </div>
@@ -455,7 +434,7 @@ function renderElementDetailCardHtml(
           <div class="breakdown-group neutral">
             <div class="group-title">
               <span class="title-icon">⚖️</span>
-              <strong>สมดุลธาตุ (ดาเมจปกติ ×1.00):</strong>
+              <strong>สมดุล (×1.00)</strong>
             </div>
             <div class="relation-chips-row">
               ${neutralList.map(n => `
@@ -469,8 +448,7 @@ function renderElementDetailCardHtml(
 
         <!-- Strategy Tip -->
         <div class="elem-strategy-box">
-          <div class="strat-header">💡 แนวทางการเล่น & กลยุทธ์การจัดทีม:</div>
-          <p class="strat-text">${strategyTip}</p>
+          <p class="strat-text">💡 ${strategyTip}</p>
         </div>
       </div>
 
@@ -533,21 +511,17 @@ export function bindElementsViewEvents(
     calcResultBox.innerHTML = `
       <div class="res-summary-row">
         <div class="res-badge ${res.relation}">
-          ${res.relation === 'advantage' ? '🟢 ได้เปรียบธาตุ (Advantage)' :
-            res.relation === 'disadvantage' ? '🔴 เสียเปรียบธาตุ (Disadvantage)' :
-            res.relation === 'same' ? '⚪ ธาตุเดียวกัน (Same Element)' : '⚖️ สมดุลธาตุ (Neutral)'}
+          ${attIcon} ${attName} vs ${defIcon} ${defName} •
+          ${res.relation === 'advantage' ? '🟢 ได้เปรียบ' :
+            res.relation === 'disadvantage' ? '🔴 เสียเปรียบ' :
+            res.relation === 'same' ? '⚪ ธาตุเดียวกัน' : '⚖️ สมดุล'}
         </div>
         <div class="res-mult-tags">
-          <span class="tag-att">ดาเมจที่เราทำ: <strong>×${res.attMultiplier.toFixed(2)}</strong></span>
-          <span class="tag-def">ดาเมจที่ศัตรูทำ: <strong>×${res.defMultiplier.toFixed(2)}</strong></span>
+          <span class="tag-att">เราตี <strong>×${res.attMultiplier.toFixed(2)}</strong></span>
+          <span class="tag-def">โดนตี <strong>×${res.defMultiplier.toFixed(2)}</strong></span>
         </div>
       </div>
-      <div class="res-desc-text">
-        [${attIcon} ${attName}] vs [${defIcon} ${defName}] ➔ ${res.summary}
-      </div>
-      <div class="res-tip-text">
-        💡 <strong>คำแนะนำยุทธวิธี:</strong> ${res.tip}
-      </div>
+      <div class="res-tip-text">💡 ${res.tip}</div>
     `;
   };
 

@@ -5785,3 +5785,172 @@
   - `src/style.css`
   - `src/sim/test_campaign_skill_badges.ts`
   - `doc/19_history_and_backup.md`
+
+
+### [Backup #159] วันที่ 2026-12-01 เวลา 20:00:00 — ปรับแถบ Top Battle HUD ให้กระชับใน 1 แถว (ป้องกันตัวนับซ้อน 3 ชั้นและชื่อด่านถูกตัด)
+- **คำสั่งจาก Game Director:**
+  - ปรับแถบ `.battle-top-hud` บนหน้าจอต่อสู้ให้กระชับ ไม่กินพื้นที่หน้าจอเกินไป ข้อมูลครบถ้วน ดูเรียบร้อย สบายตา
+- **รายละเอียดการแก้ไข (`src/styles/cozy-phase4.css`):**
+  1. **`.battle-top-hud` & `.hud-stage-info`:**
+     - ลด `padding` เป็น `5px 10px` (`gap: 8px`, `flex-wrap: nowrap`), ปรับ `.hud-stage-title` เป็น `0.94rem` และ `.hud-stage-badge` เป็น `0.68rem` เพื่อไม่ให้ชื่อด่านถูกตัดข้อความ
+  2. **`.hud-center-counters` & `.hud-counter-pill`:**
+     - ตั้ง `flex-wrap: nowrap; flex-shrink: 0; gap: 5px;` และย่อ `.hud-counter-pill` (`padding: 3px 9px; font-size: 0.74rem; white-space: nowrap;`) ให้ตัวนับ `รอบ/เทิร์น`, `ศัตรูคงเหลือ`, `ปาร์ตี้` เรียงแนวนอนครบใน 1 แถว (ไม่ซ้อนกัน 3 ชั้นเหมือนเดิม)
+  3. **`.hud-controls-group` & Buttons:**
+     - ซ่อนป้ายข้อความยาวในปุ่มรอง (`.speed-label`, `.hud-btn-label` บน `⏭️ ทีละเทิร์น`, `🔄 เริ่มใหม่`, `⚙️ ตั้งค่า`, `.audio-mute-text` บน `🔊/🔇` โดยคง tooltip `title` ไว้ครบ) และคุมความสูงปุ่มทั้งหมดให้เท่ากันที่ `28px` (`border-radius: 9px`) ทำให้ทั้งแถบเรียงตัวเรียบร้อยเป็นระเบียบ
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - `npm run build`: ผ่าน (`✓ built in 4.20s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/styles/cozy-phase4.css`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #160] วันที่ 2026-12-01 เวลา 20:05:00 — ตัดแผงปาร์ตี้ฝั่งซ้าย (Party Status Panel) ออกจากหน้าจอต่อสู้
+- **คำสั่งจาก Game Director:**
+  - ตัดส่วนแผงปาร์ตี้ฝั่งซ้าย (`#party-status-panel`, `🛡️ ปาร์ตี้ (X/X)`) ออกจากหน้าจอฉากต่อสู้ เพื่อขยายพื้นที่สนามประลองให้กว้างขึ้น
+- **รายละเอียดการแก้ไข:**
+  1. **`src/ui/battle_view.ts` (`renderBattleViewHtml`):**
+     - นำ `${partyPanelHtml}` ออกจาก `.battle-main-stage-layout` เหลือเป็นเลย์เอาต์ 2 คอลัมน์ (`battle-arena-stage` + `battle-side-panel` บันทึกการรบด้านขวา)
+  2. **`src/styles/cozy-phase4.css` & `src/style.css` (`.battle-main-stage-layout`):**
+     - ปรับ `.battle-main-stage-layout` จากกริด 3 คอลัมน์ (`260px 1fr 285px`) เป็น 2 คอลัมน์ (`1fr 285px` ในธีม Cozy / `1fr 340px` ในฐาน และ `1fr 44px`/`1fr 46px` เมื่อพับแผงบันทึกการรบ) ให้สนามรบขยายเต็มพื้นที่ฝั่งซ้ายโดยไม่มีช่องว่าง
+  3. **`src/sim/test_battle_ui_state.ts`:**
+     - อัปเดตการตรวจสอบให้ยืนยันว่าไม่แสดง `.party-status-panel` ในหน้าจอต่อสู้หลัก
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - ตรวจสอบ `renderBattleViewHtml()` (`VERIFY_NO_PARTY_OK`): ผ่าน (ไม่มี `party-status-panel`, คง `battle-arena-stage`, `battle-side-panel`, `battle-bottom-hud` ครบ)
+  - `npm run build`: ผ่าน (`✓ built in 5.52s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/battle_view.ts`
+  - `src/styles/cozy-phase4.css`
+  - `src/style.css`
+  - `src/sim/test_battle_ui_state.ts`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #161] วันที่ 2026-12-01 เวลา 20:12:00 — อัปเดตคิวเทิร์น (Turn Order Timeline) แบบเรียลไทม์ตามบัฟ/ดีบัฟ SPD ณ ขณะนั้น
+- **คำสั่งจาก Game Director:**
+  - ในส่วนคิวเทิร์น (`.turn-order-timeline-bar`) หากมีผลของการเพิ่ม SPD หรือถูกดีบัพทำให้ช้าลง ให้คำนวณและแสดงลำดับคิวเทิร์นปรับเปลี่ยนตามเหตุการณ์ ณ ตอนนั้นจริง
+- **รายละเอียดการแก้ไข:**
+  1. **`src/main.ts` (`updateBattleUiFromSnapshot`, `updateTeamBattleUiFromSnapshot`):**
+     - แก้ bug selector ที่เดิมอ้าง `#turn-order-timeline-ribbon` (ไม่ตรงกับ `#turn-order-timeline-bar` ของ `renderTurnOrderTimelineHtml`) ทำให้คิวเทิร์นไม่เคยอัปเดตระหว่างต่อสู้ ให้เปลี่ยนเป็น `document.getElementById('turn-order-timeline-bar')` ทั้งโหมด 1v1 และ 2v2/3v3
+  2. **`src/ui/battle_view.ts` (`computeLiveFighterSpd`, `adapt1v1BattleData`, `adapt2v2BattleData`, `computeTurnOrderTimeline`, `renderTurnOrderTimelineHtml`):**
+     - เพิ่มฟังก์ชัน `computeLiveFighterSpd()` เรียก `getEffectiveStats()` จาก `combat.ts` คำนวณค่า SPD จริง ณ ขณะนั้นรวมผลเอฟเฟกต์ทั้งหมด (`buff_spd`, `debuff_spd`, `slow`, `paralysis`, `berserk`, `ice_skin`, `golden_bell_shield`, `iron_body`) พร้อมหา `spdDelta` เทียบกับค่าฐาน
+     - นำค่า `effectiveSpd` และ `spdDelta` ไปเรียงลำดับคิวเทิร์น `#1, #2, ...` ใหม่ทุกเทิร์น พร้อมแสดงป้ายสถานะความเร็ว `.t-badge-spd-mod.up` (`▲` สีเขียว) / `.t-badge-spd-mod.down` (`▼` สีแดง), กรอบ `.spd-up` / `.spd-down`, และ tooltip แสดงค่า SPD ปัจจุบันกับส่วนต่าง (`+X` / `-X`)
+  3. **`src/styles/cozy-phase4.css`:**
+     - เพิ่มสไตล์ `.timeline-fighter-badge.spd-up`, `.timeline-fighter-badge.spd-down` และป้าย `.t-badge-spd-mod.up` / `.down`
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - ทดสอบ `adapt2v2BattleData` + `computeTurnOrderTimeline` + `renderTurnOrderTimelineHtml` (`LIVE_TIMELINE_SPD_OK`): `buffalo` (`106 -> 190`) ขยับขึ้น `#1`, `cat` (`123 -> 98`) ตกลง `#4` พร้อมคลาส `spd-up` / `spd-down` ถูกต้อง
+  - `npm run build`: ผ่าน (`✓ built in 5.60s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/main.ts`
+  - `src/ui/battle_view.ts`
+  - `src/styles/cozy-phase4.css`
+  - `doc/19_history_and_backup.md`
+
+
+### [Backup #162] วันที่ 2026-12-01 เวลา 20:16:00 — ย่อป้าย LV เหนือตัวละครในฉากต่อสู้เป็นสี่เหลี่ยมขนาดกะทัดรัด และลบไอคอนเผ่าออก
+- **คำสั่งจาก Game Director:**
+  - ในหน้าต่อสู้ ปรับส่วนแสดง `lv` เหนือศีรษะตัวละครให้เล็กลงกะทัดรัด (ทรงสี่เหลี่ยม) และลบไอคอนเผ่า (`.unit-overhead-tribe-badge`) ออก
+- **รายละเอียดการแก้ไข:**
+  1. **`src/ui/battle_view.ts` (`renderArenaUnitHtml`):**
+     - ลบ `<span class="unit-tribe-mini-badge unit-overhead-tribe-badge ...">` ออกจาก `.unit-overhead-hud-row` เหนือศีรษะตัวละครในสนามรบ
+  2. **`src/styles/cozy-phase4.css` (`.unit-overhead-lv-circle`):**
+     - ปรับจากวงกลม `21×21px` เป็นป้ายสี่เหลี่ยมมุมมนกะทัดรัด `16×15px` (`border-radius: 4px; font-size: 0.56rem;`, และ `14×13px` / `0.5rem` สำหรับโหมด `compact`) พร้อมลด `gap` ของ `.unit-overhead-hud-row` เป็น `3px`
+  3. **`src/sim/test_pet_tribe_phase4.ts`:**
+     - อัปเดตการตรวจสอบให้ยืนยันว่าไม่แสดง `unit-overhead-tribe-badge` เหนือหัวตัวละครในฉากต่อสู้
+- **ผลการตรวจสอบหลังแก้ไขครั้งสุดท้าย:**
+  - `npm run typecheck`: ผ่าน
+  - ตรวจสอบ `renderBattleViewHtml()` (`OVERHEAD_VERIFY_OK`): ผ่าน (มี `unit-overhead-lv-circle`, ไม่มี `unit-overhead-tribe-badge`)
+  - `npm run build`: ผ่าน (`✓ built in 5.87s`)
+- **ไฟล์ที่แก้ไข:**
+  - `src/ui/battle_view.ts`
+  - `src/styles/cozy-phase4.css`
+  - `src/sim/test_pet_tribe_phase4.ts`
+  - `doc/19_history_and_backup.md`
+
+
+---
+## [Backup #163] ปรับบทบาทสาย Tank แนวหน้าให้ช่วยแบ่งรับดาเมจ 50% แทนพันธมิตรที่ไม่ใช่ Tank (Cover Split)
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/team_combat.ts`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  - เพิ่มระบบ **ผู้พิทักษ์แนวหน้า (Frontline Cover Split)** ผ่านเมธอด `findFrontlineCoverTank()` และ `applySingleTargetDamageWithTankCover()` บน `TeamBattleSession`
+  - เมื่อพันธมิตรที่ไม่ใช่สาย `Tank` ถูกโจมตีแบบ **เป้าหมายเดี่ยว (`single_enemy`)** ทั้งจากการโจมตีปกติ (`performNormalAttack`), สกิลเดี่ยว (`performSkill`), และท่าไม้ตายเดี่ยว (`performSignature`):
+    - หากในทีมฝั่งเดียวกันมี `Tank` ที่ยังมีชีวิต ยืนอยู่ในแถวหน้า (`pos.row === 'front'`) และไม่ติดสถานะ CC รุนแรง (`stun`, `freeze`, `sleep`, `stone_curse`, `root`) ระบบจะเลือก Tank ที่มี HP ปัจจุบันสูงสุดมาช่วยรับดาเมจแทน **50%**
+    - ดาเมจส่วนที่ Tank รับแทนจะได้รับโบนัสลดความเสียหาย **15%** (`tankAbsorbed = max(1, round(tankRawShare * 0.85))`) และบันทึกข้อความ `🛡️ <Tank> กางโล่รับดาเมจแทน <Ally> (<N> ดาเมจ)` ลงใน Combat Log (`appliedEffects`)
+    - ไม่ทำงานซ้ำซ้อนกับการโจมตีหมู่ (`all_enemies` / `front_enemies`), DoT, ดาเมจสะท้อน และไม่รับแทน Tank ด้วยกันเอง
+  - อัปเดตคำอธิบาย `roleAffinityDesc` ของ `Tank แนวหน้า` ให้แสดง `(DEF +5%, Block +5%, รับดาเมจแทนเพื่อน 50%)`
+- **การตรวจสอบ:**
+  - `npm run typecheck` และ `npm run build` ผ่านสมบูรณ์ (Exit code 0)
+  - ทดสอบ Unit/Integration 4 กรณีของระบบ Tank Cover (แบ่งดาเมจ 50%/42.5%, ข้ามเมื่อติด CC/ไม่ได้ยืนแนวหน้า, ไม่รับแทน Tank ด้วยกัน, ข้ามเมื่อเป็นสกิล AOE `all_enemies`) ผ่านครบทั้ง 4 กรณี
+  - `npm run sim:2v2` และ `npm run test:targeting` ผ่านสมบูรณ์ (`npm run test:campaign` มี 1 เคสเดิมที่ล้มเหลวเรื่องรางวัล 260 Gold ในด่าน 1-1 ซึ่งไม่เกี่ยวกับการแก้ไขนี้)
+
+
+---
+## [Backup #164] ปรับ Smart Combat AI สาย Controller (ตัวป่วน) + ปรับ Tank Cover 60%/40% พร้อมแสดงดาเมจบน Tank
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/main.ts`
+  - `Animalia/src/sim/test_team_targeting.ts`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  1. **Controller Smart Combat AI (แนวทางที่ 1: Disruptor Target + Skill Synergy):**
+     - เพิ่มฟังก์ชัน `countActiveBuffs()`, `evaluateControllerDisruptorTargets()`, และ `computeControllerSkillDisruptMultiplier()` ใน `team_combat.ts`
+     - ปรับ `selectTargets()` สำหรับสาย `Controller` ให้เปลี่ยนจากการเล็งศัตรูใกล้ตาย เป็นการป่วนศัตรูที่ **มีบัพ + เลือดสูง (≥ 65%)** (โอกาส 75%), **มีบัพมากที่สุด** (60%), และ **เลือดสูงที่ยังไม่ติด Hard CC** (50%) พร้อมแสดงแท็กใน Combat Log (`🔮 [ป่วนแนวรบ: ...]`)
+     - เชื่อมกับ Skill AI ให้เพิ่มน้ำหนักสกิล `dispel` (`×1.45`) เมื่อเป้าหมายมีบัพ และเพิ่มน้ำหนักสกิล `CC / Debuff` (`×1.25`) เมื่อเป้าหมายมีบัพหรือเลือดสูงที่ยังไม่ติด Hard CC
+  2. **ปรับปรุง Tank Frontline Cover + แสดงตัวเลขดาเมจบนตัว Tank:**
+     - ปรับโอกาสช่วยรับดาเมจของ `Tank` แนวหน้าเป็น **60%** (`Math.random() < 0.60`)
+     - ปรับสัดส่วนแบ่งรับดาเมจเป็น **ผู้ถูกโจมตีรับ 60% / Tank รับ 40%** (เช่น ดาเมจ 100 -> เป้าหมายรับ 60, Tank รับ 40) และอัปเดต `roleAffinityDesc` เป็น `Tank แนวหน้า (DEF +5%, Block +5%, โอกาส 60% รับดาเมจแทนเพื่อน 40%)`
+     - เพิ่มฟิลด์ `isTankCover?: boolean` ใน `TurnEvent['targetHits']` (`combat.ts`) และแนบ `targetHits` ของทั้งผู้ถูกโจมตี (60%) และ Tank ผู้รับแทน (40%) ใน `performNormalAttack`, `performSkill`, `performSignature` เพื่อให้ผลรวม `targetHits` ตรงกับ `ev.damage` และให้ `main.ts` (`dispatchAllTargetImpacts`) แสดงตัวเลขดาเมจลอยพร้อมป้าย `🛡️ รับแทน!` บนตัว Tank ที่รับดาเมจสำเร็จ
+  3. **อัปเดตชุดทดสอบ:**
+     - อัปเดต `Animalia/src/sim/test_team_targeting.ts` ส่วนที่ 5 ให้ทดสอบพฤติกรรม Controller ตัวป่วน (มีบัพ+เลือดสูง)
+- **การตรวจสอบ:**
+  - `npm run test:targeting` ผ่านครบ 100%
+  - ทดสอบ Unit/Integration ของ Tank Cover 60%/40% + `targetHits` (`isTankCover`) + Controller Disruptor Target & Skill Synergy ผ่านครบทุกกรณี
+  - `npm run typecheck` และ `npm run build` ผ่านสมบูรณ์
+
+
+---
+## [Backup #165] แก้ไขป้ายสีแดงผิดพลาดบนสกิลบัพของเบลเซบับและสถานะ `regen_pct` + ตัดข้อความ 0 เท่าในคำอธิบายท่าไม้ตายสายซัพพอร์ต
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/main.ts`
+  - `Animalia/src/ui/battle_view.ts`
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/ui/heroes_view.ts`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  1. **แก้ป้ายลอยสีแดงบนท่าไม้ตายเบลเซบับ (`main.ts`):**
+     - เพิ่มตัวคั่น `·` ในการแยกข้อความ `appliedEffects` (`.split(/(?:,|&|·| และ | พร้อม)/)`) และเพิ่มรูปแบบ `ก่อกวน`, `สูบ ... -N SP`, `-N SP` ลงใน `negativePartRe` เพื่อให้ท่อนบัพฝั่งเรา (`+12 SP`) แสดงเป็นป้ายสีฟ้า/เขียวฝั่งผู้ร่าย และท่อนก่อกวนศัตรู (`-12 SP+ตาบอด`) แยกไปแสดงเฉพาะฝั่งศัตรูอย่างถูกต้อง
+  2. **แก้ป้ายสถานะสีแดงของ `regen_pct` และทำให้ฟื้นฟู HP ทำงานจริง (`battle_view.ts`, `team_combat.ts`, `combat.ts`):**
+     - เพิ่ม `case 'regen_pct':` ร่วมกับ `case 'regen':` ใน `formatStatusEffectBadge()` (`battle_view.ts`) เพื่อให้แสดงเป็นป้ายบัพสีเขียว `💚 ฟื้นฟู` แทนป้ายดีบัพสีแดง `⚠️ regen_pct`
+     - เพิ่มการรองรับ `regen_pct` ในระบบฟื้นฟู HP ต้นเทิร์น (`ef.type === 'regen' || ef.type === 'regen_pct'`), `dispel`, และ `buffTypes` ทั้งใน `combat.ts` และ `team_combat.ts`
+  3. **แก้คำอธิบายท่าไม้ตายสายซัพพอร์ต (`heroes_view.ts`):**
+     - เมื่อ `sigDmgMult <= 0` (เช่น เบลเซบับ, กวาง, เต่า, ยูนิคอร์น ฯลฯ) ไม่เติมข้อความ `"โจมตีสร้างความเสียหาย 0 เท่า · "` นำหน้าคำอธิบายท่าไม้ตาย
+- **การตรวจสอบ:**
+  - `npm run typecheck` และ `npm run build` ผ่านสมบูรณ์ (Exit code 0) (`npm run test:ss-supporters` ติดเคสเดิมเรื่องธาตุ `metal` ยังไม่มี SS Supporter ไม่เกี่ยวกับการแก้ไขนี้)
+
+
+---
+## [Backup #166] เพิ่มเงื่อนไข HP > 50% ให้ระบบ Tank แนวหน้าช่วยรับดาเมจแทนพันธมิตร
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/team_combat.ts`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  - เพิ่มเงื่อนไขใน `findFrontlineCoverTank()` ให้ตรวจสอบ `f.hp / Math.max(1, f.baseStats.maxHp) <= 0.50` -> หาก HP ของ Tank ต่ำกว่าหรือเท่ากับ 50% จะหยุดรับดาเมจแทนพันธมิตรชั่วคราว และจะกลับมาทำงานอีกครั้งทันทีเมื่อได้รับการฟื้นฟูจน HP เกิน 50%
+  - อัปเดต `roleAffinityDesc` ของ Tank แนวหน้าเป็น `Tank แนวหน้า (DEF +5%, Block +5%, โอกาส 60% รับดาเมจแทนเพื่อน 40% เมื่อ HP > 50%)`
+- **การตรวจสอบ:**
+  - ทดสอบ Unit/Integration (49% หยุดรับ, 50% หยุดรับ, ฟื้นเป็น 55% กลับมารับได้ตามปกติ) + `npm run typecheck` + `npm run build` ผ่านสมบูรณ์
+
+
+---
+## [Backup #167] ปรับหน้าตารางธาตุให้กระชับ อ่านง่าย สบายตา ลดพื้นที่หน้าจอ
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/ui/elements_view.ts`
+  - `Animalia/src/style.css`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  - ปรับความกว้างสูงสุดและระยะห่างโดยรวมของ `.elements-view-container` ให้กระชับขึ้น (`max-width: 1120px`, `gap: 12px`) และย่อแบนเนอร์หัวเรื่องกับแถบกฎตัวคูณ 4 ช่องให้อยู่ในแถวเดียวแบบอ่านไว (พร้อมแก้ข้อความสายวิชาไร้ธาตุจาก 5 เป็น 6 สายให้ตรงตามจริง)
+  - ย้าย **ตารางแพ้ชนะ 12×12** ขึ้นมาแสดงเด่นด้านบน ปรับขนาดเซลล์และหัวคอลัมน์ให้กะทัดรัด (`table-layout: fixed`, `padding: 4px 2px`), ย้ายคำอธิบายสัญลักษณ์ (`▲ 1.3`, `▼ 0.85`, `·`) ขึ้นแถวหัวข้อ และใช้สัญลักษณ์สะอาดตา (`▲1.3`, `▼0.85`, `·`, `—`) เพื่อให้กวาดสายตาเห็นคู่แพ้ชนะได้ทันที
+  - ปรับ **เครื่องมือจำลองเทียบธาตุ 1v1** เป็นเลย์เอาต์ 2 คอลัมน์แบบกระชับ (ตัวเลือกด้านซ้าย + กล่องผลลัพธ์ด้านขวา)
+  - ปรับ **Element Inspector** (ชิป 12 ธาตุแบบ wrap ครบไม่ต้องเลื่อนข้าง, การ์ดแพ้ชนะและสัตว์เด่นย่อระยะขอบ) และ **กริด 6 สายวิชาไร้ธาตุ** ให้คำอธิบายสั้นกระชับ 1 บรรทัด อ่านง่ายสบายตา
+- **การตรวจสอบ:**
+  - `npm run typecheck` และ `npm run build` ผ่านสมบูรณ์ (Exit code 0)

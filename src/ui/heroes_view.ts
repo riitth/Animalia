@@ -64,7 +64,7 @@ export function formatHeroSignatureDescription(hero: any): string {
   const sigDmgMult = hero.customSigMult ?? sigCfg?.damageMult ?? (hero.rarity === 'SS' ? 4.5 : hero.rarity === 'S' ? 3.6 : hero.rarity === 'A' ? 2.8 : 2.0);
 
   if (descFromMap) {
-    if (descFromMap.includes('ตี') || descFromMap.includes('ดาเมจ') || descFromMap.includes('×') || descFromMap.includes('เท่า') || descFromMap.includes('เพลิงเผาศัตรู')) {
+    if (sigDmgMult <= 0 || descFromMap.includes('ตี') || descFromMap.includes('ดาเมจ') || descFromMap.includes('×') || descFromMap.includes('เท่า') || descFromMap.includes('เพลิงเผาศัตรู')) {
       return descFromMap;
     }
     return `โจมตีสร้างความเสียหาย ${sigDmgMult} เท่า · ${descFromMap}`;

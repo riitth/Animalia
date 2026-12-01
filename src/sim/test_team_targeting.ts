@@ -163,26 +163,30 @@ console.log('\n【 5. ทดสอบ Controller (กลาง/หลัง) จ
   );
   const controllerA = session.squadA.fighters[1]; // octopus (Controller, back)
   const enemyFront = session.squadB.fighters[0];
+  const enemyMid = session.squadB.fighters[1];
   const enemyBack = session.squadB.fighters[2];
 
-  // ถ้ามีแค่แถวหน้าใกล้ตาย -> ต้องไม่เกิดแท็กจับสัญญาณชีพของ Controller
-  enemyFront.hp = Math.max(1, Math.floor(enemyFront.baseStats.maxHp * 0.15));
-  let frontVitalsTriggered = 0;
-  for (let i = 0; i < 50; i++) {
-    session.selectTargets(controllerA, 'single_enemy');
-    if (session.getLastTargetReasonTag().includes('กลาง/หลัง')) frontVitalsTriggered++;
-  }
-  assert(frontVitalsTriggered === 0, 'Controller ไม่จับสัญญาณชีพแถวหน้า (0/50)');
+  // ลดเลือดแถวหน้า+แถวกลางให้ต่ำ แล้วให้แถวหลังเลือดเต็ม + มีบัพ -> Controller ต้องพุ่งป่วนแถวหลังที่มีบัพ+เลือดสูง
+  enemyFront.hp = Math.max(1, Math.floor(enemyFront.baseStats.maxHp * 0.25));
+  enemyMid.hp = Math.max(1, Math.floor(enemyMid.baseStats.maxHp * 0.30));
+  enemyBack.hp = enemyBack.baseStats.maxHp;
+  enemyBack.effects.push({ type: 'buff_atk', value: 0.2, duration: 2 }, { type: 'shield', duration: 2 });
 
-  // ถ้าแถวหลังใกล้ตาย -> Controller จับสัญญาณชีพและพุ่งตีแถวหลังสูงขึ้นชัดเจน
-  enemyBack.hp = Math.max(1, Math.floor(enemyBack.baseStats.maxHp * 0.2));
-  enemyBack.effects.push({ type: 'burn', duration: 2 }, { type: 'blind', duration: 2 });
-  let backVitalsHits = 0;
+  let disruptBuffHighHpHits = 0;
+  let disruptTagCount = 0;
   for (let i = 0; i < 200; i++) {
     const t = session.selectTargets(controllerA, 'single_enemy');
-    if (t[0] === enemyBack) backVitalsHits++;
+    if (t[0] === enemyBack) disruptBuffHighHpHits++;
+    if (session.getLastTargetReasonTag().includes('ป่วนแนวรบ')) disruptTagCount++;
   }
-  assert(backVitalsHits > 120, `Controller แถวหลังจับสัญญาณชีพแถวหลังใกล้ตาย+ดีบัฟ (${backVitalsHits}/200)`);
+  assert(
+    disruptBuffHighHpHits > 140,
+    `Controller แถวหลังพุ่งป่วนศัตรูที่มีบัพ+เลือดสูงชัดเจน (${disruptBuffHighHpHits}/200)`
+  );
+  assert(
+    disruptTagCount > 140,
+    `Controller แสดงแท็ก 🔮 [ป่วนแนวรบ] สำหรับ Combat Log (${disruptTagCount}/200)`
+  );
 }
 
 console.log('\n✅ ผ่านการทดสอบระบบการเลือกเป้าหมาย 2v2/3v3 ทั้งหมด 100%!');

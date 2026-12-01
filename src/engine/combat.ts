@@ -220,6 +220,7 @@ export interface TurnEvent {
     isBlocked?: boolean;
     isArmorBreak?: boolean;
     elementMult?: number;
+    isTankCover?: boolean;
   }>;
   damage: number;
   healed: number;
@@ -1624,6 +1625,7 @@ export function isSelfBuffStatusType(type: string): boolean {
     type.startsWith('item_buff_') ||
     type === 'shield' ||
     type === 'regen' ||
+    type === 'regen_pct' ||
     type === 'fire_skin' ||
     type === 'ice_skin' ||
     type === 'berserk' ||
@@ -2624,6 +2626,7 @@ function applyEffectToTargetCore(
       type.startsWith('buff_') ||
       type === 'shield' ||
       type === 'regen' ||
+    type === 'regen_pct' ||
       type === 'fire_skin' ||
       type === 'ice_skin' ||
       type === 'berserk' ||
@@ -2867,7 +2870,7 @@ function applyEffectToTargetCore(
     return `เนตรมรณะพิษอเวจี: ติดพิษสูงสุด 2 ชั้น (3 เทิร์น) & ลด DEF 30% (2 เทิร์น)`;
   }
   if (ef.type === 'dispel_all_and_blind') {
-    const buffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
+    const buffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'regen_pct', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
     target.effects = target.effects.filter(e => !buffTypes.includes(e.type));
     target.shield = 0;
     const blindRes = applyEffectToTarget(target, { type: 'blind', duration: ef.duration ?? 2 }, enableAbilities);
@@ -4141,7 +4144,7 @@ export class BattleSession {
           dotDmg += d;
           notes.push(`คำสาปมรณะ 🔮 -${Math.round(d)} HP`);
         }
-        if (ef.type === 'regen') {
+        if (ef.type === 'regen' || ef.type === 'regen_pct') {
           const h = f.baseStats.maxHp * (ef.value ?? 0.06);
           regenHeal += h;
           notes.push(`ฟื้นฟูป่า +${Math.round(h)}`);

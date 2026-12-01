@@ -52,16 +52,15 @@
   border: 2px solid #e4d1b9;
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-soft), inset 0 2px 0 rgba(255, 255, 255, 0.92);
-  padding: 6px 12px;
+  padding: 5px 10px;
   gap: 8px;
+  flex-wrap: nowrap;
 }
 
-.battle-top-hud .btn-hud-action.btn-step,
-.battle-top-hud .btn-hud-action.btn-restart,
-.battle-top-hud .btn-hud-action.btn-settings {
-  padding: 5px 9px;
-  font-size: 0.78rem;
-  opacity: 0.9;
+.battle-top-hud .hud-stage-info {
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .battle-top-hud .hud-stage-sub {
@@ -73,6 +72,8 @@
   color: #fffdf8;
   border: 1.5px solid #fcd34d;
   border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
   text-shadow: 0 1px 1px rgba(120, 53, 15, 0.45);
   box-shadow: 0 2px 0 #c2410c;
 }
@@ -80,10 +81,17 @@
 .hud-stage-title {
   color: #3d281e;
   text-shadow: none;
+  font-size: 0.94rem;
 }
 
 .hud-stage-sub {
   color: #6d5446;
+}
+
+.hud-center-counters {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 5px;
 }
 
 .hud-counter-pill {
@@ -91,6 +99,10 @@
   border: 1.5px solid #e4d1b9;
   border-radius: 999px;
   box-shadow: var(--shadow-sm);
+  padding: 3px 9px;
+  gap: 4px;
+  font-size: 0.74rem;
+  white-space: nowrap;
 }
 
 .hud-counter-pill .pill-lbl {
@@ -123,20 +135,31 @@
 }
 
 /* Speed Toggle & Top Action Buttons */
+.hud-controls-group {
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .speed-toggle-box {
   background: #f3e6d3;
   border: 1.5px solid #e4d1b9;
   border-radius: 999px;
-  padding: 3px 6px;
+  padding: 2px 4px;
+  gap: 2px;
+  height: 28px;
+  box-sizing: border-box;
 }
 
 .speed-toggle-box .speed-label {
-  color: #6d5446;
+  display: none;
 }
 
 .btn-hud-speed {
   color: #5c4033;
   border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  line-height: 1.2;
 }
 
 .btn-hud-speed:hover {
@@ -149,16 +172,39 @@
   color: #fffdf8;
   border-color: #d97706;
   text-shadow: none;
-  box-shadow: 0 2px 0 #c2410c;
+  box-shadow: 0 1.5px 0 #c2410c;
 }
 
 .btn-hud-action {
   color: #3d281e;
   background: linear-gradient(180deg, #fffdf8 0%, #f3e6d3 100%);
   border: 1.5px solid #dfd0bc;
-  border-bottom: 3px solid #cbb69c;
-  border-radius: 10px;
+  border-bottom: 2px solid #cbb69c;
+  border-radius: 9px;
   box-shadow: var(--shadow-sm);
+  height: 28px;
+  padding: 0 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.battle-top-hud .btn-step,
+.battle-top-hud .btn-restart,
+.battle-top-hud .btn-audio-mute,
+.battle-top-hud .btn-settings {
+  min-width: 28px;
+  padding: 0 6px;
+}
+
+.battle-top-hud .hud-btn-label,
+.battle-top-hud .audio-mute-text {
+  display: none;
 }
 
 .btn-hud-action:hover {
@@ -264,7 +310,42 @@
 .timeline-fighter-badge .t-badge-stats-row {
   display: flex;
   align-items: center;
+  gap: 4px;
   margin: 0;
+}
+
+.timeline-fighter-badge.spd-up {
+  border-color: #22c55e;
+  background: linear-gradient(180deg, #f0fdf4 0%, #fffdf8 100%);
+}
+
+.timeline-fighter-badge.spd-down {
+  border-color: #ef4444;
+  background: linear-gradient(180deg, #fef2f2 0%, #fffdf8 100%);
+}
+
+.t-badge-spd-mod {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1;
+  padding: 1px 4px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.t-badge-spd-mod.up {
+  color: #15803d;
+  background: #dcfce7;
+  border: 1px solid #4ade80;
+}
+
+.t-badge-spd-mod.down {
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #f87171;
 }
 
 .timeline-fighter-badge .t-badge-hp-mini-bar {
@@ -350,29 +431,19 @@
 
 .battle-main-stage-layout {
   display: grid;
-  grid-template-columns: 260px 1fr 285px;
+  grid-template-columns: 1fr 285px;
   gap: 10px;
   align-items: stretch;
   transition: grid-template-columns 0.24s ease;
 }
 
-.mmorpg-battle-container.party-collapsed .battle-main-stage-layout {
-  grid-template-columns: 44px 1fr 285px;
-}
-
 .mmorpg-battle-container.log-collapsed .battle-main-stage-layout {
-  grid-template-columns: 260px 1fr 44px;
-}
-
-.mmorpg-battle-container.party-collapsed.log-collapsed .battle-main-stage-layout {
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: 1fr 44px;
 }
 
 @media (max-width: 960px) {
   .battle-main-stage-layout,
-  .mmorpg-battle-container.party-collapsed .battle-main-stage-layout,
-  .mmorpg-battle-container.log-collapsed .battle-main-stage-layout,
-  .mmorpg-battle-container.party-collapsed.log-collapsed .battle-main-stage-layout {
+  .mmorpg-battle-container.log-collapsed .battle-main-stage-layout {
     grid-template-columns: 1fr;
   }
 }
@@ -970,27 +1041,29 @@
 .unit-overhead-hud-row {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   width: 100%;
 }
 
 .unit-overhead-lv-circle {
-  width: 21px;
-  height: 21px;
+  min-width: 16px;
+  width: 16px;
+  height: 15px;
+  padding: 0 2px;
   flex-shrink: 0;
-  border-radius: 50%;
+  border-radius: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-game-num);
   font-variant-numeric: tabular-nums;
-  font-size: 0.64rem;
+  font-size: 0.56rem;
   font-weight: 900;
   line-height: 1;
   color: #fffdf8;
   background: linear-gradient(145deg, #2d2016 0%, #1a110b 100%);
-  border: 1.5px solid #fbbf24;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border: 1px solid #fbbf24;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .side-enemy .unit-overhead-lv-circle {
@@ -999,9 +1072,11 @@
 }
 
 .arena-unit-box.compact .unit-overhead-lv-circle {
-  width: 18px;
-  height: 18px;
-  font-size: 0.56rem;
+  min-width: 14px;
+  width: 14px;
+  height: 13px;
+  font-size: 0.5rem;
+  border-radius: 3px;
 }
 
 .unit-overhead-bars-stack {
