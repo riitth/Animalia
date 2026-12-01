@@ -8220,7 +8220,46 @@ body.is-mobile-landscape .tower-floor-card {
   font-size: 0.85rem;
 }
 
-@media (max-width: 780px) {
+/* มือถือแนวนอน & แท็บเล็ตเล็ก (520px–780px เช่น iPhone SE 667x375): คงเมนูหลักเป็น list แนวตั้งด้านซ้าย + รายละเอียดสินค้าด้านขวา */
+@media (max-width: 780px) and (min-width: 520px) {
+  .shop-layout {
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .shop-tabs {
+    position: sticky;
+    top: 8px;
+    flex-direction: column;
+    padding: 6px;
+    gap: 4px;
+  }
+
+  .shop-tab-btn {
+    padding: 6px 8px;
+    gap: 7px;
+  }
+
+  .shop-tab-icon {
+    font-size: 1rem;
+  }
+
+  .shop-tab-label {
+    font-size: 0.78rem;
+  }
+
+  .shop-tab-btn .shop-tab-sub {
+    font-size: 0.63rem;
+  }
+
+  .shop-grid {
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 8px;
+  }
+}
+
+/* เฉพาะมือถือแนวตั้งแคบ (< 520px) ค่อยเปลี่ยนเป็นแท็บแนวนอนด้านบน */
+@media (max-width: 519px) {
   .shop-layout {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -23499,14 +23538,14 @@ body.is-mobile-landscape .stage-briefing-modal .modal-footer .btn-primary.btn-lg
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin: 8px 12px 6px;
-  padding: 8px 12px;
-  border-radius: 12px;
+  margin: 6px 12px 5px;
+  padding: 5px 10px;
+  border-radius: 11px;
   background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
   border: 1.5px solid #f59e0b;
-  box-shadow: 0 3px 10px rgba(180, 83, 9, 0.12);
+  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.1);
 }
 
 .beginner-guide-banner.is-ready {
@@ -23555,8 +23594,34 @@ body.is-mobile-landscape .stage-briefing-modal .modal-footer .btn-primary.btn-lg
 .bgb-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
+}
+
+.beginner-guide-banner .bgb-cta-go,
+.beginner-guide-banner .bgb-cta-claim,
+.beginner-guide-banner .bgb-replay-btn {
+  padding: 4px 10px !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  font-size: 0.73rem !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 0 rgba(120, 53, 15, 0.22) !important;
+}
+
+.beginner-guide-banner .bgb-cta-go {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%) !important;
+  border: 1px solid #b45309 !important;
+  color: #fff !important;
+}
+
+.beginner-guide-banner .bgb-cta-claim {
+  background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%) !important;
+  border: 1px solid #15803d !important;
+  color: #fff !important;
 }
 
 .bgb-reward-pill {
@@ -23774,6 +23839,144 @@ body.is-mobile-landscape .stage-briefing-modal .modal-footer .btn-primary.btn-lg
   .tut-mc-body {
     font-size: 0.77rem;
   }
+}
+
+/* ==========================================================================
+   Battle Overhead Status Effects — Floating Single-Row Micro-Badges
+   (position: absolute above HP bar so units NEVER shift or drop off-stage)
+   ========================================================================== */
+.unit-overhead-bar-wrap {
+  position: relative;
+}
+
+.unit-overhead-effects {
+  position: absolute !important;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: max-content !important;
+  max-width: 136px;
+  margin: 0 !important;
+  z-index: 12;
+  pointer-events: auto;
+}
+
+.unit-overhead-effects:empty {
+  display: none;
+}
+
+.overhead-effect-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 5px;
+  font-size: 0.56rem;
+  font-weight: 800;
+  line-height: 1;
+  backdrop-filter: blur(2px);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.overhead-effect-pill .ov-eff-icon {
+  font-size: 0.66rem;
+  line-height: 1;
+}
+
+.overhead-effect-pill .ov-eff-stack {
+  font-size: 0.5rem;
+  font-weight: 900;
+  color: #fef08a;
+}
+
+.overhead-effect-pill .ov-eff-dur {
+  font-size: 0.5rem;
+  font-weight: 900;
+  opacity: 0.95;
+  margin-left: 1px;
+}
+
+.overhead-effect-pill.buff {
+  background: rgba(20, 83, 45, 0.84);
+  border: 1px solid #4ade80;
+  color: #ecfdf5;
+}
+
+.overhead-effect-pill.debuff {
+  background: rgba(127, 29, 29, 0.86);
+  border: 1px solid #f87171;
+  color: #fef2f2;
+}
+
+.overhead-effect-pill.is-cc {
+  background: rgba(88, 28, 135, 0.9);
+  border: 1px solid #e879f9;
+  color: #fdf4ff;
+  box-shadow: 0 0 6px rgba(232, 121, 249, 0.5);
+}
+
+.overhead-effect-pill.is-overflow {
+  min-width: 20px;
+  padding: 0 4px;
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.overhead-effect-pill.is-overflow-buff {
+  background: rgba(22, 101, 52, 0.92);
+  border: 1px solid #86efac;
+  color: #dcfce7;
+}
+
+.overhead-effect-pill.is-overflow-debuff {
+  background: rgba(153, 27, 27, 0.92);
+  border: 1px solid #fca5a5;
+  color: #fee2e2;
+}
+
+.overhead-effect-pill.is-overflow-mixed {
+  background: rgba(146, 64, 14, 0.92);
+  border: 1px solid #fbbf24;
+  color: #fef3c7;
+}
+
+/* Compact 2v2/3v3 & Mobile Landscape: extra-snug single-row micro-badges */
+.arena-unit-box.compact .unit-overhead-effects,
+body.is-mobile-landscape .unit-overhead-effects {
+  bottom: calc(100% + 1px);
+  max-width: 112px;
+  gap: 2px;
+}
+
+.arena-unit-box.compact .overhead-effect-pill,
+body.is-mobile-landscape .overhead-effect-pill {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-size: 0.5rem;
+}
+
+.arena-unit-box.compact .overhead-effect-pill .ov-eff-icon,
+body.is-mobile-landscape .overhead-effect-pill .ov-eff-icon {
+  font-size: 0.58rem;
+}
+
+.arena-unit-box.compact .overhead-effect-pill .ov-eff-dur,
+.arena-unit-box.compact .overhead-effect-pill .ov-eff-stack,
+body.is-mobile-landscape .overhead-effect-pill .ov-eff-dur,
+body.is-mobile-landscape .overhead-effect-pill .ov-eff-stack {
+  font-size: 0.46rem;
 }
 
 @media (max-width: 760px) {

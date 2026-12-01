@@ -1724,28 +1724,107 @@ export function renderStatusEffectsListHtml(effects: ActiveEffect[]): string {
  * ปรับปรุงตามคำสั่ง Game Director: แสดงเฉพาะไอคอนสถานะ (Icon Only) เพื่อไม่ให้บล็อคตัวละครขยายตามความยาวชื่อ
  * โดยเก็บชื่อสถานะและรายละเอียดทั้งหมดไว้ใน title tooltip เมื่อนำเมาส์ไปชี้/แตะ
  */
+const OVERHEAD_CC_TYPES = new Set([
+  'stun',
+  'freeze',
+  'sleep',
+  'stone_curse',
+  'silence',
+  'confusion',
+  'taunt',
+  'blind',
+  'paralyze',
+  'fear',
+  'charm',
+]);
+
+const OVERHEAD_DEF_BUFF_TYPES = new Set([
+  'shield',
+  'golden_bell_shield',
+  'energy_coat',
+  'regen',
+  'iron_body',
+  'iron_fortress',
+  'elemental_ward',
+  'buff_def',
+]);
+
+function getOverheadEffectPriority(type: string, isBuff: boolean): number {
+  if (OVERHEAD_CC_TYPES.has(type)) return 0; // สถานะควบคุม (สำคัญสุด)
+  if (!isBuff) return 1; // ดีบัฟ / DoT
+  if (OVERHEAD_DEF_BUFF_TYPES.has(type)) return 2; // บัฟป้องกัน / โล่ / ฟื้นฟู
+  return 3; // บัฟโจมตี / ความเร็ว / อื่นๆ
+}
+
+/**
+ * เรนเดอร์ไอคอนสถานะแบบแถวเดียวกะทัดรัดเหนือหลอด HP (ลอยด้วย position: absolute ไม่ดันตัวละคร)
+ * แสดงสูงสุด 5 ไอคอนตามลำดับความสำคัญ (CC → ดีบัฟ → บัฟป้องกัน → บัฟโจมตี) ส่วนที่เกินรวบเป็นชิป +N
+ */
 export function renderOverheadEffectsHtml(effects: ActiveEffect[]): string {
   if (!effects || effects.length === 0) {
     return '';
   }
 
-  return effects
-    .map(ef => {
-      const item = formatStatusEffectBadge(ef);
-      const stackTxt = item.stacks && item.stacks > 1 ? `<span class="ov-eff-stack">x${item.stacks}</span>` : '';
-      const isPermanent = item.type === 'curse' || item.duration > 99;
-      const isExpiring = !isPermanent && item.duration === 1;
-      const durTagTxt = isPermanent ? '∞' : item.duration > 0 ? `${item.duration}` : '';
-      const durTagHtml = durTagTxt
-        ? `<span class="ov-eff-dur${isExpiring ? ' expiring' : ''}">${durTagTxt}</span>`
-        : '';
-      const durLabel = isPermanent ? 'ถาวร' : item.duration > 0 ? `${item.duration} เทิร์น` : '';
-      const durInfo = durLabel ? ` (เหลือ ${durLabel})` : '';
-      const tooltip = `${item.name}${item.stacks && item.stacks > 1 ? ` (x${item.stacks})` : ''}: ${item.description}${durInfo}`;
-      const expiringCls = isExpiring ? ' is-expiring' : '';
-      return `<span class="overhead-effect-pill ${item.isItemBuff ? 'item-buff' : item.isBuff ? 'buff' : 'debuff'}${expiringCls}" title="${tooltip}"><span class="ov-eff-icon">${item.icon}</span>${stackTxt}${durTagHtml}</span>`;
-    })
-    .join('');
+  const formatted = effects.map(ef => {
+    const item = formatStatusEffectBadge(ef);
+    const isCc = OVERHEAD_CC_TYPES.has(item.type);
+    const priority = getOverheadEffectPriority(item.type, item.isBuff);
+    const isPermanent = item.type === 'curse' || item.duration > 99;
+    return { item, isCc, priority, isPermanent };
+  });
+
+  // เรียงตามลำดับความสำคัญ (CC ก่อน → ดีบัฟ → บัฟป้องกัน → บัฟโจมตี) และเรียงเทิร์นน้อยขึ้นก่อน
+  formatted.sort((a, b) => {
+    if (a.priority !== b.priority) return a.priority - b.priority;
+    const da = a.isPermanent ? 999 : a.item.duration;
+    const db = b.isPermanent ? 999 : b.item.duration;
+    return da - db;
+  });
+
+  const MAX_VISIBLE = 5;
+  const hasOverflow = formatted.length > MAX_VISIBLE;
+  const visibleItems = hasOverflow ? formatted.slice(0, MAX_VISIBLE - 1) : formatted;
+  const overflowItems = hasOverflow ? formatted.slice(MAX_VISIBLE - 1) : [];
+
+  const renderPill = (entry: (typeof formatted)[number]): string => {
+    const { item, isCc, isPermanent } = entry;
+    const stackTxt = item.stacks && item.stacks > 1 ? `<span class="ov-eff-stack">x${item.stacks}</span>` : '';
+    const isExpiring = !isPermanent && item.duration === 1;
+    const durTagTxt = isPermanent ? '∞' : item.duration > 0 ? `${item.duration}` : '';
+    const durTagHtml = durTagTxt
+      ? `<span class="ov-eff-dur${isExpiring ? ' expiring' : ''}">${durTagTxt}</span>`
+      : '';
+    const durLabel = isPermanent ? 'ถาวร' : item.duration > 0 ? `${item.duration} เทิร์น` : '';
+    const durInfo = durLabel ? ` (เหลือ ${durLabel})` : '';
+    const tooltip = `${item.name}${item.stacks && item.stacks > 1 ? ` (x${item.stacks})` : ''}: ${item.description}${durInfo}`;
+    const expiringCls = isExpiring ? ' is-expiring' : '';
+    const toneCls = isCc
+      ? 'debuff is-cc'
+      : item.isItemBuff
+        ? 'item-buff'
+        : item.isBuff
+          ? 'buff'
+          : 'debuff';
+    return `<span class="overhead-effect-pill ${toneCls}${expiringCls}" title="${tooltip}"><span class="ov-eff-icon">${item.icon}</span>${stackTxt}${durTagHtml}</span>`;
+  };
+
+  let html = visibleItems.map(renderPill).join('');
+
+  if (overflowItems.length > 0) {
+    const allBuff = overflowItems.every(e => e.item.isBuff);
+    const allDebuff = overflowItems.every(e => !e.item.isBuff);
+    const overflowTone = allBuff ? 'is-overflow-buff' : allDebuff ? 'is-overflow-debuff' : 'is-overflow-mixed';
+    const overflowTooltip = overflowItems
+      .map(({ item, isPermanent }) => {
+        const durTxt = isPermanent ? 'ถาวร' : item.duration > 0 ? `${item.duration} เทิร์น` : '';
+        const stTxt = item.stacks && item.stacks > 1 ? ` x${item.stacks}` : '';
+        return `${item.icon} ${item.name}${stTxt}${durTxt ? ` (${durTxt})` : ''}`;
+      })
+      .join(' • ');
+    html += `<span class="overhead-effect-pill is-overflow ${overflowTone}" title="สถานะเพิ่มเติมอีก ${overflowItems.length} อย่าง: ${overflowTooltip}">+${overflowItems.length}</span>`;
+  }
+
+  return html;
 }
 
 /**
