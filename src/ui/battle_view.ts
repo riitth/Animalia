@@ -2369,13 +2369,14 @@ export function render2v2GridArenaHtml(
     // พิกัดแกน X (%) ของแต่ละแถว (ซ้าย = ผู้เล่นหันขวา, ขวา = ศัตรูหันซ้ายแบบกระจก)
     const getBaseRowX = (row: GridRow): number => {
       if (side === 'A') {
-        return row === 'back' ? 20 : row === 'mid' ? 49 : 78;
+        return row === 'back' ? 22 : row === 'mid' ? 48 : 74;
       }
-      return row === 'front' ? 22 : row === 'mid' ? 51 : 80;
+      return row === 'front' ? 26 : row === 'mid' ? 52 : 78;
     };
 
-    // เยื้องแกน X ตามมุมมองความลึก 2.5D (ตัวบนไกลกล้องเยื้องเข้าหลังเล็กน้อย ตัวล่างใกล้กล้องเยื้องออกหน้าเล็กน้อย)
-    const skewDir = side === 'A' ? 1 : -1;
+    // ทิศทางลู่เข้ากลางสนามตามหลัก 1-Point Perspective (ผู้เล่น: ขวา = +1, ศัตรู: ซ้าย = -1)
+    // ยิ่งอยู่เลนบน (มุมลึก) ยิ่งเยื้องเข้ากลางสนาม เพื่อไม่ให้เลนกลาง/เลนล่างบังตัวละคร
+    const inwardDir = side === 'A' ? 1 : -1;
 
     const positioned = withCoords.map(item => {
       const bucket = rowBuckets[item.row];
@@ -2416,24 +2417,24 @@ export function render2v2GridArenaHtml(
           depthClass = 'depth-middle';
         }
       } else if (countInRow === 2) {
-        // ยืน 2 ตัวในแถวเดียวกัน (เช่น หน้า 2 ตัว): เรียงหน้ากระดานเฉียงตามมุมมอง 2.5D บนแนวแถวเดียวกัน
+        // ยืน 2 ตัวในแถวเดียวกัน (เช่น หน้า 2 ตัว): เลนบน (ลึก) เยื้องเข้ากลาง (+7%), เลนล่าง (ใกล้กล้อง) บานออก (-6%)
         if (idxInRow === 0) {
-          xPct = baseX - 4.5 * skewDir;
+          xPct = baseX + 7 * inwardDir;
           yNorm = -0.85;
           scale = 0.91;
           zIndex = 4;
           depthClass = 'depth-upper';
         } else {
-          xPct = baseX + 4.5 * skewDir;
+          xPct = baseX - 6 * inwardDir;
           yNorm = 0.78;
           scale = 1.03;
           zIndex = 7;
           depthClass = 'depth-lower';
         }
       } else {
-        // ยืน 3 ตัวในแถวเดียวกัน (เช่น 3v3 หน้า 3 ตัว): เรียงหน้ากระดานเฉียง 3 ระดับความลึก
+        // ยืน 3 ตัวในแถวเดียวกัน (เช่น 3v3 หน้า 3 ตัว): เลนบน (ลึกสุด) เยื้องเข้ากลางมากสุด (+10%), กลาง (0%), ล่าง (-9%)
         if (idxInRow === 0) {
-          xPct = baseX - 6.5 * skewDir;
+          xPct = baseX + 10 * inwardDir;
           yNorm = -1.12;
           scale = 0.85;
           zIndex = 3;
@@ -2445,7 +2446,7 @@ export function render2v2GridArenaHtml(
           zIndex = 5;
           depthClass = 'depth-middle';
         } else {
-          xPct = baseX + 6.5 * skewDir;
+          xPct = baseX - 9 * inwardDir;
           yNorm = 0.96;
           scale = 1.03;
           zIndex = 7;
