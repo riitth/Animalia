@@ -79,6 +79,9 @@ import {
   applyMetalDefensiveAbilities,
   applyMetalStartOfTurnAbilities,
   isNegativeStatusType,
+  ATOMIC_SIGNATURE_EFFECT_TYPES,
+  isSelfTargetingAtomicEffectType,
+  applyCompositeSignatureEffectFallback,
   getSkillLevelDamageMultiplier,
   getSkillLevelProcChanceBonus,
   applyPostHitStatusReactions,
@@ -524,7 +527,7 @@ function applyEffectToTargetCore(
   if ((target as TeamFighterState).bossRushStatusImmune && isNegativeStatusType(effect.type, effect.value)) {
     return `🛡️ ภูมิคุ้มกันบอสยักษ์: ป้องกันสถานะผิดปกติ [${effect.type}] 100%!`;
   }
-  if (enableAbilities && target.abilityId === 'omniscient_gaze' && !effect.type.startsWith('buff_') && effect.type !== 'shield' && effect.type !== 'cleanse' && effect.type !== 'heal_pct') {
+  if (enableAbilities && target.abilityId === 'omniscient_gaze' && isNegativeStatusType(effect.type, effect.value)) {
     return `ภูมิคุ้มกันสถานะลบสมบูรณ์แบบ (${target.abilityName})`;
   }
   if (enableAbilities && effect.type === 'blind' && (target.abilityId === 'hawk_eye' || target.abilityId === 'solar_piercing_crest')) {
@@ -589,11 +592,6 @@ function applyEffectToTargetCore(
   }
   if (enableAbilities && (effect.type === 'poison' || effect.type === 'curse') && target.abilityId === 'lord_of_flies_feast') {
     return `ภูมิคุ้มกันพิษ/คำสาป (${target.abilityName})`;
-  }
-  if (enableAbilities && target.abilityId === 'zen_mind' && !effect.type.startsWith('buff_') && effect.type !== 'shield' && effect.type !== 'cleanse' && effect.type !== 'heal_pct' && effect.type !== 'energy_coat' && effect.type !== 'golden_bell_shield' && effect.type !== 'elemental_ward' && effect.type !== 'iron_body' && effect.type !== 'iron_fortress') {
-    if (Math.random() < 0.25) {
-      return `จิตสงบนิ่ง ต้านทานสถานะลบ (${target.abilityName})`;
-    }
   }
   if (effect.type === 'cleanse') {
     const count = effect.count ?? 1;
@@ -758,13 +756,13 @@ function applyEffectToTargetCore(
   if (effect.type === 'sp_change') {
     const val = effect.value ?? 10;
     target.sp = Math.min(target.baseStats.maxSp, Math.max(0, target.sp + val));
-    return `ฟื้นฟู SP +${val}`;
+    return val >= 0 ? `ฟื้นฟู SP +${val}` : `ตัด SP ${val}`;
   }
 
   if (effect.type === 'gauge_change') {
     const val = effect.value ?? 10;
     target.gauge = Math.min(100, Math.max(0, target.gauge + val));
-    return `เร่งเกจไม้ตาย +${val}`;
+    return val >= 0 ? `เร่งเกจไม้ตาย +${val}` : `ลดเกจ ${val}`;
   }
 
   if (effect.type === 'poison') {
@@ -855,6 +853,10 @@ function applyEffectToTargetCore(
     return `ติดตรึงร่าง (${effect.duration ?? 2} เทิร์น)`;
   }
 
+  if (effect.type === 'armor_break') {
+    return applyEffectToTarget(target, { type: 'debuff_def', value: effect.value ?? 0.20, duration: effect.duration ?? 2 }, enableAbilities);
+  }
+
   if (effect.type === 'armor_break_and_stun') {
     const defRed = (effect as { defRedPct?: number }).defRedPct ?? effect.value ?? 0.30;
     applyEffectToTarget(target, { type: 'debuff_def', value: defRed, duration: 2 }, enableAbilities);
@@ -900,6 +902,13 @@ function applyEffectToTargetCore(
       target.effects.push({ type: 'curse', duration: 999 }); // Permanent until cleansed
       return `ติดคำสาปมรณะ 🔮 (ลด HP 3%/เทิร์น)`;
     }
+  }
+
+  if (effect.type === 'curse_and_silence') {
+    applyEffectToTarget(target, { type: 'silence', duration: effect.duration ?? 2 }, enableAbilities);
+    applyEffectToTarget(target, { type: 'curse', duration: 999 }, enableAbilities);
+    target.effects = target.effects.filter(e => !e.type.startsWith('buff_') && e.type !== 'shield');
+    return `ติดใบ้ (2 เทิร์น), ติดคำสาปมรณะ 🔮 และสลายบัฟทั้งหมด!`;
   }
 
   if (effect.type === 'dispel_all_and_blind') {
@@ -3949,6 +3958,31 @@ export class TeamBattleSession {
         appliedEffects,
         applyEffect: applyEffectToTarget,
       });
+    } else if (damageMult === 0 && heroMeta?.signatureEffect) {
+      const sigEf = heroMeta.signatureEffect as Record<string, unknown>;
+      const sigEfType = String(sigEf.type || '');
+      if (ATOMIC_SIGNATURE_EFFECT_TYPES.has(sigEfType)) {
+        const isSelf = isSelfTargetingAtomicEffectType(sigEfType, typeof sigEf.value === 'number' ? sigEf.value : undefined);
+        const recipients = isSelf ? (sigEf.target === 'all_allies' ? friendlyLiving : [att]) : enemyLiving;
+        for (const r of recipients) {
+          const res = applyEffectToTarget(r, sigEf as { type: string; value?: number; duration?: number }, this.options.enableAbilities);
+          if (res) appliedEffects.push(recipients.length > 1 ? `${r.name}: ${res}` : res);
+        }
+      } else {
+        const fb = applyCompositeSignatureEffectFallback({
+          att,
+          allies: friendlyLiving,
+          enemies: enemyLiving,
+          sigEffect: sigEf,
+          sigName: att.signatureName,
+          damageDealt: 0,
+          enableAbilities: this.options.enableAbilities,
+          applyEffect: applyEffectToTarget,
+          appliedEffects,
+        });
+        sigQueenShield += fb.shieldGained;
+        sigSpChanged += fb.spChanged;
+      }
     }
 
     // ปรับแต่งผลการฮีลหมู่จากท่าไม้ตายสายสนับสนุน (ระงับเมื่อติดกลายเป็นหิน และคูณโบนัส Supporter แถวหลัง +8%)
@@ -4319,16 +4353,30 @@ export class TeamBattleSession {
           `${def.name} -${sigCoverRes.allyDmg} HP${sigCoverRes.coverTank ? ` (🛡️ ${sigCoverRes.coverTank.name} รับแทน ${sigCoverRes.tankAbsorbed})` : ''}${isCrit ? ' [CRIT!]' : ''}${blockRes.isBlocked ? ' [BLOCK]' : ''}`
         );
 
-        // เอฟเฟกต์ดีบัฟจากข้อมูล signatureEffect พื้นฐาน (เช่น owl ตาบอด 100%, rat ติดพิษ ฯลฯ)
+        // เอฟเฟกต์สถานะเดี่ยวมาตรฐานจากข้อมูล signatureEffect พื้นฐาน (เฉพาะ atomic types เท่านั้น ไม่ส่งรหัสผสมเข้า applyEffectToTarget)
         if (heroMeta?.signatureEffect) {
           const ef = heroMeta.signatureEffect as { type: string; value?: number; duration?: number; chance?: number; target?: string };
-          const isDebuff = !ef.type.startsWith('buff_') && ef.type !== 'shield' && !ef.type.startsWith('team_') && ef.type !== 'cleanse';
-          if (isDebuff) {
-            const chance = Math.min(1.0, (ef.chance ?? sigCfg.effectChance) + (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0));
-            if (Math.random() < chance) {
-              const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
-              const res = applyEffectToTarget(def, efPayload as { type: string; value?: number; duration?: number; sourceId?: string });
-              if (res && !appliedEffects.includes(res)) appliedEffects.push(res);
+          if (ATOMIC_SIGNATURE_EFFECT_TYPES.has(ef.type)) {
+            const isSelfBuff = isSelfTargetingAtomicEffectType(ef.type, ef.value);
+            if (!isSelfBuff) {
+              const chance = Math.min(1.0, (ef.chance ?? sigCfg.effectChance) + (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0));
+              if (Math.random() < chance) {
+                const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
+                const res = applyEffectToTarget(def, efPayload as { type: string; value?: number; duration?: number; sourceId?: string }, this.options.enableAbilities);
+                if (res && !appliedEffects.includes(res)) appliedEffects.push(res);
+              }
+            } else if (def === targets[0]) {
+              const chance = Math.min(1.0, ef.chance ?? sigCfg.effectChance);
+              if (Math.random() < chance) {
+                const recipients = ef.target === 'all_allies' ? friendlyLiving : [att];
+                for (const r of recipients) {
+                  const res = applyEffectToTarget(r, ef as { type: string; value?: number; duration?: number }, this.options.enableAbilities);
+                  if (res) {
+                    const entry = recipients.length > 1 ? `${r.name}: ${res}` : res;
+                    if (!appliedEffects.includes(entry)) appliedEffects.push(entry);
+                  }
+                }
+              }
             }
           }
         }
@@ -4798,6 +4846,25 @@ export class TeamBattleSession {
           applyEffectToTarget(ally, { type: 'cleanse', count: 1 });
         }
         appliedEffects.push('เพลิงอมตะ: ฮีลทีม +15% HP และล้างดีบัฟ');
+      } else if (
+        heroMeta?.signatureEffect &&
+        !ATOMIC_SIGNATURE_EFFECT_TYPES.has((heroMeta.signatureEffect as { type: string }).type) &&
+        appliedEffects.length === 0
+      ) {
+        const fb = applyCompositeSignatureEffectFallback({
+          att,
+          allies: friendlyLiving,
+          enemies: targets,
+          sigEffect: heroMeta.signatureEffect as Record<string, unknown>,
+          sigName: att.signatureName,
+          damageDealt: totalDamage,
+          enableAbilities: this.options.enableAbilities,
+          applyEffect: applyEffectToTarget,
+          appliedEffects,
+        });
+        sigQueenHeal += fb.healed;
+        sigQueenShield += fb.shieldGained;
+        sigSpChanged += fb.spChanged;
       }
 
       const allMissed = targetHits.length > 0 && targetHits.every(h => h.isMiss);
@@ -4812,9 +4879,10 @@ export class TeamBattleSession {
         targetScope: scope as TurnEvent['targetScope'],
         targetHits,
         damage: totalDamage,
-        healed: 0,
+        healed: sigQueenHeal,
         defenderHeals: defenderHeals.length ? defenderHeals : undefined,
-        shieldGained: 0,
+        shieldGained: sigQueenShield,
+        spChanged: sigSpChanged || undefined,
         isCrit: anyCrit || hitReports.some(r => r.includes('[CRIT!]')),
         isMiss: allMissed,
         isBlocked: anyBlocked,

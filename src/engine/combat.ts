@@ -2526,6 +2526,273 @@ export function applyEffectToTarget(
   );
 }
 
+export const ATOMIC_SIGNATURE_EFFECT_TYPES = new Set<string>([
+  'burn',
+  'poison',
+  'freeze',
+  'stun',
+  'root',
+  'slow',
+  'blind',
+  'confusion',
+  'bleed',
+  'taunt',
+  'sleep',
+  'silence',
+  'vulnerable',
+  'wine_mist',
+  'raging_thunder',
+  'counter_stance',
+  'yata_mirror',
+  'shadow_clone',
+  'regen',
+  'regen_pct',
+  'shield',
+  'fire_skin',
+  'ice_skin',
+  'berserk',
+  'stone_curse',
+  'curse',
+  'paralysis',
+  'energy_coat',
+  'golden_bell_shield',
+  'elemental_ward',
+  'iron_body',
+  'iron_fortress',
+  'buff_atk',
+  'buff_def',
+  'buff_spd',
+  'buff_cri',
+  'buff_flee',
+  'buff_hit',
+  'buff_ab',
+  'buff_block',
+  'debuff_atk',
+  'debuff_def',
+  'debuff_spd',
+  'debuff_cri',
+  'debuff_hit',
+  'cleanse',
+  'dispel',
+  'heal_pct',
+  'sp_change',
+  'gauge_change',
+  'sp_drain',
+  'dispel_and_sp_drain',
+  'stun_and_gauge_drain',
+  'curse_and_silence',
+  'armor_break',
+  'armor_break_and_stun',
+  'max_poison_and_armor_break',
+  'dispel_all_and_blind',
+]);
+
+export function isSelfTargetingAtomicEffectType(type: string, value?: number): boolean {
+  if (type.startsWith('buff_') || type.startsWith('item_buff_')) return true;
+  if (type === 'sp_change' || type === 'gauge_change') return (value ?? 1) >= 0;
+  return (
+    type === 'shield' ||
+    type === 'regen' ||
+    type === 'regen_pct' ||
+    type === 'cleanse' ||
+    type === 'heal_pct' ||
+    type === 'fire_skin' ||
+    type === 'ice_skin' ||
+    type === 'berserk' ||
+    type === 'counter_stance' ||
+    type === 'yata_mirror' ||
+    type === 'shadow_clone' ||
+    type === 'raging_thunder' ||
+    type === 'energy_coat' ||
+    type === 'golden_bell_shield' ||
+    type === 'elemental_ward' ||
+    type === 'iron_body' ||
+    type === 'iron_fortress'
+  );
+}
+
+export function applyCompositeSignatureEffectFallback(params: {
+  att: FighterState;
+  allies: FighterState[];
+  enemies: FighterState[];
+  sigEffect: Record<string, unknown>;
+  sigName: string;
+  damageDealt: number;
+  enableAbilities: boolean;
+  applyEffect: (
+    target: FighterState,
+    ef: { type: string; value?: number; duration?: number; stacks?: number; count?: number; sourceId?: string },
+    enableAbilities?: boolean
+  ) => string | null;
+  appliedEffects: string[];
+}): { healed: number; shieldGained: number; spChanged: number } {
+  const { att, allies, enemies, sigEffect, sigName, damageDealt, enableAbilities, applyEffect, appliedEffects } = params;
+  const type = String(sigEffect.type || '');
+  const dur = typeof sigEffect.duration === 'number' ? sigEffect.duration : 2;
+  const parts: string[] = [];
+  let healed = 0;
+  let shieldGained = 0;
+  let spChanged = 0;
+
+  if (type === 'lifesteal_pct') {
+    const pct = typeof sigEffect.value === 'number' ? sigEffect.value : 0.2;
+    if (damageDealt > 0 && !hasStatus(att, 'stone_curse')) {
+      const ls = Math.max(1, Math.round(damageDealt * pct));
+      const before = att.hp;
+      att.hp = Math.min(att.baseStats.maxHp, att.hp + ls);
+      healed += Math.max(0, Math.round(att.hp - before));
+      appliedEffects.push(`${sigName}: สูบเลือด +${ls} HP`);
+    }
+    return { healed, shieldGained, spChanged };
+  }
+
+  const healPct =
+    typeof sigEffect.healPercent === 'number'
+      ? sigEffect.healPercent
+      : typeof sigEffect.heal === 'number'
+      ? sigEffect.heal
+      : typeof sigEffect.teamHeal === 'number'
+      ? sigEffect.teamHeal
+      : 0;
+  if (healPct > 0) {
+    for (const ally of allies) {
+      if (hasStatus(ally, 'stone_curse')) continue;
+      const before = ally.hp;
+      const amt = Math.round(ally.baseStats.maxHp * healPct);
+      ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + amt);
+      if (ally === att || allies.length === 1) {
+        healed += Math.max(0, Math.round(ally.hp - before));
+      }
+    }
+    parts.push(`ฮีลทีม ${Math.round(healPct * 100)}%`);
+  }
+
+  const cleanseCount =
+    sigEffect.cleanseAll === true
+      ? 99
+      : typeof sigEffect.cleanse === 'number' && sigEffect.cleanse > 0
+      ? sigEffect.cleanse
+      : 0;
+  if (cleanseCount > 0) {
+    for (const ally of allies) {
+      applyEffect(ally, { type: 'cleanse', count: cleanseCount }, enableAbilities);
+    }
+    parts.push(cleanseCount >= 99 ? 'ล้างดีบัฟทั้งหมด' : `ล้าง ${cleanseCount} ดีบัฟ`);
+  }
+
+  const shieldPct =
+    typeof sigEffect.shield === 'number'
+      ? sigEffect.shield
+      : typeof sigEffect.teamShield === 'number'
+      ? sigEffect.teamShield
+      : type === 'team_shield' && typeof sigEffect.value === 'number'
+      ? sigEffect.value
+      : 0;
+  if (shieldPct > 0) {
+    const shieldTargets = type === 'cleave_slow_shield' ? [att] : allies;
+    for (const ally of shieldTargets) {
+      const shBefore = ally.shield;
+      applyEffect(ally, { type: 'shield', value: shieldPct, duration: dur }, enableAbilities);
+      if (ally === att || shieldTargets.length === 1) {
+        shieldGained += Math.max(0, Math.round(ally.shield - shBefore));
+      }
+    }
+    parts.push(`เกราะ${shieldTargets.length > 1 ? 'ทีม ' : ' '}${Math.round(shieldPct * 100)}% Max HP`);
+  }
+
+  const spGain = typeof sigEffect.sp === 'number' ? sigEffect.sp : 0;
+  if (spGain > 0) {
+    for (const ally of allies) {
+      const spBefore = ally.sp;
+      ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + spGain);
+      if (ally === att || allies.length === 1) {
+        spChanged += Math.max(0, Math.round(ally.sp - spBefore));
+      }
+    }
+    parts.push(`+${spGain} SP`);
+  }
+
+  const buffDefVal = typeof sigEffect.buffDef === 'number' ? sigEffect.buffDef : typeof sigEffect.def === 'number' ? sigEffect.def : 0;
+  if (buffDefVal > 0) {
+    for (const ally of allies) {
+      applyEffect(ally, { type: 'buff_def', value: buffDefVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`บัฟ DEF +${Math.round(buffDefVal * 100)}%`);
+  }
+
+  const buffAtkVal = typeof sigEffect.buffAtk === 'number' ? sigEffect.buffAtk : typeof sigEffect.atk === 'number' ? sigEffect.atk : 0;
+  if (buffAtkVal > 0) {
+    for (const ally of allies) {
+      applyEffect(ally, { type: 'buff_atk', value: buffAtkVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`บัฟ ATK +${Math.round(buffAtkVal * 100)}%`);
+  }
+
+  const buffSpdVal =
+    typeof sigEffect.buffSpd === 'number'
+      ? sigEffect.buffSpd
+      : type !== 'cleave_slow_shield' && typeof sigEffect.spd === 'number'
+      ? sigEffect.spd
+      : 0;
+  if (buffSpdVal > 0) {
+    for (const ally of allies) {
+      applyEffect(ally, { type: 'buff_spd', value: buffSpdVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`บัฟ SPD +${Math.round(buffSpdVal * 100)}%`);
+  }
+
+  const buffCriVal = typeof sigEffect.buffCri === 'number' ? sigEffect.buffCri : typeof sigEffect.cri === 'number' ? sigEffect.cri : 0;
+  if (buffCriVal > 0) {
+    const criTargets = type === 'crit_burst' ? [att] : allies;
+    for (const ally of criTargets) {
+      applyEffect(ally, { type: 'buff_cri', value: buffCriVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`บัฟ CRI +${Math.round(buffCriVal)}%`);
+  }
+
+  const bleedChance = typeof sigEffect.bleedChance === 'number' ? sigEffect.bleedChance : 0;
+  if (bleedChance > 0 && enemies.length > 0) {
+    let bledAny = false;
+    for (const en of enemies) {
+      if (Math.random() < bleedChance) {
+        applyEffect(en, { type: 'bleed', duration: dur }, enableAbilities);
+        bledAny = true;
+      }
+    }
+    if (bledAny) parts.push(`เลือดไหล ${dur} เทิร์น`);
+  }
+
+  const blindChance = typeof sigEffect.blindChance === 'number' ? sigEffect.blindChance : 0;
+  if (blindChance > 0 && enemies.length > 0) {
+    let blindedAny = false;
+    for (const en of enemies) {
+      if (Math.random() < blindChance) {
+        applyEffect(en, { type: 'blind', duration: dur }, enableAbilities);
+        blindedAny = true;
+      }
+    }
+    if (blindedAny) parts.push(`ตาบอด ${dur} เทิร์น`);
+  }
+
+  const slowEnemyVal =
+    typeof sigEffect.slowEnemy === 'number'
+      ? sigEffect.slowEnemy
+      : type === 'cleave_slow_shield' && typeof sigEffect.spd === 'number'
+      ? sigEffect.spd
+      : 0;
+  if (slowEnemyVal > 0 && enemies.length > 0) {
+    for (const en of enemies) {
+      applyEffect(en, { type: 'debuff_spd', value: slowEnemyVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`ลด SPD ศัตรู ${Math.round(slowEnemyVal * 100)}%`);
+  }
+
+  if (parts.length > 0) {
+    appliedEffects.push(`${sigName}: ${parts.join(', ')}`);
+  }
+  return { healed, shieldGained, spChanged };
+}
+
 function applyEffectToTargetCore(
   target: FighterState,
   ef: { type: string; value?: number; duration?: number; stacks?: number; count?: number; sourceId?: string },
@@ -2534,7 +2801,7 @@ function applyEffectToTargetCore(
   if ((ef.type === 'stun' || ef.type === 'paralysis') && hasStatus(target, 'iron_body')) {
     return `ภูมิคุ้มกันสตัน/อัมพาต 100% (กายาเหล็ก)`;
   }
-  if (enableAbilities && target.abilityId === 'omniscient_gaze' && !ef.type.startsWith('buff_') && ef.type !== 'shield' && ef.type !== 'cleanse' && ef.type !== 'heal_pct') {
+  if (enableAbilities && target.abilityId === 'omniscient_gaze' && isNegativeStatusType(ef.type, ef.value)) {
     return `ภูมิคุ้มกันสถานะลบสมบูรณ์แบบ (${target.abilityName})`;
   }
   if (enableAbilities && ef.type === 'blind' && (target.abilityId === 'hawk_eye' || target.abilityId === 'solar_piercing_crest')) {
@@ -2879,6 +3146,9 @@ function applyEffectToTargetCore(
     applyEffectToTarget(target, { type: 'curse', duration: 999 }, enableAbilities);
     target.effects = target.effects.filter(e => !e.type.startsWith('buff_') && e.type !== 'shield');
     return `ติดใบ้ (2 เทิร์น), ติดคำสาปมรณะ 🔮 และสลายบัฟทั้งหมด!`;
+  }
+  if (ef.type === 'armor_break') {
+    return applyEffectToTarget(target, { type: 'debuff_def', value: ef.value ?? 0.20, duration: ef.duration ?? 2 }, enableAbilities);
   }
   if (ef.type === 'armor_break_and_stun') {
     const defRed = (ef as { defRedPct?: number }).defRedPct ?? ef.value ?? 0.30;
@@ -4891,6 +5161,34 @@ export class BattleSession {
           burstPct: 0.05,
           appliedEffects,
         });
+      } else if (actionType === 'signature' && meta.sigEffect && appliedEffects.length === 0) {
+        if (ATOMIC_SIGNATURE_EFFECT_TYPES.has(meta.sigEffect.type)) {
+          const isSelf = isSelfTargetingAtomicEffectType(meta.sigEffect.type, meta.sigEffect.value);
+          const tgt = isSelf ? att : def;
+          const hpBefore = tgt.hp;
+          const shBefore = tgt.shield;
+          const spBefore = tgt.sp;
+          const res = applyEffectToTarget(tgt, meta.sigEffect, this.options.enableAbilities);
+          if (res) appliedEffects.push(res);
+          healed += Math.max(0, tgt.hp - hpBefore);
+          shieldGained += Math.max(0, tgt.shield - shBefore);
+          if (tgt === att) spChanged += tgt.sp - spBefore;
+        } else {
+          const fbRes = applyCompositeSignatureEffectFallback({
+            att,
+            allies: [att],
+            enemies: [def],
+            sigEffect: meta.sigEffect as Record<string, unknown>,
+            sigName: actionName,
+            damageDealt: 0,
+            enableAbilities: this.options.enableAbilities,
+            applyEffect: applyEffectToTarget,
+            appliedEffects,
+          });
+          healed += fbRes.healed;
+          shieldGained += fbRes.shieldGained;
+          spChanged += fbRes.spChanged;
+        }
       } else if (actionType !== 'signature' && this.options.enableAbilities && att.abilityId === 'venomous_bee_hive' && def.hp > 0) {
         executeBeeSwarmStings(att, [def], {
           enableAbilities: true,
@@ -6394,10 +6692,13 @@ export class BattleSession {
         }
       }
       if (meta.sigEffect && Math.random() < (meta.sigEffectChance ?? 0.5)) {
-        const isSelf = meta.sigEffect.type.startsWith('buff_') || meta.sigEffect.type === 'shield';
-        const tgt = isSelf ? att : def;
-        const res = applyEffectToTarget(tgt, meta.sigEffect, this.options.enableAbilities);
-        if (res) appliedEffects.push(res);
+        const appliedBeforeSig = appliedEffects.length;
+        if (ATOMIC_SIGNATURE_EFFECT_TYPES.has(meta.sigEffect.type)) {
+          const isSelf = isSelfTargetingAtomicEffectType(meta.sigEffect.type, meta.sigEffect.value);
+          const tgt = isSelf ? att : def;
+          const res = applyEffectToTarget(tgt, meta.sigEffect, this.options.enableAbilities);
+          if (res) appliedEffects.push(res);
+        }
         if (actionType === 'signature' && att.id === 'squirrel') {
           att.sp = Math.min(att.baseStats.maxSp, att.sp + 15);
           spChanged += 15;
@@ -7089,6 +7390,26 @@ export class BattleSession {
           applyEffectToTarget(def, { type: 'dispel', count: 2 }, this.options.enableAbilities);
           applyEffectToTarget(att, { type: 'cleanse', count: 99 }, this.options.enableAbilities);
           appliedEffects.push(`มหาผนึกเก้าเนตรสะกดหมื่นอสูร: ใบ้ & ตาบอด 2 เทิร์น, สลายบัฟ 2 อย่าง & ล้างดีบัฟตนเอง`);
+        }
+        if (
+          actionType === 'signature' &&
+          !ATOMIC_SIGNATURE_EFFECT_TYPES.has(meta.sigEffect.type) &&
+          appliedEffects.length === appliedBeforeSig
+        ) {
+          const fbRes = applyCompositeSignatureEffectFallback({
+            att,
+            allies: [att],
+            enemies: [def],
+            sigEffect: meta.sigEffect as Record<string, unknown>,
+            sigName: actionName,
+            damageDealt: remainingDmg,
+            enableAbilities: this.options.enableAbilities,
+            applyEffect: applyEffectToTarget,
+            appliedEffects,
+          });
+          healed += fbRes.healed;
+          shieldGained += fbRes.shieldGained;
+          spChanged += fbRes.spChanged;
         }
       }
     }

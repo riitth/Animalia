@@ -1717,7 +1717,12 @@ export function formatStatusEffectBadge(ef: ActiveEffect): FormattedStatusEffect
       };
     }
     default: {
-      const isBuff = ef.type.startsWith('buff_');
+      const isBuff =
+        ef.type.startsWith('buff_') ||
+        ef.type.startsWith('item_buff_') ||
+        ef.type.includes('shield') ||
+        ef.type.includes('regen') ||
+        ef.type.includes('ward');
       return {
         type: ef.type,
         name: ef.type,
@@ -1773,11 +1778,15 @@ const OVERHEAD_CC_TYPES = new Set([
   'freeze',
   'sleep',
   'stone_curse',
+  'petrify',
   'silence',
   'confusion',
+  'confuse',
   'taunt',
   'blind',
+  'paralysis',
   'paralyze',
+  'root',
   'fear',
   'charm',
 ]);
@@ -1787,10 +1796,18 @@ const OVERHEAD_DEF_BUFF_TYPES = new Set([
   'golden_bell_shield',
   'energy_coat',
   'regen',
+  'regen_pct',
   'iron_body',
   'iron_fortress',
   'elemental_ward',
   'buff_def',
+  'buff_block',
+  'buff_flee',
+  'counter_stance',
+  'yata_mirror',
+  'shadow_clone',
+  'fire_skin',
+  'ice_skin',
 ]);
 
 function getOverheadEffectPriority(type: string, isBuff: boolean): number {
