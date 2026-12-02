@@ -1771,18 +1771,23 @@ function hasLostOverHealThreshold(
 /** คำนวณโบนัสเพิ่มโอกาสออกสกิลเพิ่ม HP +15% เมื่อเลือดลดลงเกินเกณฑ์ (รักษาเดี่ยวเช็กเฉพาะตัวเอง, รักษาหมู่เช็กพันธมิตรในสนาม) */
 export function getHealSmartProcBonus(
   skill: { lifestealPct?: number; targetScope?: string; effects?: Array<{ type: string; target?: string }> },
-  caster: { hp: number; baseStats: { maxHp: number } },
-  alliesOnField?: Array<{ hp: number; baseStats: { maxHp: number } }>,
+  caster: { hp: number; baseStats: { maxHp: number }; effects?: Array<{ type: string }> },
+  alliesOnField?: Array<{ hp: number; baseStats: { maxHp: number }; effects?: Array<{ type: string }> }>,
   missingThreshold: number = HEAL_MISSING_HP_THRESHOLD
 ): number {
   const scope = getSkillHealScope(skill);
   if (scope === 'none') return 0;
+  const canCleanse = skillHasCleanseEffect(skill);
+  const canReceiveHeal = (u: { hp: number; baseStats: { maxHp: number }; effects?: Array<{ type: string }> }) =>
+    canCleanse || !u.effects?.some(e => e.type === 'stone_curse');
   if (scope === 'self') {
-    return hasLostOverHealThreshold(caster, missingThreshold) ? HEAL_SMART_PROC_BONUS : 0;
+    return canReceiveHeal(caster) && hasLostOverHealThreshold(caster, missingThreshold) ? HEAL_SMART_PROC_BONUS : 0;
   }
-  // scope === 'all_allies': ตรวจสอบตัวเองและพันธมิตรที่ยังมีชีวิตในสนาม
+  // scope === 'all_allies': ตรวจสอบตัวเองและพันธมิตรที่ยังมีชีวิตในสนาม (ข้ามตัวติดกลายเป็นหินหากสกิลไม่มีล้างดีบัฟ)
   const targets = alliesOnField && alliesOnField.length > 0 ? alliesOnField : [caster];
-  return targets.some(u => u.hp > 0 && hasLostOverHealThreshold(u, missingThreshold)) ? HEAL_SMART_PROC_BONUS : 0;
+  return targets.some(u => u.hp > 0 && canReceiveHeal(u) && hasLostOverHealThreshold(u, missingThreshold))
+    ? HEAL_SMART_PROC_BONUS
+    : 0;
 }
 
 // ============================================================================
@@ -1934,8 +1939,10 @@ export function buildSmartSkillReasonTag(bonuses: {
 
 export const SMART_AI_TACTICAL_WEIGHTS = {
   aoeCrowdBonus: 1.25,          // AoE เมื่อศัตรูมีชีวิต >= 3 ตัว
-  elementAdvantage: 1.20,       // ธาตุสกิลชนะทางเป้าหมาย
-  elementDisadvantage: 0.75,    // ธาตุสกิลแพ้ทางเป้าหมาย (เฉพาะสกิลดาเมจ)
+  elementAdvantage: 1.20,          // ธาตุสกิลชนะทางเป้าหมาย
+  freezeElementAdvantage: 1.30,    // ธาตุสกิลชนะทางศัตรูที่ติดแช่แข็ง (เปลี่ยนเป็นธาตุน้ำแข็งชั่วคราว)
+  stoneCurseElementAdvantage: 1.30,// ธาตุสกิลชนะทางศัตรูที่ติดกลายเป็นหิน (เปลี่ยนเป็นธาตุดินชั่วคราว)
+  elementDisadvantage: 0.75,       // ธาตุสกิลแพ้ทางเป้าหมาย (เฉพาะสกิลดาเมจ)
   comboVulnerability: 1.20,     // เป้าติดมึน/แช่แข็ง/เกราะแตก/vulnerable หรือเข้าเงื่อนไขสกิล
   finisherBonus: 1.20,          // เป้า HP <= 30% สำหรับสกิลตัวคูณสูงสุดในชุดที่ใช้ได้
   tankAllyPeel: 1.30,           // เพื่อนในทีม HP < 35% สำหรับสกิลยั่วยุ/เกราะหมู่
@@ -2026,11 +2033,16 @@ export function computeTacticalReadMultiplier(
   let negMult = 1.0;
   let tacticalTag = '';
 
-  // 1. ฮีลฉุกเฉินขั้นวิกฤต (HP < 25%)
+  // 1. ฮีลฉุกเฉินขั้นวิกฤต (HP < 25%) — ข้ามตัวติดกลายเป็นหินหากสกิลไม่มีล้างดีบัฟเพราะฮีลไม่เข้า
   if (healScope !== 'none') {
+    const canCleanse = skillHasCleanseEffect(skill);
     const healTargets = healScope === 'all_allies' ? livingAllies : [ctx.caster];
     const hasCritical = healTargets.some(
-      u => u.baseStats.maxHp > 0 && u.hp > 0 && u.hp / u.baseStats.maxHp < 0.25
+      u =>
+        u.baseStats.maxHp > 0 &&
+        u.hp > 0 &&
+        u.hp / u.baseStats.maxHp < 0.25 &&
+        (canCleanse || !u.effects.some(e => e.type === 'stone_curse'))
     );
     if (hasCritical) {
       posMult *= SMART_AI_TACTICAL_WEIGHTS.criticalHeal;
@@ -2063,7 +2075,10 @@ export function computeTacticalReadMultiplier(
     skill.targetScope === 'front_enemies' ||
     effects.some(e => e.target === 'enemy' || e.target === 'all_enemies');
   if (targetsEnemy && primaryEnemy && skill.element && skill.element !== 'neutral') {
-    const targetElem = primaryEnemy.effects.some(e => e.type === 'stone_curse')
+    const isPrimaryFrozen = primaryEnemy.effects.some(e => e.type === 'freeze');
+    const targetElem = isPrimaryFrozen
+      ? ('ice' as ElementId)
+      : primaryEnemy.effects.some(e => e.type === 'stone_curse')
       ? ('earth' as ElementId)
       : (primaryEnemy.element || 'neutral');
     const elemMult = getElementMultiplier(
@@ -2072,7 +2087,38 @@ export function computeTacticalReadMultiplier(
       ctx.casterSide,
       ctx.forcedElementAdvantage ?? 'actual'
     );
-    if (elemMult > 1.0) {
+    const hasFrozenEnemyAdvantage =
+      dmgMult > 0 &&
+      livingEnemies.some(
+        en =>
+          en.effects.some(e => e.type === 'freeze') &&
+          getElementMultiplier(
+            skill.element!,
+            'ice',
+            ctx.casterSide,
+            ctx.forcedElementAdvantage ?? 'actual'
+          ) > 1.0
+      );
+    const hasStoneCurseEnemyAdvantage =
+      dmgMult > 0 &&
+      livingEnemies.some(
+        en =>
+          !en.effects.some(e => e.type === 'freeze') &&
+          en.effects.some(e => e.type === 'stone_curse') &&
+          getElementMultiplier(
+            skill.element!,
+            'earth',
+            ctx.casterSide,
+            ctx.forcedElementAdvantage ?? 'actual'
+          ) > 1.0
+      );
+    if (hasFrozenEnemyAdvantage) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.freezeElementAdvantage;
+      if (!tacticalTag) tacticalTag = '❄️ [อ่านธาตุ: สกิลชนะทางเป้าแช่แข็ง]';
+    } else if (hasStoneCurseEnemyAdvantage) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.stoneCurseElementAdvantage;
+      if (!tacticalTag) tacticalTag = '🗿 [อ่านธาตุ: สกิลชนะทางเป้ากลายเป็นหิน]';
+    } else if (elemMult > 1.0) {
       posMult *= SMART_AI_TACTICAL_WEIGHTS.elementAdvantage;
       if (!tacticalTag) tacticalTag = '⚡ [อ่านธาตุ: สกิลชนะทาง]';
     } else if (elemMult < 1.0 && dmgMult > 0) {
