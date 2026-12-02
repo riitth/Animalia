@@ -2089,6 +2089,11 @@ export function computeTacticalReadMultiplier(
         ? [primaryEnemy]
         : livingEnemies;
 
+    const isFireDamageSkill = skill.element === 'fire' || ctx.caster.element === 'fire';
+    const hasWineMistTarget =
+      isFireDamageSkill &&
+      livingEnemies.some(en => en.effects.some(ef => ef.type === 'wine_mist'));
+
     const bonusReqStatus = skill.bonusIfTargetHas?.status;
     const hasComboTarget = checkList.some(en =>
       en.effects.some(
@@ -2097,7 +2102,10 @@ export function computeTacticalReadMultiplier(
           (bonusReqStatus ? ef.type === bonusReqStatus : false)
       )
     );
-    if (hasComboTarget) {
+    if (hasWineMistTarget) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.comboVulnerability;
+      if (!tacticalTag) tacticalTag = '🔥 [อ่านเกม: ซ้ำจุดอ่อนฝนสุรา]';
+    } else if (hasComboTarget) {
       posMult *= SMART_AI_TACTICAL_WEIGHTS.comboVulnerability;
       if (!tacticalTag) tacticalTag = '💡 [อ่านเกม: คอมโบซ้ำจุดอ่อน]';
     }

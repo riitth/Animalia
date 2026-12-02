@@ -1264,7 +1264,8 @@ export class TeamBattleSession {
    */
   public selectTargets(
     attacker: TeamFighterState,
-    targetScope: string = 'single_enemy'
+    targetScope: string = 'single_enemy',
+    attackElement?: ElementId
   ): TeamFighterState[] {
     this.lastTargetReasonTag = '';
     const opposingSquad = this.getOpposingSquad(attacker.side);
@@ -1318,11 +1319,12 @@ export class TeamBattleSession {
     const natureExecBonus = attacker.natureId ? (getPetNatureDef(attacker.natureId).ai.executeTargetBonus ?? 0) : 0;
 
     const findWeakElementTarget = (pool: TeamFighterState[]): TeamFighterState | null => {
-      if (!attacker.element || attacker.element === 'neutral') return null;
+      const effectiveAttackElem = attackElement && attackElement !== 'neutral' ? attackElement : attacker.element;
+      if (!effectiveAttackElem || effectiveAttackElem === 'neutral') return null;
       const weak = pool.filter(
         e =>
           getElementMultiplier(
-            attacker.element,
+            effectiveAttackElem,
             getEffectiveElement(e),
             attacker.side,
             this.options.forcedElementAdvantage
@@ -1331,6 +1333,26 @@ export class TeamBattleSession {
       if (weak.length === 0) return null;
       weak.sort((a, b) => a.hp - b.hp);
       return weak[0];
+    };
+
+    const hasEquippedFireSkill = attacker.skillSlots.some(
+      sid => SKILL_MAP.get(sid)?.element === 'fire'
+    );
+    const isActiveFireAttack = attackElement === 'fire' || attacker.element === 'fire';
+    const canExploitWineMist = isActiveFireAttack || hasEquippedFireSkill;
+    const wineMistFocusChance = (isActiveFireAttack ? 0.45 : 0.30) * iqTargetScale;
+
+    const findWineMistTarget = (pool: TeamFighterState[]): TeamFighterState | null => {
+      if (!canExploitWineMist || wineMistFocusChance <= 0) return null;
+      const soaked = pool.filter(e => e.effects.some(ef => ef.type === 'wine_mist'));
+      if (soaked.length === 0) return null;
+      soaked.sort((a, b) => {
+        const aBurn = a.effects.some(ef => ef.type === 'burn') ? 1 : 0;
+        const bBurn = b.effects.some(ef => ef.type === 'burn') ? 1 : 0;
+        if (aBurn !== bBurn) return bBurn - aBurn;
+        return a.hp - b.hp;
+      });
+      return soaked[0];
     };
 
     // 1. Tank (แถวหน้า / ทุกแถว): โจมตีแถวหน้าสุดที่มีชีวิตทุกกรณี
@@ -1358,6 +1380,11 @@ export class TeamBattleSession {
       }
       if (iqTargetScale > 0) {
         const reachablePool = livingEnemies.filter(f => f.pos.row === 'front' || f.pos.row === 'mid');
+        const wineMistTarget = findWineMistTarget(reachablePool);
+        if (wineMistTarget && Math.random() < wineMistFocusChance) {
+          this.lastTargetReasonTag = '🔥 [อ่านเกม: ล่าเป้าฝนสุรา]';
+          return [wineMistTarget];
+        }
         const weakTarget = findWeakElementTarget(reachablePool);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
@@ -1392,6 +1419,11 @@ export class TeamBattleSession {
           this.lastTargetReasonTag = '🗡️ [ตัดกำลัง: ล่าสายซัพพอร์ต]';
           return [enemySupporters[0]];
         }
+        const wineMistTarget = findWineMistTarget(livingEnemies);
+        if (wineMistTarget && Math.random() < wineMistFocusChance) {
+          this.lastTargetReasonTag = '🔥 [อ่านเกม: ล่าเป้าฝนสุรา]';
+          return [wineMistTarget];
+        }
         const weakTarget = findWeakElementTarget(livingEnemies);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
@@ -1419,18 +1451,30 @@ export class TeamBattleSession {
         return [disrupt.highHpTarget];
       }
       if (iqTargetScale > 0) {
+        const wineMistTarget = findWineMistTarget(livingEnemies);
+        if (wineMistTarget && Math.random() < wineMistFocusChance) {
+          this.lastTargetReasonTag = '🔥 [อ่านเกม: ล่าเป้าฝนสุรา]';
+          return [wineMistTarget];
+        }
         const weakTarget = findWeakElementTarget(livingEnemies);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
           return [weakTarget];
         }
       }
-    } else if (iqTargetScale > 0 && (role === 'Striker' || role === 'Assassin')) {
-      // Striker/Assassin ที่ยืนแถวอื่น: ล่าธาตุแพ้ทางได้เช่นกัน
-      const weakTarget = findWeakElementTarget(livingEnemies);
-      if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
-        this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
-        return [weakTarget];
+    } else if (iqTargetScale > 0) {
+      const wineMistTarget = findWineMistTarget(livingEnemies);
+      if (wineMistTarget && Math.random() < wineMistFocusChance) {
+        this.lastTargetReasonTag = '🔥 [อ่านเกม: ล่าเป้าฝนสุรา]';
+        return [wineMistTarget];
+      }
+      if (role === 'Striker' || role === 'Assassin') {
+        // Striker/Assassin ที่ยืนแถวอื่น: ล่าธาตุแพ้ทางได้เช่นกัน
+        const weakTarget = findWeakElementTarget(livingEnemies);
+        if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
+          this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
+          return [weakTarget];
+        }
       }
     }
 
@@ -2500,7 +2544,7 @@ export class TeamBattleSession {
   }
 
   private performNormalAttack(att: TeamFighterState, breathBonus: number) {
-    const targets = this.selectTargets(att, 'single_enemy');
+    const targets = this.selectTargets(att, 'single_enemy', att.element);
     if (!targets.length) return;
     const def = targets[0];
 
@@ -2917,7 +2961,7 @@ export class TeamBattleSession {
 
   private performSkill(att: TeamFighterState, sk: (typeof skillsData.skills)[number], spCost: number, smartReasonTag = '') {
     const scope = (sk as { targetScope?: string }).targetScope || 'single_enemy';
-    const targets = this.selectTargets(att, scope);
+    const targets = this.selectTargets(att, scope, sk.damageMult > 0 ? (sk.element as ElementId) : undefined);
     const appliedEffects: string[] = [];
     const smartTag = smartReasonTag ? ` ${smartReasonTag}` : '';
     const targetTag = this.lastTargetReasonTag ? ` ${this.lastTargetReasonTag}` : '';
@@ -4027,7 +4071,7 @@ export class TeamBattleSession {
         effectTarget === 'all_enemies' ? 'all_enemies' :
         effectTarget === 'front_enemies' ? 'front_enemies' : 'single_enemy';
 
-      const targets = scope === 'all_enemies' ? enemyLiving : this.selectTargets(att, scope);
+      const targets = scope === 'all_enemies' ? enemyLiving : this.selectTargets(att, scope, att.element);
       const hitReports: string[] = [];
       const targetHits: NonNullable<TurnEvent['targetHits']> = [];
       const defenderHeals: NonNullable<TurnEvent['defenderHeals']> = [];
