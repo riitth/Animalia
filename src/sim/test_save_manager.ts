@@ -81,7 +81,7 @@ assert(starRes.success === true && starRes.newStars === 2, 'อัปดาว�
 assert(saveManager.getData().inventory.shards['cat'] === 5, 'เศษวิญญาณคงเหลือ 5 ชิ้น');
 
 const statsStar2 = computeHeroStats('cat', 2, 2);
-assert(statsStar2.maxHp > statsLv2.maxHp, `HP เพิ่มขึ้นจากโบนัสดาว ★2: ${Math.round(statsLv2.maxHp)} -> ${Math.round(statsStar2.maxHp)} (+5%)`);
+assert(statsStar2.maxHp > statsLv2.maxHp, `HP เพิ่มขึ้นจากโบนัสดาว ★2: ${Math.round(statsLv2.maxHp)} -> ${Math.round(statsStar2.maxHp)} (+8%)`);
 
 // 4. ตรวจสอบตู้ฟักไข่ (Incubator & Hatching System)
 console.log('\n【 4. ตรวจสอบตู้ฟักไข่และการสุ่มฮีโร่ 】');

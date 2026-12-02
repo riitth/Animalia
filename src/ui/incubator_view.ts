@@ -344,6 +344,7 @@ function showHatchResultModal(
             <h2 class="hatched-name">${heroMeta?.name || heroId}</h2>
             <div class="hatched-meta">
               <span class="hatched-role-chip">สาย ${heroMeta?.role || 'Fighter'} • ${heroMeta?.archetype || ''}</span>
+              ${hatchResult.isNew ? renderNatureBadgeHtml(hatchResult.hero?.natureId, false) : ''}
             </div>
 
             ${!hatchResult.isNew ? `
@@ -351,14 +352,39 @@ function showHatchResultModal(
                 🧩 ได้รับเศษวิญญาณ <strong>+${hatchResult.shardsGained} ชิ้น</strong> เข้าคลัง (ใช้ปลุกพลังอัปดาว!)
               </div>
             ` : `
-              <div class="hatched-nature-row" style="margin-bottom:6px; text-align:center;">
-                ${renderNatureBadgeHtml(hatchResult.hero?.natureId, false)}
-              </div>
-              <div class="hatched-stats-box">
-                <div class="stat-pill"><span>HP</span><strong>${Math.round(stats.maxHp)}</strong></div>
-                <div class="stat-pill"><span>ATK</span><strong>${Math.round(stats.atk)}</strong></div>
-                <div class="stat-pill"><span>DEF</span><strong>${Math.round(stats.def)}</strong></div>
-                <div class="stat-pill"><span>SPD</span><strong>${Math.round(stats.spd)}</strong></div>
+              <div class="hatched-stats-panel">
+                <div class="hatched-primary-stats-row" title="ค่าพื้นฐานหลัก (STR / AGI / STA)">
+                  <div class="hatch-stat-chip is-str">
+                    <span class="hsc-lbl">💪 STR</span>
+                    <strong class="hsc-val">${Math.round(stats.str)}</strong>
+                  </div>
+                  <div class="hatch-stat-chip is-agi">
+                    <span class="hsc-lbl">⚡ AGI</span>
+                    <strong class="hsc-val">${Math.round(stats.agi)}</strong>
+                  </div>
+                  <div class="hatch-stat-chip is-sta">
+                    <span class="hsc-lbl">🛡️ STA</span>
+                    <strong class="hsc-val">${Math.round(stats.sta)}</strong>
+                  </div>
+                </div>
+                <div class="hatched-combat-stats-row" title="ค่าพลังต่อสู้เริ่มต้น (Lv.1 ★1)">
+                  <div class="hatch-stat-chip is-combat">
+                    <span class="hsc-lbl">HP</span>
+                    <strong class="hsc-val">${Math.round(stats.maxHp)}</strong>
+                  </div>
+                  <div class="hatch-stat-chip is-combat">
+                    <span class="hsc-lbl">ATK</span>
+                    <strong class="hsc-val">${Math.round(stats.atk)}</strong>
+                  </div>
+                  <div class="hatch-stat-chip is-combat">
+                    <span class="hsc-lbl">DEF</span>
+                    <strong class="hsc-val">${Math.round(stats.def)}</strong>
+                  </div>
+                  <div class="hatch-stat-chip is-combat">
+                    <span class="hsc-lbl">SPD</span>
+                    <strong class="hsc-val">${Math.round(stats.spd)}</strong>
+                  </div>
+                </div>
               </div>
               <div class="hatched-ability-note">
                 <strong>🌟 ${heroMeta?.ability.name || 'ความสามารถเฉพาะตัว'}:</strong> ${heroMeta?.ability.description || ''}

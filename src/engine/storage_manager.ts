@@ -94,6 +94,7 @@ export const CUSTOM_RESOURCE_ICON_IDS: ReadonlySet<string> = new Set([
   'research_ins_curriculum_boost',
   'enhance_luck_ore',
   'enhance_protect_ore',
+  'enhance_transfer_stone',
   'arena_medal',
   'pvp_ticket',
   'pvp_trophy',
@@ -649,6 +650,16 @@ export class StorageManager {
       obtainSources: this.getMaterialSources('enhance_protect_ore'),
     });
 
+    list.push({
+      id: 'enhance_transfer_stone',
+      name: 'หินสกัดพลังถ่ายโอน',
+      count: inv.enhanceTransferStones || 0,
+      icon: '🔮',
+      category: 'วัสดุตีบวก',
+      description: 'ศิลาเวทสำหรับสกัดและโอนย้ายระดับตีบวก (+1 ถึง +12) 100% ไปยังอุปกรณ์ชนิดเดียวกัน (ต้นทางจะเหลือ +0 และถูกล้างมนตรา)',
+      obtainSources: this.getMaterialSources('enhance_transfer_stone'),
+    });
+
     // 2. ผงมนตราวิญญาณสัตว์
     list.push({
       id: 'arcane_dust',
@@ -1035,6 +1046,15 @@ export class StorageManager {
         icon: '🌀',
         label: 'ดันเจี้ยนเหมืองศิลา Tier V & หอคอย/Boss Rush',
         detail: 'มีโอกาสดรอปในเหมืองศิลา Tier V (25%) และรางวัลกิจกรรมระดับสูง',
+      });
+      return sources;
+    }
+
+    if (materialId === 'enhance_transfer_stone') {
+      sources.push({
+        icon: '🛒',
+        label: 'ร้านค้าพรีเมียม (40 💎 • จำกัด 5 ชิ้น/สัปดาห์) & ตลาดมืด',
+        detail: 'ใช้โอนย้ายระดับตีบวก 100% ระหว่างอุปกรณ์ชนิดเดียวกัน (ใช้ 1–7 ก้อนตามระดับตีบวก)',
       });
       return sources;
     }

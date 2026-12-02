@@ -478,6 +478,8 @@ export function navTabToGuideTopic(tab: string | null | undefined): GuideTopicId
   switch (tab) {
     case 'workshop_enhance':
     case 'enhance':
+    case 'workshop_transfer':
+    case 'transfer':
       return 'enhance';
     case 'workshop_enchant':
     case 'enchant':

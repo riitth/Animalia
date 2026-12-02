@@ -1259,8 +1259,8 @@ export function formatStatusEffectBadge(ef: ActiveEffect): FormattedStatusEffect
         name: 'อัสนีคลั่ง',
         icon: '⚡',
         text: `⚡ อัสนีคลั่ง ${dur}T`,
-        description: 'กระแสไฟฟ้าสถิตช็อต ชะลอความเร็วและลดพลังป้องกัน',
-        isBuff: false,
+        description: 'เรียกเมฆอัสนีคลั่ง สุ่มผ่าสายฟ้าทุกต้นเทิร์น (โอกาส 70% ผ่าศัตรู, 30% ผ่าพวกเดียวกัน)',
+        isBuff: true,
         duration: dur,
         stacks,
       };

@@ -942,7 +942,11 @@ function renderPetDetailActiveTabHtml(
 
       const nextStarStats = !isMaxStars ? computeHeroStats(heroId, heroData.level, nextStar, true, accStats) : null;
       const nextStarBp = nextStarStats ? computeHeroBattlePower(nextStarStats) : null;
-      const nextStarBonusPct = nextStar === 2 ? 5 : nextStar === 3 ? 7 : nextStar === 4 ? 8 : 10;
+      const nextStarBonusPct = nextStar === 2 ? 8 : nextStar === 3 ? 10 : nextStar === 4 ? 14 : 18;
+      const nextStarTotalPct = nextStar === 2 ? 8 : nextStar === 3 ? 18 : nextStar === 4 ? 32 : 50;
+      const nextStarSpDiff = nextStarStats ? Math.round(nextStarStats.maxSp - stats.maxSp) : 0;
+      const nextStarSpdDiff = nextStarStats ? Number((nextStarStats.spd - stats.spd).toFixed(1)) : 0;
+      const nextStarSecDiff = nextStar === 5 ? 2 : 1;
 
       const levelRefund = getCumulativeLevelUpCost(heroData.level);
       const canResetLevel = heroData.level > 1;
@@ -1023,7 +1027,7 @@ function renderPetDetailActiveTabHtml(
             ${isMaxStars
               ? `<div class="growth-max-badge is-compact">🌟 ดาวระดับสูงสุดแล้ว (★${MAX_HERO_STARS})</div>`
               : `
-                <div class="glc-stats-strip" title="ผลลัพธ์เมื่อปลุกพลังดาวเป็น ★${nextStar}">
+                <div class="glc-stats-strip" title="ผลลัพธ์เมื่อปลุกพลังดาวเป็น ★${nextStar} (โบนัสดาวสะสมรวม +${nextStarTotalPct}%)">
                   <div class="glc-stat-cell">
                     <span class="glc-lbl">โบนัสสเตตัส</span>
                     <span class="glc-val">★${nextStar} <em class="is-gold">+${nextStarBonusPct}%</em></span>
@@ -1039,6 +1043,24 @@ function renderPetDetailActiveTabHtml(
                   <div class="glc-stat-cell">
                     <span class="glc-lbl">DEF</span>
                     <span class="glc-val">${Math.round(nextStarStats!.def)} <em class="is-gold">+${Math.round(nextStarStats!.def - stats.def)}</em></span>
+                  </div>
+                </div>
+                <div class="glc-stats-strip" style="margin-top:4px;opacity:0.95;" title="โบนัสค่ารองเพิ่มเติมเมื่อปลุกพลังเป็น ★${nextStar}">
+                  <div class="glc-stat-cell">
+                    <span class="glc-lbl">Max SP</span>
+                    <span class="glc-val">${Math.round(nextStarStats!.maxSp)} <em class="is-gold">+${nextStarSpDiff}</em></span>
+                  </div>
+                  <div class="glc-stat-cell">
+                    <span class="glc-lbl">SPD</span>
+                    <span class="glc-val">${Math.round(nextStarStats!.spd)} <em class="is-gold">+${nextStarSpdDiff}</em></span>
+                  </div>
+                  <div class="glc-stat-cell">
+                    <span class="glc-lbl">CRI / BLK</span>
+                    <span class="glc-val"><em class="is-gold">+${nextStarSecDiff}%</em></span>
+                  </div>
+                  <div class="glc-stat-cell">
+                    <span class="glc-lbl">HIT / FLEE</span>
+                    <span class="glc-val"><em class="is-gold">+${nextStarSecDiff}</em></span>
                   </div>
                 </div>
 
@@ -2193,6 +2215,18 @@ function openGrowthConfirmModal(
                 <span class="g-stat-val">${Math.round(currentStats.spd)}➔${Math.round(nextStats.spd)}</span>
                 <span class="g-stat-diff ${type === 'star' ? 'gold' : ''}">+${(nextStats.spd - currentStats.spd).toFixed(1)}</span>
               </div>
+              ${type === 'star' ? `
+                <div class="g-stat-item">
+                  <span class="g-stat-lbl">Max SP</span>
+                  <span class="g-stat-val">${Math.round(currentStats.maxSp)}➔${Math.round(nextStats.maxSp)}</span>
+                  <span class="g-stat-diff gold">+${Math.round(nextStats.maxSp - currentStats.maxSp)}</span>
+                </div>
+                <div class="g-stat-item">
+                  <span class="g-stat-lbl">CRI/BLK/HIT/FLEE</span>
+                  <span class="g-stat-val">โบนัสดาว</span>
+                  <span class="g-stat-diff gold">+${heroData.stars + 1 === 5 ? 2 : 1}</span>
+                </div>
+              ` : ''}
             </div>
           </div>
 

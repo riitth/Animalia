@@ -2604,6 +2604,219 @@ export function enhanceAccessory(
 }
 
 // ============================================================================
+// Phase 3.5: ระบบโอนย้ายระดับตีบวก (Enhance Level Transfer)
+// ============================================================================
+
+export interface EnhanceTransferCost {
+  transferStones: number;
+  goldCost: number;
+}
+
+export interface EnhanceTransferPreview {
+  canTransfer: boolean;
+  reason?: string;
+  sourceLevelBefore: number;
+  sourceLevelAfter: number;
+  sourceClearedEnchantsCount: number;
+  targetLevelBefore: number;
+  targetLevelAfter: number;
+  targetStatsBefore: AccessoryStats;
+  targetStatsAfter: AccessoryStats;
+  targetMaxEnchantsBefore: number;
+  targetMaxEnchantsAfter: number;
+  cost: EnhanceTransferCost;
+}
+
+export interface EnhanceTransferResult {
+  success: boolean;
+  error?: string;
+  transferredLevel: number;
+  sourcePreviousLevel: number;
+  targetPreviousLevel: number;
+  clearedSourceEnchants: number;
+  cost?: EnhanceTransferCost;
+  message: string;
+}
+
+const SLOT_TYPE_THAI_LABEL: Record<AccessoryType, string> = {
+  bracelet: 'กำไล',
+  necklace: 'สร้อยคอ',
+  ring: 'แหวน',
+};
+
+/**
+ * คำนวณค่าใช้จ่ายหินสกัดพลังถ่ายโอนและเหรียญทองสำหรับการโอนระดับตีบวก 100%
+ * - หินสกัดพลังถ่ายโอน: +1..+3 = 1 | +4..+6 = 2 | +7..+9 = 3 | +10..+11 = 5 | +12 = 7 ก้อน
+ * - เหรียญทอง: level × 400 × ตัวคูณ Rarity ปลายทาง (B ×1.0, A ×1.25, S ×1.75, SS ×2.5)
+ */
+export function getEnhanceTransferCost(
+  sourceLevel: number,
+  targetRarity: AccessoryRarity
+): EnhanceTransferCost {
+  const lv = Math.max(0, Math.min(12, Math.floor(sourceLevel || 0)));
+  if (lv <= 0) {
+    return { transferStones: 0, goldCost: 0 };
+  }
+  const transferStones =
+    lv >= 12 ? 7 :
+    lv >= 10 ? 5 :
+    lv >= 7 ? 3 :
+    lv >= 4 ? 2 : 1;
+
+  const rarityMult =
+    targetRarity === 'SS' ? 2.5 :
+    targetRarity === 'S' ? 1.75 :
+    targetRarity === 'A' ? 1.25 : 1.0;
+
+  return {
+    transferStones,
+    goldCost: Math.round(lv * 400 * rarityMult),
+  };
+}
+
+/**
+ * ตรวจสอบเงื่อนไขและคำนวณพรีวิวสเตตัสก่อน–หลังการโอนย้ายระดับตีบวก 100%
+ */
+export function getEnhanceTransferPreview(
+  source: AccessoryItem,
+  target: AccessoryItem
+): EnhanceTransferPreview {
+  const srcLv = Math.max(0, Math.floor(source.enhanceLevel || 0));
+  const tgtLv = Math.max(0, Math.floor(target.enhanceLevel || 0));
+  const targetStatsBefore = getAccessoryTotalStats(target);
+  const simulatedTarget: AccessoryItem = { ...target, enhanceLevel: Math.max(srcLv, tgtLv) };
+  const targetStatsAfter = getAccessoryTotalStats(simulatedTarget);
+  const cost = getEnhanceTransferCost(srcLv, target.rarity);
+
+  let canTransfer = true;
+  let reason: string | undefined;
+
+  if (source.instanceId === target.instanceId) {
+    canTransfer = false;
+    reason = 'ไม่สามารถโอนย้ายไปยังอุปกรณ์ชิ้นเดียวกันได้';
+  } else if (source.slotType !== target.slotType) {
+    canTransfer = false;
+    reason = `ต้องเป็นอุปกรณ์ชนิดเดียวกันเท่านั้น (${SLOT_TYPE_THAI_LABEL[source.slotType]} ➔ ${SLOT_TYPE_THAI_LABEL[source.slotType]})`;
+  } else if (source.isLocked) {
+    canTransfer = false;
+    reason = 'อุปกรณ์ต้นทางถูกล็อกอยู่ กรุณาปลดล็อกก่อนโอนย้าย';
+  } else if (srcLv <= 0) {
+    canTransfer = false;
+    reason = 'อุปกรณ์ต้นทางต้องมีระดับตีบวกอย่างน้อย +1 ขึ้นไป';
+  } else if (srcLv <= tgtLv) {
+    canTransfer = false;
+    reason = `ระดับตีบวกต้นทาง (+${srcLv}) ต้องสูงกว่าปลายทาง (+${tgtLv})`;
+  }
+
+  return {
+    canTransfer,
+    reason,
+    sourceLevelBefore: srcLv,
+    sourceLevelAfter: 0,
+    sourceClearedEnchantsCount: source.enchants?.length || 0,
+    targetLevelBefore: tgtLv,
+    targetLevelAfter: canTransfer ? srcLv : tgtLv,
+    targetStatsBefore,
+    targetStatsAfter: canTransfer ? targetStatsAfter : targetStatsBefore,
+    targetMaxEnchantsBefore: getMaxEnchantSlots(tgtLv),
+    targetMaxEnchantsAfter: getMaxEnchantSlots(canTransfer ? srcLv : tgtLv),
+    cost,
+  };
+}
+
+/**
+ * ดำเนินการโอนย้ายระดับตีบวก 100% จากอุปกรณ์ต้นทางไปยังปลายทางชนิดเดียวกัน
+ * - ต้นทาง: ยังคงอยู่ แต่ระดับตีบวกรีเซ็ตเป็น +0, รีเซ็ต Pity และล้างมนตราทั้งหมดทิ้งทันที
+ * - ปลายทาง: ได้รับระดับตีบวก 100% เต็มระดับ และคงมนตราเดิมของตัวเองไว้ถาวร
+ */
+export function transferAccessoryEnhance(
+  sourceInstanceId: string,
+  targetInstanceId: string,
+  save: PlayerSaveData
+): EnhanceTransferResult {
+  const source = save.inventory.accessories?.[sourceInstanceId];
+  const target = save.inventory.accessories?.[targetInstanceId];
+  if (!source || !target) {
+    return {
+      success: false,
+      error: 'ไม่พบอุปกรณ์ต้นทางหรือปลายทางในคลัง',
+      transferredLevel: 0,
+      sourcePreviousLevel: 0,
+      targetPreviousLevel: 0,
+      clearedSourceEnchants: 0,
+      message: 'ไม่พบอุปกรณ์ในคลัง',
+    };
+  }
+
+  const preview = getEnhanceTransferPreview(source, target);
+  if (!preview.canTransfer) {
+    return {
+      success: false,
+      error: preview.reason || 'ไม่สามารถโอนย้ายระดับตีบวกได้',
+      transferredLevel: 0,
+      sourcePreviousLevel: preview.sourceLevelBefore,
+      targetPreviousLevel: preview.targetLevelBefore,
+      clearedSourceEnchants: 0,
+      message: preview.reason || 'เงื่อนไขการโอนย้ายไม่ถูกต้อง',
+    };
+  }
+
+  const inv = save.inventory;
+  const stonesOwned = inv.enhanceTransferStones || 0;
+  if (stonesOwned < preview.cost.transferStones) {
+    const err = `หินสกัดพลังถ่ายโอนไม่เพียงพอ (ต้องการ ${preview.cost.transferStones} ก้อน, มี ${stonesOwned} ก้อน)`;
+    return {
+      success: false,
+      error: err,
+      transferredLevel: 0,
+      sourcePreviousLevel: preview.sourceLevelBefore,
+      targetPreviousLevel: preview.targetLevelBefore,
+      clearedSourceEnchants: 0,
+      cost: preview.cost,
+      message: err,
+    };
+  }
+
+  if (inv.gold < preview.cost.goldCost) {
+    const err = `เหรียญทองไม่เพียงพอ (ต้องการ ${preview.cost.goldCost.toLocaleString()} Gold, มี ${inv.gold.toLocaleString()} Gold)`;
+    return {
+      success: false,
+      error: err,
+      transferredLevel: 0,
+      sourcePreviousLevel: preview.sourceLevelBefore,
+      targetPreviousLevel: preview.targetLevelBefore,
+      clearedSourceEnchants: 0,
+      cost: preview.cost,
+      message: err,
+    };
+  }
+
+  // หักทรัพยากรและโอนย้ายระดับตีบวก 100%
+  inv.enhanceTransferStones = stonesOwned - preview.cost.transferStones;
+  inv.gold -= preview.cost.goldCost;
+
+  const clearedEnchants = source.enchants?.length || 0;
+  const transferredLevel = preview.sourceLevelBefore;
+
+  target.enhanceLevel = transferredLevel;
+  target.pityBonusRate = 0;
+
+  source.enhanceLevel = 0;
+  source.pityBonusRate = 0;
+  source.enchants = [];
+
+  return {
+    success: true,
+    transferredLevel,
+    sourcePreviousLevel: preview.sourceLevelBefore,
+    targetPreviousLevel: preview.targetLevelBefore,
+    clearedSourceEnchants: clearedEnchants,
+    cost: preview.cost,
+    message: `🔄 โอนย้ายระดับตีบวก +${transferredLevel} สำเร็จ! ${target.name} เลื่อนเป็น +${transferredLevel} (${source.name} รีเซ็ตเป็น +0${clearedEnchants > 0 ? ` และล้างมนตรา ${clearedEnchants} ช่อง` : ''})`,
+  };
+}
+
+// ============================================================================
 // Phase 3: ระบบลงอาคมและออปชั่นรอง (Enchant Workshop)
 // ============================================================================
 

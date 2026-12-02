@@ -301,6 +301,13 @@ function buildSubmenuItems(group: TownSubmenuGroup): { title: string; subtitle: 
         badge: `💎 ${inv.enhanceStones || 0}`,
       },
       {
+        tab: 'workshop_transfer',
+        icon: '🔄',
+        label: 'โอนย้ายระดับตีบวก (100%)',
+        desc: 'ถ่ายโอนระดับตีบวกระหว่างอุปกรณ์ชนิดเดียวกันด้วยหินสกัดพลังถ่ายโอน',
+        badge: `🔮 ${inv.enhanceTransferStones || 0}`,
+      },
+      {
         tab: 'workshop_enchant',
         icon: '✨',
         label: 'สลักมนตรา (Enchant)',

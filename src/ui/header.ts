@@ -70,6 +70,7 @@ export const NAV_TAB_LIST = [
   'research',
   'workshop_craft',
   'workshop_enhance',
+  'workshop_transfer',
   'workshop_enchant',
   'workshop_salvage',
   'workshop_wand',
@@ -100,6 +101,7 @@ const NAV_TAB_BACK_LABELS: Record<NavTab, { icon: string; label: string }> = {
   research: { icon: '🔬', label: 'ศูนย์วิจัย' },
   workshop_craft: { icon: '🔨', label: 'คราฟต์' },
   workshop_enhance: { icon: '⚒️', label: 'ตีบวก' },
+  workshop_transfer: { icon: '🔄', label: 'โอนตีบวก' },
   workshop_enchant: { icon: '✨', label: 'ปลุกมนตรา' },
   workshop_salvage: { icon: '♻️', label: 'ย่อยสลาย' },
   workshop_wand: { icon: '🪄', label: 'ไม้กายสิทธิ์' },
@@ -149,6 +151,7 @@ export function persistActiveNavTab(tab: NavTab, storage?: Pick<Storage, 'setIte
 const WORKSHOP_NAV_TO_TAB: Partial<Record<NavTab, WorkshopTab>> = {
   workshop_craft: 'craft',
   workshop_enhance: 'enhance',
+  workshop_transfer: 'transfer',
   workshop_enchant: 'enchant',
   workshop_salvage: 'salvage',
   workshop_wand: 'wand',
@@ -157,6 +160,7 @@ const WORKSHOP_NAV_TO_TAB: Partial<Record<NavTab, WorkshopTab>> = {
 const WORKSHOP_TAB_TO_NAV: Record<WorkshopTab, NavTab> = {
   craft: 'workshop_craft',
   enhance: 'workshop_enhance',
+  transfer: 'workshop_transfer',
   enchant: 'workshop_enchant',
   salvage: 'workshop_salvage',
   wand: 'workshop_wand',
@@ -625,6 +629,14 @@ function buildSidebarNavGroups(): SidebarNavGroup[] {
           label: 'ตีบวกเสริมพลัง',
           title: 'ตีบวกเสริมพลัง +1 ถึง +12 เพิ่มค่าสเตตัสหลักและปลดช่องมนตรา',
           badge: `💎 ${inv.enhanceStones || 0}`,
+          isSubmenu: true,
+        },
+        {
+          id: 'workshop_transfer',
+          icon: '🔄',
+          label: 'โอนย้ายตีบวก',
+          title: 'โอนย้ายระดับตีบวก 100% ไปยังอุปกรณ์ชนิดเดียวกันด้วยหินสกัดพลังถ่ายโอน',
+          badge: `🔮 ${inv.enhanceTransferStones || 0}`,
           isSubmenu: true,
         },
         {
@@ -1335,6 +1347,18 @@ export function renderMobileBottomNavHtml(currentTab: NavTab): string {
               <span class="mobile-craft-submenu-label">ตีบวก</span>
             </span>
             <span class="mobile-craft-submenu-meta">💎 ${inv.enhanceStones || 0}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'workshop_transfer' ? ' active' : ''}"
+            data-tab="workshop_transfer"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🔄</span>
+              <span class="mobile-craft-submenu-label">โอนตีบวก</span>
+            </span>
+            <span class="mobile-craft-submenu-meta">🔮 ${inv.enhanceTransferStones || 0}</span>
           </button>
           <button
             type="button"

@@ -10,6 +10,7 @@
  */
 
 import { saveManager, type PlayerSaveData } from '../engine/save_manager';
+import { shopManager } from '../engine/shop_manager';
 import { storageManager, renderResourceIconHtml, type ItemSourceInfo } from '../engine/storage_manager';
 import { getAllHeroes } from '../engine/combat';
 import { getTribeInfo } from '../engine/pet_tribe';
@@ -18,6 +19,8 @@ import { openFeatureGuideModal, navTabToGuideTopic } from './feature_guide_modal
 import {
   equipmentManager,
   getEnhanceCostAndRate,
+  getEnhanceTransferPreview,
+  transferAccessoryEnhance,
   getAccessoryTotalStats,
   getEnchantCost,
   getMaxEnchantSlots,
@@ -43,7 +46,7 @@ import { showToast } from './toast';
 import { audioManager } from '../engine/audio_manager';
 import { renderWandWorkshopHtml, bindWandWorkshopEvents } from './wand_view';
 
-export type WorkshopTab = 'enhance' | 'enchant' | 'salvage' | 'craft' | 'wand';
+export type WorkshopTab = 'enhance' | 'transfer' | 'enchant' | 'salvage' | 'craft' | 'wand';
 export type CraftSlotFilter = 'all' | 'bracelet' | 'necklace' | 'ring';
 export type CraftRarityFilter = 'all' | 'B' | 'A' | 'S' | 'SS';
 export type WorkshopRouteHandler = (tab: WorkshopTab) => void;
@@ -70,6 +73,9 @@ export interface WorkshopModalState {
   useProtectOre?: boolean;
   isEnhancing?: boolean;
   lastEnhanceResult?: EnhanceResultDisplay | null;
+  transferSourceId?: string | null;
+  transferTargetId?: string | null;
+  transferPickMode?: 'source' | 'target';
   savedItemGridScrollTop?: number;
   savedCraftListScrollTop?: number;
   savedPageScrollY?: number;
@@ -98,6 +104,9 @@ const workshopPageState: WorkshopPageState = {
   useProtectOre: false,
   isEnhancing: false,
   lastEnhanceResult: null,
+  transferSourceId: null,
+  transferTargetId: null,
+  transferPickMode: 'source',
   returnTab: null,
   savedItemGridScrollTop: 0,
   savedCraftListScrollTop: 0,
@@ -106,7 +115,10 @@ const workshopPageState: WorkshopPageState = {
   isActionModalOpen: false,
 };
 
+export type WorkshopShopNavigateHandler = (tab: 'supply' | 'premium', catalogId: string) => void;
+
 let globalWorkshopRouteHandler: WorkshopRouteHandler | null = null;
+let globalWorkshopShopNavigateHandler: WorkshopShopNavigateHandler | null = null;
 let getCurrentAppTabHandler: (() => string) | null = null;
 let pendingEnhanceTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingEnhanceSfxTimers: ReturnType<typeof setTimeout>[] = [];
@@ -124,6 +136,107 @@ export function registerWorkshopRouteHandler(
 ): void {
   globalWorkshopRouteHandler = handler;
   getCurrentAppTabHandler = getCurrentTab || null;
+}
+
+export function registerWorkshopShopNavigateHandler(
+  handler: WorkshopShopNavigateHandler | null
+): void {
+  globalWorkshopShopNavigateHandler = handler;
+}
+
+/**
+ * หน้าต่างทางลัดเมื่อไม่มีแร่เสริมโชค แร่กันลดระดับ หรือหินสกัดพลังถ่ายโอนในคลัง — แสดงข้อมูลสินค้าและนำทางไปโฟกัสที่ร้านค้าทันที
+ */
+function openEnhanceOreShopPromptModal(
+  oreKind: 'luck' | 'protect' | 'transfer',
+  ownedCount: number,
+  neededCount: number,
+  onBeforeNavigate?: () => void
+): void {
+  const existing = document.getElementById('ws-ore-shop-modal-backdrop');
+  if (existing) existing.remove();
+
+  const isLuck = oreKind === 'luck';
+  const isTransfer = oreKind === 'transfer';
+  const shopTab: 'supply' | 'premium' = isLuck ? 'supply' : 'premium';
+  const catalogId = isLuck
+    ? 'supply_enhance_luck_ore'
+    : isTransfer
+    ? 'prem_enhance_transfer_stone'
+    : 'prem_enhance_protect_ore';
+  const liveItem = shopManager.getCatalogForTab(shopTab).find((c) => c.id === catalogId);
+
+  const itemName = isLuck
+    ? 'แร่เสริมโชคตีบวก'
+    : isTransfer
+    ? 'หินสกัดพลังถ่ายโอน'
+    : 'แร่ศิลาพิทักษ์ระดับ (กันลดระดับ)';
+  const itemIconHtml = isLuck
+    ? renderResourceIconHtml('enhance_luck_ore', '🌟', 'res-item-icon-img')
+    : isTransfer
+    ? renderResourceIconHtml('enhance_transfer_stone', '🔮', 'res-item-icon-img')
+    : renderResourceIconHtml('enhance_protect_ore', '🛡️', 'res-item-icon-img');
+  const effectDesc = isLuck
+    ? 'ใช้เมื่อตีบวก +6 ขึ้นไป เพื่อเพิ่มโอกาสตีบวกสำเร็จ +15%'
+    : isTransfer
+    ? 'ใช้สกัดและโอนย้ายระดับตีบวก (+1 ถึง +12) 100% ไปยังอุปกรณ์ชนิดเดียวกัน (ต้นทางเหลือ +0 และถูกล้างมนตรา)'
+    : 'ใช้เมื่อตีบวกขั้นเสี่ยงลดระดับ (+7/+8/+10/+11) ป้องกันระดับลด 100% เมื่อพลาด';
+  const shopTabLabel = shopTab === 'premium' ? 'ร้านพรีเมียม' : 'ร้านเสบียง';
+  const price = liveItem?.price ?? (isLuck ? 1200 : isTransfer ? 40 : 25);
+  const currency = liveItem?.currency ?? (isLuck ? 'gold' : 'crystals');
+  const priceIcon = currency === 'crystals' ? '💎' : '🪙';
+  const statusHeadline =
+    ownedCount <= 0
+      ? `ยังไม่มี "${itemName}" ในคลัง`
+      : `"${itemName}" ไม่เพียงพอ (มี ${ownedCount} / ต้องใช้ ${neededCount} ก้อน)`;
+
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = `
+    <div class="res-modal-backdrop ws-ore-shop-modal-backdrop" id="ws-ore-shop-modal-backdrop" role="dialog" aria-modal="true" aria-label="ซื้อไอเทมตีบวกที่ร้านค้า">
+      <div class="res-modal-card res-modal-card--compact">
+        <div class="res-modal-head">
+          <div>
+            <h3>${isLuck ? '🌟 แร่เสริมโชคตีบวก' : isTransfer ? '🔮 หินสกัดพลังถ่ายโอน' : '🛡️ แร่กันลดระดับ'}</h3>
+            <p class="res-modal-sub">นำทางไปยังสินค้าในร้านค้าโดยอัตโนมัติ</p>
+          </div>
+          <button type="button" class="res-modal-close" id="btn-ws-ore-shop-close" aria-label="ปิดหน้าต่าง">✕</button>
+        </div>
+        <div class="res-item-empty-state">
+          <div class="ries-icon">${itemIconHtml}</div>
+          <div class="ries-title">${statusHeadline}</div>
+          <div class="ries-sub">${effectDesc}</div>
+          <div class="res-item-shop-cta-box">
+            <span class="ries-price-pill">ราคา ${priceIcon} ${price.toLocaleString()} / ชิ้น • ${shopTabLabel}</span>
+            <button type="button" class="btn btn-gold res-item-go-shop-btn" id="btn-ws-ore-go-shop">
+              🛒 ไปซื้อที่${shopTabLabel} →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const backdrop = wrapper.firstElementChild as HTMLElement | null;
+  if (!backdrop) return;
+  document.body.appendChild(backdrop);
+
+  const closePrompt = () => backdrop.remove();
+  backdrop.querySelector('#btn-ws-ore-shop-close')?.addEventListener('click', closePrompt);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closePrompt();
+  });
+  backdrop.querySelector('#btn-ws-ore-go-shop')?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    closePrompt();
+    onBeforeNavigate?.();
+    document.getElementById('workshop-modal-backdrop')?.remove();
+    if (globalWorkshopShopNavigateHandler) {
+      globalWorkshopShopNavigateHandler(shopTab, catalogId);
+    } else {
+      showToast(`เปิดเมนูร้านค้า > ${shopTabLabel} เพื่อซื้อ ${itemName}`, 'info');
+    }
+  });
 }
 
 export function getWorkshopPageState(): Readonly<WorkshopPageState> {
@@ -1031,12 +1144,11 @@ export function renderEnhanceFxOverlayModalHtml(state?: WorkshopModalState): str
               <button
                 type="button"
                 id="btn-modal-toggle-luck-ore"
-                class="enhance-fx-ore-chip is-luck${activeLuckOre ? ' is-selected' : ''}${canAffordLuck ? '' : ' is-lack'}"
-                ${!canAffordLuck ? 'disabled' : ''}
-                title="แร่เสริมโชคตีบวก +15% (ใช้ ${oreReq.luckOreCost} / มี ${luckStock})"
+                class="enhance-fx-ore-chip is-luck${activeLuckOre ? ' is-selected' : ''}${canAffordLuck ? '' : ' is-lack is-shop-link'}"
+                title="${canAffordLuck ? `แร่เสริมโชคตีบวก +15% (ใช้ ${oreReq.luckOreCost} / มี ${luckStock})` : `แร่เสริมโชคตีบวกไม่พอ (มี ${luckStock}/${oreReq.luckOreCost}) — คลิกเพื่อไปซื้อที่ร้านค้า`}"
               >
                 ${renderResourceIconHtml('enhance_luck_ore', '🌟', 'eot-icon')}
-                <span>โชค +15% (${oreReq.luckOreCost}/${luckStock})</span>
+                <span>${canAffordLuck ? `โชค +15% (${oreReq.luckOreCost}/${luckStock})` : `โชค +15% (${luckStock}/${oreReq.luckOreCost}) 🛒`}</span>
               </button>
               ${
                 oreReq.isAtSafetyCheckpoint
@@ -1045,12 +1157,11 @@ export function renderEnhanceFxOverlayModalHtml(state?: WorkshopModalState): str
                     <button
                       type="button"
                       id="btn-modal-toggle-protect-ore"
-                      class="enhance-fx-ore-chip is-protect${activeProtectOre ? ' is-selected' : ''}${canAffordProtect ? '' : ' is-lack'}"
-                      ${!canAffordProtect ? 'disabled' : ''}
-                      title="แร่ศิลาพิทักษ์ระดับ กันลด 100% (ใช้ ${oreReq.protectOreCost} / มี ${protectStock})"
+                      class="enhance-fx-ore-chip is-protect${activeProtectOre ? ' is-selected' : ''}${canAffordProtect ? '' : ' is-lack is-shop-link'}"
+                      title="${canAffordProtect ? `แร่ศิลาพิทักษ์ระดับ กันลด 100% (ใช้ ${oreReq.protectOreCost} / มี ${protectStock})` : `แร่กันลดระดับไม่พอ (มี ${protectStock}/${oreReq.protectOreCost}) — คลิกเพื่อไปซื้อที่ร้านค้า`}"
                     >
                       ${renderResourceIconHtml('enhance_protect_ore', '🛡️', 'eot-icon')}
-                      <span>กันลด (${oreReq.protectOreCost}/${protectStock})</span>
+                      <span>${canAffordProtect ? `กันลด (${oreReq.protectOreCost}/${protectStock})` : `กันลด (${protectStock}/${oreReq.protectOreCost}) 🛒`}</span>
                     </button>
                   `
               }
@@ -1155,12 +1266,12 @@ export function renderEnhanceTabHtml(
         <button
           type="button"
           id="btn-toggle-enhance-luck-ore"
-          class="enhance-ore-toggle is-luck${activeLuckOre ? ' is-selected' : ''}${canAffordLuck ? '' : ' is-lack'}"
-          ${(!canAffordLuck || isForging) ? 'disabled' : ''}
-          title="แร่เสริมโชคตีบวก: เพิ่มโอกาสสำเร็จ +15% (ขั้น +${item.enhanceLevel}→+${info.targetLevel} ใช้ ${oreReq.luckOreCost} ชิ้น • มี ${luckStock} ชิ้น)"
+          class="enhance-ore-toggle is-luck${activeLuckOre ? ' is-selected' : ''}${canAffordLuck ? '' : ' is-lack is-shop-link'}"
+          ${isForging ? 'disabled' : ''}
+          title="${canAffordLuck ? `แร่เสริมโชคตีบวก: เพิ่มโอกาสสำเร็จ +15% (ขั้น +${item.enhanceLevel}→+${info.targetLevel} ใช้ ${oreReq.luckOreCost} ชิ้น • มี ${luckStock} ชิ้น)` : `แร่เสริมโชคตีบวกไม่พอ (มี ${luckStock} / ใช้ ${oreReq.luckOreCost} ชิ้น) — คลิกเพื่อไปซื้อที่ร้านค้า`}"
         >
           <span class="eot-top">${renderResourceIconHtml('enhance_luck_ore', '🌟', 'eot-icon')} <span>เสริมโชค +15%</span></span>
-          <span class="eot-sub">${activeLuckOre ? '✓ เปิดใช้ • ' : ''}ใช้ ${oreReq.luckOreCost}/${luckStock}</span>
+          <span class="eot-sub">${canAffordLuck ? `${activeLuckOre ? '✓ เปิดใช้ • ' : ''}ใช้ ${oreReq.luckOreCost}/${luckStock}` : `ขาด (${luckStock}/${oreReq.luckOreCost}) • 🛒 ซื้อ`}</span>
         </button>
 
         ${
@@ -1175,12 +1286,12 @@ export function renderEnhanceTabHtml(
               <button
                 type="button"
                 id="btn-toggle-enhance-protect-ore"
-                class="enhance-ore-toggle is-protect${activeProtectOre ? ' is-selected' : ''}${canAffordProtect ? '' : ' is-lack'}"
-                ${(!canAffordProtect || isForging) ? 'disabled' : ''}
-                title="แร่ศิลาพิทักษ์ระดับ: ป้องกันระดับตีบวกลด 100% เมื่อพลาด (ขั้น +${item.enhanceLevel}→+${info.targetLevel} ใช้ ${oreReq.protectOreCost} ชิ้น • มี ${protectStock} ชิ้น)"
+                class="enhance-ore-toggle is-protect${activeProtectOre ? ' is-selected' : ''}${canAffordProtect ? '' : ' is-lack is-shop-link'}"
+                ${isForging ? 'disabled' : ''}
+                title="${canAffordProtect ? `แร่ศิลาพิทักษ์ระดับ: ป้องกันระดับตีบวกลด 100% เมื่อพลาด (ขั้น +${item.enhanceLevel}→+${info.targetLevel} ใช้ ${oreReq.protectOreCost} ชิ้น • มี ${protectStock} ชิ้น)` : `แร่กันลดระดับไม่พอ (มี ${protectStock} / ใช้ ${oreReq.protectOreCost} ชิ้น) — คลิกเพื่อไปซื้อที่ร้านค้า`}"
               >
                 <span class="eot-top">${renderResourceIconHtml('enhance_protect_ore', '🛡️', 'eot-icon')} <span>กันลดระดับ</span></span>
-                <span class="eot-sub">${activeProtectOre ? '✓ เปิดใช้ • ' : ''}ใช้ ${oreReq.protectOreCost}/${protectStock}</span>
+                <span class="eot-sub">${canAffordProtect ? `${activeProtectOre ? '✓ เปิดใช้ • ' : ''}ใช้ ${oreReq.protectOreCost}/${protectStock}` : `ขาด (${protectStock}/${oreReq.protectOreCost}) • 🛒 ซื้อ`}</span>
               </button>
             `
         }
@@ -1658,6 +1769,17 @@ function renderWorkshopItemGridPanelHtml(
 
             <div class="ws-summary-actions">
               ${state.activeTab === 'enhance' ? `
+                ${(selectedItem.enhanceLevel || 0) > 0 ? `
+                  <button
+                    type="button"
+                    class="btn btn-xs btn-outline ws-btn-shortcut-transfer"
+                    id="btn-workshop-goto-transfer"
+                    title="โอนย้ายระดับตีบวก +${selectedItem.enhanceLevel} ของอุปกรณ์ชิ้นนี้ไปยังอุปกรณ์ชนิดเดียวกัน"
+                    ${state.isEnhancing ? 'disabled' : ''}
+                  >
+                    🔄 โอนตีบวก
+                  </button>
+                ` : ''}
                 <button
                   type="button"
                   class="btn btn-xs btn-outline ws-btn-shortcut-enchant"
@@ -1876,6 +1998,477 @@ function renderWorkshopItemActionModalHtml(
   `;
 }
 
+const STAT_LABEL_THAI_MAP: Record<AccessoryNumericStatKey, { label: string; suffix?: string }> = {
+  maxHp: { label: 'HP' },
+  maxSp: { label: 'Max SP' },
+  atk: { label: 'ATK' },
+  def: { label: 'DEF' },
+  spd: { label: 'SPD' },
+  hit: { label: 'HIT' },
+  flee: { label: 'FLEE' },
+  cri: { label: 'CRI', suffix: '%' },
+  criDmg: { label: 'CRI DMG', suffix: '%' },
+  armorBreak: { label: 'AB', suffix: '%' },
+  block: { label: 'Block', suffix: '%' },
+};
+
+/**
+ * หน้าต่างยืนยันการโอนย้ายระดับตีบวก (แสดงสรุปก่อน-หลังและเตือนการล้างมนตราต้นทางชัดเจน)
+ */
+function openEnhanceTransferConfirmModal(
+  source: AccessoryItem,
+  target: AccessoryItem,
+  onConfirm: () => void
+): void {
+  const existing = document.getElementById('ws-transfer-confirm-backdrop');
+  if (existing) existing.remove();
+
+  const preview = getEnhanceTransferPreview(source, target);
+  if (!preview.canTransfer) return;
+
+  const clearedCount = preview.sourceClearedEnchantsCount;
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = `
+    <div class="res-modal-backdrop ws-ore-shop-modal-backdrop" id="ws-transfer-confirm-backdrop" role="dialog" aria-modal="true" aria-label="ยืนยันการโอนย้ายระดับตีบวก">
+      <div class="res-modal-card res-modal-card--compact ws-transfer-confirm-card">
+        <div class="res-modal-head">
+          <div>
+            <h3>🔄 ยืนยันการโอนย้ายระดับตีบวก</h3>
+            <p class="res-modal-sub">โอนระดับ 100% ระหว่างอุปกรณ์ชนิดเดียวกัน (${formatSlotLabelThai(source.slotType)})</p>
+          </div>
+          <button type="button" class="res-modal-close" id="btn-ws-transfer-confirm-close" aria-label="ปิดหน้าต่าง">✕</button>
+        </div>
+
+        <div class="ws-tc-pair">
+          <div class="ws-tc-box is-source">
+            <span class="ws-tc-role">ต้นทาง (ถูกรีเซ็ต)</span>
+            <div class="ws-tc-item-row">
+              <span class="ws-tc-icon">${renderAccessoryIconHtml(source.defId, source.icon || '💍')}</span>
+              <div class="ws-tc-texts">
+                <strong>${source.name}</strong>
+                <span class="ws-tc-lvl-change is-down">+${preview.sourceLevelBefore} ➔ +0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ws-tc-arrow">➔</div>
+
+          <div class="ws-tc-box is-target">
+            <span class="ws-tc-role">ปลายทาง (รับพลัง 100%)</span>
+            <div class="ws-tc-item-row">
+              <span class="ws-tc-icon">${renderAccessoryIconHtml(target.defId, target.icon || '💍')}</span>
+              <div class="ws-tc-texts">
+                <strong>${target.name}</strong>
+                <span class="ws-tc-lvl-change is-up">+${preview.targetLevelBefore} ➔ +${preview.targetLevelAfter}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-tc-warnings">
+          <div>• อุปกรณ์ต้นทาง <strong>${source.name}</strong> จะยังอยู่ในคลัง แต่ระดับตีบวกเหลือ <strong>+0</strong></div>
+          ${clearedCount > 0
+            ? `<div class="is-danger">• ⚠️ มนตรา (Enchant) ของชิ้นต้นทางจำนวน <strong>${clearedCount} ช่อง</strong> จะถูกล้างทิ้งทันที!</div>`
+            : `<div>• ไม่มีการย้ายมนตรา — มนตราของชิ้นปลายทางจะคงอยู่ถาวร</div>`
+          }
+        </div>
+
+        <div class="ws-tc-cost-strip">
+          <span>ใช้ทรัพยากร:</span>
+          <strong>${renderResourceIconHtml('enhance_transfer_stone', '🔮', 'eot-icon')} ${preview.cost.transferStones} ก้อน</strong>
+          <strong>${renderResourceIconHtml('gold', '🪙', 'eot-icon')} ${preview.cost.goldCost.toLocaleString()} Gold</strong>
+        </div>
+
+        <div class="ws-tc-actions">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-ws-transfer-confirm-cancel">ยกเลิก</button>
+          <button type="button" class="btn btn-sm btn-gold" id="btn-ws-transfer-confirm-ok">🔄 ยืนยันโอนย้ายทันที</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const backdrop = wrapper.firstElementChild as HTMLElement | null;
+  if (!backdrop) return;
+  document.body.appendChild(backdrop);
+
+  const close = () => backdrop.remove();
+  backdrop.querySelector('#btn-ws-transfer-confirm-close')?.addEventListener('click', close);
+  backdrop.querySelector('#btn-ws-transfer-confirm-cancel')?.addEventListener('click', close);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) close();
+  });
+  backdrop.querySelector('#btn-ws-transfer-confirm-ok')?.addEventListener('click', () => {
+    close();
+    onConfirm();
+  });
+}
+
+/**
+ * เรนเดอร์หน้าโอนย้ายระดับตีบวก (Enhance Level Transfer) — แยกซ้าย (รายการของ) และขวา (รายละเอียด & โอนย้าย) ชัดเจน
+ */
+function renderEnhanceTransferPageHtml(state: WorkshopPageState, save: PlayerSaveData): string {
+  const slotFilter = state.itemSlotFilter || 'all';
+  const { allItems, ownerMap } = getSortedFilteredWorkshopItems('all', save);
+
+  if (allItems.length === 0) {
+    return renderAccessorySelectorHtml(save, 'enhance');
+  }
+
+  // ตรวจสอบความถูกต้องของ Source / Target ปัจจุบัน
+  let sourceItem: AccessoryItem | null =
+    state.transferSourceId && save.inventory.accessories?.[state.transferSourceId]
+      ? save.inventory.accessories[state.transferSourceId]
+      : null;
+  if (sourceItem && (sourceItem.enhanceLevel || 0) <= 0) {
+    sourceItem = null;
+    state.transferSourceId = null;
+  }
+
+  let targetItem: AccessoryItem | null =
+    state.transferTargetId && save.inventory.accessories?.[state.transferTargetId]
+      ? save.inventory.accessories[state.transferTargetId]
+      : null;
+  if (
+    targetItem &&
+    (!sourceItem ||
+      targetItem.instanceId === sourceItem.instanceId ||
+      targetItem.slotType !== sourceItem.slotType ||
+      (targetItem.enhanceLevel || 0) >= (sourceItem.enhanceLevel || 0))
+  ) {
+    targetItem = null;
+    state.transferTargetId = null;
+  }
+
+  const pickMode: 'source' | 'target' =
+    state.transferPickMode === 'target' && sourceItem ? 'target' : 'source';
+  state.transferPickMode = pickMode;
+
+  const rarityScore: Record<AccessoryRarity, number> = { SS: 4, S: 3, A: 2, B: 1 };
+
+  // รายการด้านซ้ายตามโหมดเลือกปัจจุบัน
+  let leftItems: AccessoryItem[] = [];
+  if (pickMode === 'source') {
+    leftItems = allItems
+      .filter((it) => (it.enhanceLevel || 0) > 0 && (slotFilter === 'all' || it.slotType === slotFilter))
+      .sort((a, b) => {
+        if ((b.enhanceLevel || 0) !== (a.enhanceLevel || 0)) return (b.enhanceLevel || 0) - (a.enhanceLevel || 0);
+        if (rarityScore[b.rarity] !== rarityScore[a.rarity]) return rarityScore[b.rarity] - rarityScore[a.rarity];
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+  } else if (sourceItem) {
+    leftItems = allItems
+      .filter(
+        (it) =>
+          it.instanceId !== sourceItem!.instanceId &&
+          it.slotType === sourceItem!.slotType &&
+          (it.enhanceLevel || 0) < (sourceItem!.enhanceLevel || 0)
+      )
+      .sort((a, b) => {
+        if (rarityScore[b.rarity] !== rarityScore[a.rarity]) return rarityScore[b.rarity] - rarityScore[a.rarity];
+        if ((b.enhanceLevel || 0) !== (a.enhanceLevel || 0)) return (b.enhanceLevel || 0) - (a.enhanceLevel || 0);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+  }
+
+  const inv = save.inventory;
+  const stonesOwned = inv.enhanceTransferStones || 0;
+  const preview = sourceItem && targetItem ? getEnhanceTransferPreview(sourceItem, targetItem) : null;
+
+  const renderSlotCard = (role: 'source' | 'target', item: AccessoryItem | null) => {
+    const isActivePick = pickMode === role;
+    const isSource = role === 'source';
+    if (!item) {
+      const hintText = isSource
+        ? 'คลิกเลือกอุปกรณ์ตีบวก (+1↑) จากรายการด้านซ้าย'
+        : sourceItem
+        ? `เลือก${formatSlotLabelThai(sourceItem.slotType)}ที่ต้องการรับระดับ +${sourceItem.enhanceLevel}`
+        : 'กรุณาเลือกอุปกรณ์ต้นทางก่อน';
+      return `
+        <button
+          type="button"
+          class="ws-transfer-slot-card is-empty ${isActivePick ? 'is-picking' : ''}"
+          data-transfer-focus-mode="${role}"
+          ${!isSource && !sourceItem ? 'disabled' : ''}
+        >
+          <span class="wst-role-badge ${isSource ? 'is-source' : 'is-target'}">${isSource ? '1. อุปกรณ์ต้นทาง' : '2. อุปกรณ์ปลายทาง'}</span>
+          <div class="wst-empty-plus">${isSource ? '📤' : '📥'}</div>
+          <div class="wst-empty-title">${isSource ? 'เลือกต้นทาง' : 'เลือกปลายทาง'}</div>
+          <div class="wst-empty-sub">${hintText}</div>
+        </button>
+      `;
+    }
+
+    const owner = ownerMap.get(item.instanceId);
+    const eCount = item.enchants?.length || 0;
+    const lvlBefore = item.enhanceLevel || 0;
+    const lvlAfter = isSource ? 0 : sourceItem ? sourceItem.enhanceLevel : lvlBefore;
+
+    return `
+      <div
+        class="ws-transfer-slot-card is-filled rarity-${item.rarity.toLowerCase()} ${isActivePick ? 'is-picking' : ''}"
+        data-transfer-focus-mode="${role}"
+        role="button"
+        tabindex="0"
+      >
+        <div class="wst-card-head">
+          <span class="wst-role-badge ${isSource ? 'is-source' : 'is-target'}">${isSource ? '1. ต้นทาง' : '2. ปลายทาง'}</span>
+          <button
+            type="button"
+            class="wst-clear-btn"
+            data-transfer-clear="${role}"
+            title="ล้างรายการที่เลือก"
+          >✕</button>
+        </div>
+
+        <div class="wst-item-main">
+          <div class="ws-summary-icon-box rarity-${item.rarity.toLowerCase()} wst-icon-box">
+            <span class="ws-summary-emoji">${renderAccessoryIconHtml(item.defId, item.icon || '💍')}</span>
+            <span class="ws-summary-plus">+${lvlBefore}</span>
+          </div>
+          <div class="wst-item-info">
+            <div class="wst-item-name">${item.name}</div>
+            <div class="wst-item-tags">
+              <span class="item-bar-rank rarity-${item.rarity.toLowerCase()}">Rank ${item.rarity}</span>
+              <span class="item-bar-slot">${formatSlotLabelThai(item.slotType)}</span>
+            </div>
+            <div class="wst-item-owner">
+              ${owner ? `🐾 ${owner}` : '📦 ในคลัง'}${eCount > 0 ? ` • ✨ มนตรา ${eCount}` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="wst-level-transition ${isSource ? 'is-down' : 'is-up'}">
+          <span>ระดับตีบวก</span>
+          <strong>+${lvlBefore} ➔ +${lvlAfter}</strong>
+        </div>
+
+        ${isSource && item.isLocked ? `
+          <div class="wst-inline-warn is-lock">
+            <span>🔒 ถูกล็อกอยู่</span>
+            <button type="button" class="btn btn-xs btn-outline-warning" id="btn-transfer-unlock-source">🔓 ปลดล็อก</button>
+          </div>
+        ` : isSource && eCount > 0 ? `
+          <div class="wst-inline-warn is-wipe">⚠️ มนตราเดิม ${eCount} ช่อง จะถูกล้างเมื่อโอน</div>
+        ` : !isSource ? `
+          <div class="wst-inline-note">✨ คงมนตราเดิมถาวร • ช่องมนตรา ${getMaxEnchantSlots(lvlBefore)} ➔ ${getMaxEnchantSlots(lvlAfter)}</div>
+        ` : `
+          <div class="wst-inline-note is-muted">📦 คงอุปกรณ์ต้นทางไว้ในคลังที่ +0</div>
+        `}
+      </div>
+    `;
+  };
+
+  let previewBodyHtml = '';
+  if (!sourceItem) {
+    previewBodyHtml = `
+      <div class="ws-transfer-guide-box">
+        <div class="wst-guide-title">✨ ขั้นตอนการโอนย้ายระดับตีบวก</div>
+        <ol class="wst-guide-steps">
+          <li>เลือก <strong>อุปกรณ์ต้นทาง</strong> ที่ตีบวกแล้ว (<code>+1</code> ขึ้นไป) จากรายการด้านซ้าย</li>
+          <li>ระบบจะกรองแสดงเฉพาะ <strong>อุปกรณ์ชนิดเดียวกัน</strong> (เช่น กำไล ➔ กำไล) ที่ระดับต่ำกว่าให้เลือกเป็นปลายทาง</li>
+          <li>ใช้ <strong>หินสกัดพลังถ่ายโอน</strong> และเหรียญทอง เพื่อโอนระดับตีบวกเต็ม <strong>100%</strong></li>
+        </ol>
+      </div>
+    `;
+  } else if (!targetItem) {
+    const slotLabel = formatSlotLabelThai(sourceItem.slotType);
+    previewBodyHtml = `
+      <div class="ws-transfer-guide-box is-step2">
+        <div class="wst-guide-title">📥 กรุณาเลือก${slotLabel}ปลายทางจากรายการด้านซ้าย</div>
+        <p class="wst-guide-desc">
+          ระบบกรองเฉพาะ <strong>${slotLabel}</strong> ที่มีระดับตีบวกต่ำกว่า <strong>+${sourceItem.enhanceLevel}</strong> ให้เรียบร้อยแล้ว
+          ${leftItems.length === 0 ? `<br><span class="wst-no-target-hint">⚠️ ยังไม่มี${slotLabel}ชิ้นอื่นที่ระดับต่ำกว่า +${sourceItem.enhanceLevel} ในคลัง</span>` : ''}
+        </p>
+      </div>
+    `;
+  } else if (preview) {
+    const statDiffChips: string[] = [];
+    (Object.keys(STAT_LABEL_THAI_MAP) as AccessoryNumericStatKey[]).forEach((key) => {
+      const beforeVal = Math.round(preview.targetStatsBefore[key] || 0);
+      const afterVal = Math.round(preview.targetStatsAfter[key] || 0);
+      const diff = afterVal - beforeVal;
+      if (diff > 0) {
+        const meta = STAT_LABEL_THAI_MAP[key];
+        const sfx = meta.suffix || '';
+        statDiffChips.push(`
+          <div class="ws-transfer-stat-chip">
+            <span class="wtsc-lbl">${meta.label}</span>
+            <span class="wtsc-val">${beforeVal}${sfx} ➔ <strong>${afterVal}${sfx}</strong> <em>+${diff}${sfx}</em></span>
+          </div>
+        `);
+      }
+    });
+
+    const enoughStones = stonesOwned >= preview.cost.transferStones;
+    const enoughGold = inv.gold >= preview.cost.goldCost;
+    const canExecute = preview.canTransfer && enoughStones && enoughGold;
+
+    previewBodyHtml = `
+      <div class="ws-transfer-preview-panel">
+        <div class="ws-transfer-section-title">📊 ค่าพลังอุปกรณ์ปลายทางหลังโอนย้าย (+${preview.targetLevelBefore} ➔ +${preview.targetLevelAfter})</div>
+        <div class="ws-transfer-stats-grid">
+          ${statDiffChips.join('')}
+          <div class="ws-transfer-stat-chip is-milestone">
+            <span class="wtsc-lbl">ช่องมนตรา</span>
+            <span class="wtsc-val">${preview.targetMaxEnchantsBefore} ➔ <strong>${preview.targetMaxEnchantsAfter} ช่อง</strong>${preview.targetMaxEnchantsAfter > preview.targetMaxEnchantsBefore ? ` <em>+${preview.targetMaxEnchantsAfter - preview.targetMaxEnchantsBefore}</em>` : ''}</span>
+          </div>
+        </div>
+
+        <div class="ws-transfer-cost-box">
+          <div class="ws-transfer-section-title">🎒 ทรัพยากรที่ใช้โอนถ่าย</div>
+          <div class="ws-transfer-cost-row">
+            <button
+              type="button"
+              id="btn-transfer-stone-cost"
+              class="ws-transfer-cost-pill ${enoughStones ? 'is-afford' : 'is-lack is-shop-link'}"
+              title="${enoughStones ? `หินสกัดพลังถ่ายโอน (ใช้ ${preview.cost.transferStones} / มี ${stonesOwned} ก้อน)` : `หินสกัดพลังถ่ายโอนไม่พอ — คลิกเพื่อไปซื้อที่ร้านค้าพรีเมียม`}"
+            >
+              <span class="wtcp-left">${renderResourceIconHtml('enhance_transfer_stone', '🔮', 'eot-icon')} หินสกัดพลังถ่ายโอน</span>
+              <strong class="wtcp-right">
+                ${preview.cost.transferStones} ก้อน <small>(มี ${stonesOwned})</small>
+                ${!enoughStones ? `<span class="wtcp-buy-tag">🛒 ซื้อ</span>` : ''}
+              </strong>
+            </button>
+
+            <div class="ws-transfer-cost-pill ${enoughGold ? 'is-afford' : 'is-lack'}">
+              <span class="wtcp-left">${renderResourceIconHtml('gold', '🪙', 'eot-icon')} เหรียญทอง</span>
+              <strong class="wtcp-right">${preview.cost.goldCost.toLocaleString()} <small>(มี ${inv.gold.toLocaleString()})</small></strong>
+            </div>
+          </div>
+        </div>
+
+        ${!preview.canTransfer && preview.reason ? `
+          <div class="ws-transfer-error-banner">⚠️ ${preview.reason}</div>
+        ` : ''}
+
+        <div class="ws-transfer-rules-note">
+          ✓ โอนระดับ 100% (เฉพาะชนิดเดียวกัน) • ต้นทางเก็บไว้ที่ +0 และล้างมนตรา • ปลายทางคงมนตราเดิมถาวร
+        </div>
+
+        <button
+          type="button"
+          id="btn-do-enhance-transfer"
+          class="btn btn-enhance-compact ${canExecute ? 'ready' : 'disabled'}"
+          ${!canExecute ? 'disabled' : ''}
+        >
+          ${!preview.canTransfer
+            ? `🔒 ${preview.reason || 'ไม่สามารถโอนย้ายได้'}`
+            : !enoughStones
+            ? '🔮 หินสกัดพลังถ่ายโอนไม่พอ (คลิกช่องหินเพื่อซื้อ)'
+            : !enoughGold
+            ? '🪙 เหรียญทองไม่พอ'
+            : `🔄 โอนย้ายระดับตีบวก (+${preview.sourceLevelBefore} ➔ ${targetItem.name})`
+          }
+        </button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="ws-master-detail-layout ws-transfer-layout">
+      <!-- ด้านซ้าย: โหมดเลือก + ตัวกรองชนิด + รายการอุปกรณ์ -->
+      <aside class="ws-sidebar-pane" aria-label="รายการอุปกรณ์สำหรับโอนย้ายระดับตีบวก">
+        <div class="ws-transfer-mode-tabs">
+          <button
+            type="button"
+            class="ws-transfer-mode-btn ${pickMode === 'source' ? 'active' : ''}"
+            data-transfer-mode="source"
+          >
+            1. ต้นทาง ${sourceItem ? `(+${sourceItem.enhanceLevel})` : ''}
+          </button>
+          <button
+            type="button"
+            class="ws-transfer-mode-btn ${pickMode === 'target' ? 'active' : ''}"
+            data-transfer-mode="target"
+            ${!sourceItem ? 'disabled' : ''}
+          >
+            2. ปลายทาง ${targetItem ? '✓' : ''}
+          </button>
+        </div>
+
+        ${pickMode === 'source' ? `
+          <div class="ws-sidebar-filters">
+            <div class="ws-sidebar-filter-row">
+              <button type="button" class="ws-item-filter-slot ${slotFilter === 'all' ? 'active' : ''}" data-slot="all">ทั้งหมด</button>
+              <button type="button" class="ws-item-filter-slot ${slotFilter === 'bracelet' ? 'active' : ''}" data-slot="bracelet">🦾 กำไล</button>
+              <button type="button" class="ws-item-filter-slot ${slotFilter === 'necklace' ? 'active' : ''}" data-slot="necklace">📿 สร้อย</button>
+              <button type="button" class="ws-item-filter-slot ${slotFilter === 'ring' ? 'active' : ''}" data-slot="ring">💍 แหวน</button>
+            </div>
+          </div>
+        ` : sourceItem ? `
+          <div class="ws-transfer-locked-filter">
+            🔒 กรองเฉพาะ <strong>${formatSlotLabelThai(sourceItem.slotType)}</strong> ที่ระดับต่ำกว่า +${sourceItem.enhanceLevel}
+          </div>
+        ` : ''}
+
+        <div class="ws-sidebar-list-head">
+          <span>${pickMode === 'source' ? `📤 อุปกรณ์ตีบวกแล้ว (${leftItems.length})` : `📥 ปลายทางที่รับโอนได้ (${leftItems.length})`}</span>
+        </div>
+
+        <div class="ws-items-icon-grid ws-sidebar-list">
+          ${leftItems.length === 0 ? `
+            <div class="ws-icon-grid-empty">
+              <span>${pickMode === 'source' ? '🔨' : '🔍'}</span>
+              <p>${pickMode === 'source'
+                ? 'ยังไม่มีอุปกรณ์ที่ตีบวก (+1 ขึ้นไป) ในหมวดนี้'
+                : `ไม่พบ${sourceItem ? formatSlotLabelThai(sourceItem.slotType) : 'อุปกรณ์'}ที่ระดับต่ำกว่าต้นทาง`
+              }</p>
+              ${pickMode === 'source' ? `
+                <button type="button" class="btn btn-xs btn-primary" id="btn-transfer-goto-enhance" style="margin-top:6px;">
+                  🔨 ไปหน้าตีบวก
+                </button>
+              ` : ''}
+            </div>
+          ` : leftItems.map((item) => {
+            const isSelected =
+              (pickMode === 'source' && item.instanceId === sourceItem?.instanceId) ||
+              (pickMode === 'target' && item.instanceId === targetItem?.instanceId);
+            const itemOwner = ownerMap.get(item.instanceId);
+            const eCount = item.enchants?.length || 0;
+            return `
+              <button
+                type="button"
+                class="ws-icon-tile btn-select-transfer-item ws-sidebar-item ${isSelected ? 'active' : ''} rarity-${item.rarity.toLowerCase()}"
+                data-transfer-item-id="${item.instanceId}"
+                title="${item.name} (+${item.enhanceLevel}) · Rank ${item.rarity} · ${formatSlotLabelThai(item.slotType)}"
+              >
+                <div class="ws-sidebar-thumb rarity-${item.rarity.toLowerCase()}">
+                  <span class="ws-sidebar-rank rarity-${item.rarity.toLowerCase()}">${item.rarity}</span>
+                  <span class="ws-sidebar-emoji">${renderAccessoryIconHtml(item.defId, item.icon || '💍')}</span>
+                  <span class="ws-sidebar-plus ${item.enhanceLevel > 0 ? '' : 'zero'}">+${item.enhanceLevel || 0}</span>
+                  ${item.isLocked ? `<span class="ws-sidebar-lock" title="ล็อกอยู่">🔒</span>` : ''}
+                </div>
+                <div class="ws-sidebar-info">
+                  <div class="ws-sidebar-name">${item.name}</div>
+                  <div class="ws-sidebar-sub">
+                    ${formatSlotLabelThai(item.slotType)} · ${itemOwner ? `🐾 ${itemOwner}` : '📦 คลัง'}${eCount > 0 ? ` · ✦${eCount}` : ''}
+                  </div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </aside>
+
+      <!-- ด้านขวา: พื้นที่รายละเอียด ต้นทาง ➔ ปลายทาง และปุ่มดำเนินการ -->
+      <section class="ws-detail-pane">
+        <div class="ws-action-modal-card ws-inline-detail-card ws-transfer-detail-card">
+          <div class="ws-transfer-pair-grid">
+            ${renderSlotCard('source', sourceItem)}
+            <div class="ws-transfer-bridge">
+              <span class="wst-bridge-arrow">➔</span>
+              <span class="wst-bridge-pct">100%</span>
+            </div>
+            ${renderSlotCard('target', targetItem)}
+          </div>
+
+          ${previewBodyHtml}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
 /**
  * เรนเดอร์หน้าต่างหลักของโต๊ะคราฟท์ & เวิร์กช็อปภายใน Content Frame (ด้านขวาของ Menu Sidebar)
  */
@@ -1911,6 +2504,11 @@ export function renderWorkshopPageHtml(activeTab?: WorkshopTab): string {
       title: 'ตีบวกเสริมพลัง (Enhance)',
       subtitle: 'คลิกเลือกเครื่องประดับจากคลัง เพื่อเปิดหน้าต่างตรวจสอบโอกาสสำเร็จและตีบวก',
     },
+    transfer: {
+      icon: '🔄',
+      title: 'โอนย้ายระดับตีบวก (Enhance Transfer)',
+      subtitle: 'โอนระดับตีบวก 100% ไปยังอุปกรณ์ชนิดเดียวกันด้วยหินสกัดพลังถ่ายโอน (ต้นทางเหลือ +0 และล้างมนตรา)',
+    },
     enchant: {
       icon: '✨',
       title: 'สลักมนตรา (Enchant)',
@@ -1939,6 +2537,8 @@ export function renderWorkshopPageHtml(activeTab?: WorkshopTab): string {
     bodyHtml = renderCraftPageGridHtml(workshopPageState, save);
   } else if (currentTab === 'wand') {
     bodyHtml = renderWandWorkshopHtml();
+  } else if (currentTab === 'transfer') {
+    bodyHtml = renderEnhanceTransferPageHtml(workshopPageState, save);
   } else {
     bodyHtml = renderWorkshopItemGridPanelHtml(currentTab, workshopPageState, save);
     if (currentTab === 'enhance') {
@@ -1974,11 +2574,24 @@ export function renderWorkshopPageHtml(activeTab?: WorkshopTab): string {
         </div>
 
         <div class="workshop-page-res-bar">
-          <div class="ws-res-chip" title="ใบคราฟท์ทั้งหมดที่มี">
-            <span class="ws-res-icon">📜</span>
-            <span class="ws-res-label">ใบคราฟท์</span>
-            <strong class="ws-res-val">${totalBlueprints}</strong>
-          </div>
+          ${currentTab === 'transfer' ? `
+            <button
+              type="button"
+              class="ws-res-chip is-clickable"
+              id="btn-header-transfer-stone-shop"
+              title="หินสกัดพลังถ่ายโอน — คลิกเพื่อไปซื้อเพิ่มที่ร้านพรีเมียม"
+            >
+              <span class="ws-res-icon">${renderResourceIconHtml('enhance_transfer_stone', '🔮')}</span>
+              <span class="ws-res-label">หินถ่ายโอน</span>
+              <strong class="ws-res-val">${(inv.enhanceTransferStones || 0).toLocaleString()}</strong>
+            </button>
+          ` : `
+            <div class="ws-res-chip" title="ใบคราฟท์ทั้งหมดที่มี">
+              <span class="ws-res-icon">📜</span>
+              <span class="ws-res-label">ใบคราฟท์</span>
+              <strong class="ws-res-val">${totalBlueprints}</strong>
+            </div>
+          `}
           <div class="ws-res-chip" title="หินเสริมพลังสำหรับตีบวก">
             <span class="ws-res-icon">${renderResourceIconHtml('enhance_stones', '💎')}</span>
             <span class="ws-res-label">หินตีบวก</span>
@@ -2167,7 +2780,17 @@ function bindWorkshopInteractiveEvents(
     });
   });
 
-  // ปุ่มทางลัดสลับระหว่าง ตีบวก <-> สลักมนตรา ของไอเทมชิ้นเดิม
+  // ปุ่มทางลัดสลับระหว่าง ตีบวก <-> โอนตีบวก <-> สลักมนตรา ของไอเทมชิ้นเดิม
+  rootEl.querySelector('#btn-workshop-goto-transfer')?.addEventListener('click', () => {
+    if (state.isEnhancing || !state.currentInstanceId) return;
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    state.transferSourceId = state.currentInstanceId;
+    state.transferTargetId = null;
+    state.transferPickMode = 'target';
+    switchTab('transfer', false);
+  });
+
   rootEl.querySelector('#btn-workshop-goto-enchant')?.addEventListener('click', () => {
     if (state.isEnhancing) return;
     audioManager.unlockAudioContext();
@@ -2313,13 +2936,42 @@ function bindWorkshopInteractiveEvents(
   });
 
   // --- ENHANCE TAB EVENTS ---
+  const cleanupOverlaysBeforeShopNav = () => {
+    state.lastEnhanceResult = null;
+    if (opts?.isPageMode) {
+      workshopPageState.isActionModalOpen = false;
+    }
+  };
+
   const toggleLuckOre = () => {
-    if (state.isEnhancing) return;
+    if (state.isEnhancing || !state.currentInstanceId) return;
+    const save = saveManager.getData();
+    const it = save.inventory.accessories?.[state.currentInstanceId];
+    if (!it) return;
+    const oreReq = getEnhanceCostAndRate(it).oreReq;
+    const luckStock = save.inventory.enhanceLuckOres || 0;
+    if (!oreReq.canUseLuckOre || luckStock < oreReq.luckOreCost) {
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      openEnhanceOreShopPromptModal('luck', luckStock, oreReq.luckOreCost, cleanupOverlaysBeforeShopNav);
+      return;
+    }
     state.useLuckOre = !state.useLuckOre;
     remountPreservingScroll();
   };
   const toggleProtectOre = () => {
-    if (state.isEnhancing) return;
+    if (state.isEnhancing || !state.currentInstanceId) return;
+    const save = saveManager.getData();
+    const it = save.inventory.accessories?.[state.currentInstanceId];
+    if (!it) return;
+    const oreReq = getEnhanceCostAndRate(it).oreReq;
+    const protectStock = save.inventory.enhanceProtectOres || 0;
+    if (!oreReq.canUseProtectOre || protectStock < oreReq.protectOreCost) {
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      openEnhanceOreShopPromptModal('protect', protectStock, oreReq.protectOreCost, cleanupOverlaysBeforeShopNav);
+      return;
+    }
     state.useProtectOre = !state.useProtectOre;
     remountPreservingScroll();
   };
@@ -2526,6 +3178,179 @@ function bindWorkshopInteractiveEvents(
     }
   });
 
+  // --- ENHANCE TRANSFER TAB EVENTS ---
+  if (state.activeTab === 'transfer') {
+    const cleanupBeforeShop = () => {
+      state.lastEnhanceResult = null;
+      if (opts?.isPageMode) workshopPageState.isActionModalOpen = false;
+    };
+
+    rootEl.querySelector('#btn-header-transfer-stone-shop')?.addEventListener('click', () => {
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      const owned = saveManager.getData().inventory.enhanceTransferStones || 0;
+      openEnhanceOreShopPromptModal('transfer', owned, Math.max(1, owned + 1), cleanupBeforeShop);
+    });
+
+    rootEl.querySelector('#btn-transfer-goto-enhance')?.addEventListener('click', () => {
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      switchTab('enhance', false);
+    });
+
+    rootEl.querySelectorAll<HTMLButtonElement>('[data-transfer-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.transferMode as 'source' | 'target';
+        if (mode === 'target' && !state.transferSourceId) return;
+        audioManager.unlockAudioContext();
+        audioManager.playSfx('sfx_ui_click');
+        state.transferPickMode = mode;
+        state.savedItemGridScrollTop = 0;
+        remountPreservingScroll();
+      });
+    });
+
+    rootEl.querySelectorAll<HTMLElement>('[data-transfer-focus-mode]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('[data-transfer-clear], #btn-transfer-unlock-source')) return;
+        const mode = card.dataset.transferFocusMode as 'source' | 'target';
+        if (mode === 'target' && !state.transferSourceId) return;
+        if (state.transferPickMode !== mode) {
+          audioManager.unlockAudioContext();
+          audioManager.playSfx('sfx_ui_click');
+          state.transferPickMode = mode;
+          state.savedItemGridScrollTop = 0;
+          remountPreservingScroll();
+        }
+      });
+    });
+
+    rootEl.querySelectorAll<HTMLButtonElement>('[data-transfer-clear]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const role = btn.dataset.transferClear as 'source' | 'target';
+        audioManager.unlockAudioContext();
+        audioManager.playSfx('sfx_ui_click');
+        if (role === 'source') {
+          state.transferSourceId = null;
+          state.transferTargetId = null;
+          state.transferPickMode = 'source';
+        } else {
+          state.transferTargetId = null;
+          state.transferPickMode = 'target';
+        }
+        remountPreservingScroll();
+      });
+    });
+
+    rootEl.querySelector('#btn-transfer-unlock-source')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!state.transferSourceId) return;
+      const save = saveManager.getData();
+      const src = save.inventory.accessories?.[state.transferSourceId];
+      if (!src) return;
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      src.isLocked = false;
+      saveManager.save();
+      showToast(`🔓 ปลดล็อก ${src.name} เรียบร้อยแล้ว`, 'info');
+      remountPreservingScroll();
+    });
+
+    rootEl.querySelectorAll<HTMLButtonElement>('.btn-select-transfer-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.transferItemId;
+        if (!id) return;
+        const save = saveManager.getData();
+        const picked = save.inventory.accessories?.[id];
+        if (!picked) return;
+        audioManager.unlockAudioContext();
+        audioManager.playSfx('sfx_ui_click');
+
+        if (state.transferPickMode === 'target' && state.transferSourceId) {
+          const src = save.inventory.accessories?.[state.transferSourceId];
+          if (src && picked.slotType === src.slotType && picked.instanceId !== src.instanceId && (picked.enhanceLevel || 0) < (src.enhanceLevel || 0)) {
+            state.transferTargetId = id;
+          }
+        } else {
+          state.transferSourceId = id;
+          // หากปลายทางเดิมคนละชนิดหรือระดับสูงกว่า/เท่ากับต้นทางใหม่ ให้ล้างปลายทางออกแล้วพาไปเลือกปลายทางทันที
+          const curTarget = state.transferTargetId ? save.inventory.accessories?.[state.transferTargetId] : null;
+          if (!curTarget || curTarget.instanceId === id || curTarget.slotType !== picked.slotType || (curTarget.enhanceLevel || 0) >= (picked.enhanceLevel || 0)) {
+            state.transferTargetId = null;
+          }
+          state.transferPickMode = 'target';
+          state.savedItemGridScrollTop = 0;
+        }
+        remountPreservingScroll();
+      });
+    });
+
+    rootEl.querySelector('#btn-transfer-stone-cost')?.addEventListener('click', () => {
+      if (!state.transferSourceId || !state.transferTargetId) return;
+      const save = saveManager.getData();
+      const src = save.inventory.accessories?.[state.transferSourceId];
+      const tgt = save.inventory.accessories?.[state.transferTargetId];
+      if (!src || !tgt) return;
+      const preview = getEnhanceTransferPreview(src, tgt);
+      const owned = save.inventory.enhanceTransferStones || 0;
+      if (owned < preview.cost.transferStones) {
+        audioManager.unlockAudioContext();
+        audioManager.playSfx('sfx_ui_click');
+        openEnhanceOreShopPromptModal('transfer', owned, preview.cost.transferStones, cleanupBeforeShop);
+      }
+    });
+
+    rootEl.querySelector('#btn-do-enhance-transfer')?.addEventListener('click', () => {
+      if (!state.transferSourceId || !state.transferTargetId) return;
+      const save = saveManager.getData();
+      const src = save.inventory.accessories?.[state.transferSourceId];
+      const tgt = save.inventory.accessories?.[state.transferTargetId];
+      if (!src || !tgt) return;
+
+      const preview = getEnhanceTransferPreview(src, tgt);
+      if (!preview.canTransfer) {
+        audioManager.playSfx('sfx_workshop_error');
+        showToast(preview.reason || 'ไม่สามารถโอนย้ายระดับตีบวกได้', 'error');
+        return;
+      }
+
+      const ownedStones = save.inventory.enhanceTransferStones || 0;
+      if (ownedStones < preview.cost.transferStones) {
+        audioManager.unlockAudioContext();
+        audioManager.playSfx('sfx_ui_click');
+        openEnhanceOreShopPromptModal('transfer', ownedStones, preview.cost.transferStones, cleanupBeforeShop);
+        return;
+      }
+
+      if (save.inventory.gold < preview.cost.goldCost) {
+        audioManager.playSfx('sfx_workshop_error');
+        showToast(`เหรียญทองไม่เพียงพอ (ต้องการ ${preview.cost.goldCost.toLocaleString()} Gold)`, 'error');
+        return;
+      }
+
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      openEnhanceTransferConfirmModal(src, tgt, () => {
+        const res = transferAccessoryEnhance(src.instanceId, tgt.instanceId, save);
+        if (res.success) {
+          saveManager.save();
+          audioManager.playSfx('sfx_enhance_success');
+          showToast(res.message, 'gold');
+          // หลังโอนเสร็จ ให้เลือกอุปกรณ์ปลายทางเป็น currentInstanceId และล้างช่องเลือกเพื่อป้องกันกดซ้ำ
+          state.currentInstanceId = tgt.instanceId;
+          state.transferSourceId = null;
+          state.transferTargetId = null;
+          state.transferPickMode = 'source';
+          remountPreservingScroll();
+        } else {
+          audioManager.playSfx('sfx_workshop_error');
+          showToast(res.error || res.message, 'error');
+        }
+      });
+    });
+  }
+
   // 🪄 Bind Conductor's Wand workshop actions (craft / upgrade / equip / auto-cast / material navigation)
   if (state.activeTab === 'wand') {
     bindWandWorkshopEvents(rootEl, remountPreservingScroll, (targetTab) => {
@@ -2533,6 +3358,7 @@ function bindWorkshopInteractiveEvents(
         const wsMap: Record<string, WorkshopTab> = {
           workshop_craft: 'craft',
           workshop_enhance: 'enhance',
+          workshop_transfer: 'transfer',
           workshop_enchant: 'enchant',
           workshop_salvage: 'salvage',
           workshop_wand: 'wand',

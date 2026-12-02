@@ -181,6 +181,7 @@ import {
   renderWorkshopPageHtml,
   bindWorkshopPageEvents,
   registerWorkshopRouteHandler,
+  registerWorkshopShopNavigateHandler,
   clearWorkshopReturnTab,
   openWorkshopItemForOnboarding,
 } from './ui/workshop_modal';
@@ -4814,9 +4815,62 @@ async function animateTurnEvent(ev: TurnEvent) {
       const attFighterSnap = findSnapshotFighter(attSide, ev.actorName, ev.snapshot);
       const defFighterSnap = findSnapshotFighter(defSide, ev.targetName, ev.snapshot);
 
+      // แยกชื่อตัวละครนำหน้า เช่น "ชื่อสัตว์: buff_cri" จากโหมด 2v2/3v3 (เช็คกับรายชื่อจริงใน snapshot เพื่อไม่ให้สับสนกับชื่อสกิลที่มี ":")
+      const parseNamedEffectTarget = (
+        rawText: string
+      ): {
+        hasPrefix: boolean;
+        side: 'A' | 'B' | null;
+        fighter: FighterSnapshot | null;
+        box: HTMLElement | null;
+        body: string;
+      } => {
+        const colonPos = rawText.indexOf(':');
+        if (colonPos <= 0 || !ev.snapshot) {
+          return {
+            hasPrefix: false,
+            side: null as 'A' | 'B' | null,
+            fighter: null as FighterSnapshot | null,
+            box: null as HTMLElement | null,
+            body: rawText,
+          };
+        }
+        const prefix = rawText.slice(0, colonPos).trim();
+        const attTeam = attSide === 'A' ? ev.snapshot.teamA : ev.snapshot.teamB;
+        const defTeam = defSide === 'A' ? ev.snapshot.teamA : ev.snapshot.teamB;
+        const attMatch = attTeam.fighters.find(f => f.name === prefix || f.id === prefix) || null;
+        if (attMatch) {
+          return {
+            hasPrefix: true,
+            side: attSide,
+            fighter: attMatch,
+            box: getArenaFighterBox(attSide, attMatch.name, ev.snapshot) ?? attBox,
+            body: rawText.slice(colonPos + 1).trim(),
+          };
+        }
+        const defMatch = defTeam.fighters.find(f => f.name === prefix || f.id === prefix) || null;
+        if (defMatch) {
+          return {
+            hasPrefix: true,
+            side: defSide,
+            fighter: defMatch,
+            box: getArenaFighterBox(defSide, defMatch.name, ev.snapshot) ?? defBox,
+            body: rawText.slice(colonPos + 1).trim(),
+          };
+        }
+        return {
+          hasPrefix: false,
+          side: null as 'A' | 'B' | null,
+          fighter: null as FighterSnapshot | null,
+          box: null as HTMLElement | null,
+          body: rawText,
+        };
+      };
+
       interface BuffPhaseCue {
         side: 'A' | 'B';
         box: HTMLElement | null;
+        fighterSnap?: FighterSnapshot | null;
         text: string;
         cssClass: string;
         fxType: 'heal' | 'shield' | 'sp' | 'buff' | 'cleanse' | 'ability';
@@ -4827,11 +4881,26 @@ async function animateTurnEvent(ev: TurnEvent) {
       const selfBuffCues: BuffPhaseCue[] = [];
       const debuffTextsForPhase4: string[] = [];
 
-      // 1) ฮีลฟื้นฟู HP
-      if (ev.healed > 0) {
+      const parsedAppliedEffects = (ev.appliedEffects ?? []).map(raw => ({
+        raw,
+        parsed: parseNamedEffectTarget(raw),
+      }));
+      const hasNamedAllyHealReports = parsedAppliedEffects.some(
+        x => x.parsed.hasPrefix && x.parsed.side === attSide && /^ฟื้นฟู \+\d+/.test(x.parsed.body)
+      );
+      const hasNamedAllyShieldReports = parsedAppliedEffects.some(
+        x => x.parsed.hasPrefix && x.parsed.side === attSide && /^เกราะ \+\d+/.test(x.parsed.body)
+      );
+      const hasNamedAllySpReports = parsedAppliedEffects.some(
+        x => x.parsed.hasPrefix && x.parsed.side === attSide && /^ฟื้น SP \+\d+/.test(x.parsed.body)
+      );
+
+      // 1) ฮีลฟื้นฟู HP (หากมีรายงานแยกรายตัวในทีมแล้ว ให้ไปแสดงบนตัวละครแต่ละตัวแทน)
+      if (ev.healed > 0 && !hasNamedAllyHealReports) {
         selfBuffCues.push({
           side: attSide,
           box: attBox,
+          fighterSnap: attFighterSnap,
           text: `💚 ฟื้นฟู +${ev.healed} HP`,
           cssClass: 'float-heal',
           fxType: 'heal',
@@ -4840,10 +4909,11 @@ async function animateTurnEvent(ev: TurnEvent) {
       }
 
       // 2) ได้รับเกราะป้องกัน (Shield)
-      if (ev.shieldGained > 0) {
+      if (ev.shieldGained > 0 && !hasNamedAllyShieldReports) {
         selfBuffCues.push({
           side: attSide,
           box: attBox,
+          fighterSnap: attFighterSnap,
           text: `🛡️ เกราะป้องกัน +${ev.shieldGained}`,
           cssClass: 'float-shield',
           fxType: 'shield',
@@ -4852,7 +4922,7 @@ async function animateTurnEvent(ev: TurnEvent) {
       }
 
       // 3) ฟื้นฟู SP
-      if (ev.spChanged && ev.spChanged > 0) {
+      if (ev.spChanged && ev.spChanged > 0 && !hasNamedAllySpReports) {
         const spLabel =
           ev.actionType === 'normal'
             ? `💧 พักหายใจ +${ev.spChanged} SP`
@@ -4860,6 +4930,7 @@ async function animateTurnEvent(ev: TurnEvent) {
         selfBuffCues.push({
           side: attSide,
           box: attBox,
+          fighterSnap: attFighterSnap,
           text: spLabel,
           cssClass: 'float-sp-gain',
           fxType: 'sp',
@@ -4878,9 +4949,11 @@ async function animateTurnEvent(ev: TurnEvent) {
         'buff_block',
         'shield',
         'regen',
+        'regen_pct',
         'counter_stance',
         'yata_mirror',
         'shadow_clone',
+        'raging_thunder',
         'fire_skin',
         'ice_skin',
         'berserk',
@@ -4898,172 +4971,237 @@ async function animateTurnEvent(ev: TurnEvent) {
         'item_buff_purity',
       ];
 
-      for (const effText of ev.appliedEffects) {
+      for (const { raw: effText, parsed } of parsedAppliedEffects) {
+        const bodyEff = parsed.body;
+        const cueSide: 'A' | 'B' = parsed.side ?? attSide;
+        const cueBox: HTMLElement | null = parsed.box ?? attBox;
+        const cueSnap: FighterSnapshot | null = parsed.fighter ?? attFighterSnap;
+
         // ข้ามข้อความที่แสดงไปแล้วในขั้นตอนก่อนหน้าเพื่อไม่ให้ซ้ำซ้อน
         if (
           effText.includes('เลือดไหลจากการเคลื่อนไหว') ||
-          effText.startsWith('พักหายใจ +') ||
-          (ev.healed > 0 && effText.startsWith('ฟื้นฟู +')) ||
-          (ev.shieldGained > 0 && effText.startsWith('เกราะ +')) ||
-          (ev.spChanged && ev.spChanged > 0 && effText.startsWith('ฟื้น SP +'))
+          bodyEff.startsWith('พักหายใจ +') ||
+          (!parsed.hasPrefix && ev.healed > 0 && bodyEff.startsWith('ฟื้นฟู +')) ||
+          (!parsed.hasPrefix && ev.shieldGained > 0 && bodyEff.startsWith('เกราะ +')) ||
+          (!parsed.hasPrefix && ev.spChanged && ev.spChanged > 0 && bodyEff.startsWith('ฟื้น SP +'))
         ) {
           continue;
         }
 
-        if (rawPositiveBuffCodes.includes(effText)) {
-          // ดึงค่าจริง (% และจำนวนเทิร์น) จาก Snapshot ของตัวละครผู้ร่าย
-          const matchedEf = attFighterSnap?.effects.find(e => e.type === effText) || {
-            type: effText as ActiveEffect['type'],
+        // รายงานฟื้นฟู/เกราะ/SP แบบระบุชื่อเพื่อนร่วมทีมใน 2v2/3v3 (เช่น water_aoe, earth_aoe, plant_aoe, medical_aoe)
+        if (parsed.hasPrefix && parsed.side === attSide) {
+          const namedHealMatch = /^ฟื้นฟู \+(\d+)/.exec(bodyEff);
+          if (namedHealMatch) {
+            const hVal = parseInt(namedHealMatch[1], 10);
+            if (hVal > 0) {
+              selfBuffCues.push({
+                side: cueSide,
+                box: cueBox,
+                fighterSnap: cueSnap,
+                text: `💚 ฟื้นฟู +${hVal} HP`,
+                cssClass: 'float-heal',
+                fxType: 'heal',
+                numberOpts: { value: hVal, kind: 'heal', subLabel: '💚 ฟื้นฟู' },
+              });
+            }
+            continue;
+          }
+          const namedShieldMatch = /^เกราะ \+(\d+)/.exec(bodyEff);
+          if (namedShieldMatch) {
+            const sVal = parseInt(namedShieldMatch[1], 10);
+            if (sVal > 0) {
+              selfBuffCues.push({
+                side: cueSide,
+                box: cueBox,
+                fighterSnap: cueSnap,
+                text: `🛡️ เกราะป้องกัน +${sVal}`,
+                cssClass: 'float-shield',
+                fxType: 'shield',
+                numberOpts: { value: sVal, kind: 'shield', subLabel: '🛡️ เกราะป้องกัน' },
+              });
+            }
+            continue;
+          }
+        }
+
+        if (rawPositiveBuffCodes.includes(bodyEff)) {
+          // ดึงค่าจริง (% และจำนวนเทิร์น) จาก Snapshot ของตัวละครที่ได้รับบัฟ
+          const matchedEf = cueSnap?.effects.find(e => e.type === bodyEff) || {
+            type: bodyEff as ActiveEffect['type'],
             duration: 2,
           };
           const b = formatStatusEffectBadge(matchedEf);
           const statDetail = b.text.replace(/^[^\s]+\s+/, '');
-          const label = effText.startsWith('buff_')
+          const label = bodyEff.startsWith('buff_')
             ? `⬆️ ${b.icon} ${b.name} (${statDetail})`
             : `${b.icon} บัฟ${b.name}! (${statDetail})`;
           const isShieldFamily =
-            effText === 'shield' ||
-            effText === 'energy_coat' ||
-            effText === 'golden_bell_shield' ||
-            effText === 'elemental_ward' ||
-            effText === 'iron_body' ||
-            effText === 'iron_fortress';
+            bodyEff === 'shield' ||
+            bodyEff === 'energy_coat' ||
+            bodyEff === 'golden_bell_shield' ||
+            bodyEff === 'elemental_ward' ||
+            bodyEff === 'iron_body' ||
+            bodyEff === 'iron_fortress';
           const isSpecialOverlayBuff =
             isShieldFamily ||
-            effText.startsWith('buff_') ||
-            effText.startsWith('item_buff_') ||
-            effText === 'counter_stance' ||
-            effText === 'yata_mirror' ||
-            effText === 'shadow_clone' ||
-            effText === 'berserk' ||
-            effText === 'regen' ||
-            effText === 'regen_pct' ||
-            effText === 'fire_skin' ||
-            effText === 'ice_skin' ||
-            effText === 'bee_swarm' ||
-            effText === 'ant_swarm';
+            bodyEff.startsWith('buff_') ||
+            bodyEff.startsWith('item_buff_') ||
+            bodyEff === 'counter_stance' ||
+            bodyEff === 'yata_mirror' ||
+            bodyEff === 'shadow_clone' ||
+            bodyEff === 'raging_thunder' ||
+            bodyEff === 'berserk' ||
+            bodyEff === 'regen' ||
+            bodyEff === 'regen_pct' ||
+            bodyEff === 'fire_skin' ||
+            bodyEff === 'ice_skin' ||
+            bodyEff === 'bee_swarm' ||
+            bodyEff === 'ant_swarm';
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
             text: label,
             cssClass: isShieldFamily ? 'float-shield' : 'float-status-buff',
             fxType: isShieldFamily ? 'shield' : 'buff',
-            overlayStatusType: isSpecialOverlayBuff ? effText : undefined,
+            overlayStatusType: isSpecialOverlayBuff ? bodyEff : undefined,
           });
-        } else if (effText.includes('ผิวกายเพลิง') && !effText.includes('สะท้อนเผาไหม้ใส่')) {
+        } else if (bodyEff.includes('ผิวกายเพลิง') && !bodyEff.includes('สะท้อนเผาไหม้ใส่')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
             text: `🔥 ผิวกายเพลิง! (ดาเมจไฟ+20% & สะท้อนเผาไหม้)`,
             cssClass: 'float-status-buff',
             fxType: 'buff',
             overlayStatusType: 'fire_skin',
           });
-        } else if (effText.includes('ผิวกายเหมันต์') && !effText.includes('สะท้อนแช่แข็งใส่')) {
+        } else if (bodyEff.includes('ผิวกายเหมันต์') && !bodyEff.includes('สะท้อนแช่แข็งใส่')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
             text: `🧊 ผิวกายเหมันต์! (DEF+20% & สะท้อนแช่แข็ง)`,
             cssClass: 'float-status-buff',
             fxType: 'buff',
             overlayStatusType: 'ice_skin',
           });
-        } else if (effText.includes('คลั่งศึก')) {
+        } else if (bodyEff.includes('คลั่งศึก')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
             text: `💢 คลั่งศึก! (ATK+30% / SPD+20%)`,
             cssClass: 'float-status-buff',
             fxType: 'buff',
             overlayStatusType: 'berserk',
           });
-        } else if (effText.includes('กางเกราะพลังงาน')) {
+        } else if (bodyEff.includes('กางเกราะพลังงาน')) {
           const isDefenderBulwark = Boolean(ev.targetName && effText.startsWith(`${ev.targetName} [`));
           selfBuffCues.push({
-            side: isDefenderBulwark ? defSide : attSide,
-            box: isDefenderBulwark ? defBox : attBox,
+            side: isDefenderBulwark ? defSide : cueSide,
+            box: isDefenderBulwark ? defBox : cueBox,
+            fighterSnap: isDefenderBulwark ? defFighterSnap : cueSnap,
             text: `🛡️⚡ กางเกราะพลังงาน (Energy Coat)!`,
             cssClass: 'float-shield',
             fxType: 'shield',
             overlayStatusType: 'energy_coat',
           });
-        } else if (effText.includes('กางเกราะระฆังทอง')) {
+        } else if (bodyEff.includes('กางเกราะระฆังทอง')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
             text: `🔔 กางเกราะระฆังทอง!`,
             cssClass: 'float-shield',
             fxType: 'shield',
             overlayStatusType: 'golden_bell_shield',
           });
-        } else if (effText.includes('กางเกราะสลายธาตุ')) {
+        } else if (bodyEff.includes('กางเกราะสลายธาตุ')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
             text: `💠 กางเกราะสลายธาตุ!`,
             cssClass: 'float-shield',
             fxType: 'shield',
             overlayStatusType: 'elemental_ward',
           });
-        } else if (effText.includes('เข้าสู่สภาวะกายาเหล็ก')) {
+        } else if (bodyEff.includes('เข้าสู่สภาวะกายาเหล็ก')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
             text: `🦾 กายาเหล็ก! (DEF+50% / กันสตัน 100%)`,
             cssClass: 'float-shield',
             fxType: 'shield',
             overlayStatusType: 'iron_body',
           });
-        } else if (effText.includes('ค่ายกลปราการเหล็ก')) {
+        } else if (bodyEff.includes('ค่ายกลปราการเหล็ก')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
             text: `🏰 ค่ายกลปราการเหล็ก! (ลดดาเมจ 15%)`,
             cssClass: 'float-shield',
             fxType: 'shield',
             overlayStatusType: 'iron_fortress',
           });
-        } else if (effText.startsWith('ล้างสถานะ')) {
+        } else if (bodyEff.includes('ไม่สามารถทับซ้อนกับ')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
-            text: `✨ ${effText}`,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
+            text: `🛡️ ${bodyEff}`,
+            cssClass: 'float-shield',
+            fxType: 'shield',
+          });
+        } else if (bodyEff.startsWith('ล้างสถานะ')) {
+          selfBuffCues.push({
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
+            text: `✨ ${bodyEff}`,
             cssClass: 'float-cleanse',
             fxType: 'cleanse',
           });
-        } else if (effText.startsWith('เกจ +')) {
+        } else if (bodyEff.startsWith('เกจ +')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
-            text: `⚡ ${effText}`,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
+            text: `⚡ ${bodyEff}`,
             cssClass: 'float-ability',
             fxType: 'ability',
           });
-        } else if (effText.startsWith('ฟื้น SP +')) {
+        } else if (bodyEff.startsWith('ฟื้น SP +')) {
           selfBuffCues.push({
-            side: attSide,
-            box: attBox,
-            text: `💧 ${effText}`,
+            side: cueSide,
+            box: cueBox,
+            fighterSnap: cueSnap,
+            text: `💧 ${bodyEff}`,
             cssClass: 'float-sp-gain',
             fxType: 'sp',
           });
-        } else if (effText.includes('Energy Coat:')) {
+        } else if (bodyEff.includes('Energy Coat:')) {
           selfBuffCues.push({
-            side: defSide,
-            box: defBox,
-            text: `🛡️⚡ ${effText}`,
+            side: parsed.hasPrefix ? cueSide : defSide,
+            box: parsed.hasPrefix ? cueBox : defBox,
+            fighterSnap: parsed.hasPrefix ? cueSnap : defFighterSnap,
+            text: `🛡️⚡ ${bodyEff}`,
             cssClass: 'float-shield',
             fxType: 'shield',
           });
         } else if (
-          effText.startsWith('ภูมิคุ้มกัน') ||
-          effText.startsWith('จิตสงบนิ่ง ต้านทาน') ||
-          effText.startsWith('ต้านทาน ')
+          bodyEff.startsWith('ภูมิคุ้มกัน') ||
+          bodyEff.startsWith('จิตสงบนิ่ง ต้านทาน') ||
+          bodyEff.startsWith('ต้านทาน ')
         ) {
           selfBuffCues.push({
-            side: defSide,
-            box: defBox,
-            text: `🛡️ ${effText}`,
+            side: parsed.hasPrefix ? cueSide : defSide,
+            box: parsed.hasPrefix ? cueBox : defBox,
+            fighterSnap: parsed.hasPrefix ? cueSnap : defFighterSnap,
+            text: `🛡️ ${bodyEff}`,
             cssClass: 'float-cleanse',
             fxType: 'cleanse',
           });
@@ -5071,6 +5209,7 @@ async function animateTurnEvent(ev: TurnEvent) {
           selfBuffCues.push({
             side: attSide,
             box: attBox,
+            fighterSnap: attFighterSnap,
             text: `✨ ${effText}`,
             cssClass: 'float-ability',
             fxType: 'ability',
@@ -5084,6 +5223,7 @@ async function animateTurnEvent(ev: TurnEvent) {
           selfBuffCues.push({
             side: attSide,
             box: attBox,
+            fighterSnap: attFighterSnap,
             text: effText.startsWith('👥') || effText.startsWith('🔥') ? effText : `✨ ${effText}`,
             cssClass: 'float-ability',
             fxType: 'ability',
@@ -5093,7 +5233,7 @@ async function animateTurnEvent(ev: TurnEvent) {
           continue;
         } else if (
           // แยกข้อความบัพ/ฮีล/เกราะ/ล้างดีบัฟ/เร่งเกจ/โบนัสดาเมจ ของฝั่งผู้ร่าย ออกจากดีบัฟศัตรู (รองรับทั้งท่าซัพพอร์ต ท่าโจมตี และ Ability)
-          /(ฮีล|บัฟ|เกราะ(?:ทีม|หลอมเหลว|อัสนี|ธารน้ำแข็ง|หนาม|กระแทก|เขาเกลียว|ปฐพี|\s*\+?\d+%)|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|ฟื้นฟู\s*\+|ฟื้น\s*\+|ดูดเลือด\s*\+|สูบเลือด\s*\+|อัญเชิญ|ฝูงมด|ฝูงผึ้ง|ดาเมจ\s*\+|\+\d+%?\s*(?:ดาเมจ|คริ|AB)|(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE)(?:\/(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE))*\s*\+|เกจ\s*\+|แรงขึ้น\s*\+|พลังคริสะสม|คริติคอล\s*100%|ปลุกจากนิทรา)/.test(
+          /(ฮีล|บัฟ|เกราะ(?:ทีม|หลอมเหลว|อัสนี|ธารน้ำแข็ง|หนาม|กระแทก|เขาเกลียว|ปฐพี|\s*\+?\d+%)|กระดองไคติน|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|Regen|ฟื้นฟู\s*\+|ฟื้น\s*\+|ดูดเลือด[^\d+]*\+|สูบเลือด[^\d+]*\+|อัญเชิญ|ฝูงมด|ฝูงผึ้ง|ดาเมจ\s*\+|\+\d+%?\s*(?:ดาเมจ|คริ|AB)|(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE)%?(?:\/(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE)%?)*\s*\+|เกจ\s*\+|แรงขึ้น\s*\+|พลังคริสะสม|คริติคอล\s*100%|ปลุกจากนิทรา)/.test(
             effText
           ) &&
           !effText.includes('บล็อกสำเร็จ') &&
@@ -5104,8 +5244,7 @@ async function animateTurnEvent(ev: TurnEvent) {
           !effText.includes('กางเกราะพลังงาน') &&
           !effText.includes('ดูดซับ SP') &&
           !effText.includes('ดูดซับปราณ') &&
-          !effText.includes('ลดคริ') &&
-          !effText.includes('ปุยขนสุริยะ')
+          !effText.includes('ลดคริ')
         ) {
           const colonIdx = effText.indexOf(':');
           const bodyText = colonIdx >= 0 ? effText.slice(colonIdx + 1).trim() : effText;
@@ -5115,7 +5254,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             .filter(Boolean);
 
           const negativePartRe = /(สตัน|แช่แข็ง|เผาไหม้|พิษ|สโลว์|ตาบอด|สับสน|เลือดไหล|ยั่วยุ|หลับ|ใบ้|เปราะบาง|กลายเป็นหิน|ตรึงร่าง|อัมพาต|คำสาป|ก่อกวน|ลด\s*(?:ATK|DEF|SPD|CRI|HIT|เกจ)|ตัด\s*(?:SP|เกจ)|เผา\s*SP|ดูด\s*SP|สูบ\s*[^+]*-\d+\s*SP|-\d+\s*SP|สลาย(?:บัฟ|\s*\d+\s*บัฟ)|ลบล้างบัฟ|ล้าง\s*\d+\s*บัฟ|ทำลายเกราะ)/;
-          const positivePartRe = /(ฮีล|บัฟ|เกราะ|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|ฟื้นฟู|ฟื้น\s*\+|ดูดเลือด|สูบเลือด|\+\d+\s*SP|อัญเชิญ|ฝูงมด|ฝูงผึ้ง|ขโมยเกจ|ดาเมจ\s*\+|\+\d+%?\s*(?:ดาเมจ|คริ|AB)|(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE)(?:\/(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE))*\s*\+|เกจ\s*\+|แรงขึ้น\s*\+|พลังคริสะสม|คริติคอล\s*100%|ปลุกจากนิทรา)/;
+          const positivePartRe = /(ฮีล|บัฟ|เกราะ|กระดองไคติน|บาเรีย|ม่านวายุ|ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)|เร่งเกจ|รีเจน|Regen|ฟื้นฟู|ฟื้น\s*\+|ดูดเลือด|สูบเลือด|\+\d+\s*SP|อัญเชิญ|ฝูงมด|ฝูงผึ้ง|ขโมยเกจ|ดาเมจ\s*\+|\+\d+%?\s*(?:ดาเมจ|คริ|AB)|(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE)%?(?:\/(?:ATK|DEF|SPD|CRI|AB|HIT|FLEE)%?)*\s*\+|เกจ\s*\+|แรงขึ้น\s*\+|พลังคริสะสม|คริติคอล\s*100%|ปลุกจากนิทรา)/;
 
           const remainingDebuffParts: string[] = [];
           for (const part of parts) {
@@ -5123,12 +5262,13 @@ async function animateTurnEvent(ev: TurnEvent) {
             const isPos = positivePartRe.test(part);
             if (isPos && !isNeg) {
               const isCleanse = /ล้าง(?:ดีบัฟ|\s*\d+\s*ดีบัฟ)/.test(part);
-              const isShield = /เกราะ|บาเรีย|ม่านวายุ/.test(part);
-              const isHeal = /ฮีล|ฟื้นฟู|ดูดเลือด|สูบเลือด/.test(part);
+              const isShield = /เกราะ|กระดองไคติน|บาเรีย|ม่านวายุ/.test(part);
+              const isHeal = /ฮีล|ฟื้นฟู|ดูดเลือด|สูบเลือด|รีเจน|Regen/.test(part);
               const isSp = /\+\d+\s*SP|ฟื้น\s*\+\d+\s*SP/.test(part);
               selfBuffCues.push({
-                side: attSide,
-                box: attBox,
+                side: cueSide,
+                box: cueBox,
+                fighterSnap: cueSnap,
                 text: isCleanse
                   ? `✨ ${part}`
                   : isShield
@@ -5160,21 +5300,38 @@ async function animateTurnEvent(ev: TurnEvent) {
         }
       }
 
-      // ★ แสดงผล Phase 3 (Self Buff & Recovery) ทีละขั้นแบบเหลื่อมเวลา 180ms ไม่ให้ป้ายซ้อนทับกัน ★
+      // ★ แสดงผล Phase 3 (Self Buff & Recovery) ทีละขั้นแบบเหลื่อมเวลา ไม่ให้ป้ายซ้อนทับกัน (รองรับบัฟหมู่ทุกตัวในทีม) ★
       if (selfBuffCues.length > 0) {
-        if (attFighterSnap) {
+        const updatedBuffBoxes = new Set<HTMLElement>();
+        if (attFighterSnap && attBox) {
           updateUnitOverheadDom(attSide, attFighterSnap, false);
           pulseOverheadStatusPills(attBox, 'buff');
+          updatedBuffBoxes.add(attBox);
         }
-        let triggeredHealFx = false;
-        let triggeredShieldFx = false;
-        let triggeredSpFx = false;
-        let triggeredBuffFx = false;
+        for (const cue of selfBuffCues) {
+          if (cue.box && !updatedBuffBoxes.has(cue.box)) {
+            if (cue.fighterSnap) {
+              updateUnitOverheadDom(cue.side, cue.fighterSnap, false);
+            }
+            pulseOverheadStatusPills(cue.box, 'buff');
+            updatedBuffBoxes.add(cue.box);
+          }
+        }
+
+        let playedHealSfx = false;
+        let playedShieldSfx = false;
+        let playedSpSfx = false;
+        let playedBuffSfx = false;
+        const healFxBoxes = new Set<HTMLElement>();
+        const shieldFxBoxes = new Set<HTMLElement>();
+        const spFxBoxes = new Set<HTMLElement>();
+        const buffFxBoxes = new Set<HTMLElement>();
 
         for (let i = 0; i < selfBuffCues.length; i++) {
           const cue = selfBuffCues[i];
           if (i > 0) {
-            await delay(180 / speedDiv);
+            const sameBoxAsPrev = cue.box === selfBuffCues[i - 1].box;
+            await delay((sameBoxAsPrev ? 180 : 65) / speedDiv);
           }
           if (cue.numberOpts) {
             spawnFloatingCombatNumber(cue.box, { side: cue.side, ...cue.numberOpts });
@@ -5183,34 +5340,52 @@ async function animateTurnEvent(ev: TurnEvent) {
           }
           if (cue.box) {
             arenaCanvas.spawnBuffParticles(cue.box, cue.fxType);
-            if (cue.fxType === 'heal' && !triggeredHealFx) {
-              triggeredHealFx = true;
-              audioManager.playSfx('sfx_heal', { speedRate: speedDiv });
-              triggerHealGlow(cue.box, 750 / speedDiv);
-              triggerBuffWave(cue.box, 750 / speedDiv, 'heal');
-            } else if (cue.fxType === 'shield' && !triggeredShieldFx) {
-              triggeredShieldFx = true;
-              audioManager.playSfx('sfx_shield_block', { speedRate: speedDiv });
-              triggerBuffWave(cue.box, 750 / speedDiv, 'shield');
+            if (cue.fxType === 'heal') {
+              if (!playedHealSfx) {
+                playedHealSfx = true;
+                audioManager.playSfx('sfx_heal', { speedRate: speedDiv });
+              }
+              if (!healFxBoxes.has(cue.box)) {
+                healFxBoxes.add(cue.box);
+                triggerHealGlow(cue.box, 750 / speedDiv);
+                triggerBuffWave(cue.box, 750 / speedDiv, 'heal');
+              }
+            } else if (cue.fxType === 'shield') {
+              if (!playedShieldSfx) {
+                playedShieldSfx = true;
+                audioManager.playSfx('sfx_shield_block', { speedRate: speedDiv });
+              }
+              if (!shieldFxBoxes.has(cue.box)) {
+                shieldFxBoxes.add(cue.box);
+                triggerBuffWave(cue.box, 750 / speedDiv, 'shield');
+              }
               triggerStatusCCOverlay(cue.box, cue.overlayStatusType || 'shield', 900 / speedDiv);
-            } else if (cue.fxType === 'sp' && !triggeredSpFx) {
-              triggeredSpFx = true;
-              audioManager.playSfx('sfx_buff', { speedRate: speedDiv, volumeScale: 0.78 });
-              triggerBuffWave(cue.box, 750 / speedDiv, 'sp');
-            } else if (!triggeredBuffFx) {
-              triggeredBuffFx = true;
-              audioManager.playSfx('sfx_buff', { speedRate: speedDiv });
-              triggerBuffWave(cue.box, 750 / speedDiv, cue.fxType);
+            } else if (cue.fxType === 'sp') {
+              if (!playedSpSfx) {
+                playedSpSfx = true;
+                audioManager.playSfx('sfx_buff', { speedRate: speedDiv, volumeScale: 0.78 });
+              }
+              if (!spFxBoxes.has(cue.box)) {
+                spFxBoxes.add(cue.box);
+                triggerBuffWave(cue.box, 750 / speedDiv, 'sp');
+              }
+            } else {
+              if (!playedBuffSfx) {
+                playedBuffSfx = true;
+                audioManager.playSfx('sfx_buff', { speedRate: speedDiv });
+              }
+              if (!buffFxBoxes.has(cue.box)) {
+                buffFxBoxes.add(cue.box);
+                triggerBuffWave(cue.box, 750 / speedDiv, cue.fxType);
+              }
               if (cue.overlayStatusType) {
                 triggerStatusCCOverlay(cue.box, cue.overlayStatusType, 850 / speedDiv);
               }
-            } else if (cue.overlayStatusType) {
-              triggerStatusCCOverlay(cue.box, cue.overlayStatusType, 850 / speedDiv);
             }
           }
         }
 
-        const holdBuffMs = Math.max(450, 900 - (selfBuffCues.length - 1) * 180);
+        const holdBuffMs = Math.max(450, 900 - (selfBuffCues.length - 1) * 140);
         await delay(holdBuffMs / speedDiv);
       }
 
@@ -5221,6 +5396,7 @@ async function animateTurnEvent(ev: TurnEvent) {
         interface DebuffPhaseCue {
           side: 'A' | 'B';
           box: HTMLElement | null;
+          fighterSnap?: FighterSnapshot | null;
           text: string;
           cssClass: string;
           ccFxType?: string;
@@ -5247,7 +5423,6 @@ async function animateTurnEvent(ev: TurnEvent) {
           'vulnerable',
           'slow',
           'wine_mist',
-          'raging_thunder',
         ];
         const rawCcCodes = [
           'stun',
@@ -5260,40 +5435,48 @@ async function animateTurnEvent(ev: TurnEvent) {
           'stone_curse',
           'taunt',
           'root',
+          'blind',
           'paralysis',
         ];
         const rawDotCodes = ['burn', 'poison', 'bleed', 'curse'];
 
         for (const effText of debuffTextsForPhase4) {
-          if (rawNegativeDebuffCodes.includes(effText)) {
-            const matchedEf = defFighterSnap?.effects.find(e => e.type === effText) || {
-              type: effText as ActiveEffect['type'],
+          const parsedDef = parseNamedEffectTarget(effText);
+          const bodyDef = parsedDef.body;
+          const targetSide: 'A' | 'B' = parsedDef.side ?? defSide;
+          const targetBox: HTMLElement | null = parsedDef.box ?? defBox;
+          const targetSnap: FighterSnapshot | null = parsedDef.fighter ?? defFighterSnap;
+
+          if (rawNegativeDebuffCodes.includes(bodyDef)) {
+            const matchedEf = targetSnap?.effects.find(e => e.type === bodyDef) || {
+              type: bodyDef as ActiveEffect['type'],
               duration: 2,
             };
             const d = formatStatusEffectBadge(matchedEf);
             const statDetail = d.text.replace(/^[^\s]+\s+/, '');
             const label =
-              effText === 'vulnerable'
+              bodyDef === 'vulnerable'
                 ? `💔 ติดเปราะบาง! (${statDetail})`
                 : `⬇️ ${d.icon} ${d.name} (${statDetail})`;
             debuffCues.push({
-              side: defSide,
-              box: defBox,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
               text: label,
               cssClass: 'float-status-debuff',
-              ccFxType: effText,
+              ccFxType: bodyDef,
             });
-          } else if (rawCcCodes.includes(effText)) {
+          } else if (rawCcCodes.includes(bodyDef)) {
             const normType =
-              effText === 'confusion'
+              bodyDef === 'confusion'
                 ? 'confuse'
-                : effText === 'stone_curse'
+                : bodyDef === 'stone_curse'
                 ? 'petrify'
-                : effText;
-            const matchedEf = defFighterSnap?.effects.find(
-              e => e.type === effText || e.type === normType
+                : bodyDef;
+            const matchedEf = targetSnap?.effects.find(
+              e => e.type === bodyDef || e.type === normType
             ) || {
-              type: effText as ActiveEffect['type'],
+              type: bodyDef as ActiveEffect['type'],
               duration: 1,
             };
             const d = formatStatusEffectBadge(matchedEf);
@@ -5306,97 +5489,122 @@ async function animateTurnEvent(ev: TurnEvent) {
             else if (normType === 'paralysis') cssClass = 'float-dot-thunder';
 
             debuffCues.push({
-              side: defSide,
-              box: defBox,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
               text: `${d.icon} ติด${d.name}! (${d.duration}T)`,
               cssClass,
               ccFxType: normType,
             });
-          } else if (rawDotCodes.includes(effText)) {
-            const matchedEf = defFighterSnap?.effects.find(e => e.type === effText) || {
-              type: effText as ActiveEffect['type'],
+          } else if (rawDotCodes.includes(bodyDef)) {
+            const matchedEf = targetSnap?.effects.find(e => e.type === bodyDef) || {
+              type: bodyDef as ActiveEffect['type'],
               duration: 2,
             };
             const d = formatStatusEffectBadge(matchedEf);
             let cssClass = 'float-status-debuff';
             let label = `${d.icon} ติด${d.name}! (${d.duration}T)`;
-            if (effText === 'burn') {
+            if (bodyDef === 'burn') {
               cssClass = 'float-dot-burn';
-            } else if (effText === 'poison') {
+            } else if (bodyDef === 'poison') {
               cssClass = 'float-dot-poison';
               label = `${d.icon} ติด${d.name} (x${d.stacks || 1} ${d.duration}T)`;
-            } else if (effText === 'bleed') {
+            } else if (bodyDef === 'bleed') {
               cssClass = 'float-dot-bleed';
-            } else if (effText === 'curse') {
+            } else if (bodyDef === 'curse') {
               cssClass = 'float-dot-curse';
               label = `🔮 ติดคำสาปมรณะ! (ลด HP 3%/T)`;
             }
             debuffCues.push({
-              side: defSide,
-              box: defBox,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
               text: label,
               cssClass,
-              ccFxType: effText,
+              ccFxType: bodyDef,
             });
-          } else if (effText.includes('Ignite Burst')) {
+          } else if (bodyDef === 'ติดพิษ') {
+            const matchedEf = targetSnap?.effects.find(e => e.type === 'poison') || {
+              type: 'poison' as ActiveEffect['type'],
+              duration: 3,
+              stacks: 1,
+            };
+            const d = formatStatusEffectBadge(matchedEf);
             debuffCues.push({
-              side: defSide,
-              box: defBox,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
+              text: `${d.icon} ติด${d.name} (x${d.stacks || 1} ${d.duration}T)`,
+              cssClass: 'float-dot-poison',
+              ccFxType: 'poison',
+            });
+          } else if (bodyDef.includes('Ignite Burst')) {
+            debuffCues.push({
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
               text: `🔥 เผาไหม้ซ้ำ (Ignite Burst!)`,
               cssClass: 'float-dot-burn',
               ccFxType: 'burn',
             });
-          } else if (effText.includes('ทุบเกราะแตก')) {
+          } else if (bodyDef.includes('ทุบเกราะแตก')) {
             debuffCues.push({
-              side: defSide,
-              box: defBox,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
               text: `🔨 ทุบเกราะแตก! (DEF-30% 2T & สตัน 1T)`,
               cssClass: 'float-status-debuff',
               ccFxType: 'stun',
             });
-          } else if (effText.includes('เนตรมรณะพิษอเวจี')) {
+          } else if (bodyDef.includes('เนตรมรณะพิษอเวจี')) {
             debuffCues.push({
-              side: defSide,
-              box: defBox,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
               text: `☠️ เนตรมรณะพิษอเวจี! (พิษ x2 & DEF-30%)`,
               cssClass: 'float-dot-poison',
               ccFxType: 'poison',
             });
-          } else if (effText.includes('ติดใบ้') && effText.includes('คำสาปมรณะ')) {
+          } else if (bodyDef.includes('ติดใบ้') && bodyDef.includes('คำสาปมรณะ')) {
             debuffCues.push({
-              side: defSide,
-              box: defBox,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
               text: `🔕🔮 ใบ้ + คำสาปมรณะ + สลายบัฟ!`,
               cssClass: 'float-dispel',
               ccFxType: 'silence',
             });
-          } else if (effText.includes('สลายบัฟทั้งหมด และ')) {
+          } else if (bodyDef.includes('สลายบัฟทั้งหมด และ')) {
             debuffCues.push({
-              side: defSide,
-              box: defBox,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
               text: `✨ สลายบัฟทั้งหมด & ตาบอด (2T)`,
               cssClass: 'float-dispel',
               ccFxType: 'blind',
             });
-          } else if (effText.startsWith('สลายบัฟ [')) {
+          } else if (bodyDef.startsWith('สลายบัฟ [')) {
             debuffCues.push({
-              side: defSide,
-              box: defBox,
-              text: `✨ ${effText}`,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
+              text: `✨ ${bodyDef}`,
               cssClass: 'float-dispel',
             });
-          } else if (effText.startsWith('ตัด SP') || effText.includes('ตัด SP')) {
+          } else if (bodyDef.startsWith('ตัด SP') || bodyDef.includes('ตัด SP')) {
             debuffCues.push({
-              side: defSide,
-              box: defBox,
-              text: `💧 ${effText}`,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
+              text: `💧 ${bodyDef}`,
               cssClass: 'float-sp-drain',
             });
-          } else if (effText.startsWith('ลดเกจ') || effText.includes('ตัดเกจ')) {
+          } else if (bodyDef.startsWith('ลดเกจ') || bodyDef.includes('ตัดเกจ')) {
             debuffCues.push({
-              side: defSide,
-              box: defBox,
-              text: `⚡ ${effText}`,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
+              text: `⚡ ${bodyDef}`,
               cssClass: 'float-status-debuff',
             });
           } else if (effText.includes('ไอกรดพิษแพร่พิษใส่')) {
@@ -5593,7 +5801,9 @@ async function animateTurnEvent(ev: TurnEvent) {
             effText.includes('ดูดซับปราณ') ||
             effText.includes('แปลงดาเมจ') ||
             effText.includes('เกราะ +') ||
-            effText.includes('ลดคริ')
+            effText.includes('ลดคริ') ||
+            effText.includes('เถาวัลย์พฤกษาดูดเลือด') ||
+            effText.includes('เถาวัลย์ดูดเลือด')
           ) {
             const isShieldOrMitigation =
               effText.includes('ลดดาเมจ') ||
@@ -5601,14 +5811,18 @@ async function animateTurnEvent(ev: TurnEvent) {
               effText.includes('ปราการ') ||
               effText.includes('Energy Coat') ||
               effText.includes('แปลงดาเมจ');
+            const isHealPos =
+              effText.includes('ฟื้น +') ||
+              effText.includes('เถาวัลย์พฤกษาดูดเลือด') ||
+              effText.includes('เถาวัลย์ดูดเลือด');
             const isSelfTradeoff = effText.includes('ลดดาเมจผู้ใช้เอง');
             debuffCues.push({
               side: isSelfTradeoff ? attSide : defSide,
               box: isSelfTradeoff ? attBox : defBox,
-              text: isShieldOrMitigation ? `🛡️ ${effText}` : `✨ ${effText}`,
-              cssClass: isShieldOrMitigation ? 'float-shield' : 'float-status-buff',
+              text: isShieldOrMitigation ? `🛡️ ${effText}` : isHealPos ? `💚 ${effText}` : `✨ ${effText}`,
+              cssClass: isShieldOrMitigation ? 'float-shield' : isHealPos ? 'float-heal' : 'float-status-buff',
               isPositive: true,
-              positiveFxType: effText.includes('ฟื้น +')
+              positiveFxType: isHealPos
                 ? 'heal'
                 : isShieldOrMitigation
                 ? 'shield'
@@ -5616,9 +5830,10 @@ async function animateTurnEvent(ev: TurnEvent) {
             });
           } else {
             debuffCues.push({
-              side: defSide,
-              box: defBox,
-              text: `⚠️ ${effText}`,
+              side: targetSide,
+              box: targetBox,
+              fighterSnap: targetSnap,
+              text: `⚠️ ${bodyDef}`,
               cssClass: 'float-status-debuff',
             });
           }
@@ -5662,20 +5877,35 @@ async function animateTurnEvent(ev: TurnEvent) {
           }
           const hasDefActualDebuff = debuffCues.some(c => c.side === defSide && !c.isPositive && !c.extraBiteDamage);
           const hasAttActualDebuff = debuffCues.some(c => c.side === attSide && !c.isPositive && !c.extraBiteDamage);
+          const updatedPhase4Boxes = new Set<HTMLElement>();
           if (defFighterSnap) {
             updateUnitOverheadDom(defSide, defFighterSnap, false);
-            if (!hasOnlyExtraBite && debuffCues.some(c => c.side === defSide)) {
+            if (!hasOnlyExtraBite && defBox && debuffCues.some(c => c.box === defBox)) {
               pulseOverheadStatusPills(defBox, hasDefActualDebuff ? 'debuff' : 'buff');
+              updatedPhase4Boxes.add(defBox);
             }
           }
           if (attFighterSnap && hasAttActualDebuff) {
             updateUnitOverheadDom(attSide, attFighterSnap, false);
-            pulseOverheadStatusPills(attBox, 'debuff');
+            if (attBox) {
+              pulseOverheadStatusPills(attBox, 'debuff');
+              updatedPhase4Boxes.add(attBox);
+            }
+          }
+          for (const cue of debuffCues) {
+            if (cue.box && !updatedPhase4Boxes.has(cue.box) && !cue.extraBiteDamage) {
+              if (cue.fighterSnap) {
+                updateUnitOverheadDom(cue.side, cue.fighterSnap, false);
+              }
+              pulseOverheadStatusPills(cue.box, cue.isPositive ? 'buff' : 'debuff');
+              updatedPhase4Boxes.add(cue.box);
+            }
           }
           for (let i = 0; i < debuffCues.length; i++) {
             const cue = debuffCues[i];
             if (i > 0) {
-              await delay(180 / speedDiv);
+              const sameBoxAsPrev = cue.box === debuffCues[i - 1].box;
+              await delay((sameBoxAsPrev ? 180 : 65) / speedDiv);
             }
             if (cue.extraBiteDamage && cue.extraBiteDamage > 0 && cue.box && attBox) {
               // ★ Dedicated Cerberus Second-Head Extra Bite Animation + Floating Bite Damage ★
@@ -6423,6 +6653,13 @@ registerWorkshopRouteHandler(
   },
   () => state.currentTab
 );
+
+registerWorkshopShopNavigateHandler((shopTab, catalogId) => {
+  focusShopTabAndItem(shopTab, catalogId);
+  state.screen = 'core_loop';
+  state.currentTab = 'shop';
+  renderApp();
+});
 
 registerWandNavigateHandler((targetTab) => {
   state.screen = 'core_loop';

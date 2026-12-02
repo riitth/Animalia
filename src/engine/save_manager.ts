@@ -317,7 +317,8 @@ export interface ShopBlackMarketSlot {
     | 'wand_core'
     | 'conductor_crystal'
     | 'enhance_luck_ore'
-    | 'enhance_protect_ore';
+    | 'enhance_protect_ore'
+    | 'enhance_transfer_stone';
   rewardSubId?: string;
 }
 
@@ -368,6 +369,7 @@ export interface PlayerInventory {
   conductorCrystals?: number; // 💠 ผลึกวาทยากร (วัตถุดิบคราฟต์/อัปเกรดไม้กายสิทธิ์)
   enhanceLuckOres?: number; // 🌟 แร่เสริมโชคตีบวก (+15% โอกาสตีบวกติด เมื่อตีบวก +6 ขึ้นไป)
   enhanceProtectOres?: number; // 🛡️ แร่ศิลาพิทักษ์ระดับ (ป้องกันตีบวกลด เมื่อตีบวกขั้นเสี่ยงลด +7/+8/+10/+11)
+  enhanceTransferStones?: number; // 🔮 หินสกัดพลังถ่ายโอน (ใช้โอนย้ายระดับตีบวก 100% ระหว่างอุปกรณ์ชนิดเดียวกัน)
   arenaMedals?: number; // 🏅 เหรียญเกียรติยศลานประลอง PvP (ใช้แลกของในร้านเกียรติยศ)
   maxAccessorySlots?: number; // ความจุช่องเก็บเครื่องประดับ (เริ่มต้น 60 ช่อง ขยายได้สูงสุด 200 ช่อง)
   blueprints?: Record<string, number>; // ใบคราฟท์เครื่องประดับ { [blueprintId]: count } (Phase 2 Crafting Engine)
@@ -757,13 +759,25 @@ export const STAR_UPGRADE_COSTS: Record<number, number> = {
   5: 200,
 };
 
-// ตัวคูณสเตตัสตามจำนวนดาว
+// ตัวคูณสเตตัสตามจำนวนดาว (แนวทาง A: ★1=1.00 | ★2=+8% | ★3=+18% | ★4=+32% | ★5=+50%)
 export const STAR_STAT_MULTIPLIERS: Record<number, number> = {
   1: 1.00,
-  2: 1.05, // +5%
-  3: 1.12, // +12%
-  4: 1.20, // +20%
-  5: 1.30, // +30%
+  2: 1.08, // +8%
+  3: 1.18, // +18%
+  4: 1.32, // +32%
+  5: 1.50, // +50%
+};
+
+// โบนัสค่ารองสะสมตามระดับดาว (Max SP, SPD, CRI, Block, HIT, FLEE)
+export const STAR_SECONDARY_BONUSES: Record<
+  number,
+  { maxSp: number; spd: number; cri: number; block: number; hit: number; flee: number }
+> = {
+  1: { maxSp: 0, spd: 0, cri: 0, block: 0, hit: 0, flee: 0 },
+  2: { maxSp: 5, spd: 1, cri: 1, block: 1, hit: 1, flee: 1 },
+  3: { maxSp: 10, spd: 2, cri: 2, block: 2, hit: 2, flee: 2 },
+  4: { maxSp: 15, spd: 3, cri: 3, block: 3, hit: 3, flee: 3 },
+  5: { maxSp: 25, spd: 5, cri: 5, block: 5, hit: 5, flee: 5 },
 };
 
 // สูตรคำนวณค่าใช้จ่ายในการอัปเลเวล (เสบียง + เหรียญทอง — ปรับลดเสบียง 25% จาก ×80 เป็น ×60)
@@ -1762,6 +1776,7 @@ export class SaveManager {
     conductorCrystals?: number;
     enhanceLuckOres?: number;
     enhanceProtectOres?: number;
+    enhanceTransferStones?: number;
   }): boolean {
     const inv = this.data.inventory;
     if ((costs.gold ?? 0) > inv.gold) return false;
@@ -1781,6 +1796,7 @@ export class SaveManager {
     if ((costs.conductorCrystals ?? 0) > (inv.conductorCrystals || 0)) return false;
     if ((costs.enhanceLuckOres ?? 0) > (inv.enhanceLuckOres || 0)) return false;
     if ((costs.enhanceProtectOres ?? 0) > (inv.enhanceProtectOres || 0)) return false;
+    if ((costs.enhanceTransferStones ?? 0) > (inv.enhanceTransferStones || 0)) return false;
 
     if (costs.gold) inv.gold -= costs.gold;
     if (costs.crystals) inv.crystals -= costs.crystals;
@@ -1799,6 +1815,7 @@ export class SaveManager {
     if (costs.conductorCrystals) inv.conductorCrystals = (inv.conductorCrystals || 0) - costs.conductorCrystals;
     if (costs.enhanceLuckOres) inv.enhanceLuckOres = (inv.enhanceLuckOres || 0) - costs.enhanceLuckOres;
     if (costs.enhanceProtectOres) inv.enhanceProtectOres = (inv.enhanceProtectOres || 0) - costs.enhanceProtectOres;
+    if (costs.enhanceTransferStones) inv.enhanceTransferStones = (inv.enhanceTransferStones || 0) - costs.enhanceTransferStones;
 
     this.save();
     return true;
@@ -1875,6 +1892,15 @@ export class SaveManager {
   public addEnhanceProtectOres(amount = 1): void {
     if (amount <= 0) return;
     this.data.inventory.enhanceProtectOres = Math.max(0, (this.data.inventory.enhanceProtectOres || 0) + amount);
+    this.save();
+  }
+
+  public addEnhanceTransferStones(amount = 1): void {
+    if (amount <= 0) return;
+    this.data.inventory.enhanceTransferStones = Math.max(
+      0,
+      (this.data.inventory.enhanceTransferStones || 0) + amount
+    );
     this.save();
   }
 

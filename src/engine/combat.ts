@@ -299,9 +299,33 @@ export function computeHeroStats(
   const spRegen = C.spRegenFlat ?? (C.spRegenPctPerTurn ? Math.round(maxSp * C.spRegenPctPerTurn) : 6);
 
   // การคูณสเตตัสจากการพัฒนา (Progression: Level + Stars)
+  // ปรับสมดุลการปลุกพลังดาว (แนวทาง A): ★1=1.00 | ★2=1.08 (+8%) | ★3=1.18 (+18%) | ★4=1.32 (+32%) | ★5=1.50 (+50%)
+  const clampedStars = Math.max(1, Math.min(5, Math.floor(stars)));
   const lvlMult = 1 + (Math.max(1, level) - 1) * 0.02; // +2% ต่อเลเวลที่เกิน 1
-  const starMult = stars === 2 ? 1.05 : stars === 3 ? 1.12 : stars === 4 ? 1.20 : stars === 5 ? 1.30 : 1.0;
+  const starMult =
+    clampedStars === 2
+      ? 1.08
+      : clampedStars === 3
+      ? 1.18
+      : clampedStars === 4
+      ? 1.32
+      : clampedStars === 5
+      ? 1.50
+      : 1.0;
   const progMult = lvlMult * starMult;
+
+  // โบนัสค่ารองจากการปลุกพลังดาว (Max SP, SPD, CRI, Block, HIT, FLEE) เพื่อให้การอัปดาวคุ้มค่าชัดเจนทุกระดับ
+  const starSecondaryBonusTable: Record<
+    number,
+    { maxSp: number; spd: number; cri: number; block: number; hit: number; flee: number }
+  > = {
+    1: { maxSp: 0, spd: 0, cri: 0, block: 0, hit: 0, flee: 0 },
+    2: { maxSp: 5, spd: 1, cri: 1, block: 1, hit: 1, flee: 1 },
+    3: { maxSp: 10, spd: 2, cri: 2, block: 2, hit: 2, flee: 2 },
+    4: { maxSp: 15, spd: 3, cri: 3, block: 3, hit: 3, flee: 3 },
+    5: { maxSp: 25, spd: 5, cri: 5, block: 5, hit: 5, flee: 5 },
+  };
+  const starSec = starSecondaryBonusTable[clampedStars] || starSecondaryBonusTable[1];
 
   // โบนัสสเตตัสจากสมุดสะสมสัตว์เลี้ยง (Codex Buffs - มีเพดานควบคุมไม่ให้เฟ้อ)
   const codex = applyCodexBuffs ? codexManager.getActiveCodexBuffs() : null;
@@ -332,17 +356,17 @@ export function computeHeroStats(
     agi: Math.round(agi * (1 + (progMult - 1) * 0.5)),
     sta: Math.round(sta * progMult),
     maxHp: Math.max(1, Math.round((C.hpBase + sta * C.hpPerSTA) * (mults.hp ?? 1) * progMult * (1 + codexHpPct)) + accHp),
-    maxSp: Math.max(0, maxSp + codexMaxSpBonus + accSp),
+    maxSp: Math.max(0, maxSp + starSec.maxSp + codexMaxSpBonus + accSp),
     spRegen,
     atk: Math.max(1, Math.round((str * C.atkPerSTR) * (mults.atk ?? 1) * progMult * (1 + codexAtkPct)) + accAtk),
     def: Math.max(0, Math.round((10 + sta * C.defPerSTA) * (mults.def ?? 1) * progMult * (1 + codexDefPct)) + accDef),
-    spd: Math.max(10, C.spdBase + agi * C.spdPerAGI * (1 + (progMult - 1) * 0.2) + accSpd),
-    hit: Math.max(0, C.hitBase + agi * C.hitPerAGI + accHit),
-    flee: agi * C.fleePerAGI + accFlee,
-    cri: Math.max(0, Math.min(C.criCap, C.criBase + agi * C.criPerAGI + codexCriBonus + accCri)),
+    spd: Math.max(10, C.spdBase + agi * C.spdPerAGI * (1 + (progMult - 1) * 0.25) + starSec.spd + accSpd),
+    hit: Math.max(0, C.hitBase + agi * C.hitPerAGI + starSec.hit + accHit),
+    flee: agi * C.fleePerAGI + starSec.flee + accFlee,
+    cri: Math.max(0, Math.min(C.criCap, C.criBase + agi * C.criPerAGI + starSec.cri + codexCriBonus + accCri)),
     criDmg: Math.max(1.0, Number((C.criDmgBase + str * C.criDmgPerSTR + accCriDmg).toFixed(4))),
     ab: Math.max(0, Math.min(C.abCap, str * C.abPerSTR + accAb)),
-    block: Math.max(0, Math.min((C as { blockCap?: number }).blockCap ?? 60, sta * C.blockPerSTA + codexBlockBonus + accBlock)),
+    block: Math.max(0, Math.min((C as { blockCap?: number }).blockCap ?? 60, sta * C.blockPerSTA + starSec.block + codexBlockBonus + accBlock)),
   };
 }
 

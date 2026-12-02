@@ -82,6 +82,7 @@ export interface ShopCatalogItem {
     | 'conductor_crystal'
     | 'enhance_luck_ore'
     | 'enhance_protect_ore'
+    | 'enhance_transfer_stone'
     | 'storage_expand'
     | 'bundle_starter'
     | 'bundle_enhancer'
@@ -489,6 +490,22 @@ export const STATIC_SHOP_CATALOG: readonly ShopCatalogItem[] = [
     badge: 'กันตีบวกลด',
     rewardType: 'enhance_protect_ore',
   },
+  {
+    id: 'prem_enhance_transfer_stone',
+    tab: 'premium',
+    name: 'หินสกัดพลังถ่ายโอน ×1',
+    description: 'ศิลาเวทสำหรับโอนย้ายระดับตีบวก (+1 ถึง +12) 100% ไปยังอุปกรณ์ชนิดเดียวกัน (ต้นทางเหลือ +0 และถูกล้างมนตรา)',
+    icon: '🔮',
+    resourceIconId: 'enhance_transfer_stone',
+    currency: 'crystals',
+    price: 40,
+    quantity: 1,
+    limitPeriod: 'weekly',
+    baseLimit: 5,
+    minShopRank: 1,
+    badge: 'โอนตีบวก 100%',
+    rewardType: 'enhance_transfer_stone',
+  },
   // === 🔬 ใบรับรองวิจัยขั้นสูง & บัตรประกันการวิจัย (5 ชนิด • ร้านพรีเมียม) ===
   ...RESEARCH_ITEM_LIST.filter((ri) => ri.shopTab === 'premium').map((ri): ShopCatalogItem => ({
     id: `prem_res_${ri.id}`,
@@ -793,6 +810,7 @@ const BLACK_MARKET_POOL: readonly BlackMarketTemplate[] = [
   { offerId: 'bm_enhance_8', itemName: 'หินเสริมพลัง ×8', description: 'ชุดหินเสริมพลังราคาพิเศษ', icon: '🔨', resourceIconId: 'enhance_stones', currency: 'gold', originalPrice: 2000, quantity: 8, weight: 18, minShopRank: 2, rewardKind: 'enhance_stones' },
   { offerId: 'bm_enhance_luck_ore_2', itemName: 'แร่เสริมโชคตีบวก ×2', description: 'เพิ่มโอกาสตีบวกสำเร็จ +15% สำหรับเครื่องประดับ +6 ขึ้นไป', icon: '🌟', resourceIconId: 'enhance_luck_ore', currency: 'gold', originalPrice: 2400, quantity: 2, weight: 9, minShopRank: 2, rewardKind: 'enhance_luck_ore' },
   { offerId: 'bm_enhance_protect_ore_1', itemName: 'แร่ศิลาพิทักษ์ระดับ ×1', description: 'ป้องกันระดับตีบวกลด 100% เมื่อพลาด (+7/+8/+10/+11)', icon: '🛡️', resourceIconId: 'enhance_protect_ore', currency: 'crystals', originalPrice: 25, quantity: 1, weight: 7, minShopRank: 2, rewardKind: 'enhance_protect_ore' },
+  { offerId: 'bm_enhance_transfer_stone_1', itemName: 'หินสกัดพลังถ่ายโอน ×1', description: 'โอนย้ายระดับตีบวก 100% ไปยังอุปกรณ์ชนิดเดียวกัน', icon: '🔮', resourceIconId: 'enhance_transfer_stone', currency: 'crystals', originalPrice: 40, quantity: 1, weight: 6, minShopRank: 2, rewardKind: 'enhance_transfer_stone' },
   { offerId: 'bm_dust_15', itemName: 'ผงมนตรา ×15', description: 'ชุดผงมนตราราคาพิเศษ', icon: '✨', resourceIconId: 'arcane_dust', currency: 'gold', originalPrice: 2250, quantity: 15, weight: 18, minShopRank: 2, rewardKind: 'arcane_dust' },
   { offerId: 'bm_normal_egg_2', itemName: 'ไข่ธรรมดา ×2', description: 'ไข่ธรรมดาแพ็กคู่ลดราคา', icon: '🥚', resourceIconId: 'normal_eggs', currency: 'gold', originalPrice: 3000, quantity: 2, weight: 14, minShopRank: 2, rewardKind: 'normal_egg' },
   { offerId: 'bm_skill_book', itemName: 'คัมภีร์สกิลสุ่ม ×1', description: 'สุ่มรับคัมภีร์สกิล 1 เล่ม', icon: '📘', resourceIconId: 'skill_book', currency: 'gold', originalPrice: 1500, quantity: 1, weight: 12, minShopRank: 2, rewardKind: 'random_skill_book' },
@@ -1254,6 +1272,9 @@ export class ShopManager {
       case 'enhance_protect_ore':
         saveManager.addEnhanceProtectOres(item.quantity);
         break;
+      case 'enhance_transfer_stone':
+        saveManager.addEnhanceTransferStones(item.quantity);
+        break;
       case 'storage_expand': {
         const save = saveManager.getData();
         const cur = storageManager.getCapacity(save);
@@ -1477,6 +1498,9 @@ export class ShopManager {
         break;
       case 'enhance_protect_ore':
         saveManager.addEnhanceProtectOres(slot.quantity);
+        break;
+      case 'enhance_transfer_stone':
+        saveManager.addEnhanceTransferStones(slot.quantity);
         break;
     }
 
