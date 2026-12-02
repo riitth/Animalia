@@ -28,13 +28,18 @@ import {
   type ShopPriceOverrideMap,
 } from './shop_manager';
 import { applyRemoteCustomItemIcons } from './storage_manager';
+import {
+  saveDungeonAdminConfig,
+  type DungeonAdminConfig,
+} from './dungeon_manager';
 
 export type LiveConfigKey =
   | 'campaign_difficulty'
   | 'enhance_rates'
   | 'egg_hatch_rates'
   | 'shop_price_overrides'
-  | 'custom_item_icons';
+  | 'custom_item_icons'
+  | 'dungeon_config';
 
 export interface LiveConfigPushResult {
   ok: boolean;
@@ -194,6 +199,10 @@ export async function fetchAndApplyLiveGameConfig(force = false): Promise<boolea
       if (configs.custom_item_icons && typeof configs.custom_item_icons === 'object') {
         nextKeys.add('custom_item_icons');
         applyRemoteCustomItemIcons(configs.custom_item_icons as Record<string, string>);
+      }
+      if (configs.dungeon_config && typeof configs.dungeon_config === 'object') {
+        nextKeys.add('dungeon_config');
+        saveDungeonAdminConfig(configs.dungeon_config as Partial<DungeonAdminConfig>);
       }
       cloudSyncedKeys = nextKeys;
 

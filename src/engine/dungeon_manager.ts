@@ -200,6 +200,172 @@ function applyEnemyModifiers(
   }
 }
 
+export const DUNGEON_ADMIN_CONFIG_STORAGE_KEY = 'animalia_dungeon_admin_config_v1';
+
+export interface DungeonGlobalAdminConfig {
+  enemyHpPct: number;
+  enemyAtkPct: number;
+  enemyDefPct: number;
+  enemyLevelOffset: number;
+  rewardDropMultPct: number;
+  openAllDaysEvent: boolean;
+}
+
+export interface DungeonPerDungeonOverride {
+  dailyLimit?: number;
+  disabled?: boolean;
+  disabledReason?: string;
+  enemyStatPct?: number;
+  rewardMultPct?: number;
+}
+
+export interface DungeonFloorOverride {
+  name?: string;
+  tierLabel?: string;
+  battleMode?: '1v1' | '2v2' | '3v3';
+  recommendedLevel?: number;
+  requiredStageId?: string;
+  requiredStageLabel?: string;
+  ruleTag?: string;
+  enemies?: StageEnemyConfig[];
+  rewards?: DungeonFloorDefinition['rewards'];
+}
+
+export interface DungeonAdminConfig {
+  global: DungeonGlobalAdminConfig;
+  dungeonOverrides: Partial<Record<DungeonId, DungeonPerDungeonOverride>>;
+  floorOverrides: Record<string, DungeonFloorOverride>;
+  customFloors: DungeonFloorDefinition[];
+}
+
+export const DEFAULT_DUNGEON_ADMIN_CONFIG: DungeonAdminConfig = {
+  global: {
+    enemyHpPct: 100,
+    enemyAtkPct: 100,
+    enemyDefPct: 100,
+    enemyLevelOffset: 0,
+    rewardDropMultPct: 100,
+    openAllDaysEvent: false,
+  },
+  dungeonOverrides: {},
+  floorOverrides: {},
+  customFloors: [],
+};
+
+let cachedDungeonAdminConfig: DungeonAdminConfig | null = null;
+
+function clampNum(v: unknown, min: number, max: number, fallback: number): number {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function sanitizeDungeonAdminConfig(raw: Partial<DungeonAdminConfig> | null | undefined): DungeonAdminConfig {
+  const g = raw?.global;
+  const global: DungeonGlobalAdminConfig = {
+    enemyHpPct: Math.round(clampNum(g?.enemyHpPct, 40, 350, 100)),
+    enemyAtkPct: Math.round(clampNum(g?.enemyAtkPct, 40, 350, 100)),
+    enemyDefPct: Math.round(clampNum(g?.enemyDefPct, 40, 350, 100)),
+    enemyLevelOffset: Math.round(clampNum(g?.enemyLevelOffset, -20, 40, 0)),
+    rewardDropMultPct: Math.round(clampNum(g?.rewardDropMultPct, 50, 500, 100)),
+    openAllDaysEvent: Boolean(g?.openAllDaysEvent),
+  };
+
+  const dungeonOverrides: Partial<Record<DungeonId, DungeonPerDungeonOverride>> = {};
+  if (raw?.dungeonOverrides && typeof raw.dungeonOverrides === 'object') {
+    for (const [dId, ov] of Object.entries(raw.dungeonOverrides)) {
+      if (!ov || typeof ov !== 'object') continue;
+      if (!(dId in DUNGEONS)) continue;
+      const clean: DungeonPerDungeonOverride = {};
+      if (ov.dailyLimit !== undefined) clean.dailyLimit = Math.round(clampNum(ov.dailyLimit, 1, 20, 2));
+      if (ov.disabled !== undefined) clean.disabled = Boolean(ov.disabled);
+      if (typeof ov.disabledReason === 'string' && ov.disabledReason.trim()) {
+        clean.disabledReason = ov.disabledReason.trim().slice(0, 120);
+      }
+      if (ov.enemyStatPct !== undefined) clean.enemyStatPct = Math.round(clampNum(ov.enemyStatPct, 40, 350, 100));
+      if (ov.rewardMultPct !== undefined) clean.rewardMultPct = Math.round(clampNum(ov.rewardMultPct, 50, 500, 100));
+      dungeonOverrides[dId as DungeonId] = clean;
+    }
+  }
+
+  const floorOverrides: Record<string, DungeonFloorOverride> = {};
+  if (raw?.floorOverrides && typeof raw.floorOverrides === 'object') {
+    for (const [fId, ov] of Object.entries(raw.floorOverrides)) {
+      if (!fId || !ov || typeof ov !== 'object') continue;
+      floorOverrides[fId] = JSON.parse(JSON.stringify(ov));
+    }
+  }
+
+  const customFloors: DungeonFloorDefinition[] = [];
+  if (Array.isArray(raw?.customFloors)) {
+    for (const cf of raw.customFloors) {
+      if (!cf || typeof cf !== 'object' || !cf.id || !(cf.dungeonId in DUNGEONS)) continue;
+      const mode = cf.battleMode === '3v3' ? '3v3' : cf.battleMode === '2v2' ? '2v2' : '1v1';
+      customFloors.push({
+        ...JSON.parse(JSON.stringify(cf)),
+        battleMode: mode,
+        tier: Math.max(1, Math.round(Number(cf.tier) || 6)),
+        recommendedLevel: Math.max(1, Math.round(Number(cf.recommendedLevel) || 35)),
+      });
+    }
+  }
+
+  return { global, dungeonOverrides, floorOverrides, customFloors };
+}
+
+export function getDungeonAdminConfig(): DungeonAdminConfig {
+  if (cachedDungeonAdminConfig) {
+    return JSON.parse(JSON.stringify(cachedDungeonAdminConfig));
+  }
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage?.getItem(DUNGEON_ADMIN_CONFIG_STORAGE_KEY) : null;
+    if (raw) {
+      cachedDungeonAdminConfig = sanitizeDungeonAdminConfig(JSON.parse(raw));
+      return JSON.parse(JSON.stringify(cachedDungeonAdminConfig));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  cachedDungeonAdminConfig = sanitizeDungeonAdminConfig(DEFAULT_DUNGEON_ADMIN_CONFIG);
+  return JSON.parse(JSON.stringify(cachedDungeonAdminConfig));
+}
+
+export function saveDungeonAdminConfig(cfg: Partial<DungeonAdminConfig>): DungeonAdminConfig {
+  const sanitized = sanitizeDungeonAdminConfig(cfg);
+  cachedDungeonAdminConfig = sanitized;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(DUNGEON_ADMIN_CONFIG_STORAGE_KEY, JSON.stringify(sanitized));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return getDungeonAdminConfig();
+}
+
+export function resetDungeonAdminConfig(): DungeonAdminConfig {
+  cachedDungeonAdminConfig = sanitizeDungeonAdminConfig(DEFAULT_DUNGEON_ADMIN_CONFIG);
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(DUNGEON_ADMIN_CONFIG_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return getDungeonAdminConfig();
+}
+
+export function getEffectiveDungeonRewardMultiplier(dungeonId: DungeonId): number {
+  const cfg = getDungeonAdminConfig();
+  const gMult = (cfg.global.rewardDropMultPct || 100) / 100;
+  const dMult = (cfg.dungeonOverrides[dungeonId]?.rewardMultPct ?? 100) / 100;
+  return Math.max(0.5, gMult * dMult);
+}
+
+export function getBaseDungeonDefinition(dungeonId: DungeonId): DungeonDefinition {
+  return DUNGEONS[dungeonId];
+}
+
 export class DungeonManager {
   /** คืนค่าสตริงวันที่ท้องถิ่นรูปแบบ YYYY-MM-DD สำหรับเช็กรีเซ็ตรายวัน */
   public getTodayDateKey(now: Date = new Date()): string {
@@ -239,20 +405,70 @@ export class DungeonManager {
     return save.dungeonProgress;
   }
 
+  private buildEffectiveDungeon(base: DungeonDefinition): DungeonDefinition {
+    const cfg = getDungeonAdminConfig();
+    const dOv = cfg.dungeonOverrides[base.id];
+    const mergedBaseFloors = base.floors.map(f => {
+      const fOv = cfg.floorOverrides[f.id];
+      if (!fOv) return f;
+      return {
+        ...f,
+        name: fOv.name ?? f.name,
+        tierLabel: fOv.tierLabel ?? f.tierLabel,
+        battleMode: fOv.battleMode ?? f.battleMode,
+        recommendedLevel: fOv.recommendedLevel ?? f.recommendedLevel,
+        requiredStageId: fOv.requiredStageId !== undefined ? fOv.requiredStageId : f.requiredStageId,
+        requiredStageLabel: fOv.requiredStageLabel !== undefined ? fOv.requiredStageLabel : f.requiredStageLabel,
+        ruleTag: fOv.ruleTag !== undefined ? fOv.ruleTag : f.ruleTag,
+        enemies: fOv.enemies && fOv.enemies.length > 0 ? fOv.enemies : f.enemies,
+        rewards: fOv.rewards ? { ...f.rewards, ...fOv.rewards } : f.rewards,
+      };
+    });
+    const extraFloors = cfg.customFloors
+      .filter(cf => cf.dungeonId === base.id)
+      .sort((a, b) => a.tier - b.tier);
+
+    return {
+      ...base,
+      dailyLimit: dOv?.dailyLimit ?? base.dailyLimit,
+      floors: [...mergedBaseFloors, ...extraFloors],
+    };
+  }
+
   public getAllDungeons(): DungeonDefinition[] {
-    return DUNGEON_LIST;
+    return DUNGEON_LIST.map(d => this.buildEffectiveDungeon(d));
   }
 
   public getDungeon(dungeonId: DungeonId): DungeonDefinition {
-    return DUNGEONS[dungeonId];
+    return this.buildEffectiveDungeon(DUNGEONS[dungeonId]);
   }
 
   public getFloor(dungeonId: DungeonId, floorId: string): DungeonFloorDefinition | undefined {
-    return DUNGEONS[dungeonId]?.floors.find(f => f.id === floorId);
+    return this.getDungeon(dungeonId)?.floors.find(f => f.id === floorId);
+  }
+
+  public isDungeonDisabled(dungeonId: DungeonId): { disabled: boolean; reason?: string } {
+    const ov = getDungeonAdminConfig().dungeonOverrides[dungeonId];
+    if (ov?.disabled) {
+      return {
+        disabled: true,
+        reason: ov.disabledReason || 'ดันเจี้ยนนี้ปิดปรับปรุงชั่วคราวโดยผู้ดูแลระบบ',
+      };
+    }
+    return { disabled: false };
   }
 
   /** ตารางธาตุที่เปิดให้ลงวันนี้สำหรับวิหารศิลาธาตุ */
   public getActiveElementalRotation(now: Date = new Date()): ElementalDaySchedule {
+    if (getDungeonAdminConfig().global.openAllDaysEvent) {
+      return {
+        dayOfWeek: now.getDay(),
+        dayNameTh: 'อีเวนต์เปิดทุกธาตุ',
+        label: '🎉 อีเวนต์เปิดทุกธาตุ (All Elements Open)',
+        elements: [...ALL_DUNGEON_ELEMENTS],
+        isAllOpen: true,
+      };
+    }
     const dow = now.getDay();
     return ELEMENTAL_DAILY_SCHEDULE[dow] || ELEMENTAL_DAILY_SCHEDULE[0];
   }
@@ -263,7 +479,7 @@ export class DungeonManager {
     return SPIRIT_BOSS_DAILY_SCHEDULE[dow] || SPIRIT_BOSS_DAILY_SCHEDULE[0];
   }
 
-  /** ตรวจสอบสถานะการเปิดประตูมิติของดันเจี้ยนล่าไข่ (เปิด อังคาร / พฤหัสบดี / อาทิตย์) */
+  /** ตรวจสอบสถานะการเปิดประตูมิติของดันเจี้ยนล่าไข่ (เปิด อังคาร / พฤหัสบดี / อาทิตย์ หรือทุกวันเมื่อเปิดอีเวนต์) */
   public getEggNestSchedule(now: Date = new Date()): {
     isOpenToday: boolean;
     todaySchedule: EggHuntDaySchedule | null;
@@ -272,7 +488,13 @@ export class DungeonManager {
     allSchedules: EggHuntDaySchedule[];
   } {
     const dow = now.getDay();
-    const todaySchedule = EGG_HUNT_WEEKLY_SCHEDULE[dow] || null;
+    const openAllEvent = getDungeonAdminConfig().global.openAllDaysEvent;
+    let todaySchedule = EGG_HUNT_WEEKLY_SCHEDULE[dow] || null;
+    if (!todaySchedule && openAllEvent) {
+      // ช่วงอีเวนต์เปิดทุกวัน: หมุนเวียน 3 โหมดตามวัน
+      const modeKeys = [2, 4, 0];
+      todaySchedule = EGG_HUNT_WEEKLY_SCHEDULE[modeKeys[dow % modeKeys.length]];
+    }
     const allSchedules: EggHuntDaySchedule[] = [
       EGG_HUNT_WEEKLY_SCHEDULE[2],
       EGG_HUNT_WEEKLY_SCHEDULE[4],
@@ -545,7 +767,8 @@ export class DungeonManager {
   /** จำนวนรอบคงเหลือรวมทุกดันเจี้ยนที่เปิดในวันนี้ (ใช้แสดง Badge ที่เมนู) */
   public getTotalRemainingRuns(now: Date = new Date()): number {
     if (!this.isDungeonModeUnlocked()) return 0;
-    const baseDaily = DUNGEON_LIST.reduce((sum, d) => {
+    const baseDaily = this.getAllDungeons().reduce((sum, d) => {
+      if (this.isDungeonDisabled(d.id).disabled) return sum;
       if (d.id === 'egg_nest') {
         const sched = this.getEggNestSchedule(now);
         if (!sched.isOpenToday || !sched.todaySchedule?.implemented) return sum;
@@ -656,6 +879,10 @@ export class DungeonManager {
     now: Date = new Date(),
     isBonusRift = false
   ): { canEnter: boolean; reason?: string } {
+    const disabledCheck = this.isDungeonDisabled(dungeonId);
+    if (disabledCheck.disabled) {
+      return { canEnter: false, reason: disabledCheck.reason };
+    }
     const floor = this.getFloor(dungeonId, floorId);
     if (!floor) {
       return { canEnter: false, reason: 'ไม่พบข้อมูลชั้นดันเจี้ยนที่เลือก' };
@@ -698,27 +925,54 @@ export class DungeonManager {
     return { canEnter: true };
   }
 
-  /** สร้างรายการศัตรูจริงสำหรับชั้นนั้น (ปรับบอสประจำวันอัตโนมัติสำหรับ spirit_shrine) */
+  /** สร้างรายการศัตรูจริงสำหรับชั้นนั้น (ปรับบอสประจำวัน + ตัวคูณความยาก Admin) */
   public resolveFloorEnemies(
     dungeonId: DungeonId,
     floor: DungeonFloorDefinition,
     now: Date = new Date()
   ): StageEnemyConfig[] {
-    if (dungeonId !== 'spirit_shrine') {
-      return floor.enemies;
+    const cfg = getDungeonAdminConfig();
+    const dMult = (cfg.dungeonOverrides[dungeonId]?.enemyStatPct ?? 100) / 100;
+    const hpScale = ((cfg.global.enemyHpPct || 100) / 100) * dMult;
+    const atkScale = ((cfg.global.enemyAtkPct || 100) / 100) * dMult;
+    const defScale = ((cfg.global.enemyDefPct || 100) / 100) * dMult;
+    const lvOffset = cfg.global.enemyLevelOffset || 0;
+
+    const baseList =
+      dungeonId !== 'spirit_shrine'
+        ? floor.enemies
+        : (() => {
+            const bossSchedule = this.getActiveSpiritBoss(now);
+            return floor.enemies.map((e, idx) =>
+              idx === 0
+                ? {
+                    ...e,
+                    heroId: bossSchedule.bossHeroId,
+                  }
+                : e
+            );
+          })();
+
+    if (hpScale === 1 && atkScale === 1 && defScale === 1 && lvOffset === 0) {
+      return baseList;
     }
-    const bossSchedule = this.getActiveSpiritBoss(now);
-    return floor.enemies.map((e, idx) =>
-      idx === 0
-        ? {
-            ...e,
-            heroId: bossSchedule.bossHeroId,
-          }
-        : e
-    );
+
+    return baseList.map(e => {
+      const prevMod = e.statModifiers || {};
+      return {
+        ...e,
+        level: Math.max(1, Math.min(99, Math.round((e.level || 1) + lvOffset))),
+        statModifiers: {
+          ...prevMod,
+          hpMult: Number(((prevMod.hpMult ?? 1) * hpScale).toFixed(3)),
+          atkMult: Number(((prevMod.atkMult ?? 1) * atkScale).toFixed(3)),
+          defMult: Number(((prevMod.defMult ?? 1) * defScale).toFixed(3)),
+        },
+      };
+    });
   }
 
-  /** สร้าง Session การต่อสู้ของดันเจี้ยน (1v1 สำหรับ Tier I–II และ 2v2 สำหรับ Tier III–V) */
+  /** สร้าง Session การต่อสู้ของดันเจี้ยน (รองรับ 1v1 / 2v2 / 3v3) */
   public createDungeonBattle(
     dungeonId: DungeonId,
     floorId: string,
@@ -727,6 +981,7 @@ export class DungeonManager {
     session: BattleSession | TeamBattleSession;
     floor: DungeonFloorDefinition;
     is2v2: boolean;
+    is3v3?: boolean;
     resolvedElement?: string;
     resolvedScrollBranch?: string;
   } {
@@ -738,7 +993,8 @@ export class DungeonManager {
 
     const floor = this.getFloor(dungeonId, floorId)!;
     const save = saveManager.getData();
-    const is2v2 = floor.battleMode === '2v2';
+    const is3v3 = floor.battleMode === '3v3';
+    const is2v2 = floor.battleMode === '2v2' || is3v3;
     const enemies = this.resolveFloorEnemies(dungeonId, floor, now);
 
     // ตรวจสอบตัวเลือกธาตุ / สายคัมภีร์
@@ -771,14 +1027,32 @@ export class DungeonManager {
       const ownedIds = Object.keys(save.ownedHeroes);
       const fallback0 = ownedIds[0] || 'rooster';
       const fallback1 = ownedIds[1] || fallback0;
-      const teamAHeroIds = options.playerHeroIds || [
-        save.activeTeam2v2.slot0.heroId || fallback0,
-        save.activeTeam2v2.slot1.heroId || fallback1,
-      ];
-      const teamAPositions: GridCoord[] = options.playerPositions || [
-        { row: save.activeTeam2v2.slot0.row, col: save.activeTeam2v2.slot0.col },
-        { row: save.activeTeam2v2.slot1.row, col: save.activeTeam2v2.slot1.col },
-      ];
+      const fallback2 = ownedIds[2] || fallback1;
+      const t3 = save.activeTeam3v3;
+      const teamAHeroIds =
+        options.playerHeroIds ||
+        (is3v3
+          ? [
+              t3?.slot0?.heroId || save.activeTeam2v2.slot0.heroId || fallback0,
+              t3?.slot1?.heroId || save.activeTeam2v2.slot1.heroId || fallback1,
+              t3?.slot2?.heroId || fallback2,
+            ]
+          : [
+              save.activeTeam2v2.slot0.heroId || fallback0,
+              save.activeTeam2v2.slot1.heroId || fallback1,
+            ]);
+      const teamAPositions: GridCoord[] =
+        options.playerPositions ||
+        (is3v3
+          ? [
+              { row: t3?.slot0?.row || 'front', col: t3?.slot0?.col ?? 0 },
+              { row: t3?.slot1?.row || 'mid', col: t3?.slot1?.col ?? 1 },
+              { row: t3?.slot2?.row || 'back', col: t3?.slot2?.col ?? 2 },
+            ]
+          : [
+              { row: save.activeTeam2v2.slot0.row, col: save.activeTeam2v2.slot0.col },
+              { row: save.activeTeam2v2.slot1.row, col: save.activeTeam2v2.slot1.col },
+            ]);
       const teamALevels = teamAHeroIds.map(id => save.ownedHeroes[id]?.level || 1);
       const teamAStars = teamAHeroIds.map(id => save.ownedHeroes[id]?.stars || 1);
       const customSkillsA = options.customSkills || teamAHeroIds.map(id => save.ownedHeroes[id]?.customSkills || []);
@@ -842,7 +1116,7 @@ export class DungeonManager {
         }
       }
 
-      return { session, floor, is2v2: true, resolvedElement, resolvedScrollBranch };
+      return { session, floor, is2v2: true, is3v3, resolvedElement, resolvedScrollBranch };
     } else {
       const ownedIds = Object.keys(save.ownedHeroes);
       const rawTeamA = options.playerHeroIds || [
@@ -1178,7 +1452,8 @@ export class DungeonManager {
     const rDef = floor.rewards;
     const bossMult =
       dungeonId === 'spirit_shrine' ? this.getActiveSpiritBoss(now).bonusDropMult || 1.0 : 1.0;
-    const totalMult = bossMult * challengeMult;
+    const adminRewardMult = getEffectiveDungeonRewardMultiplier(dungeonId);
+    const totalMult = bossMult * challengeMult * adminRewardMult;
 
     rewardsGained.gold = Math.round(randInt(rDef.gold.min, rDef.gold.max) * totalMult);
     if (rewardsGained.gold > 0) saveManager.addGold(rewardsGained.gold);

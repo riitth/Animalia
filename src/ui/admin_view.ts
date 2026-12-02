@@ -64,6 +64,10 @@ import {
   renderAdminEggRatesPanelHtml,
   bindAdminEggRatesPanelEvents,
 } from './admin_egg_rates_panel';
+import {
+  renderAdminDungeonPanelHtml,
+  bindAdminDungeonPanelEvents,
+} from './admin_dungeon_panel';
 import { fetchAndApplyLiveGameConfig } from '../engine/live_config_service';
 import { showToast } from './toast';
 
@@ -72,6 +76,7 @@ export type AdminSubTab =
   | 'players'
   | 'announcements'
   | 'difficulty'
+  | 'dungeons'
   | 'enhance_rates'
   | 'egg_rates'
   | 'shop_items'
@@ -108,6 +113,7 @@ function loadStoredAdminSubTab(): AdminSubTab {
       saved === 'players' ||
       saved === 'announcements' ||
       saved === 'difficulty' ||
+      saved === 'dungeons' ||
       saved === 'enhance_rates' ||
       saved === 'egg_rates' ||
       saved === 'shop_items' ||
@@ -510,6 +516,8 @@ export function renderAdminViewHtml(): string {
     bodyHtml = renderAdminAnnouncementsPanelHtml();
   } else if (activeAdminTab === 'difficulty') {
     bodyHtml = renderAdminDifficultyPanelHtml();
+  } else if (activeAdminTab === 'dungeons') {
+    bodyHtml = renderAdminDungeonPanelHtml();
   } else if (activeAdminTab === 'enhance_rates') {
     bodyHtml = renderAdminEnhancePanelHtml();
   } else if (activeAdminTab === 'egg_rates') {
@@ -578,6 +586,13 @@ export function renderAdminViewHtml(): string {
           data-admin-tab="difficulty"
         >
           <span>⚖️ ความยากเนื้อเรื่อง</span>
+        </button>
+        <button
+          type="button"
+          class="admin-subnav-btn${activeAdminTab === 'dungeons' ? ' active' : ''}"
+          data-admin-tab="dungeons"
+        >
+          <span>🏰 ดันเจี้ยน</span>
         </button>
         <button
           type="button"
@@ -772,6 +787,12 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
   if (activeAdminTab === 'difficulty') {
     void fetchAndApplyLiveGameConfig(false);
     bindAdminDifficultyPanelEvents(bodyEl, options.onStateChange);
+    return;
+  }
+
+  if (activeAdminTab === 'dungeons') {
+    void fetchAndApplyLiveGameConfig(false);
+    bindAdminDungeonPanelEvents(bodyEl, options.onStateChange);
     return;
   }
 

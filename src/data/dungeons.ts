@@ -86,7 +86,7 @@ export interface EggNestRewardTiers {
   tier3: EggBracketReward; // ขั้น 3 (100% แจ็คพอต)
 }
 
-export type DungeonTier = 1 | 2 | 3 | 4 | 5 | 6;
+export type DungeonTier = number;
 
 export type DungeonChallengeModifierId = 'iron_bastion' | 'overcharged_foe' | 'blitz_trial';
 
@@ -167,7 +167,7 @@ export interface DungeonFloorDefinition {
   tier: DungeonTier;
   tierLabel: string;
   name: string;
-  battleMode: '1v1' | '2v2';
+  battleMode: '1v1' | '2v2' | '3v3';
   recommendedLevel: number;
   requiredStageId: string;
   requiredStageLabel: string;

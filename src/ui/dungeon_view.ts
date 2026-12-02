@@ -260,14 +260,19 @@ function renderFloorRewardsTagsHtml(floor: DungeonFloorDefinition, selectedEleme
 
 function renderDungeonCardHtml(d: DungeonDefinition, isSelected: boolean): string {
   const remaining = dungeonManager.getDungeonRemainingRuns(d.id);
+  const disabledInfo = dungeonManager.isDungeonDisabled(d.id);
   const rot = d.id === 'elemental_sanctum' ? dungeonManager.getActiveElementalRotation() : null;
   const boss = d.id === 'spirit_shrine' ? dungeonManager.getActiveSpiritBoss() : null;
   const eggSched = d.id === 'egg_nest' ? dungeonManager.getEggNestSchedule() : null;
 
   let subMetaHtml = '';
-  let quotaBadgeHtml = `<span class="dungeon-quota-badge ${remaining > 0 ? 'has-runs' : 'is-empty'}">${remaining}/${d.dailyLimit} รอบ</span>`;
+  let quotaBadgeHtml = disabledInfo.disabled
+    ? `<span class="dungeon-quota-badge is-soon">⛔ ปิดปรับปรุง</span>`
+    : `<span class="dungeon-quota-badge ${remaining > 0 ? 'has-runs' : 'is-empty'}">${remaining}/${d.dailyLimit} รอบ</span>`;
 
-  if (rot) {
+  if (disabledInfo.disabled) {
+    subMetaHtml = `<div class="dungeon-card-today"><span class="dungeon-today-pill">🔧 ${disabledInfo.reason || 'ปิดปรับปรุงชั่วคราว'}</span></div>`;
+  } else if (rot) {
     const pills = rot.isAllOpen
       ? `<span class="dungeon-today-pill is-special">🌈 อาทิตย์: เปิดครบทุกธาตุ!</span>`
       : rot.elements
@@ -484,7 +489,7 @@ function renderSelectedDungeonDetailHtml(d: DungeonDefinition): string {
         <div class="dungeon-floor-row ${unlocked ? 'is-unlocked' : 'is-locked'}">
           <div class="dungeon-floor-tier">
             <span class="tier-badge">${floor.tierLabel}</span>
-            <span class="mode-badge ${floor.battleMode === '2v2' ? 'is-2v2' : 'is-1v1'}">${floor.battleMode === '2v2' ? '2v2 3×3' : '1v1'}</span>
+            <span class="mode-badge ${floor.battleMode === '3v3' ? 'is-3v3' : floor.battleMode === '2v2' ? 'is-2v2' : 'is-1v1'}">${floor.battleMode === '3v3' ? '3v3' : floor.battleMode === '2v2' ? '2v2 3×3' : '1v1'}</span>
           </div>
           <div class="dungeon-floor-info">
             <div class="dungeon-floor-title-row">
@@ -625,7 +630,8 @@ export function renderDungeonViewHtml(): string {
   dungeonManager.ensureDailyReset();
   const isUnlocked = dungeonManager.isDungeonModeUnlocked();
   const totalRunsLeft = dungeonManager.getTotalRemainingRuns();
-  const totalRunsMax = DUNGEON_LIST.reduce((sum, d) => sum + d.dailyLimit, 0);
+  const allDungeons = dungeonManager.getAllDungeons();
+  const totalRunsMax = allDungeons.reduce((sum, d) => sum + (dungeonManager.isDungeonDisabled(d.id).disabled ? 0 : d.dailyLimit), 0);
 
   if (!isUnlocked) {
     return `
@@ -738,7 +744,7 @@ export function renderDungeonViewHtml(): string {
 
       <div class="dungeon-layout-grid">
         <aside class="dungeon-sidebar-list">
-          ${DUNGEON_LIST.map(d => renderDungeonCardHtml(d, d.id === selectedDungeon.id)).join('')}
+          ${allDungeons.map(d => renderDungeonCardHtml(d, d.id === selectedDungeon.id)).join('')}
         </aside>
         <section class="dungeon-main-detail">
           ${renderSelectedDungeonDetailHtml(selectedDungeon)}
@@ -806,7 +812,7 @@ function openDungeonPrepBriefingModal(
     name: payload.isBonusRift ? `🌟 รอยแยกทองคำ — ${dungeon.name}` : `${dungeon.icon} ${dungeon.name} (${floor.tierLabel})`,
     nameEn: `${dungeon.nameEn} • ${floor.name}`,
     description: dungeon.dropSummary,
-    battleMode: floor.battleMode === '2v2' ? '2v2' : '1v1',
+    battleMode: floor.battleMode === '3v3' ? '3v3' : floor.battleMode === '2v2' ? '2v2' : '1v1',
     recommendedLevel: floor.recommendedLevel,
     tutorialTopic: `${floor.name} (แนะนำ Lv.${floor.recommendedLevel}+)`,
     tutorialGuide: guidePoints,
@@ -841,7 +847,7 @@ function openDungeonPrepBriefingModal(
     </div>
   `;
 
-  const modeTag = floor.battleMode === '2v2' ? 'โหมด 2v2 กระดาน 3×3' : 'โหมด 1v1 แท็กทีม';
+  const modeTag = floor.battleMode === '3v3' ? 'โหมด 3v3 ทีม 3 ตัว' : floor.battleMode === '2v2' ? 'โหมด 2v2 กระดาน 3×3' : 'โหมด 1v1 แท็กทีม';
   openCustomStageBriefingModal(
     container,
     syntheticStage,

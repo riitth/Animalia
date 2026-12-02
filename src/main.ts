@@ -1211,8 +1211,22 @@ function startDungeonBattle(run: DungeonStartPayload): void {
     return;
   }
 
-  const is2v2 = floor.battleMode === '2v2';
-  const slotPairs = is2v2
+  const is3v3 = floor.battleMode === '3v3';
+  const is2v2 = floor.battleMode === '2v2' || is3v3;
+  if (is3v3 && ownedIds.length < 3) {
+    showToast('🥚 ด่านโหมด 3v3 ต้องมีสัตว์ฮีโร่อย่างน้อย 3 ตัวในคลังก่อนครับ!', 'gold');
+    state.currentTab = 'incubator';
+    renderApp();
+    return;
+  }
+  const t3 = save.activeTeam3v3;
+  const slotPairs = is3v3
+    ? [
+        { heroId: t3?.slot0?.heroId || save.activeTeam2v2.slot0.heroId || ownedIds[0], isMain: true },
+        { heroId: t3?.slot1?.heroId || save.activeTeam2v2.slot1.heroId || ownedIds[1], isMain: false },
+        { heroId: t3?.slot2?.heroId || ownedIds[2] || ownedIds[1], isMain: false },
+      ]
+    : is2v2
     ? [
         { heroId: save.activeTeam2v2.slot0.heroId || ownedIds[0], isMain: true },
         { heroId: save.activeTeam2v2.slot1.heroId || ownedIds[1], isMain: false },
@@ -1257,10 +1271,11 @@ function startDungeonBattle(run: DungeonStartPayload): void {
 
   const waveTag =
     run.eggHuntMode === 'nest_expedition' ? ` • 🎲 ห้องที่ ${run.expeditionWave || 1}/3` : '';
+  const modeLabelShort = is3v3 ? '3v3' : is2v2 ? '2v2 3×3' : '1v1';
   const loadingData: BattleLoadingData = {
     stageTitle: `${dungeon.icon} ${dungeon.name}: ${floor.name}${waveTag}`,
-    stageSubtitle: `${floor.tierLabel} (${is2v2 ? '2v2 3×3' : '1v1'}) • ${floor.ruleTag || dungeon.dropSummary}`,
-    stageBadge: `🌀 DUNGEON ${floor.tierLabel}${is2v2 ? ' • 2v2' : ''}${waveTag}`,
+    stageSubtitle: `${floor.tierLabel} (${modeLabelShort}) • ${floor.ruleTag || dungeon.dropSummary}`,
+    stageBadge: `🌀 DUNGEON ${floor.tierLabel}${is3v3 ? ' • 3v3' : is2v2 ? ' • 2v2' : ''}${waveTag}`,
     playerTeam,
     enemyTeam,
     durationMs: 1900,
@@ -6549,6 +6564,7 @@ if (typeof window !== 'undefined') {
         state.currentTab === 'shop' ||
         state.currentTab === 'incubator' ||
         state.currentTab === 'campaign' ||
+        state.currentTab === 'dungeon' ||
         state.currentTab === 'inventory' ||
         state.currentTab === 'heroes')
     ) {

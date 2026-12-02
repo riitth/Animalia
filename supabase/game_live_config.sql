@@ -9,6 +9,7 @@
 --   3. egg_hatch_rates      (เรทฟักไข่ 100%)
 --   4. shop_price_overrides (ราคาสินค้า & โควตาในร้านค้า)
 --   5. custom_item_icons    (ภาพไอคอนไอเท็ม/เครื่องประดับที่อัปโหลดจาก Admin)
+--   6. dungeon_config       (ตั้งค่าความยาก โควต้า เพิ่มด่าน 3v3 และของรางวัลโหมดดันเจี้ยน)
 -- ============================================================================
 
 create table if not exists public.game_live_config (
@@ -18,11 +19,25 @@ create table if not exists public.game_live_config (
       'enhance_rates',
       'egg_hatch_rates',
       'shop_price_overrides',
-      'custom_item_icons'
+      'custom_item_icons',
+      'dungeon_config'
     )
   ),
   value_json jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
+);
+
+-- อัปเกรด constraint อัตโนมัติสำหรับโปรเจกต์ที่สร้างตารางไว้แล้วก่อนหน้านี้
+alter table public.game_live_config drop constraint if exists game_live_config_config_key_check;
+alter table public.game_live_config add constraint game_live_config_config_key_check check (
+  config_key in (
+    'campaign_difficulty',
+    'enhance_rates',
+    'egg_hatch_rates',
+    'shop_price_overrides',
+    'custom_item_icons',
+    'dungeon_config'
+  )
 );
 
 alter table public.game_live_config enable row level security;
@@ -75,7 +90,8 @@ begin
     'enhance_rates',
     'egg_hatch_rates',
     'shop_price_overrides',
-    'custom_item_icons'
+    'custom_item_icons',
+    'dungeon_config'
   ) then
     return jsonb_build_object('ok', false, 'error', 'คีย์การตั้งค่าไม่ถูกต้อง: ' || v_clean_key);
   end if;
