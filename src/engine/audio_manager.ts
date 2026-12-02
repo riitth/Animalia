@@ -2597,6 +2597,10 @@ export class AudioManager {
       (options.volumeScale ?? 1) * this.getTrackVolumeScale(sfxId)
     );
 
+    if (sfxId === 'sfx_enhance_success' || sfxId === 'sfx_enhance_fail') {
+      this.stopSfx({ onlyIds: ['sfx_enhance_hammer'] });
+    }
+
     // 1. ตรวจสอบไฟล์เสียงภายนอกก่อน (ยกเว้นโหมดฟังเทียบ Synth)
     // ป้องกันเสียงซ้อน: หาก sfx_battle_start เป็นไฟล์เพลงเต็มขนาดใหญ่ (> 350 KB) และกำลังเล่น BGM ฉากต่อสู้อยู่
     // ให้ใช้เสียง Fanfare สังเคราะห์สั้นๆ แทน เพื่อไม่ให้เพลง 2 เพลงเล่นซ้อนกันตลอดทั้งฉาก
@@ -2610,7 +2614,12 @@ export class AudioManager {
       synthOnly || isLongBattleStartMusicOverBgm ? undefined : this.customTrackUrls.get(sfxId);
     if (customUrl && typeof Audio !== 'undefined') {
       try {
-        if (sfxId === 'sfx_battle_start' || sfxId === 'sfx_victory_fanfare' || sfxId === 'sfx_defeat_jingle') {
+        if (
+          sfxId === 'sfx_battle_start' ||
+          sfxId === 'sfx_victory_fanfare' ||
+          sfxId === 'sfx_defeat_jingle' ||
+          sfxId === 'sfx_enhance_hammer'
+        ) {
           this.stopSfx({ onlyIds: [sfxId] });
         }
         const audio = new Audio(customUrl);

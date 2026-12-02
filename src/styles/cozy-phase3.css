@@ -7561,6 +7561,10 @@ body.is-mobile-landscape .ws-sidebar-item {
   border-left: 3.5px solid #3b82f6 !important;
 }
 
+.quick-enemy-tag.third {
+  border-left: 3.5px solid #f59e0b !important;
+}
+
 .quick-enemy-tag .qe-slot {
   font-weight: 700;
   color: #6d5446;

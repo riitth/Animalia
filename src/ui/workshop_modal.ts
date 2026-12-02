@@ -2706,6 +2706,7 @@ function bindWorkshopInteractiveEvents(
   // ปิดหน้าต่าง Modal แสดงรายละเอียด/ดำเนินการบนหน้าเวิร์กช็อป
   const closeWsActionModal = () => {
     if (state.isEnhancing || !opts?.isPageMode) return;
+    audioManager.stopSfx({ onlyIds: ['sfx_enhance_hammer'] });
     workshopPageState.isActionModalOpen = false;
     state.lastCraftResult = null;
     state.lastEnhanceResult = null;
@@ -2920,6 +2921,7 @@ function bindWorkshopInteractiveEvents(
 
   const closeEnhanceFxModal = () => {
     if (state.isEnhancing) return;
+    audioManager.stopSfx({ onlyIds: ['sfx_enhance_hammer'] });
     state.lastEnhanceResult = null;
     remountPreservingScroll();
   };
@@ -3012,21 +3014,33 @@ function bindWorkshopInteractiveEvents(
       pendingEnhanceTimer = null;
     }
     clearPendingEnhanceSfxTimers();
+    audioManager.stopSfx({ onlyIds: ['sfx_enhance_hammer', 'sfx_enhance_success', 'sfx_enhance_fail'] });
 
-    // เล่นเสียงค้อนตีทั่งเหล็ก 3 จังหวะไล่ระดับความตื่นเต้นระหว่างอนิเมชันตีบวก (2.2 วินาที)
-    audioManager.playSfx('sfx_enhance_hammer', { pitchShift: 0.96 });
-    pendingEnhanceSfxTimers.push(
-      setTimeout(() => {
-        if (state.isEnhancing) {
-          audioManager.playSfx('sfx_enhance_hammer', { pitchShift: 1.05 });
-        }
-      }, 640),
-      setTimeout(() => {
-        if (state.isEnhancing) {
-          audioManager.playSfx('sfx_enhance_hammer', { pitchShift: 1.15, volumeScale: 1.08 });
-        }
-      }, 1280)
-    );
+    // เล่นเสียงเพลง/ค้อนตีทั่งระหว่างอนิเมชันตีบวก (2.2 วินาที)
+    // หากเป็นไฟล์เสียงยาว (> 45 KB) ให้เล่นต่อเนื่อง 1 ครั้งแล้วตัดออกเมื่อแสดงสรุปผล; ถ้าเป็น Synth/เสียงสั้น ให้เคาะ 3 จังหวะ
+    const customHammerMeta = audioManager.hasCustomTrack('sfx_enhance_hammer')
+      ? audioManager.getCustomTrackMeta('sfx_enhance_hammer')
+      : undefined;
+    const isLongHammerTrack =
+      typeof customHammerMeta?.sizeBytes === 'number' && customHammerMeta.sizeBytes > 45_000;
+
+    if (isLongHammerTrack) {
+      audioManager.playSfx('sfx_enhance_hammer');
+    } else {
+      audioManager.playSfx('sfx_enhance_hammer', { pitchShift: 0.96 });
+      pendingEnhanceSfxTimers.push(
+        setTimeout(() => {
+          if (state.isEnhancing) {
+            audioManager.playSfx('sfx_enhance_hammer', { pitchShift: 1.05 });
+          }
+        }, 640),
+        setTimeout(() => {
+          if (state.isEnhancing) {
+            audioManager.playSfx('sfx_enhance_hammer', { pitchShift: 1.15, volumeScale: 1.08 });
+          }
+        }, 1280)
+      );
+    }
 
     const targetInstanceId = state.currentInstanceId;
     pendingEnhanceTimer = setTimeout(() => {
@@ -3059,6 +3073,9 @@ function bindWorkshopInteractiveEvents(
           statsDiff[k] = diff;
         }
       }
+
+      // เมื่อแสดงหน้าสรุปผลตีบวก ให้ตัดเสียงเพลงตีทั่งออกทันที แล้วเล่นเสียงผลลัพธ์ต่อ
+      audioManager.stopSfx({ onlyIds: ['sfx_enhance_hammer'] });
 
       state.isEnhancing = false;
       state.lastEnhanceResult = {

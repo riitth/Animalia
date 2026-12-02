@@ -4403,6 +4403,10 @@ body {
   border-left: 3px solid #42a5f5;
 }
 
+.quick-enemy-tag.third {
+  border-left: 3px solid #ffb300;
+}
+
 .hero-matchup-pill {
   font-size: 0.72rem;
   font-weight: 700;

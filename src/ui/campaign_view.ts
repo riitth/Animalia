@@ -2044,15 +2044,77 @@ export function openCustomStageBriefingModal(
  * Modal เลือกฮีโร่จัดทัพด่วนในหน้าเมนูก่อนเริ่มสู้ (Quick Team / Hero Selector)
  * ช่วยให้ผู้เล่นเปลี่ยนตัวหลัก/ตัวสำรองได้ในคลิกเดียว พร้อมแสดงข้อมูลการแพ้ชนะธาตุของด่านนั้น
  */
-function openQuickHeroSelectorModal(
-  container: HTMLElement,
+export interface QuickHeroEnemyTarget {
+  index: number;
+  heroId: string;
+  name: string;
+  element: string;
+  elemMeta: ReturnType<typeof ELEMENT_MAP.get> | null | undefined;
+  row: GridRow;
+  roleTag: string;
+  pillPrefix: string;
+  tagClass: 'main' | 'backup' | 'third';
+}
+
+export interface QuickHeroEnemyMatchup {
+  enemyIndex: number;
+  enemyName: string;
+  enemyRoleTag: string;
+  pillPrefix: string;
+  mult: number;
+  matchupClass: 'adv' | 'dis' | 'neu';
+  matchupText: string;
+}
+
+export interface QuickHeroOption {
+  heroId: string;
+  name: string;
+  rarity: string;
+  element: string;
+  elemMeta: ReturnType<typeof ELEMENT_MAP.get> | null | undefined;
+  role: string;
+  level: number;
+  stars: number;
+  matchups: QuickHeroEnemyMatchup[];
+  advCount: number;
+  disCount: number;
+  totalMult: number;
+  cardStateClass: 'has-advantage' | 'has-disadvantage' | '';
+  isMain: boolean;
+  isBackup: boolean;
+  isThird: boolean;
+}
+
+export interface QuickHeroSelectorData {
+  is3v3: boolean;
+  is2v2: boolean;
+  isGridMode: boolean;
+  hasMultiEnemies: boolean;
+  slot0Data: { heroId: string; row: GridRow; col: number };
+  slot1Data: { heroId: string; row: GridRow; col: number };
+  slot2Data: { heroId: string; row: GridRow; col: number };
+  currentMainId: string;
+  currentBackupId: string;
+  currentThirdId: string;
+  slotAKey: 'slot0' | 'main';
+  slotBKey: 'slot1' | 'backup';
+  slotCKey: 'slot2';
+  slotATag: string;
+  slotBTag: string;
+  slotCTag: string;
+  isTargetPrimary: boolean;
+  isTargetSecondary: boolean;
+  isTargetThird: boolean;
+  focusEnemyIndex: number | null;
+  enemyTargets: QuickHeroEnemyTarget[];
+  heroOptions: QuickHeroOption[];
+}
+
+export function buildQuickHeroSelectorData(
   stage: StageDefinition,
   targetSlot: 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'any',
-  onReopenBriefing: () => void
-) {
-  const root = container.querySelector('#quick-team-selector-root') || document.body;
-  const save = saveManager.getData();
-
+  save = saveManager.getData()
+): QuickHeroSelectorData {
   const is3v3 = stage.battleMode === '3v3';
   const is2v2 = stage.battleMode === '2v2';
   const isGridMode = is2v2 || is3v3;
@@ -2082,89 +2144,107 @@ function openQuickHeroSelectorModal(
   const isTargetSecondary = targetSlot === 'backup' || targetSlot === 'slot1';
   const isTargetThird = is3v3 && targetSlot === 'slot2';
 
-  // ศัตรูตัวหลัก (index 0) และ ศัตรูตัวสำรอง (index 1 ถ้ามี)
-  const firstEnemy = stage.enemies[0];
-  const firstEnemyMeta = firstEnemy ? (HERO_MAP.get(firstEnemy.heroId) || ENEMY_MAP.get(firstEnemy.heroId)) : null;
-  const enemyElem = firstEnemyMeta ? ELEMENT_MAP.get(firstEnemyMeta.element) : null;
-  const enemyName = firstEnemyMeta?.name || firstEnemy?.heroId;
+  // สร้างรายการศัตรูทั้งหมดในด่าน (รองรับ 1v1, 2v2 และ 3v3)
+  const validEnemies = (stage.enemies || []).filter(Boolean);
+  const hasMultiEnemies = validEnemies.length > 1;
+  const enemyTargets: QuickHeroEnemyTarget[] = validEnemies.map((enemy, idx) => {
+    const meta = HERO_MAP.get(enemy.heroId) || ENEMY_MAP.get(enemy.heroId) || null;
+    const elemMeta = meta ? ELEMENT_MAP.get(meta.element) : null;
+    const defaultRow: GridRow = idx === 0 ? 'front' : idx === 1 && is3v3 ? 'mid' : 'back';
+    const row = ((enemy as { row?: GridRow }).row || defaultRow) as GridRow;
+    const roleIcon = idx === 0 ? '⚔️' : idx === 1 ? '🛡️' : '✨';
+    const roleTag = !hasMultiEnemies
+      ? '⚔️ ตัวหลัก'
+      : isGridMode
+      ? `${roleIcon} ศัตรู ${idx + 1} (${ROW_SHORT_TH[row]})`
+      : idx === 0
+      ? '⚔️ ตัวหลัก'
+      : idx === 1
+      ? '🛡️ ตัวสำรอง'
+      : `${roleIcon} ศัตรู ${idx + 1}`;
+    const pillPrefix = isGridMode
+      ? `ศัตรู ${idx + 1}:`
+      : idx === 0
+      ? 'ตัวหลัก:'
+      : idx === 1
+      ? 'ตัวสำรอง:'
+      : `ศัตรู ${idx + 1}:`;
+    const tagClass: 'main' | 'backup' | 'third' = idx === 0 ? 'main' : idx === 1 ? 'backup' : 'third';
 
-  const secondEnemy = stage.enemies.length > 1 ? stage.enemies[1] : null;
-  const secondEnemyMeta = secondEnemy ? (HERO_MAP.get(secondEnemy.heroId) || ENEMY_MAP.get(secondEnemy.heroId)) : null;
-  const secondEnemyElem = secondEnemyMeta ? ELEMENT_MAP.get(secondEnemyMeta.element) : null;
-  const secondEnemyName = secondEnemyMeta?.name || secondEnemy?.heroId;
-  const hasTwoEnemies = Boolean(secondEnemy && secondEnemyMeta);
+    return {
+      index: idx,
+      heroId: enemy.heroId,
+      name: meta?.name || enemy.heroId,
+      element: meta?.element || 'fire',
+      elemMeta,
+      row,
+      roleTag,
+      pillPrefix,
+      tagClass,
+    };
+  });
 
-  // รวบรวมฮีโร่ทั้งหมดที่ผู้เล่นเป็นเจ้าของ
-  const ownedHeroIds = Object.keys(save.ownedHeroes);
+  const focusEnemyIndex: number | null =
+    targetSlot === 'any' || enemyTargets.length === 0
+      ? null
+      : isTargetThird
+      ? Math.min(2, enemyTargets.length - 1)
+      : isTargetSecondary
+      ? Math.min(1, enemyTargets.length - 1)
+      : 0;
 
-  interface HeroOption {
-    heroId: string;
-    name: string;
-    rarity: string;
-    element: string;
-    elemMeta: ReturnType<typeof ELEMENT_MAP.get> | null | undefined;
-    role: string;
-    level: number;
-    stars: number;
-    mult: number;
-    matchupClass: 'adv' | 'dis' | 'neu';
-    matchupText: string;
-    backupMult: number;
-    backupMatchupClass: 'adv' | 'dis' | 'neu';
-    backupMatchupText: string;
-    cardStateClass: string;
-    isMain: boolean;
-    isBackup: boolean;
-    isThird: boolean;
-  }
-
-  const heroOptions: HeroOption[] = ownedHeroIds.map(hId => {
+  const ownedHeroIds = Object.keys(save.ownedHeroes || {});
+  const heroOptions: QuickHeroOption[] = ownedHeroIds.map(hId => {
     const meta = HERO_MAP.get(hId);
     const data = save.ownedHeroes[hId];
     const el = meta ? ELEMENT_MAP.get(meta.element) : null;
 
-    // เปรียบเทียบกับศัตรูตัวหลัก (Enemy Main)
-    const mult = meta && firstEnemyMeta ? getElementMultiplier(meta.element, firstEnemyMeta.element, 'A', 'actual') : 1.0;
-    let matchupClass: 'adv' | 'dis' | 'neu' = 'neu';
-    let matchupText = '⚪ สมดุล (1.0x)';
-    if (mult > 1) {
-      matchupClass = 'adv';
-      matchupText = hasTwoEnemies ? `🟢 ชนะ (+${Math.round((mult - 1) * 100)}%)` : `🟢 ชนะธาตุ (+${Math.round((mult - 1) * 100)}% ดาเมจ)`;
-    } else if (mult < 1) {
-      matchupClass = 'dis';
-      matchupText = hasTwoEnemies ? `🔴 แพ้ (-${Math.round((1 - mult) * 100)}%)` : `🔴 แพ้ธาตุ (-${Math.round((1 - mult) * 100)}% ดาเมจ)`;
-    } else {
-      matchupText = hasTwoEnemies ? '⚪ สมดุล' : '⚪ สมดุล (1.0x)';
-    }
-
-    // เปรียบเทียบกับศัตรูตัวสำรอง (Enemy Backup - ถ้ามี)
-    const backupMult = meta && secondEnemyMeta ? getElementMultiplier(meta.element, secondEnemyMeta.element, 'A', 'actual') : 1.0;
-    let backupMatchupClass: 'adv' | 'dis' | 'neu' = 'neu';
-    let backupMatchupText = '⚪ สมดุล';
-    if (backupMult > 1) {
-      backupMatchupClass = 'adv';
-      backupMatchupText = `🟢 ชนะ (+${Math.round((backupMult - 1) * 100)}%)`;
-    } else if (backupMult < 1) {
-      backupMatchupClass = 'dis';
-      backupMatchupText = `🔴 แพ้ (-${Math.round((1 - backupMult) * 100)}%)`;
-    }
-
-    // กำหนดสถานะสีขอบการ์ดตามสล็อตเป้าหมาย
-    let cardStateClass = '';
-    if (hasTwoEnemies) {
-      if (targetSlot === 'backup') {
-        cardStateClass = backupMatchupClass === 'adv' ? 'has-advantage' : backupMatchupClass === 'dis' ? 'has-disadvantage' : '';
-      } else if (targetSlot === 'main') {
-        cardStateClass = matchupClass === 'adv' ? 'has-advantage' : matchupClass === 'dis' ? 'has-disadvantage' : '';
-      } else {
-        if (matchupClass === 'adv' || backupMatchupClass === 'adv') {
-          cardStateClass = 'has-advantage';
-        } else if (matchupClass === 'dis' && backupMatchupClass === 'dis') {
-          cardStateClass = 'has-disadvantage';
-        }
+    const matchups: QuickHeroEnemyMatchup[] = enemyTargets.map(target => {
+      const mult = meta ? getElementMultiplier(meta.element, target.element, 'A', 'actual') : 1.0;
+      let matchupClass: 'adv' | 'dis' | 'neu' = 'neu';
+      let matchupText = hasMultiEnemies ? '⚪ สมดุล' : '⚪ สมดุล (1.0x)';
+      if (mult > 1) {
+        matchupClass = 'adv';
+        matchupText = hasMultiEnemies
+          ? `🟢 ชนะ (+${Math.round((mult - 1) * 100)}%)`
+          : `🟢 ชนะธาตุ (+${Math.round((mult - 1) * 100)}% ดาเมจ)`;
+      } else if (mult < 1) {
+        matchupClass = 'dis';
+        matchupText = hasMultiEnemies
+          ? `🔴 แพ้ (-${Math.round((1 - mult) * 100)}%)`
+          : `🔴 แพ้ธาตุ (-${Math.round((1 - mult) * 100)}% ดาเมจ)`;
       }
-    } else {
-      cardStateClass = matchupClass === 'adv' ? 'has-advantage' : matchupClass === 'dis' ? 'has-disadvantage' : '';
+      return {
+        enemyIndex: target.index,
+        enemyName: target.name,
+        enemyRoleTag: target.roleTag,
+        pillPrefix: target.pillPrefix,
+        mult,
+        matchupClass,
+        matchupText,
+      };
+    });
+
+    const advCount = matchups.filter(m => m.matchupClass === 'adv').length;
+    const disCount = matchups.filter(m => m.matchupClass === 'dis').length;
+    const totalMult = matchups.reduce((sum, m) => sum + m.mult, 0);
+
+    // กำหนดสถานะสีขอบการ์ดตามสล็อตเป้าหมาย (รองรับทั้ง 1v1, 2v2, 3v3)
+    let cardStateClass: 'has-advantage' | 'has-disadvantage' | '' = '';
+    if (focusEnemyIndex !== null && matchups[focusEnemyIndex]) {
+      const focused = matchups[focusEnemyIndex];
+      cardStateClass =
+        focused.matchupClass === 'adv'
+          ? 'has-advantage'
+          : focused.matchupClass === 'dis'
+          ? 'has-disadvantage'
+          : '';
+    } else if (matchups.length > 0) {
+      if (advCount > disCount) {
+        cardStateClass = 'has-advantage';
+      } else if (disCount > advCount) {
+        cardStateClass = 'has-disadvantage';
+      }
     }
 
     return {
@@ -2176,12 +2256,10 @@ function openQuickHeroSelectorModal(
       role: meta?.role || 'Fighter',
       level: data?.level || 1,
       stars: data?.stars || 1,
-      mult,
-      matchupClass,
-      matchupText,
-      backupMult,
-      backupMatchupClass,
-      backupMatchupText,
+      matchups,
+      advCount,
+      disCount,
+      totalMult,
       cardStateClass,
       isMain: hId === currentMainId,
       isBackup: hId === currentBackupId,
@@ -2189,33 +2267,85 @@ function openQuickHeroSelectorModal(
     };
   });
 
-  const firstEnemyRow = ((firstEnemy as { row?: GridRow } | undefined)?.row || 'front') as GridRow;
-  const secondEnemyRow = ((secondEnemy as { row?: GridRow } | null)?.row || 'back') as GridRow;
-  const firstEnemyRoleTag = isGridMode ? `⚔️ ศัตรู 1 (${ROW_SHORT_TH[firstEnemyRow]})` : '⚔️ ตัวหลัก';
-  const secondEnemyRoleTag = isGridMode ? `🛡️ ศัตรู 2 (${ROW_SHORT_TH[secondEnemyRow]})` : '🛡️ ตัวสำรอง';
-
-  // เรียงลำดับ: ฮีโร่ที่ชนะธาตุขึ้นก่อน (จัดตามสล็อตเป้าหมายหรือคะแนนรวม) ตามด้วยฮีโร่ในทีมปัจจุบัน แล้วตามด้วยเลเวล
+  // เรียงลำดับ: ฮีโร่ที่ชนะธาตุขึ้นก่อน (จัดตามสล็อตเป้าหมายหรือคะแนนรวมทุกตัว) ตามด้วยฮีโร่ในทีมปัจจุบัน แล้วตามด้วยเลเวล
   heroOptions.sort((a, b) => {
-    if (hasTwoEnemies) {
-      if (isTargetSecondary) {
-        if (a.backupMult !== b.backupMult) return b.backupMult - a.backupMult;
-        if (a.mult !== b.mult) return b.mult - a.mult;
-      } else if (isTargetPrimary) {
-        if (a.mult !== b.mult) return b.mult - a.mult;
-        if (a.backupMult !== b.backupMult) return b.backupMult - a.backupMult;
-      } else {
-        const scoreA = a.mult * 2 + a.backupMult;
-        const scoreB = b.mult * 2 + b.backupMult;
-        if (scoreA !== scoreB) return scoreB - scoreA;
-      }
-    } else {
-      if (a.mult !== b.mult) return b.mult - a.mult;
+    if (focusEnemyIndex !== null && a.matchups[focusEnemyIndex] && b.matchups[focusEnemyIndex]) {
+      const diffFocused = b.matchups[focusEnemyIndex].mult - a.matchups[focusEnemyIndex].mult;
+      if (Math.abs(diffFocused) > 1e-6) return diffFocused;
+      const diffTotal = b.totalMult - a.totalMult;
+      if (Math.abs(diffTotal) > 1e-6) return diffTotal;
+    } else if (enemyTargets.length > 0) {
+      const diffTotal = b.totalMult - a.totalMult;
+      if (Math.abs(diffTotal) > 1e-6) return diffTotal;
+      const diffLead = (b.matchups[0]?.mult ?? 1) - (a.matchups[0]?.mult ?? 1);
+      if (Math.abs(diffLead) > 1e-6) return diffLead;
     }
     const aInTeam = a.isMain || a.isBackup || a.isThird ? 1 : 0;
     const bInTeam = b.isMain || b.isBackup || b.isThird ? 1 : 0;
     if (aInTeam !== bInTeam) return bInTeam - aInTeam;
     return b.level - a.level;
   });
+
+  return {
+    is3v3,
+    is2v2,
+    isGridMode,
+    hasMultiEnemies,
+    slot0Data,
+    slot1Data,
+    slot2Data,
+    currentMainId,
+    currentBackupId,
+    currentThirdId,
+    slotAKey,
+    slotBKey,
+    slotCKey,
+    slotATag,
+    slotBTag,
+    slotCTag,
+    isTargetPrimary,
+    isTargetSecondary,
+    isTargetThird,
+    focusEnemyIndex,
+    enemyTargets,
+    heroOptions,
+  };
+}
+
+function openQuickHeroSelectorModal(
+  container: HTMLElement,
+  stage: StageDefinition,
+  targetSlot: 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'any',
+  onReopenBriefing: () => void
+) {
+  const root = container.querySelector('#quick-team-selector-root') || document.body;
+  const save = saveManager.getData();
+
+  const {
+    is3v3,
+    is2v2,
+    isGridMode,
+    hasMultiEnemies,
+    slot0Data,
+    slot1Data,
+    slot2Data,
+    currentMainId,
+    currentBackupId,
+    currentThirdId,
+    slotAKey,
+    slotBKey,
+    slotCKey,
+    slotATag,
+    slotBTag,
+    slotCTag,
+    isTargetPrimary,
+    isTargetSecondary,
+    isTargetThird,
+    enemyTargets,
+    heroOptions,
+  } = buildQuickHeroSelectorData(stage, targetSlot, save);
+
+  const firstEnemyTarget = enemyTargets[0];
 
   const slotTitle = isTargetPrimary
     ? is3v3 ? 'เลือกหน่วย 1 (Unit 1)' : is2v2 ? 'เลือกคู่หู 1 (Unit 1)' : 'เลือกตัวหลัก (Main)'
@@ -2234,26 +2364,23 @@ function openQuickHeroSelectorModal(
         <div class="quick-selector-header-info">
           <h3 class="quick-selector-title">👥 จัดทัพด่วน: ${slotTitle}</h3>
           <div class="quick-selector-subtitle">
-            ${hasTwoEnemies ? `
+            ${hasMultiEnemies ? `
               <div class="quick-selector-enemies-bar">
                 <span class="quick-enemy-lead">เผชิญหน้า:</span>
-                <span class="quick-enemy-tag main" title="${firstEnemyRoleTag}">
-                  <span class="qe-slot">${firstEnemyRoleTag}:</span>
-                  <strong class="qe-name">${enemyName}</strong>
-                  <span class="qe-elem">${enemyElem?.icon || ''} ${enemyElem?.name || ''}</span>
-                </span>
-                <span class="quick-enemy-tag backup" title="${secondEnemyRoleTag}">
-                  <span class="qe-slot">${secondEnemyRoleTag}:</span>
-                  <strong class="qe-name">${secondEnemyName}</strong>
-                  <span class="qe-elem">${secondEnemyElem?.icon || ''} ${secondEnemyElem?.name || ''}</span>
-                </span>
+                ${enemyTargets.map(et => `
+                  <span class="quick-enemy-tag ${et.tagClass}" title="${et.roleTag}">
+                    <span class="qe-slot">${et.roleTag}:</span>
+                    <strong class="qe-name">${et.name}</strong>
+                    <span class="qe-elem">${et.elemMeta?.icon || ''} ${et.elemMeta?.name || ''}</span>
+                  </span>
+                `).join('')}
               </div>
             ` : `
               <div class="quick-selector-enemies-bar">
                 <span class="quick-enemy-lead">เผชิญหน้า:</span>
                 <span class="quick-enemy-tag main">
-                  <strong class="qe-name">${enemyName}</strong>
-                  <span class="qe-elem">${enemyElem?.icon || ''} ธาตุ${enemyElem?.name || ''}</span>
+                  <strong class="qe-name">${firstEnemyTarget?.name || ''}</strong>
+                  <span class="qe-elem">${firstEnemyTarget?.elemMeta?.icon || ''} ธาตุ${firstEnemyTarget?.elemMeta?.name || ''}</span>
                 </span>
                 <span class="quick-enemy-tip">ชนะธาตุรับดาเมจ +30%</span>
               </div>
@@ -2291,15 +2418,12 @@ function openQuickHeroSelectorModal(
                   <span class="qh-role-chip">สาย ${opt.role}${isGridMode && ROLE_AFFINITY_META[opt.role] ? ` • แนะนำแถว${ROLE_AFFINITY_META[opt.role].preferredLabel}` : ''}</span>
                 </div>
                 <div class="quick-hero-matchup-row">
-                  ${hasTwoEnemies ? `
-                    <span class="hero-matchup-pill ${opt.matchupClass}" title="เปรียบเทียบกับ${firstEnemyRoleTag}: ${enemyName}">
-                      <span class="matchup-slot-label">${isGridMode ? 'ศัตรู 1:' : 'ตัวหลัก:'}</span> ${opt.matchupText}
+                  ${hasMultiEnemies ? opt.matchups.map(m => `
+                    <span class="hero-matchup-pill ${m.matchupClass}" title="เปรียบเทียบกับ${m.enemyRoleTag}: ${m.enemyName}">
+                      <span class="matchup-slot-label">${m.pillPrefix}</span> ${m.matchupText}
                     </span>
-                    <span class="hero-matchup-pill ${opt.backupMatchupClass}" title="เปรียบเทียบกับ${secondEnemyRoleTag}: ${secondEnemyName}">
-                      <span class="matchup-slot-label">${isGridMode ? 'ศัตรู 2:' : 'ตัวสำรอง:'}</span> ${opt.backupMatchupText}
-                    </span>
-                  ` : `
-                    <span class="hero-matchup-pill ${opt.matchupClass}">${opt.matchupText}</span>
+                  `).join('') : `
+                    <span class="hero-matchup-pill ${opt.matchups[0]?.matchupClass || 'neu'}">${opt.matchups[0]?.matchupText || '⚪ สมดุล (1.0x)'}</span>
                   `}
                 </div>
               </div>
