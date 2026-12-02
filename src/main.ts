@@ -4820,6 +4820,7 @@ async function animateTurnEvent(ev: TurnEvent) {
         text: string;
         cssClass: string;
         fxType: 'heal' | 'shield' | 'sp' | 'buff' | 'cleanse' | 'ability';
+        overlayStatusType?: string;
         numberOpts?: Omit<FloatingCombatNumberOptions, 'side'>;
       }
 
@@ -4891,6 +4892,10 @@ async function animateTurnEvent(ev: TurnEvent) {
         'ant_swarm',
         'bee_swarm',
         'spirit_orb',
+        'item_buff_fury',
+        'item_buff_ironbark',
+        'item_buff_zephyr',
+        'item_buff_purity',
       ];
 
       for (const effText of ev.appliedEffects) {
@@ -4916,12 +4921,34 @@ async function animateTurnEvent(ev: TurnEvent) {
           const label = effText.startsWith('buff_')
             ? `⬆️ ${b.icon} ${b.name} (${statDetail})`
             : `${b.icon} บัฟ${b.name}! (${statDetail})`;
+          const isShieldFamily =
+            effText === 'shield' ||
+            effText === 'energy_coat' ||
+            effText === 'golden_bell_shield' ||
+            effText === 'elemental_ward' ||
+            effText === 'iron_body' ||
+            effText === 'iron_fortress';
+          const isSpecialOverlayBuff =
+            isShieldFamily ||
+            effText.startsWith('buff_') ||
+            effText.startsWith('item_buff_') ||
+            effText === 'counter_stance' ||
+            effText === 'yata_mirror' ||
+            effText === 'shadow_clone' ||
+            effText === 'berserk' ||
+            effText === 'regen' ||
+            effText === 'regen_pct' ||
+            effText === 'fire_skin' ||
+            effText === 'ice_skin' ||
+            effText === 'bee_swarm' ||
+            effText === 'ant_swarm';
           selfBuffCues.push({
             side: attSide,
             box: attBox,
             text: label,
-            cssClass: effText === 'shield' ? 'float-shield' : 'float-status-buff',
-            fxType: effText === 'shield' ? 'shield' : 'buff',
+            cssClass: isShieldFamily ? 'float-shield' : 'float-status-buff',
+            fxType: isShieldFamily ? 'shield' : 'buff',
+            overlayStatusType: isSpecialOverlayBuff ? effText : undefined,
           });
         } else if (effText.includes('ผิวกายเพลิง') && !effText.includes('สะท้อนเผาไหม้ใส่')) {
           selfBuffCues.push({
@@ -4930,6 +4957,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             text: `🔥 ผิวกายเพลิง! (ดาเมจไฟ+20% & สะท้อนเผาไหม้)`,
             cssClass: 'float-status-buff',
             fxType: 'buff',
+            overlayStatusType: 'fire_skin',
           });
         } else if (effText.includes('ผิวกายเหมันต์') && !effText.includes('สะท้อนแช่แข็งใส่')) {
           selfBuffCues.push({
@@ -4938,6 +4966,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             text: `🧊 ผิวกายเหมันต์! (DEF+20% & สะท้อนแช่แข็ง)`,
             cssClass: 'float-status-buff',
             fxType: 'buff',
+            overlayStatusType: 'ice_skin',
           });
         } else if (effText.includes('คลั่งศึก')) {
           selfBuffCues.push({
@@ -4946,6 +4975,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             text: `💢 คลั่งศึก! (ATK+30% / SPD+20%)`,
             cssClass: 'float-status-buff',
             fxType: 'buff',
+            overlayStatusType: 'berserk',
           });
         } else if (effText.includes('กางเกราะพลังงาน')) {
           const isDefenderBulwark = Boolean(ev.targetName && effText.startsWith(`${ev.targetName} [`));
@@ -4955,6 +4985,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             text: `🛡️⚡ กางเกราะพลังงาน (Energy Coat)!`,
             cssClass: 'float-shield',
             fxType: 'shield',
+            overlayStatusType: 'energy_coat',
           });
         } else if (effText.includes('กางเกราะระฆังทอง')) {
           selfBuffCues.push({
@@ -4963,6 +4994,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             text: `🔔 กางเกราะระฆังทอง!`,
             cssClass: 'float-shield',
             fxType: 'shield',
+            overlayStatusType: 'golden_bell_shield',
           });
         } else if (effText.includes('กางเกราะสลายธาตุ')) {
           selfBuffCues.push({
@@ -4971,6 +5003,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             text: `💠 กางเกราะสลายธาตุ!`,
             cssClass: 'float-shield',
             fxType: 'shield',
+            overlayStatusType: 'elemental_ward',
           });
         } else if (effText.includes('เข้าสู่สภาวะกายาเหล็ก')) {
           selfBuffCues.push({
@@ -4979,6 +5012,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             text: `🦾 กายาเหล็ก! (DEF+50% / กันสตัน 100%)`,
             cssClass: 'float-shield',
             fxType: 'shield',
+            overlayStatusType: 'iron_body',
           });
         } else if (effText.includes('ค่ายกลปราการเหล็ก')) {
           selfBuffCues.push({
@@ -4987,6 +5021,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             text: `🏰 ค่ายกลปราการเหล็ก! (ลดดาเมจ 15%)`,
             cssClass: 'float-shield',
             fxType: 'shield',
+            overlayStatusType: 'iron_fortress',
           });
         } else if (effText.startsWith('ล้างสถานะ')) {
           selfBuffCues.push({
@@ -5157,7 +5192,7 @@ async function animateTurnEvent(ev: TurnEvent) {
               triggeredShieldFx = true;
               audioManager.playSfx('sfx_shield_block', { speedRate: speedDiv });
               triggerBuffWave(cue.box, 750 / speedDiv, 'shield');
-              triggerStatusCCOverlay(cue.box, 'shield', 900 / speedDiv);
+              triggerStatusCCOverlay(cue.box, cue.overlayStatusType || 'shield', 900 / speedDiv);
             } else if (cue.fxType === 'sp' && !triggeredSpFx) {
               triggeredSpFx = true;
               audioManager.playSfx('sfx_buff', { speedRate: speedDiv, volumeScale: 0.78 });
@@ -5166,6 +5201,11 @@ async function animateTurnEvent(ev: TurnEvent) {
               triggeredBuffFx = true;
               audioManager.playSfx('sfx_buff', { speedRate: speedDiv });
               triggerBuffWave(cue.box, 750 / speedDiv, cue.fxType);
+              if (cue.overlayStatusType) {
+                triggerStatusCCOverlay(cue.box, cue.overlayStatusType, 850 / speedDiv);
+              }
+            } else if (cue.overlayStatusType) {
+              triggerStatusCCOverlay(cue.box, cue.overlayStatusType, 850 / speedDiv);
             }
           }
         }
@@ -5205,6 +5245,9 @@ async function animateTurnEvent(ev: TurnEvent) {
           'debuff_cri',
           'debuff_hit',
           'vulnerable',
+          'slow',
+          'wine_mist',
+          'raging_thunder',
         ];
         const rawCcCodes = [
           'stun',
@@ -5238,6 +5281,7 @@ async function animateTurnEvent(ev: TurnEvent) {
               box: defBox,
               text: label,
               cssClass: 'float-status-debuff',
+              ccFxType: effText,
             });
           } else if (rawCcCodes.includes(effText)) {
             const normType =

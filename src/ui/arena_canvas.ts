@@ -2996,37 +2996,78 @@ export class ArenaCanvasController {
         break;
       }
       case 'iron_body_forge': {
-        // 🦾 กายาเหล็ก: แผ่นเกราะเหล็กกล้าโครเมียม 4 แผ่นประกบหุ้มตัว + ประกายไฟตีเหล็กสีทอง
-        const closeOffset = (1 - Math.min(1, progress * 2.2)) * span * 0.65;
-        const plateW = span * 0.42;
-        const plateH = span * 0.56;
+        // 🦾 กายาเหล็ก: ออร่าเหล็กกล้าสีเทา-เงินคลุมตัว + ม่านคลื่นพลังป้องกัน 3 ระลอก + เกราะหกเหลี่ยมโปร่งแสง
+        const swell = Math.sin(Math.min(1, progress) * Math.PI);
+        const auraR = span * (0.62 + swell * 0.22);
 
-        ctx.globalAlpha = envelope * 0.92;
-        ctx.fillStyle = '#90a4ae';
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = 2.8;
-
-        // แผ่นซ้าย-ขวาประกบเข้าหากัน
+        // 1. วงคลื่นฐานใต้เท้า (Heavy Grounded Stance)
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.78;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.roundRect(se.x - plateW - closeOffset * 0.7, se.y - plateH * 0.5, plateW * 0.9, plateH, 6);
-        ctx.roundRect(se.x + plateW * 0.1 + closeOffset * 0.7, se.y - plateH * 0.5, plateW * 0.9, plateH, 6);
+        ctx.ellipse(se.x, se.y + span * 0.36, span * (0.52 + progress * 0.45), span * (0.14 + progress * 0.1), 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 2. ออร่าสีเทา-เงินคลุมตัว (Metallic Steel Body Aura)
+        const auraGrad = ctx.createRadialGradient(se.x, se.y - span * 0.05, auraR * 0.12, se.x, se.y, auraR * 1.15);
+        auraGrad.addColorStop(0, 'rgba(241, 245, 249, 0.62)');
+        auraGrad.addColorStop(0.48, 'rgba(148, 163, 184, 0.50)');
+        auraGrad.addColorStop(0.78, 'rgba(71, 85, 105, 0.28)');
+        auraGrad.addColorStop(1, 'rgba(51, 65, 85, 0)');
+        ctx.globalAlpha = envelope * 0.95;
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. เกราะม่านพลังหกเหลี่ยมโปร่งแสงหมุนช้าๆ รอบตัว
+        const hexR = span * (0.58 + Math.sin(progress * Math.PI) * 0.12);
+        const hexRot = progress * 0.55;
+        ctx.globalAlpha = envelope * 0.72;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = hexRot + (i / 6) * Math.PI * 2 - Math.PI / 2;
+          const px = se.x + Math.cos(a) * hexR;
+          const py = se.y + Math.sin(a) * hexR * 1.06;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // แถบหมุดเหล็ก + ประกายไฟตีเหล็กเมื่อประกบติดกัน
-        if (progress > 0.35) {
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 2.6;
-          for (let i = 0; i < 8; i++) {
-            const a = (i / 8) * Math.PI * 2 + 0.2;
-            const d0 = span * 0.35;
-            const d1 = span * (0.55 + (progress - 0.35) * 0.9);
-            ctx.beginPath();
-            ctx.moveTo(se.x + Math.cos(a) * d0, se.y + Math.sin(a) * d0);
-            ctx.lineTo(se.x + Math.cos(a) * d1, se.y + Math.sin(a) * d1);
-            ctx.stroke();
-          }
+        // 4. ม่านคลื่นพลังป้องกัน 3 ระลอกแผ่ขยายรอบตัว (Concentric Defensive Wave Barrier)
+        for (let w = 0; w < 3; w++) {
+          const wp = Math.max(0, Math.min(1, progress * 1.35 - w * 0.22));
+          if (wp <= 0) continue;
+          const waveR = span * (0.38 + wp * 0.88);
+          const waveAlpha = (1 - wp) * envelope * (w === 0 ? 0.92 : 0.72);
+          ctx.globalAlpha = Math.max(0, waveAlpha);
+          ctx.strokeStyle = w === 0 ? '#f1f5f9' : w === 1 ? '#cbd5e1' : '#94a3b8';
+          ctx.lineWidth = (3.4 - w * 0.6) * (1 - wp * 0.45);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, waveR, 0, Math.PI * 2);
+          ctx.stroke();
         }
+
+        // 5. ประกายแสงโลหะวาบแนวตั้งคลุมตัว
+        const sheenY = se.y + span * 0.55 - progress * span * 1.1;
+        const sheenGrad = ctx.createLinearGradient(se.x - span * 0.45, sheenY, se.x + span * 0.45, sheenY);
+        sheenGrad.addColorStop(0, 'rgba(226, 232, 240, 0)');
+        sheenGrad.addColorStop(0.5, 'rgba(248, 250, 252, 0.82)');
+        sheenGrad.addColorStop(1, 'rgba(226, 232, 240, 0)');
+        ctx.globalAlpha = envelope * 0.85;
+        ctx.strokeStyle = sheenGrad;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(se.x - span * 0.42, sheenY);
+        ctx.lineTo(se.x + span * 0.42, sheenY);
+        ctx.stroke();
+        ctx.restore();
         break;
       }
       case 'fortress_bastion_wall': {

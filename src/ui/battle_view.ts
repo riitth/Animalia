@@ -4306,10 +4306,71 @@ export function getCombatFxClassForStatus(statusType: string): string | null {
     case 'energy_coat':
       return 'fx-energy-coat';
     case 'golden_bell_shield':
+      return 'fx-golden-bell';
     case 'elemental_ward':
+      return 'fx-elemental-ward';
     case 'iron_body':
+      return 'fx-iron-body-aura';
     case 'iron_fortress':
-      return 'fx-shield-barrier';
+      return 'fx-iron-fortress';
+    case 'root':
+      return 'fx-root-snare';
+    case 'curse':
+    case 'death_curse':
+      return 'fx-curse-hex';
+    case 'fire_skin':
+      return 'fx-fire-skin';
+    case 'ice_skin':
+      return 'fx-ice-skin';
+    case 'counter_stance':
+      return 'fx-counter-stance';
+    case 'yata_mirror':
+      return 'fx-yata-mirror';
+    case 'shadow_clone':
+      return 'fx-shadow-clone';
+    case 'berserk':
+      return 'fx-berserk-fury';
+    case 'regen':
+    case 'regen_pct':
+      return 'fx-regen-bloom';
+    case 'wine_mist':
+      return 'fx-wine-mist';
+    case 'vulnerable':
+      return 'fx-vulnerable-crack';
+    case 'slow':
+      return 'fx-slow-weight';
+    case 'raging_thunder':
+      return 'fx-raging-thunder';
+    case 'bee_swarm':
+      return 'fx-bee-swarm';
+    case 'ant_swarm':
+      return 'fx-ant-swarm';
+    case 'buff_atk':
+    case 'buff_cri':
+    case 'buff_ab':
+    case 'buff_hit':
+      return 'fx-stat-up-offense';
+    case 'buff_def':
+    case 'buff_block':
+      return 'fx-stat-up-defense';
+    case 'buff_spd':
+    case 'buff_flee':
+      return 'fx-stat-up-speed';
+    case 'debuff_def':
+      return 'fx-stat-down-defense';
+    case 'debuff_atk':
+    case 'debuff_spd':
+    case 'debuff_cri':
+    case 'debuff_hit':
+    case 'debuff':
+      return 'fx-stat-down-generic';
+    case 'item_buff_fury':
+    case 'item_buff_ironbark':
+    case 'item_buff_zephyr':
+    case 'item_buff_purity':
+      return 'fx-item-buff-sparkle';
+    case 'campaign_enrage':
+      return 'fx-berserk-fury';
     default:
       return null;
   }
@@ -4689,7 +4750,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   defense_s: { archetype: 'support_aura', hitCount: 0, specialImpact: 'golden_bell' },
   defense_m1: { archetype: 'support_aura', hitCount: 0, specialImpact: 'prism_null_ward', colorOverride: { primary: '#4dd0e1', secondary: '#ffd54f', glow: '#ffffff' } },
   defense_m2: { archetype: 'heavy_impact', specialImpact: 'spiked_shield_ram', colorOverride: { primary: '#64748b', secondary: '#ffd54f', glow: '#40c4ff' } },
-  defense_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'iron_body_forge', colorOverride: { primary: '#90a4ae', secondary: '#eceff1', glow: '#fbbf24' } },
+  defense_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'iron_body_forge', colorOverride: { primary: '#94a3b8', secondary: '#e2e8f0', glow: '#cbd5e1' } },
   defense_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'fortress_bastion_wall', colorOverride: { primary: '#64748b', secondary: '#fde047', glow: '#ffffff' } },
 };
 
@@ -5033,7 +5094,50 @@ export type PersistentStatusKey =
   | 'bleed'
   | 'curse'
   | 'fire_skin'
-  | 'ice_skin';
+  | 'ice_skin'
+  | 'iron_body'
+  | 'golden_bell_shield'
+  | 'elemental_ward'
+  | 'energy_coat'
+  | 'shield'
+  | 'iron_fortress'
+  | 'taunt'
+  | 'counter_stance'
+  | 'yata_mirror'
+  | 'shadow_clone'
+  | 'berserk'
+  | 'regen'
+  | 'wine_mist'
+  | 'vulnerable'
+  | 'slow'
+  | 'raging_thunder'
+  | 'bee_swarm'
+  | 'ant_swarm'
+  | 'item_buff'
+  | 'campaign_enrage';
+
+const PERSISTENT_SHIELD_PRIORITY: readonly PersistentStatusKey[] = [
+  'iron_body',
+  'golden_bell_shield',
+  'elemental_ward',
+  'energy_coat',
+  'shield',
+];
+
+const PERSISTENT_STANCE_PRIORITY: readonly PersistentStatusKey[] = [
+  'yata_mirror',
+  'shadow_clone',
+  'counter_stance',
+  'berserk',
+];
+
+const PERSISTENT_TACTICAL_DEBUFF_PRIORITY: readonly PersistentStatusKey[] = [
+  'taunt',
+  'wine_mist',
+  'raging_thunder',
+  'vulnerable',
+  'slow',
+];
 
 const PERSISTENT_CC_PRIORITY: readonly PersistentStatusKey[] = [
   'freeze',
@@ -5057,6 +5161,9 @@ const PERSISTENT_DOT_PRIORITY: readonly PersistentStatusKey[] = [
 const PERSISTENT_BODY_PRIORITY: readonly PersistentStatusKey[] = [
   ...PERSISTENT_CC_PRIORITY,
   ...PERSISTENT_DOT_PRIORITY,
+  'berserk',
+  'shadow_clone',
+  'iron_body',
 ];
 
 function mapEffectTypeToPersistentKey(type: string): PersistentStatusKey | null {
@@ -5099,6 +5206,50 @@ function mapEffectTypeToPersistentKey(type: string): PersistentStatusKey | null 
       return 'fire_skin';
     case 'ice_skin':
       return 'ice_skin';
+    case 'iron_body':
+      return 'iron_body';
+    case 'golden_bell_shield':
+      return 'golden_bell_shield';
+    case 'elemental_ward':
+      return 'elemental_ward';
+    case 'energy_coat':
+      return 'energy_coat';
+    case 'shield':
+      return 'shield';
+    case 'iron_fortress':
+      return 'iron_fortress';
+    case 'taunt':
+      return 'taunt';
+    case 'counter_stance':
+      return 'counter_stance';
+    case 'yata_mirror':
+      return 'yata_mirror';
+    case 'shadow_clone':
+      return 'shadow_clone';
+    case 'berserk':
+      return 'berserk';
+    case 'regen':
+    case 'regen_pct':
+      return 'regen';
+    case 'wine_mist':
+      return 'wine_mist';
+    case 'vulnerable':
+      return 'vulnerable';
+    case 'slow':
+      return 'slow';
+    case 'raging_thunder':
+      return 'raging_thunder';
+    case 'bee_swarm':
+      return 'bee_swarm';
+    case 'ant_swarm':
+      return 'ant_swarm';
+    case 'item_buff_fury':
+    case 'item_buff_ironbark':
+    case 'item_buff_zephyr':
+    case 'item_buff_purity':
+      return 'item_buff';
+    case 'campaign_enrage':
+      return 'campaign_enrage';
     default:
       return null;
   }
@@ -5110,38 +5261,64 @@ export function resolvePersistentStatusVisuals(
 ): {
   bodyStatus: PersistentStatusKey | null;
   overlayKeys: PersistentStatusKey[];
+  beeStacks: number;
+  antStacks: number;
   signature: string;
 } {
   if (isKo || !effects || effects.length === 0) {
-    return { bodyStatus: null, overlayKeys: [], signature: '' };
+    return { bodyStatus: null, overlayKeys: [], beeStacks: 0, antStacks: 0, signature: '' };
   }
   const activeSet = new Set<PersistentStatusKey>();
+  let beeStacks = 0;
+  let antStacks = 0;
   for (const ef of effects) {
     if (ef.duration <= 0) continue;
     const mapped = mapEffectTypeToPersistentKey(ef.type);
     if (mapped) activeSet.add(mapped);
+    if (ef.type === 'bee_swarm') {
+      beeStacks = Math.max(beeStacks, Math.min(3, Math.max(1, ef.stacks ?? 1)));
+    } else if (ef.type === 'ant_swarm') {
+      antStacks = Math.max(antStacks, Math.min(3, Math.max(1, ef.stacks ?? 1)));
+    }
   }
   if (activeSet.size === 0) {
-    return { bodyStatus: null, overlayKeys: [], signature: '' };
+    return { bodyStatus: null, overlayKeys: [], beeStacks: 0, antStacks: 0, signature: '' };
   }
 
   const bodyStatus = PERSISTENT_BODY_PRIORITY.find(k => activeSet.has(k)) || null;
   const primaryCc = PERSISTENT_CC_PRIORITY.find(k => activeSet.has(k)) || null;
   const primaryDot = PERSISTENT_DOT_PRIORITY.find(k => activeSet.has(k)) || null;
+  const primaryShield = PERSISTENT_SHIELD_PRIORITY.find(k => activeSet.has(k)) || null;
+  const primaryStance = PERSISTENT_STANCE_PRIORITY.find(k => activeSet.has(k)) || null;
+  const primaryTacticalDebuff = PERSISTENT_TACTICAL_DEBUFF_PRIORITY.find(k => activeSet.has(k)) || null;
   const overlayKeys: PersistentStatusKey[] = [];
   if (activeSet.has('fire_skin')) overlayKeys.push('fire_skin');
   if (activeSet.has('ice_skin')) overlayKeys.push('ice_skin');
+  if (activeSet.has('iron_fortress')) overlayKeys.push('iron_fortress');
+  if (primaryShield) overlayKeys.push(primaryShield);
+  if (primaryStance) overlayKeys.push(primaryStance);
+  if (activeSet.has('regen')) overlayKeys.push('regen');
+  if (activeSet.has('bee_swarm')) overlayKeys.push('bee_swarm');
+  if (activeSet.has('ant_swarm')) overlayKeys.push('ant_swarm');
+  if (activeSet.has('item_buff')) overlayKeys.push('item_buff');
+  if (activeSet.has('campaign_enrage')) overlayKeys.push('campaign_enrage');
   if (primaryCc) overlayKeys.push(primaryCc);
   if (primaryDot) overlayKeys.push(primaryDot);
+  if (primaryTacticalDebuff) overlayKeys.push(primaryTacticalDebuff);
 
   return {
     bodyStatus,
     overlayKeys,
-    signature: `${bodyStatus || ''}|${overlayKeys.join(',')}`,
+    beeStacks,
+    antStacks,
+    signature: `${bodyStatus || ''}|${overlayKeys.join(',')}|b${beeStacks}|a${antStacks}`,
   };
 }
 
-function renderSingleStatusLoopMarkup(key: PersistentStatusKey): string {
+function renderSingleStatusLoopMarkup(
+  key: PersistentStatusKey,
+  counts?: { beeStacks?: number; antStacks?: number }
+): string {
   switch (key) {
     case 'freeze':
       return `
@@ -5274,6 +5451,162 @@ function renderSingleStatusLoopMarkup(key: PersistentStatusKey): string {
           <span class="sl-ice-skin-crystal c3">❄</span>
         </div>
       `;
+    case 'iron_body':
+      return `
+        <div class="status-loop-fx status-loop-iron-body" aria-hidden="true">
+          <div class="sl-iron-aura-body"></div>
+          <div class="sl-iron-wave w1"></div>
+          <div class="sl-iron-wave w2"></div>
+          <div class="sl-iron-base-ring"></div>
+        </div>
+      `;
+    case 'golden_bell_shield':
+      return `
+        <div class="status-loop-fx status-loop-golden-bell" aria-hidden="true">
+          <div class="sl-gbell-dome"></div>
+          <div class="sl-gbell-wave"></div>
+          <div class="sl-gbell-base"></div>
+        </div>
+      `;
+    case 'elemental_ward':
+      return `
+        <div class="status-loop-fx status-loop-elemental-ward" aria-hidden="true">
+          <div class="sl-eward-prism-ring"></div>
+          <span class="sl-eward-shard s1"></span>
+          <span class="sl-eward-shard s2"></span>
+          <span class="sl-eward-shard s3"></span>
+          <span class="sl-eward-shard s4"></span>
+        </div>
+      `;
+    case 'iron_fortress':
+      return `
+        <div class="status-loop-fx status-loop-iron-fortress" aria-hidden="true">
+          <div class="sl-fortress-base"></div>
+          <div class="sl-fortress-pillar left"></div>
+          <div class="sl-fortress-pillar right"></div>
+        </div>
+      `;
+    case 'energy_coat':
+      return `
+        <div class="status-loop-fx status-loop-energy-coat" aria-hidden="true">
+          <div class="sl-ecoat-sphere"></div>
+          <div class="sl-ecoat-orbit"></div>
+        </div>
+      `;
+    case 'shield':
+      return `
+        <div class="status-loop-fx status-loop-shield" aria-hidden="true">
+          <div class="sl-shield-dome"></div>
+        </div>
+      `;
+    case 'taunt':
+      return `
+        <div class="status-loop-fx status-loop-taunt" aria-hidden="true">
+          <div class="sl-taunt-ring"></div>
+          <span class="sl-taunt-mark">💢</span>
+        </div>
+      `;
+    case 'counter_stance':
+      return `
+        <div class="status-loop-fx status-loop-counter-stance" aria-hidden="true">
+          <div class="sl-counter-ring"></div>
+          <span class="sl-counter-blade b1"></span>
+          <span class="sl-counter-blade b2"></span>
+        </div>
+      `;
+    case 'yata_mirror':
+      return `
+        <div class="status-loop-fx status-loop-yata-mirror" aria-hidden="true">
+          <div class="sl-yata-pane"></div>
+          <div class="sl-yata-glint"></div>
+        </div>
+      `;
+    case 'shadow_clone':
+      return `
+        <div class="status-loop-fx status-loop-shadow-clone" aria-hidden="true">
+          <div class="sl-clone-ghost g-left"></div>
+          <div class="sl-clone-ghost g-right"></div>
+        </div>
+      `;
+    case 'berserk':
+      return `
+        <div class="status-loop-fx status-loop-berserk" aria-hidden="true">
+          <div class="sl-berserk-aura"></div>
+          <span class="sl-berserk-spark s1"></span>
+          <span class="sl-berserk-spark s2"></span>
+          <span class="sl-berserk-spark s3"></span>
+        </div>
+      `;
+    case 'regen':
+      return `
+        <div class="status-loop-fx status-loop-regen" aria-hidden="true">
+          <span class="sl-regen-mote m1"></span>
+          <span class="sl-regen-mote m2"></span>
+          <span class="sl-regen-mote m3"></span>
+          <span class="sl-regen-mote m4"></span>
+        </div>
+      `;
+    case 'wine_mist':
+      return `
+        <div class="status-loop-fx status-loop-wine-mist" aria-hidden="true">
+          <span class="sl-wine-cloud c1"></span>
+          <span class="sl-wine-cloud c2"></span>
+          <span class="sl-wine-cloud c3"></span>
+        </div>
+      `;
+    case 'vulnerable':
+      return `
+        <div class="status-loop-fx status-loop-vulnerable" aria-hidden="true">
+          <div class="sl-vuln-reticle"></div>
+        </div>
+      `;
+    case 'slow':
+      return `
+        <div class="status-loop-fx status-loop-slow" aria-hidden="true">
+          <div class="sl-slow-ring r1"></div>
+          <div class="sl-slow-ring r2"></div>
+        </div>
+      `;
+    case 'raging_thunder':
+      return `
+        <div class="status-loop-fx status-loop-raging-thunder" aria-hidden="true">
+          <div class="sl-rthunder-arc a1"></div>
+          <div class="sl-rthunder-arc a2"></div>
+          <span class="sl-rthunder-spark s1"></span>
+          <span class="sl-rthunder-spark s2"></span>
+        </div>
+      `;
+    case 'bee_swarm': {
+      const n = Math.min(3, Math.max(1, counts?.beeStacks || 1));
+      const dots = Array.from({ length: n }, (_, i) => `<span class="sl-bee-orbit o${i + 1}"><span class="sl-bee-dot"></span></span>`).join('');
+      return `
+        <div class="status-loop-fx status-loop-bee-swarm" data-stacks="${n}" aria-hidden="true">
+          ${dots}
+        </div>
+      `;
+    }
+    case 'ant_swarm': {
+      const n = Math.min(3, Math.max(1, counts?.antStacks || 1));
+      const dots = Array.from({ length: n }, (_, i) => `<span class="sl-ant-orbit o${i + 1}"><span class="sl-ant-dot"></span></span>`).join('');
+      return `
+        <div class="status-loop-fx status-loop-ant-swarm" data-stacks="${n}" aria-hidden="true">
+          ${dots}
+        </div>
+      `;
+    }
+    case 'item_buff':
+      return `
+        <div class="status-loop-fx status-loop-item-buff" aria-hidden="true">
+          <span class="sl-item-spark sp1">✦</span>
+          <span class="sl-item-spark sp2">✦</span>
+        </div>
+      `;
+    case 'campaign_enrage':
+      return `
+        <div class="status-loop-fx status-loop-enrage" aria-hidden="true">
+          <div class="sl-enrage-ring"></div>
+        </div>
+      `;
   }
 }
 
@@ -5281,9 +5614,11 @@ export function renderPersistentStatusLayerHtml(
   effects?: ActiveEffect[] | null,
   isKo = false
 ): string {
-  const { overlayKeys } = resolvePersistentStatusVisuals(effects, isKo);
-  if (overlayKeys.length === 0) return '';
-  return overlayKeys.map(renderSingleStatusLoopMarkup).join('');
+  const resolved = resolvePersistentStatusVisuals(effects, isKo);
+  if (resolved.overlayKeys.length === 0) return '';
+  return resolved.overlayKeys
+    .map(k => renderSingleStatusLoopMarkup(k, { beeStacks: resolved.beeStacks, antStacks: resolved.antStacks }))
+    .join('');
 }
 
 /**
@@ -5305,7 +5640,9 @@ export function syncUnitStatusVisuals(
     host.dataset.statusSig = resolved.signature;
     host.innerHTML =
       resolved.overlayKeys.length > 0
-        ? resolved.overlayKeys.map(renderSingleStatusLoopMarkup).join('')
+        ? resolved.overlayKeys
+            .map(k => renderSingleStatusLoopMarkup(k, { beeStacks: resolved.beeStacks, antStacks: resolved.antStacks }))
+            .join('')
         : '';
   }
 }

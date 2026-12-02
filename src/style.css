@@ -1658,6 +1658,373 @@ body {
   }
 }
 
+/* 15. กายาเหล็ก (Iron Body Steel Aura + Wave Barrier) */
+.fx-iron-body-aura {
+  animation: ironBodyOverlayPulse 0.85s ease-in-out infinite alternate;
+  background: radial-gradient(
+    circle,
+    rgba(226, 232, 240, 0.34) 0%,
+    rgba(148, 163, 184, 0.24) 55%,
+    rgba(71, 85, 105, 0.12) 82%,
+    transparent 96%
+  );
+  border: 2px solid rgba(203, 213, 225, 0.9);
+  box-shadow:
+    0 0 20px rgba(148, 163, 184, 0.88),
+    0 0 32px rgba(226, 232, 240, 0.5),
+    inset 0 0 16px rgba(100, 116, 139, 0.72);
+  border-radius: 50%;
+}
+
+@keyframes ironBodyOverlayPulse {
+  0% {
+    opacity: 0.82;
+    transform: scale(0.96);
+    box-shadow: 0 0 14px rgba(148, 163, 184, 0.72), inset 0 0 12px rgba(100, 116, 139, 0.55);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.06);
+    box-shadow: 0 0 26px rgba(226, 232, 240, 0.95), inset 0 0 20px rgba(148, 163, 184, 0.85);
+  }
+}
+
+/* 16. เกราะระฆังทอง (Golden Bell Dome Overlay) */
+.fx-golden-bell {
+  animation: goldenBellOverlayChime 0.85s ease-in-out infinite alternate;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    rgba(254, 249, 195, 0.42) 0%,
+    rgba(251, 191, 36, 0.28) 56%,
+    rgba(217, 119, 6, 0.14) 84%,
+    transparent 98%
+  );
+  border: 2.5px solid rgba(253, 224, 71, 0.95);
+  border-radius: 50% 50% 24% 24% / 62% 62% 20% 20%;
+  box-shadow:
+    0 0 24px rgba(251, 191, 36, 0.92),
+    0 0 38px rgba(254, 240, 138, 0.52),
+    inset 0 0 18px rgba(245, 158, 11, 0.72);
+}
+
+@keyframes goldenBellOverlayChime {
+  0% {
+    opacity: 0.84;
+    transform: scale(0.96);
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.78), inset 0 0 12px rgba(245, 158, 11, 0.55);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.06);
+    box-shadow: 0 0 30px rgba(254, 240, 138, 0.98), inset 0 0 22px rgba(251, 191, 36, 0.85);
+  }
+}
+
+/* 17. เกราะสลายธาตุ (Elemental Ward Prismatic Refraction Overlay) */
+.fx-elemental-ward {
+  animation: elementalWardOverlaySpin 0.9s ease-in-out infinite alternate;
+  background: conic-gradient(
+    from 0deg,
+    rgba(56, 189, 248, 0.26),
+    rgba(192, 132, 252, 0.26),
+    rgba(52, 211, 153, 0.26),
+    rgba(251, 191, 36, 0.26),
+    rgba(56, 189, 248, 0.26)
+  );
+  border: 2px solid rgba(224, 242, 254, 0.92);
+  border-radius: 50%;
+  box-shadow:
+    0 0 22px rgba(167, 139, 250, 0.85),
+    0 0 32px rgba(56, 189, 248, 0.58),
+    inset 0 0 16px rgba(255, 255, 255, 0.58);
+}
+
+@keyframes elementalWardOverlaySpin {
+  0% {
+    opacity: 0.82;
+    transform: scale(0.95) rotate(-6deg);
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.06) rotate(8deg);
+    filter: hue-rotate(36deg);
+  }
+}
+
+/* 18. ค่ายกลปราการเหล็ก (Iron Fortress Steel-Gold Bastion Overlay) */
+.fx-iron-fortress {
+  animation: ironFortressOverlayPulse 0.85s ease-in-out infinite alternate;
+  background: radial-gradient(
+    circle,
+    rgba(251, 191, 36, 0.22) 0%,
+    rgba(100, 116, 139, 0.28) 58%,
+    rgba(51, 65, 85, 0.14) 86%,
+    transparent 98%
+  );
+  border: 2.4px solid rgba(251, 191, 36, 0.9);
+  border-radius: 16px;
+  box-shadow:
+    0 0 20px rgba(251, 191, 36, 0.78),
+    0 0 30px rgba(148, 163, 184, 0.65),
+    inset 0 0 16px rgba(71, 85, 105, 0.75);
+}
+
+@keyframes ironFortressOverlayPulse {
+  0% {
+    opacity: 0.84;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* 19. Phase 2 Special Status Overlays */
+.fx-root-snare {
+  border: 2px solid #22c55e;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(22, 163, 74, 0.28) 0%, rgba(21, 128, 61, 0.14) 68%, transparent 96%);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.78), inset 0 0 14px rgba(21, 128, 61, 0.65);
+  animation: shieldHexPulse 0.75s ease-in-out infinite alternate;
+}
+
+.fx-curse-hex {
+  border: 2px dashed #a855f7;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(88, 28, 135, 0.45) 0%, rgba(147, 51, 234, 0.18) 70%, transparent 96%);
+  box-shadow: 0 0 22px rgba(168, 85, 247, 0.88), inset 0 0 18px rgba(59, 7, 100, 0.85);
+  animation: silenceChainLock 0.7s ease-in-out forwards;
+}
+
+.fx-fire-skin {
+  border: 2px solid #f97316;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.34) 0%, rgba(220, 38, 38, 0.18) 65%, transparent 95%);
+  box-shadow: 0 0 24px rgba(249, 115, 22, 0.9), inset 0 0 16px rgba(234, 88, 12, 0.7);
+  animation: shieldHexPulse 0.65s ease-in-out infinite alternate;
+}
+
+.fx-ice-skin {
+  border: 2px solid #7dd3fc;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(224, 242, 254, 0.38) 0%, rgba(56, 189, 248, 0.2) 65%, transparent 95%);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.88), inset 0 0 16px rgba(186, 230, 253, 0.75);
+  animation: shieldHexPulse 0.8s ease-in-out infinite alternate;
+}
+
+.fx-counter-stance {
+  border: 2px solid #fb923c;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(251, 146, 60, 0.3), rgba(226, 232, 240, 0.22), transparent 60%, rgba(251, 146, 60, 0.3));
+  box-shadow: 0 0 20px rgba(251, 146, 60, 0.85), inset 0 0 12px rgba(248, 250, 252, 0.5);
+  animation: elementalWardOverlaySpin 0.65s ease-in-out infinite alternate;
+}
+
+.fx-yata-mirror {
+  border: 2.4px solid #fef08a;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(254, 240, 138, 0.22) 48%, rgba(186, 230, 253, 0.32));
+  box-shadow: 0 0 26px rgba(254, 240, 138, 0.92), inset 0 0 18px rgba(255, 255, 255, 0.78);
+  animation: goldenBellOverlayChime 0.75s ease-in-out infinite alternate;
+}
+
+.fx-shadow-clone {
+  border: 2px dashed rgba(148, 163, 184, 0.8);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 27, 75, 0.48) 0%, rgba(99, 102, 241, 0.2) 66%, transparent 96%);
+  box-shadow: -10px 0 18px rgba(79, 70, 229, 0.55), 10px 0 18px rgba(79, 70, 229, 0.55);
+  animation: blindDarkSmoke 0.55s ease-in-out infinite alternate;
+}
+
+.fx-berserk-fury {
+  border: 2.5px solid #ef4444;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.36) 0%, rgba(185, 28, 28, 0.22) 64%, transparent 96%);
+  box-shadow: 0 0 26px rgba(239, 68, 68, 0.95), inset 0 0 18px rgba(252, 165, 165, 0.55);
+  animation: tauntRagePulse 0.45s ease-in-out infinite alternate;
+}
+
+.fx-regen-bloom {
+  border: 2px solid #4ade80;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(74, 222, 128, 0.32) 0%, rgba(16, 185, 129, 0.16) 66%, transparent 96%);
+  box-shadow: 0 0 22px rgba(52, 211, 153, 0.85), inset 0 0 14px rgba(167, 243, 208, 0.65);
+  animation: shieldHexPulse 0.85s ease-in-out infinite alternate;
+}
+
+.fx-wine-mist {
+  border: 2px solid rgba(232, 121, 249, 0.82);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(217, 70, 239, 0.34) 0%, rgba(192, 38, 211, 0.2) 64%, transparent 96%);
+  box-shadow: 0 0 22px rgba(217, 70, 239, 0.78), inset 0 0 16px rgba(240, 171, 252, 0.55);
+  animation: blindDarkSmoke 0.9s ease-in-out infinite alternate;
+}
+
+.fx-vulnerable-crack {
+  border: 2.4px dashed #f43f5e;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.28) 0%, rgba(190, 18, 60, 0.14) 68%, transparent 96%);
+  box-shadow: 0 0 22px rgba(244, 63, 94, 0.88), inset 0 0 12px rgba(251, 113, 133, 0.65);
+  animation: tauntRagePulse 0.55s ease-in-out infinite alternate;
+}
+
+.fx-slow-weight {
+  border: 2px solid #60a5fa;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 64, 175, 0.34) 0%, rgba(59, 130, 246, 0.16) 68%, transparent 96%);
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.75), inset 0 0 14px rgba(30, 58, 138, 0.7);
+  animation: silenceChainLock 0.8s ease-in-out forwards;
+}
+
+.fx-raging-thunder {
+  border: 2px solid #a78bfa;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.42) 0%, rgba(56, 189, 248, 0.24) 62%, transparent 94%);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.92), 0 0 32px rgba(56, 189, 248, 0.65);
+  animation: paralysisSparkCrackle 0.28s steps(2, end) infinite;
+}
+
+.fx-bee-swarm {
+  border: 2px dotted rgba(250, 204, 21, 0.9);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.26) 0%, rgba(245, 158, 11, 0.14) 65%, transparent 95%);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.8);
+  animation: shieldHexPulse 0.6s ease-in-out infinite alternate;
+}
+
+.fx-ant-swarm {
+  border: 2px dotted rgba(148, 163, 184, 0.88);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(51, 65, 85, 0.32) 0%, rgba(15, 23, 42, 0.18) 65%, transparent 95%);
+  box-shadow: 0 0 16px rgba(100, 116, 139, 0.78);
+  animation: shieldHexPulse 0.65s ease-in-out infinite alternate;
+}
+
+/* 20. Phase 3 Stat Up / Stat Down / Item Buff Overlays */
+.fx-stat-up-offense,
+.fx-stat-up-defense,
+.fx-stat-up-speed,
+.fx-stat-down-generic,
+.fx-stat-down-defense,
+.fx-item-buff-sparkle {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.fx-stat-up-offense {
+  border: 2px solid rgba(251, 191, 36, 0.9);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.30) 0%, rgba(249, 115, 22, 0.16) 62%, transparent 96%);
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.85), inset 0 0 12px rgba(254, 240, 138, 0.55);
+  animation: statUpSurge 0.78s ease-out forwards;
+}
+
+.fx-stat-up-defense {
+  border: 2px solid rgba(52, 211, 153, 0.9);
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.28) 0%, rgba(34, 211, 238, 0.16) 62%, transparent 96%);
+  box-shadow: 0 0 20px rgba(52, 211, 153, 0.82), inset 0 0 12px rgba(167, 243, 208, 0.55);
+  animation: statUpSurge 0.78s ease-out forwards;
+}
+
+.fx-stat-up-speed {
+  border: 2px solid rgba(56, 189, 248, 0.92);
+  background: radial-gradient(circle, rgba(167, 243, 208, 0.30) 0%, rgba(56, 189, 248, 0.18) 62%, transparent 96%);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.85), inset 0 0 12px rgba(224, 242, 254, 0.6);
+  animation: statUpSurge 0.72s ease-out forwards;
+}
+
+.fx-stat-up-offense::after,
+.fx-stat-up-defense::after,
+.fx-stat-up-speed::after {
+  content: '▲▲';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: -2px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.95);
+  animation: statChevronUp 0.78s ease-out forwards;
+}
+
+.fx-stat-down-generic {
+  border: 2px solid rgba(168, 85, 247, 0.88);
+  background: radial-gradient(circle, rgba(147, 51, 234, 0.32) 0%, rgba(220, 38, 38, 0.16) 64%, transparent 96%);
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.8), inset 0 0 14px rgba(88, 28, 135, 0.68);
+  animation: statDownDrop 0.8s ease-out forwards;
+}
+
+.fx-stat-down-defense {
+  border: 2px dashed rgba(244, 63, 94, 0.92);
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.32) 0%, rgba(249, 115, 22, 0.16) 64%, transparent 96%);
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.85), inset 0 0 14px rgba(159, 18, 57, 0.68);
+  animation: statDownDrop 0.8s ease-out forwards;
+}
+
+.fx-stat-down-generic::after,
+.fx-stat-down-defense::after {
+  content: '▼▼';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: -2px;
+  color: rgba(254, 202, 202, 0.95);
+  text-shadow: 0 0 8px rgba(239, 68, 68, 0.95);
+  animation: statChevronDown 0.8s ease-out forwards;
+}
+
+.fx-item-buff-sparkle {
+  border: 2.2px solid rgba(250, 204, 21, 0.95);
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.36) 0%, rgba(192, 132, 252, 0.24) 62%, transparent 96%);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.9), 0 0 32px rgba(192, 132, 252, 0.65);
+  animation: statUpSurge 0.82s ease-out forwards;
+}
+
+.fx-item-buff-sparkle::after {
+  content: '✦ ✦';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: #fef08a;
+  text-shadow: 0 0 10px #c084fc;
+  animation: statChevronUp 0.82s ease-out forwards;
+}
+
+@keyframes statUpSurge {
+  0% { transform: scale(0.86) translateY(8px); opacity: 0.2; }
+  35% { transform: scale(1.05) translateY(0); opacity: 1; }
+  100% { transform: scale(1.1) translateY(-6px); opacity: 0; }
+}
+
+@keyframes statDownDrop {
+  0% { transform: scale(1.1) translateY(-8px); opacity: 0.2; }
+  35% { transform: scale(0.98) translateY(0); opacity: 1; }
+  100% { transform: scale(0.92) translateY(8px); opacity: 0; }
+}
+
+@keyframes statChevronUp {
+  0% { transform: translateY(14px) scale(0.8); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-18px) scale(1.15); opacity: 0; }
+}
+
+@keyframes statChevronDown {
+  0% { transform: translateY(-14px) scale(1.1); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(18px) scale(0.85); opacity: 0; }
+}
+
 /* ----------------------------------------------------------------------------
  * 5. IMPACT & SCREEN POLISH ANIMATIONS
  * ---------------------------------------------------------------------------- */

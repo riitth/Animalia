@@ -7,6 +7,7 @@
  */
 
 import heroesData from '../data/heroes.json';
+import enemiesData from '../data/enemies.json';
 import stagesData from '../data/stages.json';
 import {
   DUNGEON_LIST,
@@ -32,13 +33,14 @@ import { showToast } from './toast';
 
 type AdminDungeonSubTab = 'global' | 'floors';
 
-interface HeroLite {
+interface CombatantUnitLite {
   id: string;
   name: string;
   rarity: string;
   element: string;
   role?: string;
   defaultSkills?: string[];
+  source: 'hero' | 'enemy';
 }
 
 interface StageLite {
@@ -48,12 +50,28 @@ interface StageLite {
   name: string;
 }
 
-const ALL_HEROES: HeroLite[] = (heroesData.heroes as HeroLite[]) || [];
+const ALL_HEROES: CombatantUnitLite[] = ((heroesData.heroes as Array<Omit<CombatantUnitLite, 'source'>>) || []).map(h => ({
+  ...h,
+  source: 'hero' as const,
+}));
+const ALL_ENEMIES: CombatantUnitLite[] = ((enemiesData.enemies as Array<Omit<CombatantUnitLite, 'source'>>) || []).map(e => ({
+  ...e,
+  source: 'enemy' as const,
+}));
+const ALL_COMBATANT_UNITS: CombatantUnitLite[] = [...ALL_ENEMIES, ...ALL_HEROES];
+const COMBATANT_UNIT_MAP = new Map<string, CombatantUnitLite>(ALL_COMBATANT_UNITS.map(u => [u.id, u]));
 const ALL_STAGES: StageLite[] = (stagesData.stages as StageLite[]) || [];
 
 function getDefaultSkillsForHero(heroId: string): string[] {
-  const h = ALL_HEROES.find(x => x.id === heroId);
-  return h?.defaultSkills?.length ? [...h.defaultSkills] : ['martial_s', 'martial_m1'];
+  const u = COMBATANT_UNIT_MAP.get(heroId);
+  return u?.defaultSkills?.length ? [...u.defaultSkills] : ['martial_s', 'martial_m1'];
+}
+
+function formatUnitDisplayLabel(unitId: string): string {
+  const u = COMBATANT_UNIT_MAP.get(unitId);
+  if (!u) return `❓ ${unitId}`;
+  const kindIco = u.source === 'enemy' ? '👾' : '🐾';
+  return `${kindIco} [${u.rarity}] ${u.name} (${u.element}) • ${u.id}`;
 }
 
 let activeSubTab: AdminDungeonSubTab = 'global';
@@ -72,13 +90,6 @@ function escapeAttr(val: string): string {
     .replace(/"/g, '&quot;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-}
-
-function getHeroOptionsHtml(selectedId: string): string {
-  return ALL_HEROES.map(
-    h =>
-      `<option value="${h.id}" ${h.id === selectedId ? 'selected' : ''}>[${h.rarity}] ${h.name} (${h.element})</option>`
-  ).join('');
 }
 
 function getStageOptionsHtml(selectedStageId: string): string {
@@ -435,9 +446,19 @@ function renderFloorsSubTabHtml(cfg: DungeonAdminConfig): string {
       <div class="adm-dng-enemy-row" data-en-idx="${idx}">
         <div class="adm-dng-enemy-top">
           <span class="adm-dng-en-num">#${idx + 1}</span>
-          <select class="adm-dng-en-hero" data-en-field="heroId">
-            ${getHeroOptionsHtml(en.heroId)}
-          </select>
+          <div class="adm-ac-wrap" data-ac-idx="${idx}">
+            <input type="hidden" data-en-field="heroId" value="${escapeAttr(en.heroId)}" />
+            <input
+              type="text"
+              class="adm-ac-input"
+              value="${escapeAttr(formatUnitDisplayLabel(en.heroId))}"
+              placeholder="พิมพ์ชื่อศัตรู / ID / ธาตุ เพื่อค้นหา..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span class="adm-ac-caret" aria-hidden="true">▾</span>
+            <div class="adm-ac-dropdown" hidden></div>
+          </div>
           ${(activeFloor?.enemies.length || 0) > 1 ? `<button type="button" class="btn btn-xs btn-outline-danger btn-dng-remove-enemy" data-en-idx="${idx}" title="ลบศัตรูตัวนี้">✕</button>` : ''}
         </div>
         <div class="adm-dng-enemy-nums">
@@ -645,7 +666,7 @@ function collectActiveFloorFromDom(root: HTMLElement, curFloor: DungeonFloorDefi
 
   const enemies: StageEnemyConfig[] = [];
   root.querySelectorAll<HTMLElement>('.adm-dng-enemy-row').forEach((rowEl, idx) => {
-    const heroId = rowEl.querySelector<HTMLSelectElement>('[data-en-field="heroId"]')?.value || 'wolf';
+    const heroId = rowEl.querySelector<HTMLInputElement | HTMLSelectElement>('[data-en-field="heroId"]')?.value || 'wolf';
     const level = Math.max(1, Math.min(99, Number(rowEl.querySelector<HTMLInputElement>('[data-en-field="level"]')?.value || 20)));
     const stars = Math.max(1, Math.min(5, Number(rowEl.querySelector<HTMLInputElement>('[data-en-field="stars"]')?.value || 3)));
     const row = (rowEl.querySelector<HTMLSelectElement>('[data-en-field="row"]')?.value || 'front') as 'front' | 'mid' | 'back';
@@ -864,6 +885,128 @@ function createClonedNewFloor(dungeonId: DungeonId, mode: '2v2' | '3v3'): Dungeo
 }
 
 export function bindAdminDungeonPanelEvents(root: HTMLElement, onStateChange: () => void): void {
+  // Bind Autocomplete Enemy Pickers (ดึงตัวละครที่ใช้งานอยู่ในด่านปัจจุบันขึ้นมาก่อน + พิมพ์ค้นหาได้ทันที)
+  const currentFloorEnemyIds = new Set<string>(
+    (selectedFloorId ? dungeonManager.getFloor(selectedDungeonId, selectedFloorId)?.enemies || [] : []).map(
+      e => e.heroId
+    )
+  );
+  // รวมตัวที่เลือกอยู่ปัจจุบันใน DOM ด้วย
+  root.querySelectorAll<HTMLInputElement>('[data-en-field="heroId"]').forEach(hid => {
+    if (hid.value) currentFloorEnemyIds.add(hid.value);
+  });
+
+  root.querySelectorAll<HTMLElement>('.adm-ac-wrap').forEach(wrap => {
+    const hiddenEl = wrap.querySelector<HTMLInputElement>('[data-en-field="heroId"]');
+    const inputEl = wrap.querySelector<HTMLInputElement>('.adm-ac-input');
+    const dropdownEl = wrap.querySelector<HTMLElement>('.adm-ac-dropdown');
+    if (!hiddenEl || !inputEl || !dropdownEl) return;
+
+    const renderOptions = (queryRaw: string) => {
+      const q = queryRaw.trim().toLowerCase();
+      const activeId = hiddenEl.value;
+
+      const matches = ALL_COMBATANT_UNITS.filter(u => {
+        if (!q) return true;
+        const kindTxt = u.source === 'enemy' ? 'มอนสเตอร์ enemy boss' : 'ฮีโร่ hero สัตว์เลี้ยง';
+        return (
+          u.name.toLowerCase().includes(q) ||
+          u.id.toLowerCase().includes(q) ||
+          u.element.toLowerCase().includes(q) ||
+          u.rarity.toLowerCase() === q ||
+          kindTxt.includes(q)
+        );
+      });
+
+      // เรียงลำดับ: ตัวที่เลือกอยู่ในช่องนี้ก่อน -> ตัวอื่นที่ใช้อยู่ในด่านนี้ -> มอนสเตอร์ -> ฮีโร่
+      matches.sort((a, b) => {
+        const aExact = a.id === activeId ? 0 : currentFloorEnemyIds.has(a.id) ? 1 : a.source === 'enemy' ? 2 : 3;
+        const bExact = b.id === activeId ? 0 : currentFloorEnemyIds.has(b.id) ? 1 : b.source === 'enemy' ? 2 : 3;
+        if (aExact !== bExact) return aExact - bExact;
+        return a.name.localeCompare(b.name, 'th');
+      });
+
+      const shown = matches.slice(0, 60);
+      if (shown.length === 0) {
+        dropdownEl.innerHTML = `<div class="adm-ac-empty">ไม่พบตัวละครที่ตรงกับ "${escapeAttr(queryRaw)}"</div>`;
+        return;
+      }
+
+      dropdownEl.innerHTML = shown
+        .map(u => {
+          const isCurrentInSlot = u.id === activeId;
+          const isInFloor = currentFloorEnemyIds.has(u.id);
+          const kindIco = u.source === 'enemy' ? '👾' : '🐾';
+          const badge = isCurrentInSlot
+            ? '<span class="adm-ac-tag is-cur">✓ ตัวปัจจุบัน</span>'
+            : isInFloor
+            ? '<span class="adm-ac-tag is-floor">⭐ ใช้อยู่ในด่านนี้</span>'
+            : `<span class="adm-ac-tag is-kind">${u.source === 'enemy' ? 'มอนสเตอร์' : 'ฮีโร่'}</span>`;
+          return `
+            <button type="button" class="adm-ac-opt${isCurrentInSlot ? ' is-selected' : ''}" data-unit-id="${escapeAttr(u.id)}">
+              <span class="adm-ac-opt-main">${kindIco} <strong>[${u.rarity}] ${u.name}</strong> <small>(${u.element} • ${u.id})</small></span>
+              ${badge}
+            </button>
+          `;
+        })
+        .join('');
+
+      dropdownEl.querySelectorAll<HTMLButtonElement>('.adm-ac-opt').forEach(optBtn => {
+        optBtn.addEventListener('mousedown', e => {
+          e.preventDefault(); // กัน blur ก่อนเลือก
+          const chosenId = optBtn.dataset.unitId || '';
+          if (!chosenId) return;
+          hiddenEl.value = chosenId;
+          currentFloorEnemyIds.add(chosenId);
+          inputEl.value = formatUnitDisplayLabel(chosenId);
+          dropdownEl.hidden = true;
+          audioManager.playSfx('sfx_ui_click');
+        });
+      });
+    };
+
+    inputEl.addEventListener('focus', () => {
+      // เปิดรายการโดยแสดงตัวที่ใช้อยู่ในด่านขึ้นมาก่อนทันที และไฮไลต์ข้อความเดิมให้พิมพ์ทับได้เลย
+      renderOptions('');
+      dropdownEl.hidden = false;
+      inputEl.select();
+    });
+
+    inputEl.addEventListener('input', () => {
+      renderOptions(inputEl.value);
+      dropdownEl.hidden = false;
+    });
+
+    inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        inputEl.value = formatUnitDisplayLabel(hiddenEl.value);
+        dropdownEl.hidden = true;
+        inputEl.blur();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const firstOpt = dropdownEl.querySelector<HTMLButtonElement>('.adm-ac-opt');
+        if (firstOpt) {
+          const chosenId = firstOpt.dataset.unitId || '';
+          if (chosenId) {
+            hiddenEl.value = chosenId;
+            currentFloorEnemyIds.add(chosenId);
+            inputEl.value = formatUnitDisplayLabel(chosenId);
+          }
+        } else {
+          inputEl.value = formatUnitDisplayLabel(hiddenEl.value);
+        }
+        dropdownEl.hidden = true;
+      }
+    });
+
+    inputEl.addEventListener('blur', () => {
+      setTimeout(() => {
+        inputEl.value = formatUnitDisplayLabel(hiddenEl.value);
+        dropdownEl.hidden = true;
+      }, 120);
+    });
+  });
+
   // Switch sub-tabs
   root.querySelectorAll<HTMLButtonElement>('[data-dng-subtab]').forEach(btn => {
     btn.addEventListener('click', () => {
