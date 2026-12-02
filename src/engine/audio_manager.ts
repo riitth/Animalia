@@ -32,6 +32,7 @@ export type BgmTrackId =
   | 'bgm_battle_ch9_void'
   | 'bgm_battle_ch10_nexus'
   | 'bgm_battle_boss'
+  | 'bgm_battle_final_boss'
   | 'bgm_battle_sandbox'
   | 'bgm_battle_pvp'
   | 'bgm_wand_ember_baton'
@@ -290,6 +291,12 @@ export const BGM_TRACK_METADATA: Readonly<Record<BgmTrackId, BgmTrackMeta>> = {
     title: 'ศึกตัดสินราชันอสูรบรรพกาล (Boss Battle)',
     subtitle: 'เพลงประจำด่านมินิบอสและบอสใหญ่ประจำบท',
     bpm: 160,
+  },
+  bgm_battle_final_boss: {
+    id: 'bgm_battle_final_boss',
+    title: 'ศึกตัดสินราชาแห่งสุญญากาศ (บอสสุดท้าย 10-10)',
+    subtitle: 'เพลงต่อสู้มหากาพย์ประจำด่าน 10-10 บัลลังก์ใจกลางสุญญากาศ (Final Boss)',
+    bpm: 168,
   },
   bgm_battle_sandbox: {
     id: 'bgm_battle_sandbox',
@@ -588,6 +595,16 @@ const BGM_SYNTH_PATTERNS: Record<BgmTrackId, SynthStepPattern> = {
     bassWave: 'sawtooth',
     percussionEverySteps: 1,
   },
+  // C Harmonic Minor — บอสสุดท้าย 10-10 ราชา Void มหากาพย์เร้าใจขั้นสุด
+  bgm_battle_final_boss: {
+    lead: [72, 75, 79, 80, 79, 75, 74, 71, 72, 79, 83, 84, 80, 79, 75, 74],
+    arp: [48, 51, 55, 60, 47, 50, 55, 59, 44, 48, 51, 56, 43, 47, 50, 55],
+    bass: [36, 36, 48, 36, 35, 35, 47, 35, 32, 32, 44, 32, 31, 31, 43, 35],
+    leadWave: 'sawtooth',
+    arpWave: 'square',
+    bassWave: 'sawtooth',
+    percussionEverySteps: 1,
+  },
   // G Mixolydian — ลานประลองจำลอง กระฉับกระเฉง
   bgm_battle_sandbox: {
     lead: [67, null, 71, 74, 72, null, 69, 72, 67, null, 65, 67, 71, null, 74, null],
@@ -741,6 +758,16 @@ export function resolveStageBgmTrack(context: StageBgmContext = {}): BgmTrackId 
     return 'bgm_battle_sandbox';
   }
   const stageId = context.stageId || '';
+  const normalizedStageId = stageId.toLowerCase();
+  const isFinalBoss10_10 =
+    normalizedStageId === 'stage_10_10' ||
+    normalizedStageId === 'ch10-10' ||
+    normalizedStageId === '10-10' ||
+    (context.chapter === 10 &&
+      (normalizedStageId.endsWith('_10') || normalizedStageId.endsWith('-10')));
+  if (isFinalBoss10_10) {
+    return 'bgm_battle_final_boss';
+  }
   const isBossStage =
     Boolean(context.isBoss) ||
     stageId.endsWith('_5') ||
@@ -1041,7 +1068,16 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     groupLabel: 'เพลงประกอบฉาก (BGM)',
     title: 'Battle: Guardian Boss',
     description: 'เพลงต่อสู้ศึกบอสประจำบทและด่านท้าทายระดับสูง',
-    keywords: ['boss', 'guardian', 'elite', 'final'],
+    keywords: ['boss', 'guardian', 'elite'],
+  },
+  {
+    id: 'bgm_battle_final_boss',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Final Boss (Stage 10-10)',
+    description: 'เพลงต่อสู้ศึกบอสสุดท้าย ด่าน 10-10 บัลลังก์ใจกลางสุญญากาศ (ราชา Void)',
+    keywords: ['bgm_battle_final_boss', 'final_boss', 'stage_10_10', '10_10', 'void_king', 'sovereign', 'final'],
   },
   {
     id: 'bgm_battle_sandbox',

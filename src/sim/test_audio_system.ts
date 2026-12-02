@@ -44,6 +44,7 @@ const EXHAUSTIVE_TRACK_CHECK: Record<BgmTrackId | SfxId, true> = {
   bgm_battle_ch9_void: true,
   bgm_battle_ch10_nexus: true,
   bgm_battle_boss: true,
+  bgm_battle_final_boss: true,
   bgm_battle_sandbox: true,
   bgm_battle_pvp: true,
   bgm_wand_ember_baton: true,
@@ -115,8 +116,8 @@ const EXHAUSTIVE_TRACK_CHECK: Record<BgmTrackId | SfxId, true> = {
 
 async function runAudioSystemTests(): Promise<void> {
   const allExpectedIds = Object.keys(EXHAUSTIVE_TRACK_CHECK) as Array<BgmTrackId | SfxId>;
-  assert.equal(allExpectedIds.length, 82, 'Expected 23 BGM + 59 SFX = 82 total audio track IDs');
-  assert.equal(ALL_AUDIO_SLOTS.length, 82, 'ALL_AUDIO_SLOTS must match 82 total tracks');
+  assert.equal(allExpectedIds.length, 90, 'Expected 31 BGM + 59 SFX = 90 total audio track IDs');
+  assert.equal(ALL_AUDIO_SLOTS.length, allExpectedIds.length, 'ALL_AUDIO_SLOTS must match all expected audio tracks');
 
   const seen = new Set<string>();
   for (const slot of ALL_AUDIO_SLOTS) {
@@ -154,6 +155,7 @@ async function runAudioSystemTests(): Promise<void> {
   assert.equal(resolveStageBgmTrack({ chapter: 8, stageId: 'stage_8_1' }), 'bgm_battle_ch8_frost');
   assert.equal(resolveStageBgmTrack({ chapter: 9, stageId: 'stage_9_1' }), 'bgm_battle_ch9_void');
   assert.equal(resolveStageBgmTrack({ chapter: 10, stageId: 'stage_10_1' }), 'bgm_battle_ch10_nexus');
+  assert.equal(resolveStageBgmTrack({ chapter: 10, stageId: 'stage_10_10', isBoss: true }), 'bgm_battle_final_boss');
 
   // Element & neutral branch SFX resolver checks (11 elements + 4 branches)
   assert.equal(resolveElementSkillSfx('fire'), 'sfx_skill_fire');

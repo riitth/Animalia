@@ -1684,7 +1684,22 @@ function renderApp() {
       lastRenderedCoreTab === 'admin' && activeAdminSubTab === 'audio_studio';
     const preserveExpeditionScroll = lastRenderedCoreTab === 'expedition' && state.currentTab === 'expedition';
     if (activeAdminSubTab !== 'audio_studio') {
-      audioManager.stopSfx({ exceptIds: ['sfx_ui_click', 'sfx_ui_modal'] });
+      // หยุดเสียงค้างเฉพาะตอนสลับหน้าจอ/เปลี่ยนแท็บเท่านั้น (ห้ามตัดเสียงระหว่าง re-render หน้าเดิม เช่น คราฟท์สำเร็จ ตีบวกสำเร็จ สลักมนตรา ย่อยสลาย)
+      if (!preserveSameTabScroll) {
+        audioManager.stopSfx({
+          exceptIds: [
+            'sfx_ui_click',
+            'sfx_ui_modal',
+            'sfx_craft_success',
+            'sfx_enhance_success',
+            'sfx_enhance_fail',
+            'sfx_enchant_cast',
+            'sfx_salvage_dismantle',
+            'sfx_upgrade_success',
+            'sfx_egg_hatch',
+          ],
+        });
+      }
       const bgmChapter =
         state.currentTab === 'campaign'
           ? getActiveCampaignChapter()
