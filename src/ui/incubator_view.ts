@@ -8,6 +8,7 @@ import { renderNatureBadgeHtml } from '../engine/pet_nature';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import { getAllHeroes, getAllElements, computeHeroStats } from '../engine/combat';
 import { getPetSpriteSet } from './pet_sprites';
+import { formatHeroSignatureDescription } from './heroes_view';
 import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
 
@@ -388,6 +389,9 @@ function showHatchResultModal(
               </div>
               <div class="hatched-ability-note">
                 <strong>🌟 ${heroMeta?.ability.name || 'ความสามารถเฉพาะตัว'}:</strong> ${heroMeta?.ability.description || ''}
+              </div>
+              <div class="hatched-signature-note">
+                <strong>🔥 ท่าไม้ตาย • ${heroMeta?.signatureName || 'ท่าไม้ตายประจำตัว'}:</strong> ${formatHeroSignatureDescription(heroMeta)}
               </div>
             `}
           </div>

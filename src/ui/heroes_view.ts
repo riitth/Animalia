@@ -32,7 +32,7 @@ import { ALL_ANIMAL_TRIBES, getTribeInfo, type AnimalTribe } from '../engine/pet
 import { renderNatureBadgeHtml } from '../engine/pet_nature';
 import { getBattleItemDef, renderBattleItemIconHtml } from '../engine/battle_items';
 import { openHeroHeldItemPickerModal, openTeamHeldItemsManagerModal } from './battle_item_modal';
-import { openTribeGuideModal, maybeAutoOpenTribeGuide } from './tribe_guide_modal';
+import { openTribeGuideModal } from './tribe_guide_modal';
 import {
   equipmentManager,
   computeHeroEquippedAccessoryStats,
@@ -3398,11 +3398,10 @@ function bindPetCollectionEvents(
     refreshGridOnly();
   });
 
-  // 7.3. คู่มือระบบเผ่า (เปิดดูซ้ำได้ตลอด + แสดงครั้งแรกอัตโนมัติ)
+  // 7.3. คู่มือระบบเผ่า (เปิดดูได้จากปุ่มคู่มือ ปิดการแสดงอัตโนมัติ)
   container.querySelector('#btn-open-tribe-guide')?.addEventListener('click', () => {
     openTribeGuideModal(true);
   });
-  maybeAutoOpenTribeGuide();
 
   // 8. Quick Status Filter
   const statusSelect = container.querySelector('#roster-filter-status') as HTMLSelectElement | null;

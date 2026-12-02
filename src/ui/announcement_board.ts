@@ -743,7 +743,16 @@ export function maybeOpenLoginAnnouncementPopup(opts: {
   onDataChanged: () => void;
 }): void {
   if (loginPopupShownInSession) return;
-  if (typeof document !== 'undefined' && document.getElementById(MODAL_ROOT_ID)) return;
+  if (typeof document !== 'undefined') {
+    if (document.getElementById(MODAL_ROOT_ID)) return;
+    // ไม่เปิดทับซ้อนหากมีตัวช่วยสอนเล่น (Spotlight Tour) หรือ Modal อื่นเปิดอยู่ (รอให้ปิดก่อนแล้วค่อยแสดง)
+    const hasBlockingOverlay = Boolean(
+      document.querySelector(
+        '#animalia-spotlight-tour-root, .modal-backdrop, .res-modal-backdrop, #feature-unlock-modal-overlay, #feature-guide-modal-overlay'
+      )
+    );
+    if (hasBlockingOverlay) return;
+  }
   const popups = getLoginPopupAnnouncements();
   if (popups.length === 0) return;
 

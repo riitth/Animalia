@@ -4356,6 +4356,22 @@ body.is-mobile-landscape .incubator-rates-strip {
   color: #92400e;
 }
 
+.hatched-info-col .hatched-signature-note {
+  margin-bottom: 0;
+  padding: 6px 9px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 3px solid #dc2626;
+  border-radius: 8px;
+  color: #7f1d1d;
+}
+
+.hatched-info-col .hatched-signature-note strong {
+  color: #991b1b;
+}
+
 .hatched-info-col .hatched-shards-box {
   margin-bottom: 0;
   padding: 8px 10px;

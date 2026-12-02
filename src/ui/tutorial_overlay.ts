@@ -246,10 +246,10 @@ export function maybeAutoStartTourForTab(tab: NavTab, onComplete?: () => void): 
 
   autoTriggerTimer = window.setTimeout(() => {
     autoTriggerTimer = null;
-    // ไม่รบกวนหากมีหน้าต่าง Modal หรือ Feature Unlock เปิดอยู่
+    // ไม่รบกวนหากมีหน้าต่าง Modal, บอร์ดประกาศ หรือ Feature Unlock เปิดอยู่
     const hasOpenModal = Boolean(
       document.querySelector(
-        '.modal-backdrop, .res-modal-backdrop, #feature-unlock-modal-overlay, #feature-guide-modal-overlay, #animalia-spotlight-tour-root'
+        '.modal-backdrop, .res-modal-backdrop, .nb-modal-backdrop, #animalia-notice-board-modal, #feature-unlock-modal-overlay, #feature-guide-modal-overlay, #animalia-spotlight-tour-root'
       )
     );
     if (hasOpenModal) return;

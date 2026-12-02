@@ -137,12 +137,8 @@ export function openTribeGuideModal(markAsSeen = true): void {
 }
 
 /**
- * แสดงบทแนะนำระบบเผ่าให้อัตโนมัติเพียงครั้งแรก (หากผู้เล่นยังไม่เคยเห็น)
+ * ปิดการแสดงบทแนะนำระบบเผ่าอัตโนมัติ (ผู้เล่นสามารถกดเปิดดูได้เองจากปุ่ม 📘 คู่มือ 7 เผ่า)
  */
 export function maybeAutoOpenTribeGuide(): void {
-  if (typeof document === 'undefined') return;
-  const save = saveManager.getData();
-  if (save.tutorialFlags?.tribeGuideSeen) return;
-  if (document.getElementById(TRIBE_GUIDE_OVERLAY_ID)) return;
-  openTribeGuideModal(true);
+  // Disabled auto-open per user preference
 }
