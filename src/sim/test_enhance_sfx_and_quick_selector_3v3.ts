@@ -172,9 +172,12 @@ const baseStageFields = {
   recommendedLevel: 10,
   recommendedPower: 1000,
   staminaCost: 5,
-  storyDialogue: '',
+  storyDialogue: { intro: '', victory: '' },
   nextStageId: null,
-  rewards: { gold: 100, exp: 50 },
+  rewards: {
+    firstClear: { gold: 100, exp: 50 },
+    repeatClear: { gold: 50, exp: 25 },
+  },
 };
 
 // Case A: 3v3 stage with [Fire (Enemy 1), Water (Enemy 2), Ice (Enemy 3)]
