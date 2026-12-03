@@ -12,6 +12,7 @@ import {
   saveManager,
   getLevelUpCost,
   getCumulativeLevelUpCost,
+  getHeroMaxLevel,
   STAR_UPGRADE_COSTS,
   MAX_HERO_LEVEL,
   MAX_HERO_STARS,
@@ -290,7 +291,7 @@ function getFilteredAndSortedHeroes(
     if (filterState.status === 'in_team') {
       if (hData.heroId !== mainId && hData.heroId !== backupId) return false;
     } else if (filterState.status === 'can_level') {
-      if (hData.level >= MAX_HERO_LEVEL) return false;
+      if (hData.level >= getHeroMaxLevel(hData.rebirthCount || 0)) return false;
       const cost = getLevelUpCost(hData.level);
       if (save.inventory.food < cost.food || save.inventory.gold < cost.gold) return false;
     } else if (filterState.status === 'can_star') {
@@ -323,8 +324,8 @@ function getFilteredAndSortedHeroes(
     const bMeta = HERO_MAP.get(b.heroId)!;
     const aAccStats = computeHeroEquippedAccessoryStats(a.heroId, save);
     const bAccStats = computeHeroEquippedAccessoryStats(b.heroId, save);
-    const aStats = computeHeroStats(a.heroId, a.level, a.stars, true, aAccStats);
-    const bStats = computeHeroStats(b.heroId, b.level, b.stars, true, bAccStats);
+    const aStats = computeHeroStats(a.heroId, a.level, a.stars, true, aAccStats, a.rebirthCount || 0);
+    const bStats = computeHeroStats(b.heroId, b.level, b.stars, true, bAccStats, b.rebirthCount || 0);
 
     let cmp = 0;
     switch (filterState.sortBy) {
@@ -616,7 +617,7 @@ function renderPetDetailViewHtml(
 
   const el = ELEMENT_MAP.get(heroMeta.element);
   const accStats = computeHeroEquippedAccessoryStats(heroId, save);
-  const stats = computeHeroStats(heroId, heroData.level, heroData.stars, true, accStats);
+  const stats = computeHeroStats(heroId, heroData.level, heroData.stars, true, accStats, heroData.rebirthCount || 0);
   const bp = computeHeroBattlePower(stats);
   const isMain = heroId === mainId;
   const isBackup = heroId === backupId;
@@ -749,7 +750,8 @@ function renderPetDetailActiveTabHtml(
               <div class="poh-top-row">
                 <div class="poh-name-group">
                   <h2 class="poh-name">${heroMeta.name}</h2>
-                  <span class="poh-level">Lv.<strong>${heroData.level}</strong>/${MAX_HERO_LEVEL}</span>
+                  ${(heroData.rebirthCount || 0) > 0 ? `<span class="pet-rebirth-badge" title="จุติขั้น ${heroData.rebirthCount} — สเตตัสฐานสูงขึ้นถาวร">🔥 ✦${heroData.rebirthCount}</span>` : ''}
+                  <span class="poh-level">Lv.<strong>${heroData.level}</strong>/${getHeroMaxLevel(heroData.rebirthCount || 0)}</span>
                   <span class="roster-stars-badge">${'★'.repeat(heroData.stars)}${'☆'.repeat(MAX_HERO_STARS - heroData.stars)}</span>
                 </div>
                 <div class="pet-preview-bp-badge is-overview-bp" title="พลังรบรวม (Battle Power)">
@@ -902,14 +904,15 @@ function renderPetDetailActiveTabHtml(
     }
 
     case 'growth': {
-      const isMaxLevel = heroData.level >= MAX_HERO_LEVEL;
+      const maxHeroLv = getHeroMaxLevel(heroData.rebirthCount || 0);
+      const isMaxLevel = heroData.level >= maxHeroLv;
       const levelCost = !isMaxLevel ? getLevelUpCost(heroData.level) : null;
       const canLevelUp = levelCost
         ? save.inventory.food >= levelCost.food && save.inventory.gold >= levelCost.gold
         : false;
 
       const accStats = computeHeroEquippedAccessoryStats(heroId, save);
-      const nextLevelStats = !isMaxLevel ? computeHeroStats(heroId, heroData.level + 1, heroData.stars, true, accStats) : null;
+      const nextLevelStats = !isMaxLevel ? computeHeroStats(heroId, heroData.level + 1, heroData.stars, true, accStats, heroData.rebirthCount || 0) : null;
       const currentBp = computeHeroBattlePower(stats);
       const nextLevelBp = nextLevelStats ? computeHeroBattlePower(nextLevelStats) : null;
 
@@ -919,7 +922,7 @@ function renderPetDetailActiveTabHtml(
       const currentShards = save.inventory.shards[heroId] || 0;
       const canStarUp = starCost ? currentShards >= starCost : false;
 
-      const nextStarStats = !isMaxStars ? computeHeroStats(heroId, heroData.level, nextStar, true, accStats) : null;
+      const nextStarStats = !isMaxStars ? computeHeroStats(heroId, heroData.level, nextStar, true, accStats, heroData.rebirthCount || 0) : null;
       const nextStarBp = nextStarStats ? computeHeroBattlePower(nextStarStats) : null;
       const nextStarBonusPct = nextStar === 2 ? 8 : nextStar === 3 ? 10 : nextStar === 4 ? 14 : 18;
       const nextStarTotalPct = nextStar === 2 ? 8 : nextStar === 3 ? 18 : nextStar === 4 ? 32 : 50;
@@ -938,12 +941,12 @@ function renderPetDetailActiveTabHtml(
               <span class="growth-title">${renderResourceIconHtml('food', '🍖')} เพิ่มเลเวลสัตว์เลี้ยง</span>
               <div class="glc-head-right">
                 ${!isMaxLevel ? `<span class="glc-bp-pill" title="พลังรบเพิ่มจาก ${currentBp.toLocaleString()} เป็น ${nextLevelBp!.toLocaleString()}">⚡ BP +${(nextLevelBp! - currentBp).toLocaleString()}</span>` : ''}
-                <span class="growth-badge">Lv.${heroData.level} / ${MAX_HERO_LEVEL}</span>
+                <span class="growth-badge">Lv.${heroData.level} / ${maxHeroLv}</span>
               </div>
             </div>
 
             ${isMaxLevel
-              ? `<div class="growth-max-badge is-compact">✨ เลเวลสูงสุดแล้ว (Lv.${MAX_HERO_LEVEL})</div>`
+              ? `<div class="growth-max-badge is-compact">✨ เลเวลสูงสุดแล้ว (Lv.${maxHeroLv})</div>`
               : `
                 <div class="glc-stats-strip" title="ค่าสเตตัสที่จะเพิ่มขึ้นเมื่ออัปเป็น Lv.${heroData.level + 1}">
                   <div class="glc-stat-cell">
@@ -1914,7 +1917,7 @@ function renderHeroesGridHtml(
         if (!heroMeta) return '';
         const el = ELEMENT_MAP.get(heroMeta.element);
         const accStats = computeHeroEquippedAccessoryStats(hData.heroId, save);
-        const stats = computeHeroStats(hData.heroId, hData.level, hData.stars, true, accStats);
+        const stats = computeHeroStats(hData.heroId, hData.level, hData.stars, true, accStats, hData.rebirthCount || 0);
         const bp = computeHeroBattlePower(stats);
         const sizeInfo = getSizeInfo((heroMeta as any).size);
         const tribeInfo = getTribeInfo((heroMeta as any).tribe);
@@ -1922,7 +1925,7 @@ function renderHeroesGridHtml(
         const isBackup = hData.heroId === backupId;
         const isSelected = petViewState.selectedHeroId === hData.heroId;
 
-        const levelCost = hData.level < MAX_HERO_LEVEL ? getLevelUpCost(hData.level) : null;
+        const levelCost = hData.level < getHeroMaxLevel(hData.rebirthCount || 0) ? getLevelUpCost(hData.level) : null;
         const canLevelUp = levelCost
           ? save.inventory.food >= levelCost.food && save.inventory.gold >= levelCost.gold
           : false;
@@ -1997,7 +2000,7 @@ function renderTeamHeroMini(heroId: string, roleLabel: string): string {
     `;
   }
   const el = ELEMENT_MAP.get(heroMeta.element);
-  const stats = computeHeroStats(heroId, heroData.level, heroData.stars);
+  const stats = computeHeroStats(heroId, heroData.level, heroData.stars, true, undefined, heroData.rebirthCount || 0);
   const bp = computeHeroBattlePower(stats);
   const spriteSet = getPetSpriteSet(heroId);
 
@@ -2754,7 +2757,7 @@ function bindPetDetailEvents(
       const heroData = save.ownedHeroes[heroId];
       if (!heroMeta || !heroData) return;
 
-      if (heroData.level >= MAX_HERO_LEVEL) {
+      if (heroData.level >= getHeroMaxLevel(heroData.rebirthCount || 0)) {
         showToast('✨ สัตว์เลี้ยงตัวนี้เลเวลสูงสุดแล้ว', 'info');
         return;
       }
@@ -2897,8 +2900,8 @@ function bindPetDetailEvents(
       }
 
       const accStats = computeHeroEquippedAccessoryStats(heroId, save);
-      const currentStats = computeHeroStats(heroId, heroData.level, heroData.stars, true, accStats);
-      const nextStats = computeHeroStats(heroId, heroData.level, nextStar, true, accStats);
+      const currentStats = computeHeroStats(heroId, heroData.level, heroData.stars, true, accStats, heroData.rebirthCount || 0);
+      const nextStats = computeHeroStats(heroId, heroData.level, nextStar, true, accStats, heroData.rebirthCount || 0);
 
       openGrowthConfirmModal(container, {
         type: 'star',

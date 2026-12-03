@@ -15,6 +15,7 @@ export type ResearchItemId =
   | 'cert_nature_deep'
   | 'cert_expedition'
   | 'cert_genetic_potential'
+  | 'cert_rebirth'
   | 'ins_failure_shield'
   | 'ins_curriculum_boost';
 
@@ -106,6 +107,23 @@ export const RESEARCH_ITEMS: Record<ResearchItemId, ResearchItemDef> = {
     minShopRank: 2,
     badge: 'ระดับสูง',
     accentColor: '#8b5cf6',
+  },
+  cert_rebirth: {
+    id: 'cert_rebirth',
+    name: 'ใบรับรองการวิจัยการกำเนิดใหม่',
+    shortName: 'ใบวิจัยกำเนิดใหม่',
+    icon: '🔥',
+    kind: 'certificate',
+    description: 'เอกสารสิทธิ์ชั้นสูงสำหรับโหมดวิจัยการกำเนิดใหม่ (จุติ) เพื่อปลุกพลังสัตว์เลี้ยง Lv.50 + ดาวตามขั้น (★1→★5) ให้เกิดใหม่ที่ Lv.1 ด้วยค่าสเตตัสเริ่มต้นสูงขึ้นมหาศาล และจุติครบขั้น 5 ปลดเพดานเลเวลเป็น Lv.100 (สำเร็จ 100%)',
+    effectText: 'ใช้จุติสัตว์เลี้ยงในห้องวิจัย (✦1–✦5 • ขั้น 5 ปลด Lv.100)',
+    shopTab: 'supply',
+    currency: 'gold',
+    price: 25000,
+    limitPeriod: 'weekly',
+    baseLimit: 2,
+    minShopRank: 1,
+    badge: 'จุติ Lv.50',
+    accentColor: '#d97706',
   },
   ins_failure_shield: {
     id: 'ins_failure_shield',

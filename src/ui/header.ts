@@ -5,7 +5,7 @@
 import {
   saveManager,
   getLevelUpCost,
-  MAX_HERO_LEVEL,
+  getHeroMaxLevel,
   MAX_HERO_STARS,
   STAR_UPGRADE_COSTS,
 } from '../engine/save_manager';
@@ -367,7 +367,7 @@ function getHeroUpgradeAlertInfo(): {
   for (const hero of Object.values(save.ownedHeroes || {})) {
     let canLv = false;
     let canStar = false;
-    if (hero.level < MAX_HERO_LEVEL) {
+    if (hero.level < getHeroMaxLevel(hero.rebirthCount || 0)) {
       const cost = getLevelUpCost(hero.level);
       if ((inv.food || 0) >= cost.food && (inv.gold || 0) >= cost.gold) {
         canLv = true;

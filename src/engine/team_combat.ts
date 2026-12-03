@@ -43,6 +43,7 @@ import {
   BATTLE_STANCE_CONFIG,
   buildSmartSkillReasonTag,
   rollWeightedSkillSlot,
+  pickForcedWeightedSkillSlot,
   getPetNatureDef,
   tryTriggerBattleHeldItem,
   applyShieldedDirectDamage,
@@ -461,9 +462,10 @@ export function createTeamFighter(
   accessoryStats?: AccessoryStats | null,
   natureId?: PetNatureId | null,
   natureLevel = 1,
-  abilityLevel = 0
+  abilityLevel = 0,
+  rebirthCount = 0
 ): TeamFighterState {
-  const baseF = createFighter(heroId, customSkills, level, stars, accessoryStats, natureId, natureLevel, abilityLevel);
+  const baseF = createFighter(heroId, customSkills, level, stars, accessoryStats, natureId, natureLevel, abilityLevel, rebirthCount);
   const heroMeta = HERO_MAP.get(heroId);
 
   // กำหนดตำแหน่งเริ่มต้น หากผู้เล่นไม่ได้ระบุ ให้เลือกตาม preferredRow
@@ -1170,8 +1172,11 @@ export class TeamBattleSession {
       teamANatures: options.teamANatures,
       teamANatureLevels: options.teamANatureLevels,
       teamAAbilityLevels: options.teamAAbilityLevels,
+      teamARebirths: options.teamARebirths ?? [],
+      teamBRebirths: options.teamBRebirths ?? [],
       playerProfileCombatBonuses: options.playerProfileCombatBonuses,
       teamBNatures: options.teamBNatures,
+      teamBAlwaysCastSkill: options.teamBAlwaysCastSkill ?? [],
       teamAHeldItems: options.teamAHeldItems,
       teamAWandState: options.teamAWandState,
       teamBWandState: options.teamBWandState,
@@ -1198,7 +1203,8 @@ export class TeamBattleSession {
           this.options.accessoryStatsA?.[idx],
           this.options.teamANatures?.[idx],
           this.options.teamANatureLevels?.[idx] ?? 1,
-          this.options.teamAAbilityLevels?.[idx] ?? 0
+          this.options.teamAAbilityLevels?.[idx] ?? 0,
+          this.options.teamARebirths?.[idx] ?? 0
         );
         applyPlayerProfileCombatBonusesToFighter(tf, this.options.playerProfileCombatBonuses);
         tf.heldItemId = this.options.teamAHeldItems?.[idx] ?? null;
@@ -1210,8 +1216,8 @@ export class TeamBattleSession {
     this.squadB = {
       side: 'B',
       autoCastSignature: true,
-      fighters: teamBHeroIds.map((id, idx) =>
-        createTeamFighter(
+      fighters: teamBHeroIds.map((id, idx) => {
+        const tf = createTeamFighter(
           id,
           'B',
           idx,
@@ -1220,9 +1226,16 @@ export class TeamBattleSession {
           this.options.teamBLevels?.[idx] ?? 1,
           this.options.teamBStars?.[idx] ?? 1,
           this.options.accessoryStatsB?.[idx],
-          this.options.teamBNatures?.[idx]
-        )
-      ),
+          this.options.teamBNatures?.[idx],
+          1,
+          0,
+          this.options.teamBRebirths?.[idx] ?? 0
+        );
+        if (this.options.teamBAlwaysCastSkill?.[idx]) {
+          tf.alwaysCastSkill = true;
+        }
+        return tf;
+      }),
     };
 
     if (this.options.enableTribeResonance) {
@@ -2098,6 +2111,25 @@ export class TeamBattleSession {
         eligibleSkills.push({ sk, spCost });
       }
 
+      // บอสโหมดเนื้อเรื่อง: หาก SP ไม่พอสกิลใดเลย ยังคงสุ่มใช้สกิลที่ติดตั้งไว้ (จ่ายเท่าที่มี) เพื่อไม่ให้ตีปกติ
+      if (f.alwaysCastSkill && eligibleSkills.length === 0) {
+        for (const slotId of f.skillSlots) {
+          const sk = SKILL_MAP.get(slotId);
+          if (!sk) continue;
+          if (sk.id === 'secret_l' && hasStatus(f, 'shadow_clone')) continue;
+          if ((sk.id === 'defense_s' || sk.id === 'defense_m1' || sk.id === 'defense_l') && hasActiveExclusiveShield(f)) continue;
+          if (sk.damageMult === 0 && sk.effects.every((e: any) => e.type === 'shield') && hasActiveExclusiveShield(f)) continue;
+          eligibleSkills.push({ sk, spCost: Math.min(f.sp, getSkillSpCost(sk.tier, sk.id)) });
+        }
+        if (eligibleSkills.length === 0) {
+          for (const slotId of f.skillSlots) {
+            const sk = SKILL_MAP.get(slotId);
+            if (!sk) continue;
+            eligibleSkills.push({ sk, spCost: Math.min(f.sp, getSkillSpCost(sk.tier, sk.id)) });
+          }
+        }
+      }
+
       const maxAffordableDamageMult = eligibleSkills.reduce(
         (mx, item) => Math.max(mx, item.sk.damageMult ?? 0),
         0
@@ -2220,7 +2252,9 @@ export class TeamBattleSession {
         });
       }
 
-      const chosen = rollWeightedSkillSlot(candidates);
+      const chosen = f.alwaysCastSkill
+        ? pickForcedWeightedSkillSlot(candidates)
+        : rollWeightedSkillSlot(candidates);
       if (chosen) {
         f.sp -= chosen.spCost;
         runWithSelfBuffProtection(

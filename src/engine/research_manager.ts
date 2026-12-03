@@ -14,6 +14,8 @@ import heroesData from '../data/heroes.json' with { type: 'json' };
 import skillsData from '../data/skills.json' with { type: 'json' };
 import {
   saveManager,
+  MAX_HERO_LEVEL,
+  MAX_HERO_REBIRTH,
   type ActiveResearchSlot,
   type PendingNatureResearchResult,
   type ResearchProgressData,
@@ -39,7 +41,26 @@ export type PetResearchTrackMode =
   | 'nature_reroll'
   | 'nature_deep'
   | 'expedition_mastery'
-  | 'ability_potential';
+  | 'ability_potential'
+  | 'rebirth';
+
+/** ค่าใช้จ่าย เงื่อนไขดาว และระยะเวลาวิจัยการกำเนิดใหม่ (จุติ) 5 ขั้น 0->1..4->5 (ขั้น 5 ปลดเพดาน Lv.100) */
+export const REBIRTH_TIER_CONFIG: Readonly<Record<number, {
+  targetRebirth: number;
+  requiredStars: number;
+  certCost: number;
+  goldCost: number;
+  durationHours: number;
+  lv1Mult: number;
+  lv50BonusPct: number;
+  unlocksLv100?: boolean;
+}>> = {
+  0: { targetRebirth: 1, requiredStars: 1, certCost: 1, goldCost: 50000, durationHours: 12, lv1Mult: 1.35, lv50BonusPct: 15 },
+  1: { targetRebirth: 2, requiredStars: 2, certCost: 2, goldCost: 100000, durationHours: 16, lv1Mult: 1.55, lv50BonusPct: 30 },
+  2: { targetRebirth: 3, requiredStars: 3, certCost: 3, goldCost: 150000, durationHours: 20, lv1Mult: 1.75, lv50BonusPct: 45 },
+  3: { targetRebirth: 4, requiredStars: 4, certCost: 4, goldCost: 220000, durationHours: 24, lv1Mult: 1.95, lv50BonusPct: 60 },
+  4: { targetRebirth: 5, requiredStars: 5, certCost: 5, goldCost: 300000, durationHours: 30, lv1Mult: 2.15, lv50BonusPct: 75, unlocksLv100: true },
+};
 
 export interface PetResearchOddsPreview {
   mode: PetResearchTrackMode;
@@ -47,8 +68,11 @@ export interface PetResearchOddsPreview {
   maxLevel: number;
   minFloorLevel: number;
   canStart: boolean;
+  blockedReason?: string;
   durationHours: number;
   requiredItemId: ResearchItemId;
+  certCost: number;
+  goldCost: number;
   dustCost: number;
   baseSuccessPct: number;
   boostPct: number;
@@ -126,6 +150,16 @@ export const PET_RESEARCH_TRACK_CONFIG: Record<
     dustCost: 0,
     minFloorLevel: 0,
     maxLevel: 5,
+  },
+  rebirth: {
+    label: 'วิจัยการกำเนิดใหม่ (จุติ)',
+    shortLabel: 'กำเนิดใหม่',
+    icon: '🔥',
+    durationHours: 12,
+    requiredItemId: 'cert_rebirth',
+    dustCost: 0,
+    minFloorLevel: 0,
+    maxLevel: MAX_HERO_REBIRTH,
   },
 };
 
@@ -737,6 +771,50 @@ export class ResearchManager {
     opts: { useFailureShield?: boolean; useCurriculumBoost?: boolean } = {}
   ): PetResearchOddsPreview {
     const cfg = PET_RESEARCH_TRACK_CONFIG[mode];
+
+    if (mode === 'rebirth') {
+      const currentRebirth = saveManager.getHeroRebirthCount(targetHeroId);
+      const heroData = saveManager.getData().ownedHeroes[targetHeroId];
+      const heroLv = heroData?.level || 1;
+      const heroStars = heroData?.stars || 1;
+      const tierCfg = REBIRTH_TIER_CONFIG[currentRebirth];
+      const isMaxed = currentRebirth >= cfg.maxLevel || !tierCfg;
+      const meetsLevel = heroLv >= MAX_HERO_LEVEL;
+      const reqStars = tierCfg?.requiredStars ?? 5;
+      const meetsStars = heroStars >= reqStars;
+      const canStart = !isMaxed && meetsLevel && meetsStars;
+      const blockedReason = isMaxed
+        ? `จุติครบขั้นสูงสุด ✦${cfg.maxLevel} (ปลดเพดาน Lv.100 แล้ว)`
+        : !meetsLevel && !meetsStars
+          ? `ต้อง Lv.${MAX_HERO_LEVEL} และ ★${reqStars} ก่อน (ปัจจุบัน Lv.${heroLv} • ★${heroStars})`
+          : !meetsLevel
+            ? `ต้องอัปเลเวลถึง Lv.${MAX_HERO_LEVEL} ก่อน (ปัจจุบัน Lv.${heroLv})`
+            : !meetsStars
+              ? `ต้องปลุกพลังดาวถึง ★${reqStars} ก่อน (ปัจจุบัน ★${heroStars})`
+              : undefined;
+      return {
+        mode,
+        currentLevel: currentRebirth,
+        maxLevel: cfg.maxLevel,
+        minFloorLevel: 0,
+        canStart,
+        blockedReason,
+        durationHours: tierCfg?.durationHours ?? 30,
+        requiredItemId: cfg.requiredItemId,
+        certCost: tierCfg?.certCost ?? 1,
+        goldCost: tierCfg?.goldCost ?? 50000,
+        dustCost: 0,
+        baseSuccessPct: 100,
+        boostPct: 0,
+        mentorBonusPct: 0,
+        finalSuccessPct: canStart ? 100 : 0,
+        stayPct: 0,
+        downgradePct: 0,
+        shieldProtectPct: 0,
+        canDowngrade: false,
+      };
+    }
+
     const currentLevel =
       mode === 'nature_deep'
         ? saveManager.getHeroNatureLevel(targetHeroId)
@@ -780,6 +858,8 @@ export class ResearchManager {
       canStart,
       durationHours: cfg.durationHours,
       requiredItemId: cfg.requiredItemId,
+      certCost: 1,
+      goldCost: 0,
       dustCost: cfg.dustCost,
       baseSuccessPct: baseRow.success,
       boostPct,
@@ -833,19 +913,33 @@ export class ResearchManager {
     const cfg = PET_RESEARCH_TRACK_CONFIG[mode];
     const preview = this.getPetResearchOddsPreview(mode, targetHeroId, researcherHeroId, opts);
     if (!preview.canStart) {
-      return { success: false, message: `${cfg.label}ของสัตว์เลี้ยงตัวนี้ถึงระดับสูงสุด Lv.${cfg.maxLevel} แล้ว!` };
+      return {
+        success: false,
+        message: preview.blockedReason || `${cfg.label}ของสัตว์เลี้ยงตัวนี้ถึงระดับสูงสุด Lv.${cfg.maxLevel} แล้ว!`,
+      };
     }
 
     const certDef = getResearchItemDef(cfg.requiredItemId);
-    if (saveManager.getResearchItemCount(cfg.requiredItemId) < 1) {
-      return { success: false, message: `ไม่มี ${certDef.icon} ${certDef.name} ในคลัง (หาซื้อได้ที่ร้านค้า)` };
+    const certCost = preview.certCost || 1;
+    const goldCost = preview.goldCost || 0;
+    if (saveManager.getResearchItemCount(cfg.requiredItemId) < certCost) {
+      return {
+        success: false,
+        message: `${certDef.icon} ${certDef.name} ไม่พอ (ต้องการ ${certCost} ใบ • หาซื้อได้ที่ร้านค้า)`,
+      };
+    }
+    if (goldCost > 0 && save.inventory.gold < goldCost) {
+      return {
+        success: false,
+        message: `เหรียญทองไม่พอ (ต้องการ 🪙 ${goldCost.toLocaleString()} Gold)`,
+      };
     }
     if (cfg.dustCost > 0 && (save.inventory.arcaneDust || 0) < cfg.dustCost) {
       return { success: false, message: `ผงมนตราไม่พอ (ต้องการ ${cfg.dustCost} ✨ ผงมนตรา)` };
     }
 
-    const useShield = Boolean(opts.useFailureShield && preview.canDowngrade);
-    const useBoost = Boolean(opts.useCurriculumBoost);
+    const useShield = mode !== 'rebirth' && Boolean(opts.useFailureShield && preview.canDowngrade);
+    const useBoost = mode !== 'rebirth' && Boolean(opts.useCurriculumBoost);
     if (useShield && saveManager.getResearchItemCount('ins_failure_shield') < 1) {
       return { success: false, message: 'ไม่มี 🛡️ บัตรประกันการวิจัยล้มเหลว ในคลัง' };
     }
@@ -853,8 +947,11 @@ export class ResearchManager {
       return { success: false, message: 'ไม่มี 📜 บัตรประกันหลักสูตรวิจัย ในคลัง' };
     }
 
-    // หักใบรับรอง ผงมนตรา และบัตรประกัน
-    saveManager.consumeResearchItem(cfg.requiredItemId, 1);
+    // หักใบรับรอง เหรียญทอง ผงมนตรา และบัตรประกัน
+    saveManager.consumeResearchItem(cfg.requiredItemId, certCost);
+    if (goldCost > 0) {
+      saveManager.consumeResources({ gold: goldCost });
+    }
     if (cfg.dustCost > 0) {
       saveManager.consumeResources({ arcaneDust: cfg.dustCost });
     }
@@ -867,7 +964,7 @@ export class ResearchManager {
       researcherHeroId,
       projectId: 'standard',
       startedAt: now.getTime(),
-      durationMs: cfg.durationHours * 60 * 60 * 1000,
+      durationMs: preview.durationHours * 60 * 60 * 1000,
       bonusRpPct: 0,
       eurekaChancePct: 0,
       baseRp: 0,
@@ -1003,12 +1100,13 @@ export class ResearchManager {
       };
     }
 
-    // กรณีโครงการวิจัยยกระดับรายตัว 4 รูปแบบใหม่ (ปรับเปลี่ยนนิสัย / นิสัยเชิงลึก / เชิงสำรวจ / ศักยภาพพันธุกรรม)
+    // กรณีโครงการวิจัยยกระดับรายตัว 5 รูปแบบ (ปรับเปลี่ยนนิสัย / นิสัยเชิงลึก / เชิงสำรวจ / ศักยภาพพันธุกรรม / กำเนิดใหม่)
     if (
       slot.mode === 'nature_reroll' ||
       slot.mode === 'nature_deep' ||
       slot.mode === 'expedition_mastery' ||
-      slot.mode === 'ability_potential'
+      slot.mode === 'ability_potential' ||
+      slot.mode === 'rebirth'
     ) {
       const mode: PetResearchTrackMode = slot.mode;
       const cfg = PET_RESEARCH_TRACK_CONFIG[mode];
@@ -1017,12 +1115,17 @@ export class ResearchManager {
         useCurriculumBoost: Boolean(slot.usedCurriculumBoost),
       });
 
-      const roll = Math.random() * 100;
+      const roll = mode === 'rebirth' ? 0 : Math.random() * 100;
       let outcome: PetUpgradeClaimOutcome;
       let message = '';
 
-      if (roll < odds.finalSuccessPct) {
-        if (mode === 'nature_reroll') {
+      if (mode === 'rebirth' || roll < odds.finalSuccessPct) {
+        if (mode === 'rebirth') {
+          const rb = saveManager.applyHeroRebirth(slot.targetHeroId);
+          outcome = { mode, outcome: 'success', oldLevel: rb.oldRebirth, newLevel: rb.newRebirth };
+          const lv100Note = rb.newRebirth >= MAX_HERO_REBIRTH ? ' และปลดเพดานเลเวลสูงสุดเป็น Lv.100 แล้ว!' : ' ด้วยค่าสเตตัสเริ่มต้นสูงขึ้นมหาศาล!';
+          message = `🔥 วิจัยการกำเนิดใหม่ [${targetName}] สำเร็จ! จุติเป็นขั้น ✦${rb.newRebirth} และกลับมาเริ่มต้นที่ Lv.1${lv100Note}`;
+        } else if (mode === 'nature_reroll') {
           const oldNatureId = saveManager.getHeroNature(slot.targetHeroId);
           const newNatureId = rollRandomPetNature({ excludeId: oldNatureId });
           saveManager.setHeroNature(slot.targetHeroId, newNatureId);

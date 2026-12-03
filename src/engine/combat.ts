@@ -96,6 +96,8 @@ export interface FighterState {
   natureStatusChanceBonus?: number;
   heldItemId?: BattleItemId | null;
   heldItemUsed?: boolean;
+  /** หากเป็น true (เช่น บอสในโหมดเนื้อเรื่อง) จะสุ่มใช้สกิลทุกเทิร์น ไม่มีการโจมตีปกติ (ยกเว้นติดใบ้ Silence) */
+  alwaysCastSkill?: boolean;
   /** สแต็ค ATK +6% สูงสุด 5 ชั้น จากเซ็ต Celestial Dragon 4 ชิ้น */
   celestialDragonStacks?: number;
   /** ใช้สิทธิ์ฟื้นคืนชีพจากเซ็ต Immortal Phoenix 4 ชิ้นแล้วหรือยัง (1 ครั้ง/ศึก) */
@@ -137,6 +139,9 @@ export interface CombatOptions {
   teamANatures?: (PetNatureId | undefined)[];
   teamANatureLevels?: (number | undefined)[];
   teamAAbilityLevels?: (number | undefined)[];
+  /** ขั้นการจุติ (0..3) ของทีม A และทีม B */
+  teamARebirths?: (number | undefined)[];
+  teamBRebirths?: (number | undefined)[];
   /** โบนัสสเตตัสจาก LV ผู้เล่นหลัก + ฉายาที่สวมใส่ (ใช้กับทีมผู้เล่นฝั่ง A เท่านั้น) */
   playerProfileCombatBonuses?: {
     hpPct?: number;
@@ -150,6 +155,8 @@ export interface CombatOptions {
     maxSpFlat?: number;
   };
   teamBNatures?: (PetNatureId | undefined)[];
+  /** ระบุรายตัวฝั่ง B ที่ต้องสุ่มออกสกิลเสมอไม่ตีปกติ (เช่น บอสในโหมดเนื้อเรื่อง) */
+  teamBAlwaysCastSkill?: boolean[];
   /** ไอเท็มยุทธภัณฑ์ที่สัตว์เลี้ยงฝั่งผู้เล่นถือเข้าสนาม (1 ช่อง/ตัว • ทำงาน 1 ครั้ง/ไฟต์) */
   teamAHeldItems?: (BattleItemId | null | undefined)[];
   /** สถานะไม้กายสิทธิ์วาทยากรของฝั่งผู้เล่นในไฟต์นี้ */
@@ -276,12 +283,39 @@ export function getSkillSpCost(tier?: string, skillId?: string): number {
   return costs[tier] ?? 20;
 }
 
+/** เส้นโค้งตัวคูณสเตตัสจากการจุติ 5 ขั้น (✦1–✦5 และปลดเพดานถึง Lv.100 ที่ขั้น ✦5) */
+export const REBIRTH_STAT_CURVE: Readonly<Record<number, { lv1Mult: number; lv50Mult: number; lv100Mult?: number }>> = {
+  0: { lv1Mult: 1.00, lv50Mult: 1.98 },
+  1: { lv1Mult: 1.35, lv50Mult: 2.28 },
+  2: { lv1Mult: 1.55, lv50Mult: 2.57 },
+  3: { lv1Mult: 1.75, lv50Mult: 2.87 },
+  4: { lv1Mult: 1.95, lv50Mult: 3.17 },
+  5: { lv1Mult: 2.15, lv50Mult: 3.47, lv100Mult: 4.16 },
+};
+
+export function getLevelAndRebirthStatMultiplier(level: number, rebirthCount = 0): number {
+  const clampedRebirth = Math.max(0, Math.min(5, Math.floor(rebirthCount || 0)));
+  const clampedLv = Math.max(1, level);
+  if (clampedRebirth === 0) {
+    return 1 + (clampedLv - 1) * 0.02;
+  }
+  const curve = REBIRTH_STAT_CURVE[clampedRebirth] || REBIRTH_STAT_CURVE[0];
+  if (clampedLv <= 50) {
+    const perLv = (curve.lv50Mult - curve.lv1Mult) / 49;
+    return curve.lv1Mult + (clampedLv - 1) * perLv;
+  }
+  const lv100 = curve.lv100Mult ?? (curve.lv50Mult + 0.69);
+  const perLvHigh = (lv100 - curve.lv50Mult) / 50;
+  return curve.lv50Mult + (clampedLv - 50) * perLvHigh;
+}
+
 export function computeHeroStats(
   heroId: string,
   level = 1,
   stars = 1,
   applyCodexBuffs = true,
-  accessoryStats?: AccessoryStats | null
+  accessoryStats?: AccessoryStats | null,
+  rebirthCount = 0
 ): DerivedStats {
   const h = HERO_MAP.get(heroId);
   if (!h) throw new Error(`Unknown hero: ${heroId}`);
@@ -301,7 +335,7 @@ export function computeHeroStats(
   // การคูณสเตตัสจากการพัฒนา (Progression: Level + Stars)
   // ปรับสมดุลการปลุกพลังดาว (แนวทาง A): ★1=1.00 | ★2=1.08 (+8%) | ★3=1.18 (+18%) | ★4=1.32 (+32%) | ★5=1.50 (+50%)
   const clampedStars = Math.max(1, Math.min(5, Math.floor(stars)));
-  const lvlMult = 1 + (Math.max(1, level) - 1) * 0.02; // +2% ต่อเลเวลที่เกิน 1
+  const lvlMult = getLevelAndRebirthStatMultiplier(level, rebirthCount);
   const starMult =
     clampedStars === 2
       ? 1.08
@@ -481,11 +515,12 @@ export function createFighter(
   accessoryStats?: AccessoryStats | null,
   natureId?: PetNatureId | null,
   natureLevel = 1,
-  abilityLevel = 0
+  abilityLevel = 0,
+  rebirthCount = 0
 ): FighterState {
   const h = HERO_MAP.get(heroId);
   if (!h) throw new Error(`Unknown hero: ${heroId}`);
-  const baseStats = computeHeroStats(heroId, level, stars, true, accessoryStats);
+  const baseStats = computeHeroStats(heroId, level, stars, true, accessoryStats, rebirthCount);
   const sigCfg = heroesData.signatureByClass[h.rarity as Rarity];
   
   // หากมี customSkills ให้ใช้สกิลที่ผู้เล่นหรือด่านติดตั้งไว้ตามจริง (ไม่บังคับเติม defaultSkills จนครบ 4)
@@ -2383,6 +2418,28 @@ export function evaluateSmartSwap1v1(params: {
  * 1) ทอยโอกาสรวม P_any = 1 - Π(1 - p'_i) เพื่อรักษาความถี่การออกสกิลรวมเดิม
  * 2) หากติด สุ่มเลือกสกิลตามสัดส่วนน้ำหนัก p'_i ของแต่ละช่องอย่างยุติธรรม
  */
+/**
+ * สุ่มเลือกสกิลแบบบังคับออก 100% ตามสัดส่วนน้ำหนัก (สำหรับบอสโหมดเนื้อเรื่องที่ไม่โจมตีปกติ)
+ */
+export function pickForcedWeightedSkillSlot<T>(
+  candidates: WeightedSkillCandidate<T>[],
+  rng: () => number = Math.random
+): WeightedSkillCandidate<T> | null {
+  if (candidates.length === 0) return null;
+  let totalWeight = 0;
+  const weights = candidates.map(c => {
+    const w = Math.max(0.01, c.effectiveChance);
+    totalWeight += w;
+    return w;
+  });
+  let r = rng() * totalWeight;
+  for (let i = 0; i < candidates.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return candidates[i];
+  }
+  return candidates[candidates.length - 1];
+}
+
 export function rollWeightedSkillSlot<T>(
   candidates: WeightedSkillCandidate<T>[],
   rng: () => number = Math.random
@@ -3377,8 +3434,11 @@ export class BattleSession {
       teamANatures: options.teamANatures,
       teamANatureLevels: options.teamANatureLevels,
       teamAAbilityLevels: options.teamAAbilityLevels,
+      teamARebirths: options.teamARebirths ?? [],
+      teamBRebirths: options.teamBRebirths ?? [],
       playerProfileCombatBonuses: options.playerProfileCombatBonuses,
       teamBNatures: options.teamBNatures,
+      teamBAlwaysCastSkill: options.teamBAlwaysCastSkill ?? [],
       teamAHeldItems: options.teamAHeldItems,
       teamAWandState: options.teamAWandState,
     };
@@ -3394,7 +3454,8 @@ export class BattleSession {
           options.accessoryStatsA?.[idx],
           options.teamANatures?.[idx],
           options.teamANatureLevels?.[idx] ?? 1,
-          options.teamAAbilityLevels?.[idx] ?? 0
+          options.teamAAbilityLevels?.[idx] ?? 0,
+          options.teamARebirths?.[idx] ?? 0
         );
         applyPlayerProfileCombatBonusesToFighter(f, options.playerProfileCombatBonuses);
         f.heldItemId = options.teamAHeldItems?.[idx] ?? null;
@@ -3409,9 +3470,13 @@ export class BattleSession {
     };
     this.teamB = {
       side: 'B',
-      fighters: teamBHeroIds.map((id, idx) =>
-        createFighter(id, options.customSkillsB?.[idx], options.teamBLevels?.[idx] ?? 1, options.teamBStars?.[idx] ?? 1, options.accessoryStatsB?.[idx], options.teamBNatures?.[idx])
-      ),
+      fighters: teamBHeroIds.map((id, idx) => {
+        const f = createFighter(id, options.customSkillsB?.[idx], options.teamBLevels?.[idx] ?? 1, options.teamBStars?.[idx] ?? 1, options.accessoryStatsB?.[idx], options.teamBNatures?.[idx], 1, 0, options.teamBRebirths?.[idx] ?? 0);
+        if (options.teamBAlwaysCastSkill?.[idx]) {
+          f.alwaysCastSkill = true;
+        }
+        return f;
+      }),
       activeIndex: 0,
       swapCooldown: 0,
       autoCastSignature: true,
@@ -4650,6 +4715,25 @@ export class BattleSession {
         eligibleSkills.push({ sk, spCost });
       }
 
+      // บอสโหมดเนื้อเรื่อง: หาก SP ไม่พอสกิลใดเลย ยังคงสุ่มใช้สกิลที่ติดตั้งไว้ (จ่ายเท่าที่มี) เพื่อไม่ให้ตีปกติ
+      if (att.alwaysCastSkill && eligibleSkills.length === 0) {
+        for (const slotId of att.skillSlots) {
+          const sk = SKILL_MAP.get(slotId);
+          if (!sk) continue;
+          if (sk.id === 'secret_l' && hasStatus(att, 'shadow_clone')) continue;
+          if ((sk.id === 'defense_s' || sk.id === 'defense_m1' || sk.id === 'defense_l') && hasActiveExclusiveShield(att)) continue;
+          if (sk.damageMult === 0 && sk.effects.every((e: any) => e.type === 'shield') && hasActiveExclusiveShield(att)) continue;
+          eligibleSkills.push({ sk, spCost: Math.min(att.sp, getSkillSpCost(sk.tier, sk.id)) });
+        }
+        if (eligibleSkills.length === 0) {
+          for (const slotId of att.skillSlots) {
+            const sk = SKILL_MAP.get(slotId);
+            if (!sk) continue;
+            eligibleSkills.push({ sk, spCost: Math.min(att.sp, getSkillSpCost(sk.tier, sk.id)) });
+          }
+        }
+      }
+
       const maxAffordableDamageMult = eligibleSkills.reduce(
         (mx, item) => Math.max(mx, item.sk.damageMult ?? 0),
         0
@@ -4736,7 +4820,9 @@ export class BattleSession {
         });
       }
 
-      const chosen = rollWeightedSkillSlot(candidates);
+      const chosen = att.alwaysCastSkill
+        ? pickForcedWeightedSkillSlot(candidates)
+        : rollWeightedSkillSlot(candidates);
       if (chosen) {
         att.sp -= chosen.spCost;
         this.performHit(

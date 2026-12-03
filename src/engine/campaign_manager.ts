@@ -901,6 +901,20 @@ export class CampaignManager {
     const is3v3 = stage.battleMode === '3v3';
     const isGridTeam = stage.battleMode === '2v2' || is3v3;
 
+    const rawBaseStage = this.getStage(stageId);
+    const isBossOrMiniStage = Boolean(
+      rawBaseStage && (rawBaseStage.isBossStage || rawBaseStage.stageNumber === 5 || rawBaseStage.stageNumber === 10)
+    );
+    const heroIdSet = new Set((heroesData.heroes as Array<{ id: string }>).map(h => h.id));
+    const hasExplicitBossMod = Boolean(rawBaseStage?.enemies.some(e => Boolean(e.statModifiers)));
+    const teamBAlwaysCastSkill: boolean[] = isBossOrMiniStage && rawBaseStage
+      ? rawBaseStage.enemies.map((e, idx) =>
+          hasExplicitBossMod
+            ? Boolean(e.statModifiers)
+            : heroIdSet.has(e.heroId) || idx === rawBaseStage.enemies.length - 1
+        )
+      : stage.enemies.map(() => false);
+
     if (isGridTeam) {
       // โหมด 2v2 / 3v3 บนกระดาน 3x3
       const ownedIds = Object.keys(save.ownedHeroes);
@@ -982,8 +996,10 @@ export class CampaignManager {
         teamANatures,
         teamANatureLevels: teamAHeroIds.map(id => saveManager.getHeroNatureLevel(id)),
         teamAAbilityLevels: teamAHeroIds.map(id => saveManager.getHeroAbilityLevel(id)),
+        teamARebirths: teamAHeroIds.map(id => saveManager.getHeroRebirthCount(id)),
         playerProfileCombatBonuses: playerProfileManager.getCombinedBonuses(),
         teamBNatures,
+        teamBAlwaysCastSkill,
         teamAHeldItems,
         teamAWandState: wandManager.createBattleWandState(),
         aiIqA: 3,
@@ -1065,8 +1081,10 @@ export class CampaignManager {
         teamANatures,
         teamANatureLevels: teamAHeroIds.map(id => saveManager.getHeroNatureLevel(id)),
         teamAAbilityLevels: teamAHeroIds.map(id => saveManager.getHeroAbilityLevel(id)),
+        teamARebirths: teamAHeroIds.map(id => saveManager.getHeroRebirthCount(id)),
         playerProfileCombatBonuses: playerProfileManager.getCombinedBonuses(),
         teamBNatures,
+        teamBAlwaysCastSkill,
         teamAHeldItems,
         teamAWandState: wandManager.createBattleWandState(),
         aiIqA: 3,

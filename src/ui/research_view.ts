@@ -9,7 +9,7 @@
 
 import heroesData from '../data/heroes.json';
 import elementsData from '../data/elements.json';
-import { saveManager, type ResearchProjectId } from '../engine/save_manager';
+import { saveManager, MAX_HERO_LEVEL, MAX_HERO_REBIRTH, type ResearchProjectId } from '../engine/save_manager';
 import { codexManager } from '../engine/codex_manager';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import {
@@ -18,6 +18,7 @@ import {
   RESEARCH_LEVEL_CONFIG,
   RESEARCH_MAX_SLOTS,
   PET_RESEARCH_TRACK_CONFIG,
+  REBIRTH_TIER_CONFIG,
   type PetResearchTrackMode,
 } from '../engine/research_manager';
 import {
@@ -40,7 +41,7 @@ const ELEMENT_MAP = new Map<string, { id: string; name: string; icon: string }>(
   (elementsData as any).elements.map((e: any) => [e.id, e])
 );
 
-type ResearchMenuTab = 'species' | 'nature' | 'expedition' | 'potential';
+type ResearchMenuTab = 'species' | 'nature' | 'expedition' | 'potential' | 'rebirth';
 type NatureSubMode = 'nature_deep' | 'nature_reroll';
 type ItemPickerSlotKind = 'cert' | 'shield' | 'boost' | null;
 
@@ -91,6 +92,7 @@ function renderPetAvatar(heroId: string, cls = 'res-pet-img'): string {
 function getCurrentTrackMode(): PetResearchTrackMode {
   if (activeMenuTab === 'nature') return activeNatureSubMode;
   if (activeMenuTab === 'expedition') return 'expedition_mastery';
+  if (activeMenuTab === 'rebirth') return 'rebirth';
   return 'ability_potential';
 }
 
@@ -99,6 +101,7 @@ function getSlotModeLabel(mode?: string): string {
   if (mode === 'nature_deep') return '🧬 นิสัยเชิงลึก';
   if (mode === 'expedition_mastery') return '🧭 วิจัยสำรวจ';
   if (mode === 'ability_potential') return '⚡ วิจัยศักยภาพ';
+  if (mode === 'rebirth') return '🔥 กำเนิดใหม่';
   if (mode === 'nature') return '🧬 ปรับนิสัย';
   return '📖 วิจัยสายพันธุ์';
 }
@@ -532,6 +535,30 @@ function renderUpgradeTrackDetailHtml(
         </div>
       </div>
     `;
+  } else if (mode === 'rebirth') {
+    const curRebirth = odds.currentLevel;
+    const nextTier = REBIRTH_TIER_CONFIG[curRebirth];
+    const heroLv = save.ownedHeroes[targetHeroId]?.level || 1;
+    const heroStars = save.ownedHeroes[targetHeroId]?.stars || 1;
+    const curBadge = curRebirth > 0 ? `✦${curRebirth}` : 'ยังไม่จุติ';
+    const reqStars = nextTier?.requiredStars ?? 5;
+    statusCompareHtml = `
+      <div class="res-compare-box">
+        <div class="rcb-side">
+          <span class="rcb-tag">ปัจจุบัน • Lv.${heroLv}/${curRebirth >= MAX_HERO_REBIRTH ? 100 : MAX_HERO_LEVEL} • ★${heroStars}</span>
+          <div class="rcb-main">🔥 ขั้นจุติ ${curBadge} / ✦${MAX_HERO_REBIRTH}</div>
+          ${nextTier ? `<div class="rcb-sub">เงื่อนไขขั้น ✦${nextTier.targetRebirth}: <strong>Lv.${MAX_HERO_LEVEL} + ★${reqStars}</strong></div>` : '<div class="rcb-sub is-up">🌟 ปลดเพดานเลเวลสูงสุด Lv.100 แล้ว!</div>'}
+          ${nextTier && (heroLv < MAX_HERO_LEVEL || heroStars < reqStars) ? `<div class="rcb-warn">🔒 ${odds.blockedReason}</div>` : nextTier ? '<div class="rcb-sub is-up">✓ ผ่านเงื่อนไขเลเวลและดาวแล้ว</div>' : ''}
+        </div>
+        <div class="rcb-arrow">➜</div>
+        <div class="rcb-side is-next">
+          <span class="rcb-tag">${!nextTier ? `🏅 จุติครบสูงสุด ✦${MAX_HERO_REBIRTH}` : `หลังจุติ • ขั้น ✦${nextTier.targetRebirth} (Lv.1)`}</span>
+          <div class="rcb-main">${!nextTier ? `🔥 ปลดเพดานถึง Lv.100` : `✨ เริ่มต้น Lv.1 (×${nextTier.lv1Mult.toFixed(2)} สเตตัสฐาน)`}</div>
+          <div class="rcb-sub is-up">${!nextTier ? 'สามารถอัปเลเวลต่อได้ถึง Lv.100 (+110% เหนือเดิม)' : nextTier.unlocksLv100 ? `🌟 ปลดเพดานเลเวลเป็น Lv.100! (Lv.50 +${nextTier.lv50BonusPct}%)` : `เมื่อปั้นถึง Lv.50 แกร่งขึ้น +${nextTier.lv50BonusPct}% เหนือเดิม`}</div>
+          <div class="rcb-sub">คงดาว ★ สกิล อุปกรณ์ นิสัย ไว้ครบ 100%</div>
+        </div>
+      </div>
+    `;
   } else {
     const curLv = odds.currentLevel;
     const nextLv = Math.min(5, curLv + 1);
@@ -567,10 +594,17 @@ function renderUpgradeTrackDetailHtml(
 
   const dustOwned = save.inventory.arcaneDust || 0;
   const enoughDust = dustOwned >= cfg.dustCost;
+  const certCost = odds.certCost || 1;
+  const goldCost = odds.goldCost || 0;
+  const goldOwned = save.inventory.gold || 0;
+  const enoughCert = certCount >= certCost;
+  const enoughGold = goldOwned >= goldCost;
   const canLaunch =
     odds.canStart &&
     hasFreeSlot &&
     Boolean(slottedCertId) &&
+    enoughCert &&
+    enoughGold &&
     Boolean(selectedResearcherId) &&
     enoughDust;
 
@@ -600,7 +634,7 @@ function renderUpgradeTrackDetailHtml(
       <div class="res-section-box">
         <div class="res-sec-label">
           <span>📊 อัตราความสำเร็จ</span>
-          <span class="res-odds-time">⏱️ ${cfg.durationHours} ชม.</span>
+          <span class="res-odds-time">⏱️ ${odds.durationHours} ชม.</span>
         </div>
         <div class="res-odds-bar">
           <div class="rob-seg is-ok" style="width:${odds.finalSuccessPct}%;"></div>
@@ -688,7 +722,10 @@ function renderUpgradeTrackDetailHtml(
             : ''
         }
 
-        <!-- Slot 3: บัตรประกันหลักสูตรวิจัย (+โอกาสสำเร็จ) -->
+        <!-- Slot 3: บัตรประกันหลักสูตรวิจัย (+โอกาสสำเร็จ) — ซ่อนในโหมดกำเนิดใหม่เพราะสำเร็จ 100% อยู่แล้ว -->
+        ${
+          mode !== 'rebirth'
+            ? `
         <div class="res-dashed-slot-wrap">
           <button
             type="button"
@@ -713,6 +750,9 @@ function renderUpgradeTrackDetailHtml(
           </button>
           <div class="rds-caption">เสริม +%</div>
         </div>
+            `
+            : ''
+        }
 
         <!-- Slot 4: นักวิจัยพี่เลี้ยง -->
         <div class="res-dashed-slot-wrap">
@@ -744,6 +784,16 @@ function renderUpgradeTrackDetailHtml(
     <div class="res-launch-bar">
       <div class="res-launch-cost">
         ${
+          certCost > 1
+            ? `<span class="rlc-chip${enoughCert ? '' : ' is-lack'}">${renderResourceIconHtml(reqCertDef.id, reqCertDef.icon, 'res-inline-png')} ใช้ ${certCost} ใบ (มี ${certCount})</span>`
+            : ''
+        }
+        ${
+          goldCost > 0
+            ? `<span class="rlc-chip${enoughGold ? '' : ' is-lack'}">${renderResourceIconHtml('gold', '🪙', 'res-inline-png')} ทอง ${goldCost.toLocaleString()} (มี ${goldOwned.toLocaleString()})</span>`
+            : ''
+        }
+        ${
           cfg.dustCost > 0
             ? `<span class="rlc-chip${enoughDust ? '' : ' is-lack'}">${renderResourceIconHtml('arcane_dust', '✨', 'res-inline-png')} ผงมนตรา ${cfg.dustCost} (มี ${dustOwned})</span>`
             : ''
@@ -758,16 +808,20 @@ function renderUpgradeTrackDetailHtml(
       >
         ${
           !odds.canStart
-            ? '🏅 ครบระดับสูงสุดแล้ว'
+            ? (odds.blockedReason ? `🔒 ${odds.blockedReason}` : '🏅 ครบระดับสูงสุดแล้ว')
             : !hasFreeSlot
               ? '⏳ ห้องวิจัยเต็ม'
               : !slottedCertId
                 ? `ใส่ ${reqCertDef.shortName} ก่อนเริ่ม`
-                : !selectedResearcherId
-                  ? 'เลือกนักวิจัยพี่เลี้ยงก่อน'
-                  : !enoughDust
-                    ? `ผงมนตราไม่พอ (${cfg.dustCost})`
-                    : `${cfg.icon} เริ่ม${cfg.shortLabel} (${cfg.durationHours} ชม.)`
+                : !enoughCert
+                  ? `${reqCertDef.shortName}ไม่พอ (${certCount}/${certCost})`
+                  : !enoughGold
+                    ? `ทองไม่พอ (${goldCost.toLocaleString()})`
+                    : !selectedResearcherId
+                      ? 'เลือกนักวิจัยพี่เลี้ยงก่อน'
+                      : !enoughDust
+                        ? `ผงมนตราไม่พอ (${cfg.dustCost})`
+                        : `${cfg.icon} เริ่ม${cfg.shortLabel} (${odds.durationHours} ชม.)`
         }
       </button>
     </div>
@@ -1080,6 +1134,12 @@ export function renderResearchViewHtml(now: Date = new Date()): string {
       icon: '⚡',
       title: 'วิจัยศักยภาพ',
       sub: 'ขยายพลัง Ability พิเศษ (Lv.0→5)',
+    },
+    {
+      id: 'rebirth',
+      icon: '🔥',
+      title: 'วิจัยการกำเนิดใหม่',
+      sub: 'จุติ Lv.50 + ★1–5 → Lv.100',
     },
     {
       id: 'species',

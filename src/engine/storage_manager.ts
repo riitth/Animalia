@@ -90,6 +90,7 @@ export const CUSTOM_RESOURCE_ICON_IDS: ReadonlySet<string> = new Set([
   'research_cert_nature_deep',
   'research_cert_expedition',
   'research_cert_genetic_potential',
+  'research_cert_rebirth',
   'research_ins_failure_shield',
   'research_ins_curriculum_boost',
   'enhance_luck_ore',
@@ -113,6 +114,7 @@ export const CUSTOM_RESOURCE_ICON_PATHS: Readonly<Record<string, string>> = {
   cert_nature_deep: '/assets/icons/resources/research_cert_nature_deep.png',
   cert_expedition: '/assets/icons/resources/research_cert_expedition.png',
   cert_genetic_potential: '/assets/icons/resources/research_cert_genetic_potential.png',
+  cert_rebirth: '/assets/icons/resources/research_cert_rebirth.png',
   ins_failure_shield: '/assets/icons/resources/research_ins_failure_shield.png',
   ins_curriculum_boost: '/assets/icons/resources/research_ins_curriculum_boost.png',
 };

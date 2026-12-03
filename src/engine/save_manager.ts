@@ -64,6 +64,8 @@ export interface OwnedHeroData {
   expeditionLevel?: number;
   /** เลเวลศักยภาพ Ability จากการวิจัยปรับพันธุกรรม (Lv.0..5) */
   abilityLevel?: number;
+  /** ขั้นการจุติ / เกิดใหม่ (0..3 — วิจัยการกำเนิดใหม่ที่ห้องวิจัยเมื่อ Lv.50) */
+  rebirthCount?: number;
   /** ไอเท็มยุทธภัณฑ์ที่สัตว์เลี้ยงถือเข้าสนาม (1 ช่อง • ทำงานอัตโนมัติ 1 ครั้ง/ไฟต์) */
   heldItemId?: BattleItemId | null;
 }
@@ -234,8 +236,8 @@ export interface ActiveResearchSlot {
   bonusRpPct: number; // โบนัสตรงสายรวม (สูงสุด 40%)
   eurekaChancePct: number; // โอกาสดรอปเสริม (10-40%)
   baseRp: number;
-  /** โหมดวิจัย: 'species' (สะสม RP), 'nature' (เดิม), 'nature_reroll' (เปลี่ยนนิสัย), 'nature_deep' (อัป Lv นิสัย), 'expedition_mastery' (อัป Lv สำรวจ), 'ability_potential' (อัปศักยภาพ Ability) */
-  mode?: 'species' | 'nature' | 'nature_reroll' | 'nature_deep' | 'expedition_mastery' | 'ability_potential';
+  /** โหมดวิจัย: 'species' (สะสม RP), 'nature' (เดิม), 'nature_reroll' (เปลี่ยนนิสัย), 'nature_deep' (อัป Lv นิสัย), 'expedition_mastery' (อัป Lv สำรวจ), 'ability_potential' (อัปศักยภาพ Ability), 'rebirth' (วิจัยการกำเนิดใหม่/จุติ) */
+  mode?: 'species' | 'nature' | 'nature_reroll' | 'nature_deep' | 'expedition_mastery' | 'ability_potential' | 'rebirth';
   /** หมวดนิสัยชี้นำ (ปลดล็อกเมื่อสายพันธุ์ Lv.5 — โอกาส 70% ตกหมวดที่เลือก) */
   natureFocusCategory?: ResearchFocusCategory | null;
   /** แนบบัตรประกันการวิจัยล้มเหลว (80% ป้องกันลดระดับ) */
@@ -607,7 +609,14 @@ export const ONBOARDING_WORKSHOP_REWARD = {
 
 export const SAVE_KEY = 'animalia_wild_heroes_save_v1';
 export const MAX_HERO_LEVEL = 50;
+export const MAX_HERO_LEVEL_REBIRTH_5 = 100;
 export const MAX_HERO_STARS = 5;
+export const MAX_HERO_REBIRTH = 5;
+
+/** คืนค่าเลเวลสูงสุดของสัตว์เลี้ยงตามขั้นจุติ (ปกติ Lv.50 • จุติครบขั้น 5 ปลดเพดานเป็น Lv.100) */
+export function getHeroMaxLevel(rebirthCount = 0): number {
+  return rebirthCount >= MAX_HERO_REBIRTH ? MAX_HERO_LEVEL_REBIRTH_5 : MAX_HERO_LEVEL;
+}
 
 // อัตราดรอปและระยะเวลาฟักไข่ (อิงตาม 08_hatching_system.md)
 export const EGG_CONFIG: Record<EggType, { durationMs: number; rates: Record<Rarity, number>; costCrystals: number }> = {
@@ -792,7 +801,7 @@ export function getLevelUpCost(currentLevel: number): { food: number; gold: numb
 export function getCumulativeLevelUpCost(currentLevel: number): { food: number; gold: number } {
   let food = 0;
   let gold = 0;
-  const lvCap = Math.max(1, Math.min(MAX_HERO_LEVEL, Math.floor(currentLevel)));
+  const lvCap = Math.max(1, Math.min(MAX_HERO_LEVEL_REBIRTH_5, Math.floor(currentLevel)));
   for (let lv = 1; lv < lvCap; lv++) {
     const c = getLevelUpCost(lv);
     food += c.food;
@@ -2116,7 +2125,8 @@ export class SaveManager {
   public levelUpHero(heroId: string): { success: boolean; newLevel?: number; error?: string } {
     const hero = this.data.ownedHeroes[heroId];
     if (!hero) return { success: false, error: 'ไม่พบฮีโร่ตัวนี้ในคลัง' };
-    if (hero.level >= MAX_HERO_LEVEL) return { success: false, error: 'ฮีโร่ถึงเลเวลสูงสุดแล้ว' };
+    const maxLv = getHeroMaxLevel(this.getHeroRebirthCount(heroId));
+    if (hero.level >= maxLv) return { success: false, error: `ฮีโร่ถึงเลเวลสูงสุดแล้ว (Lv.${maxLv})` };
 
     const cost = getLevelUpCost(hero.level);
     if (!this.consumeResources({ food: cost.food, gold: cost.gold })) {
@@ -2785,6 +2795,29 @@ export class SaveManager {
     hero.abilityLevel = Math.max(0, Math.min(5, Math.floor(level)));
     this.save();
     return true;
+  }
+
+  public getHeroRebirthCount(heroId: string): number {
+    const hero = this.data.ownedHeroes[heroId];
+    if (!hero) return 0;
+    const rc = typeof hero.rebirthCount === 'number' ? Math.floor(hero.rebirthCount) : 0;
+    return Math.max(0, Math.min(MAX_HERO_REBIRTH, rc));
+  }
+
+  /** บันทึกการจุติสำเร็จ: เพิ่มขั้นจุติ +1 (สูงสุด 3) และรีเซ็ตเลเวลกลับเป็น Lv.1 โดยคงดาว/สกิล/อุปกรณ์/นิสัยไว้ทั้งหมด */
+  public applyHeroRebirth(heroId: string): { success: boolean; oldRebirth: number; newRebirth: number } {
+    const hero = this.data.ownedHeroes[heroId];
+    if (!hero) return { success: false, oldRebirth: 0, newRebirth: 0 };
+    const oldRebirth = this.getHeroRebirthCount(heroId);
+    if (oldRebirth >= MAX_HERO_REBIRTH) {
+      return { success: false, oldRebirth, newRebirth: oldRebirth };
+    }
+    const newRebirth = oldRebirth + 1;
+    hero.rebirthCount = newRebirth;
+    hero.level = 1;
+    hero.exp = 0;
+    this.save();
+    return { success: true, oldRebirth, newRebirth };
   }
 
   // ==========================================

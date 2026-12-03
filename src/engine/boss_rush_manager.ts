@@ -616,6 +616,7 @@ export class BossRushManager {
       teamANatures: teamAHeroIds.map(id => saveManager.getHeroNature(id)),
       teamANatureLevels: teamAHeroIds.map(id => saveManager.getHeroNatureLevel(id)),
       teamAAbilityLevels: teamAHeroIds.map(id => saveManager.getHeroAbilityLevel(id)),
+      teamARebirths: teamAHeroIds.map(id => saveManager.getHeroRebirthCount(id)),
       playerProfileCombatBonuses: playerProfileManager.getCombinedBonuses(),
       teamAHeldItems: saveManager.resolveTeamHeldItemsForBattle(teamAHeroIds),
       teamAWandState: wandManager.createBattleWandState(),
