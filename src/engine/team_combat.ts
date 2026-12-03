@@ -491,6 +491,9 @@ function hasStatus(f: FighterState, type: string): boolean {
 }
 
 let activeSelfBuffActor2v2: FighterState | null = null;
+let activePendingEndOfRoundTicks2v2: Map<TeamFighterState, Map<ActiveEffect, number>> | null = null;
+let activeCurrentTurnActor2v2: TeamFighterState | null = null;
+let activeCurrentTurnPreEffects2v2: Map<ActiveEffect, number> | null = null;
 
 function applyEffectToTarget(
   target: FighterState,
@@ -505,9 +508,37 @@ function applyEffectToTarget(
   },
   enableAbilities = true
 ): string | null {
-  return applyEffectWithSelfBuffTracking(target, effect.type, activeSelfBuffActor2v2, () =>
+  const result = applyEffectWithSelfBuffTracking(target, effect.type, activeSelfBuffActor2v2, () =>
     applyEffectToTargetCore(target, effect, enableAbilities)
   );
+  // หากแปะ/รีเฟรชสถานะสำเร็จใส่เป้าหมายที่ออกแอ็กชันไปแล้วในรอบนี้ (หรือกำลังออกแอ็กชันอยู่)
+  // ให้ถอดสถานะนั้นออกจากคิวลดเทิร์นท้ายรอบ เพื่อไม่ให้สถานะที่เพิ่งแปะใหม่หายทันทีเมื่อขึ้นรอบถัดไป
+  if (
+    result &&
+    !result.includes('ไม่สามารถ') &&
+    !result.includes('ป้องกัน') &&
+    !result.includes('ต้านทาน') &&
+    !result.includes('ภูมิคุ้มกัน')
+  ) {
+    const preMap = activePendingEndOfRoundTicks2v2?.get(target as TeamFighterState);
+    if (preMap) {
+      for (const ef of target.effects) {
+        if (ef.type === effect.type) {
+          preMap.delete(ef);
+          if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+        }
+      }
+    }
+    if (activeCurrentTurnActor2v2 === target && activeCurrentTurnPreEffects2v2) {
+      for (const ef of target.effects) {
+        if (ef.type === effect.type) {
+          activeCurrentTurnPreEffects2v2.delete(ef);
+          if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+        }
+      }
+    }
+  }
+  return result;
 }
 
 function applyEffectToTargetCore(
@@ -1723,35 +1754,42 @@ export class TeamBattleSession {
     });
 
     this.pendingEndOfRoundTicks.clear();
+    activePendingEndOfRoundTicks2v2 = this.pendingEndOfRoundTicks;
 
-    for (const actor of allLiving) {
-      if (actor.hp <= 0) continue; // ตายระหว่างรอบ ข้ามคิว
-      if (this.isSquadWiped(this.squadA)) {
-        this.pendingEndOfRoundTicks.clear();
-        this.winner = 'B';
-        if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
-        return true;
-      }
-      if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
-        this.pendingEndOfRoundTicks.clear();
-        this.winner = 'A';
-        if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
-        return true;
-      }
-
-      const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
-      this.executeFighterTurn(actor);
-      if (bossRushBoss) {
-        const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
-        if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
-        if (bossRushBoss.hp <= 1000) {
-          bossRushBoss.hp = this.options.bossRushBossHp;
+    try {
+      for (const actor of allLiving) {
+        if (actor.hp <= 0) continue; // ตายระหว่างรอบ ข้ามคิว
+        if (this.isSquadWiped(this.squadA)) {
+          this.pendingEndOfRoundTicks.clear();
+          this.winner = 'B';
+          if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+          return true;
         }
-        this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === 'A' && deltaDmg > 0);
-      }
-    }
+        if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+          this.pendingEndOfRoundTicks.clear();
+          this.winner = 'A';
+          if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+          return true;
+        }
 
-    this.flushEndOfRoundStatusTicks();
+        const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
+        this.executeFighterTurn(actor);
+        if (bossRushBoss) {
+          const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
+          if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
+          if (bossRushBoss.hp <= 1000) {
+            bossRushBoss.hp = this.options.bossRushBossHp;
+          }
+          this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === 'A' && deltaDmg > 0);
+        }
+      }
+
+      this.flushEndOfRoundStatusTicks();
+    } finally {
+      activePendingEndOfRoundTicks2v2 = null;
+      activeCurrentTurnActor2v2 = null;
+      activeCurrentTurnPreEffects2v2 = null;
+    }
 
     if (this.isSquadWiped(this.squadA)) {
       this.winner = 'B';
@@ -1791,6 +1829,8 @@ export class TeamBattleSession {
       preTurnEffects.set(ef, ef.duration);
     }
     this.currentTurnPreEffects = preTurnEffects;
+    activeCurrentTurnActor2v2 = f;
+    activeCurrentTurnPreEffects2v2 = preTurnEffects;
 
     // 1. จัดการ DoT (เผาไหม้/พิษ/คำสาป), Regen, อัสนีคลั่ง และ SP Regen ต้นเทิร์น (ทำงานแม้ติด CC)
     this.processStartOfTurn(f);
@@ -1812,6 +1852,8 @@ export class TeamBattleSession {
         message: `[รอบ ${this.round}] ${f.name} (ฝั่ง ${f.side}) ล้มลงในสนาม!`,
       });
       this.currentTurnPreEffects = null;
+      activeCurrentTurnActor2v2 = null;
+      activeCurrentTurnPreEffects2v2 = null;
       return;
     }
 
@@ -5368,6 +5410,8 @@ export class TeamBattleSession {
     }
     const preTurnEffects = this.currentTurnPreEffects;
     this.currentTurnPreEffects = null;
+    activeCurrentTurnActor2v2 = null;
+    activeCurrentTurnPreEffects2v2 = null;
     if (preTurnEffects) {
       // สถานะที่เพิ่งถูกแปะใหม่ระหว่างเทิร์นของตัวเองจะยังไม่ถูกลดในรอบนี้ (ไม่ตัด skipNextTurnTick ซ้ำในรอบหน้า)
       for (const ef of f.effects) {

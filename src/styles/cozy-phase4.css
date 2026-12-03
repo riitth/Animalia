@@ -874,8 +874,14 @@
 .arena-unit-box.selected-party .unit-sprite-frame::before {
   content: '';
   position: absolute;
-  inset: auto -10px -8px -10px;
-  height: 18px;
+  left: 50%;
+  right: auto;
+  bottom: 2%;
+  width: 78%;
+  height: 18%;
+  min-height: 14px;
+  max-height: 24px;
+  transform: translateX(-50%);
   border-radius: 50%;
   border: 2px solid #f59e0b;
   background: rgba(254, 240, 138, 0.2);
@@ -894,14 +900,39 @@
 .unit-sprite-frame::after {
   content: '';
   position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: -6px;
-  height: 14px;
+  left: 50%;
+  right: auto;
+  bottom: 5%;
+  transform: translateX(-50%);
+  width: 68%;
+  height: 14%;
+  min-height: 10px;
+  max-height: 22px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(20, 15, 10, 0.58) 0%, rgba(20, 15, 10, 0) 72%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 12, 8, 0.68) 0%,
+    rgba(16, 12, 8, 0.36) 46%,
+    rgba(16, 12, 8, 0) 74%
+  );
+  filter: blur(1.5px);
   pointer-events: none;
   z-index: 0;
+}
+
+.arena-unit-box.unit-size-s .unit-sprite-frame.has-pixel-sprite::after {
+  width: 60%;
+  bottom: 6%;
+}
+
+.arena-unit-box.unit-size-m .unit-sprite-frame.has-pixel-sprite::after {
+  width: 68%;
+  bottom: 5%;
+}
+
+.arena-unit-box.unit-size-l .unit-sprite-frame.has-pixel-sprite::after {
+  width: 76%;
+  bottom: 4%;
 }
 
 .unit-sprite-frame > .unit-sprite-img,
@@ -4985,6 +5016,12 @@ body.is-mobile-landscape .arena-unit-box.side-enemy.is-ko .ko-skull-stamp {
   content: '';
   position: absolute;
   inset: -6px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  transform: none;
+  filter: none;
   border-radius: 50%;
   border: 2.5px solid rgba(255, 171, 64, 0.95);
   background: radial-gradient(circle, rgba(255, 224, 130, 0.38) 0%, rgba(255, 109, 0, 0.22) 55%, transparent 78%);
@@ -5033,6 +5070,12 @@ body.is-mobile-landscape .arena-unit-box.side-enemy.is-ko .ko-skull-stamp {
   content: '';
   position: absolute;
   inset: -8px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  transform: none;
+  filter: none;
   border-radius: 50%;
   border: 2.5px solid rgba(239, 68, 68, 0.92);
   background: radial-gradient(circle, rgba(220, 38, 38, 0.34) 0%, rgba(126, 34, 206, 0.28) 55%, transparent 78%);
@@ -8751,9 +8794,13 @@ body.is-mobile-landscape .tower-floor-card {
 }
 
 .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup).has-pixel-sprite .unit-sprite-frame::after {
-  width: 112%;
-  height: 28px;
-  bottom: -5px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 14%;
+  max-height: 26px;
+  bottom: 4%;
 }
 
 /* Boss Rush World Titan (บอสยักษ์อมตะยืนเดี่ยวปะทะ 3 ตัว) — Colossal Titan Scale */
@@ -8787,10 +8834,14 @@ body.is-mobile-landscape .tower-floor-card {
 }
 
 .arena-unit-box.side-enemy.is-boss-rush-titan.has-pixel-sprite .unit-sprite-frame::after {
-  width: 118%;
-  height: 34px;
-  bottom: -6px;
-  filter: blur(5px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: 86%;
+  height: 14%;
+  max-height: 30px;
+  bottom: 4%;
+  filter: blur(3px);
 }
 
 .boss-rush-live-banner {

@@ -20,6 +20,8 @@ function createControlledSession() {
   for (const f of [...session.squadA.fighters, ...session.squadB.fighters]) {
     f.baseStats.maxHp = 50_000;
     f.hp = 50_000;
+    f.sp = 0;
+    f.gauge = 0;
   }
   // Distinct SPD order: A0(100) > B0(80) > A1(60) > B1(50) > A2(40) > B2(30)
   session.squadA.fighters[0].baseStats.spd = 100;
@@ -163,6 +165,101 @@ function createControlledSession() {
   const poisonEf = fastA0.effects.find(e => e.type === 'poison');
   assert.ok(poisonEf, 'Expected reflected poison to remain after Round 1');
   assert.equal(poisonEf.duration, 3, 'Expected reflected poison to keep full duration 3 entering Round 2');
+}
+
+// =========================================================================
+// Case 5: Fastest enemy B0 acts 1st every round; slowest player A2 stuns B0
+//         on the LAST action of Round 1 AND re-stuns B0 on the LAST action of Round 2
+//         -> B0 MUST stay stunned entering Round 3 and skip Round 3 (NOT vanish!)
+// =========================================================================
+{
+  const session = new TeamBattleSession(HERO_IDS, HERO_IDS, {
+    enableSkillEffects: true,
+    enableAbilities: false,
+    enableTribeResonance: false,
+    enableSameElementBonus: false,
+  });
+  for (const f of [...session.squadA.fighters, ...session.squadB.fighters]) {
+    f.baseStats.maxHp = 50_000;
+    f.hp = 50_000;
+    f.sp = 0;
+    f.gauge = 0;
+  }
+  // B0 fastest (100), A2 slowest (10)
+  session.squadB.fighters[0].baseStats.spd = 100;
+  session.squadB.fighters[1].baseStats.spd = 80;
+  session.squadB.fighters[2].baseStats.spd = 60;
+  session.squadA.fighters[0].baseStats.spd = 50;
+  session.squadA.fighters[1].baseStats.spd = 40;
+  session.squadA.fighters[2].baseStats.spd = 10;
+
+  const fastEnemyB0 = session.squadB.fighters[0];
+  const slowPlayerA2 = session.squadA.fighters[2];
+  // Ensure A2 deterministically targets B0
+  session.squadB.fighters[1].hp = 0;
+  session.squadB.fighters[2].hp = 0;
+  fastEnemyB0.baseStats.flee = 0;
+  slowPlayerA2.baseStats.hit = 999;
+
+  // Hook A2's normal attack to cast a 100%-hit stun skill on B0 at the end of Round 1 & Round 2
+  const origNormal = (session as unknown as { performNormalAttack: (f: unknown, b: number) => void }).performNormalAttack.bind(session);
+  const performSkillFn = (session as unknown as {
+    performSkill: (f: unknown, sk: Record<string, unknown>, spCost: number, reasonTag?: string) => void;
+  }).performSkill.bind(session);
+
+  (session as unknown as { performNormalAttack: (f: unknown, b: number) => void }).performNormalAttack = (f, b) => {
+    if (f === slowPlayerA2 && (session.round === 1 || session.round === 2)) {
+      fastEnemyB0.ccResistStacks = 0;
+      fastEnemyB0.ccResistTurns = 0;
+      performSkillFn(
+        f,
+        {
+          id: 'test_guaranteed_stun',
+          name: 'ทุบสตันทดสอบ',
+          element: 'earth',
+          tier: 'S',
+          damageMult: 0.5,
+          aoe: true,
+          effects: [{ type: 'stun', chance: 1.0, duration: 1 }],
+        },
+        0
+      );
+      return;
+    }
+    origNormal(f, b);
+  };
+
+  // Round 1: B0 acts 1st, then A2 stuns B0 on the last action of Round 1
+  session.stepRound();
+  assert.ok(
+    fastEnemyB0.effects.some(e => e.type === 'stun' && e.duration === 1),
+    'Expected B0 to have stun(1) after Round 1'
+  );
+
+  // Round 2: B0 skips 1st action due to stun(1), then A2 re-applies stun(1) on last action of Round 2
+  session.stepRound();
+  assert.equal(
+    session.logs.some(l => l.turn === 2 && l.actorSide === 'B' && l.actorName === fastEnemyB0.name && l.actionType === 'skip'),
+    true,
+    'Expected B0 to be skipped in Round 2'
+  );
+  assert.ok(
+    fastEnemyB0.effects.some(e => e.type === 'stun' && e.duration === 1),
+    'Expected re-applied stun(1) on last action of Round 2 to SURVIVE into Round 3 (NOT vanish at end of Round 2)'
+  );
+
+  // Round 3: B0 MUST still be stunned and skip Round 3
+  session.stepRound();
+  assert.equal(
+    session.logs.some(l => l.turn === 3 && l.actorSide === 'B' && l.actorName === fastEnemyB0.name && l.actionType === 'skip'),
+    true,
+    'Expected B0 to be skipped in Round 3 from the stun re-applied at end of Round 2'
+  );
+  assert.equal(
+    fastEnemyB0.effects.some(e => e.type === 'stun'),
+    false,
+    'Expected stun(1) to expire at end of Round 3 when not re-applied'
+  );
 }
 
 console.log('ALL 3V3 END-OF-ROUND STATUS TESTS PASSED');
