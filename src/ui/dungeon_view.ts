@@ -124,6 +124,7 @@ interface DungeonViewState {
   sidebarScrollLeft: number;
   detailScrollTop: number;
   pageScrollTop: number;
+  forceResetDetailScroll: boolean;
 }
 
 const dungeonViewState: DungeonViewState = {
@@ -137,6 +138,7 @@ const dungeonViewState: DungeonViewState = {
   sidebarScrollLeft: 0,
   detailScrollTop: 0,
   pageScrollTop: 0,
+  forceResetDetailScroll: false,
 };
 
 function captureDungeonScrollState(container: HTMLElement): void {
@@ -154,6 +156,9 @@ function captureDungeonScrollState(container: HTMLElement): void {
 }
 
 function restoreDungeonScrollState(container: HTMLElement): void {
+  const shouldResetDetail = dungeonViewState.forceResetDetailScroll;
+  dungeonViewState.forceResetDetailScroll = false;
+
   const apply = () => {
     const sidebar = container.querySelector('.dungeon-sidebar-list') as HTMLElement | null;
     const detail = container.querySelector('.dungeon-main-detail') as HTMLElement | null;
@@ -162,10 +167,25 @@ function restoreDungeonScrollState(container: HTMLElement): void {
       sidebar.scrollLeft = dungeonViewState.sidebarScrollLeft;
     }
     if (detail) {
-      detail.scrollTop = dungeonViewState.detailScrollTop;
+      detail.scrollTop = shouldResetDetail ? 0 : dungeonViewState.detailScrollTop;
+      if (shouldResetDetail) {
+        detail.querySelectorAll<HTMLElement>('*').forEach((child) => {
+          if (child.scrollTop > 0) child.scrollTop = 0;
+        });
+      }
     }
     const mainScroll = document.querySelector('.core-main-content') as HTMLElement | null;
-    if (mainScroll) {
+    if (shouldResetDetail) {
+      // กรณีจอมือถือ/หน้าจอที่พื้นที่รายละเอียดเลื่อนบน mainScroll แทนกล่อง detail ให้เลื่อนรายละเอียดขึ้นบนด้วย
+      const detailHasOwnScroll = Boolean(detail && detail.scrollHeight > detail.clientHeight + 4);
+      if (!detailHasOwnScroll) {
+        if (mainScroll) {
+          mainScroll.scrollTop = 0;
+        } else if (typeof window !== 'undefined' && window.scrollY > 0) {
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }
+      }
+    } else if (mainScroll) {
       mainScroll.scrollTop = dungeonViewState.pageScrollTop;
     } else if (dungeonViewState.pageScrollTop > 0) {
       window.scrollTo({ top: dungeonViewState.pageScrollTop, behavior: 'instant' as ScrollBehavior });
@@ -173,12 +193,19 @@ function restoreDungeonScrollState(container: HTMLElement): void {
   };
   apply();
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(apply);
+    requestAnimationFrame(() => {
+      apply();
+      if (shouldResetDetail) {
+        requestAnimationFrame(apply);
+      }
+    });
   }
 }
 
 export function setSelectedDungeon(dungeonId: DungeonId): void {
   dungeonViewState.selectedDungeonId = dungeonId;
+  dungeonViewState.detailScrollTop = 0;
+  dungeonViewState.forceResetDetailScroll = true;
 }
 
 function getEffectiveSelectedElement(): string {
@@ -896,8 +923,19 @@ export function bindDungeonEvents(
     { passive: true }
   );
 
-  const rerenderLocked = () => {
+  const rerenderLocked = (opts?: { resetDetailScroll?: boolean }) => {
     captureDungeonScrollState(container);
+    if (opts?.resetDetailScroll) {
+      dungeonViewState.detailScrollTop = 0;
+      dungeonViewState.forceResetDetailScroll = true;
+      // รีเซ็ต scrollTop ของกล่องรายละเอียดก่อนเรียก onRerender เพื่อให้ scroll_lock ใน main.ts จับค่า 0 ด้วย
+      if (detailEl) {
+        detailEl.scrollTop = 0;
+        detailEl.querySelectorAll<HTMLElement>('*').forEach((child) => {
+          if (child.scrollTop > 0) child.scrollTop = 0;
+        });
+      }
+    }
     onRerender();
   };
 
@@ -959,7 +997,7 @@ export function bindDungeonEvents(
       const id = btn.dataset.dungeonId as DungeonId;
       if (id) {
         dungeonViewState.selectedDungeonId = id;
-        rerenderLocked();
+        rerenderLocked({ resetDetailScroll: true });
       }
     });
   });

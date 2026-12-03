@@ -41,6 +41,10 @@ import {
   openAudioSettingsModal,
   syncAudioMuteButtonsInDom,
 } from './audio_control_modal';
+import {
+  renderHeaderGraphicsControlHtml,
+  openGraphicsSettingsModal,
+} from './graphics_control_modal';
 import { authManager } from '../engine/auth_manager';
 import { openAuthModal } from './intro_flow_view';
 import { openFeatureGuideModal, navTabToGuideTopic } from './feature_guide_modal';
@@ -930,6 +934,7 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
         <div class="header-actions">
           <div class="header-desktop-actions">
             ${renderHeaderAudioControlsHtml()}
+            ${renderHeaderGraphicsControlHtml()}
             <button
               type="button"
               class="btn btn-xs btn-outline-secondary btn-header-feature-guide"
@@ -1040,6 +1045,9 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
                 </button>
                 <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-audio-settings">
                   🎵 ตั้งค่าเสียง
+                </button>
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-graphics-settings">
+                  🖥️ ตั้งค่ากราฟิก
                 </button>
                 <button
                   type="button"
@@ -1701,6 +1709,11 @@ export function bindHeaderEvents(
     openAudioSettingsModal();
   });
 
+  const graphicsSettingsBtn = container.querySelector('#btn-header-graphics-settings');
+  graphicsSettingsBtn?.addEventListener('click', () => {
+    openGraphicsSettingsModal();
+  });
+
   const featureGuideBtn = container.querySelector<HTMLButtonElement>('#btn-header-feature-guide');
   featureGuideBtn?.addEventListener('click', () => {
     audioManager.unlockAudioContext();
@@ -1859,6 +1872,10 @@ export function bindHeaderEvents(
   container.querySelector('.btn-header-more-audio-settings')?.addEventListener('click', () => {
     closeMorePopover();
     openAudioSettingsModal();
+  });
+  container.querySelector('.btn-header-more-graphics-settings')?.addEventListener('click', () => {
+    closeMorePopover();
+    openGraphicsSettingsModal();
   });
   container.querySelector<HTMLButtonElement>('.btn-header-more-guide')?.addEventListener('click', (e) => {
     closeMorePopover();

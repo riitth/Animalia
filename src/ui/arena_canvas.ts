@@ -11,6 +11,8 @@
  * 5. ปลอดภัยต่อสภาพแวดล้อม Node.js Simulation (CLI Safe)
  */
 
+import { graphicsManager } from '../engine/graphics_manager';
+
 export type BuffFxTheme =
   | 'heal'
   | 'shield'
@@ -396,6 +398,8 @@ export class ArenaCanvasController {
   private isRunning: boolean = false;
   private lastTime: number = 0;
   private dpr: number = 1;
+  private lastRenderTime: number = 0;
+  private unsubscribeGraphics: (() => void) | null = null;
   private width: number = 800;
   private height: number = 460;
 
@@ -590,11 +594,17 @@ export class ArenaCanvasController {
     this.resize();
     this.start();
 
-    // ผูก Resize & Orientation Listener
+    // ผูก Resize, Orientation & Graphics Settings Listener (เปลี่ยนความคมชัดมีผลทันที)
     window.removeEventListener('resize', this.handleResize);
     window.removeEventListener('orientationchange', this.handleResize);
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('orientationchange', this.handleResize);
+    if (this.unsubscribeGraphics) {
+      this.unsubscribeGraphics();
+    }
+    this.unsubscribeGraphics = graphicsManager.subscribe(() => {
+      this.resize();
+    });
 
     return true;
   }
@@ -611,7 +621,7 @@ export class ArenaCanvasController {
     const rect = this.stageEl.getBoundingClientRect();
     this.width = Math.max(320, rect.width || 800);
     this.height = Math.max(180, rect.height || 460);
-    this.dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    this.dpr = graphicsManager.getEffectiveCanvasDpr();
 
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
@@ -654,6 +664,10 @@ export class ArenaCanvasController {
     if (typeof window !== 'undefined') {
       window.removeEventListener('resize', this.handleResize);
       window.removeEventListener('orientationchange', this.handleResize);
+    }
+    if (this.unsubscribeGraphics) {
+      this.unsubscribeGraphics();
+      this.unsubscribeGraphics = null;
     }
     this.clearAllParticles();
     this.canvas = null;
@@ -708,8 +722,17 @@ export class ArenaCanvasController {
     if (!this.isRunning) return;
 
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const dt = Math.min(0.064, (now - this.lastTime) / 1000);
+    const minIntervalMs = graphicsManager.getMinFrameIntervalMs();
+    if (minIntervalMs > 0 && this.lastRenderTime > 0 && now - this.lastRenderTime < minIntervalMs) {
+      if (typeof window !== 'undefined' && this.isRunning) {
+        this.animFrameId = window.requestAnimationFrame(this.loop);
+      }
+      return;
+    }
+
+    const dt = Math.min(0.1, (now - this.lastTime) / 1000);
     this.lastTime = now;
+    this.lastRenderTime = now;
 
     this.update(dt);
     this.render();
@@ -724,18 +747,22 @@ export class ArenaCanvasController {
    */
   private update(rawDt: number): void {
     const dt = Number.isFinite(rawDt) && rawDt > 0 ? rawDt : 0;
-    // 1. ละอองแสงธรรมชาติในฉากต่อสู้ (Ambient Motes)
-    this.ambientTimer += dt;
-    if (this.ambientTimer > 0.12) {
-      this.ambientTimer = 0;
-      this.spawnAmbientMote();
+    const frameStep = Math.max(0.5, dt * 60);
+    // 1. ละอองแสงธรรมชาติในฉากต่อสู้ (Ambient Motes — ปรับความถี่/ปิดตามระดับ VFX)
+    const ambientInterval = graphicsManager.getAmbientMoteIntervalSec();
+    if (Number.isFinite(ambientInterval)) {
+      this.ambientTimer += dt;
+      if (this.ambientTimer > ambientInterval) {
+        this.ambientTimer = 0;
+        this.spawnAmbientMote();
+      }
     }
 
     // 2. อัปเดตอนุภาคใน Pool
     for (const p of this.particles) {
       if (!p.active) continue;
 
-      p.life++;
+      p.life += frameStep;
       if (p.life >= p.maxLife || p.alpha <= 0.01) {
         p.active = false;
         continue;
@@ -763,7 +790,7 @@ export class ArenaCanvasController {
     // 3. อัปเดต Slash Arcs
     for (const s of this.slashArcs) {
       if (!s.active) continue;
-      s.life++;
+      s.life += frameStep;
       s.alpha = Math.max(0, 1 - (s.life / s.maxLife));
       if (s.life >= s.maxLife) {
         s.active = false;
@@ -1134,7 +1161,8 @@ export class ArenaCanvasController {
   // ==========================================================================
 
   private allocParticle(): Particle | null {
-    for (let i = 0; i < this.maxParticles; i++) {
+    const effectiveMax = Math.max(40, Math.floor(this.maxParticles * graphicsManager.getParticleScale()));
+    for (let i = 0; i < effectiveMax; i++) {
       if (!this.particles[i].active) {
         this.particles[i].active = true;
         this.particles[i].ax = 0;

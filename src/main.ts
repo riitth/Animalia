@@ -28,6 +28,8 @@ import {
   applyRoleAffinityBonus,
 } from './engine/team_combat';
 import { saveManager } from './engine/save_manager';
+import { graphicsManager } from './engine/graphics_manager';
+graphicsManager.applyToDocument();
 import { campaignManager, type CampaignBattleResult, type CampaignDifficulty } from './engine/campaign_manager';
 import { codexManager } from './engine/codex_manager';
 import { showToast } from './ui/toast';
