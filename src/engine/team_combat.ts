@@ -1087,6 +1087,9 @@ export class TeamBattleSession {
   /** แจ้งเตือนล่าสุดเมื่อฝั่งศัตรูโบกไม้กายสิทธิ์ใน PvP (แสดงเฉพาะข้อความ ไม่เล่นเพลงทับซ้อน) */
   public lastEnemyWandAlert: { wandId: string; text: string; round: number; seq: number } | null = null;
   private enemyWandAlertSeq = 0;
+  /** คิวสถานะที่ผ่านคิวของตัวละครในรอบปัจจุบันแล้ว เพื่อลด/ล้างตอนจบรอบ (ไม่ให้สถานะ 1 เทิร์นหายกลางรอบ) */
+  private pendingEndOfRoundTicks: Map<TeamFighterState, Map<ActiveEffect, number>> = new Map();
+  private currentTurnPreEffects: Map<ActiveEffect, number> | null = null;
 
   constructor(
     teamAHeroIds: string[],
@@ -1714,14 +1717,18 @@ export class TeamBattleSession {
       return spdB - spdA;
     });
 
+    this.pendingEndOfRoundTicks.clear();
+
     for (const actor of allLiving) {
       if (actor.hp <= 0) continue; // ตายระหว่างรอบ ข้ามคิว
       if (this.isSquadWiped(this.squadA)) {
+        this.pendingEndOfRoundTicks.clear();
         this.winner = 'B';
         if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
         return true;
       }
       if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+        this.pendingEndOfRoundTicks.clear();
         this.winner = 'A';
         if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
         return true;
@@ -1738,6 +1745,8 @@ export class TeamBattleSession {
         this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === 'A' && deltaDmg > 0);
       }
     }
+
+    this.flushEndOfRoundStatusTicks();
 
     if (this.isSquadWiped(this.squadA)) {
       this.winner = 'B';
@@ -1772,6 +1781,11 @@ export class TeamBattleSession {
 
   private executeFighterTurn(f: TeamFighterState) {
     this.totalActions++;
+    const preTurnEffects = new Map<ActiveEffect, number>();
+    for (const ef of f.effects) {
+      preTurnEffects.set(ef, ef.duration);
+    }
+    this.currentTurnPreEffects = preTurnEffects;
 
     // 1. ตรวจสอบสถานะสตัน / แช่แข็ง / หลับใหล / กลายเป็นหิน
     if (hasStatus(f, 'stun') || hasStatus(f, 'freeze') || hasStatus(f, 'sleep') || hasStatus(f, 'stone_curse')) {
@@ -1843,6 +1857,7 @@ export class TeamBattleSession {
         appliedEffects: [],
         message: `[รอบ ${this.round}] ${f.name} (ฝั่ง ${f.side}) ล้มลงในสนาม!`,
       });
+      this.currentTurnPreEffects = null;
       return;
     }
 
@@ -5324,8 +5339,41 @@ export class TeamBattleSession {
         f.sp = Math.min(f.baseStats.maxSp, f.sp + 4);
       }
     }
-    f.effects = tickFighterEndOfTurnEffects(f.effects);
-    if (!hasStatus(f, 'shield') && !hasStatus(f, 'golden_bell_shield')) f.shield = 0;
+    const preTurnEffects = this.currentTurnPreEffects;
+    this.currentTurnPreEffects = null;
+    if (preTurnEffects) {
+      // สถานะที่เพิ่งถูกแปะใหม่ระหว่างเทิร์นของตัวเองจะยังไม่ถูกลดในรอบนี้ (ไม่ตัด skipNextTurnTick ซ้ำในรอบหน้า)
+      for (const ef of f.effects) {
+        if (!preTurnEffects.has(ef) && ef.skipNextTurnTick) {
+          ef.skipNextTurnTick = false;
+        }
+      }
+      this.pendingEndOfRoundTicks.set(f, preTurnEffects);
+    } else {
+      f.effects = tickFighterEndOfTurnEffects(f.effects);
+      if (!hasStatus(f, 'shield') && !hasStatus(f, 'golden_bell_shield')) f.shield = 0;
+    }
+  }
+
+  /** ลด duration และล้างสถานะที่ผ่านคิวแล้วตอนจบรอบ (End of Round) เพื่อไม่ให้สถานะ 1 เทิร์นหายกลางรอบ */
+  private flushEndOfRoundStatusTicks() {
+    for (const [f, preTurnEffects] of this.pendingEndOfRoundTicks.entries()) {
+      const effectsToTick: ActiveEffect[] = [];
+      const effectsToKeep: ActiveEffect[] = [];
+      for (const ef of f.effects) {
+        const prevDur = preTurnEffects.get(ef);
+        if (prevDur === undefined || ef.duration > prevDur) {
+          if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+          effectsToKeep.push(ef);
+        } else {
+          effectsToTick.push(ef);
+        }
+      }
+      const ticked = tickFighterEndOfTurnEffects(effectsToTick);
+      f.effects = [...ticked, ...effectsToKeep];
+      if (!hasStatus(f, 'shield') && !hasStatus(f, 'golden_bell_shield')) f.shield = 0;
+    }
+    this.pendingEndOfRoundTicks.clear();
   }
 
   /** ประมวลผลเอฟเฟกต์ On-Cast ทันทีเมื่อเริ่มใช้ไม้กายสิทธิ์ (ใช้ร่วมกันทั้งฝั่ง A และคู่แข่ง B ใน PvP) */
