@@ -2850,10 +2850,34 @@ export class SaveManager {
     return isValidBattleItemId(id) ? id : null;
   }
 
+  /** ติดตั้ง/เปลี่ยน/ถอดไอเท็มถือต่อสู้ — หักจำนวนจากคลังทันทีเมื่อติดตั้ง และคืนเข้าคลัง +1 เมื่อถอดออกหรือเปลี่ยนชิ้น */
   public setHeroHeldItem(heroId: string, itemId: BattleItemId | null): boolean {
     const hero = this.data.ownedHeroes[heroId];
     if (!hero) return false;
     if (itemId !== null && !isValidBattleItemId(itemId)) return false;
+
+    const prevId = this.getHeroHeldItem(heroId);
+    if (prevId === itemId) return true;
+
+    // ตรวจสอบว่าคลังมีของพอสำหรับชิ้นใหม่ก่อนดำเนินการ
+    if (itemId !== null && this.getBattleItemCount(itemId) < 1) {
+      return false;
+    }
+
+    if (!this.data.inventory.battleItems) {
+      this.data.inventory.battleItems = {};
+    }
+
+    // คืนชิ้นเดิมกลับเข้าคลัง +1 (ถ้าเคยถืออยู่)
+    if (prevId !== null) {
+      this.data.inventory.battleItems[prevId] = (this.data.inventory.battleItems[prevId] || 0) + 1;
+    }
+
+    // หักชิ้นใหม่ออกจากคลัง -1 (ถ้าเป็นการติดตั้ง)
+    if (itemId !== null) {
+      this.data.inventory.battleItems[itemId] = Math.max(0, (this.data.inventory.battleItems[itemId] || 0) - 1);
+    }
+
     hero.heldItemId = itemId;
     this.save();
     return true;
@@ -2877,7 +2901,7 @@ export class SaveManager {
     this.save();
   }
 
-  /** ดึงรายการไอเท็มถือต่อสู้ที่พร้อมใช้งานจริงสำหรับทีมผู้เล่น (เช็กสต็อกในคลัง และรองรับการสงวนของในด่านฟาร์ม 3★) */
+  /** ดึงรายการไอเท็มถือต่อสู้ที่พร้อมใช้งานจริงสำหรับทีมผู้เล่น (ชิ้นที่ถืออยู่ถูกหักจากคลังตอนติดตั้งแล้ว และรองรับการสงวนของในด่านฟาร์ม 3★) */
   public resolveTeamHeldItemsForBattle(
     heroIds: string[],
     options: { conserveIfCleared3Star?: boolean } = {}
@@ -2885,32 +2909,26 @@ export class SaveManager {
     if (options.conserveIfCleared3Star && this.isConserveBattleItemsEnabled()) {
       return heroIds.map(() => null);
     }
-    // ป้องกันกรณีสัตว์หลายตัวถือไอเท็มชนิดเดียวกันแต่คลังมีไม่พอ -> จองตามลำดับสล็อต
-    const reserved: Partial<Record<BattleItemId, number>> = {};
-    return heroIds.map(hid => {
-      const itemId = this.getHeroHeldItem(hid);
-      if (!itemId) return null;
-      const stock = this.getBattleItemCount(itemId);
-      const already = reserved[itemId] || 0;
-      if (stock > already) {
-        reserved[itemId] = already + 1;
-        return itemId;
-      }
-      return null;
-    });
+    return heroIds.map(hid => this.getHeroHeldItem(hid));
   }
 
-  /** หักไอเท็มที่ถูกกระตุ้นใช้งานจริงหลังจบไฟต์ (หากปิด Auto-Restock หรือของหมดคลังจะถอดสล็อตตามความเหมาะสม) */
+  /** อัปเดตสล็อตไอเท็มที่ถูกใช้งานจริงหลังจบไฟต์ (ชิ้นที่ใช้ไปถูกหักตั้งแต่ตอนติดตั้งแล้ว หากเปิด Auto-Restock และยังมีของในคลังจะหักคลัง -1 เพื่อเติมชิ้นใหม่ให้) */
   public applyConsumedBattleItems(consumed: Array<{ heroId: string; itemId: BattleItemId }>): void {
     if (!consumed || consumed.length === 0) return;
     const autoRestock = this.isAutoRestockBattleItemsEnabled();
+    if (!this.data.inventory.battleItems) {
+      this.data.inventory.battleItems = {};
+    }
     for (const entry of consumed) {
-      this.consumeBattleItem(entry.itemId, 1);
-      if (!autoRestock) {
-        const hero = this.data.ownedHeroes[entry.heroId];
-        if (hero && hero.heldItemId === entry.itemId) {
-          hero.heldItemId = null;
-        }
+      const hero = this.data.ownedHeroes[entry.heroId];
+      if (!hero || hero.heldItemId !== entry.itemId) continue;
+      if (autoRestock && this.getBattleItemCount(entry.itemId) > 0) {
+        this.data.inventory.battleItems[entry.itemId] = Math.max(
+          0,
+          (this.data.inventory.battleItems[entry.itemId] || 0) - 1
+        );
+      } else {
+        hero.heldItemId = null;
       }
     }
     this.save();

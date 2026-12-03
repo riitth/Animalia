@@ -1245,7 +1245,7 @@ function renderPlayerBriefCardHtml(params: PlayerBriefCardParams): string {
         const stock = heldId ? saveManager.getBattleItemCount(heldId) : 0;
         return `
           <button type="button" class="brief-held-item-btn btn-brief-held-item" data-hero-id="${heroId}" title="${heldDef ? `${heldDef.name}: ${heldDef.triggerText} → ${heldDef.effectText}` : 'คลิกเพื่อเลือกไอเท็มถือต่อสู้ (ยา/ลูกอม/เครื่องราง)'}">
-            ${heldDef ? `${renderBattleItemIconHtml(heldDef.id, 'bhi-mini-icon')} ${heldDef.name} (×${stock})` : '🎒 + ถือไอเท็มต่อสู้'}
+            ${heldDef ? `${renderBattleItemIconHtml(heldDef.id, 'bhi-mini-icon')} ${heldDef.name} (คลัง ×${stock})` : '🎒 + ถือไอเท็มต่อสู้'}
           </button>
         `;
       })()}

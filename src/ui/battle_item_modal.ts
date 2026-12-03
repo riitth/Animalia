@@ -22,7 +22,7 @@ function renderHeldItemOptionCardHtml(
 ): string {
   const def = getBattleItemDef(itemId)!;
   const stock = saveManager.getBattleItemCount(itemId);
-  const outOfStock = stock <= 0;
+  const outOfStock = !isSelected && stock <= 0;
   return `
     <button
       type="button"
@@ -36,7 +36,7 @@ function renderHeldItemOptionCardHtml(
           <div class="bhi-card-name">${def.name}</div>
           <div class="bhi-card-cat">${def.categoryLabel}</div>
         </div>
-        <span class="bhi-stock-pill${outOfStock ? ' is-zero' : ''}">คงเหลือ ×${stock}</span>
+        <span class="bhi-stock-pill${outOfStock ? ' is-zero' : ''}">${isSelected ? `กำลังถือ • คลัง ×${stock}` : `คงเหลือ ×${stock}`}</span>
       </div>
       <div class="bhi-card-trigger">⏱️ ${def.triggerText}</div>
       <div class="bhi-card-effect">✨ ${def.effectText}</div>
@@ -55,7 +55,9 @@ export function openHeroHeldItemPickerModal(
   const meta = HERO_MAP.get(heroId);
   const currentId = saveManager.getHeroHeldItem(heroId);
 
-  const ownedBattleItems = BATTLE_ITEM_LIST.filter(bi => saveManager.getBattleItemCount(bi.id) > 0);
+  const ownedBattleItems = BATTLE_ITEM_LIST.filter(
+    bi => saveManager.getBattleItemCount(bi.id) > 0 || bi.id === currentId
+  );
   const itemsContentHtml = ownedBattleItems.length > 0
     ? `
       <div class="bhi-items-grid">
@@ -81,7 +83,7 @@ export function openHeroHeldItemPickerModal(
       </div>
       <div class="bhi-modal-body">
         <div class="bhi-info-note">
-          💡 ทำงานอัตโนมัติ <strong>1 ครั้ง/ไฟต์</strong> (ไม่เสียเทิร์น) • หักจากคลังเฉพาะเมื่อถูกใช้งานจริง • ซื้อเพิ่มได้ด้วยเหรียญทองใน <strong>🏪 ร้านเสบียง / ตลาดมืด</strong>
+          💡 ทำงานอัตโนมัติ <strong>1 ครั้ง/ไฟต์</strong> (ไม่เสียเทิร์น) • หักจากคลังทันทีเมื่อติดตั้ง (ถอดออกคืนเข้าคลัง) • ซื้อเพิ่มได้ด้วยเหรียญทองใน <strong>🏪 ร้านเสบียง / ตลาดมืด</strong>
         </div>
         ${itemsContentHtml}
       </div>
@@ -100,8 +102,14 @@ export function openHeroHeldItemPickerModal(
   backdrop.querySelector('#btn-bhi-close-foot')?.addEventListener('click', close);
 
   backdrop.querySelector('#btn-bhi-unequip')?.addEventListener('click', () => {
+    const prevDef = getBattleItemDef(currentId);
     saveManager.setHeroHeldItem(heroId, null);
-    showToast(`ถอดยุทธภัณฑ์ออกจาก [${meta?.name || heroId}] แล้ว`, 'info');
+    showToast(
+      prevDef
+        ? `ถอด [${prevDef.name}] ออกจาก [${meta?.name || heroId}] และคืนเข้าคลัง +1 แล้ว`
+        : `ถอดยุทธภัณฑ์ออกจาก [${meta?.name || heroId}] แล้ว`,
+      'info'
+    );
     close();
     onChanged();
   });
@@ -111,13 +119,19 @@ export function openHeroHeldItemPickerModal(
       const itemId = btn.dataset.pickBattleItem as BattleItemId;
       const def = getBattleItemDef(itemId);
       if (!def) return;
-      saveManager.setHeroHeldItem(heroId, itemId);
+      if (itemId === currentId) {
+        close();
+        return;
+      }
+      const ok = saveManager.setHeroHeldItem(heroId, itemId);
+      if (!ok) {
+        showToast(`❌ ไอเท็ม [${def.name}] ในคลังไม่เพียงพอ (แวะซื้อเพิ่มได้ที่ร้านเสบียง!)`, 'error');
+        return;
+      }
       const stock = saveManager.getBattleItemCount(itemId);
       showToast(
-        stock > 0
-          ? `🎒 ติดตั้ง [${def.name}] ให้ ${meta?.name || heroId} แล้ว (คงเหลือ ×${stock})`
-          : `🎒 ตั้งค่า [${def.name}] ให้ ${meta?.name || heroId} แล้ว (ยังไม่มีของในคลัง — แวะซื้อได้ที่ร้านเสบียง!)`,
-        stock > 0 ? 'success' : 'info'
+        `🎒 ติดตั้ง [${def.name}] ให้ ${meta?.name || heroId} แล้ว (หัก -1 • คลังคงเหลือ ×${stock})`,
+        'success'
       );
       close();
       onChanged();
@@ -167,7 +181,7 @@ export function openTeamHeldItemsManagerModal(onChanged: () => void): void {
           <div class="bhi-tr-slot">
             ${
               heldDef
-                ? `<span class="bhi-equipped-pill${heldStock <= 0 ? ' is-zero' : ''}">${renderBattleItemIconHtml(heldDef.id, 'bhi-mini-icon')} <strong>${heldDef.name}</strong> (×${heldStock})</span>`
+                ? `<span class="bhi-equipped-pill">${renderBattleItemIconHtml(heldDef.id, 'bhi-mini-icon')} <strong>${heldDef.name}</strong> (คลัง ×${heldStock})</span>`
                 : '<span class="bhi-none-pill">ยังไม่ได้ถือไอเท็ม</span>'
             }
             <button type="button" class="btn btn-xs btn-outline btn-bhi-change-hero" data-hero-id="${hid}">🎒 เปลี่ยน</button>

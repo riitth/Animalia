@@ -1598,7 +1598,7 @@ function renderPetEquipmentTabHtml(heroId: string, save: PlayerSaveData): string
               <strong>🎒 ยุทธภัณฑ์ถือต่อสู้:</strong>
               ${
                 heldDef
-                  ? `<span class="bhi-equipped-pill${heldStock <= 0 ? ' is-zero' : ''}" title="${heldDef.description}">${renderBattleItemIconHtml(heldDef.id, 'bhi-mini-icon')} <strong>${heldDef.name}</strong> (คงเหลือ ×${heldStock}) • ${heldDef.triggerText}</span>`
+                  ? `<span class="bhi-equipped-pill" title="${heldDef.description}">${renderBattleItemIconHtml(heldDef.id, 'bhi-mini-icon')} <strong>${heldDef.name}</strong> (ถืออยู่ ×1 • คลัง ×${heldStock}) • ${heldDef.triggerText}</span>`
                   : '<span class="bhi-none-pill">ยังไม่ได้ถือไอเท็ม (1 ครั้ง/ไฟต์ • ไม่เสียเทิร์น)</span>'
               }
             </div>
