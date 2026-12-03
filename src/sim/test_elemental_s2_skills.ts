@@ -104,27 +104,58 @@ for (const br of NEUTRAL_BRANCHES_6) {
   assert(!isSkillRestrictedForHero(getAllHeroes()[0].id, s2Id), `สัตว์เลี้ยงทุกธาตุสามารถใส่ ${s2Id} ได้`);
 }
 
-// Test prerequisite: unlocking ONLY fire_s2 allows unlocking fire_m1
+// Test prerequisite & S2 book + element stone unlock cost
 const save = saveManager.getData();
 const origUnlockedRows = [...save.unlockedElementRows];
 const origUnlockedSkills = [...save.unlockedSkills];
 const origGold = save.inventory.gold;
 const origBooks = { ...(save.inventory.skillBooks || {}) };
+const origStones = { ...(save.inventory.elementStones || {}) };
 
 try {
-  save.unlockedElementRows = Array.from(new Set([...save.unlockedElementRows, 'fire', 'water']));
-  save.unlockedSkills = save.unlockedSkills.filter(id => !id.startsWith('fire_'));
+  save.unlockedElementRows = Array.from(new Set([...save.unlockedElementRows, 'fire', 'water', 'martial', 'neutral']));
+  save.unlockedSkills = save.unlockedSkills.filter(id => !id.startsWith('fire_') && id !== 'martial_s2');
   save.inventory.gold = 99999;
-  save.inventory.skillBooks = { ...(save.inventory.skillBooks || {}), fire_m1: 5 };
+  save.inventory.skillBooks = { ...(save.inventory.skillBooks || {}), fire_m1: 5, fire_s2: 0, martial_s2: 0 };
+  save.inventory.elementStones = { ...(save.inventory.elementStones || {}), fire: 0, neutral: 0 };
+
+  // S1 still costs 0 books & 0 stones
+  const fireS1 = skillBoardManager.getSkill('fire_s')!;
+  assert(fireS1.unlockCost.books === 0 && (fireS1.unlockCost.stones ?? 0) === 0, 'fire_s (S1) ยังคงไม่ต้องใช้คัมภีร์และหินธาตุ');
 
   // Before unlocking either S1 or S2 -> fire_m1 blocked
   assert(!skillBoardManager.canUnlockSkill('fire_m1').canUnlock, 'ยังไม่ปลดล็อก S1/S2 -> ปลดล็อก fire_m1 ไม่ได้');
-  // S2 itself has no prerequisite
-  assert(skillBoardManager.canUnlockSkill('fire_s2').canUnlock, 'fire_s2 ปลดล็อกได้ทันทีหลังปลดแถวธาตุไฟ');
 
-  // Unlock ONLY fire_s2 -> fire_m1 should now be unlockable!
-  save.unlockedSkills.push('fire_s2');
+  // S2 without book -> blocked
+  const checkNoBook = skillBoardManager.canUnlockSkill('fire_s2');
+  assert(!checkNoBook.canUnlock && Boolean(checkNoBook.reason?.includes('คัมภีร์')), 'fire_s2 ไม่มีคัมภีร์ -> ปลดล็อกไม่ได้');
+
+  // S2 with book but without fire stones -> blocked
+  save.inventory.skillBooks['fire_s2'] = 1;
+  const checkNoStone = skillBoardManager.canUnlockSkill('fire_s2');
+  assert(!checkNoStone.canUnlock && Boolean(checkNoStone.reason?.includes('หินธาตุไฟ')), 'fire_s2 ไม่มีหินธาตุไฟ -> ปลดล็อกไม่ได้');
+
+  // S2 with book + 2 fire stones -> unlock succeeds and deducts resources atomically
+  save.inventory.elementStones['fire'] = 3;
+  const goldBefore = save.inventory.gold;
+  assert(skillBoardManager.canUnlockSkill('fire_s2').canUnlock, 'fire_s2 มีคัมภีร์ 1 เล่ม + หินธาตุไฟ 2 ก้อน + Gold -> พร้อมปลดล็อก');
+  const unlockRes = skillBoardManager.unlockSkill('fire_s2');
+  assert(unlockRes.success, 'unlockSkill(fire_s2) ปลดล็อกสำเร็จ');
+  assert(save.inventory.gold === goldBefore - 250, 'หัก Gold 250 เหรียญถูกต้อง');
+  assert(save.inventory.skillBooks['fire_s2'] === 0, 'หักคัมภีร์ fire_s2 1 เล่มถูกต้อง');
+  assert(save.inventory.elementStones['fire'] === 1, 'หักหินธาตุไฟ 2 ก้อนถูกต้อง (เหลือ 1)');
+
+  // Unlocking ONLY fire_s2 allows unlocking fire_m1!
   assert(skillBoardManager.canUnlockSkill('fire_m1').canUnlock, 'ปลดล็อก fire_s2 เพียงอย่างเดียวสามารถปลดล็อก fire_m1 ต่อได้');
+
+  // Neutral S2 requires book + neutral stone
+  assert(!skillBoardManager.canUnlockSkill('martial_s2').canUnlock, 'martial_s2 ไม่มีคัมภีร์/หินไร้ธาตุ -> ปลดล็อกไม่ได้');
+  save.inventory.skillBooks['martial_s2'] = 1;
+  assert(!skillBoardManager.canUnlockSkill('martial_s2').canUnlock, 'martial_s2 มีคัมภีร์แต่ไม่มีหินไร้ธาตุ -> ปลดล็อกไม่ได้');
+  save.inventory.elementStones['neutral'] = 2;
+  assert(skillBoardManager.canUnlockSkill('martial_s2').canUnlock, 'martial_s2 มีคัมภีร์ + หินไร้ธาตุ 2 ก้อน -> พร้อมปลดล็อก');
+  assert(skillBoardManager.unlockSkill('martial_s2').success, 'unlockSkill(martial_s2) ปลดล็อกสำเร็จ');
+  assert(save.inventory.elementStones['neutral'] === 0, 'หักหินไร้ธาตุ 2 ก้อนถูกต้อง');
 
   // Off-element & weak-element checks for S2
   const heroes = getAllHeroes();
@@ -140,6 +171,7 @@ try {
   save.unlockedSkills = origUnlockedSkills;
   save.inventory.gold = origGold;
   save.inventory.skillBooks = origBooks;
+  save.inventory.elementStones = origStones;
 }
 
 console.log('\n[3/5] ตรวจสอบเงื่อนไขพิเศษ fire_s2 (ifTargetHasStatus = burn) ในการรบจริง 1v1...');

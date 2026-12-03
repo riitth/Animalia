@@ -515,6 +515,23 @@ export function renderSkillTreeCenterHtml(
 }
 
 /**
+ * สร้าง HTML ป้ายแสดงค่าใช้จ่ายหินธาตุสำหรับการปลดล็อกสกิล (เช่น สกิลระดับ S2)
+ */
+function renderSkillUnlockStoneTagHtml(sk: SkillBoardItem, save: any, compact = false): string {
+  const stonesNeed = sk.unlockCost.stones ?? 0;
+  const stoneEl = sk.unlockCost.stoneElement;
+  if (stonesNeed <= 0 || !stoneEl) return '';
+  const owned = save.inventory?.elementStones?.[stoneEl] || 0;
+  const meta = getElementStoneMeta(stoneEl);
+  const iconHtml = renderResourceIconHtml(`el_stone_${stoneEl}`, meta.icon);
+  const stateCls = owned >= stonesNeed ? 'enough' : 'not-enough';
+  if (compact) {
+    return `<span class="cost-tag ${stateCls}" title="ต้องการ${meta.label} ${stonesNeed} ก้อน (มี ${owned} ก้อน)">${iconHtml} ${stonesNeed}</span>`;
+  }
+  return `<span class="cost-tag ${stateCls}" title="${meta.label}ที่มีในคลัง ${owned} ก้อน">${iconHtml} ${stonesNeed} ${meta.label} (มี ${owned})</span>`;
+}
+
+/**
  * สร้าง HTML แสดงรายการทรัพยากรที่ต้องใช้ในการอัปเลเวลสกิล (คัมภีร์ + Gold + หินธาตุสำหรับสายธาตุ)
  * ใช้ร่วมกันระหว่าง Skill Detail Panel และ Skill Detail Modal
  */
@@ -695,7 +712,8 @@ export function renderSkillDetailPanelHtml(
             <div class="cost-title">ค่าใช้จ่ายในการเรียนวิชา:</div>
             <div class="cost-items">
               <span class="cost-tag ${gold >= sk.unlockCost.gold ? 'enough' : 'not-enough'}">🪙 ${sk.unlockCost.gold} Gold</span>
-              ${sk.unlockCost.books > 0 ? `<span class="cost-tag ${books >= sk.unlockCost.books ? 'enough' : 'not-enough'}">📖 ${sk.unlockCost.books} คัมภีร์</span>` : ''}
+              ${sk.unlockCost.books > 0 ? `<span class="cost-tag ${books >= sk.unlockCost.books ? 'enough' : 'not-enough'}">📖 ${sk.unlockCost.books} คัมภีร์ (มี ${books})</span>` : ''}
+              ${renderSkillUnlockStoneTagHtml(sk, save, false)}
               ${sk.unlockCost.crystals > 0 ? `<span class="cost-tag ${crystals >= sk.unlockCost.crystals ? 'enough' : 'not-enough'}">💎 ${sk.unlockCost.crystals} คริสตัล</span>` : ''}
             </div>
             ${!unlockStatus.canUnlock && unlockStatus.reason ? `<div class="cost-reason-error">❌ ${unlockStatus.reason}</div>` : ''}
@@ -1085,6 +1103,7 @@ function renderSkillDetailModalHtml(
         <div class="sb-cost-pills">
           <span class="cost-tag ${gold >= sk.unlockCost.gold ? 'enough' : 'not-enough'}">🪙 ${sk.unlockCost.gold}</span>
           ${sk.unlockCost.books > 0 ? `<span class="cost-tag ${books >= sk.unlockCost.books ? 'enough' : 'not-enough'}">📖 ${sk.unlockCost.books}</span>` : ''}
+          ${renderSkillUnlockStoneTagHtml(sk, save, true)}
           ${sk.unlockCost.crystals > 0 ? `<span class="cost-tag ${crystals >= sk.unlockCost.crystals ? 'enough' : 'not-enough'}">💎 ${sk.unlockCost.crystals}</span>` : ''}
         </div>
         <button
@@ -1868,6 +1887,7 @@ function openSkillDetailModal(
                   <div class="cost-tags-row">
                     <span>🪙 ${sk.unlockCost.gold} Gold</span>
                     ${sk.unlockCost.books > 0 ? `<span>📖 ${sk.unlockCost.books} คัมภีร์</span>` : ''}
+                    ${renderSkillUnlockStoneTagHtml(sk, save, false)}
                     ${sk.unlockCost.crystals > 0 ? `<span>💎 ${sk.unlockCost.crystals} คริสตัล</span>` : ''}
                   </div>
                   ${!unlockStatus.canUnlock && unlockStatus.reason ? `

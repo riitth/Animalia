@@ -143,7 +143,7 @@ const RANK_A_BLUEPRINT_POOL = ['bp_bracelet_a', 'bp_necklace_a', 'bp_ring_a'] as
 const BOOK_SKILL_ID_POOL: string[] = (
   (skillsData as { skills: Array<{ id: string; tier?: string }> }).skills || []
 )
-  .filter(sk => sk.tier === 'M' || sk.tier === 'L')
+  .filter(sk => sk.tier === 'M' || sk.tier === 'L' || sk.id.endsWith('_s2'))
   .map(sk => sk.id);
 
 const ALL_STAGES_LIST: Array<{

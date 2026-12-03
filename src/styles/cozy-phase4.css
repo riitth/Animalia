@@ -8250,6 +8250,259 @@ body.is-mobile-landscape .tower-floor-card {
   overflow-y: auto;
 }
 
+/* === Grouped Skill Book Picker Modal (สบายตา แบ่งกลุ่มตามธาตุ + ไอคอนสกิล) === */
+.shop-modal-card.is-skill-book-modal {
+  max-width: 720px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+  gap: 10px;
+}
+
+.shop-modal-card.is-skill-book-modal .shop-modal-header {
+  margin-bottom: 0;
+}
+
+.shop-modal-card.is-skill-book-modal .shop-modal-sub {
+  margin: 0;
+}
+
+.shop-elem-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid #ecdcc2;
+}
+
+.shop-elem-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.2px solid #e2cfa9;
+  background: #fdf8ee;
+  color: #5c432d;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.shop-elem-pill:hover {
+  background: #f8ecd5;
+  border-color: #cda970;
+}
+
+.shop-elem-pill.is-active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: #92400e;
+  color: #fffdf8;
+  box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);
+}
+
+.shop-skill-groups-scroll {
+  flex: 1 1 auto;
+  min-height: 220px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shop-skill-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shop-skill-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  border-left: 4px solid #c99a54;
+  border-radius: 8px;
+  background: #f7efe0;
+}
+
+.shop-skill-group-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #3d2817;
+}
+
+.shop-skill-group-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #7c5c3e;
+  background: rgba(255, 253, 248, 0.85);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.shop-skill-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.shop-skill-choice-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid #e7d8be;
+  background: #fffdf9;
+  color: #3b2a1c;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.shop-skill-choice-card:hover {
+  border-color: #cfa76a;
+  background: #fff9ec;
+}
+
+.shop-skill-choice-card.is-selected {
+  border-color: #d97706;
+  background: #fff4dd;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
+}
+
+.shop-skill-icon-box {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid #e2cfa9;
+  background: #f9f2e4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.shop-skill-icon-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.shop-skill-icon-fallback {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.shop-skill-choice-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.shop-skill-choice-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #3b2718;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-skill-choice-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-skill-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: #ede3cf;
+  color: #5c432d;
+}
+
+.shop-skill-tier-pill.tier-s2 {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #f59e0b66;
+}
+
+.shop-skill-tier-pill.tier-m {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.shop-skill-tier-pill.tier-l {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.shop-skill-tier-pill.tier-aoe {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.shop-skill-owned-count {
+  font-size: 0.72rem;
+  color: #7a6149;
+}
+
+.shop-skill-empty {
+  text-align: center;
+  padding: 28px 12px;
+  color: #8a7055;
+  font-size: 0.86rem;
+}
+
+.shop-modal-footer.shop-skill-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid #ecdcc2;
+  margin-top: 0;
+}
+
+.shop-skill-selected-preview {
+  font-size: 0.82rem;
+  color: #5c432d;
+}
+
+.shop-modal-footer-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .shop-modal-card.is-skill-book-modal {
+    max-width: 96vw;
+    padding: 14px 12px;
+  }
+  .shop-skill-group-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .shop-choice-btn {
   display: flex;
   align-items: center;

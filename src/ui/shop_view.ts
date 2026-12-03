@@ -8,8 +8,88 @@ import {
   shopManager,
   type ShopTabId,
   type ShopCatalogItem,
+  type ShopSelectableOption,
 } from '../engine/shop_manager';
+import { getSkillIconUrl } from './skill_board_view';
 import { showToast } from './toast';
+
+interface SkillGroupMeta {
+  key: string;
+  filterKey: string;
+  name: string;
+  icon: string;
+  color: string;
+}
+
+const SKILL_BOOK_GROUP_ORDER: readonly SkillGroupMeta[] = [
+  { key: 'fire', filterKey: 'fire', name: 'ธาตุไฟ', icon: '🔥', color: '#e53935' },
+  { key: 'water', filterKey: 'water', name: 'ธาตุน้ำ', icon: '💧', color: '#1e88e5' },
+  { key: 'wind', filterKey: 'wind', name: 'ธาตุลม', icon: '🌪️', color: '#26a69a' },
+  { key: 'earth', filterKey: 'earth', name: 'ธาตุดิน', icon: '🪨', color: '#8d6e63' },
+  { key: 'lightning', filterKey: 'lightning', name: 'ธาตุสายฟ้า', icon: '⚡', color: '#d97706' },
+  { key: 'ice', filterKey: 'ice', name: 'ธาตุน้ำแข็ง', icon: '❄️', color: '#0288d1' },
+  { key: 'plant', filterKey: 'plant', name: 'ธาตุพืช', icon: '🌿', color: '#43a047' },
+  { key: 'poison', filterKey: 'poison', name: 'ธาตุพิษ', icon: '☠️', color: '#8e24aa' },
+  { key: 'dark', filterKey: 'dark', name: 'ธาตุมืด', icon: '🌑', color: '#5e35b1' },
+  { key: 'light', filterKey: 'light', name: 'ธาตุแสง', icon: '☀️', color: '#d97706' },
+  { key: 'psychic', filterKey: 'psychic', name: 'ธาตุพลังจิต', icon: '🔮', color: '#ab47bc' },
+  { key: 'metal', filterKey: 'metal', name: 'ธาตุเหล็ก', icon: '⚙️', color: '#546e7a' },
+  { key: 'martial', filterKey: 'neutral', name: 'สายกระบวนท่า (ไร้ธาตุ)', icon: '🥋', color: '#d97706' },
+  { key: 'medical', filterKey: 'neutral', name: 'สายพยาบาล (ไร้ธาตุ)', icon: '💚', color: '#2e7d32' },
+  { key: 'trick', filterKey: 'neutral', name: 'สายเล่ห์กล (ไร้ธาตุ)', icon: '🎭', color: '#6d28d9' },
+  { key: 'catalyst', filterKey: 'neutral', name: 'สายเร่งประจุ (ไร้ธาตุ)', icon: '🔋', color: '#0284c7' },
+  { key: 'secret', filterKey: 'neutral', name: 'สายวิชาลับ (ไร้ธาตุ)', icon: '📜', color: '#4338ca' },
+  { key: 'defense', filterKey: 'neutral', name: 'สายป้องกัน (ไร้ธาตุ)', icon: '🛡️', color: '#475569' },
+];
+
+const SKILL_BOOK_FILTER_PILLS: ReadonlyArray<{ key: string; label: string; icon: string }> = [
+  { key: 'all', label: 'ทั้งหมด', icon: '📚' },
+  { key: 'fire', label: 'ไฟ', icon: '🔥' },
+  { key: 'water', label: 'น้ำ', icon: '💧' },
+  { key: 'wind', label: 'ลม', icon: '🌪️' },
+  { key: 'earth', label: 'ดิน', icon: '🪨' },
+  { key: 'lightning', label: 'สายฟ้า', icon: '⚡' },
+  { key: 'ice', label: 'น้ำแข็ง', icon: '❄️' },
+  { key: 'plant', label: 'พืช', icon: '🌿' },
+  { key: 'poison', label: 'พิษ', icon: '☠️' },
+  { key: 'dark', label: 'มืด', icon: '🌑' },
+  { key: 'light', label: 'แสง', icon: '☀️' },
+  { key: 'psychic', label: 'พลังจิต', icon: '🔮' },
+  { key: 'metal', label: 'เหล็ก', icon: '⚙️' },
+  { key: 'neutral', label: 'ไร้ธาตุ', icon: '⚪' },
+];
+
+export function groupSkillBookOptionsByElement(
+  opts: ShopSelectableOption[],
+  elementFilter = 'all',
+  searchQuery = ''
+): Array<{ meta: SkillGroupMeta; items: ShopSelectableOption[] }> {
+  const q = searchQuery.trim().toLowerCase();
+  const metaMap = new Map(SKILL_BOOK_GROUP_ORDER.map((m) => [m.key, m]));
+  const buckets = new Map<string, ShopSelectableOption[]>();
+
+  for (const opt of opts) {
+    const groupKey = opt.element === 'neutral' ? (opt.branch || 'martial') : (opt.element || 'fire');
+    const meta = metaMap.get(groupKey);
+    const filterKey = meta?.filterKey || (opt.element === 'neutral' ? 'neutral' : groupKey);
+    if (elementFilter !== 'all' && filterKey !== elementFilter) continue;
+    if (q) {
+      const hay = `${opt.skillName || opt.label} ${opt.id} ${opt.tier || ''} ${meta?.name || ''}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    if (!buckets.has(groupKey)) buckets.set(groupKey, []);
+    buckets.get(groupKey)!.push(opt);
+  }
+
+  const result: Array<{ meta: SkillGroupMeta; items: ShopSelectableOption[] }> = [];
+  for (const meta of SKILL_BOOK_GROUP_ORDER) {
+    const items = buckets.get(meta.key);
+    if (items && items.length > 0) {
+      result.push({ meta, items });
+    }
+  }
+  return result;
+}
 
 let activeShopTab: ShopTabId = 'supply';
 let showHistoryModal = false;
@@ -35,6 +115,7 @@ interface PendingPurchaseModal {
   selectableKind?: ShopCatalogItem['selectableKind'];
   selectedChoiceId?: string;
   searchQuery?: string;
+  selectedElementFilter?: string;
 }
 
 let pendingModal: PendingPurchaseModal | null = null;
@@ -193,9 +274,118 @@ function renderPendingModalHtml(): string {
   if (pendingModal.mode === 'choose' && pendingModal.selectableKind) {
     const allOpts = shopManager.getSelectableOptions(pendingModal.selectableKind);
     const q = (pendingModal.searchQuery || '').trim().toLowerCase();
-    const filtered = q ? allOpts.filter((o) => o.label.toLowerCase().includes(q)) : allOpts;
     const isSkillBook = pendingModal.selectableKind === 'skill_book';
 
+    if (isSkillBook) {
+      const elemFilter = pendingModal.selectedElementFilter || 'all';
+      const grouped = groupSkillBookOptionsByElement(allOpts, elemFilter, pendingModal.searchQuery || '');
+      const selectedOpt = allOpts.find((o) => o.id === pendingModal?.selectedChoiceId);
+
+      const filterBarHtml = SKILL_BOOK_FILTER_PILLS.map(
+        (pill) => `
+          <button
+            type="button"
+            class="shop-elem-pill${elemFilter === pill.key ? ' is-active' : ''}"
+            data-shop-elem-filter="${pill.key}"
+          >
+            <span>${pill.icon}</span>
+            <span>${pill.label}</span>
+          </button>
+        `
+      ).join('');
+
+      const groupsHtml =
+        grouped.length > 0
+          ? grouped
+              .map(({ meta, items }) => {
+                const cardsHtml = items
+                  .map((opt) => {
+                    const selected = pendingModal?.selectedChoiceId === opt.id;
+                    const ownedBooks = inv.skillBooks?.[opt.id] || 0;
+                    const skillIconUrl = getSkillIconUrl(opt.id);
+                    const iconInner = skillIconUrl
+                      ? `<img src="${skillIconUrl}" alt="" class="shop-skill-icon-img" loading="lazy" decoding="async" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline'" /><span class="shop-skill-icon-fallback" style="display:none">${meta.icon}</span>`
+                      : `<span class="shop-skill-icon-fallback">${meta.icon}</span>`;
+                    const tierText = opt.tier || 'S';
+                    const tierCls = tierText.toLowerCase();
+                    return `
+                      <button
+                        type="button"
+                        class="shop-skill-choice-card${selected ? ' is-selected' : ''}"
+                        data-shop-pick-choice="${opt.id}"
+                      >
+                        <span class="shop-skill-icon-box" style="border-color:${meta.color}44;">
+                          ${iconInner}
+                        </span>
+                        <span class="shop-skill-choice-body">
+                          <span class="shop-skill-choice-name">${escapeHtml(opt.skillName || opt.label)}</span>
+                          <span class="shop-skill-choice-meta">
+                            <span class="shop-skill-tier-pill tier-${tierCls}">${tierText}</span>
+                            <span class="shop-skill-owned-count">มี ${ownedBooks} เล่ม</span>
+                          </span>
+                        </span>
+                        ${selected ? '<span class="shop-choice-check">✓</span>' : ''}
+                      </button>
+                    `;
+                  })
+                  .join('');
+
+                return `
+                  <section class="shop-skill-group">
+                    <div class="shop-skill-group-header" style="border-left-color:${meta.color};">
+                      <span class="shop-skill-group-title">${meta.icon} ${escapeHtml(meta.name)}</span>
+                      <span class="shop-skill-group-count">${items.length} ท่า</span>
+                    </div>
+                    <div class="shop-skill-group-grid">${cardsHtml}</div>
+                  </section>
+                `;
+              })
+              .join('')
+          : `<div class="shop-skill-empty">ไม่พบคัมภีร์สกิลที่ตรงกับคำค้นหา</div>`;
+
+      return `
+        <div class="shop-modal-backdrop" data-shop-modal-close>
+          <div class="shop-modal-card is-skill-book-modal" onclick="event.stopPropagation()">
+            <div class="shop-modal-header">
+              <h3>${escapeHtml(pendingModal.title)}</h3>
+              <button type="button" class="shop-modal-x" data-shop-modal-close>✕</button>
+            </div>
+            <p class="shop-modal-sub">${escapeHtml(pendingModal.description)}</p>
+            <input
+              type="text"
+              class="shop-choice-search"
+              data-shop-choice-search
+              placeholder="🔍 ค้นหาชื่อสกิล ธาตุ หรือระดับ (เช่น S2, M, L)..."
+              value="${escapeHtml(pendingModal.searchQuery || '')}"
+            />
+            <div class="shop-elem-filter-bar">${filterBarHtml}</div>
+            <div class="shop-skill-groups-scroll">${groupsHtml}</div>
+            <div class="shop-modal-footer shop-skill-footer">
+              <div class="shop-skill-selected-preview">
+                ${
+                  selectedOpt
+                    ? `เลือก: <strong>${escapeHtml(selectedOpt.skillName || selectedOpt.label)}</strong> (${selectedOpt.tier || ''})`
+                    : 'กรุณาเลือกคัมภีร์สกิลที่ต้องการ'
+                }
+              </div>
+              <div class="shop-modal-footer-btns">
+                <button type="button" class="shop-btn-cancel" data-shop-modal-close>ยกเลิก</button>
+                <button
+                  type="button"
+                  class="shop-btn-confirm"
+                  data-shop-modal-confirm
+                  ${!pendingModal.selectedChoiceId ? 'disabled' : ''}
+                >
+                  ยืนยันซื้อ ${renderCurrencyBadge(pendingModal.currency, pendingModal.price)}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const filtered = q ? allOpts.filter((o) => o.label.toLowerCase().includes(q)) : allOpts;
     return `
       <div class="shop-modal-backdrop" data-shop-modal-close>
         <div class="shop-modal-card" onclick="event.stopPropagation()">
@@ -204,12 +394,7 @@ function renderPendingModalHtml(): string {
             <button type="button" class="shop-modal-x" data-shop-modal-close>✕</button>
           </div>
           <p class="shop-modal-sub">${escapeHtml(pendingModal.description)}</p>
-          ${
-            isSkillBook
-              ? `<input type="text" class="shop-choice-search" data-shop-choice-search placeholder="ค้นหาชื่อสกิลหรือธาตุ..." value="${escapeHtml(pendingModal.searchQuery || '')}" />`
-              : ''
-          }
-          <div class="shop-choice-list${isSkillBook ? ' scrollable' : ''}">
+          <div class="shop-choice-list">
             ${filtered
               .map((opt) => {
                 const selected = pendingModal?.selectedChoiceId === opt.id;
@@ -539,6 +724,14 @@ export function bindShopViewEvents(container: HTMLElement, onUpdate: () => void)
   container.querySelectorAll('[data-shop-modal-close]').forEach((el) => {
     el.addEventListener('click', () => {
       pendingModal = null;
+      onUpdate();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-shop-elem-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!pendingModal) return;
+      pendingModal.selectedElementFilter = btn.dataset.shopElemFilter || 'all';
       onUpdate();
     });
   });

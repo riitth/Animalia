@@ -2935,7 +2935,13 @@ export class SaveManager {
     return { success: true };
   }
 
-  public unlockSkill(skillId: string, goldCost: number, bookCost = 0): { success: boolean; error?: string } {
+  public unlockSkill(
+    skillId: string,
+    goldCost: number,
+    bookCost = 0,
+    stoneCost = 0,
+    stoneElement?: string
+  ): { success: boolean; error?: string } {
     if (this.data.unlockedSkills.includes(skillId)) {
       return { success: false, error: 'สกิลนี้ปลดล็อกแล้ว' };
     }
@@ -2970,9 +2976,27 @@ export class SaveManager {
       if (books < bookCost) {
         return { success: false, error: `ต้องการคัมภีร์สกิล ${bookCost} เล่ม (มี ${books} เล่ม)` };
       }
-      this.data.inventory.skillBooks[skillId] -= bookCost;
     }
 
+    const resolvedStoneEl = stoneElement || (sk.element !== 'neutral' ? sk.element : 'neutral');
+    if (stoneCost > 0) {
+      if (!this.data.inventory.elementStones) {
+        this.data.inventory.elementStones = {};
+      }
+      const stones = this.data.inventory.elementStones[resolvedStoneEl] || 0;
+      if (stones < stoneCost) {
+        return { success: false, error: `หินธาตุไม่พอ (ต้องการ ${stoneCost} ก้อน, มี ${stones} ก้อน)` };
+      }
+    }
+
+    // หักทรัพยากรทั้งหมดแบบ Atomic หลังผ่านเงื่อนไขครบ
+    if (bookCost > 0) {
+      this.data.inventory.skillBooks[skillId] -= bookCost;
+    }
+    if (stoneCost > 0) {
+      this.data.inventory.elementStones[resolvedStoneEl] =
+        (this.data.inventory.elementStones[resolvedStoneEl] || 0) - stoneCost;
+    }
     this.data.inventory.gold -= goldCost;
     this.data.unlockedSkills.push(skillId);
     if (!this.data.skillLevels[skillId]) {

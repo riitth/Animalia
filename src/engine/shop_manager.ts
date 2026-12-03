@@ -37,6 +37,10 @@ export interface ShopSelectableOption {
   label: string;
   icon: string;
   resourceIconId?: string;
+  element?: string;
+  branch?: string;
+  tier?: string;
+  skillName?: string;
 }
 
 export interface ShopCatalogItem {
@@ -1110,17 +1114,29 @@ export class ShopManager {
     if (kind === 'blueprint_b' || kind === 'blueprint_a' || kind === 'blueprint_s') {
       return BLUEPRINT_OPTIONS[kind];
     }
-    const allSkills: Array<{ id: string; name: string; element: string; tier: string }> = Array.isArray((skillsData as any)?.skills)
+    const allSkills: Array<{ id: string; name: string; element: string; branch?: string; tier: string }> = Array.isArray((skillsData as any)?.skills)
       ? (skillsData as any).skills
       : [];
-    return allSkills
-      .filter((sk) => sk.tier !== 'S') // สกิล S ไม่ใช้คัมภีร์ตอนปลดล็อก แต่ยังอัปเลเวลได้ — รวมทั้งหมดที่นิยมใช้
-      .map((sk) => ({
+    return allSkills.map((sk) => {
+      const tierLabel = sk.id.endsWith('_aoe')
+        ? 'AOE'
+        : sk.id.endsWith('_s2')
+        ? 'S2'
+        : sk.tier;
+      const branch = sk.element === 'neutral'
+        ? (sk.branch || sk.id.split('_')[0] || 'neutral')
+        : sk.element;
+      return {
         id: sk.id,
-        label: `${sk.name} (${sk.element.toUpperCase()} • ${sk.tier})`,
+        label: `${sk.name} (${tierLabel})`,
         icon: '📘',
         resourceIconId: 'skill_book',
-      }));
+        element: sk.element,
+        branch,
+        tier: tierLabel,
+        skillName: sk.name,
+      };
+    });
   }
 
   /** สุ่มคัมภีร์สกิล 1 เล่ม */

@@ -73,7 +73,7 @@ export interface ChapterStarChestClaimResult {
 const STAR_CHEST_BOOK_POOL: string[] = (
   (skillsData as { skills: Array<{ id: string; tier?: string }> }).skills || []
 )
-  .filter((sk) => sk.tier === 'M' || sk.tier === 'L')
+  .filter((sk) => sk.tier === 'M' || sk.tier === 'L' || sk.id.endsWith('_s2'))
   .map((sk) => sk.id);
 
 const SKILL_NAME_MAP = new Map<string, string>(

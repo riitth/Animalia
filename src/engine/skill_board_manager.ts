@@ -255,6 +255,8 @@ export interface SkillBoardItem {
     gold: number;
     books: number;
     crystals: number;
+    stones?: number;
+    stoneElement?: string | null;
   };
   levelUpCost: SkillLevelUpCost | null;
   prerequisiteSkillId?: string;
@@ -316,6 +318,14 @@ export const SKILL_UNLOCK_COSTS: Record<SkillTier, { gold: number; books: number
   L: { gold: 800, books: 2, crystals: 10 },
   AOE: { gold: 600, books: 1, crystals: 0 },
 };
+
+// ค่าใช้จ่ายการปลดล็อกสกิลระดับ S2 (สายแทคติกทั้ง 12 ธาตุ + 6 ไร้ธาตุ): ต้องใช้คัมภีร์ + หินธาตุ/หินไร้ธาตุ + Gold
+export const S2_SKILL_UNLOCK_COST = {
+  gold: 250,
+  books: 1,
+  crystals: 0,
+  stones: 2,
+} as const;
 
 // สูตรค่าใช้จ่ายการอัปเลเวลสกิล (Lv.1 -> Lv.5)
 // สมดุลหินธาตุ (สัดส่วน 1:1 กับคัมภีร์ = 1 -> 2 -> 3 -> 5 ก้อน, รวม 11 ก้อนสำหรับ Lv.5 เทียบอัตราเฉลี่ยดรอป ~0.65 ก้อน/ด่าน):
@@ -548,7 +558,20 @@ export class SkillBoardManager {
       tier = 'M';
     }
 
-    const unlockCost = SKILL_UNLOCK_COSTS[tier];
+    const stoneElementForS2 = rawSkill.element && rawSkill.element !== 'neutral' ? rawSkill.element : 'neutral';
+    const unlockCost = skillId.endsWith('_s2')
+      ? {
+          gold: S2_SKILL_UNLOCK_COST.gold,
+          books: S2_SKILL_UNLOCK_COST.books,
+          crystals: S2_SKILL_UNLOCK_COST.crystals,
+          stones: S2_SKILL_UNLOCK_COST.stones,
+          stoneElement: stoneElementForS2,
+        }
+      : {
+          ...SKILL_UNLOCK_COSTS[tier],
+          stones: 0,
+          stoneElement: null,
+        };
     const nextLevel = level < 5 ? level + 1 : 0;
     const levelUpCost = isUnlocked && nextLevel > 1
       ? getSkillLevelUpCostForSkill(rawSkill.element, nextLevel)
@@ -652,6 +675,19 @@ export class SkillBoardManager {
       }
     }
 
+    if ((skill.unlockCost.stones ?? 0) > 0 && skill.unlockCost.stoneElement) {
+      const needStones = skill.unlockCost.stones!;
+      const stoneEl = skill.unlockCost.stoneElement;
+      const currentStones = save.inventory.elementStones?.[stoneEl] || 0;
+      if (currentStones < needStones) {
+        const stoneMeta = getElementStoneMeta(stoneEl);
+        return {
+          canUnlock: false,
+          reason: `ต้องการ${stoneMeta.label} ${needStones} ก้อน (มี ${currentStones} ก้อน)`,
+        };
+      }
+    }
+
     return { canUnlock: true };
   }
 
@@ -665,7 +701,6 @@ export class SkillBoardManager {
     }
 
     const skill = this.getSkill(skillId)!;
-    const save = saveManager.getData();
 
     // หักคริสตัลถ้ามี
     if (skill.unlockCost.crystals > 0) {
@@ -674,7 +709,13 @@ export class SkillBoardManager {
       }
     }
 
-    return saveManager.unlockSkill(skillId, skill.unlockCost.gold, skill.unlockCost.books);
+    return saveManager.unlockSkill(
+      skillId,
+      skill.unlockCost.gold,
+      skill.unlockCost.books,
+      skill.unlockCost.stones ?? 0,
+      skill.unlockCost.stoneElement ?? undefined
+    );
   }
 
   /**
