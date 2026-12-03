@@ -1191,6 +1191,12 @@ export function renderEnhanceFxOverlayModalHtml(state?: WorkshopModalState): str
             ${canContinue ? `🔨 ตีบวกต่อ (+${nextInfo.targetLevel})` : '⚠️ ทรัพยากรไม่พอ'}
           </button>
         `;
+      } else {
+        nextStepHtml = `
+          <div class="enhance-fx-max-locked-bar">
+            <span>🔒 บรรลุระดับสูงสุด (+12 MAX) — ล็อกโหมดตีบวกของอุปกรณ์ชิ้นนี้แล้ว</span>
+          </div>
+        `;
       }
     }
   }
@@ -1368,12 +1374,20 @@ export function renderEnhanceTabHtml(
           </div>
         </div>
       ` : `
-        <div class="enhance-max-note is-compact">
-          <span class="max-icon">👑</span>
-          <div>
-            <h4>เสริมพลังระดับสูงสุด (+12 MAX)</h4>
-            <p>สเตตัสหลักปลดปล่อยเต็มประสิทธิภาพ 100% (+96%)</p>
+        <div class="enhance-max-note is-compact is-locked-max">
+          <span class="max-icon">🔒</span>
+          <div class="max-note-body">
+            <h4>ล็อกโหมดตีบวก — ระดับสูงสุด (+12 MAX)</h4>
+            <p>อุปกรณ์ชิ้นนี้เสริมพลังถึงขั้นสูงสุด (+96% สเตตัสหลัก) แล้ว ระบบได้ล็อกการตีบวกเพื่อป้องกันการตีซ้ำ</p>
           </div>
+          <button
+            type="button"
+            class="btn btn-enhance-compact disabled is-max-locked"
+            id="btn-do-enhance"
+            disabled
+          >
+            🔒 ล็อกการตีบวก (+12 MAX)
+          </button>
         </div>
       `}
     </div>
@@ -1794,10 +1808,10 @@ function renderWorkshopItemGridPanelHtml(
                   type="button"
                   class="btn btn-xs btn-outline ws-btn-shortcut-enhance"
                   id="btn-workshop-goto-enhance"
-                  title="ไปหน้าตีบวกของอุปกรณ์ชิ้นนี้"
-                  ${state.isEnhancing ? 'disabled' : ''}
+                  title="${(selectedItem.enhanceLevel || 0) >= 12 ? 'อุปกรณ์ถึงระดับ +12 สูงสุดแล้ว (ล็อกโหมดตีบวก)' : 'ไปหน้าตีบวกของอุปกรณ์ชิ้นนี้'}"
+                  ${state.isEnhancing || (selectedItem.enhanceLevel || 0) >= 12 ? 'disabled' : ''}
                 >
-                  🔨 ตีบวก
+                  ${(selectedItem.enhanceLevel || 0) >= 12 ? '🔒 ตีบวกเต็ม +12' : '🔨 ตีบวก'}
                 </button>
               ` : ''}
               <button
@@ -1851,23 +1865,25 @@ function renderWorkshopItemGridPanelHtml(
             const isSelected = item.instanceId === selectedItem?.instanceId;
             const itemOwner = ownerMap.get(item.instanceId);
             const eCount = item.enchants?.length || 0;
+            const isMaxEnhance = (item.enhanceLevel || 0) >= 12;
+            const enhanceLockedInTab = tab === 'enhance' && isMaxEnhance;
             return `
               <button
                 type="button"
-                class="ws-icon-tile btn-select-workshop-item ws-sidebar-item ${isSelected ? 'active' : ''} rarity-${item.rarity.toLowerCase()}"
+                class="ws-icon-tile btn-select-workshop-item ws-sidebar-item ${isSelected ? 'active' : ''} ${enhanceLockedInTab ? 'is-enhance-max-locked' : ''} rarity-${item.rarity.toLowerCase()}"
                 data-instance-id="${item.instanceId}"
-                title="${item.name} (+${item.enhanceLevel}) · Rank ${item.rarity}${itemOwner ? ` · สวมใส่โดย ${itemOwner}` : ''}${item.isLocked ? ' · ล็อกอยู่' : ''}"
+                title="${item.name} (+${item.enhanceLevel}) · Rank ${item.rarity}${itemOwner ? ` · สวมใส่โดย ${itemOwner}` : ''}${isMaxEnhance ? ' · ล็อกตีบวก (+12 MAX)' : ''}${item.isLocked ? ' · ล็อกอยู่' : ''}"
               >
                 <div class="ws-sidebar-thumb rarity-${item.rarity.toLowerCase()}">
                   <span class="ws-sidebar-rank rarity-${item.rarity.toLowerCase()}">${item.rarity}</span>
                   <span class="ws-sidebar-emoji">${renderAccessoryIconHtml(item.defId, item.icon || '💍')}</span>
-                  <span class="ws-sidebar-plus ${item.enhanceLevel > 0 ? '' : 'zero'}">+${item.enhanceLevel || 0}</span>
+                  <span class="ws-sidebar-plus ${item.enhanceLevel > 0 ? '' : 'zero'} ${isMaxEnhance ? 'is-max' : ''}">+${item.enhanceLevel || 0}</span>
                   ${item.isLocked ? `<span class="ws-sidebar-lock" title="ล็อกอยู่">🔒</span>` : ''}
                 </div>
                 <div class="ws-sidebar-info">
                   <div class="ws-sidebar-name">${item.name}</div>
                   <div class="ws-sidebar-sub">
-                    ${itemOwner ? `🐾 ${itemOwner}` : '📦 ในคลัง'}${eCount > 0 ? ` · ✦${eCount}` : ''}
+                    ${itemOwner ? `🐾 ${itemOwner}` : '📦 ในคลัง'}${eCount > 0 ? ` · ✦${eCount}` : ''}${enhanceLockedInTab ? ' · <span class="ws-enhance-max-badge">🔒 MAX</span>' : ''}
                   </div>
                 </div>
               </button>
@@ -2991,7 +3007,11 @@ function bindWorkshopInteractiveEvents(
     if (!it) return;
 
     const info = getEnhanceCostAndRate(it);
-    if (info.isMaxLevel) return;
+    if ((it.enhanceLevel || 0) >= 12 || info.isMaxLevel) {
+      audioManager.playSfx('sfx_workshop_error');
+      showToast('อุปกรณ์เสริมพลังถึงระดับสูงสุด (+12) และถูกล็อกโหมดตีบวกแล้ว', 'info');
+      return;
+    }
 
     const canAffordGold = save.inventory.gold >= info.goldCost;
     const canAffordStones = (save.inventory.enhanceStones || 0) >= info.stonesCost;
