@@ -596,7 +596,7 @@ function applyEffectToTargetCore(
   if (effect.type === 'cleanse') {
     const count = effect.count ?? 1;
     const removed: string[] = [];
-    const debuffTypes = ['burn', 'poison', 'slow', 'blind', 'stun', 'freeze', 'root', 'confusion', 'bleed', 'taunt', 'sleep', 'silence', 'vulnerable', 'stone_curse', 'curse', 'paralysis', 'debuff_atk', 'debuff_def', 'debuff_spd', 'debuff_cri', 'debuff_hit'];
+    const debuffTypes = ['burn', 'poison', 'slow', 'blind', 'stun', 'freeze', 'root', 'confusion', 'bleed', 'taunt', 'sleep', 'silence', 'vulnerable', 'stone_curse', 'curse', 'paralysis', 'wine_mist', 'debuff_atk', 'debuff_def', 'debuff_spd', 'debuff_cri', 'debuff_hit'];
     for (let i = 0; i < count; i++) {
       const idx = target.effects.findIndex(e => debuffTypes.includes(e.type));
       if (idx !== -1) {
@@ -619,6 +619,7 @@ function applyEffectToTargetCore(
       type === 'counter_stance' ||
       type === 'yata_mirror' ||
       type === 'shadow_clone' ||
+      type === 'raging_thunder' ||
       type === 'energy_coat' ||
       type === 'golden_bell_shield' ||
       type === 'elemental_ward' ||
@@ -645,12 +646,14 @@ function applyEffectToTargetCore(
       buff_block: 'บล็อก+',
       shield: 'เกราะป้องกัน',
       regen: 'ฟื้นฟูต่อเนื่อง',
+      regen_pct: 'ฟื้นฟูต่อเนื่อง',
       fire_skin: 'ผิวกายเพลิง',
       ice_skin: 'ผิวกายเหมันต์',
       berserk: 'คลั่งศึก',
       counter_stance: 'สวนกลับ',
       yata_mirror: 'กระจกยาตะ',
       shadow_clone: 'เงามายา',
+      raging_thunder: 'อัสนีคลั่ง',
       energy_coat: 'เกราะพลังงาน',
       golden_bell_shield: 'เกราะระฆังทอง',
       elemental_ward: 'เกราะสลายธาตุ',
@@ -907,12 +910,14 @@ function applyEffectToTargetCore(
   if (effect.type === 'curse_and_silence') {
     applyEffectToTarget(target, { type: 'silence', duration: effect.duration ?? 2 }, enableAbilities);
     applyEffectToTarget(target, { type: 'curse', duration: 999 }, enableAbilities);
-    target.effects = target.effects.filter(e => !e.type.startsWith('buff_') && e.type !== 'shield');
+    const allBuffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'regen_pct', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'raging_thunder', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
+    target.effects = target.effects.filter(e => !e.type.startsWith('buff_') && !allBuffTypes.includes(e.type));
+    target.shield = 0;
     return `ติดใบ้ (2 เทิร์น), ติดคำสาปมรณะ 🔮 และสลายบัฟทั้งหมด!`;
   }
 
   if (effect.type === 'dispel_all_and_blind') {
-    const buffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'regen_pct', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
+    const buffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'regen_pct', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'raging_thunder', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
     target.effects = target.effects.filter(e => !buffTypes.includes(e.type));
     target.shield = 0;
     const blindRes = applyEffectToTarget(target, { type: 'blind', duration: effect.duration ?? 2 }, enableAbilities);
@@ -1787,17 +1792,16 @@ export class TeamBattleSession {
     }
     this.currentTurnPreEffects = preTurnEffects;
 
-    // 1. ตรวจสอบสถานะสตัน / แช่แข็ง / หลับใหล / กลายเป็นหิน
-    if (hasStatus(f, 'stun') || hasStatus(f, 'freeze') || hasStatus(f, 'sleep') || hasStatus(f, 'stone_curse')) {
-      const isSleep = hasStatus(f, 'sleep');
-      const isStone = hasStatus(f, 'stone_curse');
+    // 1. จัดการ DoT (เผาไหม้/พิษ/คำสาป), Regen, อัสนีคลั่ง และ SP Regen ต้นเทิร์น (ทำงานแม้ติด CC)
+    this.processStartOfTurn(f);
+    if (f.hp <= 0) {
       this.recordEvent({
         turn: this.round,
         actorSide: f.side,
         actorName: f.name,
         targetName: '-',
-        actionType: 'skip',
-        actionName: isStone ? 'กลายเป็นหิน' : isSleep ? 'หลับใหล' : 'ติดสถานะหยุดการเคลื่อนไหว',
+        actionType: 'status',
+        actionName: 'ล้มลงจากสถานะผิดปกติ',
         damage: 0,
         healed: 0,
         shieldGained: 0,
@@ -1805,15 +1809,52 @@ export class TeamBattleSession {
         isMiss: false,
         elementMult: 1,
         appliedEffects: [],
-        message: isSleep
+        message: `[รอบ ${this.round}] ${f.name} (ฝั่ง ${f.side}) ล้มลงในสนาม!`,
+      });
+      this.currentTurnPreEffects = null;
+      return;
+    }
+
+    // 2. ตรวจสอบสถานะสตัน / แช่แข็ง / หลับใหล / กลายเป็นหิน
+    if (hasStatus(f, 'stun') || hasStatus(f, 'freeze') || hasStatus(f, 'sleep') || hasStatus(f, 'stone_curse')) {
+      const isSleep = hasStatus(f, 'sleep');
+      const isStone = hasStatus(f, 'stone_curse');
+      const isFreeze = hasStatus(f, 'freeze');
+      const skipActionName = isStone
+        ? 'กลายเป็นหิน'
+        : isSleep
+          ? 'หลับใหล'
+          : isFreeze
+            ? 'แช่แข็ง'
+            : 'มึนงง';
+      const skipMessage = isStone
+        ? `[รอบ ${this.round}] 🗿 ${f.name} (ฝั่ง ${f.side}) กลายเป็นหิน ข้ามแอ็กชัน!`
+        : isSleep
           ? `[รอบ ${this.round}] 💤 ${f.name} (ฝั่ง ${f.side}) อยู่ในห้วงหลับใหลลึก ข้ามแอ็กชัน!`
-          : `[รอบ ${this.round}] ${f.name} (ฝั่ง ${f.side}) ติดสถานะสตัน/แช่แข็ง ข้ามแอ็กชัน!`,
+          : isFreeze
+            ? `[รอบ ${this.round}] ❄️ ${f.name} (ฝั่ง ${f.side}) ถูกแช่แข็ง ข้ามแอ็กชัน!`
+            : `[รอบ ${this.round}] 💫 ${f.name} (ฝั่ง ${f.side}) ติดสถานะสตัน ข้ามแอ็กชัน!`;
+      this.recordEvent({
+        turn: this.round,
+        actorSide: f.side,
+        actorName: f.name,
+        targetName: '-',
+        actionType: 'skip',
+        actionName: skipActionName,
+        damage: 0,
+        healed: 0,
+        shieldGained: 0,
+        isCrit: false,
+        isMiss: false,
+        elementMult: 1,
+        appliedEffects: [],
+        message: skipMessage,
       });
       this.tickStatuses(f);
       return;
     }
 
-    // 1.5 ตรวจสอบสถานะอัมพาต (Paralysis)
+    // 2.2 ตรวจสอบสถานะอัมพาต (Paralysis)
     if (hasStatus(f, 'paralysis')) {
       const flinchChance = (skillsData.statusRules as any).paralysis?.flinchChance ?? 0.60;
       if (Math.random() < flinchChance) {
@@ -1836,29 +1877,6 @@ export class TeamBattleSession {
         this.tickStatuses(f);
         return;
       }
-    }
-
-    // 2. จัดการ DoT และ SP Regen ต้นเทิร์น
-    this.processStartOfTurn(f);
-    if (f.hp <= 0) {
-      this.recordEvent({
-        turn: this.round,
-        actorSide: f.side,
-        actorName: f.name,
-        targetName: '-',
-        actionType: 'status',
-        actionName: 'ล้มลงจากสถานะผิดปกติ',
-        damage: 0,
-        healed: 0,
-        shieldGained: 0,
-        isCrit: false,
-        isMiss: false,
-        elementMult: 1,
-        appliedEffects: [],
-        message: `[รอบ ${this.round}] ${f.name} (ฝั่ง ${f.side}) ล้มลงในสนาม!`,
-      });
-      this.currentTurnPreEffects = null;
-      return;
     }
 
     // 2.5 ตรวจสอบสถานะสับสน (Confusion)
@@ -2189,6 +2207,7 @@ export class TeamBattleSession {
     // ลด HP จาก Burn และ Poison และฟื้นฟูจาก Regen
     const dotBaseHp = f.baseStats.maxHp >= 1_000_000 ? 50_000 : f.baseStats.maxHp;
     let dotDmg = 0;
+    const dotSources: string[] = [];
     let regenHeal = 0;
     if (this.options.enableSkillEffects) {
       const oppSquad = f.side === 'A' ? this.squadB : this.squadA;
@@ -2197,11 +2216,14 @@ export class TeamBattleSession {
         if (ef.type === 'burn') {
           const wineMistMult = hasStatus(f, 'wine_mist') ? 1.5 : 1.0;
           dotDmg += dotBaseHp * skillsData.statusRules.burn.hpLossPctPerTurn * wineMistMult * venomDotMult;
+          if (!dotSources.includes('เผาไหม้')) dotSources.push('เผาไหม้');
         } else if (ef.type === 'poison') {
           const stacks = ef.stacks ?? 1;
           dotDmg += dotBaseHp * skillsData.statusRules.poison.hpLossPctPerTurn * stacks * venomDotMult;
+          if (!dotSources.includes('พิษ')) dotSources.push('พิษ');
         } else if (ef.type === 'curse') {
           dotDmg += dotBaseHp * skillsData.statusRules.curse.hpLossPctPerTurn * venomDotMult;
+          if (!dotSources.includes('คำสาปมรณะ')) dotSources.push('คำสาปมรณะ');
         } else if (ef.type === 'regen' || ef.type === 'regen_pct') {
           regenHeal += dotBaseHp * (ef.value ?? 0.06);
         } else if (ef.type === 'raging_thunder') {
@@ -2242,13 +2264,14 @@ export class TeamBattleSession {
       const dotReduction = this.options.enableAbilities && f.abilityId === 'mud_hide' ? 0.60 : (this.options.enableAbilities && f.abilityId === 'duat_soul_eater' ? 0.65 : 1.0);
       dotDmg = Math.round(dotDmg * dotReduction);
       f.hp = Math.max(0, f.hp - dotDmg);
+      const dotLabel = dotSources.length > 0 ? dotSources.join('/') : 'สถานะผิดปกติ';
       this.recordEvent({
         turn: this.round,
         actorSide: f.side,
         actorName: f.name,
         targetName: '-',
         actionType: 'status',
-        actionName: 'ดาเมจจากสถานะ',
+        actionName: `ดาเมจจาก${dotLabel}`,
         damage: Math.round(dotDmg),
         healed: 0,
         shieldGained: 0,
@@ -2256,7 +2279,7 @@ export class TeamBattleSession {
         isMiss: false,
         elementMult: 1,
         appliedEffects: [],
-        message: `[รอบ ${this.round}] ${f.name} เสีย HP จากเผาไหม้/พิษ -${Math.round(dotDmg)} (HP ${Math.round(f.hp)}/${f.baseStats.maxHp})`,
+        message: `[รอบ ${this.round}] ${f.name} เสีย HP จาก${dotLabel} -${Math.round(dotDmg)} (HP ${Math.round(f.hp)}/${f.baseStats.maxHp})`,
       });
     }
 
@@ -5331,6 +5354,10 @@ export class TeamBattleSession {
   }
 
   private tickStatuses(f: TeamFighterState) {
+    if (f.ccResistTurns > 0) {
+      f.ccResistTurns--;
+      if (f.ccResistTurns <= 0) f.ccResistStacks = 0;
+    }
     if (f.hp > 0) {
       if (f.accessoryStats?.activeSet4pc?.includes('abyssal_leviathan')) {
         f.sp = Math.min(f.baseStats.maxSp, f.sp + 6);

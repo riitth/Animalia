@@ -1684,7 +1684,7 @@ export const HEAL_SMART_PROC_BONUS = 0.15;
 const CLEANSEABLE_DEBUFF_TYPES = [
   'burn', 'poison', 'slow', 'blind', 'root', 'stun', 'freeze',
   'confusion', 'bleed', 'taunt', 'sleep', 'silence', 'vulnerable',
-  'stone_curse', 'curse', 'paralysis',
+  'stone_curse', 'curse', 'paralysis', 'wine_mist',
   'debuff_atk', 'debuff_def', 'debuff_spd', 'debuff_cri', 'debuff_hit',
 ];
 
@@ -2953,7 +2953,7 @@ function applyEffectToTargetCore(
     target.ccResistTurns = skillsData.statusRules.ccResistanceDuration;
   }
   if (ef.type === 'cleanse') {
-    const debuffTypes = ['burn', 'poison', 'slow', 'blind', 'root', 'stun', 'freeze', 'confusion', 'bleed', 'taunt', 'sleep', 'silence', 'vulnerable', 'stone_curse', 'curse', 'paralysis', 'debuff_atk', 'debuff_def', 'debuff_spd', 'debuff_cri', 'debuff_hit'];
+    const debuffTypes = ['burn', 'poison', 'slow', 'blind', 'root', 'stun', 'freeze', 'confusion', 'bleed', 'taunt', 'sleep', 'silence', 'vulnerable', 'stone_curse', 'curse', 'paralysis', 'wine_mist', 'debuff_atk', 'debuff_def', 'debuff_spd', 'debuff_cri', 'debuff_hit'];
     const maxRemove = ef.count ?? 1;
     const removedNames: string[] = [];
     for (let i = 0; i < maxRemove; i++) {
@@ -2978,6 +2978,7 @@ function applyEffectToTargetCore(
       type === 'counter_stance' ||
       type === 'yata_mirror' ||
       type === 'shadow_clone' ||
+      type === 'raging_thunder' ||
       type === 'energy_coat' ||
       type === 'golden_bell_shield' ||
       type === 'elemental_ward' ||
@@ -3004,12 +3005,14 @@ function applyEffectToTargetCore(
       buff_block: 'บล็อก+',
       shield: 'เกราะป้องกัน',
       regen: 'ฟื้นฟูต่อเนื่อง',
+      regen_pct: 'ฟื้นฟูต่อเนื่อง',
       fire_skin: 'ผิวกายเพลิง',
       ice_skin: 'ผิวกายเหมันต์',
       berserk: 'คลั่งศึก',
       counter_stance: 'สวนกลับ',
       yata_mirror: 'กระจกยาตะ',
       shadow_clone: 'เงามายา',
+      raging_thunder: 'อัสนีคลั่ง',
       energy_coat: 'เกราะพลังงาน',
       golden_bell_shield: 'เกราะระฆังทอง',
       elemental_ward: 'เกราะสลายธาตุ',
@@ -3198,7 +3201,9 @@ function applyEffectToTargetCore(
   if (ef.type === 'curse_and_silence') {
     applyEffectToTarget(target, { type: 'silence', duration: ef.duration ?? 2 }, enableAbilities);
     applyEffectToTarget(target, { type: 'curse', duration: 999 }, enableAbilities);
-    target.effects = target.effects.filter(e => !e.type.startsWith('buff_') && e.type !== 'shield');
+    const allBuffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'regen_pct', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'raging_thunder', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
+    target.effects = target.effects.filter(e => !e.type.startsWith('buff_') && !allBuffTypes.includes(e.type));
+    target.shield = 0;
     return `ติดใบ้ (2 เทิร์น), ติดคำสาปมรณะ 🔮 และสลายบัฟทั้งหมด!`;
   }
   if (ef.type === 'armor_break') {
@@ -3218,7 +3223,7 @@ function applyEffectToTargetCore(
     return `เนตรมรณะพิษอเวจี: ติดพิษสูงสุด 2 ชั้น (3 เทิร์น) & ลด DEF 30% (2 เทิร์น)`;
   }
   if (ef.type === 'dispel_all_and_blind') {
-    const buffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'regen_pct', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
+    const buffTypes = ['buff_atk', 'buff_def', 'buff_spd', 'buff_cri', 'buff_flee', 'buff_hit', 'buff_ab', 'buff_block', 'shield', 'regen', 'regen_pct', 'fire_skin', 'ice_skin', 'berserk', 'counter_stance', 'yata_mirror', 'shadow_clone', 'raging_thunder', 'energy_coat', 'golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'];
     target.effects = target.effects.filter(e => !buffTypes.includes(e.type));
     target.shield = 0;
     const blindRes = applyEffectToTarget(target, { type: 'blind', duration: ef.duration ?? 2 }, enableAbilities);

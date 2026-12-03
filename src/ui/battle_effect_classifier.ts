@@ -78,6 +78,7 @@ export const RAW_POSITIVE_BUFF_CODES = new Set<string>([
   'item_buff_ironbark',
   'item_buff_zephyr',
   'item_buff_purity',
+  'campaign_enrage',
 ]);
 
 export const RAW_NEGATIVE_DEBUFF_CODES = new Set<string>([
