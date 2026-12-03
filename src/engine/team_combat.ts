@@ -1432,12 +1432,21 @@ export class TeamBattleSession {
       }
     }
 
-    // 4. Controller (ตัวป่วน): เน้นป่วนศัตรูที่มีบัพและเลือดสูง (ทุกแถว) -> ล่าธาตุแพ้ทาง (35%)
+    const frontmostRow = this.getFrontmostLivingRow(opposingSquad);
+    const frontmostPool = frontmostRow
+      ? livingEnemies.filter(f => f.pos.row === frontmostRow)
+      : livingEnemies;
+    // Assassin / Controller / Supporter ที่ยืนแถวหน้า ไม่สามารถล้วงโจมตีข้ามไปแถวกลางและหลังได้
+    const isFrontlineNoBypass =
+      row === 'front' && (role === 'Assassin' || role === 'Controller' || role === 'Supporter');
+
+    // 4. Controller (ตัวป่วน): เน้นป่วนศัตรูที่มีบัพและเลือดสูง (จำกัดเฉพาะแถวหน้าสุดเมื่อยืนหน้า) -> ล่าธาตุแพ้ทาง (35%)
     if (role === 'Controller') {
+      const controllerPool = isFrontlineNoBypass ? frontmostPool : livingEnemies;
       const disruptScale =
         (row === 'mid' || row === 'back' ? 1.0 : 0.6) *
         (aiIq <= 1 ? 0.5 : aiIq === 2 ? 0.75 : 1.0);
-      const disrupt = evaluateControllerDisruptorTargets(livingEnemies);
+      const disrupt = evaluateControllerDisruptorTargets(controllerPool);
       if (disrupt.buffedHighHpTarget && Math.random() < 0.75 * disruptScale) {
         this.lastTargetReasonTag = '🔮 [ป่วนแนวรบ: ขัดตัวบัพเลือดสูง]';
         return [disrupt.buffedHighHpTarget];
@@ -1451,32 +1460,42 @@ export class TeamBattleSession {
         return [disrupt.highHpTarget];
       }
       if (iqTargetScale > 0) {
-        const wineMistTarget = findWineMistTarget(livingEnemies);
+        const wineMistTarget = findWineMistTarget(controllerPool);
         if (wineMistTarget && Math.random() < wineMistFocusChance) {
           this.lastTargetReasonTag = '🔥 [อ่านเกม: ล่าเป้าฝนสุรา]';
           return [wineMistTarget];
         }
-        const weakTarget = findWeakElementTarget(livingEnemies);
+        const weakTarget = findWeakElementTarget(controllerPool);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
           return [weakTarget];
         }
       }
     } else if (iqTargetScale > 0) {
-      const wineMistTarget = findWineMistTarget(livingEnemies);
+      const isStriker = role === 'Striker';
+      const frontMidRaw = livingEnemies.filter(f => f.pos.row === 'front' || f.pos.row === 'mid');
+      const frontMidPool = frontMidRaw.length > 0 ? frontMidRaw : livingEnemies;
+
+      // - Assassin / Supporter ยืนแถวหน้า: เลือกได้เฉพาะแถวหน้าสุดที่มีชีวิต (ห้ามล้วงกลาง/หลัง)
+      // - Striker ทุกแถว: จำกัดระยะเฉพาะแถวหน้า/แถวกลางเท่านั้น (ห้ามล้วงแถวหลัง)
+      const wineMistPool = isFrontlineNoBypass
+        ? frontmostPool
+        : isStriker
+          ? frontMidPool
+          : livingEnemies;
+      const wineMistTarget = findWineMistTarget(wineMistPool);
       if (wineMistTarget && Math.random() < wineMistFocusChance) {
         this.lastTargetReasonTag = '🔥 [อ่านเกม: ล่าเป้าฝนสุรา]';
         return [wineMistTarget];
       }
-      if (role === 'Striker' || role === 'Assassin') {
-        // Striker ที่ยืนแถวอื่น (กลาง/หลัง): ล่าธาตุแพ้ทางเฉพาะแถวหน้า/แถวกลางเหมือน Striker แนวหน้า (ยกเว้นเมื่อหน้า/กลางหมดแล้ว)
-        // ส่วน Assassin ยังคงล่าธาตุแพ้ทางได้ทุกแถว
-        const weakPool =
-          role === 'Striker'
-            ? (() => {
-                const frontMid = livingEnemies.filter(f => f.pos.row === 'front' || f.pos.row === 'mid');
-                return frontMid.length > 0 ? frontMid : livingEnemies;
-              })()
+      if (isStriker || role === 'Assassin') {
+        // - Assassin แถวหน้า: โจมตีได้เฉพาะแถวหน้าสุดที่มีชีวิต (ห้ามล้วงกลาง/หลัง)
+        // - Striker ทุกแถว: ล่าธาตุแพ้ทางเฉพาะแถวหน้า/แถวกลาง (ห้ามล้วงแถวหลัง)
+        // - Assassin แถวอื่น (หลัง): ล่าธาตุแพ้ทางได้ทุกแถว
+        const weakPool = isFrontlineNoBypass
+          ? frontmostPool
+          : isStriker
+            ? frontMidPool
             : livingEnemies;
         const weakTarget = findWeakElementTarget(weakPool);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
@@ -1486,8 +1505,9 @@ export class TeamBattleSession {
       }
     }
 
-    // 5. สัดส่วนเจาะแนวหลังเดิม (Backline Infiltration)
-    const backlineChance = normalizeBacklineChance(heroMeta?.backlineChance);
+    // 5. สัดส่วนเจาะแนวหลังเดิม (Backline Infiltration — ปิดสำหรับ Assassin/Controller/Supporter แถวหน้า และ Striker ทุกแถว)
+    const isBacklineBlocked = isFrontlineNoBypass || role === 'Striker';
+    const backlineChance = isBacklineBlocked ? 0 : normalizeBacklineChance(heroMeta?.backlineChance);
     const canInfiltrate = backlineChance > 0 && Math.random() < backlineChance;
 
     if (canInfiltrate) {

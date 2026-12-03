@@ -8339,7 +8339,8 @@
       ],
       "preferredRow": "mid",
       "size": "S",
-      "tribe": "avian"
+      "tribe": "avian",
+      "backlineChance": 0.55
     },
     {
       "id": "barracuda",
@@ -8369,7 +8370,8 @@
       ],
       "preferredRow": "mid",
       "size": "M",
-      "tribe": "aquatic"
+      "tribe": "aquatic",
+      "backlineChance": 0.6
     },
     {
       "id": "secretary_bird",
@@ -8400,7 +8402,8 @@
       ],
       "preferredRow": "mid",
       "size": "M",
-      "tribe": "avian"
+      "tribe": "avian",
+      "backlineChance": 0.65
     },
     {
       "id": "stymphalian_bird",
@@ -8436,7 +8439,8 @@
       ],
       "preferredRow": "mid",
       "size": "L",
-      "tribe": "avian"
+      "tribe": "avian",
+      "backlineChance": 0.7
     },
     {
       "id": "antlion",
