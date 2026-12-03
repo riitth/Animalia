@@ -47,6 +47,7 @@ import { audioManager } from '../engine/audio_manager';
 import { renderWandWorkshopHtml, bindWandWorkshopEvents } from './wand_view';
 
 export type WorkshopTab = 'enhance' | 'transfer' | 'enchant' | 'salvage' | 'craft' | 'wand';
+export type AutoEnhanceTarget = 3 | 6 | 9 | 12;
 export type CraftSlotFilter = 'all' | 'bracelet' | 'necklace' | 'ring';
 export type CraftRarityFilter = 'all' | 'B' | 'A' | 'S' | 'SS';
 export type WorkshopRouteHandler = (tab: WorkshopTab) => void;
@@ -72,6 +73,16 @@ export interface WorkshopModalState {
   useLuckOre?: boolean;
   useProtectOre?: boolean;
   isEnhancing?: boolean;
+  isAutoEnhancing?: boolean;
+  autoEnhanceTarget?: AutoEnhanceTarget;
+  autoEnhanceProgress?: {
+    target: AutoEnhanceTarget;
+    attempts: number;
+    successes: number;
+    fails: number;
+    goldSpent: number;
+    stonesSpent: number;
+  } | null;
   lastEnhanceResult?: EnhanceResultDisplay | null;
   transferSourceId?: string | null;
   transferTargetId?: string | null;
@@ -103,6 +114,9 @@ const workshopPageState: WorkshopPageState = {
   useLuckOre: false,
   useProtectOre: false,
   isEnhancing: false,
+  isAutoEnhancing: false,
+  autoEnhanceTarget: 3,
+  autoEnhanceProgress: null,
   lastEnhanceResult: null,
   transferSourceId: null,
   transferTargetId: null,
@@ -121,7 +135,19 @@ let globalWorkshopRouteHandler: WorkshopRouteHandler | null = null;
 let globalWorkshopShopNavigateHandler: WorkshopShopNavigateHandler | null = null;
 let getCurrentAppTabHandler: (() => string) | null = null;
 let pendingEnhanceTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingAutoEnhanceTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingEnhanceSfxTimers: ReturnType<typeof setTimeout>[] = [];
+
+function clearPendingAutoEnhanceTimer(state?: WorkshopModalState): void {
+  if (pendingAutoEnhanceTimer) {
+    clearTimeout(pendingAutoEnhanceTimer);
+    pendingAutoEnhanceTimer = null;
+  }
+  if (state) {
+    state.isAutoEnhancing = false;
+    state.autoEnhanceProgress = null;
+  }
+}
 
 function clearPendingEnhanceSfxTimers(): void {
   for (const t of pendingEnhanceSfxTimers) {
@@ -1261,6 +1287,17 @@ export function renderEnhanceTabHtml(
   const canAffordStones = (inv.enhanceStones || 0) >= info.stonesCost;
   const canAfford = canAffordGold && canAffordStones;
   const isForging = state?.isEnhancing ?? false;
+  const isAutoRunning = Boolean(state?.isAutoEnhancing);
+  const isBusy = isForging || isAutoRunning;
+
+  const AUTO_TARGETS: readonly AutoEnhanceTarget[] = [3, 6, 9, 12];
+  const currentLvl = item.enhanceLevel || 0;
+  const defaultAutoTarget: AutoEnhanceTarget = AUTO_TARGETS.find(t => t > currentLvl) ?? 12;
+  const selectedAutoTarget: AutoEnhanceTarget =
+    state?.autoEnhanceTarget && state.autoEnhanceTarget > currentLvl
+      ? state.autoEnhanceTarget
+      : defaultAutoTarget;
+  const autoProg = state?.autoEnhanceProgress;
 
   const pityPct = Math.round(info.pityBonusRate * 100);
   const luckPct = Math.round(info.luckOreBonusRate * 100);
@@ -1273,7 +1310,7 @@ export function renderEnhanceTabHtml(
           type="button"
           id="btn-toggle-enhance-luck-ore"
           class="enhance-ore-toggle is-luck${activeLuckOre ? ' is-selected' : ''}${canAffordLuck ? '' : ' is-lack is-shop-link'}"
-          ${isForging ? 'disabled' : ''}
+          ${isBusy ? 'disabled' : ''}
           title="${canAffordLuck ? `แร่เสริมโชคตีบวก: เพิ่มโอกาสสำเร็จ +15% (ขั้น +${item.enhanceLevel}→+${info.targetLevel} ใช้ ${oreReq.luckOreCost} ชิ้น • มี ${luckStock} ชิ้น)` : `แร่เสริมโชคตีบวกไม่พอ (มี ${luckStock} / ใช้ ${oreReq.luckOreCost} ชิ้น) — คลิกเพื่อไปซื้อที่ร้านค้า`}"
         >
           <span class="eot-top">${renderResourceIconHtml('enhance_luck_ore', '🌟', 'eot-icon')} <span>เสริมโชค +15%</span></span>
@@ -1293,7 +1330,7 @@ export function renderEnhanceTabHtml(
                 type="button"
                 id="btn-toggle-enhance-protect-ore"
                 class="enhance-ore-toggle is-protect${activeProtectOre ? ' is-selected' : ''}${canAffordProtect ? '' : ' is-lack is-shop-link'}"
-                ${isForging ? 'disabled' : ''}
+                ${isBusy ? 'disabled' : ''}
                 title="${canAffordProtect ? `แร่ศิลาพิทักษ์ระดับ: ป้องกันระดับตีบวกลด 100% เมื่อพลาด (ขั้น +${item.enhanceLevel}→+${info.targetLevel} ใช้ ${oreReq.protectOreCost} ชิ้น • มี ${protectStock} ชิ้น)` : `แร่กันลดระดับไม่พอ (มี ${protectStock} / ใช้ ${oreReq.protectOreCost} ชิ้น) — คลิกเพื่อไปซื้อที่ร้านค้า`}"
               >
                 <span class="eot-top">${renderResourceIconHtml('enhance_protect_ore', '🛡️', 'eot-icon')} <span>กันลดระดับ</span></span>
@@ -1365,12 +1402,47 @@ export function renderEnhanceTabHtml(
 
             <button
               type="button"
-              class="btn btn-enhance-compact ${isForging ? 'forging disabled' : (canAfford ? 'ready' : 'disabled')}"
+              class="btn btn-enhance-compact ${isBusy ? 'forging disabled' : (canAfford ? 'ready' : 'disabled')}"
               id="btn-do-enhance"
-              ${(!canAfford || isForging) ? 'disabled' : ''}
+              ${(!canAfford || isBusy) ? 'disabled' : ''}
             >
-              ${isForging ? '⏳ กำลังตีบวก...' : `🔨 ตีบวก (+${info.targetLevel})`}
+              ${isAutoRunning ? `⚡ กำลังตีบวกออโต้...` : isForging ? '⏳ กำลังตีบวก...' : `🔨 ตีบวก (+${info.targetLevel})`}
             </button>
+
+            <div class="enhance-auto-box${isAutoRunning ? ' is-running' : ''}">
+              <div class="enhance-auto-head">
+                <span class="eah-lbl">⚡ ตีบวกออโต้ถึง</span>
+                <div class="enhance-auto-targets" role="group" aria-label="เลือกระดับเป้าหมายตีบวกออโต้">
+                  ${AUTO_TARGETS.map(t => {
+                    const reached = currentLvl >= t;
+                    const active = !reached && t === selectedAutoTarget;
+                    return `<button
+                      type="button"
+                      class="btn-auto-target-pill${active ? ' is-selected' : ''}${reached ? ' is-reached' : ''}"
+                      data-auto-enhance-target="${t}"
+                      ${(reached || isBusy) ? 'disabled' : ''}
+                      title="${reached ? `ระดับปัจจุบันถึง +${t} แล้ว` : `ตั้งเป้าหมายตีบวกออโต้ถึง +${t}`}"
+                    >+${t}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+              ${isAutoRunning ? `
+                <div class="enhance-auto-running-row">
+                  <span class="ear-status">🔨 กำลังตีถึง <strong>+${autoProg?.target ?? selectedAutoTarget}</strong> (ครั้งที่ ${autoProg?.attempts ?? 0})</span>
+                  <button type="button" class="btn btn-auto-enhance-stop" id="btn-auto-enhance-stop">⏹️ หยุด</button>
+                </div>
+              ` : `
+                <button
+                  type="button"
+                  class="btn btn-auto-enhance-start${(!canAfford || isBusy || selectedAutoTarget <= currentLvl) ? ' disabled' : ''}"
+                  id="btn-auto-enhance-start"
+                  data-target-level="${selectedAutoTarget}"
+                  ${(!canAfford || isBusy || selectedAutoTarget <= currentLvl) ? 'disabled' : ''}
+                >
+                  ⚡ ตีบวกออโต้ถึง +${selectedAutoTarget}
+                </button>
+              `}
+            </div>
           </div>
         </div>
       ` : `
@@ -2704,6 +2776,7 @@ function bindWorkshopInteractiveEvents(
 
   const switchTab = (nextTab: WorkshopTab, keepActionModalOpen = false) => {
     if (state.isEnhancing) return;
+    clearPendingAutoEnhanceTimer(state);
     state.activeTab = nextTab;
     state.lastCraftResult = null;
     state.lastEnhanceResult = null;
@@ -2722,6 +2795,7 @@ function bindWorkshopInteractiveEvents(
   // ปิดหน้าต่าง Modal แสดงรายละเอียด/ดำเนินการบนหน้าเวิร์กช็อป
   const closeWsActionModal = () => {
     if (state.isEnhancing || !opts?.isPageMode) return;
+    clearPendingAutoEnhanceTimer(state);
     audioManager.stopSfx({ onlyIds: ['sfx_enhance_hammer'] });
     workshopPageState.isActionModalOpen = false;
     state.lastCraftResult = null;
@@ -2747,6 +2821,7 @@ function bindWorkshopInteractiveEvents(
   // ปุ่มกลับหน้าเดิม (เมื่อเข้าทางปุ่มลัดจากสัตว์เลี้ยง / คลัง)
   rootEl.querySelector('#btn-workshop-return-back')?.addEventListener('click', () => {
     if (state.isEnhancing) return;
+    clearPendingAutoEnhanceTimer(state);
     const target = workshopPageState.returnTab;
     workshopPageState.returnTab = null;
     if (target && opts?.onReturnBack) {
@@ -2757,6 +2832,7 @@ function bindWorkshopInteractiveEvents(
   // เปลี่ยนชิ้นไอเทมใน Modal Selector
   rootEl.querySelector('#btn-switch-workshop-item')?.addEventListener('click', () => {
     if (state.isEnhancing) return;
+    clearPendingAutoEnhanceTimer(state);
     state.currentInstanceId = null;
     state.lastEnhanceResult = null;
     remount();
@@ -2766,6 +2842,7 @@ function bindWorkshopInteractiveEvents(
   rootEl.querySelectorAll('.btn-select-workshop-item').forEach(btn => {
     btn.addEventListener('click', () => {
       if (state.isEnhancing) return;
+      clearPendingAutoEnhanceTimer(state);
       const id = (btn as HTMLElement).dataset.instanceId;
       if (id && id !== state.currentInstanceId) {
         audioManager.unlockAudioContext();
@@ -3000,7 +3077,7 @@ function bindWorkshopInteractiveEvents(
   rootEl.querySelector('#btn-modal-toggle-protect-ore')?.addEventListener('click', toggleProtectOre);
 
   const triggerEnhance = () => {
-    if (!state.currentInstanceId || state.isEnhancing) return;
+    if (!state.currentInstanceId || state.isEnhancing || state.isAutoEnhancing) return;
     audioManager.unlockAudioContext();
     const save = saveManager.getData();
     const it = save.inventory.accessories?.[state.currentInstanceId];
@@ -3122,6 +3199,225 @@ function bindWorkshopInteractiveEvents(
 
   rootEl.querySelector('#btn-do-enhance')?.addEventListener('click', triggerEnhance);
   rootEl.querySelector('#btn-continue-enhance')?.addEventListener('click', triggerEnhance);
+
+  // --- AUTO-ENHANCE (+3 / +6 / +9 / +12) ---
+  rootEl.querySelectorAll<HTMLButtonElement>('[data-auto-enhance-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (state.isEnhancing || state.isAutoEnhancing) return;
+      const t = Number(btn.dataset.autoEnhanceTarget) as AutoEnhanceTarget;
+      if (t !== 3 && t !== 6 && t !== 9 && t !== 12) return;
+      audioManager.playSfx('sfx_ui_click');
+      state.autoEnhanceTarget = t;
+      remountPreservingScroll();
+    });
+  });
+
+  rootEl.querySelector('#btn-auto-enhance-stop')?.addEventListener('click', () => {
+    if (!state.isAutoEnhancing) return;
+    const prog = state.autoEnhanceProgress;
+    const curLvl = state.currentInstanceId
+      ? (saveManager.getData().inventory.accessories?.[state.currentInstanceId]?.enhanceLevel || 0)
+      : 0;
+    clearPendingAutoEnhanceTimer(state);
+    audioManager.playSfx('sfx_ui_click');
+    showToast(
+      `⏹️ หยุดตีบวกออโต้ที่ +${curLvl}${prog ? ` (ตีไป ${prog.attempts} ครั้ง • ใช้ 🪙 ${prog.goldSpent.toLocaleString()} / 💎 ${prog.stonesSpent})` : ''}`,
+      'info'
+    );
+    remount();
+  });
+
+  rootEl.querySelector('#btn-auto-enhance-start')?.addEventListener('click', () => {
+    if (!state.currentInstanceId || state.isEnhancing || state.isAutoEnhancing) return;
+    const targetBtn = rootEl.querySelector<HTMLButtonElement>('#btn-auto-enhance-start');
+    const targetLevel = Number(targetBtn?.dataset.targetLevel || state.autoEnhanceTarget || 3) as AutoEnhanceTarget;
+    if (targetLevel !== 3 && targetLevel !== 6 && targetLevel !== 9 && targetLevel !== 12) return;
+
+    const initialSave = saveManager.getData();
+    const targetInstanceId = state.currentInstanceId;
+    const startItem = initialSave.inventory.accessories?.[targetInstanceId];
+    if (!startItem) return;
+    const levelBeforeAuto = startItem.enhanceLevel || 0;
+    if (levelBeforeAuto >= targetLevel) return;
+
+    const firstCost = getEnhanceCostAndRate(startItem);
+    if (initialSave.inventory.gold < firstCost.goldCost || (initialSave.inventory.enhanceStones || 0) < firstCost.stonesCost) {
+      audioManager.playSfx('sfx_workshop_error');
+      showToast('❌ ทองหรือหินเสริมพลังไม่เพียงพอสำหรับเริ่มตีบวกออโต้', 'error');
+      return;
+    }
+
+    audioManager.unlockAudioContext();
+    const statsBeforeAuto = extractNumericStats(getAccessoryTotalStats(startItem));
+    const slotsBeforeAuto = getMaxEnchantSlots(levelBeforeAuto);
+
+    state.autoEnhanceTarget = targetLevel;
+    state.isAutoEnhancing = true;
+    state.lastEnhanceResult = null;
+    state.autoEnhanceProgress = {
+      target: targetLevel,
+      attempts: 0,
+      successes: 0,
+      fails: 0,
+      goldSpent: 0,
+      stonesSpent: 0,
+    };
+
+    const finishAutoEnhance = (
+      reason: 'reached' | 'insufficient' | 'missing',
+      lastRes: EnhanceResult | null
+    ) => {
+      const prog = state.autoEnhanceProgress;
+      clearPendingAutoEnhanceTimer(state);
+
+      const endSave = saveManager.getData();
+      const itAfter = endSave.inventory.accessories?.[targetInstanceId];
+      const levelAfter = itAfter ? (itAfter.enhanceLevel || 0) : levelBeforeAuto;
+      const statsAfter = itAfter ? extractNumericStats(getAccessoryTotalStats(itAfter)) : {};
+      const slotsAfter = getMaxEnchantSlots(levelAfter);
+
+      const statsDiff: Record<string, number> = {};
+      for (const [k, v] of Object.entries(statsAfter)) {
+        const diff = v - (statsBeforeAuto[k] ?? 0);
+        if (diff !== 0) statsDiff[k] = diff;
+      }
+
+      if (reason === 'reached' && lastRes && prog) {
+        state.lastEnhanceResult = {
+          result: {
+            ...lastRes,
+            success: true,
+            newLevel: levelAfter,
+            message: `⚡ ตีบวกออโต้ถึง +${levelAfter} สำเร็จ! (ตีทั้งหมด ${prog.attempts} ครั้ง • สำเร็จ ${prog.successes} / พลาด ${prog.fails} • ใช้ 🪙 ${prog.goldSpent.toLocaleString()} / 💎 ${prog.stonesSpent})`,
+          },
+          statsBefore: statsBeforeAuto,
+          statsAfter,
+          statsDiff,
+          unlockedEnchantSlot: slotsAfter > slotsBeforeAuto ? slotsAfter : null,
+        };
+        audioManager.playSfx('sfx_enhance_success');
+        showToast(
+          `🎉 ตีบวกออโต้ถึง +${levelAfter} สำเร็จ! (${prog.attempts} ครั้ง • 🪙 ${prog.goldSpent.toLocaleString()} / 💎 ${prog.stonesSpent})`,
+          'success'
+        );
+      } else if (reason === 'insufficient' && prog) {
+        audioManager.playSfx('sfx_enhance_fail');
+        showToast(
+          `⚠️ หยุดตีบวกออโต้ที่ +${levelAfter}: ทรัพยากรไม่เพียงพอ (ตีไป ${prog.attempts} ครั้ง • ใช้ 🪙 ${prog.goldSpent.toLocaleString()} / 💎 ${prog.stonesSpent})`,
+          'info'
+        );
+      }
+
+      if (!opts?.isPageMode || !getCurrentAppTabHandler || getCurrentAppTabHandler().startsWith('workshop_')) {
+        remount();
+      }
+    };
+
+    const runNextAutoStep = () => {
+      pendingAutoEnhanceTimer = null;
+      if (!state.isAutoEnhancing || state.currentInstanceId !== targetInstanceId) {
+        clearPendingAutoEnhanceTimer(state);
+        return;
+      }
+      if (opts?.isPageMode && getCurrentAppTabHandler && !getCurrentAppTabHandler().startsWith('workshop_')) {
+        clearPendingAutoEnhanceTimer(state);
+        return;
+      }
+
+      const curSave = saveManager.getData();
+      const curItem = curSave.inventory.accessories?.[targetInstanceId];
+      if (!curItem) {
+        finishAutoEnhance('missing', null);
+        return;
+      }
+
+      const curLevel = curItem.enhanceLevel || 0;
+      if (curLevel >= targetLevel) {
+        finishAutoEnhance('reached', null);
+        return;
+      }
+
+      const baseStepInfo = getEnhanceCostAndRate(curItem);
+      const canUseLuck =
+        Boolean(state.useLuckOre) &&
+        baseStepInfo.oreReq.canUseLuckOre &&
+        (curSave.inventory.enhanceLuckOres || 0) >= baseStepInfo.oreReq.luckOreCost;
+      const canUseProtect =
+        Boolean(state.useProtectOre) &&
+        baseStepInfo.oreReq.canUseProtectOre &&
+        (curSave.inventory.enhanceProtectOres || 0) >= baseStepInfo.oreReq.protectOreCost;
+
+      if (state.useLuckOre && !canUseLuck && baseStepInfo.oreReq.canUseLuckOre) {
+        state.useLuckOre = false;
+      }
+      if (state.useProtectOre && !canUseProtect && baseStepInfo.oreReq.canUseProtectOre) {
+        state.useProtectOre = false;
+      }
+
+      if (
+        curSave.inventory.gold < baseStepInfo.goldCost ||
+        (curSave.inventory.enhanceStones || 0) < baseStepInfo.stonesCost
+      ) {
+        finishAutoEnhance('insufficient', null);
+        return;
+      }
+
+      const res = saveManager.enhanceAccessory(targetInstanceId, {
+        useLuckOre: canUseLuck,
+        useProtectOre: canUseProtect,
+      });
+
+      const prog = state.autoEnhanceProgress;
+      if (prog) {
+        prog.attempts += 1;
+        if (res.success) prog.successes += 1;
+        else prog.fails += 1;
+        prog.goldSpent += baseStepInfo.goldCost;
+        prog.stonesSpent += baseStepInfo.stonesCost;
+      }
+
+      audioManager.playSfx('sfx_enhance_hammer', {
+        volumeScale: 0.45,
+        pitchShift: res.success ? 1.12 : 0.94,
+      });
+
+      const afterSave = saveManager.getData();
+      const afterItem = afterSave.inventory.accessories?.[targetInstanceId];
+      if (!afterItem) {
+        finishAutoEnhance('missing', res);
+        return;
+      }
+
+      const nextOre = getEnhanceCostAndRate(afterItem).oreReq;
+      if (!nextOre.canUseLuckOre || (afterSave.inventory.enhanceLuckOres || 0) < nextOre.luckOreCost) {
+        state.useLuckOre = false;
+      }
+      if (!nextOre.canUseProtectOre || (afterSave.inventory.enhanceProtectOres || 0) < nextOre.protectOreCost) {
+        state.useProtectOre = false;
+      }
+
+      if ((afterItem.enhanceLevel || 0) >= targetLevel) {
+        finishAutoEnhance('reached', res);
+        return;
+      }
+
+      const nextStepCost = getEnhanceCostAndRate(afterItem);
+      if (
+        nextStepCost.isMaxLevel ||
+        afterSave.inventory.gold < nextStepCost.goldCost ||
+        (afterSave.inventory.enhanceStones || 0) < nextStepCost.stonesCost
+      ) {
+        finishAutoEnhance('insufficient', res);
+        return;
+      }
+
+      remountPreservingScroll();
+      pendingAutoEnhanceTimer = setTimeout(runNextAutoStep, 180);
+    };
+
+    remountPreservingScroll();
+    pendingAutoEnhanceTimer = setTimeout(runNextAutoStep, 120);
+  });
 
   // --- ENCHANT TAB EVENTS ---
   rootEl.querySelector('#btn-do-enchant')?.addEventListener('click', () => {

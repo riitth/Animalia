@@ -615,8 +615,6 @@ function renderPetDetailViewHtml(
   }
 
   const el = ELEMENT_MAP.get(heroMeta.element);
-  const sizeInfo = getSizeInfo((heroMeta as any).size);
-  const tribeInfo = getTribeInfo((heroMeta as any).tribe);
   const accStats = computeHeroEquippedAccessoryStats(heroId, save);
   const stats = computeHeroStats(heroId, heroData.level, heroData.stars, true, accStats);
   const bp = computeHeroBattlePower(stats);
@@ -625,90 +623,8 @@ function renderPetDetailViewHtml(
 
   return `
     <div class="pet-detail-inline-wrap">
-      <!-- MMORPG Dual-Panel Layout -->
-      <div class="pet-detail-dual-panel">
-        <!-- LEFT PANEL: Pet Preview & Primary Controls -->
-        <div class="pet-preview-panel">
-          ${(() => {
-            const spriteSet = getPetSpriteSet(heroId);
-            return `
-              <div class="pet-preview-avatar-box ${spriteSet ? 'has-pixel-sprite' : ''}" style="border-color:${el?.color || 'var(--accent-gold)'};">
-                ${
-                  spriteSet
-                    ? `
-                  <img
-                    src="${spriteSet.idle}"
-                    id="pet-detail-preview-sprite"
-                    data-idle-src="${spriteSet.idle}"
-                    data-attack-src="${spriteSet.attack}"
-                    data-hit-src="${spriteSet.hit}"
-                    class="pet-preview-sprite-img pose-idle"
-                    alt="${heroMeta.name}"
-                  />
-                  <span class="pet-preview-avatar-icon" style="display: none;">${el?.icon || '🐾'}</span>
-                `
-                    : `<span class="pet-preview-avatar-icon">${el?.icon || '🐾'}</span>`
-                }
-                <div class="pet-preview-rank-tag rarity-${heroMeta.rarity}">${heroMeta.rarity}</div>
-              </div>
-              ${
-                spriteSet
-                  ? `
-                <div class="pet-pose-preview-bar" role="group" aria-label="ดูท่าทางแอนิเมชัน">
-                  <button type="button" class="btn-pose-preview active" data-pose="idle" title="ท่ายืนเตรียมพร้อม (Idle)">🧍 ท่ายืน</button>
-                  <button type="button" class="btn-pose-preview" data-pose="attack" title="ท่าพุ่งโจมตีไฟลุก (Attack)">⚔️ โจมตี</button>
-                  <button type="button" class="btn-pose-preview" data-pose="hit" title="ท่ารับดาเมจชะงัก (Hit)">💥 ถูกตี</button>
-                </div>
-              `
-                  : ''
-              }
-            `;
-          })()}
-
-          <div class="pet-preview-meta-col">
-            <h2 class="pet-preview-name">${heroMeta.name}</h2>
-            <div class="pet-preview-role-elem">
-              <span class="roster-elem-pill" style="background:${el?.color || '#333'};">
-                ${el?.icon} ${el?.name}
-              </span>
-              <span class="pet-preview-role-tag">สาย ${heroMeta.role} • ${heroMeta.archetype}</span>
-            </div>
-
-            <div class="pet-preview-size-badge-row">
-              <span class="pet-preview-size-pill size-${((heroMeta as any).size || 'M').toLowerCase()}" title="${sizeInfo.description}">
-                ${sizeInfo.icon} ${sizeInfo.name}
-              </span>
-              ${tribeInfo.badgeHtml}
-              ${renderNatureBadgeHtml(saveManager.getHeroNature(heroId), false)}
-            </div>
-
-            <div class="pet-preview-level-stars">
-              <div class="pet-preview-level">Level <strong>${heroData.level}</strong> / ${MAX_HERO_LEVEL}</div>
-              <div class="roster-stars-badge">${'★'.repeat(heroData.stars)}${'☆'.repeat(MAX_HERO_STARS - heroData.stars)}</div>
-            </div>
-
-            <div class="pet-preview-bp-badge" title="พลังรบรวม (Battle Power)">
-              ⚡ พลังรบ BP <strong>${bp.toLocaleString()}</strong>
-            </div>
-
-            <div class="pet-preview-team-status">
-              ${isMain ? `<div class="team-pinned-tag main-tag">⚔️ ประจำการ: ตัวหลัก 1v1</div>` : ''}
-              ${isBackup ? `<div class="team-pinned-tag backup-tag">🛡️ ประจำการ: ตัวสำรอง 1v1</div>` : ''}
-              ${!isMain && !isBackup ? `<div class="team-standby-tag">💤 สถานะ: พักรบในคลัง</div>` : ''}
-            </div>
-          </div>
-
-          <div class="pet-preview-actions">
-            <button class="btn btn-xs ${isMain ? 'btn-primary active' : 'btn-outline'} btn-set-main" data-hero-id="${heroId}">
-              ${isMain ? '✓ ตัวหลัก 1v1' : '⚔️ ตั้งตัวหลัก'}
-            </button>
-            <button class="btn btn-xs ${isBackup ? 'btn-secondary active' : 'btn-outline'} btn-set-backup" data-hero-id="${heroId}">
-              ${isBackup ? '✓ ตัวสำรอง 1v1' : '🛡️ ตั้งตัวสำรอง'}
-            </button>
-          </div>
-        </div>
-
-        <!-- RIGHT PANEL: MMORPG Tab Navigation & Information -->
+      <!-- Single-Column Full-Width Tab Panel (ย้ายข้อมูลสัตว์เลี้ยงเข้าไปในแท็บภาพรวมเพื่อประหยัดพื้นที่หน้าจอ) -->
+      <div class="pet-detail-dual-panel is-single-panel">
         <div class="pet-info-panel">
           <!-- MMORPG Tab Navigation Bar -->
           <div class="pet-detail-tabs-bar">
@@ -748,7 +664,7 @@ function renderPetDetailViewHtml(
 
           <!-- Active Tab Content Frame -->
           <div class="pet-tab-content-frame">
-            ${renderPetDetailActiveTabHtml(heroId, heroMeta, heroData, stats, el, save)}
+            ${renderPetDetailActiveTabHtml(heroId, heroMeta, heroData, stats, el, save, { bp, isMain, isBackup })}
           </div>
         </div>
       </div>
@@ -775,28 +691,91 @@ function renderPetDetailActiveTabHtml(
   heroData: OwnedHeroData,
   stats: ReturnType<typeof computeHeroStats>,
   el: ReturnType<typeof ELEMENT_MAP.get>,
-  save: PlayerSaveData
+  save: PlayerSaveData,
+  overviewMeta: { bp: number; isMain: boolean; isBackup: boolean }
 ): string {
   switch (petViewState.activeTab) {
     case 'overview': {
       const sizeInfo = getSizeInfo((heroMeta as any).size);
       const tribeInfo = getTribeInfo((heroMeta as any).tribe);
       const abilityLv = saveManager.getHeroAbilityLevel(heroId);
+      const spriteSet = getPetSpriteSet(heroId);
+      const { bp, isMain, isBackup } = overviewMeta;
+      const preferredRowLabel =
+        heroMeta.preferredRow === 'front'
+          ? 'แนวหน้า'
+          : heroMeta.preferredRow === 'back'
+          ? 'แนวหลัง'
+          : 'ยืดหยุ่น';
 
       return `
         <div class="pet-tab-overview">
-          <!-- Section 1: Lore & Highlights -->
-          <div class="pet-overview-section">
-            <h4 class="section-title">🐾 เอกลักษณ์และจุดเด่นสัตว์ป่า</h4>
-            <p class="pet-lore-desc">${(heroMeta as { personality?: string }).personality || 'สัตว์ป่าผู้ทรงพลังแห่งพงไพร พร้อมยืนหยัดเคียงข้างผู้พิทักษ์'}</p>
-            <div class="pet-tag-chips">
-              <span class="pet-tag-chip">แร็งค์: <strong class="rarity-${heroMeta.rarity}">${heroMeta.rarity}</strong></span>
-              <span class="pet-tag-chip">ธาตุ: <strong style="color:${el?.color || '#ffd54f'};">${el?.icon} ${el?.name}</strong></span>
-              <span class="pet-tag-chip">เผ่าพันธุ์: <strong style="color:${tribeInfo.color};">${tribeInfo.icon} ${tribeInfo.name}</strong></span>
-              <span class="pet-tag-chip">ขนาด: <strong class="size-text-${((heroMeta as any).size || 'M').toLowerCase()}">${sizeInfo.icon} ${sizeInfo.label}</strong></span>
-              <span class="pet-tag-chip">บทบาท: <strong>${heroMeta.role}</strong></span>
-              <span class="pet-tag-chip">สายการต่อสู้: <strong>${heroMeta.archetype}</strong></span>
-              <span class="pet-tag-chip">ตำแหน่งที่แนะนำ: <strong>${heroMeta.preferredRow === 'front' ? 'แนวหน้า (Front)' : heroMeta.preferredRow === 'back' ? 'แนวหลัง (Back)' : 'ยืดหยุ่น (Any)'}</strong></span>
+          <!-- Section 1: Unified Pet Hero Summary Card (รวมข้อมูลสำคัญจากกรอบซ้ายและภาพรวมโดยไม่ซ้ำซ้อน) -->
+          <div class="pet-overview-hero-card">
+            <div class="poh-visual-col">
+              <div class="pet-preview-avatar-box is-overview-avatar ${spriteSet ? 'has-pixel-sprite' : ''}" style="border-color:${el?.color || 'var(--accent-gold)'};">
+                ${
+                  spriteSet
+                    ? `
+                  <img
+                    src="${spriteSet.idle}"
+                    id="pet-detail-preview-sprite"
+                    data-idle-src="${spriteSet.idle}"
+                    data-attack-src="${spriteSet.attack}"
+                    data-hit-src="${spriteSet.hit}"
+                    class="pet-preview-sprite-img pose-idle"
+                    alt="${heroMeta.name}"
+                  />
+                  <span class="pet-preview-avatar-icon" style="display: none;">${el?.icon || '🐾'}</span>
+                `
+                    : `<span class="pet-preview-avatar-icon">${el?.icon || '🐾'}</span>`
+                }
+                <div class="pet-preview-rank-tag rarity-${heroMeta.rarity}">${heroMeta.rarity}</div>
+              </div>
+              ${
+                spriteSet
+                  ? `
+                <div class="pet-pose-preview-bar is-overview-pose" role="group" aria-label="ดูท่าทางแอนิเมชัน">
+                  <button type="button" class="btn-pose-preview active" data-pose="idle" title="ท่ายืนเตรียมพร้อม (Idle)">🧍 ท่ายืน</button>
+                  <button type="button" class="btn-pose-preview" data-pose="attack" title="ท่าพุ่งโจมตี (Attack)">⚔️ โจมตี</button>
+                  <button type="button" class="btn-pose-preview" data-pose="hit" title="ท่ารับดาเมจ (Hit)">💥 ถูกตี</button>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+
+            <div class="poh-info-col">
+              <div class="poh-top-row">
+                <div class="poh-name-group">
+                  <h2 class="poh-name">${heroMeta.name}</h2>
+                  <span class="poh-level">Lv.<strong>${heroData.level}</strong>/${MAX_HERO_LEVEL}</span>
+                  <span class="roster-stars-badge">${'★'.repeat(heroData.stars)}${'☆'.repeat(MAX_HERO_STARS - heroData.stars)}</span>
+                </div>
+                <div class="pet-preview-bp-badge is-overview-bp" title="พลังรบรวม (Battle Power)">
+                  ⚡ BP <strong>${bp.toLocaleString()}</strong>
+                </div>
+              </div>
+
+              <div class="poh-badges-row">
+                <span class="roster-elem-pill" style="background:${el?.color || '#333'};">${el?.icon} ${el?.name}</span>
+                <span class="pet-preview-role-tag">สาย ${heroMeta.role} • ${heroMeta.archetype}</span>
+                <span class="pet-preview-size-pill size-${((heroMeta as any).size || 'M').toLowerCase()}" title="${sizeInfo.description}">${sizeInfo.icon} ${sizeInfo.name}</span>
+                ${tribeInfo.badgeHtml}
+                <span class="pet-tag-chip is-compact-row">📍 ${preferredRowLabel}</span>
+                ${renderNatureBadgeHtml(saveManager.getHeroNature(heroId), false, saveManager.getHeroNatureLevel(heroId))}
+              </div>
+
+              <p class="pet-lore-desc is-overview-lore">${(heroMeta as { personality?: string }).personality || 'สัตว์ป่าผู้ทรงพลังแห่งพงไพร พร้อมยืนหยัดเคียงข้างผู้พิทักษ์'}</p>
+
+              <div class="pet-preview-actions is-overview-actions">
+                <button class="btn btn-xs ${isMain ? 'btn-primary active' : 'btn-outline'} btn-set-main" data-hero-id="${heroId}">
+                  ${isMain ? '✓ ตัวหลัก 1v1' : '⚔️ ตั้งตัวหลัก'}
+                </button>
+                <button class="btn btn-xs ${isBackup ? 'btn-secondary active' : 'btn-outline'} btn-set-backup" data-hero-id="${heroId}">
+                  ${isBackup ? '✓ ตัวสำรอง 1v1' : '🛡️ ตั้งตัวสำรอง'}
+                </button>
+              </div>
             </div>
           </div>
 

@@ -1137,7 +1137,7 @@ export class TeamBattleSession {
     const bossRushMaxRounds = options.bossRushMaxRounds ?? 10;
     const bossRushBossHp = options.bossRushBossHp ?? 999_999_999;
     this.options = {
-      maxTurns: bossRushMode ? bossRushMaxRounds : (options.maxTurns ?? 50),
+      maxTurns: bossRushMode ? bossRushMaxRounds : (options.maxTurns ?? 100),
       enableSkillEffects,
       enableSameElementBonus: options.enableSameElementBonus ?? enableSkillEffects,
       enableAbilities: options.enableAbilities ?? enableSkillEffects,
@@ -1808,13 +1808,18 @@ export class TeamBattleSession {
       return true;
     }
 
-    if (this.round >= 30) {
-      // ครบ 30 รอบ ตัดสินด้วย % HP รวมที่เหลือ
-      const hpPctA = this.squadA.fighters.reduce((s, f) => s + f.hp, 0) /
-        this.squadA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      const hpPctB = this.squadB.fighters.reduce((s, f) => s + f.hp, 0) /
-        this.squadB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      this.winner = hpPctA > hpPctB ? 'A' : hpPctB > hpPctA ? 'B' : 'DRAW';
+    if (this.round >= this.options.maxTurns) {
+      // ครบจำนวนรอบสูงสุด (maxTurns): ในด่านผจญภัย (enableCampaignEnrage) หากยังกำจัดศัตรูไม่หมดถือว่าแพ้ (ฝั่ง B ชนะ)
+      // ส่วนโหมด PvP / Sandbox ตัดสินด้วย % HP รวมที่เหลือ
+      if (this.options.enableCampaignEnrage) {
+        this.winner = 'B';
+      } else {
+        const hpPctA = this.squadA.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) /
+          Math.max(1, this.squadA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        const hpPctB = this.squadB.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) /
+          Math.max(1, this.squadB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        this.winner = hpPctA > hpPctB ? 'A' : hpPctB > hpPctA ? 'B' : 'DRAW';
+      }
       if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
     }

@@ -3354,7 +3354,7 @@ export class BattleSession {
       enableSameElementBonus: options.enableSameElementBonus ?? enableSkillEffects,
       enableAbilities: options.enableAbilities ?? enableSkillEffects,
       forcedElementAdvantage: options.forcedElementAdvantage ?? 'actual',
-      maxTurns: options.maxTurns ?? 60,
+      maxTurns: options.maxTurns ?? 100,
       aiIqA: options.aiIqA ?? 3,
       aiIqB: options.aiIqB ?? 2,
       battleStanceA: options.battleStanceA ?? 'balanced',
@@ -3961,11 +3961,15 @@ export class BattleSession {
     }
 
     if (!this.winner && this.turn >= this.options.maxTurns) {
-      const hpPctA = this.teamA.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) /
-        this.teamA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      const hpPctB = this.teamB.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) /
-        this.teamB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      this.winner = hpPctA === hpPctB ? 'draw' : hpPctA > hpPctB ? 'A' : 'B';
+      if (this.options.enableCampaignEnrage) {
+        this.winner = 'B';
+      } else {
+        const hpPctA = this.teamA.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) /
+          Math.max(1, this.teamA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        const hpPctB = this.teamB.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) /
+          Math.max(1, this.teamB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        this.winner = hpPctA === hpPctB ? 'draw' : hpPctA > hpPctB ? 'A' : 'B';
+      }
     }
     if (this.winner && events.length > 0) {
       events[events.length - 1].snapshot = this.captureSnapshot();

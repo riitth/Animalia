@@ -8340,7 +8340,8 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       size: "S",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.55
     },
     {
       id: "barracuda",
@@ -8370,7 +8371,8 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       size: "M",
-      tribe: "aquatic"
+      tribe: "aquatic",
+      backlineChance: 0.6
     },
     {
       id: "secretary_bird",
@@ -8401,7 +8403,8 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       size: "M",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.65
     },
     {
       id: "stymphalian_bird",
@@ -8437,7 +8440,8 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       size: "L",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.7
     },
     {
       id: "antlion",
@@ -17054,7 +17058,8 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       size: "S",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.55
     },
     {
       id: "barracuda",
@@ -17084,7 +17089,8 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       size: "M",
-      tribe: "aquatic"
+      tribe: "aquatic",
+      backlineChance: 0.6
     },
     {
       id: "secretary_bird",
@@ -17115,7 +17121,8 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       size: "M",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.65
     },
     {
       id: "stymphalian_bird",
@@ -17151,7 +17158,8 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       size: "L",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.7
     },
     {
       id: "antlion",
@@ -17590,6 +17598,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 35% \u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "fire_s2",
+      name: "\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E22\u0E42\u0E2B\u0E21\u0E40\u0E1E\u0E25\u0E34\u0E07",
+      element: "fire",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_atk",
+          target: "self",
+          value: 0.12,
+          duration: 2,
+          ifTargetHasStatus: "burn"
+        },
+        {
+          type: "burn",
+          chance: 0.55,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) (\u0E16\u0E49\u0E32\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E2D\u0E22\u0E39\u0E48\u0E41\u0E25\u0E49\u0E27 \u0E1A\u0E31\u0E1F ATK \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +12% 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "fire_m1",
       name: "\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1E\u0E25\u0E34\u0E07",
       element: "fire",
@@ -17663,6 +17694,27 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "water_s2",
+      name: "\u0E2B\u0E22\u0E32\u0E14\u0E27\u0E32\u0E23\u0E35\u0E23\u0E34\u0E19\u0E44\u0E2B\u0E25",
+      element: "water",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.95,
+      effects: [
+        {
+          type: "heal_pct",
+          target: "self",
+          value: 0.08
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          value: 10
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.95 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 8% Max HP \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 SP +10"
     },
     {
       id: "water_m1",
@@ -17752,6 +17804,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E04\u0E23\u0E34\u0E02\u0E2D\u0E07\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 +15%"
     },
     {
+      id: "wind_s2",
+      name: "\u0E1E\u0E23\u0E34\u0E49\u0E27\u0E44\u0E2B\u0E27\u0E2A\u0E32\u0E22\u0E25\u0E21",
+      element: "wind",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_spd",
+          target: "self",
+          value: 0.12,
+          duration: 2
+        },
+        {
+          type: "buff_flee",
+          target: "self",
+          value: 10,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 SPD +12% \u0E41\u0E25\u0E30 FLEE +10 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "wind_m1",
       name: "\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E2A\u0E32\u0E22\u0E25\u0E21",
       element: "wind",
@@ -17830,6 +17905,29 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E15\u0E34\u0E14\u0E2A\u0E42\u0E25\u0E27\u0E4C (SPD \u221220%, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "earth_s2",
+      name: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E28\u0E34\u0E25\u0E32\u0E41\u0E01\u0E23\u0E48\u0E07",
+      element: "earth",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.9,
+      effects: [
+        {
+          type: "shield",
+          target: "self",
+          value: 0.05,
+          duration: 2
+        },
+        {
+          type: "buff_def",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.9 \xB7 \u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30 5% Max HP \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "earth_m1",
@@ -17915,6 +18013,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 +15% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 30% \u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19: SPD -25%, \u0E0A\u0E30\u0E07\u0E31\u0E01 60%)"
     },
     {
+      id: "lightning_s2",
+      name: "\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E40\u0E23\u0E48\u0E07\u0E01\u0E23\u0E30\u0E41\u0E2A",
+      element: "lightning",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_spd",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        },
+        {
+          type: "buff_ab",
+          target: "self",
+          value: 12,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 SPD +10% \u0E41\u0E25\u0E30\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 Armor Break +12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "lightning_m1",
       name: "\u0E42\u0E0B\u0E48\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32",
       element: "lightning",
@@ -17992,6 +18113,22 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "ice_s2",
+      name: "\u0E2B\u0E21\u0E2D\u0E01\u0E40\u0E22\u0E37\u0E2D\u0E01\u0E41\u0E02\u0E47\u0E07",
+      element: "ice",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "slow",
+          chance: 0.65,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E15\u0E34\u0E14\u0E2A\u0E42\u0E25\u0E27\u0E4C (SPD \u221220%, FLEE \u221210, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "ice_m1",
       name: "\u0E2B\u0E2D\u0E01\u0E19\u0E49\u0E33\u0E41\u0E02\u0E47\u0E07",
       element: "ice",
@@ -18056,6 +18193,29 @@ var skills_default = {
       lifestealPct: 0.3,
       effects: [],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.5 \xB7 \u0E14\u0E39\u0E14 HP 30% \u0E02\u0E2D\u0E07\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E17\u0E33\u0E44\u0E14\u0E49"
+    },
+    {
+      id: "plant_s2",
+      name: "\u0E2B\u0E19\u0E48\u0E2D\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E1F\u0E37\u0E49\u0E19\u0E43\u0E08",
+      element: "plant",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.95,
+      effects: [
+        {
+          type: "regen",
+          target: "self",
+          value: 0.04,
+          duration: 2
+        },
+        {
+          type: "buff_def",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.95 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07 4%/\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "plant_m1",
@@ -18123,6 +18283,29 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.55 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "poison_s2",
+      name: "\u0E25\u0E30\u0E2D\u0E2D\u0E07\u0E1E\u0E34\u0E29\u0E01\u0E31\u0E14\u0E40\u0E01\u0E23\u0E32\u0E30",
+      element: "poison",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.1,
+      effects: [
+        {
+          type: "debuff_def",
+          target: "enemy",
+          chance: 0.55,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "poison",
+          chance: 0.4,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.1 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E14 DEF \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 40% \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "poison_m1",
@@ -18204,6 +18387,30 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (HIT \u221220, 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "dark_s2",
+      name: "\u0E40\u0E07\u0E32\u0E14\u0E39\u0E14\u0E01\u0E25\u0E37\u0E19\u0E1E\u0E25\u0E31\u0E07",
+      element: "dark",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.2,
+      effects: [
+        {
+          type: "sp_drain",
+          target: "enemy",
+          chance: 1,
+          value: 8
+        },
+        {
+          type: "debuff_atk",
+          target: "enemy",
+          chance: 0.25,
+          value: 0.12,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.2 \xB7 \u0E15\u0E31\u0E14 SP \u0E28\u0E31\u0E15\u0E23\u0E39 \u22128 SP + \u0E42\u0E2D\u0E01\u0E32\u0E2A 25% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "dark_m1",
@@ -18293,6 +18500,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E1A\u0E31\u0E1F HIT \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "light_s2",
+      name: "\u0E1E\u0E23\u0E41\u0E2A\u0E07\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C",
+      element: "light",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.9,
+      effects: [
+        {
+          type: "cleanse",
+          target: "self",
+          chance: 0.6,
+          count: 1
+        },
+        {
+          type: "buff_cri",
+          target: "self",
+          value: 10,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.9 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07 + \u0E1A\u0E31\u0E1F CRI% \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "light_m1",
       name: "\u0E41\u0E2A\u0E07\u0E1E\u0E34\u0E1E\u0E32\u0E01\u0E29\u0E32",
       element: "light",
@@ -18377,6 +18607,20 @@ var skills_default = {
         }
       ],
       description: "\u0E42\u0E08\u0E21\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.60 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (HIT \u221220, CRI \u221210%, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "martial_s2",
+      name: "\u0E01\u0E49\u0E32\u0E27\u0E22\u0E48\u0E32\u0E07\u0E17\u0E25\u0E32\u0E22\u0E01\u0E32\u0E23\u0E4C\u0E14",
+      element: "neutral",
+      branch: "martial",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.25,
+      ignoreFleePct: 0.5,
+      bonusAb: 15,
+      effects: [],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.25 \xB7 \u0E44\u0E21\u0E48\u0E04\u0E34\u0E14 FLEE \u0E28\u0E31\u0E15\u0E23\u0E39 50% \u0E41\u0E25\u0E30\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 AB +15% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49"
     },
     {
       id: "martial_m1",
@@ -18472,6 +18716,37 @@ var skills_default = {
         }
       ],
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.80 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP 12% Max HP + \u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E44\u0E14\u0E49 Regen 6%/\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "medical_s2",
+      name: "\u0E22\u0E32\u0E2B\u0E2D\u0E21\u0E1B\u0E25\u0E38\u0E01\u0E1E\u0E25\u0E31\u0E07",
+      element: "neutral",
+      branch: "medical",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.7,
+      effects: [
+        {
+          type: "heal_pct",
+          target: "self",
+          chance: 1,
+          value: 0.06
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          chance: 1,
+          value: 12
+        },
+        {
+          type: "cleanse",
+          target: "self",
+          chance: 0.55,
+          count: 1
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.70 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 6% Max HP, \u0E1F\u0E37\u0E49\u0E19 SP +12 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"
     },
     {
       id: "medical_m1",
@@ -18594,6 +18869,32 @@ var skills_default = {
         }
       ],
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 15% \u0E41\u0E25\u0E30\u0E25\u0E14 HIT 15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "trick_s2",
+      name: "\u0E1A\u0E48\u0E27\u0E07\u0E25\u0E27\u0E07\u0E2A\u0E01\u0E31\u0E14\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30",
+      element: "neutral",
+      branch: "trick",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.1,
+      effects: [
+        {
+          type: "debuff_spd",
+          target: "enemy",
+          chance: 0.65,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "gauge_change",
+          target: "enemy",
+          chance: 1,
+          value: -10
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.10 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E25\u0E14\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22\u0E28\u0E31\u0E15\u0E23\u0E39 \u221210 \u0E41\u0E15\u0E49\u0E21"
     },
     {
       id: "trick_m1",
@@ -18747,6 +19048,39 @@ var skills_default = {
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.80 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 70% \u0E1A\u0E31\u0E1F SPD +20%, ATK +15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 +10"
     },
     {
+      id: "catalyst_s2",
+      name: "\u0E2A\u0E21\u0E32\u0E18\u0E34\u0E23\u0E27\u0E21\u0E08\u0E34\u0E15",
+      element: "neutral",
+      branch: "catalyst",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.85,
+      effects: [
+        {
+          type: "buff_cri",
+          target: "self",
+          chance: 0.75,
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "buff_hit",
+          target: "self",
+          chance: 0.75,
+          value: 15,
+          duration: 2
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          chance: 1,
+          value: 8
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.85 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 75% \u0E1A\u0E31\u0E1F CRI% +12% \u0E41\u0E25\u0E30 HIT +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E1F\u0E37\u0E49\u0E19 SP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +8"
+    },
+    {
       id: "catalyst_m1",
       name: "\u0E40\u0E23\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13",
       element: "neutral",
@@ -18861,6 +19195,32 @@ var skills_default = {
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.10 \xB7 \u0E0A\u0E42\u0E25\u0E21\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 40% \u0E15\u0E34\u0E14\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25 \u{1F4A4} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "secret_s2",
+      name: "\u0E01\u0E49\u0E32\u0E27\u0E25\u0E27\u0E07\u0E40\u0E07\u0E32\u0E1E\u0E23\u0E32\u0E22",
+      element: "neutral",
+      branch: "secret",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_flee",
+          target: "self",
+          chance: 1,
+          value: 15,
+          duration: 2
+        },
+        {
+          type: "dispel",
+          target: "enemy",
+          chance: 0.35,
+          count: 1
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 FLEE +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 35% \u0E25\u0E1A\u0E25\u0E49\u0E32\u0E07\u0E1A\u0E31\u0E1F\u0E14\u0E49\u0E32\u0E19\u0E14\u0E35\u0E02\u0E2D\u0E07\u0E28\u0E31\u0E15\u0E23\u0E39 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"
+    },
+    {
       id: "secret_m1",
       name: "\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30",
       element: "neutral",
@@ -18955,6 +19315,40 @@ var skills_default = {
         }
       ],
       description: "\u0E44\u0E21\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35 \xB7 \u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15 50% \u0E02\u0E2D\u0E07 Max HP \u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19 \u0E41\u0E15\u0E48\u0E25\u0E14 SPD \u0E25\u0E07 30% (\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E37\u0E48\u0E19\u0E46 \u0E44\u0E14\u0E49)"
+    },
+    {
+      id: "defense_s2",
+      name: "\u0E42\u0E25\u0E48\u0E01\u0E23\u0E30\u0E41\u0E17\u0E01\u0E15\u0E31\u0E49\u0E07\u0E23\u0E31\u0E1A",
+      element: "neutral",
+      branch: "defense",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      useDefForAtk: true,
+      effects: [
+        {
+          type: "buff_def",
+          target: "self",
+          chance: 1,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "buff_block",
+          target: "self",
+          chance: 1,
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "taunt",
+          target: "enemy",
+          chance: 0.55,
+          duration: 2
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 (\u0E43\u0E0A\u0E49\u0E04\u0E48\u0E32 DEF \u0E41\u0E17\u0E19 ATK \xD71.15) \xB7 \u0E1A\u0E31\u0E1F DEF +15%, Block +12% \u0E41\u0E25\u0E30\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E22\u0E31\u0E48\u0E27\u0E22\u0E38 \u{1F4A2} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E17\u0E31\u0E1A\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07/\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01)"
     },
     {
       id: "defense_m1",
@@ -19370,6 +19764,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 \xD71.35 (-28 SP) \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 25% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "psychic_s2",
+      name: "\u0E21\u0E48\u0E32\u0E19\u0E08\u0E34\u0E15\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19",
+      element: "psychic",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.05,
+      spCost: 22,
+      effects: [
+        {
+          type: "debuff_hit",
+          target: "enemy",
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          value: 8
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 \xD71.05 (-22 SP) \xB7 \u0E25\u0E14 HIT \u0E28\u0E31\u0E15\u0E23\u0E39 12 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19 SP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +8"
+    },
+    {
       id: "psychic_m1",
       name: "\u0E25\u0E33\u0E41\u0E2A\u0E07\u0E08\u0E34\u0E15\u0E2A\u0E31\u0E07\u0E2B\u0E32\u0E23",
       element: "psychic",
@@ -19473,6 +19890,26 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E40\u0E2B\u0E25\u0E47\u0E01 \xD71.55 (-22 SP) \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E15\u0E34\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25 \u{1FA78} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "metal_s2",
+      name: "\u0E15\u0E2D\u0E01\u0E2B\u0E21\u0E38\u0E14\u0E17\u0E25\u0E32\u0E22\u0E42\u0E25\u0E48",
+      element: "metal",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.2,
+      spCost: 20,
+      bonusAb: 20,
+      effects: [
+        {
+          type: "debuff_def",
+          target: "enemy",
+          chance: 0.55,
+          value: 0.15,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E40\u0E2B\u0E25\u0E47\u0E01 \xD71.20 (-20 SP) \xB7 \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 AB +20% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E14 DEF \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "metal_m1",
@@ -22191,6 +22628,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 35% \u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "fire_s2",
+      name: "\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E22\u0E42\u0E2B\u0E21\u0E40\u0E1E\u0E25\u0E34\u0E07",
+      element: "fire",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_atk",
+          target: "self",
+          value: 0.12,
+          duration: 2,
+          ifTargetHasStatus: "burn"
+        },
+        {
+          type: "burn",
+          chance: 0.55,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) (\u0E16\u0E49\u0E32\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E2D\u0E22\u0E39\u0E48\u0E41\u0E25\u0E49\u0E27 \u0E1A\u0E31\u0E1F ATK \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +12% 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "fire_m1",
       name: "\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1E\u0E25\u0E34\u0E07",
       element: "fire",
@@ -22264,6 +22724,27 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "water_s2",
+      name: "\u0E2B\u0E22\u0E32\u0E14\u0E27\u0E32\u0E23\u0E35\u0E23\u0E34\u0E19\u0E44\u0E2B\u0E25",
+      element: "water",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.95,
+      effects: [
+        {
+          type: "heal_pct",
+          target: "self",
+          value: 0.08
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          value: 10
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.95 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 8% Max HP \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 SP +10"
     },
     {
       id: "water_m1",
@@ -22353,6 +22834,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E04\u0E23\u0E34\u0E02\u0E2D\u0E07\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 +15%"
     },
     {
+      id: "wind_s2",
+      name: "\u0E1E\u0E23\u0E34\u0E49\u0E27\u0E44\u0E2B\u0E27\u0E2A\u0E32\u0E22\u0E25\u0E21",
+      element: "wind",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_spd",
+          target: "self",
+          value: 0.12,
+          duration: 2
+        },
+        {
+          type: "buff_flee",
+          target: "self",
+          value: 10,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 SPD +12% \u0E41\u0E25\u0E30 FLEE +10 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "wind_m1",
       name: "\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E2A\u0E32\u0E22\u0E25\u0E21",
       element: "wind",
@@ -22431,6 +22935,29 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E15\u0E34\u0E14\u0E2A\u0E42\u0E25\u0E27\u0E4C (SPD \u221220%, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "earth_s2",
+      name: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E28\u0E34\u0E25\u0E32\u0E41\u0E01\u0E23\u0E48\u0E07",
+      element: "earth",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.9,
+      effects: [
+        {
+          type: "shield",
+          target: "self",
+          value: 0.05,
+          duration: 2
+        },
+        {
+          type: "buff_def",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.9 \xB7 \u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30 5% Max HP \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "earth_m1",
@@ -22516,6 +23043,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 +15% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 30% \u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19: SPD -25%, \u0E0A\u0E30\u0E07\u0E31\u0E01 60%)"
     },
     {
+      id: "lightning_s2",
+      name: "\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E40\u0E23\u0E48\u0E07\u0E01\u0E23\u0E30\u0E41\u0E2A",
+      element: "lightning",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_spd",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        },
+        {
+          type: "buff_ab",
+          target: "self",
+          value: 12,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 SPD +10% \u0E41\u0E25\u0E30\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 Armor Break +12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "lightning_m1",
       name: "\u0E42\u0E0B\u0E48\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32",
       element: "lightning",
@@ -22593,6 +23143,22 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "ice_s2",
+      name: "\u0E2B\u0E21\u0E2D\u0E01\u0E40\u0E22\u0E37\u0E2D\u0E01\u0E41\u0E02\u0E47\u0E07",
+      element: "ice",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "slow",
+          chance: 0.65,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E15\u0E34\u0E14\u0E2A\u0E42\u0E25\u0E27\u0E4C (SPD \u221220%, FLEE \u221210, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "ice_m1",
       name: "\u0E2B\u0E2D\u0E01\u0E19\u0E49\u0E33\u0E41\u0E02\u0E47\u0E07",
       element: "ice",
@@ -22657,6 +23223,29 @@ var skills_default2 = {
       lifestealPct: 0.3,
       effects: [],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.5 \xB7 \u0E14\u0E39\u0E14 HP 30% \u0E02\u0E2D\u0E07\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E17\u0E33\u0E44\u0E14\u0E49"
+    },
+    {
+      id: "plant_s2",
+      name: "\u0E2B\u0E19\u0E48\u0E2D\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E1F\u0E37\u0E49\u0E19\u0E43\u0E08",
+      element: "plant",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.95,
+      effects: [
+        {
+          type: "regen",
+          target: "self",
+          value: 0.04,
+          duration: 2
+        },
+        {
+          type: "buff_def",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.95 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07 4%/\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "plant_m1",
@@ -22724,6 +23313,29 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.55 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "poison_s2",
+      name: "\u0E25\u0E30\u0E2D\u0E2D\u0E07\u0E1E\u0E34\u0E29\u0E01\u0E31\u0E14\u0E40\u0E01\u0E23\u0E32\u0E30",
+      element: "poison",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.1,
+      effects: [
+        {
+          type: "debuff_def",
+          target: "enemy",
+          chance: 0.55,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "poison",
+          chance: 0.4,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.1 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E14 DEF \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 40% \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "poison_m1",
@@ -22805,6 +23417,30 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (HIT \u221220, 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "dark_s2",
+      name: "\u0E40\u0E07\u0E32\u0E14\u0E39\u0E14\u0E01\u0E25\u0E37\u0E19\u0E1E\u0E25\u0E31\u0E07",
+      element: "dark",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.2,
+      effects: [
+        {
+          type: "sp_drain",
+          target: "enemy",
+          chance: 1,
+          value: 8
+        },
+        {
+          type: "debuff_atk",
+          target: "enemy",
+          chance: 0.25,
+          value: 0.12,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.2 \xB7 \u0E15\u0E31\u0E14 SP \u0E28\u0E31\u0E15\u0E23\u0E39 \u22128 SP + \u0E42\u0E2D\u0E01\u0E32\u0E2A 25% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "dark_m1",
@@ -22894,6 +23530,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E1A\u0E31\u0E1F HIT \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "light_s2",
+      name: "\u0E1E\u0E23\u0E41\u0E2A\u0E07\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C",
+      element: "light",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.9,
+      effects: [
+        {
+          type: "cleanse",
+          target: "self",
+          chance: 0.6,
+          count: 1
+        },
+        {
+          type: "buff_cri",
+          target: "self",
+          value: 10,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.9 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07 + \u0E1A\u0E31\u0E1F CRI% \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "light_m1",
       name: "\u0E41\u0E2A\u0E07\u0E1E\u0E34\u0E1E\u0E32\u0E01\u0E29\u0E32",
       element: "light",
@@ -22978,6 +23637,20 @@ var skills_default2 = {
         }
       ],
       description: "\u0E42\u0E08\u0E21\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.60 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (HIT \u221220, CRI \u221210%, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "martial_s2",
+      name: "\u0E01\u0E49\u0E32\u0E27\u0E22\u0E48\u0E32\u0E07\u0E17\u0E25\u0E32\u0E22\u0E01\u0E32\u0E23\u0E4C\u0E14",
+      element: "neutral",
+      branch: "martial",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.25,
+      ignoreFleePct: 0.5,
+      bonusAb: 15,
+      effects: [],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.25 \xB7 \u0E44\u0E21\u0E48\u0E04\u0E34\u0E14 FLEE \u0E28\u0E31\u0E15\u0E23\u0E39 50% \u0E41\u0E25\u0E30\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 AB +15% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49"
     },
     {
       id: "martial_m1",
@@ -23073,6 +23746,37 @@ var skills_default2 = {
         }
       ],
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.80 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP 12% Max HP + \u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E44\u0E14\u0E49 Regen 6%/\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "medical_s2",
+      name: "\u0E22\u0E32\u0E2B\u0E2D\u0E21\u0E1B\u0E25\u0E38\u0E01\u0E1E\u0E25\u0E31\u0E07",
+      element: "neutral",
+      branch: "medical",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.7,
+      effects: [
+        {
+          type: "heal_pct",
+          target: "self",
+          chance: 1,
+          value: 0.06
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          chance: 1,
+          value: 12
+        },
+        {
+          type: "cleanse",
+          target: "self",
+          chance: 0.55,
+          count: 1
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.70 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 6% Max HP, \u0E1F\u0E37\u0E49\u0E19 SP +12 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"
     },
     {
       id: "medical_m1",
@@ -23195,6 +23899,32 @@ var skills_default2 = {
         }
       ],
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 15% \u0E41\u0E25\u0E30\u0E25\u0E14 HIT 15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "trick_s2",
+      name: "\u0E1A\u0E48\u0E27\u0E07\u0E25\u0E27\u0E07\u0E2A\u0E01\u0E31\u0E14\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30",
+      element: "neutral",
+      branch: "trick",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.1,
+      effects: [
+        {
+          type: "debuff_spd",
+          target: "enemy",
+          chance: 0.65,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "gauge_change",
+          target: "enemy",
+          chance: 1,
+          value: -10
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.10 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E25\u0E14\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22\u0E28\u0E31\u0E15\u0E23\u0E39 \u221210 \u0E41\u0E15\u0E49\u0E21"
     },
     {
       id: "trick_m1",
@@ -23348,6 +24078,39 @@ var skills_default2 = {
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.80 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 70% \u0E1A\u0E31\u0E1F SPD +20%, ATK +15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 +10"
     },
     {
+      id: "catalyst_s2",
+      name: "\u0E2A\u0E21\u0E32\u0E18\u0E34\u0E23\u0E27\u0E21\u0E08\u0E34\u0E15",
+      element: "neutral",
+      branch: "catalyst",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.85,
+      effects: [
+        {
+          type: "buff_cri",
+          target: "self",
+          chance: 0.75,
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "buff_hit",
+          target: "self",
+          chance: 0.75,
+          value: 15,
+          duration: 2
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          chance: 1,
+          value: 8
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.85 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 75% \u0E1A\u0E31\u0E1F CRI% +12% \u0E41\u0E25\u0E30 HIT +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E1F\u0E37\u0E49\u0E19 SP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +8"
+    },
+    {
       id: "catalyst_m1",
       name: "\u0E40\u0E23\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13",
       element: "neutral",
@@ -23462,6 +24225,32 @@ var skills_default2 = {
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.10 \xB7 \u0E0A\u0E42\u0E25\u0E21\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 40% \u0E15\u0E34\u0E14\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25 \u{1F4A4} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "secret_s2",
+      name: "\u0E01\u0E49\u0E32\u0E27\u0E25\u0E27\u0E07\u0E40\u0E07\u0E32\u0E1E\u0E23\u0E32\u0E22",
+      element: "neutral",
+      branch: "secret",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_flee",
+          target: "self",
+          chance: 1,
+          value: 15,
+          duration: 2
+        },
+        {
+          type: "dispel",
+          target: "enemy",
+          chance: 0.35,
+          count: 1
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 FLEE +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 35% \u0E25\u0E1A\u0E25\u0E49\u0E32\u0E07\u0E1A\u0E31\u0E1F\u0E14\u0E49\u0E32\u0E19\u0E14\u0E35\u0E02\u0E2D\u0E07\u0E28\u0E31\u0E15\u0E23\u0E39 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"
+    },
+    {
       id: "secret_m1",
       name: "\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30",
       element: "neutral",
@@ -23556,6 +24345,40 @@ var skills_default2 = {
         }
       ],
       description: "\u0E44\u0E21\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35 \xB7 \u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15 50% \u0E02\u0E2D\u0E07 Max HP \u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19 \u0E41\u0E15\u0E48\u0E25\u0E14 SPD \u0E25\u0E07 30% (\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E37\u0E48\u0E19\u0E46 \u0E44\u0E14\u0E49)"
+    },
+    {
+      id: "defense_s2",
+      name: "\u0E42\u0E25\u0E48\u0E01\u0E23\u0E30\u0E41\u0E17\u0E01\u0E15\u0E31\u0E49\u0E07\u0E23\u0E31\u0E1A",
+      element: "neutral",
+      branch: "defense",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      useDefForAtk: true,
+      effects: [
+        {
+          type: "buff_def",
+          target: "self",
+          chance: 1,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "buff_block",
+          target: "self",
+          chance: 1,
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "taunt",
+          target: "enemy",
+          chance: 0.55,
+          duration: 2
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 (\u0E43\u0E0A\u0E49\u0E04\u0E48\u0E32 DEF \u0E41\u0E17\u0E19 ATK \xD71.15) \xB7 \u0E1A\u0E31\u0E1F DEF +15%, Block +12% \u0E41\u0E25\u0E30\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E22\u0E31\u0E48\u0E27\u0E22\u0E38 \u{1F4A2} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E17\u0E31\u0E1A\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07/\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01)"
     },
     {
       id: "defense_m1",
@@ -23971,6 +24794,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 \xD71.35 (-28 SP) \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 25% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "psychic_s2",
+      name: "\u0E21\u0E48\u0E32\u0E19\u0E08\u0E34\u0E15\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19",
+      element: "psychic",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.05,
+      spCost: 22,
+      effects: [
+        {
+          type: "debuff_hit",
+          target: "enemy",
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          value: 8
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 \xD71.05 (-22 SP) \xB7 \u0E25\u0E14 HIT \u0E28\u0E31\u0E15\u0E23\u0E39 12 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19 SP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +8"
+    },
+    {
       id: "psychic_m1",
       name: "\u0E25\u0E33\u0E41\u0E2A\u0E07\u0E08\u0E34\u0E15\u0E2A\u0E31\u0E07\u0E2B\u0E32\u0E23",
       element: "psychic",
@@ -24074,6 +24920,26 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E40\u0E2B\u0E25\u0E47\u0E01 \xD71.55 (-22 SP) \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E15\u0E34\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25 \u{1FA78} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "metal_s2",
+      name: "\u0E15\u0E2D\u0E01\u0E2B\u0E21\u0E38\u0E14\u0E17\u0E25\u0E32\u0E22\u0E42\u0E25\u0E48",
+      element: "metal",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.2,
+      spCost: 20,
+      bonusAb: 20,
+      effects: [
+        {
+          type: "debuff_def",
+          target: "enemy",
+          chance: 0.55,
+          value: 0.15,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E40\u0E2B\u0E25\u0E47\u0E01 \xD71.20 (-20 SP) \xB7 \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 AB +20% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E14 DEF \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "metal_m1",
@@ -29266,6 +30132,7 @@ var CLEANSEABLE_DEBUFF_TYPES = [
   "stone_curse",
   "curse",
   "paralysis",
+  "wine_mist",
   "debuff_atk",
   "debuff_def",
   "debuff_spd",
@@ -29322,11 +30189,13 @@ function hasLostOverHealThreshold(unit, missingThreshold = HEAL_MISSING_HP_THRES
 function getHealSmartProcBonus(skill, caster, alliesOnField, missingThreshold = HEAL_MISSING_HP_THRESHOLD) {
   const scope = getSkillHealScope(skill);
   if (scope === "none") return 0;
+  const canCleanse = skillHasCleanseEffect(skill);
+  const canReceiveHeal = (u) => canCleanse || !u.effects?.some((e) => e.type === "stone_curse");
   if (scope === "self") {
-    return hasLostOverHealThreshold(caster, missingThreshold) ? HEAL_SMART_PROC_BONUS : 0;
+    return canReceiveHeal(caster) && hasLostOverHealThreshold(caster, missingThreshold) ? HEAL_SMART_PROC_BONUS : 0;
   }
   const targets = alliesOnField && alliesOnField.length > 0 ? alliesOnField : [caster];
-  return targets.some((u) => u.hp > 0 && hasLostOverHealThreshold(u, missingThreshold)) ? HEAL_SMART_PROC_BONUS : 0;
+  return targets.some((u) => u.hp > 0 && canReceiveHeal(u) && hasLostOverHealThreshold(u, missingThreshold)) ? HEAL_SMART_PROC_BONUS : 0;
 }
 var SMART_AI_ANTI_WASTE_WEIGHTS = {
   fullHpPureHeal: 0.25,
@@ -29402,6 +30271,10 @@ var SMART_AI_TACTICAL_WEIGHTS = {
   // AoE เมื่อศัตรูมีชีวิต >= 3 ตัว
   elementAdvantage: 1.2,
   // ธาตุสกิลชนะทางเป้าหมาย
+  freezeElementAdvantage: 1.3,
+  // ธาตุสกิลชนะทางศัตรูที่ติดแช่แข็ง (เปลี่ยนเป็นธาตุน้ำแข็งชั่วคราว)
+  stoneCurseElementAdvantage: 1.3,
+  // ธาตุสกิลชนะทางศัตรูที่ติดกลายเป็นหิน (เปลี่ยนเป็นธาตุดินชั่วคราว)
   elementDisadvantage: 0.75,
   // ธาตุสกิลแพ้ทางเป้าหมาย (เฉพาะสกิลดาเมจ)
   comboVulnerability: 1.2,
@@ -29452,9 +30325,10 @@ function computeTacticalReadMultiplier(skill, ctx) {
   let negMult = 1;
   let tacticalTag = "";
   if (healScope !== "none") {
+    const canCleanse = skillHasCleanseEffect(skill);
     const healTargets = healScope === "all_allies" ? livingAllies : [ctx.caster];
     const hasCritical = healTargets.some(
-      (u) => u.baseStats.maxHp > 0 && u.hp > 0 && u.hp / u.baseStats.maxHp < 0.25
+      (u) => u.baseStats.maxHp > 0 && u.hp > 0 && u.hp / u.baseStats.maxHp < 0.25 && (canCleanse || !u.effects.some((e) => e.type === "stone_curse"))
     );
     if (hasCritical) {
       posMult *= SMART_AI_TACTICAL_WEIGHTS.criticalHeal;
@@ -29474,14 +30348,37 @@ function computeTacticalReadMultiplier(skill, ctx) {
   }
   const targetsEnemy = dmgMult > 0 || skill.targetScope === "all_enemies" || skill.targetScope === "front_enemies" || effects.some((e) => e.target === "enemy" || e.target === "all_enemies");
   if (targetsEnemy && primaryEnemy && skill.element && skill.element !== "neutral") {
-    const targetElem = primaryEnemy.effects.some((e) => e.type === "stone_curse") ? "earth" : primaryEnemy.element || "neutral";
+    const isPrimaryFrozen = primaryEnemy.effects.some((e) => e.type === "freeze");
+    const targetElem = isPrimaryFrozen ? "ice" : primaryEnemy.effects.some((e) => e.type === "stone_curse") ? "earth" : primaryEnemy.element || "neutral";
     const elemMult = getElementMultiplier(
       skill.element,
       targetElem,
       ctx.casterSide,
       ctx.forcedElementAdvantage ?? "actual"
     );
-    if (elemMult > 1) {
+    const hasFrozenEnemyAdvantage = dmgMult > 0 && livingEnemies.some(
+      (en) => en.effects.some((e) => e.type === "freeze") && getElementMultiplier(
+        skill.element,
+        "ice",
+        ctx.casterSide,
+        ctx.forcedElementAdvantage ?? "actual"
+      ) > 1
+    );
+    const hasStoneCurseEnemyAdvantage = dmgMult > 0 && livingEnemies.some(
+      (en) => !en.effects.some((e) => e.type === "freeze") && en.effects.some((e) => e.type === "stone_curse") && getElementMultiplier(
+        skill.element,
+        "earth",
+        ctx.casterSide,
+        ctx.forcedElementAdvantage ?? "actual"
+      ) > 1
+    );
+    if (hasFrozenEnemyAdvantage) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.freezeElementAdvantage;
+      if (!tacticalTag) tacticalTag = "\u2744\uFE0F [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E2A\u0E01\u0E34\u0E25\u0E0A\u0E19\u0E30\u0E17\u0E32\u0E07\u0E40\u0E1B\u0E49\u0E32\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07]";
+    } else if (hasStoneCurseEnemyAdvantage) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.stoneCurseElementAdvantage;
+      if (!tacticalTag) tacticalTag = "\u{1F5FF} [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E2A\u0E01\u0E34\u0E25\u0E0A\u0E19\u0E30\u0E17\u0E32\u0E07\u0E40\u0E1B\u0E49\u0E32\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19]";
+    } else if (elemMult > 1) {
       posMult *= SMART_AI_TACTICAL_WEIGHTS.elementAdvantage;
       if (!tacticalTag) tacticalTag = "\u26A1 [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E2A\u0E01\u0E34\u0E25\u0E0A\u0E19\u0E30\u0E17\u0E32\u0E07]";
     } else if (elemMult < 1 && dmgMult > 0) {
@@ -30033,7 +30930,7 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
     target.ccResistTurns = skills_default.statusRules.ccResistanceDuration;
   }
   if (ef.type === "cleanse") {
-    const debuffTypes = ["burn", "poison", "slow", "blind", "root", "stun", "freeze", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
+    const debuffTypes = ["burn", "poison", "slow", "blind", "root", "stun", "freeze", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "wine_mist", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
     const maxRemove = ef.count ?? 1;
     const removedNames = [];
     for (let i = 0; i < maxRemove; i++) {
@@ -30047,7 +30944,7 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
     return removedNames.length ? `\u0E25\u0E49\u0E32\u0E07\u0E2A\u0E16\u0E32\u0E19\u0E30 (${removedNames.join("+")})` : null;
   }
   if (ef.type === "dispel") {
-    const isBuff = (type) => type.startsWith("buff_") || type === "shield" || type === "regen" || type === "regen_pct" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress";
+    const isBuff = (type) => type.startsWith("buff_") || type === "shield" || type === "regen" || type === "regen_pct" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "raging_thunder" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress";
     const buffIndices = [];
     target.effects.forEach((e, idx) => {
       if (isBuff(e.type)) buffIndices.push(idx);
@@ -30066,12 +30963,14 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
       buff_block: "\u0E1A\u0E25\u0E47\u0E2D\u0E01+",
       shield: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19",
       regen: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07",
+      regen_pct: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07",
       fire_skin: "\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E1E\u0E25\u0E34\u0E07",
       ice_skin: "\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C",
       berserk: "\u0E04\u0E25\u0E31\u0E48\u0E07\u0E28\u0E36\u0E01",
       counter_stance: "\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A",
       yata_mirror: "\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30",
       shadow_clone: "\u0E40\u0E07\u0E32\u0E21\u0E32\u0E22\u0E32",
+      raging_thunder: "\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E04\u0E25\u0E31\u0E48\u0E07",
       energy_coat: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19",
       golden_bell_shield: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07",
       elemental_ward: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2A\u0E25\u0E32\u0E22\u0E18\u0E32\u0E15\u0E38",
@@ -30257,7 +31156,9 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
   if (ef.type === "curse_and_silence") {
     applyEffectToTarget(target, { type: "silence", duration: ef.duration ?? 2 }, enableAbilities);
     applyEffectToTarget(target, { type: "curse", duration: 999 }, enableAbilities);
-    target.effects = target.effects.filter((e) => !e.type.startsWith("buff_") && e.type !== "shield");
+    const allBuffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "raging_thunder", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
+    target.effects = target.effects.filter((e) => !e.type.startsWith("buff_") && !allBuffTypes.includes(e.type));
+    target.shield = 0;
     return `\u0E15\u0E34\u0E14\u0E43\u0E1A\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19), \u0E15\u0E34\u0E14\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30 \u{1F52E} \u0E41\u0E25\u0E30\u0E2A\u0E25\u0E32\u0E22\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14!`;
   }
   if (ef.type === "armor_break") {
@@ -30277,7 +31178,7 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
     return `\u0E40\u0E19\u0E15\u0E23\u0E21\u0E23\u0E13\u0E30\u0E1E\u0E34\u0E29\u0E2D\u0E40\u0E27\u0E08\u0E35: \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 2 \u0E0A\u0E31\u0E49\u0E19 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) & \u0E25\u0E14 DEF 30% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
   }
   if (ef.type === "dispel_all_and_blind") {
-    const buffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
+    const buffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "raging_thunder", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
     target.effects = target.effects.filter((e) => !buffTypes.includes(e.type));
     target.shield = 0;
     const blindRes = applyEffectToTarget(target, { type: "blind", duration: ef.duration ?? 2 }, enableAbilities);
@@ -41139,10 +42040,25 @@ var SaveManager = class {
     const id = this.data.ownedHeroes[heroId]?.heldItemId;
     return isValidBattleItemId(id) ? id : null;
   }
+  /** ติดตั้ง/เปลี่ยน/ถอดไอเท็มถือต่อสู้ — หักจำนวนจากคลังทันทีเมื่อติดตั้ง และคืนเข้าคลัง +1 เมื่อถอดออกหรือเปลี่ยนชิ้น */
   setHeroHeldItem(heroId, itemId) {
     const hero = this.data.ownedHeroes[heroId];
     if (!hero) return false;
     if (itemId !== null && !isValidBattleItemId(itemId)) return false;
+    const prevId = this.getHeroHeldItem(heroId);
+    if (prevId === itemId) return true;
+    if (itemId !== null && this.getBattleItemCount(itemId) < 1) {
+      return false;
+    }
+    if (!this.data.inventory.battleItems) {
+      this.data.inventory.battleItems = {};
+    }
+    if (prevId !== null) {
+      this.data.inventory.battleItems[prevId] = (this.data.inventory.battleItems[prevId] || 0) + 1;
+    }
+    if (itemId !== null) {
+      this.data.inventory.battleItems[itemId] = Math.max(0, (this.data.inventory.battleItems[itemId] || 0) - 1);
+    }
     hero.heldItemId = itemId;
     this.save();
     return true;
@@ -41161,35 +42077,30 @@ var SaveManager = class {
     this.data.autoRestockBattleItems = enabled;
     this.save();
   }
-  /** ดึงรายการไอเท็มถือต่อสู้ที่พร้อมใช้งานจริงสำหรับทีมผู้เล่น (เช็กสต็อกในคลัง และรองรับการสงวนของในด่านฟาร์ม 3★) */
+  /** ดึงรายการไอเท็มถือต่อสู้ที่พร้อมใช้งานจริงสำหรับทีมผู้เล่น (ชิ้นที่ถืออยู่ถูกหักจากคลังตอนติดตั้งแล้ว และรองรับการสงวนของในด่านฟาร์ม 3★) */
   resolveTeamHeldItemsForBattle(heroIds, options = {}) {
     if (options.conserveIfCleared3Star && this.isConserveBattleItemsEnabled()) {
       return heroIds.map(() => null);
     }
-    const reserved = {};
-    return heroIds.map((hid) => {
-      const itemId = this.getHeroHeldItem(hid);
-      if (!itemId) return null;
-      const stock = this.getBattleItemCount(itemId);
-      const already = reserved[itemId] || 0;
-      if (stock > already) {
-        reserved[itemId] = already + 1;
-        return itemId;
-      }
-      return null;
-    });
+    return heroIds.map((hid) => this.getHeroHeldItem(hid));
   }
-  /** หักไอเท็มที่ถูกกระตุ้นใช้งานจริงหลังจบไฟต์ (หากปิด Auto-Restock หรือของหมดคลังจะถอดสล็อตตามความเหมาะสม) */
+  /** อัปเดตสล็อตไอเท็มที่ถูกใช้งานจริงหลังจบไฟต์ (ชิ้นที่ใช้ไปถูกหักตั้งแต่ตอนติดตั้งแล้ว หากเปิด Auto-Restock และยังมีของในคลังจะหักคลัง -1 เพื่อเติมชิ้นใหม่ให้) */
   applyConsumedBattleItems(consumed) {
     if (!consumed || consumed.length === 0) return;
     const autoRestock = this.isAutoRestockBattleItemsEnabled();
+    if (!this.data.inventory.battleItems) {
+      this.data.inventory.battleItems = {};
+    }
     for (const entry of consumed) {
-      this.consumeBattleItem(entry.itemId, 1);
-      if (!autoRestock) {
-        const hero = this.data.ownedHeroes[entry.heroId];
-        if (hero && hero.heldItemId === entry.itemId) {
-          hero.heldItemId = null;
-        }
+      const hero = this.data.ownedHeroes[entry.heroId];
+      if (!hero || hero.heldItemId !== entry.itemId) continue;
+      if (autoRestock && this.getBattleItemCount(entry.itemId) > 0) {
+        this.data.inventory.battleItems[entry.itemId] = Math.max(
+          0,
+          (this.data.inventory.battleItems[entry.itemId] || 0) - 1
+        );
+      } else {
+        hero.heldItemId = null;
       }
     }
     this.save();
@@ -41210,7 +42121,7 @@ var SaveManager = class {
     this.save();
     return { success: true };
   }
-  unlockSkill(skillId, goldCost, bookCost = 0) {
+  unlockSkill(skillId, goldCost, bookCost = 0, stoneCost = 0, stoneElement) {
     if (this.data.unlockedSkills.includes(skillId)) {
       return { success: false, error: "\u0E2A\u0E01\u0E34\u0E25\u0E19\u0E35\u0E49\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27" };
     }
@@ -41237,7 +42148,22 @@ var SaveManager = class {
       if (books < bookCost) {
         return { success: false, error: `\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E04\u0E31\u0E21\u0E20\u0E35\u0E23\u0E4C\u0E2A\u0E01\u0E34\u0E25 ${bookCost} \u0E40\u0E25\u0E48\u0E21 (\u0E21\u0E35 ${books} \u0E40\u0E25\u0E48\u0E21)` };
       }
+    }
+    const resolvedStoneEl = stoneElement || (sk.element !== "neutral" ? sk.element : "neutral");
+    if (stoneCost > 0) {
+      if (!this.data.inventory.elementStones) {
+        this.data.inventory.elementStones = {};
+      }
+      const stones = this.data.inventory.elementStones[resolvedStoneEl] || 0;
+      if (stones < stoneCost) {
+        return { success: false, error: `\u0E2B\u0E34\u0E19\u0E18\u0E32\u0E15\u0E38\u0E44\u0E21\u0E48\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${stoneCost} \u0E01\u0E49\u0E2D\u0E19, \u0E21\u0E35 ${stones} \u0E01\u0E49\u0E2D\u0E19)` };
+      }
+    }
+    if (bookCost > 0) {
       this.data.inventory.skillBooks[skillId] -= bookCost;
+    }
+    if (stoneCost > 0) {
+      this.data.inventory.elementStones[resolvedStoneEl] = (this.data.inventory.elementStones[resolvedStoneEl] || 0) - stoneCost;
     }
     this.data.inventory.gold -= goldCost;
     this.data.unlockedSkills.push(skillId);
@@ -42392,13 +43318,36 @@ function hasStatus2(f, type) {
   return f.effects.some((e) => e.type === type);
 }
 var activeSelfBuffActor2v2 = null;
+var activePendingEndOfRoundTicks2v2 = null;
+var activeCurrentTurnActor2v2 = null;
+var activeCurrentTurnPreEffects2v2 = null;
 function applyEffectToTarget2(target, effect, enableAbilities = true) {
-  return applyEffectWithSelfBuffTracking(
+  const result = applyEffectWithSelfBuffTracking(
     target,
     effect.type,
     activeSelfBuffActor2v2,
     () => applyEffectToTargetCore2(target, effect, enableAbilities)
   );
+  if (result && !result.includes("\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16") && !result.includes("\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19") && !result.includes("\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19") && !result.includes("\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19")) {
+    const preMap = activePendingEndOfRoundTicks2v2?.get(target);
+    if (preMap) {
+      for (const ef of target.effects) {
+        if (ef.type === effect.type) {
+          preMap.delete(ef);
+          if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+        }
+      }
+    }
+    if (activeCurrentTurnActor2v2 === target && activeCurrentTurnPreEffects2v2) {
+      for (const ef of target.effects) {
+        if (ef.type === effect.type) {
+          activeCurrentTurnPreEffects2v2.delete(ef);
+          if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+        }
+      }
+    }
+  }
+  return result;
 }
 function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
   if (target.bossRushStatusImmune && isNegativeStatusType(effect.type, effect.value)) {
@@ -42473,7 +43422,7 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
   if (effect.type === "cleanse") {
     const count = effect.count ?? 1;
     const removed = [];
-    const debuffTypes = ["burn", "poison", "slow", "blind", "stun", "freeze", "root", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
+    const debuffTypes = ["burn", "poison", "slow", "blind", "stun", "freeze", "root", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "wine_mist", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
     for (let i = 0; i < count; i++) {
       const idx = target.effects.findIndex((e) => debuffTypes.includes(e.type));
       if (idx !== -1) {
@@ -42484,7 +43433,7 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
     return removed.length ? `\u0E25\u0E49\u0E32\u0E07\u0E2A\u0E16\u0E32\u0E19\u0E30 [${removed.join(", ")}]` : null;
   }
   if (effect.type === "dispel") {
-    const isBuff = (type) => type.startsWith("buff_") || type === "shield" || type === "regen" || type === "regen_pct" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress";
+    const isBuff = (type) => type.startsWith("buff_") || type === "shield" || type === "regen" || type === "regen_pct" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "raging_thunder" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress";
     const buffIndices = [];
     target.effects.forEach((e, idx) => {
       if (isBuff(e.type)) buffIndices.push(idx);
@@ -42503,12 +43452,14 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
       buff_block: "\u0E1A\u0E25\u0E47\u0E2D\u0E01+",
       shield: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19",
       regen: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07",
+      regen_pct: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07",
       fire_skin: "\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E1E\u0E25\u0E34\u0E07",
       ice_skin: "\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C",
       berserk: "\u0E04\u0E25\u0E31\u0E48\u0E07\u0E28\u0E36\u0E01",
       counter_stance: "\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A",
       yata_mirror: "\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30",
       shadow_clone: "\u0E40\u0E07\u0E32\u0E21\u0E32\u0E22\u0E32",
+      raging_thunder: "\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E04\u0E25\u0E31\u0E48\u0E07",
       energy_coat: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19",
       golden_bell_shield: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07",
       elemental_ward: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2A\u0E25\u0E32\u0E22\u0E18\u0E32\u0E15\u0E38",
@@ -42730,11 +43681,13 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
   if (effect.type === "curse_and_silence") {
     applyEffectToTarget2(target, { type: "silence", duration: effect.duration ?? 2 }, enableAbilities);
     applyEffectToTarget2(target, { type: "curse", duration: 999 }, enableAbilities);
-    target.effects = target.effects.filter((e) => !e.type.startsWith("buff_") && e.type !== "shield");
+    const allBuffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "raging_thunder", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
+    target.effects = target.effects.filter((e) => !e.type.startsWith("buff_") && !allBuffTypes.includes(e.type));
+    target.shield = 0;
     return `\u0E15\u0E34\u0E14\u0E43\u0E1A\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19), \u0E15\u0E34\u0E14\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30 \u{1F52E} \u0E41\u0E25\u0E30\u0E2A\u0E25\u0E32\u0E22\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14!`;
   }
   if (effect.type === "dispel_all_and_blind") {
-    const buffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
+    const buffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "raging_thunder", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
     target.effects = target.effects.filter((e) => !buffTypes.includes(e.type));
     target.shield = 0;
     const blindRes = applyEffectToTarget2(target, { type: "blind", duration: effect.duration ?? 2 }, enableAbilities);
@@ -42892,13 +43845,16 @@ var TeamBattleSession = class {
   /** แจ้งเตือนล่าสุดเมื่อฝั่งศัตรูโบกไม้กายสิทธิ์ใน PvP (แสดงเฉพาะข้อความ ไม่เล่นเพลงทับซ้อน) */
   lastEnemyWandAlert = null;
   enemyWandAlertSeq = 0;
+  /** คิวสถานะที่ผ่านคิวของตัวละครในรอบปัจจุบันแล้ว เพื่อลด/ล้างตอนจบรอบ (ไม่ให้สถานะ 1 เทิร์นหายกลางรอบ) */
+  pendingEndOfRoundTicks = /* @__PURE__ */ new Map();
+  currentTurnPreEffects = null;
   constructor(teamAHeroIds, teamBHeroIds, options = {}) {
     const enableSkillEffects = options.enableSkillEffects ?? true;
     const bossRushMode = Boolean(options.bossRushMode);
     const bossRushMaxRounds = options.bossRushMaxRounds ?? 10;
     const bossRushBossHp = options.bossRushBossHp ?? 999999999;
     this.options = {
-      maxTurns: bossRushMode ? bossRushMaxRounds : options.maxTurns ?? 50,
+      maxTurns: bossRushMode ? bossRushMaxRounds : options.maxTurns ?? 100,
       enableSkillEffects,
       enableSameElementBonus: options.enableSameElementBonus ?? enableSkillEffects,
       enableAbilities: options.enableAbilities ?? enableSkillEffects,
@@ -43194,9 +44150,13 @@ var TeamBattleSession = class {
         }
       }
     }
+    const frontmostRow = this.getFrontmostLivingRow(opposingSquad);
+    const frontmostPool = frontmostRow ? livingEnemies.filter((f) => f.pos.row === frontmostRow) : livingEnemies;
+    const isFrontlineNoBypass = row === "front" && (role === "Assassin" || role === "Controller" || role === "Supporter");
     if (role === "Controller") {
+      const controllerPool = isFrontlineNoBypass ? frontmostPool : livingEnemies;
       const disruptScale = (row === "mid" || row === "back" ? 1 : 0.6) * (aiIq <= 1 ? 0.5 : aiIq === 2 ? 0.75 : 1);
-      const disrupt = evaluateControllerDisruptorTargets(livingEnemies);
+      const disrupt = evaluateControllerDisruptorTargets(controllerPool);
       if (disrupt.buffedHighHpTarget && Math.random() < 0.75 * disruptScale) {
         this.lastTargetReasonTag = "\u{1F52E} [\u0E1B\u0E48\u0E27\u0E19\u0E41\u0E19\u0E27\u0E23\u0E1A: \u0E02\u0E31\u0E14\u0E15\u0E31\u0E27\u0E1A\u0E31\u0E1E\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E2A\u0E39\u0E07]";
         return [disrupt.buffedHighHpTarget];
@@ -43210,32 +44170,38 @@ var TeamBattleSession = class {
         return [disrupt.highHpTarget];
       }
       if (iqTargetScale > 0) {
-        const wineMistTarget = findWineMistTarget(livingEnemies);
+        const wineMistTarget = findWineMistTarget(controllerPool);
         if (wineMistTarget && Math.random() < wineMistFocusChance) {
           this.lastTargetReasonTag = "\u{1F525} [\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E01\u0E21: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32]";
           return [wineMistTarget];
         }
-        const weakTarget = findWeakElementTarget(livingEnemies);
+        const weakTarget = findWeakElementTarget(controllerPool);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = "\u26A1 [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E41\u0E1E\u0E49\u0E17\u0E32\u0E07]";
           return [weakTarget];
         }
       }
     } else if (iqTargetScale > 0) {
-      const wineMistTarget = findWineMistTarget(livingEnemies);
+      const isStriker = role === "Striker";
+      const frontMidRaw = livingEnemies.filter((f) => f.pos.row === "front" || f.pos.row === "mid");
+      const frontMidPool = frontMidRaw.length > 0 ? frontMidRaw : livingEnemies;
+      const wineMistPool = isFrontlineNoBypass ? frontmostPool : isStriker ? frontMidPool : livingEnemies;
+      const wineMistTarget = findWineMistTarget(wineMistPool);
       if (wineMistTarget && Math.random() < wineMistFocusChance) {
         this.lastTargetReasonTag = "\u{1F525} [\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E01\u0E21: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32]";
         return [wineMistTarget];
       }
-      if (role === "Striker" || role === "Assassin") {
-        const weakTarget = findWeakElementTarget(livingEnemies);
+      if (isStriker || role === "Assassin") {
+        const weakPool = isFrontlineNoBypass ? frontmostPool : isStriker ? frontMidPool : livingEnemies;
+        const weakTarget = findWeakElementTarget(weakPool);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = "\u26A1 [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E41\u0E1E\u0E49\u0E17\u0E32\u0E07]";
           return [weakTarget];
         }
       }
     }
-    const backlineChance = normalizeBacklineChance(heroMeta?.backlineChance);
+    const isBacklineBlocked = isFrontlineNoBypass || role === "Striker";
+    const backlineChance = isBacklineBlocked ? 0 : normalizeBacklineChance(heroMeta?.backlineChance);
     const canInfiltrate = backlineChance > 0 && Math.random() < backlineChance;
     if (canInfiltrate) {
       const reversedRows = ["back", "mid", "front"];
@@ -43412,28 +44378,39 @@ var TeamBattleSession = class {
       const spdB = getEffectiveStats(b, this.options.enableAbilities).spd;
       return spdB - spdA;
     });
-    for (const actor of allLiving) {
-      if (actor.hp <= 0) continue;
-      if (this.isSquadWiped(this.squadA)) {
-        this.winner = "B";
-        if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
-        return true;
-      }
-      if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
-        this.winner = "A";
-        if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
-        return true;
-      }
-      const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
-      this.executeFighterTurn(actor);
-      if (bossRushBoss) {
-        const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
-        if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
-        if (bossRushBoss.hp <= 1e3) {
-          bossRushBoss.hp = this.options.bossRushBossHp;
+    this.pendingEndOfRoundTicks.clear();
+    activePendingEndOfRoundTicks2v2 = this.pendingEndOfRoundTicks;
+    try {
+      for (const actor of allLiving) {
+        if (actor.hp <= 0) continue;
+        if (this.isSquadWiped(this.squadA)) {
+          this.pendingEndOfRoundTicks.clear();
+          this.winner = "B";
+          if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+          return true;
         }
-        this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === "A" && deltaDmg > 0);
+        if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+          this.pendingEndOfRoundTicks.clear();
+          this.winner = "A";
+          if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+          return true;
+        }
+        const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
+        this.executeFighterTurn(actor);
+        if (bossRushBoss) {
+          const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
+          if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
+          if (bossRushBoss.hp <= 1e3) {
+            bossRushBoss.hp = this.options.bossRushBossHp;
+          }
+          this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === "A" && deltaDmg > 0);
+        }
       }
+      this.flushEndOfRoundStatusTicks();
+    } finally {
+      activePendingEndOfRoundTicks2v2 = null;
+      activeCurrentTurnActor2v2 = null;
+      activeCurrentTurnPreEffects2v2 = null;
     }
     if (this.isSquadWiped(this.squadA)) {
       this.winner = "B";
@@ -43450,10 +44427,14 @@ var TeamBattleSession = class {
       if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
     }
-    if (this.round >= 30) {
-      const hpPctA = this.squadA.fighters.reduce((s, f) => s + f.hp, 0) / this.squadA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      const hpPctB = this.squadB.fighters.reduce((s, f) => s + f.hp, 0) / this.squadB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      this.winner = hpPctA > hpPctB ? "A" : hpPctB > hpPctA ? "B" : "DRAW";
+    if (this.round >= this.options.maxTurns) {
+      if (this.options.enableCampaignEnrage) {
+        this.winner = "B";
+      } else {
+        const hpPctA = this.squadA.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) / Math.max(1, this.squadA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        const hpPctB = this.squadB.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) / Math.max(1, this.squadB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        this.winner = hpPctA > hpPctB ? "A" : hpPctB > hpPctA ? "B" : "DRAW";
+      }
       if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
     }
@@ -43461,16 +44442,22 @@ var TeamBattleSession = class {
   }
   executeFighterTurn(f) {
     this.totalActions++;
-    if (hasStatus2(f, "stun") || hasStatus2(f, "freeze") || hasStatus2(f, "sleep") || hasStatus2(f, "stone_curse")) {
-      const isSleep = hasStatus2(f, "sleep");
-      const isStone = hasStatus2(f, "stone_curse");
+    const preTurnEffects = /* @__PURE__ */ new Map();
+    for (const ef of f.effects) {
+      preTurnEffects.set(ef, ef.duration);
+    }
+    this.currentTurnPreEffects = preTurnEffects;
+    activeCurrentTurnActor2v2 = f;
+    activeCurrentTurnPreEffects2v2 = preTurnEffects;
+    this.processStartOfTurn(f);
+    if (f.hp <= 0) {
       this.recordEvent({
         turn: this.round,
         actorSide: f.side,
         actorName: f.name,
         targetName: "-",
-        actionType: "skip",
-        actionName: isStone ? "\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19" : isSleep ? "\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25" : "\u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2B\u0E22\u0E38\u0E14\u0E01\u0E32\u0E23\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27",
+        actionType: "status",
+        actionName: "\u0E25\u0E49\u0E21\u0E25\u0E07\u0E08\u0E32\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1C\u0E34\u0E14\u0E1B\u0E01\u0E15\u0E34",
         damage: 0,
         healed: 0,
         shieldGained: 0,
@@ -43478,7 +44465,34 @@ var TeamBattleSession = class {
         isMiss: false,
         elementMult: 1,
         appliedEffects: [],
-        message: isSleep ? `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F4A4} ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E2B\u0E49\u0E27\u0E07\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25\u0E25\u0E36\u0E01 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!` : `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E15\u0E31\u0E19/\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!`
+        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E25\u0E49\u0E21\u0E25\u0E07\u0E43\u0E19\u0E2A\u0E19\u0E32\u0E21!`
+      });
+      this.currentTurnPreEffects = null;
+      activeCurrentTurnActor2v2 = null;
+      activeCurrentTurnPreEffects2v2 = null;
+      return;
+    }
+    if (hasStatus2(f, "stun") || hasStatus2(f, "freeze") || hasStatus2(f, "sleep") || hasStatus2(f, "stone_curse")) {
+      const isSleep = hasStatus2(f, "sleep");
+      const isStone = hasStatus2(f, "stone_curse");
+      const isFreeze = hasStatus2(f, "freeze");
+      const skipActionName = isStone ? "\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19" : isSleep ? "\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25" : isFreeze ? "\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07" : "\u0E21\u0E36\u0E19\u0E07\u0E07";
+      const skipMessage = isStone ? `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F5FF} ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!` : isSleep ? `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F4A4} ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E2B\u0E49\u0E27\u0E07\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25\u0E25\u0E36\u0E01 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!` : isFreeze ? `[\u0E23\u0E2D\u0E1A ${this.round}] \u2744\uFE0F ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E16\u0E39\u0E01\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!` : `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F4AB} ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E15\u0E31\u0E19 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!`;
+      this.recordEvent({
+        turn: this.round,
+        actorSide: f.side,
+        actorName: f.name,
+        targetName: "-",
+        actionType: "skip",
+        actionName: skipActionName,
+        damage: 0,
+        healed: 0,
+        shieldGained: 0,
+        isCrit: false,
+        isMiss: false,
+        elementMult: 1,
+        appliedEffects: [],
+        message: skipMessage
       });
       this.tickStatuses(f);
       return;
@@ -43505,26 +44519,6 @@ var TeamBattleSession = class {
         this.tickStatuses(f);
         return;
       }
-    }
-    this.processStartOfTurn(f);
-    if (f.hp <= 0) {
-      this.recordEvent({
-        turn: this.round,
-        actorSide: f.side,
-        actorName: f.name,
-        targetName: "-",
-        actionType: "status",
-        actionName: "\u0E25\u0E49\u0E21\u0E25\u0E07\u0E08\u0E32\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1C\u0E34\u0E14\u0E1B\u0E01\u0E15\u0E34",
-        damage: 0,
-        healed: 0,
-        shieldGained: 0,
-        isCrit: false,
-        isMiss: false,
-        elementMult: 1,
-        appliedEffects: [],
-        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E25\u0E49\u0E21\u0E25\u0E07\u0E43\u0E19\u0E2A\u0E19\u0E32\u0E21!`
-      });
-      return;
     }
     if (hasStatus2(f, "confusion")) {
       if (Math.random() < 0.6) {
@@ -43806,6 +44800,7 @@ var TeamBattleSession = class {
   processStartOfTurn(f) {
     const dotBaseHp = f.baseStats.maxHp >= 1e6 ? 5e4 : f.baseStats.maxHp;
     let dotDmg = 0;
+    const dotSources = [];
     let regenHeal = 0;
     if (this.options.enableSkillEffects) {
       const oppSquad = f.side === "A" ? this.squadB : this.squadA;
@@ -43814,11 +44809,14 @@ var TeamBattleSession = class {
         if (ef.type === "burn") {
           const wineMistMult = hasStatus2(f, "wine_mist") ? 1.5 : 1;
           dotDmg += dotBaseHp * skills_default.statusRules.burn.hpLossPctPerTurn * wineMistMult * venomDotMult;
+          if (!dotSources.includes("\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49")) dotSources.push("\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49");
         } else if (ef.type === "poison") {
           const stacks = ef.stacks ?? 1;
           dotDmg += dotBaseHp * skills_default.statusRules.poison.hpLossPctPerTurn * stacks * venomDotMult;
+          if (!dotSources.includes("\u0E1E\u0E34\u0E29")) dotSources.push("\u0E1E\u0E34\u0E29");
         } else if (ef.type === "curse") {
           dotDmg += dotBaseHp * skills_default.statusRules.curse.hpLossPctPerTurn * venomDotMult;
+          if (!dotSources.includes("\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30")) dotSources.push("\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30");
         } else if (ef.type === "regen" || ef.type === "regen_pct") {
           regenHeal += dotBaseHp * (ef.value ?? 0.06);
         } else if (ef.type === "raging_thunder") {
@@ -43858,13 +44856,14 @@ var TeamBattleSession = class {
       const dotReduction = this.options.enableAbilities && f.abilityId === "mud_hide" ? 0.6 : this.options.enableAbilities && f.abilityId === "duat_soul_eater" ? 0.65 : 1;
       dotDmg = Math.round(dotDmg * dotReduction);
       f.hp = Math.max(0, f.hp - dotDmg);
+      const dotLabel = dotSources.length > 0 ? dotSources.join("/") : "\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1C\u0E34\u0E14\u0E1B\u0E01\u0E15\u0E34";
       this.recordEvent({
         turn: this.round,
         actorSide: f.side,
         actorName: f.name,
         targetName: "-",
         actionType: "status",
-        actionName: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E08\u0E32\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E30",
+        actionName: `\u0E14\u0E32\u0E40\u0E21\u0E08\u0E08\u0E32\u0E01${dotLabel}`,
         damage: Math.round(dotDmg),
         healed: 0,
         shieldGained: 0,
@@ -43872,7 +44871,7 @@ var TeamBattleSession = class {
         isMiss: false,
         elementMult: 1,
         appliedEffects: [],
-        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} \u0E40\u0E2A\u0E35\u0E22 HP \u0E08\u0E32\u0E01\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49/\u0E1E\u0E34\u0E29 -${Math.round(dotDmg)} (HP ${Math.round(f.hp)}/${f.baseStats.maxHp})`
+        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} \u0E40\u0E2A\u0E35\u0E22 HP \u0E08\u0E32\u0E01${dotLabel} -${Math.round(dotDmg)} (HP ${Math.round(f.hp)}/${f.baseStats.maxHp})`
       });
     }
     if (regenHeal > 0 && f.hp > 0) {
@@ -44994,6 +45993,10 @@ var TeamBattleSession = class {
         });
       }
       for (const ef of sk.effects) {
+        const reqStatus = ef.ifTargetHasStatus;
+        if (reqStatus && !hasStatus2(def, reqStatus)) {
+          continue;
+        }
         const efTarget = ef.target;
         const rawChance = ef.chance ?? 1;
         const slowBonus = ef.bonusChanceIfSlowed && hasStatus2(def, "slow") ? ef.bonusChanceIfSlowed : 0;
@@ -46726,6 +47729,10 @@ var TeamBattleSession = class {
     }
   }
   tickStatuses(f) {
+    if (f.ccResistTurns > 0) {
+      f.ccResistTurns--;
+      if (f.ccResistTurns <= 0) f.ccResistStacks = 0;
+    }
     if (f.hp > 0) {
       if (f.accessoryStats?.activeSet4pc?.includes("abyssal_leviathan")) {
         f.sp = Math.min(f.baseStats.maxSp, f.sp + 6);
@@ -46734,8 +47741,41 @@ var TeamBattleSession = class {
         f.sp = Math.min(f.baseStats.maxSp, f.sp + 4);
       }
     }
-    f.effects = tickFighterEndOfTurnEffects(f.effects);
-    if (!hasStatus2(f, "shield") && !hasStatus2(f, "golden_bell_shield")) f.shield = 0;
+    const preTurnEffects = this.currentTurnPreEffects;
+    this.currentTurnPreEffects = null;
+    activeCurrentTurnActor2v2 = null;
+    activeCurrentTurnPreEffects2v2 = null;
+    if (preTurnEffects) {
+      for (const ef of f.effects) {
+        if (!preTurnEffects.has(ef) && ef.skipNextTurnTick) {
+          ef.skipNextTurnTick = false;
+        }
+      }
+      this.pendingEndOfRoundTicks.set(f, preTurnEffects);
+    } else {
+      f.effects = tickFighterEndOfTurnEffects(f.effects);
+      if (!hasStatus2(f, "shield") && !hasStatus2(f, "golden_bell_shield")) f.shield = 0;
+    }
+  }
+  /** ลด duration และล้างสถานะที่ผ่านคิวแล้วตอนจบรอบ (End of Round) เพื่อไม่ให้สถานะ 1 เทิร์นหายกลางรอบ */
+  flushEndOfRoundStatusTicks() {
+    for (const [f, preTurnEffects] of this.pendingEndOfRoundTicks.entries()) {
+      const effectsToTick = [];
+      const effectsToKeep = [];
+      for (const ef of f.effects) {
+        const prevDur = preTurnEffects.get(ef);
+        if (prevDur === void 0 || ef.duration > prevDur) {
+          if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+          effectsToKeep.push(ef);
+        } else {
+          effectsToTick.push(ef);
+        }
+      }
+      const ticked = tickFighterEndOfTurnEffects(effectsToTick);
+      f.effects = [...ticked, ...effectsToKeep];
+      if (!hasStatus2(f, "shield") && !hasStatus2(f, "golden_bell_shield")) f.shield = 0;
+    }
+    this.pendingEndOfRoundTicks.clear();
   }
   /** ประมวลผลเอฟเฟกต์ On-Cast ทันทีเมื่อเริ่มใช้ไม้กายสิทธิ์ (ใช้ร่วมกันทั้งฝั่ง A และคู่แข่ง B ใน PvP) */
   executeWandOnCastForSide(casterSide, ws) {
