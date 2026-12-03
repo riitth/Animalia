@@ -9,6 +9,8 @@
 import {
   tutorialManager,
   mapNavTabToSpotlightTourId,
+  isSpotlightTourUnlocked,
+  isTabUnlockedForTutorial,
   type SpotlightTourId,
   type SpotlightStepDef,
 } from '../engine/tutorial_manager';
@@ -59,6 +61,9 @@ export function startInteractiveTour(
   tourId: SpotlightTourId,
   options?: { force?: boolean; onComplete?: () => void }
 ): boolean {
+  if (!isSpotlightTourUnlocked(tourId)) {
+    return false;
+  }
   if (!options?.force && tutorialManager.isTourCompleted(tourId)) {
     return false;
   }
@@ -242,7 +247,7 @@ export function maybeAutoStartTourForTab(tab: NavTab, onComplete?: () => void): 
     autoTriggerTimer = null;
   }
   const tourId = mapNavTabToSpotlightTourId(tab);
-  if (!tourId || tutorialManager.isTourCompleted(tourId)) return;
+  if (!tourId || !isSpotlightTourUnlocked(tourId) || tutorialManager.isTourCompleted(tourId)) return;
 
   autoTriggerTimer = window.setTimeout(() => {
     autoTriggerTimer = null;
@@ -264,12 +269,14 @@ export function renderBeginnerGuideBannerHtml(currentTab: NavTab): string {
   if (currentTab === 'admin' || currentTab === 'sandbox' || currentTab === 'sprites' || currentTab === 'audio_studio') {
     return '';
   }
+  if (!isTabUnlockedForTutorial(currentTab)) return '';
   if (tutorialManager.isBannerDismissed()) return '';
   const prog = tutorialManager.getGuideProgress();
   if (prog.allClaimed || !prog.activeStep) return '';
 
   const step = prog.activeStep;
-  const currentTourId = mapNavTabToSpotlightTourId(currentTab);
+  const rawTourId = mapNavTabToSpotlightTourId(currentTab);
+  const currentTourId = rawTourId && isSpotlightTourUnlocked(rawTourId) ? rawTourId : null;
 
   return `
     <div class="beginner-guide-banner${prog.activeStepReady ? ' is-ready' : ''}" id="beginner-guide-banner">

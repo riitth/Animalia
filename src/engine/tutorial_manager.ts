@@ -8,6 +8,14 @@
  */
 
 import { saveManager } from './save_manager';
+import { questManager } from './quest_manager';
+import { dungeonManager } from './dungeon_manager';
+import { expeditionManager } from './expedition_manager';
+import { pvpManager } from './pvp_manager';
+import { wandManager } from './wand_manager';
+import { towerManager } from './tower_manager';
+import { bossRushManager } from './boss_rush_manager';
+import { researchManager } from './research_manager';
 import type { NavTab } from '../ui/header';
 
 export type SpotlightTourId =
@@ -525,6 +533,37 @@ export function mapNavTabToSpotlightTourId(tab: NavTab): SpotlightTourId | null 
   }
 }
 
+/** ตรวจสอบว่าโหมด/หน้าของบทสอนนั้นปลดล็อกเปิดให้เล่นแล้วหรือยัง */
+export function isSpotlightTourUnlocked(tourId: SpotlightTourId): boolean {
+  switch (tourId) {
+    case 'quests':
+      return questManager.isUnlocked();
+    case 'dungeon':
+      return dungeonManager.isDungeonModeUnlocked();
+    case 'expedition':
+      return expeditionManager.isUnlocked();
+    case 'pvp':
+      return pvpManager.isUnlocked();
+    case 'workshop_wand':
+      return wandManager.isUnlocked();
+    case 'tower':
+      return towerManager.isUnlocked();
+    case 'boss_rush':
+      return bossRushManager.isUnlocked();
+    case 'research':
+      return researchManager.isUnlocked();
+    default:
+      return true;
+  }
+}
+
+/** ตรวจสอบว่าแท็บปัจจุบันปลดล็อกแล้วหรือไม่ สำหรับการแสดงตัวช่วยนำทางและบทสอนเล่น */
+export function isTabUnlockedForTutorial(tab: NavTab): boolean {
+  const tourId = mapNavTabToSpotlightTourId(tab);
+  if (!tourId) return true;
+  return isSpotlightTourUnlocked(tourId);
+}
+
 class TutorialManager {
   private ensureFlags() {
     const save = saveManager.getData();
@@ -577,7 +616,8 @@ class TutorialManager {
     const claimed = new Set(saveManager.getData().tutorialFlags?.claimedGuideSteps || []);
     const totalCount = BEGINNER_GUIDE_STEPS.length;
     const claimedCount = BEGINNER_GUIDE_STEPS.filter((s) => claimed.has(s.id)).length;
-    const activeStep = BEGINNER_GUIDE_STEPS.find((s) => !claimed.has(s.id)) || null;
+    const activeStep =
+      BEGINNER_GUIDE_STEPS.find((s) => !claimed.has(s.id) && isTabUnlockedForTutorial(s.targetTab)) || null;
     return {
       claimedCount,
       totalCount,

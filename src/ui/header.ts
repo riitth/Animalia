@@ -34,7 +34,12 @@ import { wandManager } from '../engine/wand_manager';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import { showToast } from './toast';
 import { startInteractiveTour } from './tutorial_overlay';
-import { mapNavTabToSpotlightTourId, tutorialManager } from '../engine/tutorial_manager';
+import {
+  mapNavTabToSpotlightTourId,
+  isSpotlightTourUnlocked,
+  isTabUnlockedForTutorial,
+  tutorialManager,
+} from '../engine/tutorial_manager';
 import { audioManager } from '../engine/audio_manager';
 import {
   renderHeaderAudioControlsHtml,
@@ -944,7 +949,9 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
             >
               <span aria-hidden="true">❓</span><span class="btn-reset-text"> คู่มือ</span>
             </button>
-            <button
+            ${
+              isTabUnlockedForTutorial(currentTab)
+                ? `<button
               type="button"
               class="btn btn-xs btn-outline-secondary btn-header-more-tour"
               id="btn-header-replay-tour"
@@ -952,7 +959,9 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
               title="เปิดบทสอนชี้ปุ่มแบบทีละขั้นของหน้านี้ (Interactive Tour)"
             >
               <span aria-hidden="true">🎓</span><span class="btn-reset-text"> สอนเล่น</span>
-            </button>
+            </button>`
+                : ''
+            }
             <button
               type="button"
               class="btn btn-xs btn-outline-secondary"
@@ -1056,14 +1065,18 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
                 >
                   ❓ คู่มือระบบ
                 </button>
-                <button
+                ${
+                  isTabUnlockedForTutorial(currentTab)
+                    ? `<button
                   type="button"
                   class="btn btn-xs btn-outline-secondary btn-header-more-tour"
                   data-current-tab="${currentTab}"
                   title="เปิดบทสอนชี้ปุ่มแบบทีละขั้น (Interactive Tour)"
                 >
                   🎓 บทสอนหน้านี้
-                </button>
+                </button>`
+                    : ''
+                }
                 <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-prologue">
                   📖 เนื้อเรื่อง
                 </button>
@@ -1730,9 +1743,9 @@ export function bindHeaderEvents(
       if (popover) popover.hidden = true;
       tutorialManager.setBannerDismissed(false);
       const tourId = mapNavTabToSpotlightTourId(tab);
-      if (tourId) {
+      if (tourId && isSpotlightTourUnlocked(tourId)) {
         startInteractiveTour(tourId, { force: true, onComplete: () => onSaveReset() });
-      } else {
+      } else if (isTabUnlockedForTutorial(tab)) {
         openFeatureGuideModal(navTabToGuideTopic(tab));
       }
     });

@@ -5837,23 +5837,42 @@ body.is-mobile-landscape .pet-sidebar-name {
 
 .pets-detail-pane .pet-preview-meta-col {
   gap: 4px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .pets-detail-pane .pet-preview-name {
   font-size: 1.08rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .pets-detail-pane .pet-preview-role-elem,
 .pets-detail-pane .pet-preview-size-badge-row {
   gap: 4px;
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 .pets-detail-pane .roster-elem-pill,
 .pets-detail-pane .pet-preview-role-tag,
 .pets-detail-pane .pet-preview-size-pill,
-.pets-detail-pane .tribe-badge {
+.pets-detail-pane .tribe-badge,
+.pets-detail-pane .nature-pill {
   font-size: 0.68rem;
   padding: 2px 6px;
+  max-width: 100%;
+}
+
+.pets-detail-pane .nature-pill {
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+
+.pets-detail-pane .nature-pill .np-sub {
+  font-size: 0.63rem;
 }
 
 .pets-detail-pane .pet-preview-level-stars {
