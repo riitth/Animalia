@@ -604,13 +604,25 @@ export class SkillBoardManager {
       return { canUnlock: false, reason: `ต้องปลดล็อกแถวธาตุ [${rowId}] ก่อน` };
     }
 
-    // 2. ตรวจสอบสกิลขั้นก่อนหน้า (Prerequisite)
-    if (skill.prerequisiteSkillId && !save.unlockedSkills.includes(skill.prerequisiteSkillId)) {
-      const preSkill = this.getSkill(skill.prerequisiteSkillId);
-      return {
-        canUnlock: false,
-        reason: `ต้องปลดล็อกสกิล [${preSkill?.name || skill.prerequisiteSkillId}] ก่อน`,
-      };
+    // 2. ตรวจสอบสกิลขั้นก่อนหน้า (Prerequisite: ปลดล็อกสกิลขั้นก่อนหน้าตัวใดตัวหนึ่งในสายเดียวกันก็ผ่าน เช่น S1 หรือ S2)
+    if (skill.prerequisiteSkillId) {
+      const reqTier: 'S' | 'M' | null = skill.tier === 'M' ? 'S' : skill.tier === 'L' ? 'M' : null;
+      const hasAnyInReqTier = reqTier
+        ? (skillsData.skills as Array<{ id: string; tier: string }>).some(
+            s =>
+              getSkillBranch(s.id) === skill.branch &&
+              s.tier === reqTier &&
+              !s.id.endsWith('_aoe') &&
+              save.unlockedSkills.includes(s.id)
+          )
+        : save.unlockedSkills.includes(skill.prerequisiteSkillId);
+      if (!hasAnyInReqTier) {
+        const preSkill = this.getSkill(skill.prerequisiteSkillId);
+        return {
+          canUnlock: false,
+          reason: `ต้องปลดล็อกสกิล [${preSkill?.name || skill.prerequisiteSkillId}] ก่อน`,
+        };
+      }
     }
 
     // 3. ตรวจสอบทรัพยากร

@@ -3439,6 +3439,10 @@ export class TeamBattleSession {
 
       // แปะเอฟเฟกต์สถานะ (ถ้าเป็น self ส่งให้คนร่าย ถ้าเป็น enemy ส่งให้เป้าหมาย)
       for (const ef of sk.effects) {
+        const reqStatus = (ef as { ifTargetHasStatus?: string }).ifTargetHasStatus;
+        if (reqStatus && !hasStatus(def, reqStatus)) {
+          continue;
+        }
         const efTarget = (ef as { target?: string }).target;
         const rawChance = (ef as { chance?: number }).chance ?? 1.0;
         const slowBonus =

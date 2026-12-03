@@ -6729,7 +6729,11 @@ export class BattleSession {
             duration?: number;
             stacks?: number;
             bonusChanceIfSlowed?: number;
+            ifTargetHasStatus?: string;
           };
+          if (ef.ifTargetHasStatus && !hasStatus(def, ef.ifTargetHasStatus)) {
+            continue;
+          }
           const bonusChance = ef.bonusChanceIfSlowed && hasStatus(def, 'slow') ? ef.bonusChanceIfSlowed : 0;
           const chance = (ef.chance ?? 1.0) + bonusChance;
           if (Math.random() < chance) {

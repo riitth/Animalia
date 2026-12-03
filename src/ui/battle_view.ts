@@ -4644,127 +4644,145 @@ export const NORMAL_ATTACK_VFX_PROFILES: Record<string, Partial<ActionVfxProfile
 };
 
 export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
-  // === 🔥 Fire (5) ===
+  // === 🔥 Fire (6) ===
   fire_s: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, renderProjectileStyle: 'fireball' },
+  fire_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, renderProjectileStyle: 'fireball', specialImpact: 'ember_spiral_ignite', colorOverride: { primary: '#ff5722', secondary: '#ffab00', glow: '#fff59d' } },
   fire_m1: { archetype: 'melee_rush', specialImpact: 'fang_bite', colorOverride: { primary: '#ff3d00', secondary: '#ffab00', glow: '#fff59d' } },
   fire_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'flame_armor', colorOverride: { primary: '#ff3d00', secondary: '#ff9100', glow: '#fff59d' } },
   fire_l: { archetype: 'beam_wave', beamKind: 'volcano', renderBeamKind: 'volcano' },
   fire_aoe: { archetype: 'beam_wave', beamKind: 'flame_wave', renderBeamKind: 'flame_wave' },
 
-  // === 💧 Water (5) ===
+  // === 💧 Water (6) ===
   water_s: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 2, renderProjectileStyle: 'water_droplet' },
+  water_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, renderProjectileStyle: 'water_droplet', specialImpact: 'aqua_ripple_siphon', colorOverride: { primary: '#00bcd4', secondary: '#4fc3f7', glow: '#e0f7fa' } },
   water_m1: { archetype: 'beam_wave', beamKind: 'wave' },
   water_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'water_veil', colorOverride: { primary: '#0288d1', secondary: '#4fc3f7', glow: '#e0f7fa' } },
   water_l: { archetype: 'beam_wave', beamKind: 'wave', renderBeamKind: 'tsunami' },
   water_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'ocean_cleanse', colorOverride: { primary: '#00acc1', secondary: '#80deea', glow: '#e0f7fa' } },
 
-  // === 🌪️ Wind (5 - โทนสีเทาเงินสำหรับใบมีดลมและพายุ) ===
+  // === 🌪️ Wind (6 - โทนสีเทาเงิน/มรกตสำหรับใบมีดลมและพายุ) ===
   wind_s: { archetype: 'projectile', projectileStyle: 'crescent_blade', projectileCount: 2, renderProjectileStyle: 'crescent_blade' },
+  wind_s2: { archetype: 'melee_rush', specialImpact: 'gale_feather_dash', colorOverride: { primary: '#26a69a', secondary: '#80cbc4', glow: '#e0f2f1' } },
   wind_m1: { archetype: 'multi_strike', hitCount: 3, specialImpact: 'triple_claw' },
   wind_m2: { archetype: 'projectile', projectileStyle: 'crescent_blade', projectileCount: 1, renderProjectileStyle: 'crescent_blade' },
   wind_l: { archetype: 'beam_wave', beamKind: 'tornado', renderBeamKind: 'tornado' },
   wind_aoe: { archetype: 'beam_wave', beamKind: 'tornado', renderBeamKind: 'tornado' },
 
-  // === 🪨 Earth (5) ===
+  // === 🪨 Earth (6) ===
   earth_s: { archetype: 'projectile', projectileStyle: 'rock_boulder', projectileCount: 2, renderProjectileStyle: 'rock_boulder' },
+  earth_s2: { archetype: 'heavy_impact', specialImpact: 'runic_stone_guard', colorOverride: { primary: '#8d6e63', secondary: '#ffb74d', glow: '#fff8e1' } },
   earth_m1: { archetype: 'heavy_impact', specialImpact: 'sinkhole_trap' },
   earth_m2: { archetype: 'heavy_impact', specialImpact: 'shield_bash', colorOverride: { primary: '#8d6e63', secondary: '#d7ccc8', glow: '#ffecb3' } },
   earth_l: { archetype: 'heavy_impact', beamKind: 'pillar', renderBeamKind: 'quake_fissure' },
   earth_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#8d6e63', secondary: '#ffb74d', glow: '#ffecb3' } },
 
-  // === ⚡ Lightning (5 — 4 รูปแบบสายฟ้าไม่ซ้ำกัน) ===
+  // === ⚡ Lightning (6 — แยก 5 รูปแบบสายฟ้าไม่ซ้ำกัน) ===
   lightning_s: { archetype: 'projectile', projectileStyle: 'bolt', projectileCount: 2 },
+  lightning_s2: { archetype: 'beam_wave', beamKind: 'beam', specialImpact: 'volt_overdrive_ring', colorOverride: { primary: '#fdd835', secondary: '#40c4ff', glow: '#ffffff' } },
   lightning_m1: { archetype: 'beam_wave', beamKind: 'lightning_chain', renderBeamKind: 'lightning_chain' },
   lightning_m2: { archetype: 'beam_wave', beamKind: 'lightning_charge_field', renderBeamKind: 'lightning_charge_field' },
   lightning_l: { archetype: 'beam_wave', beamKind: 'lightning' },
   lightning_aoe: { archetype: 'beam_wave', beamKind: 'lightning_storm_strikes', renderBeamKind: 'lightning_storm_strikes' },
 
-  // === ❄️ Ice (5) ===
+  // === ❄️ Ice (6) ===
   ice_s: { archetype: 'projectile', projectileStyle: 'shard', projectileCount: 3, renderProjectileStyle: 'snowflake' },
+  ice_s2: { archetype: 'heavy_impact', specialImpact: 'frost_mist_vortex', colorOverride: { primary: '#4dd0e1', secondary: '#b2ebf2', glow: '#ffffff' } },
   ice_m1: { archetype: 'projectile', projectileStyle: 'ice_lance', projectileCount: 1, renderProjectileStyle: 'ice_lance' },
   ice_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#00acc1', secondary: '#80deea', glow: '#e0f7fa' } },
   ice_l: { archetype: 'beam_wave', beamKind: 'blizzard', renderBeamKind: 'blizzard' },
   ice_aoe: { archetype: 'beam_wave', beamKind: 'blizzard', renderBeamKind: 'blizzard' },
 
-  // === 🌿 Plant (5) ===
+  // === 🌿 Plant (6) ===
   plant_s: { archetype: 'projectile', projectileStyle: 'vine_drain', projectileCount: 1, renderProjectileStyle: 'vine_drain', renderBeamKind: 'siphon_tether' },
+  plant_s2: { archetype: 'heavy_impact', specialImpact: 'sprout_dew_bloom', colorOverride: { primary: '#43a047', secondary: '#b9f6ca', glow: '#fff59d' } },
   plant_m1: { archetype: 'beam_wave', beamKind: 'vine_snare', renderBeamKind: 'vine_snare' },
   plant_m2: { archetype: 'projectile', projectileStyle: 'leaf_petal', projectileCount: 2, renderProjectileStyle: 'leaf_petal' },
   plant_l: { archetype: 'beam_wave', beamKind: 'vine_snare', renderBeamKind: 'vine_snare' },
   plant_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'pollen_bloom', colorOverride: { primary: '#558b2f', secondary: '#aed581', glow: '#fff59d' } },
 
-  // === ☠️ Poison (5) ===
+  // === ☠️ Poison (6) ===
   poison_s: { archetype: 'projectile', projectileStyle: 'poison_needle', projectileCount: 3, renderProjectileStyle: 'poison_needle' },
+  poison_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'acid_corrode_splash', colorOverride: { primary: '#8e24aa', secondary: '#69f0ae', glow: '#e1bee7' } },
   poison_m1: { archetype: 'beam_wave', beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud' },
   poison_m2: { archetype: 'multi_strike', hitCount: 2, specialImpact: 'fang_bite', colorOverride: { primary: '#8e24aa', secondary: '#69f0ae', glow: '#f3e5f5' } },
   poison_l: { archetype: 'beam_wave', beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud' },
   poison_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'toxic_cloud' },
 
-  // === 🌑 Dark (5) ===
+  // === 🌑 Dark (6) ===
   dark_s: { archetype: 'melee_rush', specialImpact: 'shadow_eclipse_claw' },
+  dark_s2: { archetype: 'melee_rush', specialImpact: 'shadow_mana_vortex', colorOverride: { primary: '#311b92', secondary: '#ce93d8', glow: '#40c4ff' } },
   dark_m1: { archetype: 'beam_wave', beamKind: 'toxic_cloud', colorOverride: { primary: '#311b92', secondary: '#7e57c2', glow: '#e1bee7' } },
   dark_m2: { archetype: 'multi_strike', hitCount: 2, renderBeamKind: 'siphon_tether' },
   dark_l: { archetype: 'beam_wave', beamKind: 'void_hole', renderBeamKind: 'void_hole' },
   dark_aoe: { archetype: 'beam_wave', beamKind: 'void_hole', renderBeamKind: 'void_hole' },
 
-  // === ✨ Light (5) ===
+  // === ✨ Light (6) ===
   light_s: { archetype: 'beam_wave', beamKind: 'beam', specialImpact: 'solar_halo_burst' },
+  light_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'sacred_star_purify', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
   light_m1: { archetype: 'beam_wave', beamKind: 'holy_judgement', renderBeamKind: 'holy_judgement' },
   light_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
   light_l: { archetype: 'beam_wave', beamKind: 'beam', renderBeamKind: 'holy_judgement' },
   light_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'holy_judgement', specialImpact: 'solar_halo_burst', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
 
-  // === 🔮 Psychic (5 — แยกคลื่นพลังจิตไม่ซ้ำกัน) ===
+  // === 🔮 Psychic (6 — แยกคลื่นพลังจิตไม่ซ้ำกัน) ===
   psychic_s: { archetype: 'projectile', projectileStyle: 'spirit_pulse', projectileCount: 2, renderProjectileStyle: 'spirit_pulse' },
+  psychic_s2: { archetype: 'beam_wave', beamKind: 'psychic_shockwave', specialImpact: 'mind_eye_ward', colorOverride: { primary: '#d500f9', secondary: '#ea80fc', glow: '#ffffff' } },
   psychic_m1: { archetype: 'beam_wave', beamKind: 'helix_beam', renderBeamKind: 'helix_beam' },
   psychic_m2: { archetype: 'beam_wave', beamKind: 'psychic_shockwave', renderBeamKind: 'psychic_shockwave' },
   psychic_l: { archetype: 'beam_wave', beamKind: 'helix_beam', renderBeamKind: 'helix_beam', specialImpact: 'palm_shockwave', colorOverride: { primary: '#d500f9', secondary: '#ea80fc', glow: '#ffffff' } },
   psychic_aoe: { archetype: 'beam_wave', beamKind: 'psychic_maelstrom', renderBeamKind: 'psychic_maelstrom' },
 
-  // === ⚙️ Metal (5) ===
+  // === ⚙️ Metal (6) ===
   metal_s: { archetype: 'multi_strike', hitCount: 2, colorOverride: { primary: '#607d8b', secondary: '#e2e8f0', glow: '#fbbf24' } },
+  metal_s2: { archetype: 'projectile', projectileStyle: 'steel_spear', projectileCount: 1, renderProjectileStyle: 'steel_spear', specialImpact: 'rivet_pierce_bolt', colorOverride: { primary: '#546e7a', secondary: '#e2e8f0', glow: '#fbbf24' } },
   metal_m1: { archetype: 'heavy_impact', beamKind: 'anvil_crush', renderBeamKind: 'anvil_crush', colorOverride: { primary: '#546e7a', secondary: '#e2e8f0', glow: '#fbbf24' } },
   metal_m2: { archetype: 'heavy_impact', specialImpact: 'shield_bash', colorOverride: { primary: '#78909c', secondary: '#e2e8f0', glow: '#fbbf24' } },
   metal_l: { archetype: 'projectile', projectileStyle: 'steel_spear', projectileCount: 2, renderProjectileStyle: 'steel_spear', renderBeamKind: 'anvil_crush', colorOverride: { primary: '#455a64', secondary: '#f1f5f9', glow: '#fbbf24' } },
   metal_aoe: { archetype: 'projectile', projectileStyle: 'saw_gear', projectileCount: 3, renderProjectileStyle: 'saw_gear', renderBeamKind: 'blade_tempest', colorOverride: { primary: '#607d8b', secondary: '#e2e8f0', glow: '#fbbf24' } },
 
-  // === 🥋 Martial (5 Neutral — 5 Bespoke Shapes) ===
+  // === 🥋 Martial (6 Neutral — 6 Bespoke Shapes) ===
   martial_s: { archetype: 'multi_strike', hitCount: 2, specialImpact: 'qi_fist', colorOverride: { primary: '#ff8f00', secondary: '#ffe082', glow: '#ffffff' } },
+  martial_s2: { archetype: 'melee_rush', specialImpact: 'guard_break_thrust', colorOverride: { primary: '#ff3d00', secondary: '#ffd54f', glow: '#ffffff' } },
   martial_m1: { archetype: 'heavy_impact', specialImpact: 'sweep_kick_arc', colorOverride: { primary: '#fb8c00', secondary: '#ffcc80', glow: '#ffffff' } },
   martial_m2: { archetype: 'heavy_impact', specialImpact: 'palm_shockwave', colorOverride: { primary: '#ff6f00', secondary: '#ffd54f', glow: '#ffffff' } },
   martial_l: { archetype: 'multi_strike', hitCount: 3, specialImpact: 'eight_trigram_barrage', colorOverride: { primary: '#ff8f00', secondary: '#ffe082', glow: '#ffffff' } },
   martial_aoe: { archetype: 'beam_wave', beamKind: 'line_breaker_fist', renderBeamKind: 'line_breaker_fist', colorOverride: { primary: '#ff8f00', secondary: '#ffe082', glow: '#ffffff' } },
 
-  // === 💚 Medical (5 Neutral — 5 Bespoke Shapes) ===
+  // === 💚 Medical (6 Neutral — 6 Bespoke Shapes) ===
   medical_s: { archetype: 'projectile', projectileStyle: 'herb_bandage', projectileCount: 2, renderProjectileStyle: 'herb_bandage', colorOverride: { primary: '#2e7d32', secondary: '#a5d6a7', glow: '#e8f5e9' } },
+  medical_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'herbal_aroma_mist', colorOverride: { primary: '#26a69a', secondary: '#ffe082', glow: '#40c4ff' } },
   medical_m1: { archetype: 'projectile', projectileStyle: 'silver_acupuncture', projectileCount: 3, renderProjectileStyle: 'silver_acupuncture', colorOverride: { primary: '#00bfa5', secondary: '#eceff1', glow: '#ffd54f' } },
   medical_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'divine_healing_palm', colorOverride: { primary: '#4caf50', secondary: '#fff59d', glow: '#ffffff' } },
   medical_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'lotus_rebirth_bloom', colorOverride: { primary: '#66bb6a', secondary: '#ffe082', glow: '#ffffff' } },
   medical_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'jade_elixir_rain', colorOverride: { primary: '#26a69a', secondary: '#69f0ae', glow: '#40c4ff' } },
 
-  // === 🎭 Trick (5 Neutral — 5 Bespoke Non-Overlapping Shapes) ===
+  // === 🎭 Trick (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
   trick_s: { archetype: 'projectile', projectileStyle: 'sand_blast', projectileCount: 2, renderProjectileStyle: 'sand_blast', specialImpact: 'blinding_sand_gust', colorOverride: { primary: '#a1887f', secondary: '#ffcc80', glow: '#fff8e1' } },
+  trick_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'snare_hourglass_bind', colorOverride: { primary: '#7e57c2', secondary: '#ffd54f', glow: '#f3e5f5' } },
   trick_m1: { archetype: 'heavy_impact', specialImpact: 'trap_snare' },
   trick_m2: { archetype: 'heavy_impact', specialImpact: 'puppet_cut_strings', colorOverride: { primary: '#7e57c2', secondary: '#ffd54f', glow: '#f3e5f5' } },
   trick_l: { archetype: 'heavy_impact', specialImpact: 'kunai_kill_array', colorOverride: { primary: '#616161', secondary: '#ab47bc', glow: '#ffe082' } },
   trick_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'smoke_bomb' },
 
-  // === ⚡ Catalyst (5 Neutral — 5 Bespoke Shapes) ===
+  // === ⚡ Catalyst (6 Neutral — 6 Bespoke Shapes) ===
   catalyst_s: { archetype: 'projectile', projectileStyle: 'heartbeat_ecg', projectileCount: 1, renderProjectileStyle: 'heartbeat_ecg', colorOverride: { primary: '#ff5252', secondary: '#ff9100', glow: '#ffffff' } },
+  catalyst_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'focus_reticle_pulse', colorOverride: { primary: '#ffd54f', secondary: '#00e5ff', glow: '#ffffff' } },
   catalyst_m1: { archetype: 'projectile', projectileStyle: 'overcharge_core', projectileCount: 2, renderProjectileStyle: 'overcharge_core', colorOverride: { primary: '#ffab00', secondary: '#40c4ff', glow: '#ffffff' } },
   catalyst_m2: { archetype: 'beam_wave', beamKind: 'elemental_fusion_burst', renderBeamKind: 'elemental_fusion_burst', colorOverride: { primary: '#ff6d00', secondary: '#00e5ff', glow: '#ffffff' } },
   catalyst_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'crimson_rage' },
   catalyst_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'warhorn_resonance_ring', colorOverride: { primary: '#ff9100', secondary: '#40c4ff', glow: '#ffffff' } },
 
-  // === 📜 Secret (5 Neutral — 5 Bespoke Non-Overlapping Shapes) ===
+  // === 📜 Secret (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
   secret_s: { archetype: 'multi_strike', hitCount: 3, projectileStyle: 'alcohol_drop', renderProjectileStyle: 'alcohol_drop', specialImpact: 'sake_gourd_pour', colorOverride: { primary: '#ff8f00', secondary: '#ce93d8', glow: '#fff8e1' } },
+  secret_s2: { archetype: 'melee_rush', specialImpact: 'phantom_step_dispel', colorOverride: { primary: '#3949ab', secondary: '#c5cae9', glow: '#9575cd' } },
   secret_m1: { archetype: 'beam_wave', beamKind: 'beam', specialImpact: 'yata_mirror', colorOverride: { primary: '#80deea', secondary: '#e0f7fa', glow: '#ffffff' } },
   secret_m2: { archetype: 'melee_rush', specialImpact: 'parry_crossed_blades', colorOverride: { primary: '#90caf9', secondary: '#e3f2fd', glow: '#ffffff' } },
   secret_m3: { archetype: 'beam_wave', beamKind: 'berserk_crimson_thunder', renderBeamKind: 'berserk_crimson_thunder', colorOverride: { primary: '#ff1744', secondary: '#ffd54f', glow: '#ffffff' } },
   secret_l: { archetype: 'melee_rush', specialImpact: 'shadow_clone', colorOverride: { primary: '#311b92', secondary: '#9575cd', glow: '#e1bee7' } },
 
-  // === 🛡️ Defense (5 Neutral — 5 Bespoke Non-Overlapping Shapes) ===
+  // === 🛡️ Defense (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
   defense_s: { archetype: 'support_aura', hitCount: 0, specialImpact: 'golden_bell' },
+  defense_s2: { archetype: 'heavy_impact', specialImpact: 'kite_shield_taunt_slam', colorOverride: { primary: '#64748b', secondary: '#ffb300', glow: '#ef4444' } },
   defense_m1: { archetype: 'support_aura', hitCount: 0, specialImpact: 'prism_null_ward', colorOverride: { primary: '#4dd0e1', secondary: '#ffd54f', glow: '#ffffff' } },
   defense_m2: { archetype: 'heavy_impact', specialImpact: 'spiked_shield_ram', colorOverride: { primary: '#64748b', secondary: '#ffd54f', glow: '#40c4ff' } },
   defense_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'iron_body_forge', colorOverride: { primary: '#94a3b8', secondary: '#e2e8f0', glow: '#cbd5e1' } },

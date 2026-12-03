@@ -300,6 +300,7 @@ export function renderSkillBranchNavHtml(
 
 export interface BranchTreeSkills {
   tier1: SkillBoardItem;
+  tier1Lower?: SkillBoardItem;
   tier2Upper: SkillBoardItem;
   tier2Lower: SkillBoardItem;
   tier3Upper: SkillBoardItem;
@@ -307,23 +308,26 @@ export interface BranchTreeSkills {
 }
 
 /**
- * จัดกลุ่ม 5 สกิลของสายวิชาให้ตรงตามตำแหน่ง 3 Tiers ของ MMORPG Skill Tree:
- * - Tier 1: Basic (S) - จุดเริ่มต้นรากฐาน
+ * จัดกลุ่ม 5-6 สกิลของสายวิชาให้ตรงตามตำแหน่ง 3 Tiers ของ MMORPG Skill Tree:
+ * - Tier 1 บน/ล่าง: Basic (S1 สายบุกหลัก / S2 สายแทคติกสำหรับสายธาตุ)
  * - Tier 2 บน: Advanced 1 (M1)
  * - Tier 2 ล่าง: Advanced 2 (M2)
  * - Tier 3 บน: Master Single Target (L)
  * - Tier 3 ล่าง: Master AOE / Team Utility (AOE หรือ M3)
  */
 export function organizeBranchSkills(skills: SkillBoardItem[]): BranchTreeSkills {
-  const s = skills.find(sk => sk.tier === 'S') || skills[0];
-  const remaining = skills.filter(sk => sk.id !== s.id);
+  const sSkills = skills.filter(sk => sk.tier === 'S');
+  const s1 = sSkills.find(sk => sk.id.endsWith('_s')) || sSkills[0] || skills[0];
+  const s2 = sSkills.find(sk => sk.id !== s1.id);
+  const remaining = skills.filter(sk => sk.id !== s1.id && sk.id !== s2?.id);
   const m1 = remaining.find(sk => sk.id.endsWith('_m1')) || remaining[0];
   const m2 = remaining.find(sk => sk.id.endsWith('_m2')) || remaining[1];
   const l = remaining.find(sk => sk.id.endsWith('_l')) || remaining[2];
   const aoe = remaining.find(sk => sk.id.endsWith('_aoe') || sk.id.endsWith('_m3')) || remaining[3];
 
   return {
-    tier1: s,
+    tier1: s1,
+    tier1Lower: s2,
     tier2Upper: m1,
     tier2Lower: m2,
     tier3Upper: l,
@@ -438,6 +442,7 @@ export function renderSkillTreeCenterHtml(
 
   const treeSkills = organizeBranchSkills(selectedRow.skills);
   const s = treeSkills.tier1;
+  const s2 = treeSkills.tier1Lower;
   const m1 = treeSkills.tier2Upper;
   const m2 = treeSkills.tier2Lower;
   const l = treeSkills.tier3Upper;
@@ -481,16 +486,17 @@ export function renderSkillTreeCenterHtml(
 
       <!-- Clean Icon Grid Area (No Connection Lines) -->
       <div class="tree-nodes-container">
-        <div class="tree-tier-guide-bar is-compact-guide">
-          <div class="tier-col-label tier-s">Tier 1 • พื้นฐาน (S)</div>
+        <div class="tree-tier-guide-bar is-compact-guide ${s2 ? 'has-six-skills' : ''}">
+          <div class="tier-col-label tier-s">Tier 1 • พื้นฐาน (${s2 ? 'S1 / S2' : 'S'})</div>
           <div class="tier-col-label tier-m">Tier 2 • ขั้นกลาง (M1 / M2)</div>
           <div class="tier-col-label tier-l">Tier 3 • ไม้ตาย (L / AOE)</div>
         </div>
 
         <div class="skill-tree-stage is-icon-grid-stage">
-          <div class="skill-tree-grid is-icon-grid">
+          <div class="skill-tree-grid is-icon-grid ${s2 ? 'has-six-skills' : ''}">
             <div class="tree-col col-tier-1">
               ${renderSkillTreeNodeHtml(s, isUnlocked, activeHeroSkills, selectedSkillId, visuals)}
+              ${s2 ? renderSkillTreeNodeHtml(s2, isUnlocked, activeHeroSkills, selectedSkillId, visuals) : ''}
             </div>
             <div class="tree-col col-tier-2">
               ${renderSkillTreeNodeHtml(m1, isUnlocked, activeHeroSkills, selectedSkillId, visuals)}
@@ -1382,24 +1388,24 @@ function renderSkillCompactIconHtml(
 
 /** รายการ ID ของสกิลที่มีรูปไอคอน PNG แบบคัสตอมใน public/assets/icons/skills/ */
 export const CUSTOM_SKILL_ICON_IDS: ReadonlySet<string> = new Set([
-  'fire_s', 'fire_m1', 'fire_m2', 'fire_l', 'fire_aoe',
-  'water_s', 'water_m1', 'water_m2', 'water_l', 'water_aoe',
-  'wind_s', 'wind_m1', 'wind_m2', 'wind_l', 'wind_aoe',
-  'earth_s', 'earth_m1', 'earth_m2', 'earth_l', 'earth_aoe',
-  'lightning_s', 'lightning_m1', 'lightning_m2', 'lightning_l', 'lightning_aoe',
-  'ice_s', 'ice_m1', 'ice_m2', 'ice_l', 'ice_aoe',
-  'plant_s', 'plant_m1', 'plant_m2', 'plant_l', 'plant_aoe',
-  'poison_s', 'poison_m1', 'poison_m2', 'poison_l', 'poison_aoe',
-  'dark_s', 'dark_m1', 'dark_m2', 'dark_l', 'dark_aoe',
-  'light_s', 'light_m1', 'light_m2', 'light_l', 'light_aoe',
-  'psychic_s', 'psychic_m1', 'psychic_m2', 'psychic_l', 'psychic_aoe',
-  'metal_s', 'metal_m1', 'metal_m2', 'metal_l', 'metal_aoe',
-  'martial_s', 'martial_m1', 'martial_m2', 'martial_l', 'martial_aoe',
-  'medical_s', 'medical_m1', 'medical_m2', 'medical_l', 'medical_aoe',
-  'trick_s', 'trick_m1', 'trick_m2', 'trick_l', 'trick_aoe',
-  'catalyst_s', 'catalyst_m1', 'catalyst_m2', 'catalyst_l', 'catalyst_aoe',
-  'secret_s', 'secret_m1', 'secret_m2', 'secret_m3', 'secret_l',
-  'defense_s', 'defense_m1', 'defense_m2', 'defense_l', 'defense_aoe',
+  'fire_s', 'fire_s2', 'fire_m1', 'fire_m2', 'fire_l', 'fire_aoe',
+  'water_s', 'water_s2', 'water_m1', 'water_m2', 'water_l', 'water_aoe',
+  'wind_s', 'wind_s2', 'wind_m1', 'wind_m2', 'wind_l', 'wind_aoe',
+  'earth_s', 'earth_s2', 'earth_m1', 'earth_m2', 'earth_l', 'earth_aoe',
+  'lightning_s', 'lightning_s2', 'lightning_m1', 'lightning_m2', 'lightning_l', 'lightning_aoe',
+  'ice_s', 'ice_s2', 'ice_m1', 'ice_m2', 'ice_l', 'ice_aoe',
+  'plant_s', 'plant_s2', 'plant_m1', 'plant_m2', 'plant_l', 'plant_aoe',
+  'poison_s', 'poison_s2', 'poison_m1', 'poison_m2', 'poison_l', 'poison_aoe',
+  'dark_s', 'dark_s2', 'dark_m1', 'dark_m2', 'dark_l', 'dark_aoe',
+  'light_s', 'light_s2', 'light_m1', 'light_m2', 'light_l', 'light_aoe',
+  'psychic_s', 'psychic_s2', 'psychic_m1', 'psychic_m2', 'psychic_l', 'psychic_aoe',
+  'metal_s', 'metal_s2', 'metal_m1', 'metal_m2', 'metal_l', 'metal_aoe',
+  'martial_s', 'martial_s2', 'martial_m1', 'martial_m2', 'martial_l', 'martial_aoe',
+  'medical_s', 'medical_s2', 'medical_m1', 'medical_m2', 'medical_l', 'medical_aoe',
+  'trick_s', 'trick_s2', 'trick_m1', 'trick_m2', 'trick_l', 'trick_aoe',
+  'catalyst_s', 'catalyst_s2', 'catalyst_m1', 'catalyst_m2', 'catalyst_l', 'catalyst_aoe',
+  'secret_s', 'secret_s2', 'secret_m1', 'secret_m2', 'secret_m3', 'secret_l',
+  'defense_s', 'defense_s2', 'defense_m1', 'defense_m2', 'defense_l', 'defense_aoe',
 ]);
 
 export function getSkillIconUrl(skillId?: string | null): string | null {

@@ -1118,6 +1118,10 @@ body.is-mobile-landscape .ch-tab-name {
   border-radius: 10px;
 }
 
+.tree-tier-guide-bar.is-compact-guide.has-six-skills {
+  grid-template-columns: 2fr 2fr 2fr;
+}
+
 .skill-tree-stage.is-icon-grid-stage {
   min-height: auto;
   padding: 14px 12px 10px;
@@ -1130,6 +1134,11 @@ body.is-mobile-landscape .ch-tab-name {
   min-height: auto;
   gap: 10px;
   align-items: stretch;
+}
+
+.skill-tree-grid.is-icon-grid.has-six-skills {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .skill-tree-grid.is-icon-grid .tree-col {

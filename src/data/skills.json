@@ -68,22 +68,22 @@
       "duration": 2
     },
     "fire_skin": {
-      "fireDmgBonusPct": 0.20,
-      "onHitBurnChance": 0.40,
+      "fireDmgBonusPct": 0.2,
+      "onHitBurnChance": 0.4,
       "burnIgniteHpPct": 0.03,
       "duration": 2
     },
     "berserk": {
-      "atkBonusPct": 0.30,
-      "spdBonusPct": 0.20,
-      "defRedPct": 0.20,
+      "atkBonusPct": 0.3,
+      "spdBonusPct": 0.2,
+      "defRedPct": 0.2,
       "hitRed": 10,
       "duration": 2
     },
     "ice_skin": {
-      "spdRedPct": 0.30,
-      "defBonusPct": 0.20,
-      "onHitFreezeChance": 0.40,
+      "spdRedPct": 0.3,
+      "defBonusPct": 0.2,
+      "onHitFreezeChance": 0.4,
       "duration": 2
     },
     "stone_curse": {
@@ -98,32 +98,32 @@
     },
     "paralysis": {
       "spdRedPct": 0.25,
-      "flinchChance": 0.60,
+      "flinchChance": 0.6,
       "duration": 2
     },
     "energy_coat": {
-      "damageToSpPct": 0.40,
+      "damageToSpPct": 0.4,
       "duration": 3,
       "isBuff": true
     },
     "golden_bell_shield": {
-      "shieldHpPct": 0.50,
-      "spdRedPct": 0.30,
+      "shieldHpPct": 0.5,
+      "spdRedPct": 0.3,
       "duration": 2,
       "isBuff": true,
       "exclusiveShield": true
     },
     "elemental_ward": {
-      "elemDmgRedPct": 0.10,
+      "elemDmgRedPct": 0.1,
       "duration": 2,
       "isBuff": true,
       "exclusiveShield": true
     },
     "iron_body": {
-      "defBonusPct": 0.50,
-      "selfDmgRedPct": 0.30,
+      "defBonusPct": 0.5,
+      "selfDmgRedPct": 0.3,
       "criBonus": 40,
-      "spdRedPct": 0.50,
+      "spdRedPct": 0.5,
       "immuneStun": true,
       "immuneParalysis": true,
       "duration": 5,
@@ -159,6 +159,29 @@
         }
       ],
       "description": "ดาเมจ ×1.6 · โอกาส 35% ติดเผาไหม้ (2 เทิร์น)"
+    },
+    {
+      "id": "fire_s2",
+      "name": "ประกายโหมเพลิง",
+      "element": "fire",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.15,
+      "effects": [
+        {
+          "type": "buff_atk",
+          "target": "self",
+          "value": 0.12,
+          "duration": 2,
+          "ifTargetHasStatus": "burn"
+        },
+        {
+          "type": "burn",
+          "chance": 0.55,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจ ×1.15 · โอกาส 55% ติดเผาไหม้ (2 เทิร์น) (ถ้าศัตรูติดเผาไหม้อยู่แล้ว บัฟ ATK ตัวเอง +12% 2 เทิร์น)"
     },
     {
       "id": "fire_m1",
@@ -234,6 +257,27 @@
         }
       ],
       "description": "ดาเมจ ×1.6 · ลด ATK ศัตรู 10% (2 เทิร์น)"
+    },
+    {
+      "id": "water_s2",
+      "name": "หยาดวารีรินไหล",
+      "element": "water",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 0.95,
+      "effects": [
+        {
+          "type": "heal_pct",
+          "target": "self",
+          "value": 0.08
+        },
+        {
+          "type": "sp_change",
+          "target": "self",
+          "value": 10
+        }
+      ],
+      "description": "ดาเมจ ×0.95 · ฟื้น HP ตัวเอง 8% Max HP และเพิ่ม SP +10"
     },
     {
       "id": "water_m1",
@@ -323,6 +367,29 @@
       "description": "ดาเมจ ×1.6 · โอกาสคริของท่านี้ +15%"
     },
     {
+      "id": "wind_s2",
+      "name": "พริ้วไหวสายลม",
+      "element": "wind",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.15,
+      "effects": [
+        {
+          "type": "buff_spd",
+          "target": "self",
+          "value": 0.12,
+          "duration": 2
+        },
+        {
+          "type": "buff_flee",
+          "target": "self",
+          "value": 10,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจ ×1.15 · บัฟตัวเอง SPD +12% และ FLEE +10 (2 เทิร์น)"
+    },
+    {
       "id": "wind_m1",
       "name": "กรงเล็บสายลม",
       "element": "wind",
@@ -401,6 +468,29 @@
         }
       ],
       "description": "ดาเมจ ×1.6 · โอกาส 50% ติดสโลว์ (SPD −20%, 2 เทิร์น)"
+    },
+    {
+      "id": "earth_s2",
+      "name": "เกราะศิลาแกร่ง",
+      "element": "earth",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 0.9,
+      "effects": [
+        {
+          "type": "shield",
+          "target": "self",
+          "value": 0.05,
+          "duration": 2
+        },
+        {
+          "type": "buff_def",
+          "target": "self",
+          "value": 0.1,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจ ×0.9 · สร้างเกราะ 5% Max HP และเพิ่ม DEF ตัวเอง +10% (2 เทิร์น)"
     },
     {
       "id": "earth_m1",
@@ -486,6 +576,29 @@
       "description": "ดาเมจ ×1.6 · เจาะเกราะเพิ่ม +15% ในท่านี้ + โอกาส 30% ติดอัมพาต (2 เทิร์น: SPD -25%, ชะงัก 60%)"
     },
     {
+      "id": "lightning_s2",
+      "name": "ประจุเร่งกระแส",
+      "element": "lightning",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.15,
+      "effects": [
+        {
+          "type": "buff_spd",
+          "target": "self",
+          "value": 0.1,
+          "duration": 2
+        },
+        {
+          "type": "buff_ab",
+          "target": "self",
+          "value": 12,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจ ×1.15 · บัฟตัวเอง SPD +10% และเจาะเกราะ Armor Break +12% (2 เทิร์น)"
+    },
+    {
       "id": "lightning_m1",
       "name": "โซ่สายฟ้า",
       "element": "lightning",
@@ -563,6 +676,22 @@
       "description": "ดาเมจ ×1.6 · ลด SPD ศัตรู 15% (2 เทิร์น)"
     },
     {
+      "id": "ice_s2",
+      "name": "หมอกเยือกแข็ง",
+      "element": "ice",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.15,
+      "effects": [
+        {
+          "type": "slow",
+          "chance": 0.65,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจ ×1.15 · โอกาส 65% ติดสโลว์ (SPD −20%, FLEE −10, 2 เทิร์น)"
+    },
+    {
       "id": "ice_m1",
       "name": "หอกน้ำแข็ง",
       "element": "ice",
@@ -627,6 +756,29 @@
       "lifestealPct": 0.3,
       "effects": [],
       "description": "ดาเมจ ×1.5 · ดูด HP 30% ของดาเมจที่ทำได้"
+    },
+    {
+      "id": "plant_s2",
+      "name": "หน่อพฤกษาฟื้นใจ",
+      "element": "plant",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 0.95,
+      "effects": [
+        {
+          "type": "regen",
+          "target": "self",
+          "value": 0.04,
+          "duration": 2
+        },
+        {
+          "type": "buff_def",
+          "target": "self",
+          "value": 0.1,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจ ×0.95 · ฟื้น HP ต่อเนื่อง 4%/เทิร์น และเพิ่ม DEF ตัวเอง +10% (2 เทิร์น)"
     },
     {
       "id": "plant_m1",
@@ -694,6 +846,29 @@
         }
       ],
       "description": "ดาเมจ ×1.55 · โอกาส 60% ติดพิษ (3 เทิร์น)"
+    },
+    {
+      "id": "poison_s2",
+      "name": "ละอองพิษกัดเกราะ",
+      "element": "poison",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.1,
+      "effects": [
+        {
+          "type": "debuff_def",
+          "target": "enemy",
+          "chance": 0.55,
+          "value": 0.15,
+          "duration": 2
+        },
+        {
+          "type": "poison",
+          "chance": 0.4,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจ ×1.1 · โอกาส 55% ลด DEF ศัตรู 15% (2 เทิร์น) + โอกาส 40% ติดพิษ (2 เทิร์น)"
     },
     {
       "id": "poison_m1",
@@ -775,6 +950,30 @@
         }
       ],
       "description": "ดาเมจ ×1.6 · โอกาส 45% ติดตาบอด (HIT −20, 1 เทิร์น)"
+    },
+    {
+      "id": "dark_s2",
+      "name": "เงาดูดกลืนพลัง",
+      "element": "dark",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.2,
+      "effects": [
+        {
+          "type": "sp_drain",
+          "target": "enemy",
+          "chance": 1,
+          "value": 8
+        },
+        {
+          "type": "debuff_atk",
+          "target": "enemy",
+          "chance": 0.25,
+          "value": 0.12,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจ ×1.2 · ตัด SP ศัตรู −8 SP + โอกาส 25% ลด ATK ศัตรู 12% (2 เทิร์น)"
     },
     {
       "id": "dark_m1",
@@ -864,6 +1063,29 @@
       "description": "ดาเมจ ×1.6 · บัฟ HIT ตัวเอง +15 (2 เทิร์น)"
     },
     {
+      "id": "light_s2",
+      "name": "พรแสงบริสุทธิ์",
+      "element": "light",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 0.9,
+      "effects": [
+        {
+          "type": "cleanse",
+          "target": "self",
+          "chance": 0.6,
+          "count": 1
+        },
+        {
+          "type": "buff_cri",
+          "target": "self",
+          "value": 10,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจ ×0.9 · โอกาส 60% ล้างดีบัฟตัวเอง 1 อย่าง + บัฟ CRI% ตัวเอง +10% (2 เทิร์น)"
+    },
+    {
       "id": "light_m1",
       "name": "แสงพิพากษา",
       "element": "light",
@@ -948,6 +1170,20 @@
         }
       ],
       "description": "โจมตีไร้ธาตุ ×1.60 · โอกาส 45% ติดตาบอด (HIT −20, CRI −10%, 2 เทิร์น)"
+    },
+    {
+      "id": "martial_s2",
+      "name": "ก้าวย่างทลายการ์ด",
+      "element": "neutral",
+      "branch": "martial",
+      "unlockedByDefault": false,
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.25,
+      "ignoreFleePct": 0.5,
+      "bonusAb": 15,
+      "effects": [],
+      "description": "ตีไร้ธาตุ ×1.25 · ไม่คิด FLEE ศัตรู 50% และเจาะเกราะ AB +15% ในท่านี้"
     },
     {
       "id": "martial_m1",
@@ -1043,6 +1279,37 @@
         }
       ],
       "description": "ตีไร้ธาตุ ×0.80 · ฟื้น HP 12% Max HP + โอกาส 50% ได้ Regen 6%/เทิร์น (2 เทิร์น)"
+    },
+    {
+      "id": "medical_s2",
+      "name": "ยาหอมปลุกพลัง",
+      "element": "neutral",
+      "branch": "medical",
+      "unlockedByDefault": false,
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 0.7,
+      "effects": [
+        {
+          "type": "heal_pct",
+          "target": "self",
+          "chance": 1,
+          "value": 0.06
+        },
+        {
+          "type": "sp_change",
+          "target": "self",
+          "chance": 1,
+          "value": 12
+        },
+        {
+          "type": "cleanse",
+          "target": "self",
+          "chance": 0.55,
+          "count": 1
+        }
+      ],
+      "description": "ตีไร้ธาตุ ×0.70 · ฟื้น HP ตัวเอง 6% Max HP, ฟื้น SP +12 + โอกาส 55% ล้างดีบัฟตัวเอง 1 อย่าง"
     },
     {
       "id": "medical_m1",
@@ -1165,6 +1432,32 @@
         }
       ],
       "description": "ตีไร้ธาตุ ×1.15 · โอกาส 65% ลด ATK ศัตรู 15% และลด HIT 15 (2 เทิร์น)"
+    },
+    {
+      "id": "trick_s2",
+      "name": "บ่วงลวงสกัดจังหวะ",
+      "element": "neutral",
+      "branch": "trick",
+      "unlockedByDefault": false,
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.1,
+      "effects": [
+        {
+          "type": "debuff_spd",
+          "target": "enemy",
+          "chance": 0.65,
+          "value": 0.15,
+          "duration": 2
+        },
+        {
+          "type": "gauge_change",
+          "target": "enemy",
+          "chance": 1,
+          "value": -10
+        }
+      ],
+      "description": "ตีไร้ธาตุ ×1.10 · โอกาส 65% ลด SPD ศัตรู 15% (2 เทิร์น) และลดเกจไม้ตายศัตรู −10 แต้ม"
     },
     {
       "id": "trick_m1",
@@ -1318,6 +1611,39 @@
       "description": "ตีไร้ธาตุ ×0.80 · โอกาส 70% บัฟ SPD +20%, ATK +15% (2 เทิร์น) และเพิ่มเกจไม้ตาย +10"
     },
     {
+      "id": "catalyst_s2",
+      "name": "สมาธิรวมจิต",
+      "element": "neutral",
+      "branch": "catalyst",
+      "unlockedByDefault": false,
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 0.85,
+      "effects": [
+        {
+          "type": "buff_cri",
+          "target": "self",
+          "chance": 0.75,
+          "value": 12,
+          "duration": 2
+        },
+        {
+          "type": "buff_hit",
+          "target": "self",
+          "chance": 0.75,
+          "value": 15,
+          "duration": 2
+        },
+        {
+          "type": "sp_change",
+          "target": "self",
+          "chance": 1,
+          "value": 8
+        }
+      ],
+      "description": "ตีไร้ธาตุ ×0.85 · โอกาส 75% บัฟ CRI% +12% และ HIT +15 (2 เทิร์น) + ฟื้น SP ตัวเอง +8"
+    },
+    {
       "id": "catalyst_m1",
       "name": "เร่งประจุวิญญาณ",
       "element": "neutral",
@@ -1432,6 +1758,32 @@
       "description": "ตีไร้ธาตุ ×1.10 · ชโลมฝนสุรา (3 เทิร์น) + โอกาส 40% ติดหลับใหล 💤 (2 เทิร์น)"
     },
     {
+      "id": "secret_s2",
+      "name": "ก้าวลวงเงาพราย",
+      "element": "neutral",
+      "branch": "secret",
+      "unlockedByDefault": false,
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.15,
+      "effects": [
+        {
+          "type": "buff_flee",
+          "target": "self",
+          "chance": 1,
+          "value": 15,
+          "duration": 2
+        },
+        {
+          "type": "dispel",
+          "target": "enemy",
+          "chance": 0.35,
+          "count": 1
+        }
+      ],
+      "description": "ตีไร้ธาตุ ×1.15 · บัฟตัวเอง FLEE +15 (2 เทิร์น) + โอกาส 35% ลบล้างบัฟด้านดีของศัตรู 1 อย่าง"
+    },
+    {
       "id": "secret_m1",
       "name": "กระจกยาตะ",
       "element": "neutral",
@@ -1526,6 +1878,40 @@
         }
       ],
       "description": "ไม่โจมตี · สร้างเกราะระฆังทองที่มีพลังชีวิต 50% ของ Max HP ผู้ใช้งาน แต่ลด SPD ลง 30% (สูงสุด 2 เทิร์น, ไม่สามารถทับซ้อนกับสกิลเกราะตนเองและเกราะอื่นๆ ได้)"
+    },
+    {
+      "id": "defense_s2",
+      "name": "โล่กระแทกตั้งรับ",
+      "element": "neutral",
+      "branch": "defense",
+      "unlockedByDefault": false,
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.15,
+      "useDefForAtk": true,
+      "effects": [
+        {
+          "type": "buff_def",
+          "target": "self",
+          "chance": 1,
+          "value": 0.15,
+          "duration": 2
+        },
+        {
+          "type": "buff_block",
+          "target": "self",
+          "chance": 1,
+          "value": 12,
+          "duration": 2
+        },
+        {
+          "type": "taunt",
+          "target": "enemy",
+          "chance": 0.55,
+          "duration": 2
+        }
+      ],
+      "description": "ตีไร้ธาตุ (ใช้ค่า DEF แทน ATK ×1.15) · บัฟ DEF +15%, Block +12% และโอกาส 55% ยั่วยุ 💢 (2 เทิร์น, ไม่ทับเกราะระฆังทอง/กายาเหล็ก)"
     },
     {
       "id": "defense_m1",
@@ -1941,6 +2327,29 @@
       "description": "ดาเมจพลังจิต ×1.35 (-28 SP) · โอกาส 25% ทำให้ศัตรูติดสับสน (1 เทิร์น)"
     },
     {
+      "id": "psychic_s2",
+      "name": "ม่านจิตต้านทาน",
+      "element": "psychic",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.05,
+      "spCost": 22,
+      "effects": [
+        {
+          "type": "debuff_hit",
+          "target": "enemy",
+          "value": 12,
+          "duration": 2
+        },
+        {
+          "type": "sp_change",
+          "target": "self",
+          "value": 8
+        }
+      ],
+      "description": "ดาเมจพลังจิต ×1.05 (-22 SP) · ลด HIT ศัตรู 12 (2 เทิร์น) และฟื้น SP ตัวเอง +8"
+    },
+    {
       "id": "psychic_m1",
       "name": "ลำแสงจิตสังหาร",
       "element": "psychic",
@@ -2044,6 +2453,26 @@
         }
       ],
       "description": "ดาเมจเหล็ก ×1.55 (-22 SP) · โอกาส 55% ติดเลือดไหล 🩸 (2 เทิร์น) + เพิ่ม DEF ตัวเอง 12% (2 เทิร์น)"
+    },
+    {
+      "id": "metal_s2",
+      "name": "ตอกหมุดทลายโล่",
+      "element": "metal",
+      "tier": "S",
+      "baseChance": 0.2,
+      "damageMult": 1.2,
+      "spCost": 20,
+      "bonusAb": 20,
+      "effects": [
+        {
+          "type": "debuff_def",
+          "target": "enemy",
+          "chance": 0.55,
+          "value": 0.15,
+          "duration": 2
+        }
+      ],
+      "description": "ดาเมจเหล็ก ×1.20 (-20 SP) · เจาะเกราะ AB +20% ในท่านี้ + โอกาส 55% ลด DEF ศัตรู 15% (2 เทิร์น)"
     },
     {
       "id": "metal_m1",
