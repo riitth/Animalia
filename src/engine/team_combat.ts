@@ -1469,8 +1469,16 @@ export class TeamBattleSession {
         return [wineMistTarget];
       }
       if (role === 'Striker' || role === 'Assassin') {
-        // Striker/Assassin ที่ยืนแถวอื่น: ล่าธาตุแพ้ทางได้เช่นกัน
-        const weakTarget = findWeakElementTarget(livingEnemies);
+        // Striker ที่ยืนแถวอื่น (กลาง/หลัง): ล่าธาตุแพ้ทางเฉพาะแถวหน้า/แถวกลางเหมือน Striker แนวหน้า (ยกเว้นเมื่อหน้า/กลางหมดแล้ว)
+        // ส่วน Assassin ยังคงล่าธาตุแพ้ทางได้ทุกแถว
+        const weakPool =
+          role === 'Striker'
+            ? (() => {
+                const frontMid = livingEnemies.filter(f => f.pos.row === 'front' || f.pos.row === 'mid');
+                return frontMid.length > 0 ? frontMid : livingEnemies;
+              })()
+            : livingEnemies;
+        const weakTarget = findWeakElementTarget(weakPool);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = '⚡ [อ่านธาตุ: ล่าเป้าแพ้ทาง]';
           return [weakTarget];
