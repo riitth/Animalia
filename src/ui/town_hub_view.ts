@@ -14,6 +14,8 @@ import { pvpManager } from '../engine/pvp_manager';
 import { expeditionManager } from '../engine/expedition_manager';
 import { researchManager } from '../engine/research_manager';
 import { wandManager } from '../engine/wand_manager';
+import { idleManager } from '../engine/idle_manager';
+import { openIdleHarvestModal } from './idle_modal';
 import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
 import {
@@ -408,6 +410,30 @@ export function renderTownHubViewHtml(): string {
       })()
     : '';
 
+  const idleSnap = idleManager.getSnapshot();
+  const idleHoursLabel = `${(idleSnap.elapsedMs / 3_600_000).toFixed(1)}/${idleSnap.effectiveCapHours} ชม.`;
+  const idleBtnHtml = `
+    <button
+      type="button"
+      class="town-idle-chest-btn ${idleSnap.isUnlocked ? '' : 'is-locked'} ${idleSnap.isFull ? 'is-full' : ''} ${idleSnap.shouldShowBadge ? 'has-ready' : ''}"
+      id="btn-town-idle-chest"
+      title="${idleSnap.isUnlocked ? `แคมป์เก็บเกี่ยวอัตโนมัติ (${idleHoursLabel}) • คลิกเพื่อเปิดรับทองและเนื้อ` : `🔒 ${idleSnap.unlockRequirementText}`}"
+    >
+      <span class="tic-icon">${idleSnap.isUnlocked ? '🏕️' : '🔒'}</span>
+      <span class="tic-body">
+        <span class="tic-title">แคมป์ Idle ${idleSnap.activeBoost ? '🏮' : ''}</span>
+        <span class="tic-sub">${
+          !idleSnap.isUnlocked
+            ? 'ปลดล็อกด่าน 1-3'
+            : idleSnap.canClaim
+              ? `🪙 ${idleSnap.pendingGold.toLocaleString()} · 🍖 ${idleSnap.pendingFood.toLocaleString()}`
+              : idleHoursLabel
+        }</span>
+      </span>
+      ${idleSnap.shouldShowBadge ? `<span class="tic-dot">${idleSnap.isFull ? 'MAX' : 'รับ'}</span>` : ''}
+    </button>
+  `;
+
   return `
     <section class="town-hub-wrap" aria-label="แผนที่ใจกลางเมือง Animalia">
       <div class="town-hub-topbar">
@@ -415,7 +441,10 @@ export function renderTownHubViewHtml(): string {
           <span class="thb-badge">🏘️ เมืองหลัก</span>
           <h2 class="thb-title">วิหารพนาลัยแห่งพันธสัญญา (Sanctuary Town)</h2>
         </div>
-        <span class="thb-hint">คลิกที่อาคารหรือประตูเมืองเพื่อเข้าสู่เมนูต่างๆ</span>
+        <div class="thb-right">
+          ${idleBtnHtml}
+          <span class="thb-hint">คลิกที่อาคารหรือประตูเมืองเพื่อเข้าสู่เมนูต่างๆ</span>
+        </div>
       </div>
 
       <div class="town-hub-viewport">
@@ -467,6 +496,14 @@ export function bindTownHubEvents(
     activeTownSubmenu = null;
     onRerender();
   };
+
+  container.querySelector('#btn-town-idle-chest')?.addEventListener('click', () => {
+    audioManager.playSfx('sfx_ui_click');
+    openIdleHarvestModal({
+      onStateChanged: () => onRerender(),
+      onGoShop: () => onNavigate('shop'),
+    });
+  });
 
   container.querySelector('#btn-town-submenu-close')?.addEventListener('click', closeSubmenu);
   container.querySelector('#town-submenu-backdrop')?.addEventListener('click', (e) => {

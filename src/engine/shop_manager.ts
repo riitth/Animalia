@@ -80,6 +80,9 @@ export interface ShopCatalogItem {
     | 'tower_key'
     | 'expedition_compass'
     | 'research_magnifier'
+    | 'idle_hourglass'
+    | 'idle_lantern'
+    | 'idle_instant_ticket'
     | 'battle_item'
     | 'research_item'
     | 'wand_core'
@@ -265,6 +268,51 @@ export const STATIC_SHOP_CATALOG: readonly ShopCatalogItem[] = [
     minShopRank: 1,
     badge: 'ใหม่!',
     rewardType: 'research_magnifier',
+  },
+  {
+    id: 'supply_idle_hourglass',
+    tab: 'supply',
+    name: 'นาฬิกาทรายค้างคืน ×1',
+    description: 'ขยายเพดานสะสม Idle แคมป์เก็บเกี่ยวรอบปัจจุบันเพิ่ม +12 ชม. (สูงสุด 48 ชม.)',
+    icon: '⏳',
+    currency: 'gold',
+    price: 600,
+    quantity: 1,
+    limitPeriod: 'daily',
+    baseLimit: 2,
+    minShopRank: 1,
+    badge: 'Idle',
+    rewardType: 'idle_hourglass',
+  },
+  {
+    id: 'supply_idle_lantern',
+    tab: 'supply',
+    name: 'ตะเกียงเก็บเกี่ยวอุดมสมบูรณ์ ×1',
+    description: 'เพิ่มทองและเสบียงเนื้อจากการเก็บเกี่ยว Idle +30% นาน 24 ชั่วโมง (ต่อเวลาได้สูงสุด 48 ชม.)',
+    icon: '🏮',
+    currency: 'gold',
+    price: 1500,
+    quantity: 1,
+    limitPeriod: 'weekly',
+    baseLimit: 2,
+    minShopRank: 1,
+    badge: 'Idle +30%',
+    rewardType: 'idle_lantern',
+  },
+  {
+    id: 'supply_idle_instant_ticket',
+    tab: 'supply',
+    name: 'ตั๋วเก็บเกี่ยวทันที (2 ชม.) ×1',
+    description: 'รับทองและเสบียงเนื้อเทียบเท่าเวลาสะสม Idle 2 ชั่วโมงทันทีตามเลเวลนักผจญภัย (ใช้ได้สูงสุด 3 ครั้ง/วัน)',
+    icon: '⚡',
+    currency: 'crystals',
+    price: 30,
+    quantity: 1,
+    limitPeriod: 'daily',
+    baseLimit: 2,
+    minShopRank: 1,
+    badge: 'Idle ด่วน',
+    rewardType: 'idle_instant_ticket',
   },
   {
     id: 'supply_enhance_stone',
@@ -1265,6 +1313,18 @@ export class ShopManager {
         break;
       case 'research_magnifier':
         saveManager.addResearchMagnifiers(item.quantity);
+        break;
+      case 'idle_hourglass':
+        saveManager.addIdleHourglasses(item.quantity);
+        rewardSummary = `⏳ นาฬิกาทรายค้างคืน +${item.quantity}`;
+        break;
+      case 'idle_lantern':
+        saveManager.addIdleLanterns(item.quantity);
+        rewardSummary = `🏮 ตะเกียงเก็บเกี่ยวอุดมสมบูรณ์ +${item.quantity}`;
+        break;
+      case 'idle_instant_ticket':
+        saveManager.addIdleInstantTickets(item.quantity);
+        rewardSummary = `⚡ ตั๋วเก็บเกี่ยวทันที +${item.quantity}`;
         break;
       case 'battle_item':
         if (item.rewardSubId) {

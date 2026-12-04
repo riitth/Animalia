@@ -27947,3 +27947,448 @@ html[data-gfx-lite-ui="true"] *::after {
   color: #b45309;
   font-weight: 700;
 }
+
+
+/* ============================================================================
+ * Idle Harvest Camp (🏕️ ระบบฟาร์มอัตโนมัติออฟไลน์ — ทอง & เสบียงเนื้อ)
+ * ============================================================================ */
+.town-hub-topbar .thb-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.town-idle-chest-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #e0b973;
+  background: linear-gradient(135deg, #fff9ec 0%, #fdecc8 100%);
+  color: #4a3016;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(120, 74, 24, 0.16);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.town-idle-chest-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(120, 74, 24, 0.24);
+}
+
+.town-idle-chest-btn.is-locked {
+  opacity: 0.78;
+  border-color: #cbd5e1;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  color: #475569;
+}
+
+.town-idle-chest-btn.is-full {
+  border-color: #d97706;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28), 0 4px 12px rgba(180, 83, 9, 0.25);
+}
+
+.town-idle-chest-btn .tic-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.town-idle-chest-btn .tic-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.town-idle-chest-btn .tic-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.town-idle-chest-btn .tic-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #7c4a15;
+}
+
+.town-idle-chest-btn .tic-dot {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.idle-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.idle-modal-dialog {
+  width: min(560px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #fffdf7 0%, #fdf5e4 100%);
+  border: 2px solid #e2c18a;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(25, 15, 5, 0.42);
+  padding: 16px 18px;
+  color: #3d2814;
+}
+
+.idle-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.idle-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.idle-modal-icon {
+  font-size: 1.85rem;
+  line-height: 1;
+}
+
+.idle-modal-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #3b230d;
+}
+
+.idle-modal-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #785532;
+}
+
+.idle-modal-close {
+  border: 1px solid #d6b683;
+  background: #fff8ea;
+  color: #5c3a1a;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.idle-locked-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 0.82rem;
+  margin-bottom: 12px;
+}
+
+.idle-rate-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.idle-rate-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #ead3aa;
+  font-size: 0.75rem;
+}
+
+.idle-rate-pill strong {
+  font-size: 0.92rem;
+  color: #3b230d;
+}
+
+.idle-boost-tag {
+  font-style: normal;
+  font-size: 0.7rem;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #f59e0b;
+}
+
+.idle-res-ico {
+  width: 15px;
+  height: 15px;
+  vertical-align: -2px;
+}
+
+.idle-res-ico-lg {
+  width: 28px;
+  height: 28px;
+}
+
+.idle-active-boost-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #fef3c7, #fde68a);
+  border: 1px solid #f59e0b;
+  color: #78350f;
+  font-size: 0.78rem;
+}
+
+.idle-boost-timer {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.idle-progress-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e6cda0;
+  margin-bottom: 12px;
+}
+
+.idle-progress-card.is-full {
+  border-color: #d97706;
+  background: #fffbeb;
+}
+
+.idle-progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.idle-progress-time {
+  font-variant-numeric: tabular-nums;
+  color: #92400e;
+}
+
+.idle-progress-track {
+  height: 11px;
+  border-radius: 999px;
+  background: #efe2c8;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.idle-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+  transition: width 0.3s ease;
+}
+
+.idle-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.73rem;
+  color: #785532;
+}
+
+.idle-reward-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffaf0 0%, #faeccc 100%);
+  border: 1.5px solid #e3bf7c;
+  margin-bottom: 12px;
+}
+
+.idle-reward-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.idle-reward-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #e9d2a8;
+}
+
+.idle-reward-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.idle-reward-label {
+  font-size: 0.72rem;
+  color: #7c5832;
+}
+
+.idle-reward-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #3b230d;
+  font-variant-numeric: tabular-nums;
+}
+
+.idle-claim-btn {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  border-radius: 12px;
+}
+
+.idle-boosters-section {
+  margin-bottom: 10px;
+}
+
+.idle-boosters-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.idle-boosters-head h4 {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.idle-shop-link-btn {
+  border: 1px solid #d9a959;
+  background: #fff7e6;
+  color: #854d0e;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.idle-boosters-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.idle-booster-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid #e7d1a8;
+}
+
+.idle-booster-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+}
+
+.idle-booster-ico {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.idle-booster-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.idle-booster-meta strong {
+  font-size: 0.8rem;
+  color: #3b230d;
+}
+
+.idle-booster-meta span {
+  font-size: 0.71rem;
+  color: #785532;
+}
+
+.idle-booster-qty {
+  font-size: 0.73rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  white-space: nowrap;
+}
+
+.idle-booster-btn {
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #d9a959;
+  background: #fff6e0;
+  color: #6b3e11;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.idle-booster-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.idle-modal-footer-note {
+  font-size: 0.71rem;
+  color: #7c5c38;
+  text-align: center;
+  padding-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .idle-rate-strip {
+    grid-template-columns: 1fr;
+  }
+  .idle-booster-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .idle-booster-btn {
+    width: 100%;
+  }
+}

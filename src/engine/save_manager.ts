@@ -217,6 +217,33 @@ export interface ActiveExpeditionSlot {
   greatSuccessChancePct: number; // โอกาสสำเร็จยอดเยี่ยมสูงสุด 80%
 }
 
+export interface IdleYieldBoostState {
+  bonusPct: number; // เช่น 30 = +30%
+  expiresAt: number; // ms timestamp
+  label: string;
+}
+
+export interface IdleProgressData {
+  /** เวลาเริ่มต้นสะสมรอบปัจจุบัน (ms timestamp) */
+  startedAt: number;
+  /** เวลาล่าสุดที่เห็นผู้เล่น (กันการย้อนเวลาเครื่อง) */
+  lastSeenAt: number;
+  /** ชั่วโมงขยายเพดานสะสมพิเศษของรอบปัจจุบัน (จากนาฬิกาทรายค้างคืน +12 ชม./ชิ้น รวมเพดานสูงสุด 48 ชม.) */
+  bonusCapHours: number;
+  /** บัฟเพิ่มปริมาณทอง/เนื้อจากตะเกียงเก็บเกี่ยว */
+  activeYieldBoost?: IdleYieldBoostState | null;
+  /** รหัสวันปัจจุบัน (YYYY-MM-DD) สำหรับรีเซ็ตโควต้ารายวัน */
+  dailyResetKey: string;
+  /** จำนวนชั่วโมง Idle ที่รับไปแล้วในวันนี้ (กันการโกงปรับนาฬิกาเครื่อง — เพดาน 48 ชม./วัน) */
+  dailyClaimedHours: number;
+  /** จำนวนตั๋วเก็บเกี่ยวทันที (2 ชม.) ที่ใช้ไปแล้ววันนี้ (สูงสุด 3 ครั้ง/วัน) */
+  dailyInstantUses: number;
+  /** สถิติสะสมตลอดชีพ */
+  totalClaimCount: number;
+  totalGoldClaimed: number;
+  totalFoodClaimed: number;
+}
+
 export interface ExpeditionProgressData {
   dailyKey: string; // 'YYYY-MM-DD' หลังตัดรอบ 04:00 น.
   activeSlots: (ActiveExpeditionSlot | null)[]; // สูงสุด 4 ทีม
@@ -365,6 +392,9 @@ export interface PlayerInventory {
   towerKeys?: number; // 🔑 กุญแจหอคอยท้าทาย +1 รอบ (ใช้เมื่อโควต้าฟรี 5/5 หมด • หักเฉพาะตอนชนะ)
   expeditionCompasses?: number; // เข็มทิศเร่งเดินทาง (เร่งเวลาสำรวจ -2 ชั่วโมง/ชิ้น)
   researchMagnifiers?: number; // แว่นขยายนักวิจัย (เร่งเวลาวิจัย -2 ชั่วโมง/ชิ้น)
+  idleHourglasses?: number; // ⏳ นาฬิกาทรายค้างคืน (ขยายเพดานสะสม Idle +12 ชั่วโมง สูงสุด 48 ชั่วโมง)
+  idleLanterns?: number; // 🏮 ตะเกียงเก็บเกี่ยวอุดมสมบูรณ์ (เพิ่มทองและเนื้อ Idle +30% นาน 24 ชั่วโมง)
+  idleInstantTickets?: number; // ⚡ ตั๋วเก็บเกี่ยวทันที (รับทองและเนื้อเทียบเท่า Idle 2 ชั่วโมงทันที สูงสุด 3 ครั้ง/วัน)
   battleItems?: Partial<Record<BattleItemId, number>>; // ไอเท็มถือต่อสู้ (ยา/ลูกอม/เครื่องราง 8 ชนิด)
   researchItems?: Partial<Record<ResearchItemId, number>>; // ใบรับรองวิจัยและบัตรประกันการวิจัย (6 ชนิด)
   wandCores?: number; // 🪵 แก่นไม้โบราณ (วัตถุดิบคราฟต์/อัปเกรดไม้กายสิทธิ์)
@@ -510,6 +540,8 @@ export interface PlayerSaveData {
   bossRushProgress?: BossRushProgressData;
   // ระบบส่งสัตว์เลี้ยงออกสำรวจ (Wild Expedition)
   expeditionProgress?: ExpeditionProgressData;
+  // ระบบเก็บเกี่ยวอัตโนมัติออฟไลน์ (Idle Harvest Camp — ทอง & เสบียงเนื้อ)
+  idleProgress?: IdleProgressData;
   // ระบบห้องวิจัยมอนสเตอร์ (Monster Research Lab)
   researchProgress?: ResearchProgressData;
   // ระบบร้านค้า (Shop System)
@@ -1115,6 +1147,9 @@ export class SaveManager {
         arcaneDust: 50,
         expeditionCompasses: 2,
       researchMagnifiers: 2,
+        idleHourglasses: 1,
+        idleLanterns: 1,
+        idleInstantTickets: 1,
         maxAccessorySlots: 60,
         blueprints: {
           bp_bracelet_b: 2,
@@ -1878,6 +1913,48 @@ export class SaveManager {
     if (amount <= 0) return;
     this.data.inventory.researchMagnifiers = Math.max(0, (this.data.inventory.researchMagnifiers || 0) + amount);
     this.save();
+  }
+
+  public addIdleHourglasses(amount = 1): void {
+    if (amount <= 0) return;
+    this.data.inventory.idleHourglasses = Math.max(0, (this.data.inventory.idleHourglasses || 0) + amount);
+    this.save();
+  }
+
+  public consumeIdleHourglass(amount = 1): boolean {
+    const cur = this.data.inventory.idleHourglasses || 0;
+    if (amount <= 0 || cur < amount) return false;
+    this.data.inventory.idleHourglasses = cur - amount;
+    this.save();
+    return true;
+  }
+
+  public addIdleLanterns(amount = 1): void {
+    if (amount <= 0) return;
+    this.data.inventory.idleLanterns = Math.max(0, (this.data.inventory.idleLanterns || 0) + amount);
+    this.save();
+  }
+
+  public consumeIdleLantern(amount = 1): boolean {
+    const cur = this.data.inventory.idleLanterns || 0;
+    if (amount <= 0 || cur < amount) return false;
+    this.data.inventory.idleLanterns = cur - amount;
+    this.save();
+    return true;
+  }
+
+  public addIdleInstantTickets(amount = 1): void {
+    if (amount <= 0) return;
+    this.data.inventory.idleInstantTickets = Math.max(0, (this.data.inventory.idleInstantTickets || 0) + amount);
+    this.save();
+  }
+
+  public consumeIdleInstantTicket(amount = 1): boolean {
+    const cur = this.data.inventory.idleInstantTickets || 0;
+    if (amount <= 0 || cur < amount) return false;
+    this.data.inventory.idleInstantTickets = cur - amount;
+    this.save();
+    return true;
   }
 
   public addWandCores(amount = 1): void {
