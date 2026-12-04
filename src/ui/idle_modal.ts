@@ -55,7 +55,7 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
       <div class="modal-dialog idle-modal-dialog" role="dialog" aria-modal="true" aria-label="แคมป์เก็บเกี่ยวอัตโนมัติ">
         <div class="idle-modal-header">
           <div class="idle-modal-title-wrap">
-            <span class="idle-modal-icon">🏕️</span>
+            <span class="idle-modal-icon">${renderResourceIconHtml('idle_camp_chest', '🏕️', 'idle-modal-icon-img')}</span>
             <div>
               <h3 class="idle-modal-title">แคมป์เก็บเกี่ยวอัตโนมัติ (Idle)</h3>
               <p class="idle-modal-sub">ฟาร์มทองและเสบียงเนื้อต่อเนื่องแม้ปิดเกม • อัตราขึ้นอยู่กับเลเวลนักผจญภัย</p>
@@ -154,7 +154,7 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
           <div class="idle-boosters-grid">
             <div class="idle-booster-card">
               <div class="idle-booster-top">
-                <span class="idle-booster-ico">⏳</span>
+                <span class="idle-booster-ico">${renderResourceIconHtml('idle_hourglass', '⏳', 'idle-booster-ico-img')}</span>
                 <div class="idle-booster-meta">
                   <strong>นาฬิกาทรายค้างคืน</strong>
                   <span>ขยายเพดานรอบนี้ +${IDLE_HOURGLASS_BONUS_HOURS} ชม. (สูงสุด ${IDLE_MAX_CAP_HOURS} ชม.)</span>
@@ -179,7 +179,7 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
 
             <div class="idle-booster-card">
               <div class="idle-booster-top">
-                <span class="idle-booster-ico">🏮</span>
+                <span class="idle-booster-ico">${renderResourceIconHtml('idle_lantern', '🏮', 'idle-booster-ico-img')}</span>
                 <div class="idle-booster-meta">
                   <strong>ตะเกียงเก็บเกี่ยว +${IDLE_LANTERN_BONUS_PCT}%</strong>
                   <span>เพิ่มทอง & เนื้อ Idle +${IDLE_LANTERN_BONUS_PCT}% นาน ${IDLE_LANTERN_DURATION_HOURS} ชม.</span>
@@ -198,7 +198,7 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
 
             <div class="idle-booster-card">
               <div class="idle-booster-top">
-                <span class="idle-booster-ico">⚡</span>
+                <span class="idle-booster-ico">${renderResourceIconHtml('idle_instant_ticket', '⚡', 'idle-booster-ico-img')}</span>
                 <div class="idle-booster-meta">
                   <strong>ตั๋วเก็บเกี่ยวทันที (${IDLE_INSTANT_TICKET_HOURS} ชม.)</strong>
                   <span>รับทันที 🪙${instantGoldPreview.toLocaleString()} · 🍖${instantFoodPreview.toLocaleString()} (วันนี้ ${snap.dailyInstantUses}/${snap.dailyInstantLimit})</span>

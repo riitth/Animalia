@@ -15,6 +15,7 @@ import { expeditionManager } from '../engine/expedition_manager';
 import { researchManager } from '../engine/research_manager';
 import { wandManager } from '../engine/wand_manager';
 import { idleManager } from '../engine/idle_manager';
+import { renderResourceIconHtml } from '../engine/storage_manager';
 import { openIdleHarvestModal } from './idle_modal';
 import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
@@ -419,7 +420,7 @@ export function renderTownHubViewHtml(): string {
       id="btn-town-idle-chest"
       title="${idleSnap.isUnlocked ? `แคมป์เก็บเกี่ยวอัตโนมัติ (${idleHoursLabel}) • คลิกเพื่อเปิดรับทองและเนื้อ` : `🔒 ${idleSnap.unlockRequirementText}`}"
     >
-      <span class="tic-icon">${idleSnap.isUnlocked ? '🏕️' : '🔒'}</span>
+      <span class="tic-icon">${idleSnap.isUnlocked ? renderResourceIconHtml('idle_camp_chest', '🏕️', 'tic-icon-img') : '🔒'}</span>
       <span class="tic-body">
         <span class="tic-title">แคมป์ Idle ${idleSnap.activeBoost ? '🏮' : ''}</span>
         <span class="tic-sub">${

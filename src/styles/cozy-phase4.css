@@ -28392,3 +28392,24 @@ html[data-gfx-lite-ui="true"] *::after {
     width: 100%;
   }
 }
+
+.town-idle-chest-btn .tic-icon-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+
+.idle-modal-icon-img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  display: block;
+}
+
+.idle-booster-ico-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
