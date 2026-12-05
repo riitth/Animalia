@@ -8,6 +8,12 @@
  */
 
 import { saveManager } from '../engine/save_manager';
+import { authManager } from '../engine/auth_manager';
+import {
+  isCloudSaveConfigured,
+  cloudSetRecoveryCode,
+  cloudChangePassword,
+} from '../engine/cloud_save_service';
 import {
   playerProfileManager,
   MAX_PLAYER_LEVEL,
@@ -21,7 +27,7 @@ import {
 } from '../engine/player_profile_manager';
 import { showToast } from './toast';
 
-type ProfileModalTab = 'level' | 'titles';
+type ProfileModalTab = 'level' | 'titles' | 'security';
 type TitleFilterCat = 'all' | PlayerTitleCategory;
 
 let activeTab: ProfileModalTab = 'level';
@@ -231,6 +237,46 @@ function renderTitlesTabHtml(): string {
   `;
 }
 
+function renderSecurityTabHtml(): string {
+  const acc = authManager.getCurrentAccount();
+  if (!acc || acc.type !== 'email' || !acc.email) {
+    return `
+      <div class="ppm-section" style="text-align:center;padding:18px 12px;">
+        <div style="font-size:2rem;margin-bottom:6px;">👤</div>
+        <h4 style="margin:0 0 6px;">คุณกำลังเล่นในโหมดผู้เยี่ยมชม (Guest)</h4>
+        <p style="margin:0;font-size:0.82rem;opacity:0.85;">
+          บัญชี Guest ยังไม่มีรหัสผ่านและรหัสกู้คืน • กดปุ่ม <strong>บัญชี / ผูกอีเมล</strong> บนแถบด้านบนเพื่อผูกอีเมล รับโบนัส +100 💎 และปลดล็อกระบบกู้คืนบัญชีข้ามอุปกรณ์
+        </p>
+      </div>
+    `;
+  }
+
+  const recoveryCode = authManager.ensureRecoveryCodeForAccount(acc.accountId) || '';
+  return `
+    <div class="ppm-section" style="margin-bottom:12px;">
+      <div class="ppm-sec-title">🛡️ รหัสกู้คืนบัญชี (Recovery Code)</div>
+      <p style="margin:4px 0 8px;font-size:0.78rem;color:#6b4f3a;">
+        ใช้คู่กับอีเมล <strong>${acc.email}</strong> เพื่อตั้งรหัสผ่านใหม่ในหน้า <strong>ลืมรหัสผ่าน</strong> หากจำรหัสไม่ได้ กรุณาจดหรือคัดลอกเก็บไว้ในที่ปลอดภัย
+      </p>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff8eb;border:1.5px dashed #d97706;border-radius:10px;padding:10px 12px;">
+        <code id="ppm-recovery-code-text" style="font-size:1.05rem;font-weight:900;letter-spacing:0.08em;color:#92400e;flex:1 1 auto;">${recoveryCode}</code>
+        <button type="button" class="btn btn-xs btn-gold" id="btn-ppm-copy-recovery">📋 คัดลอก</button>
+        <button type="button" class="btn btn-xs btn-outline" id="btn-ppm-regen-recovery">🔄 สร้างรหัสใหม่</button>
+      </div>
+    </div>
+
+    <div class="ppm-section">
+      <div class="ppm-sec-title">🔒 เปลี่ยนรหัสผ่านบัญชี</div>
+      <form id="form-ppm-change-password" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        <input type="password" name="oldPassword" class="admin-input" placeholder="รหัสผ่านเดิม" autocomplete="current-password" required />
+        <input type="password" name="newPassword" class="admin-input" placeholder="รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)" autocomplete="new-password" minlength="4" required />
+        <input type="password" name="confirmPassword" class="admin-input" placeholder="ยืนยันรหัสผ่านใหม่" autocomplete="new-password" minlength="4" required />
+        <button type="submit" class="btn btn-sm btn-primary" id="btn-ppm-submit-pw">🔒 บันทึกรหัสผ่านใหม่</button>
+      </form>
+    </div>
+  `;
+}
+
 export function openPlayerProfileModal(
   initialTab: ProfileModalTab = 'level',
   onUpdated?: () => void
@@ -272,9 +318,12 @@ export function openPlayerProfileModal(
           <button type="button" class="ppm-tab-btn${activeTab === 'titles' ? ' active' : ''}" data-ppm-tab="titles">
             🏷️ คลังฉายา (${unlockedTitles}/18) ${titleAlert > 0 ? `<span class="ppm-tab-badge">${titleAlert}</span>` : ''}
           </button>
+          <button type="button" class="ppm-tab-btn${activeTab === 'security' ? ' active' : ''}" data-ppm-tab="security">
+            🔐 บัญชี &amp; รหัสผ่าน
+          </button>
         </div>
         <div class="ppm-modal-body">
-          ${activeTab === 'level' ? renderLevelTabHtml() : renderTitlesTabHtml()}
+          ${activeTab === 'level' ? renderLevelTabHtml() : activeTab === 'titles' ? renderTitlesTabHtml() : renderSecurityTabHtml()}
         </div>
       </div>
     `;
@@ -327,6 +376,103 @@ export function openPlayerProfileModal(
         mount();
         onUpdated?.();
       });
+    });
+
+    // Security tab handlers: Copy Recovery Code, Regenerate Recovery Code, Change Password
+    backdrop.querySelector('#btn-ppm-copy-recovery')?.addEventListener('click', async () => {
+      const code = backdrop.querySelector('#ppm-recovery-code-text')?.textContent?.trim() || '';
+      if (!code) return;
+      try {
+        await navigator.clipboard?.writeText(code);
+        showToast(`📋 คัดลอกรหัสกู้คืน ${code} เรียบร้อยแล้ว`, 'success');
+      } catch {
+        showToast(`🛡️ รหัสกู้คืนของคุณคือ: ${code}`, 'info');
+      }
+    });
+
+    backdrop.querySelector('#btn-ppm-regen-recovery')?.addEventListener('click', async () => {
+      const acc = authManager.getCurrentAccount();
+      if (!acc || acc.type !== 'email') return;
+      if (!window.confirm('ยืนยันสร้างรหัสกู้คืนใหม่? รหัสกู้คืนเดิมจะไม่สามารถใช้งานได้อีก')) return;
+      const newCode = authManager.ensureRecoveryCodeForAccount(acc.accountId, true);
+      if (!newCode) return;
+      if (isCloudSaveConfigured() && acc.cloudSessionToken) {
+        const cloudRes = await cloudSetRecoveryCode({
+          accountId: acc.accountId,
+          sessionToken: acc.cloudSessionToken,
+          recoveryCode: newCode,
+        });
+        if (!cloudRes.ok && !cloudRes.offline) {
+          showToast(`⚠️ บันทึกในเครื่องแล้ว แต่คลาวด์แจ้ง: ${cloudRes.error}`, 'info');
+          mount();
+          return;
+        }
+      }
+      showToast(`🛡️ สร้างรหัสกู้คืนใหม่สำเร็จ: ${newCode}`, 'success');
+      mount();
+    });
+
+    const changePwForm = backdrop.querySelector<HTMLFormElement>('#form-ppm-change-password');
+    changePwForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const acc = authManager.getCurrentAccount();
+      if (!acc || acc.type !== 'email') return;
+      const oldPw = changePwForm.querySelector<HTMLInputElement>('[name="oldPassword"]')?.value || '';
+      const newPw = changePwForm.querySelector<HTMLInputElement>('[name="newPassword"]')?.value || '';
+      const confirmPw = changePwForm.querySelector<HTMLInputElement>('[name="confirmPassword"]')?.value || '';
+      if (newPw.length < 4) {
+        showToast('⚠️ รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'error');
+        return;
+      }
+      if (newPw !== confirmPw) {
+        showToast('⚠️ รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'error');
+        return;
+      }
+
+      const submitBtn = changePwForm.querySelector<HTMLButtonElement>('#btn-ppm-submit-pw');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ กำลังบันทึกรหัสผ่านใหม่...';
+      }
+
+      try {
+        if (isCloudSaveConfigured() && acc.cloudSessionToken) {
+          const cloudRes = await cloudChangePassword({
+            accountId: acc.accountId,
+            sessionToken: acc.cloudSessionToken,
+            oldPassword: oldPw,
+            newPassword: newPw,
+          });
+          if (!cloudRes.ok && !cloudRes.offline) {
+            showToast(`❌ ${cloudRes.error || 'เปลี่ยนรหัสผ่านไม่สำเร็จ'}`, 'error');
+            return;
+          }
+          if (cloudRes.ok) {
+            if (cloudRes.sessionToken) {
+              authManager.updateCloudSyncMeta(acc.accountId, { cloudSessionToken: cloudRes.sessionToken });
+            }
+            if (acc.email) {
+              authManager.syncLocalPasswordAfterCloudReset(acc.email, newPw);
+            }
+            showToast('🔒 เปลี่ยนรหัสผ่านบนคลาวด์สำเร็จแล้ว!', 'success');
+            changePwForm.reset();
+            return;
+          }
+        }
+
+        const localRes = authManager.changeLocalPassword(acc.accountId, oldPw, newPw);
+        if (!localRes.success) {
+          showToast(`❌ ${localRes.error || 'เปลี่ยนรหัสผ่านไม่สำเร็จ'}`, 'error');
+          return;
+        }
+        showToast('🔒 เปลี่ยนรหัสผ่านสำเร็จแล้ว!', 'success');
+        changePwForm.reset();
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '🔒 บันทึกรหัสผ่านใหม่';
+        }
+      }
     });
   };
 

@@ -21,6 +21,8 @@ import {
 import {
   cloudLoginAccount,
   cloudRegisterAccount,
+  cloudSetRecoveryCode,
+  cloudResetPasswordWithRecovery,
   isCloudSaveConfigured,
   pullCurrentAccountFromCloudNow,
   syncCurrentAccountToCloudNow,
@@ -294,7 +296,7 @@ export function bindTitleScreenEvents(
 // 3. AUTH MODAL (REGISTER EMAIL / LOGIN EMAIL / GUEST / BIND GUEST -> EMAIL)
 // ============================================================================
 
-export type AuthModalMode = 'register' | 'login' | 'guest' | 'bind';
+export type AuthModalMode = 'register' | 'login' | 'guest' | 'bind' | 'forgot';
 
 export interface OpenAuthModalOptions {
   initialMode?: AuthModalMode;
@@ -307,6 +309,7 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
 
   const currentAcc = authManager.getCurrentAccount();
   let mode: AuthModalMode = options.initialMode || (currentAcc?.type === 'guest' ? 'bind' : 'register');
+  let prefillEmail = '';
 
   const backdrop = document.createElement('div');
   backdrop.id = 'animalia-auth-modal-backdrop';
@@ -382,12 +385,13 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
           }
           <button type="button" class="auth-tab-btn ${mode === 'register' ? 'active' : ''}" data-auth-tab="register">📝 ลงทะเบียนอีเมลใหม่</button>
           <button type="button" class="auth-tab-btn ${mode === 'login' ? 'active' : ''}" data-auth-tab="login">🔑 เข้าสู่ระบบอีเมล</button>
+          <button type="button" class="auth-tab-btn ${mode === 'forgot' ? 'active' : ''}" data-auth-tab="forgot">🛡️ ลืมรหัสผ่าน</button>
           <button type="button" class="auth-tab-btn ${mode === 'guest' ? 'active' : ''}" data-auth-tab="guest">⚡ เข้าเล่น Guest ใหม่</button>
         </div>
 
         <form class="auth-form-body" id="auth-modal-form" novalidate>
           ${
-            mode !== 'login'
+            mode !== 'login' && mode !== 'forgot'
               ? `
             <div class="auth-field">
               <label for="auth-input-name">✨ ชื่อผู้อัญเชิญ (แสดงในเนื้อเรื่องและเกม)</label>
@@ -404,7 +408,54 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
           }
 
           ${
-            mode !== 'guest'
+            mode === 'forgot'
+              ? `
+            <div class="auth-field">
+              <label for="auth-input-email">📧 อีเมลที่ลงทะเบียน</label>
+              <input
+                type="email"
+                id="auth-input-email"
+                placeholder="hero@animalia.com"
+                autocomplete="email"
+                value="${escapeHtml(prefillEmail)}"
+                required
+              />
+            </div>
+            <div class="auth-field">
+              <label for="auth-input-recovery-code">🛡️ รหัสกู้คืนบัญชี (Recovery Code)</label>
+              <input
+                type="text"
+                id="auth-input-recovery-code"
+                placeholder="เช่น ANML-7K9P-3Q2X"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="auth-field">
+              <label for="auth-input-password">🔒 รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+              <input
+                type="password"
+                id="auth-input-password"
+                placeholder="••••••"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+            <div class="auth-field">
+              <label for="auth-input-password-confirm">🔒 ยืนยันรหัสผ่านใหม่</label>
+              <input
+                type="password"
+                id="auth-input-password-confirm"
+                placeholder="••••••"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+            <div class="auth-guest-perks-box" style="font-size:0.78rem;">
+              💡 ดูรหัสกู้คืนได้ในหน้า <b>โปรไฟล์ผู้อัญเชิญ → 🔐 บัญชี &amp; รหัสผ่าน</b> • หากทำรหัสกู้คืนหาย สามารถติดต่อผู้ดูแลระบบเพื่อขอรีเซ็ตรหัสผ่านได้
+            </div>
+          `
+              : mode !== 'guest'
               ? `
             <div class="auth-field">
               <label for="auth-input-email">📧 อีเมล (Email Address)</label>
@@ -413,6 +464,7 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
                 id="auth-input-email"
                 placeholder="hero@animalia.com"
                 autocomplete="email"
+                value="${escapeHtml(prefillEmail)}"
                 required
               />
             </div>
@@ -426,6 +478,11 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
                 required
               />
             </div>
+            ${
+              mode === 'login'
+                ? `<div style="text-align:right;margin-top:-4px;margin-bottom:6px;"><button type="button" id="btn-auth-goto-forgot" style="background:none;border:none;color:#d97706;font-weight:700;font-size:0.78rem;cursor:pointer;text-decoration:underline;">🛡️ ลืมรหัสผ่าน? กู้คืนด้วยรหัสกู้คืน</button></div>`
+                : ''
+            }
           `
               : `
             <div class="auth-guest-perks-box">
@@ -447,6 +504,8 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
                 ? `🔗 ยืนยันผูกอีเมล & รับ +${EMAIL_BIND_CRYSTAL_REWARD} คริสตัล`
                 : mode === 'register'
                 ? '📝 ลงทะเบียน & เริ่มการผจญภัย'
+                : mode === 'forgot'
+                ? '🔑 ยืนยันรีเซ็ตรหัสผ่านใหม่'
                 : mode === 'login'
                 ? '🔑 เข้าสู่ระบบ'
                 : '⚡ เริ่มผจญภัยในฐานะ Guest'
@@ -484,6 +543,13 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
 
     backdrop.querySelector('#btn-auth-modal-close')?.addEventListener('click', () => {
       backdrop.remove();
+    });
+
+    backdrop.querySelector('#btn-auth-goto-forgot')?.addEventListener('click', () => {
+      audioManager.playSfx('sfx_ui_click');
+      prefillEmail = (backdrop.querySelector<HTMLInputElement>('#auth-input-email')?.value || '').trim();
+      mode = 'forgot';
+      renderModalInner();
     });
 
     backdrop.querySelectorAll('[data-auth-tab]').forEach(tabBtn => {
@@ -588,6 +654,58 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
         if (label) submitBtn.textContent = label;
       };
 
+      if (mode === 'forgot') {
+        const recCode = (backdrop.querySelector<HTMLInputElement>('#auth-input-recovery-code')?.value || '').trim();
+        const confirmVal = backdrop.querySelector<HTMLInputElement>('#auth-input-password-confirm')?.value || '';
+        if (!emailVal || !recCode) {
+          showError('กรุณากรอกอีเมลและรหัสกู้คืนบัญชีให้ครบถ้วน');
+          return;
+        }
+        if (passVal.length < 4) {
+          showError('รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
+          return;
+        }
+        if (passVal !== confirmVal) {
+          showError('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน');
+          return;
+        }
+
+        if (isCloudSaveConfigured()) {
+          setLoading(true, '⏳ กำลังตรวจสอบรหัสกู้คืนและตั้งรหัสผ่านใหม่...');
+          const cloudRes = await cloudResetPasswordWithRecovery({
+            email: emailVal,
+            recoveryCode: recCode,
+            newPassword: passVal,
+          });
+          setLoading(false, '🔑 ยืนยันรีเซ็ตรหัสผ่านใหม่');
+          if (cloudRes.ok) {
+            authManager.syncLocalPasswordAfterCloudReset(emailVal, passVal);
+            audioManager.playSfx('sfx_upgrade_success');
+            showToast('🔑 รีเซ็ตรหัสผ่านใหม่สำเร็จแล้ว! กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่', 'success');
+            prefillEmail = emailVal;
+            mode = 'login';
+            renderModalInner();
+            return;
+          }
+          if (!cloudRes.offline) {
+            showError(cloudRes.error || 'รหัสกู้คืนไม่ถูกต้องหรือไม่พบบัญชี');
+            return;
+          }
+        }
+
+        const localRes = authManager.resetLocalPasswordWithRecovery(emailVal, recCode, passVal);
+        if (!localRes.success) {
+          showError(localRes.error || 'ไม่สามารถรีเซ็ตรหัสผ่านได้');
+          return;
+        }
+        audioManager.playSfx('sfx_upgrade_success');
+        showToast('🔑 รีเซ็ตรหัสผ่านใหม่สำเร็จแล้ว! กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่', 'success');
+        prefillEmail = emailVal;
+        mode = 'login';
+        renderModalInner();
+        return;
+      }
+
       if (mode === 'bind') {
         const res = authManager.bindCurrentGuestToEmail(emailVal, passVal, nameVal || undefined);
         if (!res.success || !res.account) {
@@ -624,6 +742,14 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
               saveManager.importAccountSaveData(cloudRes.accountId, saveManager.getData(), finalAcc.displayName);
             }
             res.account = finalAcc;
+            const recCode = authManager.ensureRecoveryCodeForAccount(finalAcc.accountId);
+            if (recCode) {
+              void cloudSetRecoveryCode({
+                accountId: finalAcc.accountId,
+                sessionToken: cloudRes.sessionToken,
+                recoveryCode: recCode,
+              });
+            }
             cloudTag = ' ☁️ (ซิงก์คลาวด์พร้อมย้ายเครื่องแล้ว!)';
           } else if (!cloudRes.offline && cloudRes.error) {
             cloudTag = ` (บันทึกในเครื่องแล้ว • คลาวด์: ${cloudRes.error})`;
@@ -672,8 +798,16 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
               isNewAccount: true,
               playerName: acc.displayName,
             });
+            const recCode = authManager.ensureRecoveryCodeForAccount(acc.accountId);
+            if (recCode) {
+              void cloudSetRecoveryCode({
+                accountId: acc.accountId,
+                sessionToken: cloudRes.sessionToken,
+                recoveryCode: recCode,
+              });
+            }
             audioManager.playSfx('sfx_upgrade_success');
-            showToast(`☁️ ลงทะเบียนบัญชีคลาวด์ "${acc.displayName}" สำเร็จ!`, 'success');
+            showToast(`☁️ ลงทะเบียนบัญชีคลาวด์ "${acc.displayName}" สำเร็จ! (ดูรหัสกู้คืนได้ในหน้าโปรไฟล์)`, 'success');
             backdrop.remove();
             options.onAuthenticated?.({ account: acc, isNewAccount: true });
             return;

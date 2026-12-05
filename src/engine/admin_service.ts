@@ -418,6 +418,31 @@ export async function adminForceLogoutPlayer(accountId: string): Promise<AdminAp
   };
 }
 
+export async function adminResetPlayerPassword(params: {
+  accountId: string;
+  newPassword: string;
+  reason?: string;
+}): Promise<AdminApiResult<{ account_id?: string; email?: string; display_name?: string }>> {
+  const res = await callAdminRpc('admin_reset_player_password', {
+    p_account_id: params.accountId,
+    p_new_password: params.newPassword,
+    p_reason: params.reason || '',
+  });
+  return {
+    ok: res.ok,
+    data: res.ok
+      ? {
+          account_id: res.data?.account_id ? String(res.data.account_id) : undefined,
+          email: res.data?.email ? String(res.data.email) : undefined,
+          display_name: res.data?.display_name ? String(res.data.display_name) : undefined,
+        }
+      : undefined,
+    offline: res.offline,
+    unauthorized: res.unauthorized,
+    error: res.error,
+  };
+}
+
 /* =========================================================================
    3) Compensation / Gifts Mail Management
    ========================================================================= */

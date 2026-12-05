@@ -10,6 +10,7 @@ import {
   adminFetchPlayerDetail,
   adminSetPlayerBan,
   adminForceLogoutPlayer,
+  adminResetPlayerPassword,
   adminSendGift,
   adminFetchGifts,
   adminRevokeGift,
@@ -331,6 +332,32 @@ function renderPlayerDetailModalHtml(): string {
                   `
               }
             </div>
+
+            ${
+              d.account_type === 'email' || d.has_cloud_save
+                ? `
+                  <div class="admin-subcard">
+                    <h4>🔑 รีเซ็ตรหัสผ่านผู้เล่น (กรณีผู้เล่นลืมรหัส)</h4>
+                    <form id="form-reset-player-password" class="admin-inline-form">
+                      <div class="admin-form-row">
+                        <label>รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+                        <div class="admin-form-row-inline">
+                          <input type="text" name="newPassword" id="input-admin-reset-pw" class="admin-input" placeholder="กรอกรหัสผ่านชั่วคราว หรือกดสุ่ม" minlength="4" required />
+                          <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-gen-temp-player-pw">🎲 สุ่มรหัส</button>
+                        </div>
+                      </div>
+                      <div class="admin-form-row">
+                        <label>หมายเหตุ (บันทึกใน Audit Log)</label>
+                        <input type="text" name="reason" class="admin-input" placeholder="เช่น ผู้เล่นแจ้งลืมรหัสผ่านทางแชท" />
+                      </div>
+                      <button type="submit" class="btn btn-sm btn-primary" ${pState.busyAction ? 'disabled' : ''}>
+                        🔑 ยืนยันรีเซ็ตรหัสผ่าน & ล้างเซสชันเก่า
+                      </button>
+                    </form>
+                  </div>
+                `
+                : ''
+            }
           </div>
 
           <!-- ขวา: ส่งของชดเชยรายบุคคล + ประวัติของขวัญ & Audit -->
@@ -865,6 +892,60 @@ export function bindAdminPlayersPanelEvents(
         showToast('🚪 รีเซ็ตเซสชันผู้เล่นเรียบร้อยแล้ว', 'success');
       } else {
         showToast(`❌ ${res.error || 'ทำรายการไม่สำเร็จ'}`, 'error');
+      }
+    } finally {
+      pState.busyAction = false;
+      opts.onStateChange();
+    }
+  });
+
+  // Reset Player Password Form
+  backdrop.querySelector('#btn-gen-temp-player-pw')?.addEventListener('click', () => {
+    const pwInput = backdrop.querySelector<HTMLInputElement>('#input-admin-reset-pw');
+    if (!pwInput) return;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    let tempPw = '';
+    for (let i = 0; i < 8; i++) tempPw += chars[Math.floor(Math.random() * chars.length)];
+    pwInput.value = tempPw;
+    pwInput.focus();
+  });
+
+  const resetPwForm = backdrop.querySelector<HTMLFormElement>('#form-reset-player-password');
+  resetPwForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!pState.detail) return;
+    const newPassword = (resetPwForm.querySelector<HTMLInputElement>('[name="newPassword"]')?.value || '').trim();
+    const reason = (resetPwForm.querySelector<HTMLInputElement>('[name="reason"]')?.value || '').trim();
+    if (newPassword.length < 4) {
+      showToast('⚠️ รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'error');
+      return;
+    }
+    if (!window.confirm(`ยืนยันรีเซ็ตรหัสผ่านของ "${pState.detail.display_name}" (${pState.detail.email || pState.detail.account_id}) เป็น "${newPassword}"?\nเซสชันเก่าจะถูกเตะออกทันที`)) {
+      return;
+    }
+    pState.busyAction = true;
+    opts.onStateChange();
+    try {
+      const res = await adminResetPlayerPassword({
+        accountId: pState.detail.account_id,
+        newPassword,
+        reason,
+      });
+      if (res.unauthorized) {
+        opts.onUnauthorized();
+        return;
+      }
+      if (res.ok) {
+        try {
+          await navigator.clipboard?.writeText(newPassword);
+        } catch {
+          // ignore clipboard error
+        }
+        showToast(`🔑 รีเซ็ตรหัสผ่านเป็น "${newPassword}" สำเร็จแล้ว (คัดลอกลงคลิปบอร์ดแล้ว)`, 'success');
+        const pwInput = resetPwForm.querySelector<HTMLInputElement>('[name="newPassword"]');
+        if (pwInput) pwInput.value = '';
+      } else {
+        showToast(`❌ ${res.error || 'รีเซ็ตรหัสผ่านไม่สำเร็จ'}`, 'error');
       }
     } finally {
       pState.busyAction = false;

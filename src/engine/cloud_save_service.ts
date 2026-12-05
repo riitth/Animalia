@@ -163,6 +163,75 @@ export async function cloudLoginAccount(params: {
   };
 }
 
+/** บันทึก/อัปเดตรหัสกู้คืน (Recovery Code) ของบัญชีขึ้นคลาวด์ */
+export async function cloudSetRecoveryCode(params: {
+  accountId: string;
+  sessionToken: string;
+  recoveryCode: string;
+}): Promise<{ ok: boolean; offline?: boolean; error?: string }> {
+  const res = await callRpc<Record<string, unknown>>('cloud_set_recovery_code', {
+    p_account_id: params.accountId,
+    p_session_token: params.sessionToken,
+    p_recovery_code: params.recoveryCode,
+  });
+  if (!res.ok || !res.data) {
+    return { ok: false, offline: res.offline, error: res.error };
+  }
+  if (!res.data.ok) {
+    return { ok: false, error: String(res.data.error || 'ไม่สามารถบันทึกรหัสกู้คืนบนคลาวด์ได้') };
+  }
+  return { ok: true };
+}
+
+/** เปลี่ยนรหัสผ่านบัญชีบนคลาวด์เมื่อล็อกอินอยู่ (ตรวจรหัสผ่านเดิม) */
+export async function cloudChangePassword(params: {
+  accountId: string;
+  sessionToken: string;
+  oldPassword: string;
+  newPassword: string;
+}): Promise<{ ok: boolean; offline?: boolean; sessionToken?: string; error?: string }> {
+  const res = await callRpc<Record<string, unknown>>('cloud_change_password', {
+    p_account_id: params.accountId,
+    p_session_token: params.sessionToken,
+    p_old_password: params.oldPassword,
+    p_new_password: params.newPassword,
+  });
+  if (!res.ok || !res.data) {
+    return { ok: false, offline: res.offline, error: res.error };
+  }
+  if (!res.data.ok) {
+    return { ok: false, error: String(res.data.error || 'ไม่สามารถเปลี่ยนรหัสผ่านได้') };
+  }
+  return {
+    ok: true,
+    sessionToken: res.data.session_token ? String(res.data.session_token) : undefined,
+  };
+}
+
+/** รีเซ็ตรหัสผ่านบนคลาวด์ด้วย อีเมล + รหัสกู้คืน (Recovery Code) */
+export async function cloudResetPasswordWithRecovery(params: {
+  email: string;
+  recoveryCode: string;
+  newPassword: string;
+}): Promise<{ ok: boolean; offline?: boolean; email?: string; displayName?: string; error?: string }> {
+  const res = await callRpc<Record<string, unknown>>('cloud_reset_password_with_recovery', {
+    p_email: params.email,
+    p_recovery_code: params.recoveryCode,
+    p_new_password: params.newPassword,
+  });
+  if (!res.ok || !res.data) {
+    return { ok: false, offline: res.offline, error: res.error };
+  }
+  if (!res.data.ok) {
+    return { ok: false, error: String(res.data.error || 'ไม่สามารถรีเซ็ตรหัสผ่านได้') };
+  }
+  return {
+    ok: true,
+    email: res.data.email ? String(res.data.email) : params.email,
+    displayName: res.data.display_name ? String(res.data.display_name) : undefined,
+  };
+}
+
 /** อัปโหลดความคืบหน้าล่าสุดขึ้นคลาวด์ (ใช้ทั้ง Auto-Sync และปุ่มซิงก์มือ) */
 export async function cloudPushSave(params: {
   accountId: string;

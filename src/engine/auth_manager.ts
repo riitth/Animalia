@@ -14,6 +14,9 @@ export interface PlayerAccount {
   displayName: string;
   email?: string;
   passwordHash?: string;
+  /** รหัสกู้คืนบัญชี (ANML-XXXX-XXXX) สำหรับรีเซ็ตรหัสผ่านด้วยตนเองเมื่อลืมรหัส */
+  recoveryCode?: string;
+  recoveryCodeHash?: string;
   createdAt: number;
   lastLoginAt: number;
   boundEmailAt?: number;
@@ -63,6 +66,24 @@ export function hashPasswordDeterministic(password: string, salt = 'animalia_lan
 export function isValidEmailFormat(email: string): boolean {
   const trimmed = email.trim();
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
+}
+
+const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/** สร้างรหัสกู้คืนบัญชีแบบอ่านง่าย เช่น ANML-7K9P-3Q2X */
+export function generateRecoveryCode(): string {
+  const seg = (len: number) => {
+    let out = '';
+    for (let i = 0; i < len; i++) {
+      out += RECOVERY_ALPHABET[Math.floor(Math.random() * RECOVERY_ALPHABET.length)];
+    }
+    return out;
+  };
+  return `ANML-${seg(4)}-${seg(4)}`;
+}
+
+export function normalizeRecoveryCode(raw: string): string {
+  return String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
 }
 
 class AuthManager {
@@ -224,12 +245,15 @@ class AuthManager {
 
     const cleanName = (displayName || '').trim() || normEmail.split('@')[0] || 'ผู้อัญเชิญ';
     const accountId = `acc_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`;
+    const recoveryCode = generateRecoveryCode();
     const newAccount: PlayerAccount = {
       accountId,
       type: 'email',
       displayName: cleanName,
       email: normEmail,
       passwordHash: hashPasswordDeterministic(password, normEmail),
+      recoveryCode,
+      recoveryCodeHash: hashPasswordDeterministic(normalizeRecoveryCode(recoveryCode), `recovery::${normEmail}`),
       createdAt: Date.now(),
       lastLoginAt: Date.now(),
       boundEmailAt: Date.now(),
@@ -308,9 +332,12 @@ class AuthManager {
     }
 
     const cleanName = (newDisplayName || '').trim();
+    const recoveryCode = current.recoveryCode || generateRecoveryCode();
     current.type = 'email';
     current.email = normEmail;
     current.passwordHash = hashPasswordDeterministic(password, normEmail);
+    current.recoveryCode = recoveryCode;
+    current.recoveryCodeHash = hashPasswordDeterministic(normalizeRecoveryCode(recoveryCode), `recovery::${normEmail}`);
     if (cleanName) current.displayName = cleanName;
     current.boundEmailAt = Date.now();
     current.lastLoginAt = Date.now();
@@ -355,6 +382,8 @@ class AuthManager {
       passwordHash: params.password
         ? hashPasswordDeterministic(params.password, normEmail)
         : existing?.passwordHash,
+      recoveryCode: existing?.recoveryCode,
+      recoveryCodeHash: existing?.recoveryCodeHash,
       createdAt: existing?.createdAt || now,
       lastLoginAt: now,
       boundEmailAt: existing?.boundEmailAt || now,
@@ -390,6 +419,82 @@ class AuthManager {
     if (typeof meta.cloudSynced === 'boolean') acc.cloudSynced = meta.cloudSynced;
     if (meta.cloudSessionToken !== undefined) acc.cloudSessionToken = meta.cloudSessionToken;
     accounts[accountId] = acc;
+    this.saveAllAccounts(accounts);
+  }
+
+  /** ดึงหรือสร้างรหัสกู้คืน (Recovery Code) ให้บัญชีอีเมลที่ล็อกอินอยู่ */
+  public ensureRecoveryCodeForAccount(accountId: string, forceNew = false): string | null {
+    const accounts = this.getAllAccounts();
+    const acc = accounts[accountId];
+    if (!acc || acc.type !== 'email' || !acc.email) return null;
+    if (!forceNew && acc.recoveryCode) return acc.recoveryCode;
+    const code = generateRecoveryCode();
+    const normEmail = acc.email.trim().toLowerCase();
+    acc.recoveryCode = code;
+    acc.recoveryCodeHash = hashPasswordDeterministic(normalizeRecoveryCode(code), `recovery::${normEmail}`);
+    accounts[accountId] = acc;
+    this.saveAllAccounts(accounts);
+    return code;
+  }
+
+  /** เปลี่ยนรหัสผ่านในเครื่องสำหรับบัญชีที่ล็อกอินอยู่ */
+  public changeLocalPassword(accountId: string, oldPassword: string, newPassword: string): AuthActionResult {
+    if (!newPassword || newPassword.length < 4) {
+      return { success: false, error: 'รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร' };
+    }
+    const accounts = this.getAllAccounts();
+    const acc = accounts[accountId];
+    if (!acc || acc.type !== 'email' || !acc.email) {
+      return { success: false, error: 'บัญชีนี้ยังไม่ได้ผูกอีเมล' };
+    }
+    const normEmail = acc.email.trim().toLowerCase();
+    if (acc.passwordHash && acc.passwordHash !== hashPasswordDeterministic(oldPassword, normEmail)) {
+      return { success: false, error: 'รหัสผ่านเดิมไม่ถูกต้อง' };
+    }
+    acc.passwordHash = hashPasswordDeterministic(newPassword, normEmail);
+    accounts[accountId] = acc;
+    this.saveAllAccounts(accounts);
+    return { success: true, account: acc };
+  }
+
+  /** รีเซ็ตรหัสผ่านในเครื่องด้วย อีเมล + รหัสกู้คืน (กรณีออฟไลน์หรือบัญชีในเครื่อง) */
+  public resetLocalPasswordWithRecovery(email: string, recoveryCode: string, newPassword: string): AuthActionResult {
+    const normEmail = email.trim().toLowerCase();
+    if (!isValidEmailFormat(normEmail)) {
+      return { success: false, error: 'รูปแบบอีเมลไม่ถูกต้อง' };
+    }
+    const normCode = normalizeRecoveryCode(recoveryCode);
+    if (normCode.length < 8) {
+      return { success: false, error: 'กรุณากรอกรหัสกู้คืนให้ครบถ้วน' };
+    }
+    if (!newPassword || newPassword.length < 4) {
+      return { success: false, error: 'รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร' };
+    }
+    const accounts = this.getAllAccounts();
+    const found = Object.values(accounts).find(a => a.type === 'email' && a.email?.toLowerCase() === normEmail);
+    if (!found) {
+      return { success: false, error: 'ไม่พบบัญชีอีเมลนี้ในเครื่อง' };
+    }
+    const expectedHash = hashPasswordDeterministic(normCode, `recovery::${normEmail}`);
+    const matchesPlain = found.recoveryCode ? normalizeRecoveryCode(found.recoveryCode) === normCode : false;
+    const matchesHash = found.recoveryCodeHash ? found.recoveryCodeHash === expectedHash : false;
+    if (!matchesPlain && !matchesHash) {
+      return { success: false, error: 'รหัสกู้คืนไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง' };
+    }
+    found.passwordHash = hashPasswordDeterministic(newPassword, normEmail);
+    accounts[found.accountId] = found;
+    this.saveAllAccounts(accounts);
+    return { success: true, account: found };
+  }
+
+  /** ซิงก์รหัสผ่านใหม่ในแคชเครื่องหลังจากรีเซ็ตบนคลาวด์สำเร็จ */
+  public syncLocalPasswordAfterCloudReset(email: string, newPassword: string): void {
+    const normEmail = email.trim().toLowerCase();
+    const accounts = this.getAllAccounts();
+    const found = Object.values(accounts).find(a => a.type === 'email' && a.email?.toLowerCase() === normEmail);
+    if (!found) return;
+    found.passwordHash = hashPasswordDeterministic(newPassword, normEmail);
+    accounts[found.accountId] = found;
     this.saveAllAccounts(accounts);
   }
 
