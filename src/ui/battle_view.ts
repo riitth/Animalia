@@ -13,7 +13,7 @@
  * - Tabbed Combat Log (แท็บ Battle / System / Loot)
  */
 
-import { getElementMultiplier, getEffectiveStats, type FighterState, type ElementId, type Rarity, type ActiveEffect, type TurnEvent, type FighterSnapshot, type TeamSnapshot, type BattleSession } from '../engine/combat';
+import { ATB_MAX, computeAtbRate, getElementMultiplier, getEffectiveStats, type FighterState, type ElementId, type Rarity, type ActiveEffect, type TurnEvent, type FighterSnapshot, type TeamSnapshot, type BattleSession } from '../engine/combat';
 import { getWandDef, renderWandIconHtml, type ActiveWandBattleState } from '../engine/wand_manager';
 import type { TeamBattleSession, TeamFighterState, TeamSquadState, GridRow, GridCoord } from '../engine/team_combat';
 import heroesData from '../data/heroes.json';
@@ -78,6 +78,7 @@ export interface BattleFighterViewData {
   shield: number;
   gauge: number;
   maxGauge: number;
+  atb?: number;
   skillSlots: string[];
   signatureName: string;
   abilityName: string;
@@ -109,6 +110,7 @@ export interface BattleTimelineItem {
   isActiveTurn: boolean;
   isKo: boolean;
   hpPct: number;
+  atbPct?: number;
 }
 
 export interface BattleLogEntry {
@@ -421,6 +423,7 @@ export function adapt1v1BattleData(
       shield,
       gauge,
       maxGauge: 100,
+      atb: snapF?.atb ?? f.atb ?? 0,
       skillSlots: Array.isArray(f.skillSlots) ? f.skillSlots : (meta?.defaultSkills || []),
       signatureName: f.signatureName || meta?.signatureName || 'ท่าไม้ตาย',
       abilityName: f.abilityName || meta?.ability?.name || '',
@@ -489,6 +492,7 @@ export function adapt2v2BattleData(
       shield,
       gauge,
       maxGauge: 100,
+      atb: snapF?.atb ?? tf.atb ?? 0,
       skillSlots: Array.isArray(tf.skillSlots) ? tf.skillSlots : (meta?.defaultSkills || []),
       signatureName: tf.signatureName || meta?.signatureName || 'ท่าไม้ตาย',
       abilityName: tf.abilityName || meta?.ability?.name || '',
@@ -678,7 +682,7 @@ export function getFighterAvatarEmoji(id: string, defaultElement?: string): stri
 // ==========================================
 
 /**
- * คำนวณคิว Turn Order Timeline จากนักสู้ทุกคนที่ยังมีชีวิตอยู่ เรียงตามค่าความเร็ว SPD จากมากไปน้อย
+ * คำนวณคิว Turn Order Timeline ล่วงหน้าจากเกจ ATB ปัจจุบันและค่าความเร็ว SPD จริง
  */
 export function computeTurnOrderTimeline(
   allFighters: BattleFighterViewData[],
@@ -687,11 +691,41 @@ export function computeTurnOrderTimeline(
   // กรองเฉพาะนักสู้ที่ยังมีชีวิตอยู่และพร้อมแอคชัน (ไม่รวมตัวสำรองที่ยังไม่ได้ลงสนาม)
   const onField = allFighters.filter(f => !f.isKo && !f.isBackup);
   const fightersToQueue = onField.length > 0 ? onField : allFighters.filter(f => !f.isKo);
-  fightersToQueue.sort((a, b) => b.effectiveSpd - a.effectiveSpd);
+  if (fightersToQueue.length === 0) return [];
 
-  return fightersToQueue.map((f, idx) => {
+  const simState = fightersToQueue.map(f => ({
+    fighter: f,
+    atb: Math.max(0, Number.isFinite(f.atb ?? 0) ? (f.atb ?? 0) : 0),
+    rate: computeAtbRate(f.effectiveSpd),
+  }));
+
+  const ordered: BattleFighterViewData[] = [];
+  const slotCount = fightersToQueue.length;
+  for (let step = 0; step < slotCount; step++) {
+    let minDt = Infinity;
+    for (const s of simState) {
+      const dt = Math.max(0, (ATB_MAX - s.atb) / s.rate);
+      if (dt < minDt) minDt = dt;
+    }
+    if (!Number.isFinite(minDt)) break;
+    for (const s of simState) {
+      s.atb += s.rate * minDt;
+    }
+    simState.sort((a, b) => {
+      const diffAtb = b.atb - a.atb;
+      if (Math.abs(diffAtb) > 0.001) return diffAtb;
+      if (b.rate !== a.rate) return b.rate - a.rate;
+      return a.fighter.side === 'A' ? -1 : 1;
+    });
+    const next = simState[0];
+    ordered.push(next.fighter);
+    next.atb = Math.max(0, next.atb - ATB_MAX);
+  }
+
+  return ordered.map((f, idx) => {
     const hpPct = Math.max(0, Math.min(100, Math.round((f.hp / Math.max(1, f.maxHp)) * 100)));
-    const isActiveTurn = activeFighterId ? f.id === activeFighterId : idx === 0;
+    const atbPct = Math.max(0, Math.min(100, Math.round(((f.atb ?? 0) / ATB_MAX) * 100)));
+    const isActiveTurn = activeFighterId ? (idx === 0 && f.id === activeFighterId) : idx === 0;
     return {
       id: f.id,
       name: f.name,
@@ -705,6 +739,7 @@ export function computeTurnOrderTimeline(
       isActiveTurn,
       isKo: f.isKo,
       hpPct,
+      atbPct,
     };
   });
 }
@@ -907,7 +942,7 @@ export function renderTurnOrderTimelineHtml(
           data-side="${item.side}"
           role="button"
           tabindex="0"
-          title="${item.name} (${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) • SPD ${item.effectiveSpd}${spdDeltaTag} • HP ${item.hpPct}%"
+          title="${item.name} (${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) • ATB ${item.atbPct ?? 0}% • SPD ${item.effectiveSpd}${spdDeltaTag} • HP ${item.hpPct}%"
         >
           <div class="t-badge-order-num">#${idx + 1}</div>
           <div class="t-badge-avatar-wrap ${spriteSet ? 'has-pixel-sprite' : ''}">
@@ -929,6 +964,9 @@ export function renderTurnOrderTimelineHtml(
               </div>
               <span class="t-badge-hp-txt">${item.hpPct}%</span>
             </div>
+            <div class="t-badge-atb-mini-bar" title="ATB: ${item.atbPct ?? 0}%">
+              <div class="t-badge-atb-fill" style="width: ${item.atbPct ?? 0}%;"></div>
+            </div>
           </div>
         </div>
       `;
@@ -941,7 +979,7 @@ export function renderTurnOrderTimelineHtml(
         <span class="timeline-lead-icon">⏱️</span>
         <div class="timeline-lead-texts">
           <span class="timeline-lead-label">คิวเทิร์น:</span>
-          <span class="timeline-lead-sub">เรียงตาม SPD</span>
+          <span class="timeline-lead-sub">ATB เกจ</span>
         </div>
       </div>
       <div class="timeline-ribbon-track" id="timeline-ribbon-track">
@@ -2237,6 +2275,9 @@ export function renderArenaUnitHtml(
             </div>
             <div class="unit-overhead-sp-bar" title="SP: ${Math.round(f.sp)}/${Math.round(f.maxSp)}">
               <div class="overhead-sp-fill" style="width: ${spPct}%;"></div>
+            </div>
+            <div class="unit-overhead-atb-bar" title="ATB: ${Math.max(0, Math.min(100, Math.round(((f.atb ?? 0) / ATB_MAX) * 100)))}%">
+              <div class="overhead-atb-fill${(f.atb ?? 0) >= ATB_MAX ? ' is-atb-full' : ''}" style="width: ${Math.max(0, Math.min(100, Math.round(((f.atb ?? 0) / ATB_MAX) * 100)))}%;"></div>
             </div>
           </div>
         </div>

@@ -183,9 +183,7 @@ declare
   v_row public.player_cloud_saves%rowtype;
   v_new_token text := encode(gen_random_bytes(24), 'hex');
 begin
-  if not public._assert_admin_session(p_token) then
-    return jsonb_build_object('ok', false, 'error', 'ไม่มีสิทธิ์เข้าถึง (Admin Session หมดอายุ)');
-  end if;
+  perform public._assert_admin_session(p_token);
 
   if char_length(coalesce(p_new_password, '')) < 4 then
     return jsonb_build_object('ok', false, 'error', 'รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
@@ -222,6 +220,12 @@ begin
     'email', v_row.email,
     'display_name', v_row.display_name
   );
+exception
+  when others then
+    if sqlerrm = 'UNAUTHORIZED_ADMIN' then
+      return jsonb_build_object('ok', false, 'code', 'UNAUTHORIZED_ADMIN', 'error', 'สิทธิ์แอดมินหมดอายุ กรุณาล็อกอินใหม่');
+    end if;
+    raise;
 end;
 $$;
 

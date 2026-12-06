@@ -763,6 +763,14 @@ export class ResearchManager {
     return Math.min(5, bonus);
   }
 
+  /** ตรวจสอบว่าสัตว์เลี้ยงตัวนี้กำลังอยู่ในช่องวิจัยการกำเนิดใหม่ (Rebirth) อยู่หรือไม่ */
+  public isHeroInActiveRebirthResearch(heroId: string, now: Date = new Date()): boolean {
+    const prog = this.ensureReset(now);
+    return prog.activeSlots.some(
+      (slot) => Boolean(slot && slot.mode === 'rebirth' && slot.targetHeroId === heroId)
+    );
+  }
+
   /** คำนวณโอกาส สำเร็จ / คงเดิม / ลดระดับ สำหรับการวิจัยยกระดับรายตัวทั้ง 4 รูปแบบ */
   public getPetResearchOddsPreview(
     mode: PetResearchTrackMode,
@@ -779,19 +787,22 @@ export class ResearchManager {
       const heroStars = heroData?.stars || 1;
       const tierCfg = REBIRTH_TIER_CONFIG[currentRebirth];
       const isMaxed = currentRebirth >= cfg.maxLevel || !tierCfg;
+      const alreadyInRebirth = this.isHeroInActiveRebirthResearch(targetHeroId);
       const meetsLevel = heroLv >= MAX_HERO_LEVEL;
       const reqStars = tierCfg?.requiredStars ?? 5;
       const meetsStars = heroStars >= reqStars;
-      const canStart = !isMaxed && meetsLevel && meetsStars;
+      const canStart = !isMaxed && !alreadyInRebirth && meetsLevel && meetsStars;
       const blockedReason = isMaxed
         ? `จุติครบขั้นสูงสุด ✦${cfg.maxLevel} (ปลดเพดาน Lv.100 แล้ว)`
-        : !meetsLevel && !meetsStars
-          ? `ต้อง Lv.${MAX_HERO_LEVEL} และ ★${reqStars} ก่อน (ปัจจุบัน Lv.${heroLv} • ★${heroStars})`
-          : !meetsLevel
-            ? `ต้องอัปเลเวลถึง Lv.${MAX_HERO_LEVEL} ก่อน (ปัจจุบัน Lv.${heroLv})`
-            : !meetsStars
-              ? `ต้องปลุกพลังดาวถึง ★${reqStars} ก่อน (ปัจจุบัน ★${heroStars})`
-              : undefined;
+        : alreadyInRebirth
+          ? 'กำลังวิจัยการกำเนิดใหม่อยู่แล้ว (ไม่สามารถวิจัยตัวเดิมซ้ำพร้อมกันได้)'
+          : !meetsLevel && !meetsStars
+            ? `ต้อง Lv.${MAX_HERO_LEVEL} และ ★${reqStars} ก่อน (ปัจจุบัน Lv.${heroLv} • ★${heroStars})`
+            : !meetsLevel
+              ? `ต้องอัปเลเวลถึง Lv.${MAX_HERO_LEVEL} ก่อน (ปัจจุบัน Lv.${heroLv})`
+              : !meetsStars
+                ? `ต้องปลุกพลังดาวถึง ★${reqStars} ก่อน (ปัจจุบัน ★${heroStars})`
+                : undefined;
       return {
         mode,
         currentLevel: currentRebirth,
@@ -908,6 +919,12 @@ export class ResearchManager {
     const busy = this.getBusyHeroIds(now);
     if (busy.has(researcherHeroId)) {
       return { success: false, message: 'สัตว์เลี้ยงตัวนี้กำลังปฏิบัติภารกิจอยู่ในห้องวิจัยหรือศูนย์สำรวจ' };
+    }
+    if (mode === 'rebirth' && this.isHeroInActiveRebirthResearch(targetHeroId, now)) {
+      return {
+        success: false,
+        message: 'สัตว์เลี้ยงตัวนี้กำลังวิจัยการกำเนิดใหม่อยู่แล้ว ไม่สามารถส่งเข้าวิจัยซ้ำพร้อมกันได้',
+      };
     }
 
     const cfg = PET_RESEARCH_TRACK_CONFIG[mode];

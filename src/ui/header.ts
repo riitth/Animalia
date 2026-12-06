@@ -42,12 +42,10 @@ import {
 } from '../engine/tutorial_manager';
 import { audioManager } from '../engine/audio_manager';
 import {
-  renderHeaderAudioControlsHtml,
   openAudioSettingsModal,
   syncAudioMuteButtonsInDom,
 } from './audio_control_modal';
 import {
-  renderHeaderGraphicsControlHtml,
   openGraphicsSettingsModal,
 } from './graphics_control_modal';
 import { authManager } from '../engine/auth_manager';
@@ -868,8 +866,7 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
               aria-label="ย้อนกลับไปยังหน้า ${backInfo.label}"
             >
               <span class="hnb-arrow" aria-hidden="true">←</span>
-              <span class="hnb-icon" aria-hidden="true">${backInfo.icon}</span>
-              <span class="hnb-label">กลับ ${backInfo.label}</span>
+              <span class="hnb-label">${backInfo.label}</span>
             </button>
           ` : ''}
           ${(() => {
@@ -880,23 +877,24 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
             const rank = getSummonerRankInfo(pLv);
             const activeTitle = playerProfileManager.getEquippedTitle(save);
             const profileAlerts = playerProfileManager.getClaimableAlertCount(save);
+            const titleTooltip = activeTitle ? ` • ฉายา: ${activeTitle.name}` : '';
             return `
-          <div class="player-profile-block is-clickable" id="btn-open-player-profile" title="คลิกเพื่อเปิดโปรไฟล์ผู้อัญเชิญ (LV, โบนัส และคลังฉายา)">
+          <div class="player-profile-block is-clickable" id="btn-open-player-profile" title="โปรไฟล์ผู้อัญเชิญ (LV, โบนัส และคลังฉายา)${titleTooltip}">
             <div class="player-avatar">${rank.icon}</div>
             <div class="player-info">
               <div class="player-name-row">
                 <span class="player-name">${save.playerName}</span>
                 <span class="player-level-badge">Lv.${pLv}</span>
-                <span class="header-player-title-pill ${activeTitle ? `is-${activeTitle.rarity}` : 'is-none'}" id="header-player-title-pill">${activeTitle ? `${activeTitle.icon} ${activeTitle.name}` : '🏷️ ฉายา'}</span>
                 <span class="header-profile-alert-dot" id="header-profile-alert-dot" style="display:${profileAlerts > 0 ? 'inline-flex' : 'none'}">${profileAlerts}</span>
+                ${!isEmailBound ? `
                 <button
                   type="button"
-                  class="header-account-badge header-desktop-only ${isEmailBound ? 'is-email' : 'is-guest'}"
+                  class="header-account-badge header-desktop-only is-guest"
                   id="btn-header-account-auth"
-                  title="${isEmailBound ? `ผูกอีเมลแล้ว (${currentAccount?.email}) • คลิกเพื่อสลับบัญชี` : 'บัญชี Guest • คลิกเพื่อผูกอีเมลรับ +100 คริสตัลฟรี!'}"
+                  title="บัญชี Guest • คลิกเพื่อผูกอีเมลรับ +100 คริสตัลฟรี!"
                 >
-                  ${isEmailBound ? '📧 ผูกอีเมลแล้ว' : '🔗 ผูกอีเมล (+100💎)'}
-                </button>
+                  🔗 ผูกอีเมล
+                </button>` : ''}
               </div>
               <div class="player-exp-bar-wrap" title="${pLv >= MAX_PLAYER_LEVEL ? 'MAX LEVEL' : `EXP: ${pExp.toLocaleString()}/${pReq.toLocaleString()} (${pExpPct}%)`}">
                 <div class="player-exp-bar-fill" style="width: ${pExpPct}%;"></div>
@@ -916,72 +914,26 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
             <span class="curr-icon">${renderResourceIconHtml('crystals', '💎')}</span>
             <span class="curr-val" id="header-crystals">${inv.crystals.toLocaleString()}</span>
           </div>
-          <div class="currency-pill food header-extra-pill" title="เสบียงสัตว์ (ใช้อัปเลเวลฮีโร่)">
+          <div class="currency-pill food header-desktop-food" title="เสบียงสัตว์ (ใช้อัปเลเวลฮีโร่)">
             <span class="curr-icon">${renderResourceIconHtml('food', '🍖')}</span>
             <span class="curr-val" id="header-food">${inv.food.toLocaleString()}</span>
-          </div>
-          <div class="currency-pill warmth header-extra-pill" title="พลังอบอุ่น (ใช้เร่งเวลาฟักไข่ -10 นาที/แต้ม)">
-            <span class="curr-icon">${renderResourceIconHtml('warmth', '🔥')}</span>
-            <span class="curr-val" id="header-warmth">${inv.warmth.toLocaleString()}</span>
-          </div>
-          <div class="currency-pill eggs header-extra-pill" title="ไข่ในคลัง: ธรรมดา / ทอง">
-            <span class="curr-icon">${renderResourceIconHtml('normal_eggs', '🥚')}</span>
-            <span class="curr-val" id="header-normal-eggs">${inv.normalEggs}</span>
-            <span class="curr-icon" style="margin-left:4px;">${renderResourceIconHtml('gold_eggs', '🟡')}</span>
-            <span class="curr-val" id="header-gold-eggs">${inv.goldEggs}</span>
-          </div>
-          <div class="currency-pill stars header-extra-pill" title="ดาวสะสมจากด่านผจญภัย">
-            <span class="curr-icon">⭐</span>
-            <span class="curr-val" id="header-stars">${totalStars}/${(campaignManager.getAllStages().length || 10) * 3}</span>
           </div>
         </div>
 
         <div class="header-actions">
-          <div class="header-desktop-actions">
-            ${renderHeaderAudioControlsHtml()}
-            ${renderHeaderGraphicsControlHtml()}
-            <button
-              type="button"
-              class="btn btn-xs btn-outline-secondary btn-header-feature-guide"
-              id="btn-header-feature-guide"
-              data-current-tab="${currentTab}"
-              title="เปิดคู่มือวิธีการใช้งานของเมนูนี้และระบบต่างๆ ในเกม"
-            >
-              <span aria-hidden="true">❓</span><span class="btn-reset-text"> คู่มือ</span>
-            </button>
-            ${
-              isTabUnlockedForTutorial(currentTab)
-                ? `<button
-              type="button"
-              class="btn btn-xs btn-outline-secondary btn-header-more-tour"
-              id="btn-header-replay-tour"
-              data-current-tab="${currentTab}"
-              title="เปิดบทสอนชี้ปุ่มแบบทีละขั้นของหน้านี้ (Interactive Tour)"
-            >
-              <span aria-hidden="true">🎓</span><span class="btn-reset-text"> สอนเล่น</span>
-            </button>`
-                : ''
-            }
-            <button
-              type="button"
-              class="btn btn-xs btn-outline-secondary"
-              id="btn-header-replay-prologue"
-              title="ชมฉากเนื้อเรื่องปฐมบท (Prologue)"
-            >
-              <span aria-hidden="true">📖</span><span class="btn-reset-text"> เนื้อเรื่อง</span>
-            </button>
-            <button
-              type="button"
-              class="btn btn-xs btn-outline-secondary"
-              id="btn-header-title-screen"
-              title="กลับสู่หน้าจอเริ่มต้น (Title Screen) / สลับบัญชี"
-            >
-              <span aria-hidden="true">🏠</span><span class="btn-reset-text"> หน้าแรก</span>
-            </button>
-            <button class="btn btn-xs btn-outline-danger" id="btn-reset-save" title="รีเซ็ตความคืบหน้ากลับเป็นข้อมูลเริ่มต้น">
-              <span class="btn-reset-icon" aria-hidden="true">⚠️</span><span class="btn-reset-text"> รีเซ็ตเซฟ</span>
-            </button>
-          </div>
+          ${(() => {
+            const audioS = audioManager.getSettings();
+            return `
+          <button
+            type="button"
+            class="btn-header-icon-slim audio-mute-toggle-btn ${audioS.isMuted ? 'is-muted' : ''}"
+            id="btn-header-mute-toggle"
+            title="${audioS.isMuted ? 'เปิดเสียง' : 'ปิดเสียง'}"
+            aria-label="${audioS.isMuted ? 'เปิดเสียง' : 'ปิดเสียง'}"
+          >
+            <span class="audio-mute-icon">${audioS.isMuted ? '🔇' : '🔊'}</span>
+          </button>`;
+          })()}
 
           <button
             type="button"
@@ -1020,7 +972,7 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
             ${totalQuestAlerts > 0 ? `<span class="header-quests-badge" aria-hidden="true">${questAlertLabel}</span>` : ''}
           </button>
 
-          <div class="header-mobile-more-wrap">
+          <div class="header-mobile-more-wrap header-more-wrap">
             <button
               type="button"
               class="btn-header-more-toggle"
@@ -1029,8 +981,8 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
               aria-controls="header-more-popover"
               title="ดูทรัพยากรและเมนูเพิ่มเติม"
             >
-              <span>⋯</span>
-              <span class="more-toggle-label">เพิ่มเติม</span>
+              <span aria-hidden="true">⋯</span>
+              <span class="more-toggle-label">เมนู</span>
             </button>
             <div class="header-more-popover" id="header-more-popover" hidden>
               <div class="header-more-section-title">🎒 ทรัพยากรอื่นๆ</div>
@@ -1040,17 +992,14 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
                 <div class="more-res-item"><span>🥚 ไข่</span><strong id="header-more-eggs">${inv.normalEggs} / 🟡${inv.goldEggs}</strong></div>
                 <div class="more-res-item"><span>⭐ ดาว</span><strong id="header-more-stars">${totalStars}/${(campaignManager.getAllStages().length || 10) * 3}</strong></div>
               </div>
-              <div class="header-more-section-title">⚙️ บัญชี & เมนู</div>
+              <div class="header-more-section-title">⚙️ ตั้งค่า & เมนู</div>
               <div class="header-more-actions-grid">
                 <button
                   type="button"
                   class="btn btn-xs ${isEmailBound ? 'btn-outline-secondary' : 'btn-gold'} btn-header-more-auth"
-                  title="จัดการบัญชี / ผูกอีเมล"
+                  title="${isEmailBound ? `ผูกอีเมลแล้ว (${currentAccount?.email}) • คลิกเพื่อสลับบัญชี` : 'จัดการบัญชี / ผูกอีเมลรับ +100💎'}"
                 >
-                  ${isEmailBound ? '📧 ผูกอีเมลแล้ว' : '🔗 ผูกอีเมล (+100💎)'}
-                </button>
-                <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-mute">
-                  🔊 เสียง
+                  ${isEmailBound ? '📧 จัดการบัญชี' : '🔗 ผูกอีเมล (+100💎)'}
                 </button>
                 <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-audio-settings">
                   🎵 ตั้งค่าเสียง
@@ -1073,7 +1022,7 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
                   data-current-tab="${currentTab}"
                   title="เปิดบทสอนชี้ปุ่มแบบทีละขั้น (Interactive Tour)"
                 >
-                  🎓 บทสอนหน้านี้
+                  🎓 สอนเล่น
                 </button>`
                     : ''
                 }
@@ -1763,9 +1712,7 @@ export function bindHeaderEvents(
     });
   });
 
-  const authBtn = container.querySelector('#btn-header-account-auth');
-  authBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
+  const handleOpenAuthModal = () => {
     audioManager.unlockAudioContext();
     audioManager.playSfx('sfx_ui_click');
     const currentAcc = authManager.getCurrentAccount();
@@ -1775,6 +1722,12 @@ export function bindHeaderEvents(
         onSaveReset();
       },
     });
+  };
+
+  const authBtn = container.querySelector('#btn-header-account-auth');
+  authBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    handleOpenAuthModal();
   });
 
   const prologueBtn = container.querySelector('#btn-header-replay-prologue');
@@ -1877,7 +1830,7 @@ export function bindHeaderEvents(
 
   container.querySelector('.btn-header-more-auth')?.addEventListener('click', () => {
     closeMorePopover();
-    authBtn?.dispatchEvent(new Event('click'));
+    handleOpenAuthModal();
   });
   container.querySelector('.btn-header-more-mute')?.addEventListener('click', () => {
     muteBtn?.dispatchEvent(new Event('click'));

@@ -2875,38 +2875,216 @@ body.is-mobile-landscape .btn-skip-loading {
  * SMARTPHONE UI/UX REFINEMENTS (HEADER MORE POPOVER, COMPACT PET PORTRAIT, SIDE SUB-TABS)
  * ============================================================================ */
 
-/* Desktop defaults */
+/* Desktop & Mobile Unified Slim Header */
 .header-desktop-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .header-mobile-more-wrap {
-  display: none;
+  display: inline-flex;
   position: relative;
+}
+
+.btn-header-icon-slim {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #dcc4a2;
+  background: #fffaf2;
+  color: #5c3d2e;
+  font-size: 0.86rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(74, 48, 30, 0.06);
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.btn-header-icon-slim:hover {
+  background: #fff1db;
+  border-color: #d6aa6b;
+}
+
+.btn-header-icon-slim:active {
+  transform: translateY(1px);
+}
+
+.btn-header-icon-slim.is-muted {
+  background: #f5ebe0;
+  color: #9e7b63;
+  border-color: #d8c3ab;
 }
 
 .btn-header-more-toggle {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1.5px solid #e0c39a;
-  background: linear-gradient(180deg, #fffaf0 0%, #f5e6cc 100%);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #dcc4a2;
+  background: #fffaf2;
   color: #5c3d2e;
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(74, 48, 30, 0.12);
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(74, 48, 30, 0.06);
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.btn-header-more-toggle:hover {
+  background: #fff1db;
+  border-color: #d6aa6b;
 }
 
 .btn-header-more-toggle.active {
   background: linear-gradient(180deg, #ffca47 0%, #f09718 100%);
   color: #fff;
   border-color: #d67a06;
+  box-shadow: 0 1px 3px rgba(214, 122, 6, 0.25);
+}
+
+/* Slim, Single-Row Desktop Top Header */
+.core-app-shell .header-main-row {
+  padding: 6px 14px;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 46px;
+}
+
+.core-app-shell .header-left-cluster {
+  gap: 8px;
+  min-width: 0;
+}
+
+.core-app-shell .btn-header-nav-back {
+  height: 28px;
+  padding: 0 9px;
+  gap: 4px;
+  border-radius: 8px;
+  border: 1px solid #e2bc78;
+  background: #fffaf0;
+  color: #78350f;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(120, 53, 15, 0.08);
+}
+
+.core-app-shell .btn-header-nav-back:hover {
+  background: #fef3c7;
+  border-color: #d99b38;
+  transform: none;
+  box-shadow: 0 1px 4px rgba(120, 53, 15, 0.12);
+}
+
+.core-app-shell .btn-header-nav-back:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.core-app-shell .player-profile-block {
+  gap: 8px;
+}
+
+.core-app-shell .player-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 1.05rem;
+  border-width: 1.5px;
+  box-shadow: 0 1px 3px rgba(240, 171, 60, 0.22);
+}
+
+.core-app-shell .player-name-row {
+  gap: 6px;
+}
+
+.core-app-shell .player-name {
+  font-size: 0.92rem;
+  line-height: 1.15;
+}
+
+.core-app-shell .player-level-badge {
+  padding: 1px 7px;
+  font-size: 0.7rem;
+  border-width: 1px;
+  box-shadow: none;
+}
+
+.core-app-shell .player-exp-bar-wrap {
+  width: 108px;
+  height: 5px;
+  margin-top: 3px;
+}
+
+.core-app-shell .header-account-badge {
+  padding: 1px 8px;
+  font-size: 0.7rem;
+  border-width: 1px;
+  box-shadow: none;
+}
+
+.core-app-shell .currencies-cluster {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.core-app-shell .currency-pill {
+  height: 28px;
+  padding: 0 9px;
+  gap: 5px;
+  border-width: 1px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  box-shadow: 0 1px 2px rgba(74, 48, 30, 0.06);
+}
+
+.core-app-shell .currency-pill:hover {
+  transform: none;
+  box-shadow: 0 2px 5px rgba(74, 48, 30, 0.1);
+}
+
+.core-app-shell .currency-pill .curr-icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.core-app-shell .currency-pill .curr-icon img {
+  width: 16px;
+  height: 16px;
+}
+
+.core-app-shell .header-actions {
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.core-app-shell .btn-header-quests-shortcut {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border-width: 1px;
+  font-size: 0.88rem;
+  box-shadow: 0 1px 2px rgba(74, 48, 30, 0.06);
+}
+
+.header-more-popover .btn {
+  border-width: 1px;
+  border-radius: 8px;
+  box-shadow: none;
+  font-weight: 700;
+}
+
+.header-more-popover .btn:hover:not(:disabled) {
+  transform: none;
 }
 
 .header-more-popover {
@@ -2981,7 +3159,8 @@ body.is-mobile-landscape .btn-skip-loading {
 
   .header-desktop-only,
   .header-desktop-actions,
-  .currency-pill.header-extra-pill {
+  .currency-pill.header-extra-pill,
+  .currency-pill.header-desktop-food {
     display: none !important;
   }
 
@@ -3041,7 +3220,8 @@ body.is-mobile-landscape .btn-skip-loading {
 /* Smartphone Landscape (e.g. 800x360, 844x390) */
 body.is-mobile-landscape .header-desktop-only,
 body.is-mobile-landscape .header-desktop-actions,
-body.is-mobile-landscape .currency-pill.header-extra-pill {
+body.is-mobile-landscape .currency-pill.header-extra-pill,
+body.is-mobile-landscape .currency-pill.header-desktop-food {
   display: none !important;
 }
 
@@ -7105,4 +7285,203 @@ body.is-mobile-landscape .dres-actions .btn {
   font-size: 11.5px;
   min-height: 28px;
   border-radius: 999px;
+}
+
+/* ============================================================================
+ * UNIFIED COMPACT MENU PAGE HEADERS (ALL VIEWS)
+ * ลดความหนาและพื้นที่กินหน้าจอของบล็อคหัวข้อเมนูต่างๆ ให้กระชับ สบายตา เป็นระเบียบ
+ * ============================================================================ */
+.core-main-column #core-tab-content {
+  padding: 10px 16px 24px;
+}
+
+/* Shared compact page header bar */
+.workshop-page-header,
+.shop-hero-header,
+.exp-hero-header,
+.res-top-bar,
+.res-top-bar.res-top-bar--compact,
+.incubator-hero-banner,
+.dungeon-hero-banner,
+.tower-header-bar,
+.quest-header-bar,
+.elem-top-banner,
+.inventory-header-panel {
+  padding: 8px 14px !important;
+  margin-bottom: 10px !important;
+  border-radius: 12px !important;
+  border-width: 1px !important;
+  box-shadow: 0 1px 3px rgba(74, 48, 30, 0.05) !important;
+  gap: 8px 12px !important;
+  min-height: 0 !important;
+}
+
+/* Workshop Page Header: single compact horizontal strip */
+.workshop-page-header {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  background: #fffcf7 !important;
+  border-color: #e6d5be !important;
+}
+
+.workshop-page-title-block {
+  display: flex;
+  align-items: center;
+  gap: 8px !important;
+  min-width: 0;
+}
+
+.workshop-page-icon-badge {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 8px !important;
+  font-size: 1rem !important;
+  border-width: 1px !important;
+  box-shadow: none !important;
+}
+
+.workshop-page-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.workshop-page-title,
+.workshop-page-header h2,
+.shop-hero-header h2,
+.exp-hero-header h2,
+.res-top-bar h2,
+.incubator-hero-banner h2,
+.dungeon-hero-banner h2,
+.tower-header-bar h2,
+.quest-header-bar h2,
+.elem-top-banner h2,
+.inventory-header-panel h2 {
+  font-size: 1rem !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+
+/* Hide redundant verbose helper subtitles in page headers (available in ❓ คู่มือ) */
+.workshop-page-subtitle,
+.exp-hero-header .exp-sub {
+  display: none !important;
+}
+
+/* Compact remaining subtitles where needed */
+.shop-hero-header .shop-reset-row,
+.dungeon-hero-banner p,
+.incubator-hero-banner p,
+.tower-header-bar p,
+.quest-header-bar p,
+.elem-top-banner p {
+  font-size: 0.75rem !important;
+  line-height: 1.3 !important;
+  margin: 2px 0 0 !important;
+  opacity: 0.85;
+}
+
+/* Slim inline Guide button (❓ คู่มือ) */
+.fg-inline-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid #d9c8b4 !important;
+  background: #ffffff !important;
+  color: #5c4030 !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.fg-inline-guide-btn:hover {
+  background: #fff4e2 !important;
+  border-color: #d6a45c !important;
+  transform: none !important;
+}
+
+/* Compact resource & stat chips inside page headers */
+.workshop-page-res-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px !important;
+  margin-top: 0 !important;
+}
+
+.ws-res-chip,
+.shop-wallet-pill,
+.exp-compass-pill,
+.exp-slot-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px !important;
+  padding: 0 9px !important;
+  border-radius: 8px !important;
+  border: 1px solid #e6d5be !important;
+  background: #faf4ea !important;
+  font-size: 0.76rem !important;
+  box-shadow: none !important;
+}
+
+.ws-res-chip .ws-res-icon img,
+.shop-wallet-pill img,
+.exp-compass-pill img {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.shop-history-btn,
+.exp-btn-claim-all,
+.ws-btn-return {
+  height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  font-size: 0.75rem !important;
+  box-shadow: none !important;
+}
+
+.inventory-header-panel .inv-title-icon {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 1rem !important;
+}
+
+.inventory-header-panel .inv-cat-btn {
+  padding: 4px 10px !important;
+  border-radius: 8px !important;
+  border-width: 1px !important;
+  font-size: 0.76rem !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 720px) {
+  .core-main-column #core-tab-content {
+    padding: 8px 10px 20px;
+  }
+
+  .workshop-page-header,
+  .shop-hero-header,
+  .exp-hero-header,
+  .res-top-bar,
+  .incubator-hero-banner,
+  .dungeon-hero-banner,
+  .tower-header-bar,
+  .quest-header-bar,
+  .elem-top-banner,
+  .inventory-header-panel {
+    padding: 7px 10px !important;
+    gap: 6px 8px !important;
+  }
 }

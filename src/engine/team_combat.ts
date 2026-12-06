@@ -71,6 +71,8 @@ import {
   BLOCK_DAMAGE_REDUCTION_PCT,
   CAMPAIGN_ENRAGE_WARN_TURN,
   CAMPAIGN_ENRAGE_TURN,
+  ATB_MAX,
+  computeAtbRate,
   type BlockResolutionResult,
   canDefenderBlock,
   resolveBlockAndPierce,
@@ -1118,6 +1120,7 @@ export class TeamBattleSession {
   private bossRushStaggerActiveUntilRound = 0;
   private campaignEnrageWarned = false;
   private campaignEnrageTriggered = false;
+  private pendingPreActionAtb: { teamA: number[]; teamB: number[] } | null = null;
   public options: Required<Omit<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>> &
     Pick<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>;
   public wandStateA: ActiveWandBattleState | null = null;
@@ -1153,6 +1156,7 @@ export class TeamBattleSession {
       enableCampaignEnrage: options.enableCampaignEnrage ?? false,
       campaignEnrageWarnTurn: options.campaignEnrageWarnTurn ?? CAMPAIGN_ENRAGE_WARN_TURN,
       campaignEnrageTurn: options.campaignEnrageTurn ?? CAMPAIGN_ENRAGE_TURN,
+      turnSystem: options.turnSystem ?? 'atb',
       forcedElementAdvantage: options.forcedElementAdvantage ?? 'actual',
       bossRushMode,
       bossRushMaxRounds,
@@ -1759,46 +1763,131 @@ export class TeamBattleSession {
       return true;
     }
 
-    // จัดเรียงคิวแอ็กชันตาม effective SPD (มากไปน้อย)
-    allLiving.sort((a, b) => {
-      const spdA = getEffectiveStats(a, this.options.enableAbilities).spd;
-      const spdB = getEffectiveStats(b, this.options.enableAbilities).spd;
-      return spdB - spdA;
-    });
-
     this.pendingEndOfRoundTicks.clear();
     activePendingEndOfRoundTicks2v2 = this.pendingEndOfRoundTicks;
 
     try {
-      for (const actor of allLiving) {
-        if (actor.hp <= 0) continue; // ตายระหว่างรอบ ข้ามคิว
-        if (this.isSquadWiped(this.squadA)) {
-          this.pendingEndOfRoundTicks.clear();
-          this.winner = 'B';
-          if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
-          return true;
-        }
-        if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
-          this.pendingEndOfRoundTicks.clear();
-          this.winner = 'A';
-          if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
-          return true;
-        }
+      if (this.options.turnSystem !== 'round') {
+        // ★ Discrete Turn-Based ATB + Virtual Round Clock (1 รอบจำลอง = เวลาเฉลี่ยของ 1 รอบมาตรฐาน) ★
+        const totalRateInit = allLiving.reduce(
+          (sum, f) => sum + computeAtbRate(getEffectiveStats(f, this.options.enableAbilities).spd),
+          0
+        );
+        const avgRate = totalRateInit / Math.max(1, allLiving.length);
+        const roundBudget = ATB_MAX / Math.max(1, avgRate);
+        let elapsedDt = 0;
+        let steps = 0;
 
-        const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
-        this.executeFighterTurn(actor);
-        if (bossRushBoss) {
-          const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
-          if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
-          if (bossRushBoss.hp <= 1000) {
-            bossRushBoss.hp = this.options.bossRushBossHp;
+        while (elapsedDt < roundBudget && steps < 16) {
+          if (this.isSquadWiped(this.squadA)) {
+            this.pendingEndOfRoundTicks.clear();
+            this.winner = 'B';
+            if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+            return true;
           }
-          this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === 'A' && deltaDmg > 0);
-        }
-      }
+          if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+            this.pendingEndOfRoundTicks.clear();
+            this.winner = 'A';
+            if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+            return true;
+          }
 
-      this.flushEndOfRoundStatusTicks();
+          const livingNow = [
+            ...this.getLivingFighters(this.squadA),
+            ...this.getLivingFighters(this.squadB),
+          ];
+          if (!livingNow.length) break;
+
+          let minDt = Infinity;
+          const rateMap = new Map<TeamFighterState, number>();
+          for (const f of livingNow) {
+            const spd = getEffectiveStats(f, this.options.enableAbilities).spd;
+            const rate = computeAtbRate(spd);
+            rateMap.set(f, rate);
+            const dt = Math.max(0, (ATB_MAX - (f.atb ?? 0)) / rate);
+            if (dt < minDt) minDt = dt;
+          }
+          if (!Number.isFinite(minDt)) break;
+
+          for (const f of livingNow) {
+            const rate = rateMap.get(f) ?? computeAtbRate(1);
+            f.atb = (f.atb ?? 0) + rate * minDt;
+          }
+          elapsedDt += minDt;
+
+          // เลือกนักสู้ที่เกจ ATB สูงสุด (ถ้าเท่ากันเลือก SPD สูงกว่า -> ฝั่ง A)
+          livingNow.sort((a, b) => {
+            const diffAtb = (b.atb ?? 0) - (a.atb ?? 0);
+            if (Math.abs(diffAtb) > 0.001) return diffAtb;
+            const diffRate = (rateMap.get(b) ?? 0) - (rateMap.get(a) ?? 0);
+            if (diffRate !== 0) return diffRate;
+            return a.side === 'A' ? -1 : 1;
+          });
+          const actor = livingNow[0];
+          if (!actor || actor.hp <= 0) break;
+
+          this.pendingPreActionAtb = {
+            teamA: this.squadA.fighters.map(x => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+            teamB: this.squadB.fighters.map(x => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+          };
+          actor.atb = Math.max(0, (actor.atb ?? 0) - ATB_MAX);
+
+          const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
+          this.executeFighterTurn(actor);
+          this.pendingPreActionAtb = null;
+          // Per-Actor Status Tick: ลด duration เฉพาะบนเจ้าของเทิร์นหลังจบแอ็กชันของตัวเอง
+          this.flushActorStatusTicks(actor);
+
+          if (bossRushBoss) {
+            const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
+            if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
+            if (bossRushBoss.hp <= 1000) {
+              bossRushBoss.hp = this.options.bossRushBossHp;
+            }
+            this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === 'A' && deltaDmg > 0);
+          }
+
+          steps++;
+        }
+      } else {
+        // โหมดเดิม (Round-based): จัดเรียงคิวแอ็กชันตาม effective SPD (มากไปน้อย)
+        allLiving.sort((a, b) => {
+          const spdA = getEffectiveStats(a, this.options.enableAbilities).spd;
+          const spdB = getEffectiveStats(b, this.options.enableAbilities).spd;
+          return spdB - spdA;
+        });
+
+        for (const actor of allLiving) {
+          if (actor.hp <= 0) continue; // ตายระหว่างรอบ ข้ามคิว
+          if (this.isSquadWiped(this.squadA)) {
+            this.pendingEndOfRoundTicks.clear();
+            this.winner = 'B';
+            if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+            return true;
+          }
+          if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+            this.pendingEndOfRoundTicks.clear();
+            this.winner = 'A';
+            if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+            return true;
+          }
+
+          const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
+          this.executeFighterTurn(actor);
+          if (bossRushBoss) {
+            const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
+            if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
+            if (bossRushBoss.hp <= 1000) {
+              bossRushBoss.hp = this.options.bossRushBossHp;
+            }
+            this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === 'A' && deltaDmg > 0);
+          }
+        }
+
+        this.flushEndOfRoundStatusTicks();
+      }
     } finally {
+      this.pendingPreActionAtb = null;
       activePendingEndOfRoundTicks2v2 = null;
       activeCurrentTurnActor2v2 = null;
       activeCurrentTurnPreEffects2v2 = null;
@@ -5465,6 +5554,27 @@ export class TeamBattleSession {
     }
   }
 
+  /** ลด duration เฉพาะบนเจ้าของเทิร์น (ใช้ในระบบ ATB เพื่อไม่ให้สถานะเพี้ยนเมื่อตัวไวออกถี่กว่าตัวช้า) */
+  private flushActorStatusTicks(f: TeamFighterState) {
+    const preTurnEffects = this.pendingEndOfRoundTicks.get(f);
+    if (!preTurnEffects) return;
+    const effectsToTick: ActiveEffect[] = [];
+    const effectsToKeep: ActiveEffect[] = [];
+    for (const ef of f.effects) {
+      const prevDur = preTurnEffects.get(ef);
+      if (prevDur === undefined || ef.duration > prevDur) {
+        if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+        effectsToKeep.push(ef);
+      } else {
+        effectsToTick.push(ef);
+      }
+    }
+    const ticked = tickFighterEndOfTurnEffects(effectsToTick);
+    f.effects = [...ticked, ...effectsToKeep];
+    if (!hasStatus(f, 'shield') && !hasStatus(f, 'golden_bell_shield')) f.shield = 0;
+    this.pendingEndOfRoundTicks.delete(f);
+  }
+
   /** ลด duration และล้างสถานะที่ผ่านคิวแล้วตอนจบรอบ (End of Round) เพื่อไม่ให้สถานะ 1 เทิร์นหายกลางรอบ */
   private flushEndOfRoundStatusTicks() {
     for (const [f, preTurnEffects] of this.pendingEndOfRoundTicks.entries()) {
@@ -5784,6 +5894,7 @@ export class TeamBattleSession {
           maxSp: f.baseStats.maxSp,
           shield: f.shield,
           gauge: f.gauge,
+          atb: Math.round(f.atb ?? 0),
           effects: cloneCleanEffects(f.effects),
           reviveUsed: f.reviveUsed,
         })),
@@ -5797,6 +5908,16 @@ export class TeamBattleSession {
   }
 
   private recordEvent(ev: TurnEvent) {
+    if (
+      this.pendingPreActionAtb &&
+      (ev.actionType === 'normal' ||
+        ev.actionType === 'skill' ||
+        ev.actionType === 'signature' ||
+        ev.actionType === 'skip')
+    ) {
+      ev.preActionAtb = this.pendingPreActionAtb;
+      this.pendingPreActionAtb = null;
+    }
     if (
       this.lastTargetReasonTag &&
       (ev.actionType === 'normal' || ev.actionType === 'skill' || ev.actionType === 'signature')

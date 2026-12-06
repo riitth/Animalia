@@ -76,6 +76,8 @@ export interface FighterState {
   wandTempShield?: number;
   wandTempShieldTurns?: number;
   gauge: number;
+  /** เกจ ATB (0–1000): เต็ม 1000 = ถึงคิวออกแอ็กชัน (แยกจาก gauge ท่าไม้ตาย) */
+  atb?: number;
   skillSlots: string[];
   signatureName: string;
   signatureEffect: { type: string; value?: number; duration?: number; count?: number; chance?: number; target?: string };
@@ -174,6 +176,16 @@ export interface CombatOptions {
   enableCampaignEnrage?: boolean;
   campaignEnrageWarnTurn?: number;
   campaignEnrageTurn?: number;
+  /** ระบบลำดับเทิร์น: 'atb' (Discrete ATB เกจ 0–1000, ค่าเริ่มต้น) หรือ 'round' (เรียง SPD แบบเดิม) */
+  turnSystem?: 'atb' | 'round';
+}
+
+export const ATB_MAX = 1000;
+export const ATB_SPEED_FLOOR = 60;
+
+/** คำนวณอัตราการเติมเกจ ATB ต่อหน่วยเวลาจำลอง (บีบอัดช่วง SPD ด้วย ATB_SPEED_FLOOR เพื่อไม่ให้ตัวไววนตีฟรีไม่หยุด) */
+export function computeAtbRate(effectiveSpd: number): number {
+  return ATB_SPEED_FLOOR + Math.max(1, Number.isFinite(effectiveSpd) ? effectiveSpd : 1);
 }
 
 export const CAMPAIGN_ENRAGE_WARN_TURN = 25;
@@ -196,6 +208,7 @@ export interface FighterSnapshot {
   maxSp: number;
   shield: number;
   gauge: number;
+  atb?: number;
   effects: ActiveEffect[];
   reviveUsed: boolean;
 }
@@ -242,6 +255,11 @@ export interface TurnEvent {
   elementMult: number;
   appliedEffects: string[];
   message: string;
+  /** ค่าเกจ ATB (0–1000) ของนักสู้ทุกคน ณ วินาทีที่เจ้าของเทิร์นเติมเกจเต็ม 1000 ก่อนเริ่มออกแอ็กชัน (ใช้ให้ UI วิ่งเติมแล้วหยุดรอจังหวะโจมตี) */
+  preActionAtb?: {
+    teamA: number[];
+    teamB: number[];
+  };
   snapshot?: {
     teamA: TeamSnapshot;
     teamB: TeamSnapshot;
@@ -3403,6 +3421,7 @@ export class BattleSession {
   public winner: 'A' | 'B' | 'draw' | null = null;
   private campaignEnrageWarned = false;
   private campaignEnrageTriggered = false;
+  private pendingPreActionAtb: { teamA: number[]; teamB: number[] } | null = null;
 
   constructor(teamAHeroIds: string[], teamBHeroIds: string[], options: CombatOptions = {}) {
     const enableSkillEffects = options.enableSkillEffects ?? true;
@@ -3421,6 +3440,7 @@ export class BattleSession {
       enableCampaignEnrage: options.enableCampaignEnrage ?? false,
       campaignEnrageWarnTurn: options.campaignEnrageWarnTurn ?? CAMPAIGN_ENRAGE_WARN_TURN,
       campaignEnrageTurn: options.campaignEnrageTurn ?? CAMPAIGN_ENRAGE_TURN,
+      turnSystem: options.turnSystem ?? 'atb',
       customSkillsA: options.customSkillsA,
       customSkillsB: options.customSkillsB,
       teamALevels: options.teamALevels,
@@ -3566,6 +3586,7 @@ export class BattleSession {
         maxSp: f.baseStats.maxSp,
         shield: f.shield,
         gauge: f.gauge,
+        atb: Math.round(f.atb ?? 0),
         effects: cloneCleanEffects(f.effects),
         reviveUsed: f.reviveUsed,
       })),
@@ -3578,6 +3599,16 @@ export class BattleSession {
   }
 
   private recordEvent(events: TurnEvent[], ev: TurnEvent) {
+    if (
+      this.pendingPreActionAtb &&
+      (ev.actionType === 'normal' ||
+        ev.actionType === 'skill' ||
+        ev.actionType === 'signature' ||
+        ev.actionType === 'skip')
+    ) {
+      ev.preActionAtb = this.pendingPreActionAtb;
+      this.pendingPreActionAtb = null;
+    }
     ev.snapshot = this.captureSnapshot();
     events.push(ev);
     this.logs.push(ev);
@@ -3892,26 +3923,16 @@ export class BattleSession {
       }
     }
 
-    const fA = this.getActive(this.teamA);
-    const fB = this.getActive(this.teamB);
-    const spdA = getEffectiveStats(fA, this.options.enableAbilities).spd;
-    const spdB = getEffectiveStats(fB, this.options.enableAbilities).spd;
-    const aFirst = spdA === spdB ? Math.random() < 0.5 : spdA > spdB;
-    const order: [TeamState, TeamState][] = aFirst
-      ? [[this.teamA, this.teamB], [this.teamB, this.teamA]]
-      : [[this.teamB, this.teamA], [this.teamA, this.teamB]];
-
-    for (const [attTeam, defTeam] of order) {
-      if (this.winner) break;
+    const runActorTurn = (attTeam: TeamState, defTeam: TeamState) => {
+      if (this.winner) return;
       const att = this.getActive(attTeam);
       const def = this.getActive(defTeam);
-      if (att.hp <= 0 || def.hp <= 0) continue;
+      if (att.hp <= 0 || def.hp <= 0) return;
 
       const statusKilled = this.processStartOfTurnStatuses(attTeam, defTeam, events);
       if (statusKilled) {
         this.checkKoAndBackup(attTeam, events);
-        if (this.winner) break;
-        continue;
+        return;
       }
       // ตรวจสอบไอเท็มถือต่อสู้ (ล้างสถานะ / ฟื้น HP / ฟื้น SP)
       if (attTeam.side === 'A') {
@@ -3940,7 +3961,7 @@ export class BattleSession {
         };
         this.recordEvent(events, ev);
         this.tickEndOfTurnStatuses(att);
-        continue;
+        return;
       }
 
       if (hasStatus(att, 'paralysis')) {
@@ -3964,7 +3985,7 @@ export class BattleSession {
           };
           this.recordEvent(events, ev);
           this.tickEndOfTurnStatuses(att);
-          continue;
+          return;
         }
       }
 
@@ -3991,7 +4012,7 @@ export class BattleSession {
           this.recordEvent(events, ev);
           this.tickEndOfTurnStatuses(att);
           this.checkKoAndBackup(attTeam, events);
-          continue;
+          return;
         } else {
           const confEv: TurnEvent = {
             turn: this.turn,
@@ -4023,6 +4044,65 @@ export class BattleSession {
       this.tickEndOfTurnStatuses(att);
       this.checkKoAndBackup(defTeam, events);
       if (!this.winner) this.checkKoAndBackup(attTeam, events);
+    };
+
+    const fAInit = this.getActive(this.teamA);
+    const fBInit = this.getActive(this.teamB);
+    const spdAInit = getEffectiveStats(fAInit, this.options.enableAbilities).spd;
+    const spdBInit = getEffectiveStats(fBInit, this.options.enableAbilities).spd;
+
+    if (this.options.turnSystem !== 'round') {
+      const avgRate = (computeAtbRate(spdAInit) + computeAtbRate(spdBInit)) / 2;
+      const roundBudget = ATB_MAX / Math.max(1, avgRate);
+      let elapsedDt = 0;
+      let steps = 0;
+
+      while (!this.winner && elapsedDt < roundBudget && steps < 4) {
+        const fA = this.getActive(this.teamA);
+        const fB = this.getActive(this.teamB);
+        if (fA.hp <= 0 || fB.hp <= 0) break;
+
+        const rateA = computeAtbRate(getEffectiveStats(fA, this.options.enableAbilities).spd);
+        const rateB = computeAtbRate(getEffectiveStats(fB, this.options.enableAbilities).spd);
+        const dtA = Math.max(0, (ATB_MAX - (fA.atb ?? 0)) / rateA);
+        const dtB = Math.max(0, (ATB_MAX - (fB.atb ?? 0)) / rateB);
+        const minDt = Math.min(dtA, dtB);
+
+        fA.atb = (fA.atb ?? 0) + rateA * minDt;
+        fB.atb = (fB.atb ?? 0) + rateB * minDt;
+        elapsedDt += minDt;
+
+        const aReady = (fA.atb ?? 0) >= (fB.atb ?? 0) - 0.001;
+        const bReady = (fB.atb ?? 0) >= (fA.atb ?? 0) - 0.001;
+        const pickA = aReady && bReady
+          ? (rateA === rateB ? Math.random() < 0.5 : rateA > rateB)
+          : aReady;
+
+        this.pendingPreActionAtb = {
+          teamA: this.teamA.fighters.map(x => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+          teamB: this.teamB.fighters.map(x => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+        };
+
+        if (pickA) {
+          fA.atb = Math.max(0, (fA.atb ?? 0) - ATB_MAX);
+          runActorTurn(this.teamA, this.teamB);
+        } else {
+          fB.atb = Math.max(0, (fB.atb ?? 0) - ATB_MAX);
+          runActorTurn(this.teamB, this.teamA);
+        }
+        this.pendingPreActionAtb = null;
+        steps++;
+      }
+    } else {
+      const aFirst = spdAInit === spdBInit ? Math.random() < 0.5 : spdAInit > spdBInit;
+      const order: [TeamState, TeamState][] = aFirst
+        ? [[this.teamA, this.teamB], [this.teamB, this.teamA]]
+        : [[this.teamB, this.teamA], [this.teamA, this.teamB]];
+
+      for (const [attTeam, defTeam] of order) {
+        if (this.winner) break;
+        runActorTurn(attTeam, defTeam);
+      }
     }
 
     if (!this.winner && this.turn >= this.options.maxTurns) {

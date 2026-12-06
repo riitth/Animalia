@@ -6071,3 +6071,39 @@
     - เพิ่มการจับข้อความป้องกัน/ลดดาเมจ/เกราะของฝ่ายป้องกัน (`ลดดาเมจ`, `กางเกราะพลังงาน`, `Energy Coat`, `ดูดซับ SP`, `ดูดซับปราณ`, `แปลงดาเมจ`, `เกราะ +`, `ลดคริ`) ให้แสดงเป็นป้ายเกราะ/บัพ (`float-shield` / `float-status-buff`) แทนป้ายดีบัพสีแดง `⚠️`
 - **การตรวจสอบ:**
   - ตรวจซ้ำด้วยสคริปต์ Audit เหลือเฉพาะข้อความดีบัพจริง (ทำลายเกราะ, ลด DEF, ตัด SP) ที่เป็นป้ายสีแดง และ `npm run typecheck` + `npm run build` ผ่านสมบูรณ์ (Exit code 0)
+
+
+---
+## [Backup #176] นำระบบ ATB เกจเข้าสู่ระบบต่อสู้ (แนวทางที่ 1 — เฟส 1: Discrete ATB + Virtual Round Clock + หยุดเกจระหว่างโจมตี)
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/ui/battle_view.ts`
+  - `Animalia/src/main.ts`
+  - `Animalia/src/styles/cozy-phase4.css`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  1. **Discrete Turn-Based ATB Core (`combat.ts`, `team_combat.ts`):**
+     - เพิ่มค่าคงที่ `ATB_MAX = 1000`, `ATB_SPEED_FLOOR = 60` และ `computeAtbRate(effectiveSpd)` แยกฟิลด์ `atb` (0–1000) ออกจาก `gauge` (เกจท่าไม้ตาย) อย่างเด็ดขาด พร้อม option `turnSystem: 'atb' | 'round'` (ค่าเริ่มต้น `'atb'`)
+     - ใช้ **Virtual Round Clock** (`roundBudget = 1000 / avgAtbRate`) เพื่อให้ระบบนับรอบของ Boss Rush (10 รอบ), Campaign Enrage (25/30), PvP Fever (รอบ 12+) และไม้กายสิทธิ์ยังคงสมดุลตรงตามจังหวะเดิม
+     - ใช้ **Per-Actor Status Tick** (`flushActorStatusTicks(actor)` ใน `team_combat.ts` และ `tickEndOfTurnStatuses(att)` ใน `combat.ts`) ลด `duration` เฉพาะบนเจ้าของเทิร์นเมื่อจบแอ็กชันของตัวเอง ไม่ให้สถานะ 1 เทิร์นหายกลางรอบหรือเพี้ยน
+     - แนบ `preActionAtb` ลงใน `TurnEvent` เพื่อบันทึกค่าเกจ ณ วินาทีที่เจ้าของเทิร์นเติมเต็ม 1000 ก่อนเริ่มออกท่า
+  2. **UI หลอดเกจ ATB + คิวเทิร์นพยากรณ์ล่วงหน้า + หยุดเกจระหว่างโจมตี (`battle_view.ts`, `main.ts`, `cozy-phase4.css`):**
+     - เพิ่มหลอดเกจ ATB สีเหลืองทอง (`.unit-overhead-atb-bar` / `.overhead-atb-fill`) ใต้หลอด SP บนตัวละครทุกตัว
+     - อัปเกรด `computeTurnOrderTimeline()` ให้จำลองคิวล่วงหน้าจากค่า `atb` ปัจจุบัน + `effectiveSpd` จริง
+     - เพิ่ม `animateTurnEventWithAtbPause()` ใน `main.ts`: วิ่งเติมเกจ ATB ถึง `preActionAtb` (100%) → **หยุดเกจค้างไว้ (`is-atb-paused`) ตลอดจังหวะที่ตัวละครกำลังออกท่าโจมตีจนจบ** → รีเซ็ตเกจผู้โจมตีและเริ่มนับเวลาเกจต่อ
+- **การตรวจสอบ:**
+  - ชุดทดสอบ ATB 4 กรณี (1v1 ATB, 2v2 Per-Actor Stun 1T, Boss Rush Virtual Round Clock, Turn Queue Forecast) + `npm run test:boss-rush` + `npm run typecheck` + `npm run build` ผ่านสมบูรณ์
+
+
+---
+## [Backup #177] แก้ไขบั๊กหลอด ATB ในโหมด 1v1 ถูกตัวสำรองทับเป็น 0% และเพิ่มการแสดงความคืบหน้าเกจ ATB ให้ชัดเจนทั้งบนตัวละครและแถบคิวเทิร์น
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/main.ts`
+  - `Animalia/src/ui/battle_view.ts`
+  - `Animalia/src/styles/cozy-phase4.css`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  - แก้บั๊กใน `syncArenaAtbBarsFromValues()` (`main.ts`): ในโหมด `1v1_tag` ตัวสำรอง (`idx !== teamSnap.activeIndex`) เดิม fallback ไปเขียนทับ `#box-unit-A/B` ของตัวหลักด้วย `0%` → เปลี่ยนเป็นอัปเดตเฉพาะตัวหลักที่ยืนอยู่ในสนามเท่านั้น
+  - ปรับจังหวะเติมเกจ ATB ใน `animateTurnEventWithAtbPause()` เป็น `460ms / speedDiv` พร้อม force reflow และซิงค์ `transitionDuration` ให้เห็นหลอด ATB วิ่งแข่งกันตามค่า SPD อย่างชัดเจน ก่อนหยุดเกจค้าง (`is-atb-paused`) ตลอดจังหวะโจมตี และรีเซ็ตหลังโจมตีเสร็จ
+  - เพิ่มความหนาและแสงเรืองของ `.unit-overhead-atb-bar` (`5px`) และเพิ่มหลอด ATB ขนาดย่อ (`.t-badge-atb-mini-bar` / `.t-badge-atb-fill`) บนการ์ดคิวเทิร์นทุกใบพร้อมซิงค์แบบเรียลไทม์
+- **การตรวจสอบ:**
+  - ชุดทดสอบ ATB 4 กรณี + `npm run test:boss-rush` + `npm run typecheck` + `npm run build` ผ่านสมบูรณ์

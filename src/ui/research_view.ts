@@ -198,6 +198,9 @@ function renderTargetPickerModalHtml(now: Date): string {
           .map((t) => {
             const el = ELEMENT_MAP.get(t.hero.element);
             const isSel = selectedTargetHeroId === t.hero.id;
+            const inActiveRebirth =
+              activeMenuTab === 'rebirth' &&
+              researchManager.isHeroInActiveRebirthResearch(t.hero.id, now);
             let subInfo = '';
             if (activeMenuTab === 'species') {
               subInfo = `📖 วิจัย Lv.${t.speciesLv}/${t.speciesMaxLv} • ${t.owned ? 'ครอบครอง' : 'เคยพบ'}${t.hasClaimable ? ' • 🎁 รอรับ' : ''}`;
@@ -208,6 +211,12 @@ function renderTargetPickerModalHtml(now: Date): string {
             } else if (activeMenuTab === 'expedition') {
               const expLv = saveManager.getHeroExpeditionLevel(t.hero.id);
               subInfo = `🧭 สำรวจ Lv.${expLv}/5 • โบนัส +${expLv * 5}%`;
+            } else if (activeMenuTab === 'rebirth') {
+              const rbCount = saveManager.getHeroRebirthCount(t.hero.id);
+              const heroStars = saveManager.getData().ownedHeroes[t.hero.id]?.stars || 1;
+              subInfo = inActiveRebirth
+                ? '🔒 กำลังวิจัยกำเนิดใหม่อยู่แล้ว'
+                : `🔥 จุติ ✦${rbCount}/${MAX_HERO_REBIRTH} • ★${heroStars}`;
             } else {
               const abLv = saveManager.getHeroAbilityLevel(t.hero.id);
               subInfo = `⚡ ศักยภาพ Lv.${abLv}/5 (+${abLv * 6}%)`;
@@ -215,16 +224,17 @@ function renderTargetPickerModalHtml(now: Date): string {
             return `
               <button
                 type="button"
-                class="res-modal-pet-card${isSel ? ' is-picked' : ''}"
+                class="res-modal-pet-card${isSel ? ' is-picked' : ''}${inActiveRebirth ? ' is-busy' : ''}"
                 data-res-pick-target="${t.hero.id}"
+                ${inActiveRebirth ? 'disabled title="สัตว์เลี้ยงตัวนี้กำลังวิจัยการกำเนิดใหม่อยู่แล้ว"' : ''}
               >
                 <span class="res-modal-pet-av">${renderPetAvatar(t.hero.id, 'res-modal-pet-img')}</span>
                 <span class="res-modal-pet-info">
                   <strong>${escapeHtml(t.hero.name)}</strong>
                   <span class="res-modal-pet-meta">${el?.icon || ''} ${t.hero.rarity} • Lv.${t.level}</span>
-                  <span class="res-modal-pet-state is-match">${subInfo}</span>
+                  <span class="res-modal-pet-state ${inActiveRebirth ? 'is-busy' : 'is-match'}">${subInfo}</span>
                 </span>
-                <span class="res-modal-pet-mark">${isSel ? '✓' : '+'}</span>
+                <span class="res-modal-pet-mark">${inActiveRebirth ? '🔒' : isSel ? '✓' : '+'}</span>
               </button>
             `;
           })
@@ -548,7 +558,7 @@ function renderUpgradeTrackDetailHtml(
           <span class="rcb-tag">ปัจจุบัน • Lv.${heroLv}/${curRebirth >= MAX_HERO_REBIRTH ? 100 : MAX_HERO_LEVEL} • ★${heroStars}</span>
           <div class="rcb-main">🔥 ขั้นจุติ ${curBadge} / ✦${MAX_HERO_REBIRTH}</div>
           ${nextTier ? `<div class="rcb-sub">เงื่อนไขขั้น ✦${nextTier.targetRebirth}: <strong>Lv.${MAX_HERO_LEVEL} + ★${reqStars}</strong></div>` : '<div class="rcb-sub is-up">🌟 ปลดเพดานเลเวลสูงสุด Lv.100 แล้ว!</div>'}
-          ${nextTier && (heroLv < MAX_HERO_LEVEL || heroStars < reqStars) ? `<div class="rcb-warn">🔒 ${odds.blockedReason}</div>` : nextTier ? '<div class="rcb-sub is-up">✓ ผ่านเงื่อนไขเลเวลและดาวแล้ว</div>' : ''}
+          ${nextTier && !odds.canStart && odds.blockedReason ? `<div class="rcb-warn">🔒 ${odds.blockedReason}</div>` : nextTier ? '<div class="rcb-sub is-up">✓ ผ่านเงื่อนไขเลเวลและดาวแล้ว</div>' : ''}
         </div>
         <div class="rcb-arrow">➜</div>
         <div class="rcb-side is-next">

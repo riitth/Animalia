@@ -1,4 +1,5 @@
 import {
+  ATB_MAX,
   BattleSession,
   MAX_SKILLS_PER_BRANCH,
   computeHeroStats,
@@ -3875,6 +3876,16 @@ function updateUnitOverheadDom(side: 'A' | 'B', fighter: FighterSnapshot, skipOv
   if (spBar) {
     spBar.title = `SP: ${Math.round(fighter.sp)}/${Math.round(fighter.maxSp)}`;
   }
+  const atbPct = Math.max(0, Math.min(100, Math.round(((fighter.atb ?? 0) / ATB_MAX) * 100)));
+  const atbFill = box.querySelector<HTMLElement>('.overhead-atb-fill');
+  if (atbFill) {
+    atbFill.style.width = `${atbPct}%`;
+    atbFill.classList.toggle('is-atb-full', atbPct >= 100);
+  }
+  const atbBar = box.querySelector<HTMLElement>('.unit-overhead-atb-bar');
+  if (atbBar) {
+    atbBar.title = `ATB: ${atbPct}%`;
+  }
   const hpVal = box.querySelector<HTMLElement>('.hp-val');
   if (hpVal) {
     hpVal.textContent = fighter.maxHp >= 99_999_999 ? '∞' : `${clampDisplayHp(fighter.hp)}`;
@@ -4178,6 +4189,82 @@ function applySnapshotBarsToDOM(snap: { teamA: TeamSnapshot; teamB: TeamSnapshot
 
 function getBattleSpeedDiv(): number {
   return state.speed === 3 ? 2.5 : state.speed === 2 ? 1.6 : 1;
+}
+
+function syncArenaAtbBarsFromValues(
+  atbData: { teamA: number[]; teamB: number[] },
+  snap?: TurnEvent['snapshot'],
+  transitionMs = 0
+) {
+  if (!snap) return;
+  const applySide = (side: 'A' | 'B', teamSnap: TeamSnapshot, vals: number[]) => {
+    teamSnap.fighters.forEach((f, idx) => {
+      // ในโหมด 1v1 ห้ามให้ตัวสำรอง (ที่ไม่ได้ยืนในสนาม) ไปเขียนทับหลอด ATB ของตัวหลัก
+      if (state.mode === '1v1_tag' && idx !== teamSnap.activeIndex) return;
+      const box =
+        getArenaFighterBox(side, f.id, snap) ||
+        (state.mode === '1v1_tag' && idx === teamSnap.activeIndex
+          ? document.getElementById(`box-unit-${side}`)
+          : null);
+      const pct = f.hp <= 0 ? 0 : Math.max(0, Math.min(100, Math.round(((vals[idx] ?? 0) / ATB_MAX) * 100)));
+      if (box) {
+        const atbFill = box.querySelector<HTMLElement>('.overhead-atb-fill');
+        if (atbFill) {
+          atbFill.style.transitionDuration = transitionMs > 0 ? `${transitionMs}ms` : '0ms';
+          atbFill.style.width = `${pct}%`;
+          atbFill.classList.toggle('is-atb-full', pct >= 100);
+        }
+        const atbBar = box.querySelector<HTMLElement>('.unit-overhead-atb-bar');
+        if (atbBar) atbBar.title = `ATB: ${pct}%`;
+      }
+      // ซิงค์หลอด ATB ขนาดย่อบนแถบคิวเทิร์น (Turn Order Timeline) ไปพร้อมกัน
+      document
+        .querySelectorAll<HTMLElement>(`.timeline-fighter-badge[data-fighter-id="${f.id}"][data-side="${side}"] .t-badge-atb-fill`)
+        .forEach(el => {
+          el.style.transitionDuration = transitionMs > 0 ? `${transitionMs}ms` : '0ms';
+          el.style.width = `${pct}%`;
+        });
+    });
+  };
+  applySide('A', snap.teamA, atbData.teamA);
+  applySide('B', snap.teamB, atbData.teamB);
+}
+
+/**
+ * ช่วงเติมเกจ ATB ก่อนโจมตี -> หยุดเกจค้างไว้ระหว่างอนิเมชันโจมตี -> รีเซ็ตเกจผู้โจมตีและนับต่อหลังโจมตีเสร็จ
+ */
+async function animateTurnEventWithAtbPause(ev: TurnEvent) {
+  const stage = document.getElementById('arena-stage');
+  const speedDiv = getBattleSpeedDiv();
+  if (ev.preActionAtb && ev.snapshot) {
+    const fillMs = Math.max(140, Math.round(460 / speedDiv));
+    stage?.classList.remove('is-atb-paused');
+    stage?.classList.add('is-atb-charging');
+    // Force reflow เพื่อให้เบราว์เซอร์เริ่มวิ่งแอนิเมชันจากค่า ATB ก่อนหน้าอย่างนุ่มนวล
+    if (stage) void stage.offsetWidth;
+    syncArenaAtbBarsFromValues(ev.preActionAtb, ev.snapshot, fillMs);
+    await delay(fillMs + Math.round(40 / speedDiv));
+    // หยุดเกจ ATB ทุกตัวค้างไว้ตลอดจังหวะที่ตัวละครกำลังออกท่าโจมตี
+    stage?.classList.remove('is-atb-charging');
+    stage?.classList.add('is-atb-paused');
+  }
+  try {
+    await animateTurnEvent(ev);
+  } finally {
+    // หลังโจมตีเสร็จสมบูรณ์ อัปเดตค่า ATB หลังใช้เทิร์น (รีเซ็ตตัวที่เพิ่งโจมตี) แล้วพร้อมนับต่อ
+    if (ev.snapshot) {
+      syncArenaAtbBarsFromValues(
+        {
+          teamA: ev.snapshot.teamA.fighters.map(f => f.atb ?? 0),
+          teamB: ev.snapshot.teamB.fighters.map(f => f.atb ?? 0),
+        },
+        ev.snapshot,
+        0
+      );
+    }
+    stage?.classList.remove('is-atb-paused');
+    stage?.classList.remove('is-atb-charging');
+  }
 }
 
 async function animateTurnEvent(ev: TurnEvent) {
@@ -5525,7 +5612,7 @@ async function executeAndAnimate2v2Round() {
       isAnimatingTurn = false;
       return;
     }
-    await animateTurnEvent(ev);
+    await animateTurnEventWithAtbPause(ev);
   }
 
   if (epoch !== activeBattleEpoch || state.screen !== 'battle' || !teamSession) {
@@ -5602,7 +5689,7 @@ async function executeAndAnimateSingleTurn() {
       isAnimatingTurn = false;
       return;
     }
-    await animateTurnEvent(ev);
+    await animateTurnEventWithAtbPause(ev);
   }
 
   if (epoch !== activeBattleEpoch || state.screen !== 'battle' || !session) {
