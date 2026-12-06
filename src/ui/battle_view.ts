@@ -89,6 +89,7 @@ export interface BattleFighterViewData {
   isBackup?: boolean; // Is backup fighter (for 1v1 tag relay)
   isStageBoss?: boolean; // True for Chapter Bosses (1-10..10-10) & Boss Rush Titans
   side: CombatSide;
+  slotIndex?: number;
   pos?: GridCoord;
   roleAffinityActive?: boolean;
   roleAffinityDesc?: string;
@@ -104,6 +105,7 @@ export interface BattleTimelineItem {
   element: string;
   role: string;
   side: CombatSide;
+  slotIndex?: number;
   effectiveSpd: number;
   baseSpd?: number;
   spdDelta?: number;
@@ -442,12 +444,12 @@ export function adapt1v1BattleData(
 
   const party: BattleFighterViewData[] = teamA.fighters.map((f, idx) => {
     const isActive = idx === activeIndexA;
-    return mapFighter(f, isActive, !isActive, 'A', snapA?.fighters[idx]);
+    return { ...mapFighter(f, isActive, !isActive, 'A', snapA?.fighters[idx]), slotIndex: idx };
   });
 
   const enemies: BattleFighterViewData[] = teamB.fighters.map((f, idx) => {
     const isActive = idx === activeIndexB;
-    return mapFighter(f, isActive, !isActive, 'B', snapB?.fighters[idx]);
+    return { ...mapFighter(f, isActive, !isActive, 'B', snapB?.fighters[idx]), slotIndex: idx };
   });
 
   return { party, enemies };
@@ -511,8 +513,8 @@ export function adapt2v2BattleData(
     };
   };
 
-  const party = ts.squadA.fighters.map((f, idx) => mapTeamFighter(f, 'A', snap?.teamA.fighters[idx]));
-  const enemies = ts.squadB.fighters.map((f, idx) => mapTeamFighter(f, 'B', snap?.teamB.fighters[idx]));
+  const party = ts.squadA.fighters.map((f, idx) => ({ ...mapTeamFighter(f, 'A', snap?.teamA.fighters[idx]), slotIndex: idx }));
+  const enemies = ts.squadB.fighters.map((f, idx) => ({ ...mapTeamFighter(f, 'B', snap?.teamB.fighters[idx]), slotIndex: idx }));
 
   return { party, enemies };
 }
@@ -733,6 +735,7 @@ export function computeTurnOrderTimeline(
       element: f.element,
       role: f.role,
       side: f.side,
+      slotIndex: f.slotIndex,
       effectiveSpd: f.effectiveSpd,
       baseSpd: f.baseSpd,
       spdDelta: f.spdDelta ?? 0,
@@ -945,6 +948,7 @@ export function renderTurnOrderTimelineHtml(
           class="timeline-fighter-badge ${sideClass} ${isActive ? 'active-turn' : ''} ${item.isKo ? 'is-ko' : ''} ${spdModClass}"
           data-fighter-id="${item.id}"
           data-side="${item.side}"
+          ${item.slotIndex !== undefined ? `data-slot="${item.slotIndex}"` : ''}
           role="button"
           tabindex="0"
           title="${item.name} (${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) • ATB ${item.atbPct ?? 0}% • SPD ${item.effectiveSpd}${isAtSpdCap ? ' MAX' : ''}${spdDeltaTag} (${chargeSecLabel}/เกจเต็ม) • HP ${item.hpPct}%"
@@ -2215,6 +2219,7 @@ export function renderArenaUnitHtml(
     isStageBoss?: boolean;
     isBossRushTitan?: boolean;
     gridRow?: GridRow;
+    slotIndex?: number;
   } = {}
 ): string {
   const avatar = getFighterAvatarEmoji(f.id, f.element);
@@ -2246,12 +2251,20 @@ export function renderArenaUnitHtml(
   const statusVisuals = resolvePersistentStatusVisuals(f.effects, f.isKo);
   const unitLv = Math.max(1, Math.round(f.level || 1));
 
+  const resolvedSlot = opts.slotIndex ?? f.slotIndex;
+  const boxIdAttr = opts.isBackup
+    ? `box-unit-${f.side}-backup`
+    : opts.slotIndex !== undefined
+    ? `box-unit-${f.side}-${opts.slotIndex}`
+    : `box-unit-${f.side}`;
+
   return `
     <div 
       class="arena-unit-box ${sideClass} ${spriteClass} ${activeTurnClass} ${backupClass} ${koClass} ${compactClass} ${stageBossClass} ${titanClass} ${enragedClass} unit-size-${(f.size || 'M').toLowerCase()}"
-      id="${opts.isBackup ? `box-unit-${f.side}-backup` : `box-unit-${f.side}`}"
+      id="${boxIdAttr}"
       data-fighter-id="${f.id}"
       data-side="${f.side}"
+      ${resolvedSlot !== undefined ? `data-slot="${resolvedSlot}"` : ''}
       data-size="${f.size || 'M'}"
       data-status-body="${statusVisuals.bodyStatus || ''}"
       role="button"
@@ -2584,6 +2597,7 @@ export function render2v2GridArenaHtml(
                   isCompact: false,
                   isBossRushTitan: isBossRush && side === 'B',
                   gridRow: row,
+                  slotIndex: origIdx,
                 })}
               </div>
             `;

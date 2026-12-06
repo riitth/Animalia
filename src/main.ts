@@ -3352,7 +3352,10 @@ function scheduleNextTick2v2() {
     return;
   }
 
-  const intervalMs = state.speed === 3 ? 120 : state.speed === 2 ? 250 : 400;
+  const isAtbMode = teamSession.options.turnSystem !== 'round';
+  const intervalMs = isAtbMode
+    ? (state.speed === 3 ? 25 : state.speed === 2 ? 40 : 60)
+    : (state.speed === 3 ? 120 : state.speed === 2 ? 250 : 400);
   autoPlayTimer = window.setTimeout(() => {
     void executeAndAnimate2v2Round();
   }, intervalMs);
@@ -3714,14 +3717,26 @@ function delay(ms: number): Promise<void> {
 /**
  * ฟังก์ชันช่วยค้นหา Unit Box ของนักสู้ในสนาม รองรับทั้ง 1v1 และ 2v2 Grid อย่างแม่นยำ
  */
-function getArenaFighterBox(side: 'A' | 'B', nameOrId?: string, snapshot?: { teamA: TeamSnapshot; teamB: TeamSnapshot }): HTMLElement | null {
+function getArenaFighterBox(
+  side: 'A' | 'B',
+  nameOrId?: string,
+  snapshot?: { teamA: TeamSnapshot; teamB: TeamSnapshot },
+  slotIndex?: number
+): HTMLElement | null {
+  const sideClass = side === 'A' ? 'side-player' : 'side-enemy';
+  if (slotIndex !== undefined) {
+    const slotBox =
+      document.querySelector<HTMLElement>(`.arena-unit-box.${sideClass}[data-slot="${slotIndex}"]`) ||
+      document.querySelector<HTMLElement>(`.tactical-grid-cell[data-slot="${slotIndex}"] .arena-unit-box.${sideClass}`);
+    if (slotBox) return slotBox;
+  }
+
   const candidates = nameOrId
     ? [nameOrId.trim(), ...nameOrId.split(',').map(s => s.trim()).filter(Boolean)]
     : [];
 
   for (const cand of candidates) {
     // 1. ลองค้นหาด้วย data-fighter-id ตรงตัวในฝั่งที่ระบุก่อน
-    const sideClass = side === 'A' ? 'side-player' : 'side-enemy';
     const directSideBox = document.querySelector<HTMLElement>(`.arena-unit-box.${sideClass}[data-fighter-id="${cand}"]`);
     if (directSideBox) return directSideBox;
 
@@ -3809,7 +3824,8 @@ function getFighterElement(side: 'A' | 'B', nameOrId?: string, snapshot?: { team
 function highlightActiveFighterInArena(
   side: 'A' | 'B',
   nameOrId?: string,
-  snapshot?: { teamA: TeamSnapshot; teamB: TeamSnapshot }
+  snapshot?: { teamA: TeamSnapshot; teamB: TeamSnapshot },
+  slotIndex?: number
 ) {
   // 1. นำคลาส active-turn ออกจากทุก Unit Box ในสนาม
   document.querySelectorAll<HTMLElement>('.arena-unit-box').forEach(box => {
@@ -3817,7 +3833,7 @@ function highlightActiveFighterInArena(
   });
 
   // 2. ใส่คลาส active-turn ให้กล่องนักสู้ที่กำลังออกแอ็กชัน
-  const activeBox = getArenaFighterBox(side, nameOrId, snapshot);
+  const activeBox = getArenaFighterBox(side, nameOrId, snapshot, slotIndex);
   if (activeBox) {
     activeBox.classList.add('active-turn');
   }
@@ -3827,26 +3843,37 @@ function highlightActiveFighterInArena(
   if (!activeFighterId && snapshot) {
     const team = side === 'A' ? snapshot.teamA : snapshot.teamB;
     const f =
+      (slotIndex !== undefined ? team?.fighters?.[slotIndex] : undefined) ||
       team?.fighters?.find(x => x.id === nameOrId || x.name === nameOrId) ||
       team?.fighters?.[team.activeIndex];
     if (f) activeFighterId = f.id;
   }
   currentActiveFighterId = activeFighterId || null;
 
-  // 4. ไฮไลต์ป้ายใน Turn Order Timeline Ribbon ให้สอดคล้องกัน
+  // 4. ไฮไลต์ป้ายใน Turn Order Timeline Ribbon ให้สอดคล้องกัน (แยกตาม slot เมื่อมีตัวซ้ำ)
   document.querySelectorAll<HTMLElement>('.timeline-fighter-badge').forEach(badge => {
     const badgeFid = badge.getAttribute('data-fighter-id');
     const badgeSide = badge.getAttribute('data-side');
+    const badgeSlot = badge.getAttribute('data-slot');
     const isThisFighter =
       badgeSide === side &&
-      ((activeFighterId && badgeFid === activeFighterId) ||
-        (!activeFighterId && badgeSide === side));
+      (slotIndex !== undefined && badgeSlot !== null
+        ? badgeSlot === String(slotIndex)
+        : (activeFighterId && badgeFid === activeFighterId) ||
+          (!activeFighterId && badgeSide === side));
     badge.classList.toggle('active-turn', Boolean(isThisFighter));
   });
 }
 
-function updateUnitOverheadDom(side: 'A' | 'B', fighter: FighterSnapshot, skipOverheadEffects = false) {
-  const box = getArenaFighterBox(side, fighter.id, currentSnap || undefined) || document.getElementById(`box-unit-${side}`);
+function updateUnitOverheadDom(
+  side: 'A' | 'B',
+  fighter: FighterSnapshot,
+  skipOverheadEffects = false,
+  slotIndex?: number
+) {
+  const box =
+    getArenaFighterBox(side, fighter.id, currentSnap || undefined, slotIndex) ||
+    document.getElementById(`box-unit-${side}`);
   if (!box) return;
 
   const hpPct = Math.max(0, Math.min(100, Math.round((fighter.hp / Math.max(1, fighter.maxHp)) * 100)));
@@ -4161,15 +4188,15 @@ function updateBottomHudBarsDom(snap: { teamA: TeamSnapshot; teamB: TeamSnapshot
 }
 
 function applySnapshotBarsToDOM(snap: { teamA: TeamSnapshot; teamB: TeamSnapshot }, skipOverheadEffects = false) {
-  // 1. อัปเดตแถบค่าพลังเหนือหัวในสนามประลอง (Area 3)
+  // 1. อัปเดตแถบค่าพลังเหนือหัวในสนามประลอง (Area 3) โดยอ้างอิงตาม slot ในโหมด 2v2/3v3 เพื่อไม่ให้ตัวซ้ำชนิดกันชนกัน
   if (state.mode === '2v2_grid') {
-    for (const f of snap.teamA.fighters) updateUnitOverheadDom('A', f, skipOverheadEffects);
-    for (const f of snap.teamB.fighters) updateUnitOverheadDom('B', f, skipOverheadEffects);
+    snap.teamA.fighters.forEach((f, idx) => updateUnitOverheadDom('A', f, skipOverheadEffects, idx));
+    snap.teamB.fighters.forEach((f, idx) => updateUnitOverheadDom('B', f, skipOverheadEffects, idx));
   } else {
     const fA = snap.teamA.fighters[snap.teamA.activeIndex];
     const fB = snap.teamB.fighters[snap.teamB.activeIndex];
-    if (fA) updateUnitOverheadDom('A', fA, skipOverheadEffects);
-    if (fB) updateUnitOverheadDom('B', fB, skipOverheadEffects);
+    if (fA) updateUnitOverheadDom('A', fA, skipOverheadEffects, snap.teamA.activeIndex);
+    if (fB) updateUnitOverheadDom('B', fB, skipOverheadEffects, snap.teamB.activeIndex);
   }
 
   // 2. อัปเดตแถบค่าพลังในแผงปาร์ตี้ (Area 2)
@@ -4205,8 +4232,11 @@ function syncArenaAtbBarsFromValues(
     teamSnap.fighters.forEach((f, idx) => {
       // ในโหมด 1v1 ห้ามให้ตัวสำรอง (ที่ไม่ได้ยืนในสนาม) ไปเขียนทับหลอด ATB ของตัวหลัก
       if (state.mode === '1v1_tag' && idx !== teamSnap.activeIndex) return;
+      const sideClass = side === 'A' ? 'side-player' : 'side-enemy';
       const box =
-        getArenaFighterBox(side, f.id, snap) ||
+        document.querySelector<HTMLElement>(`.arena-unit-box.${sideClass}[data-slot="${idx}"]`) ||
+        document.querySelector<HTMLElement>(`.tactical-grid-cell[data-slot="${idx}"] .arena-unit-box.${sideClass}`) ||
+        getArenaFighterBox(side, f.id, snap, idx) ||
         (state.mode === '1v1_tag' && idx === teamSnap.activeIndex
           ? document.getElementById(`box-unit-${side}`)
           : null);
@@ -4224,13 +4254,20 @@ function syncArenaAtbBarsFromValues(
         const atbBar = box.querySelector<HTMLElement>('.unit-overhead-atb-bar');
         if (atbBar) atbBar.title = `ATB: ${pctRounded}%`;
       }
-      // ซิงค์หลอด ATB ขนาดย่อบนแถบคิวเทิร์น (Turn Order Timeline) ไปพร้อมกัน
-      document
-        .querySelectorAll<HTMLElement>(`.timeline-fighter-badge[data-fighter-id="${f.id}"][data-side="${side}"] .t-badge-atb-fill`)
-        .forEach(el => {
-          el.style.transitionDuration = transitionMs > 0 ? `${transitionMs}ms` : '0ms';
-          el.style.width = widthCss;
-        });
+      // ซิงค์หลอด ATB ขนาดย่อบนแถบคิวเทิร์น (Turn Order Timeline) โดยอ้างอิงตาม slot เป็นหลัก
+      const slotTimelineFills = document.querySelectorAll<HTMLElement>(
+        `.timeline-fighter-badge[data-side="${side}"][data-slot="${idx}"] .t-badge-atb-fill`
+      );
+      const timelineFills =
+        slotTimelineFills.length > 0
+          ? slotTimelineFills
+          : document.querySelectorAll<HTMLElement>(
+              `.timeline-fighter-badge[data-fighter-id="${f.id}"][data-side="${side}"] .t-badge-atb-fill`
+            );
+      timelineFills.forEach(el => {
+        el.style.transitionDuration = transitionMs > 0 ? `${transitionMs}ms` : '0ms';
+        el.style.width = widthCss;
+      });
     });
   };
   applySide('A', snap.teamA, atbData.teamA);
@@ -4347,9 +4384,9 @@ async function animateTurnEvent(ev: TurnEvent) {
   const defSide = attSide === 'A' ? 'B' : 'A';
 
   // ★ Phase 0: ไฮไลต์ตัวละครเจ้าของเทิร์นทันที (Active Turn Golden Beacon) ★
-  highlightActiveFighterInArena(attSide, ev.actorName, ev.snapshot);
+  highlightActiveFighterInArena(attSide, ev.actorName, ev.snapshot, ev.actorSlot);
 
-  const attBox = getArenaFighterBox(attSide, ev.actorName, ev.snapshot);
+  const attBox = getArenaFighterBox(attSide, ev.actorName, ev.snapshot, ev.actorSlot);
   const defBoxes = getArenaTargetBoxes(defSide, ev.targetName, ev.targetHits, ev.snapshot);
   const defBox = defBoxes[0] ?? null;
   const stage = document.getElementById('arena-stage');
@@ -5400,8 +5437,11 @@ async function animateTurnEvent(ev: TurnEvent) {
 
     updateArenaUI();
 
-    // ดีเลย์ผลัดเทิร์น 1 วินาที (1,000ms) ก่อนที่อีกฝั่งจะเริ่มออกท่า
-    await delay((anyFreshKo ? 640 : 1000) / speedDiv);
+    // ในระบบ ATB การวิ่งเกจคือจังหวะคั่นเทิร์นอยู่แล้ว จึงลดดีเลย์หยุดค้างหลังโจมตีให้สั้นกระชับเพื่อให้เกจทุกตัววิ่งต่อทันที
+    const isAtbActive =
+      (state.mode === '2v2_grid' ? teamSession?.options.turnSystem : session?.options.turnSystem) !== 'round';
+    const postTurnMs = isAtbActive ? (anyFreshKo ? 420 : 180) : (anyFreshKo ? 640 : 1000);
+    await delay(postTurnMs / speedDiv);
 
   } else if (ev.actionType === 'status') {
     const isConfusion = ev.actionName === 'สับสน' || ev.actionName.includes('สับสน');
@@ -5667,7 +5707,9 @@ async function animateTurnEvent(ev: TurnEvent) {
     appendCombatLog(ev);
     attBox?.classList.remove('cast-stance-lift');
     updateArenaUI();
-    await delay(1000 / speedDiv);
+    const isAtbAbility =
+      (state.mode === '2v2_grid' ? teamSession?.options.turnSystem : session?.options.turnSystem) !== 'round';
+    await delay((isAtbAbility ? 320 : 1000) / speedDiv);
   }
 }
 
@@ -5907,7 +5949,10 @@ function scheduleNextTick() {
     return;
   }
 
-  const intervalMs = state.speed === 3 ? 120 : state.speed === 2 ? 250 : 400;
+  const isAtbMode1v1 = session.options.turnSystem !== 'round';
+  const intervalMs = isAtbMode1v1
+    ? (state.speed === 3 ? 25 : state.speed === 2 ? 40 : 60)
+    : (state.speed === 3 ? 120 : state.speed === 2 ? 250 : 400);
   autoPlayTimer = window.setTimeout(() => {
     void executeAndAnimateSingleTurn();
   }, intervalMs);

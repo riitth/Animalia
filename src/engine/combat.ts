@@ -200,7 +200,7 @@ export function clampEffectiveSpd(spd: number): number {
  */
 export function computeAtbRate(effectiveSpd: number): number {
   const clamped = clampEffectiveSpd(effectiveSpd);
-  return 200 + 1.5 * clamped;
+  return 100 + 2.0 * clamped;
 }
 
 /** เวลาเติมเกจ ATB จาก 0% -> 100% ของตัวละครนี้ (วินาทีที่ความเร็ว 1x) */
@@ -275,6 +275,8 @@ export interface TurnEvent {
   elementMult: number;
   appliedEffects: string[];
   message: string;
+  /** ลำดับสล็อตของตัวละครที่ออกแอ็กชัน (0..2) ใช้จับคู่กล่องตัวละครใน 2v2/3v3 อย่างแม่นยำแม้มีมอนสเตอร์ชนิดซ้ำกัน */
+  actorSlot?: number;
   /** ค่าเกจ ATB (0–1000) ของนักสู้ทุกคนก่อนเริ่มนับเวลาเติมเกจของเทิร์นนี้ (ใช้เลื่อนหลอดแบบเรียลไทม์จากค่าจริง) */
   atbStart?: {
     teamA: number[];
@@ -4155,7 +4157,7 @@ export class BattleSession {
         steps++;
       }
       if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC) {
-        this.atbRoundClockSec -= VIRTUAL_ROUND_SEC;
+        this.atbRoundClockSec = Math.max(0, this.atbRoundClockSec % VIRTUAL_ROUND_SEC);
       }
     } else {
       const aFirst = spdAInit === spdBInit ? Math.random() < 0.5 : spdAInit > spdBInit;

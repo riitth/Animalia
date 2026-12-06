@@ -29463,9 +29463,16 @@ var equipmentManager = EquipmentManager.getInstance();
 
 // src/engine/combat.ts
 var ATB_MAX = 1e3;
-var ATB_SPEED_FLOOR = 60;
+var SPD_MIN = 25;
+var SPD_CAP = 200;
+var VIRTUAL_ROUND_SEC = 2.6;
+function clampEffectiveSpd(spd) {
+  const safe = Number.isFinite(spd) ? spd : SPD_MIN;
+  return Math.max(SPD_MIN, Math.min(SPD_CAP, safe));
+}
 function computeAtbRate(effectiveSpd) {
-  return ATB_SPEED_FLOOR + Math.max(1, Number.isFinite(effectiveSpd) ? effectiveSpd : 1);
+  const clamped = clampEffectiveSpd(effectiveSpd);
+  return 100 + 2 * clamped;
 }
 var CAMPAIGN_ENRAGE_WARN_TURN = 25;
 var CAMPAIGN_ENRAGE_TURN = 30;
@@ -30159,7 +30166,8 @@ function getEffectiveStats(f, enableAbilities = true) {
     s.atk = Math.max(1, s.atk * CAMPAIGN_ENRAGE_ATK_MULT);
   }
   s.def = Math.max(0, Number.isFinite(s.def) && Number.isFinite(defMult) ? s.def * Math.max(0.2, defMult) : 0);
-  s.spd = Math.max(10, Number.isFinite(s.spd) && Number.isFinite(spdMult) ? s.spd * Math.max(0.3, spdMult) : 10);
+  const preModSpd = Number.isFinite(s.spd) ? Math.min(SPD_CAP, Math.max(SPD_MIN, s.spd)) : SPD_MIN;
+  s.spd = clampEffectiveSpd(Number.isFinite(spdMult) ? preModSpd * Math.max(0.3, spdMult) : preModSpd);
   if (f.effects.some((e) => e.type === "root")) s.flee = 0;
   s.hit = Math.max(0, Number.isFinite(s.hit) ? s.hit : heroes_default2.statFormula.hitBase);
   s.cri = Math.max(0, Math.min(80, Number.isFinite(s.cri) ? s.cri : 0));
@@ -32016,7 +32024,11 @@ var BattleSession = class {
   winner = null;
   campaignEnrageWarned = false;
   campaignEnrageTriggered = false;
+  pendingAtbStart = null;
   pendingPreActionAtb = null;
+  pendingAtbWaitSec = null;
+  pendingAtbActorToReset = null;
+  atbRoundClockSec = 0;
   constructor(teamAHeroIds, teamBHeroIds, options = {}) {
     const enableSkillEffects = options.enableSkillEffects ?? true;
     this.options = {
@@ -32187,9 +32199,21 @@ var BattleSession = class {
     };
   }
   recordEvent(events, ev) {
-    if (this.pendingPreActionAtb && (ev.actionType === "normal" || ev.actionType === "skill" || ev.actionType === "signature" || ev.actionType === "skip")) {
+    if (this.pendingPreActionAtb && ev.actionType !== "swap" && ev.actionType !== "ko_swap") {
+      if (this.pendingAtbStart) {
+        ev.atbStart = this.pendingAtbStart;
+      }
       ev.preActionAtb = this.pendingPreActionAtb;
+      if (this.pendingAtbWaitSec !== null) {
+        ev.atbWaitSec = Number(this.pendingAtbWaitSec.toFixed(3));
+      }
+      this.pendingAtbStart = null;
       this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+    }
+    if (this.pendingAtbActorToReset && (ev.actionType === "normal" || ev.actionType === "skill" || ev.actionType === "signature" || ev.actionType === "skip")) {
+      this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+      this.pendingAtbActorToReset = null;
     }
     ev.snapshot = this.captureSnapshot();
     events.push(ev);
@@ -32600,11 +32624,8 @@ var BattleSession = class {
     const spdAInit = getEffectiveStats(fAInit, this.options.enableAbilities).spd;
     const spdBInit = getEffectiveStats(fBInit, this.options.enableAbilities).spd;
     if (this.options.turnSystem !== "round") {
-      const avgRate = (computeAtbRate(spdAInit) + computeAtbRate(spdBInit)) / 2;
-      const roundBudget = ATB_MAX / Math.max(1, avgRate);
-      let elapsedDt = 0;
       let steps = 0;
-      while (!this.winner && elapsedDt < roundBudget && steps < 4) {
+      while (!this.winner && this.atbRoundClockSec < VIRTUAL_ROUND_SEC && steps < 4) {
         const fA = this.getActive(this.teamA);
         const fB = this.getActive(this.teamB);
         if (fA.hp <= 0 || fB.hp <= 0) break;
@@ -32613,25 +32634,42 @@ var BattleSession = class {
         const dtA = Math.max(0, (ATB_MAX - (fA.atb ?? 0)) / rateA);
         const dtB = Math.max(0, (ATB_MAX - (fB.atb ?? 0)) / rateB);
         const minDt = Math.min(dtA, dtB);
+        this.pendingAtbStart = {
+          teamA: this.teamA.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+          teamB: this.teamB.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
+        };
         fA.atb = (fA.atb ?? 0) + rateA * minDt;
         fB.atb = (fB.atb ?? 0) + rateB * minDt;
-        elapsedDt += minDt;
+        this.atbRoundClockSec += minDt;
         const aReady = (fA.atb ?? 0) >= (fB.atb ?? 0) - 1e-3;
         const bReady = (fB.atb ?? 0) >= (fA.atb ?? 0) - 1e-3;
         const pickA = aReady && bReady ? rateA === rateB ? Math.random() < 0.5 : rateA > rateB : aReady;
         this.pendingPreActionAtb = {
-          teamA: this.teamA.fighters.map((x) => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
-          teamB: this.teamB.fighters.map((x) => Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
+          teamA: this.teamA.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+          teamB: this.teamB.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
         };
+        this.pendingAtbWaitSec = minDt;
+        this.pendingAtbActorToReset = pickA ? fA : fB;
+        const evStartIdx = events.length;
         if (pickA) {
-          fA.atb = Math.max(0, (fA.atb ?? 0) - ATB_MAX);
           runActorTurn(this.teamA, this.teamB);
         } else {
-          fB.atb = Math.max(0, (fB.atb ?? 0) - ATB_MAX);
           runActorTurn(this.teamB, this.teamA);
         }
+        if (this.pendingAtbActorToReset) {
+          this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+          this.pendingAtbActorToReset = null;
+        }
+        if (events.length > evStartIdx) {
+          events[events.length - 1].snapshot = this.captureSnapshot();
+        }
+        this.pendingAtbStart = null;
         this.pendingPreActionAtb = null;
+        this.pendingAtbWaitSec = null;
         steps++;
+      }
+      if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC) {
+        this.atbRoundClockSec = Math.max(0, this.atbRoundClockSec % VIRTUAL_ROUND_SEC);
       }
     } else {
       const aFirst = spdAInit === spdBInit ? Math.random() < 0.5 : spdAInit > spdBInit;
@@ -33240,7 +33278,7 @@ var BattleSession = class {
         f.sp = Math.min(f.baseStats.maxSp, f.sp + 4);
       }
     }
-    f.effects = tickFighterEndOfTurnEffects(f.effects, { forceZeroHardCc: true });
+    f.effects = tickFighterEndOfTurnEffects(f.effects);
     if (!hasStatus(f, "shield") && !hasStatus(f, "golden_bell_shield")) f.shield = 0;
   }
   executeAction(attTeam, defTeam, events) {
@@ -49663,7 +49701,12 @@ var TeamBattleSession = class {
   bossRushStaggerActiveUntilRound = 0;
   campaignEnrageWarned = false;
   campaignEnrageTriggered = false;
+  pendingAtbStart = null;
   pendingPreActionAtb = null;
+  pendingAtbWaitSec = null;
+  pendingAtbActorToReset = null;
+  currentTurnActorSlot = void 0;
+  atbRoundClockSec = 0;
   options;
   wandStateA = null;
   wandStateB = null;
@@ -50214,15 +50257,8 @@ var TeamBattleSession = class {
     activePendingEndOfRoundTicks2v2 = this.pendingEndOfRoundTicks;
     try {
       if (this.options.turnSystem !== "round") {
-        const totalRateInit = allLiving.reduce(
-          (sum, f) => sum + computeAtbRate(getEffectiveStats(f, this.options.enableAbilities).spd),
-          0
-        );
-        const avgRate = totalRateInit / Math.max(1, allLiving.length);
-        const roundBudget = ATB_MAX / Math.max(1, avgRate);
-        let elapsedDt = 0;
         let steps = 0;
-        while (elapsedDt < roundBudget && steps < 16) {
+        while (this.atbRoundClockSec < VIRTUAL_ROUND_SEC && steps < 16) {
           if (this.isSquadWiped(this.squadA)) {
             this.pendingEndOfRoundTicks.clear();
             this.winner = "B";
@@ -50250,11 +50286,15 @@ var TeamBattleSession = class {
             if (dt < minDt) minDt = dt;
           }
           if (!Number.isFinite(minDt)) break;
+          this.pendingAtbStart = {
+            teamA: this.squadA.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+            teamB: this.squadB.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
+          };
           for (const f of livingNow) {
             const rate = rateMap.get(f) ?? computeAtbRate(1);
             f.atb = (f.atb ?? 0) + rate * minDt;
           }
-          elapsedDt += minDt;
+          this.atbRoundClockSec += minDt;
           livingNow.sort((a, b) => {
             const diffAtb = (b.atb ?? 0) - (a.atb ?? 0);
             if (Math.abs(diffAtb) > 1e-3) return diffAtb;
@@ -50265,14 +50305,29 @@ var TeamBattleSession = class {
           const actor = livingNow[0];
           if (!actor || actor.hp <= 0) break;
           this.pendingPreActionAtb = {
-            teamA: this.squadA.fighters.map((x) => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
-            teamB: this.squadB.fighters.map((x) => Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
+            teamA: this.squadA.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+            teamB: this.squadB.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
           };
-          actor.atb = Math.max(0, (actor.atb ?? 0) - ATB_MAX);
+          this.pendingAtbWaitSec = minDt;
+          this.pendingAtbActorToReset = actor;
+          const actorSquad = actor.side === "A" ? this.squadA : this.squadB;
+          const resolvedActorSlot = actorSquad.fighters.indexOf(actor);
+          this.currentTurnActorSlot = resolvedActorSlot >= 0 ? resolvedActorSlot : void 0;
+          const logStartIdx = this.logs.length;
           const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
           this.executeFighterTurn(actor);
-          this.pendingPreActionAtb = null;
+          if (this.pendingAtbActorToReset) {
+            this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+            this.pendingAtbActorToReset = null;
+          }
           this.flushActorStatusTicks(actor);
+          if (this.logs.length > logStartIdx) {
+            this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+          }
+          this.pendingAtbStart = null;
+          this.pendingPreActionAtb = null;
+          this.pendingAtbWaitSec = null;
+          this.currentTurnActorSlot = void 0;
           if (bossRushBoss) {
             const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
             if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
@@ -50282,6 +50337,9 @@ var TeamBattleSession = class {
             this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === "A" && deltaDmg > 0);
           }
           steps++;
+        }
+        if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC) {
+          this.atbRoundClockSec = Math.max(0, this.atbRoundClockSec % VIRTUAL_ROUND_SEC);
         }
       } else {
         allLiving.sort((a, b) => {
@@ -50317,7 +50375,11 @@ var TeamBattleSession = class {
         this.flushEndOfRoundStatusTicks();
       }
     } finally {
+      this.pendingAtbStart = null;
       this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+      this.pendingAtbActorToReset = null;
+      this.currentTurnActorSlot = void 0;
       activePendingEndOfRoundTicks2v2 = null;
       activeCurrentTurnActor2v2 = null;
       activeCurrentTurnPreEffects2v2 = null;
@@ -53997,9 +54059,27 @@ var TeamBattleSession = class {
     };
   }
   recordEvent(ev) {
-    if (this.pendingPreActionAtb && (ev.actionType === "normal" || ev.actionType === "skill" || ev.actionType === "signature" || ev.actionType === "skip")) {
+    if (ev.actorSlot === void 0 && this.currentTurnActorSlot !== void 0) {
+      const squad = ev.actorSide === "A" ? this.squadA : this.squadB;
+      if (squad.fighters[this.currentTurnActorSlot]?.name === ev.actorName) {
+        ev.actorSlot = this.currentTurnActorSlot;
+      }
+    }
+    if (this.pendingPreActionAtb && ev.actionType !== "swap" && ev.actionType !== "ko_swap") {
+      if (this.pendingAtbStart) {
+        ev.atbStart = this.pendingAtbStart;
+      }
       ev.preActionAtb = this.pendingPreActionAtb;
+      if (this.pendingAtbWaitSec !== null) {
+        ev.atbWaitSec = Number(this.pendingAtbWaitSec.toFixed(3));
+      }
+      this.pendingAtbStart = null;
       this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+    }
+    if (this.pendingAtbActorToReset && (ev.actionType === "normal" || ev.actionType === "skill" || ev.actionType === "signature" || ev.actionType === "skip")) {
+      this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+      this.pendingAtbActorToReset = null;
     }
     if (this.lastTargetReasonTag && (ev.actionType === "normal" || ev.actionType === "skill" || ev.actionType === "signature")) {
       ev.message = `${ev.message} \xB7 ${this.lastTargetReasonTag}`;
@@ -69129,8 +69209,8 @@ function adapt2v2BattleData(ts, snap) {
       spdDelta
     };
   };
-  const party = ts.squadA.fighters.map((f, idx) => mapTeamFighter(f, "A", snap?.teamA.fighters[idx]));
-  const enemies = ts.squadB.fighters.map((f, idx) => mapTeamFighter(f, "B", snap?.teamB.fighters[idx]));
+  const party = ts.squadA.fighters.map((f, idx) => ({ ...mapTeamFighter(f, "A", snap?.teamA.fighters[idx]), slotIndex: idx }));
+  const enemies = ts.squadB.fighters.map((f, idx) => ({ ...mapTeamFighter(f, "B", snap?.teamB.fighters[idx]), slotIndex: idx }));
   return { party, enemies };
 }
 var HERO_EMOJI_MAP = {
@@ -70056,12 +70136,15 @@ function renderArenaUnitHtml(f, opts = {}) {
   const overheadEffectsHtml = renderOverheadEffectsHtml(f.effects);
   const statusVisuals = resolvePersistentStatusVisuals(f.effects, f.isKo);
   const unitLv = Math.max(1, Math.round(f.level || 1));
+  const resolvedSlot = opts.slotIndex ?? f.slotIndex;
+  const boxIdAttr = opts.isBackup ? `box-unit-${f.side}-backup` : opts.slotIndex !== void 0 ? `box-unit-${f.side}-${opts.slotIndex}` : `box-unit-${f.side}`;
   return `
     <div 
       class="arena-unit-box ${sideClass} ${spriteClass} ${activeTurnClass} ${backupClass} ${koClass} ${compactClass} ${stageBossClass} ${titanClass} ${enragedClass} unit-size-${(f.size || "M").toLowerCase()}"
-      id="${opts.isBackup ? `box-unit-${f.side}-backup` : `box-unit-${f.side}`}"
+      id="${boxIdAttr}"
       data-fighter-id="${f.id}"
       data-side="${f.side}"
+      ${resolvedSlot !== void 0 ? `data-slot="${resolvedSlot}"` : ""}
       data-size="${f.size || "M"}"
       data-status-body="${statusVisuals.bodyStatus || ""}"
       role="button"
@@ -70301,7 +70384,8 @@ function render2v2GridArenaHtml(party, enemies, activeId, _state, isBossRush = f
         isActiveTurn,
         isCompact: false,
         isBossRushTitan: isBossRush && side === "B",
-        gridRow: row
+        gridRow: row,
+        slotIndex: origIdx
       })}
               </div>
             `;

@@ -6168,3 +6168,23 @@
      - แก้ลำดับใน `animateTurnEvent` (`actionType === 'skip'`) ใน `main.ts` ให้แสดงข้อความข้ามเทิร์นและดีเลย์ `900ms` ขณะที่หลอด ATB ค้างไว้ที่ `100%` ก่อน แล้วจึงเรียก `updateArenaUI()` เพื่อรีเซ็ตหลอดเป็น `0%` และอัปเดตสถานะ CC พร้อมรองรับคำว่า `สตัน` ทั้งสองรูปแบบการสะกด
 - **การตรวจสอบ:**
   - ชุดทดสอบ ATB 8 กรณี (เพิ่ม Test 8 ทดสอบ Freeze 2T ลด 2→1→0 ตามรอบตัวละคร, Confusion 1T เดินเกจเต็มและล้างใน snapshot, 3v3 Stun 1T ล้างทันทีหลังข้ามเทิร์น) + `npm run test:boss-rush` + `npm run typecheck` + `npm run build` ผ่านทั้งหมด (Exit code 0)
+
+
+---
+## [Backup #181] แก้ไขระบบ ATB ในโหมด 2v2 และ 3v3 — แยกสล็อตตัวละครอิสระ แก้เกจค้างบนตัวซ้ำ ลดดีเลย์หยุดค้าง และเพิ่มความต่างความเร็ว SPD
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/ui/battle_view.ts`
+  - `Animalia/src/main.ts`
+- **สาเหตุที่พบและแนวทางแก้ไข:**
+  1. **แยก DOM และหลอด ATB ตามสล็อตจริง (`data-slot` / `actorSlot`) ในโหมด 2v2 และ 3v3 (`battle_view.ts`, `team_combat.ts`, `main.ts`):**
+     - เพิ่ม `slotIndex` ใน `BattleFighterViewData`, `BattleTimelineItem` และ `renderArenaUnitHtml` พร้อมติด `data-slot="${origIdx}"` และ `id="box-unit-${side}-${origIdx}"` บนทุกตัวใน 2v2/3v3 และ `data-slot` บนป้ายคิวเทิร์น
+     - เพิ่ม `actorSlot` ใน `TurnEvent` และอัปเดต `syncArenaAtbBarsFromValues()`, `updateUnitOverheadDom()`, `applySnapshotBarsToDOM()`, `getArenaFighterBox()` และ `highlightActiveFighterInArena()` ให้จับคู่ด้วย `(side, data-slot)` เป็นอันดับแรก แก้ปัญหาเมื่อมีมอนสเตอร์ซ้ำชนิดกัน (เช่น หมาป่า 2–3 ตัว) แล้วตัวที่ 2–3 เกจค้างและไปเขียนทับตัวแรก
+  2. **ขยายความต่างของอัตราเร็วตามค่า SPD (`combat.ts`):**
+     - ปรับสูตร `computeAtbRate(spd) = 100 + 2.0 * clamp(spd, 25, 200)` โดยยังคงเพดานสูงสุด `SPD_CAP = 200` = `500/วิ` (**เติมเกจเต็มใน 2.00 วินาทีเป๊ะเช่นเดิม**) แต่ทำให้ตัวเร็วและตัวช้าแยกห่างกันชัดเจนขึ้นบนหลอด ATB ไม่กระจุกกันที่ 94%–100% พร้อมกันใน 3v3
+  3. **ตัดดีเลย์หยุดค้างหลังออกท่าและแก้รอบว่างเมื่อติด Slow (`main.ts`, `combat.ts`, `team_combat.ts`):**
+     - ลดดีเลย์หยุดค้างหลังโจมตีในโหมด ATB จาก `1,000ms` → `180ms` (`420ms` เมื่อ KO) และดีเลย์ `scheduleNextTick` / `scheduleNextTick2v2` จาก `400ms` → `60ms` เพื่อให้เกจ ATB ทุกตัววิ่งต่อทันทีหลังจบแอนิเมชันโจมตีโดยไม่ค้างรอ
+     - ปรับการหักเศษ `atbRoundClockSec` เป็น `% VIRTUAL_ROUND_SEC` ป้องกันรอบว่าง 0 อีเวนต์เมื่อทุกตัวในสนามติด Slow หนัก
+- **การตรวจสอบ:**
+  - ชุดทดสอบ ATB 9 กรณี (เพิ่ม Test 9 ทดสอบ 3v3 ศัตรูชนิดซ้ำ `wolf x3` แยก `data-slot` & `actorSlot` ครบทุกตัว + ทีม Slow สุด `SPD 25` ไม่มีรอบว่าง) + `npm run test:boss-rush` + `npm run typecheck` + `npm run build` ผ่านทั้งหมด (Exit code 0)

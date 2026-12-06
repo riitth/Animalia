@@ -8473,7 +8473,8 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       size: "S",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.55
     },
     {
       id: "barracuda",
@@ -8503,7 +8504,8 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       size: "M",
-      tribe: "aquatic"
+      tribe: "aquatic",
+      backlineChance: 0.6
     },
     {
       id: "secretary_bird",
@@ -8534,7 +8536,8 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       size: "M",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.65
     },
     {
       id: "stymphalian_bird",
@@ -8570,7 +8573,8 @@ var heroes_default = {
       ],
       preferredRow: "mid",
       size: "L",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.7
     },
     {
       id: "antlion",
@@ -9009,6 +9013,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 35% \u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "fire_s2",
+      name: "\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E22\u0E42\u0E2B\u0E21\u0E40\u0E1E\u0E25\u0E34\u0E07",
+      element: "fire",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_atk",
+          target: "self",
+          value: 0.12,
+          duration: 2,
+          ifTargetHasStatus: "burn"
+        },
+        {
+          type: "burn",
+          chance: 0.55,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) (\u0E16\u0E49\u0E32\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E2D\u0E22\u0E39\u0E48\u0E41\u0E25\u0E49\u0E27 \u0E1A\u0E31\u0E1F ATK \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +12% 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "fire_m1",
       name: "\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1E\u0E25\u0E34\u0E07",
       element: "fire",
@@ -9082,6 +9109,27 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "water_s2",
+      name: "\u0E2B\u0E22\u0E32\u0E14\u0E27\u0E32\u0E23\u0E35\u0E23\u0E34\u0E19\u0E44\u0E2B\u0E25",
+      element: "water",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.95,
+      effects: [
+        {
+          type: "heal_pct",
+          target: "self",
+          value: 0.08
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          value: 10
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.95 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 8% Max HP \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 SP +10"
     },
     {
       id: "water_m1",
@@ -9171,6 +9219,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E04\u0E23\u0E34\u0E02\u0E2D\u0E07\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 +15%"
     },
     {
+      id: "wind_s2",
+      name: "\u0E1E\u0E23\u0E34\u0E49\u0E27\u0E44\u0E2B\u0E27\u0E2A\u0E32\u0E22\u0E25\u0E21",
+      element: "wind",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_spd",
+          target: "self",
+          value: 0.12,
+          duration: 2
+        },
+        {
+          type: "buff_flee",
+          target: "self",
+          value: 10,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 SPD +12% \u0E41\u0E25\u0E30 FLEE +10 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "wind_m1",
       name: "\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E2A\u0E32\u0E22\u0E25\u0E21",
       element: "wind",
@@ -9249,6 +9320,29 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E15\u0E34\u0E14\u0E2A\u0E42\u0E25\u0E27\u0E4C (SPD \u221220%, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "earth_s2",
+      name: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E28\u0E34\u0E25\u0E32\u0E41\u0E01\u0E23\u0E48\u0E07",
+      element: "earth",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.9,
+      effects: [
+        {
+          type: "shield",
+          target: "self",
+          value: 0.05,
+          duration: 2
+        },
+        {
+          type: "buff_def",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.9 \xB7 \u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30 5% Max HP \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "earth_m1",
@@ -9334,6 +9428,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 +15% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 30% \u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19: SPD -25%, \u0E0A\u0E30\u0E07\u0E31\u0E01 60%)"
     },
     {
+      id: "lightning_s2",
+      name: "\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E40\u0E23\u0E48\u0E07\u0E01\u0E23\u0E30\u0E41\u0E2A",
+      element: "lightning",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_spd",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        },
+        {
+          type: "buff_ab",
+          target: "self",
+          value: 12,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 SPD +10% \u0E41\u0E25\u0E30\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 Armor Break +12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "lightning_m1",
       name: "\u0E42\u0E0B\u0E48\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32",
       element: "lightning",
@@ -9411,6 +9528,22 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "ice_s2",
+      name: "\u0E2B\u0E21\u0E2D\u0E01\u0E40\u0E22\u0E37\u0E2D\u0E01\u0E41\u0E02\u0E47\u0E07",
+      element: "ice",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "slow",
+          chance: 0.65,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E15\u0E34\u0E14\u0E2A\u0E42\u0E25\u0E27\u0E4C (SPD \u221220%, FLEE \u221210, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "ice_m1",
       name: "\u0E2B\u0E2D\u0E01\u0E19\u0E49\u0E33\u0E41\u0E02\u0E47\u0E07",
       element: "ice",
@@ -9475,6 +9608,29 @@ var skills_default = {
       lifestealPct: 0.3,
       effects: [],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.5 \xB7 \u0E14\u0E39\u0E14 HP 30% \u0E02\u0E2D\u0E07\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E17\u0E33\u0E44\u0E14\u0E49"
+    },
+    {
+      id: "plant_s2",
+      name: "\u0E2B\u0E19\u0E48\u0E2D\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E1F\u0E37\u0E49\u0E19\u0E43\u0E08",
+      element: "plant",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.95,
+      effects: [
+        {
+          type: "regen",
+          target: "self",
+          value: 0.04,
+          duration: 2
+        },
+        {
+          type: "buff_def",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.95 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07 4%/\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "plant_m1",
@@ -9542,6 +9698,29 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.55 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "poison_s2",
+      name: "\u0E25\u0E30\u0E2D\u0E2D\u0E07\u0E1E\u0E34\u0E29\u0E01\u0E31\u0E14\u0E40\u0E01\u0E23\u0E32\u0E30",
+      element: "poison",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.1,
+      effects: [
+        {
+          type: "debuff_def",
+          target: "enemy",
+          chance: 0.55,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "poison",
+          chance: 0.4,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.1 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E14 DEF \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 40% \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "poison_m1",
@@ -9623,6 +9802,30 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (HIT \u221220, 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "dark_s2",
+      name: "\u0E40\u0E07\u0E32\u0E14\u0E39\u0E14\u0E01\u0E25\u0E37\u0E19\u0E1E\u0E25\u0E31\u0E07",
+      element: "dark",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.2,
+      effects: [
+        {
+          type: "sp_drain",
+          target: "enemy",
+          chance: 1,
+          value: 8
+        },
+        {
+          type: "debuff_atk",
+          target: "enemy",
+          chance: 0.25,
+          value: 0.12,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.2 \xB7 \u0E15\u0E31\u0E14 SP \u0E28\u0E31\u0E15\u0E23\u0E39 \u22128 SP + \u0E42\u0E2D\u0E01\u0E32\u0E2A 25% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "dark_m1",
@@ -9712,6 +9915,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E1A\u0E31\u0E1F HIT \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "light_s2",
+      name: "\u0E1E\u0E23\u0E41\u0E2A\u0E07\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C",
+      element: "light",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.9,
+      effects: [
+        {
+          type: "cleanse",
+          target: "self",
+          chance: 0.6,
+          count: 1
+        },
+        {
+          type: "buff_cri",
+          target: "self",
+          value: 10,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.9 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07 + \u0E1A\u0E31\u0E1F CRI% \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "light_m1",
       name: "\u0E41\u0E2A\u0E07\u0E1E\u0E34\u0E1E\u0E32\u0E01\u0E29\u0E32",
       element: "light",
@@ -9796,6 +10022,20 @@ var skills_default = {
         }
       ],
       description: "\u0E42\u0E08\u0E21\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.60 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (HIT \u221220, CRI \u221210%, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "martial_s2",
+      name: "\u0E01\u0E49\u0E32\u0E27\u0E22\u0E48\u0E32\u0E07\u0E17\u0E25\u0E32\u0E22\u0E01\u0E32\u0E23\u0E4C\u0E14",
+      element: "neutral",
+      branch: "martial",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.25,
+      ignoreFleePct: 0.5,
+      bonusAb: 15,
+      effects: [],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.25 \xB7 \u0E44\u0E21\u0E48\u0E04\u0E34\u0E14 FLEE \u0E28\u0E31\u0E15\u0E23\u0E39 50% \u0E41\u0E25\u0E30\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 AB +15% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49"
     },
     {
       id: "martial_m1",
@@ -9891,6 +10131,37 @@ var skills_default = {
         }
       ],
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.80 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP 12% Max HP + \u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E44\u0E14\u0E49 Regen 6%/\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "medical_s2",
+      name: "\u0E22\u0E32\u0E2B\u0E2D\u0E21\u0E1B\u0E25\u0E38\u0E01\u0E1E\u0E25\u0E31\u0E07",
+      element: "neutral",
+      branch: "medical",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.7,
+      effects: [
+        {
+          type: "heal_pct",
+          target: "self",
+          chance: 1,
+          value: 0.06
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          chance: 1,
+          value: 12
+        },
+        {
+          type: "cleanse",
+          target: "self",
+          chance: 0.55,
+          count: 1
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.70 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 6% Max HP, \u0E1F\u0E37\u0E49\u0E19 SP +12 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"
     },
     {
       id: "medical_m1",
@@ -10013,6 +10284,32 @@ var skills_default = {
         }
       ],
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 15% \u0E41\u0E25\u0E30\u0E25\u0E14 HIT 15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "trick_s2",
+      name: "\u0E1A\u0E48\u0E27\u0E07\u0E25\u0E27\u0E07\u0E2A\u0E01\u0E31\u0E14\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30",
+      element: "neutral",
+      branch: "trick",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.1,
+      effects: [
+        {
+          type: "debuff_spd",
+          target: "enemy",
+          chance: 0.65,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "gauge_change",
+          target: "enemy",
+          chance: 1,
+          value: -10
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.10 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E25\u0E14\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22\u0E28\u0E31\u0E15\u0E23\u0E39 \u221210 \u0E41\u0E15\u0E49\u0E21"
     },
     {
       id: "trick_m1",
@@ -10166,6 +10463,39 @@ var skills_default = {
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.80 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 70% \u0E1A\u0E31\u0E1F SPD +20%, ATK +15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 +10"
     },
     {
+      id: "catalyst_s2",
+      name: "\u0E2A\u0E21\u0E32\u0E18\u0E34\u0E23\u0E27\u0E21\u0E08\u0E34\u0E15",
+      element: "neutral",
+      branch: "catalyst",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.85,
+      effects: [
+        {
+          type: "buff_cri",
+          target: "self",
+          chance: 0.75,
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "buff_hit",
+          target: "self",
+          chance: 0.75,
+          value: 15,
+          duration: 2
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          chance: 1,
+          value: 8
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.85 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 75% \u0E1A\u0E31\u0E1F CRI% +12% \u0E41\u0E25\u0E30 HIT +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E1F\u0E37\u0E49\u0E19 SP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +8"
+    },
+    {
       id: "catalyst_m1",
       name: "\u0E40\u0E23\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13",
       element: "neutral",
@@ -10280,6 +10610,32 @@ var skills_default = {
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.10 \xB7 \u0E0A\u0E42\u0E25\u0E21\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 40% \u0E15\u0E34\u0E14\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25 \u{1F4A4} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "secret_s2",
+      name: "\u0E01\u0E49\u0E32\u0E27\u0E25\u0E27\u0E07\u0E40\u0E07\u0E32\u0E1E\u0E23\u0E32\u0E22",
+      element: "neutral",
+      branch: "secret",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_flee",
+          target: "self",
+          chance: 1,
+          value: 15,
+          duration: 2
+        },
+        {
+          type: "dispel",
+          target: "enemy",
+          chance: 0.35,
+          count: 1
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 FLEE +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 35% \u0E25\u0E1A\u0E25\u0E49\u0E32\u0E07\u0E1A\u0E31\u0E1F\u0E14\u0E49\u0E32\u0E19\u0E14\u0E35\u0E02\u0E2D\u0E07\u0E28\u0E31\u0E15\u0E23\u0E39 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"
+    },
+    {
       id: "secret_m1",
       name: "\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30",
       element: "neutral",
@@ -10374,6 +10730,40 @@ var skills_default = {
         }
       ],
       description: "\u0E44\u0E21\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35 \xB7 \u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15 50% \u0E02\u0E2D\u0E07 Max HP \u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19 \u0E41\u0E15\u0E48\u0E25\u0E14 SPD \u0E25\u0E07 30% (\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E37\u0E48\u0E19\u0E46 \u0E44\u0E14\u0E49)"
+    },
+    {
+      id: "defense_s2",
+      name: "\u0E42\u0E25\u0E48\u0E01\u0E23\u0E30\u0E41\u0E17\u0E01\u0E15\u0E31\u0E49\u0E07\u0E23\u0E31\u0E1A",
+      element: "neutral",
+      branch: "defense",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      useDefForAtk: true,
+      effects: [
+        {
+          type: "buff_def",
+          target: "self",
+          chance: 1,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "buff_block",
+          target: "self",
+          chance: 1,
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "taunt",
+          target: "enemy",
+          chance: 0.55,
+          duration: 2
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 (\u0E43\u0E0A\u0E49\u0E04\u0E48\u0E32 DEF \u0E41\u0E17\u0E19 ATK \xD71.15) \xB7 \u0E1A\u0E31\u0E1F DEF +15%, Block +12% \u0E41\u0E25\u0E30\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E22\u0E31\u0E48\u0E27\u0E22\u0E38 \u{1F4A2} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E17\u0E31\u0E1A\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07/\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01)"
     },
     {
       id: "defense_m1",
@@ -10789,6 +11179,29 @@ var skills_default = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 \xD71.35 (-28 SP) \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 25% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "psychic_s2",
+      name: "\u0E21\u0E48\u0E32\u0E19\u0E08\u0E34\u0E15\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19",
+      element: "psychic",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.05,
+      spCost: 22,
+      effects: [
+        {
+          type: "debuff_hit",
+          target: "enemy",
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          value: 8
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 \xD71.05 (-22 SP) \xB7 \u0E25\u0E14 HIT \u0E28\u0E31\u0E15\u0E23\u0E39 12 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19 SP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +8"
+    },
+    {
       id: "psychic_m1",
       name: "\u0E25\u0E33\u0E41\u0E2A\u0E07\u0E08\u0E34\u0E15\u0E2A\u0E31\u0E07\u0E2B\u0E32\u0E23",
       element: "psychic",
@@ -10892,6 +11305,26 @@ var skills_default = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E40\u0E2B\u0E25\u0E47\u0E01 \xD71.55 (-22 SP) \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E15\u0E34\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25 \u{1FA78} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "metal_s2",
+      name: "\u0E15\u0E2D\u0E01\u0E2B\u0E21\u0E38\u0E14\u0E17\u0E25\u0E32\u0E22\u0E42\u0E25\u0E48",
+      element: "metal",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.2,
+      spCost: 20,
+      bonusAb: 20,
+      effects: [
+        {
+          type: "debuff_def",
+          target: "enemy",
+          chance: 0.55,
+          value: 0.15,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E40\u0E2B\u0E25\u0E47\u0E01 \xD71.20 (-20 SP) \xB7 \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 AB +20% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E14 DEF \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "metal_m1",
@@ -21655,7 +22088,8 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       size: "S",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.55
     },
     {
       id: "barracuda",
@@ -21685,7 +22119,8 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       size: "M",
-      tribe: "aquatic"
+      tribe: "aquatic",
+      backlineChance: 0.6
     },
     {
       id: "secretary_bird",
@@ -21716,7 +22151,8 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       size: "M",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.65
     },
     {
       id: "stymphalian_bird",
@@ -21752,7 +22188,8 @@ var heroes_default2 = {
       ],
       preferredRow: "mid",
       size: "L",
-      tribe: "avian"
+      tribe: "avian",
+      backlineChance: 0.7
     },
     {
       id: "antlion",
@@ -22191,6 +22628,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 35% \u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "fire_s2",
+      name: "\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E22\u0E42\u0E2B\u0E21\u0E40\u0E1E\u0E25\u0E34\u0E07",
+      element: "fire",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_atk",
+          target: "self",
+          value: 0.12,
+          duration: 2,
+          ifTargetHasStatus: "burn"
+        },
+        {
+          type: "burn",
+          chance: 0.55,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) (\u0E16\u0E49\u0E32\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E2D\u0E22\u0E39\u0E48\u0E41\u0E25\u0E49\u0E27 \u0E1A\u0E31\u0E1F ATK \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +12% 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "fire_m1",
       name: "\u0E40\u0E02\u0E35\u0E49\u0E22\u0E27\u0E40\u0E1E\u0E25\u0E34\u0E07",
       element: "fire",
@@ -22264,6 +22724,27 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "water_s2",
+      name: "\u0E2B\u0E22\u0E32\u0E14\u0E27\u0E32\u0E23\u0E35\u0E23\u0E34\u0E19\u0E44\u0E2B\u0E25",
+      element: "water",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.95,
+      effects: [
+        {
+          type: "heal_pct",
+          target: "self",
+          value: 0.08
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          value: 10
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.95 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 8% Max HP \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 SP +10"
     },
     {
       id: "water_m1",
@@ -22353,6 +22834,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E04\u0E23\u0E34\u0E02\u0E2D\u0E07\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 +15%"
     },
     {
+      id: "wind_s2",
+      name: "\u0E1E\u0E23\u0E34\u0E49\u0E27\u0E44\u0E2B\u0E27\u0E2A\u0E32\u0E22\u0E25\u0E21",
+      element: "wind",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_spd",
+          target: "self",
+          value: 0.12,
+          duration: 2
+        },
+        {
+          type: "buff_flee",
+          target: "self",
+          value: 10,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 SPD +12% \u0E41\u0E25\u0E30 FLEE +10 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "wind_m1",
       name: "\u0E01\u0E23\u0E07\u0E40\u0E25\u0E47\u0E1A\u0E2A\u0E32\u0E22\u0E25\u0E21",
       element: "wind",
@@ -22431,6 +22935,29 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E15\u0E34\u0E14\u0E2A\u0E42\u0E25\u0E27\u0E4C (SPD \u221220%, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "earth_s2",
+      name: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E28\u0E34\u0E25\u0E32\u0E41\u0E01\u0E23\u0E48\u0E07",
+      element: "earth",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.9,
+      effects: [
+        {
+          type: "shield",
+          target: "self",
+          value: 0.05,
+          duration: 2
+        },
+        {
+          type: "buff_def",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.9 \xB7 \u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30 5% Max HP \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "earth_m1",
@@ -22516,6 +23043,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 +15% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 30% \u0E15\u0E34\u0E14\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19: SPD -25%, \u0E0A\u0E30\u0E07\u0E31\u0E01 60%)"
     },
     {
+      id: "lightning_s2",
+      name: "\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E40\u0E23\u0E48\u0E07\u0E01\u0E23\u0E30\u0E41\u0E2A",
+      element: "lightning",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_spd",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        },
+        {
+          type: "buff_ab",
+          target: "self",
+          value: 12,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 SPD +10% \u0E41\u0E25\u0E30\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 Armor Break +12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "lightning_m1",
       name: "\u0E42\u0E0B\u0E48\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32",
       element: "lightning",
@@ -22593,6 +23143,22 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "ice_s2",
+      name: "\u0E2B\u0E21\u0E2D\u0E01\u0E40\u0E22\u0E37\u0E2D\u0E01\u0E41\u0E02\u0E47\u0E07",
+      element: "ice",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "slow",
+          chance: 0.65,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E15\u0E34\u0E14\u0E2A\u0E42\u0E25\u0E27\u0E4C (SPD \u221220%, FLEE \u221210, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "ice_m1",
       name: "\u0E2B\u0E2D\u0E01\u0E19\u0E49\u0E33\u0E41\u0E02\u0E47\u0E07",
       element: "ice",
@@ -22657,6 +23223,29 @@ var skills_default2 = {
       lifestealPct: 0.3,
       effects: [],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.5 \xB7 \u0E14\u0E39\u0E14 HP 30% \u0E02\u0E2D\u0E07\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E17\u0E33\u0E44\u0E14\u0E49"
+    },
+    {
+      id: "plant_s2",
+      name: "\u0E2B\u0E19\u0E48\u0E2D\u0E1E\u0E24\u0E01\u0E29\u0E32\u0E1F\u0E37\u0E49\u0E19\u0E43\u0E08",
+      element: "plant",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.95,
+      effects: [
+        {
+          type: "regen",
+          target: "self",
+          value: 0.04,
+          duration: 2
+        },
+        {
+          type: "buff_def",
+          target: "self",
+          value: 0.1,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.95 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07 4%/\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "plant_m1",
@@ -22724,6 +23313,29 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.55 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "poison_s2",
+      name: "\u0E25\u0E30\u0E2D\u0E2D\u0E07\u0E1E\u0E34\u0E29\u0E01\u0E31\u0E14\u0E40\u0E01\u0E23\u0E32\u0E30",
+      element: "poison",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.1,
+      effects: [
+        {
+          type: "debuff_def",
+          target: "enemy",
+          chance: 0.55,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "poison",
+          chance: 0.4,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.1 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E14 DEF \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 40% \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "poison_m1",
@@ -22805,6 +23417,30 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (HIT \u221220, 1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "dark_s2",
+      name: "\u0E40\u0E07\u0E32\u0E14\u0E39\u0E14\u0E01\u0E25\u0E37\u0E19\u0E1E\u0E25\u0E31\u0E07",
+      element: "dark",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.2,
+      effects: [
+        {
+          type: "sp_drain",
+          target: "enemy",
+          chance: 1,
+          value: 8
+        },
+        {
+          type: "debuff_atk",
+          target: "enemy",
+          chance: 0.25,
+          value: 0.12,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.2 \xB7 \u0E15\u0E31\u0E14 SP \u0E28\u0E31\u0E15\u0E23\u0E39 \u22128 SP + \u0E42\u0E2D\u0E01\u0E32\u0E2A 25% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "dark_m1",
@@ -22894,6 +23530,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD71.6 \xB7 \u0E1A\u0E31\u0E1F HIT \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "light_s2",
+      name: "\u0E1E\u0E23\u0E41\u0E2A\u0E07\u0E1A\u0E23\u0E34\u0E2A\u0E38\u0E17\u0E18\u0E34\u0E4C",
+      element: "light",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.9,
+      effects: [
+        {
+          type: "cleanse",
+          target: "self",
+          chance: 0.6,
+          count: 1
+        },
+        {
+          type: "buff_cri",
+          target: "self",
+          value: 10,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08 \xD70.9 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07 + \u0E1A\u0E31\u0E1F CRI% \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +10% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
       id: "light_m1",
       name: "\u0E41\u0E2A\u0E07\u0E1E\u0E34\u0E1E\u0E32\u0E01\u0E29\u0E32",
       element: "light",
@@ -22978,6 +23637,20 @@ var skills_default2 = {
         }
       ],
       description: "\u0E42\u0E08\u0E21\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.60 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 45% \u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 (HIT \u221220, CRI \u221210%, 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "martial_s2",
+      name: "\u0E01\u0E49\u0E32\u0E27\u0E22\u0E48\u0E32\u0E07\u0E17\u0E25\u0E32\u0E22\u0E01\u0E32\u0E23\u0E4C\u0E14",
+      element: "neutral",
+      branch: "martial",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.25,
+      ignoreFleePct: 0.5,
+      bonusAb: 15,
+      effects: [],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.25 \xB7 \u0E44\u0E21\u0E48\u0E04\u0E34\u0E14 FLEE \u0E28\u0E31\u0E15\u0E23\u0E39 50% \u0E41\u0E25\u0E30\u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 AB +15% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49"
     },
     {
       id: "martial_m1",
@@ -23073,6 +23746,37 @@ var skills_default2 = {
         }
       ],
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.80 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP 12% Max HP + \u0E42\u0E2D\u0E01\u0E32\u0E2A 50% \u0E44\u0E14\u0E49 Regen 6%/\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "medical_s2",
+      name: "\u0E22\u0E32\u0E2B\u0E2D\u0E21\u0E1B\u0E25\u0E38\u0E01\u0E1E\u0E25\u0E31\u0E07",
+      element: "neutral",
+      branch: "medical",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.7,
+      effects: [
+        {
+          type: "heal_pct",
+          target: "self",
+          chance: 1,
+          value: 0.06
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          chance: 1,
+          value: 12
+        },
+        {
+          type: "cleanse",
+          target: "self",
+          chance: 0.55,
+          count: 1
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.70 \xB7 \u0E1F\u0E37\u0E49\u0E19 HP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 6% Max HP, \u0E1F\u0E37\u0E49\u0E19 SP +12 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"
     },
     {
       id: "medical_m1",
@@ -23195,6 +23899,32 @@ var skills_default2 = {
         }
       ],
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.15 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E14 ATK \u0E28\u0E31\u0E15\u0E23\u0E39 15% \u0E41\u0E25\u0E30\u0E25\u0E14 HIT 15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "trick_s2",
+      name: "\u0E1A\u0E48\u0E27\u0E07\u0E25\u0E27\u0E07\u0E2A\u0E01\u0E31\u0E14\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30",
+      element: "neutral",
+      branch: "trick",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.1,
+      effects: [
+        {
+          type: "debuff_spd",
+          target: "enemy",
+          chance: 0.65,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "gauge_change",
+          target: "enemy",
+          chance: 1,
+          value: -10
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.10 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 65% \u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E25\u0E14\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22\u0E28\u0E31\u0E15\u0E23\u0E39 \u221210 \u0E41\u0E15\u0E49\u0E21"
     },
     {
       id: "trick_m1",
@@ -23348,6 +24078,39 @@ var skills_default2 = {
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.80 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 70% \u0E1A\u0E31\u0E1F SPD +20%, ATK +15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 +10"
     },
     {
+      id: "catalyst_s2",
+      name: "\u0E2A\u0E21\u0E32\u0E18\u0E34\u0E23\u0E27\u0E21\u0E08\u0E34\u0E15",
+      element: "neutral",
+      branch: "catalyst",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 0.85,
+      effects: [
+        {
+          type: "buff_cri",
+          target: "self",
+          chance: 0.75,
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "buff_hit",
+          target: "self",
+          chance: 0.75,
+          value: 15,
+          duration: 2
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          chance: 1,
+          value: 8
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD70.85 \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 75% \u0E1A\u0E31\u0E1F CRI% +12% \u0E41\u0E25\u0E30 HIT +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E1F\u0E37\u0E49\u0E19 SP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +8"
+    },
+    {
       id: "catalyst_m1",
       name: "\u0E40\u0E23\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E08\u0E38\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13",
       element: "neutral",
@@ -23462,6 +24225,32 @@ var skills_default2 = {
       description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.10 \xB7 \u0E0A\u0E42\u0E25\u0E21\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 40% \u0E15\u0E34\u0E14\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25 \u{1F4A4} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "secret_s2",
+      name: "\u0E01\u0E49\u0E32\u0E27\u0E25\u0E27\u0E07\u0E40\u0E07\u0E32\u0E1E\u0E23\u0E32\u0E22",
+      element: "neutral",
+      branch: "secret",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      effects: [
+        {
+          type: "buff_flee",
+          target: "self",
+          chance: 1,
+          value: 15,
+          duration: 2
+        },
+        {
+          type: "dispel",
+          target: "enemy",
+          chance: 0.35,
+          count: 1
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 \xD71.15 \xB7 \u0E1A\u0E31\u0E1F\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 FLEE +15 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E42\u0E2D\u0E01\u0E32\u0E2A 35% \u0E25\u0E1A\u0E25\u0E49\u0E32\u0E07\u0E1A\u0E31\u0E1F\u0E14\u0E49\u0E32\u0E19\u0E14\u0E35\u0E02\u0E2D\u0E07\u0E28\u0E31\u0E15\u0E23\u0E39 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"
+    },
+    {
       id: "secret_m1",
       name: "\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30",
       element: "neutral",
@@ -23556,6 +24345,40 @@ var skills_default2 = {
         }
       ],
       description: "\u0E44\u0E21\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35 \xB7 \u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E21\u0E35\u0E1E\u0E25\u0E31\u0E07\u0E0A\u0E35\u0E27\u0E34\u0E15 50% \u0E02\u0E2D\u0E07 Max HP \u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19 \u0E41\u0E15\u0E48\u0E25\u0E14 SPD \u0E25\u0E07 30% (\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E17\u0E31\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E1A\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E01\u0E23\u0E32\u0E30\u0E15\u0E19\u0E40\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2D\u0E37\u0E48\u0E19\u0E46 \u0E44\u0E14\u0E49)"
+    },
+    {
+      id: "defense_s2",
+      name: "\u0E42\u0E25\u0E48\u0E01\u0E23\u0E30\u0E41\u0E17\u0E01\u0E15\u0E31\u0E49\u0E07\u0E23\u0E31\u0E1A",
+      element: "neutral",
+      branch: "defense",
+      unlockedByDefault: false,
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.15,
+      useDefForAtk: true,
+      effects: [
+        {
+          type: "buff_def",
+          target: "self",
+          chance: 1,
+          value: 0.15,
+          duration: 2
+        },
+        {
+          type: "buff_block",
+          target: "self",
+          chance: 1,
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "taunt",
+          target: "enemy",
+          chance: 0.55,
+          duration: 2
+        }
+      ],
+      description: "\u0E15\u0E35\u0E44\u0E23\u0E49\u0E18\u0E32\u0E15\u0E38 (\u0E43\u0E0A\u0E49\u0E04\u0E48\u0E32 DEF \u0E41\u0E17\u0E19 ATK \xD71.15) \xB7 \u0E1A\u0E31\u0E1F DEF +15%, Block +12% \u0E41\u0E25\u0E30\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E22\u0E31\u0E48\u0E27\u0E22\u0E38 \u{1F4A2} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E44\u0E21\u0E48\u0E17\u0E31\u0E1A\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07/\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01)"
     },
     {
       id: "defense_m1",
@@ -23971,6 +24794,29 @@ var skills_default2 = {
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 \xD71.35 (-28 SP) \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 25% \u0E17\u0E33\u0E43\u0E2B\u0E49\u0E28\u0E31\u0E15\u0E23\u0E39\u0E15\u0E34\u0E14\u0E2A\u0E31\u0E1A\u0E2A\u0E19 (1 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
+      id: "psychic_s2",
+      name: "\u0E21\u0E48\u0E32\u0E19\u0E08\u0E34\u0E15\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19",
+      element: "psychic",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.05,
+      spCost: 22,
+      effects: [
+        {
+          type: "debuff_hit",
+          target: "enemy",
+          value: 12,
+          duration: 2
+        },
+        {
+          type: "sp_change",
+          target: "self",
+          value: 8
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E34\u0E15 \xD71.05 (-22 SP) \xB7 \u0E25\u0E14 HIT \u0E28\u0E31\u0E15\u0E23\u0E39 12 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) \u0E41\u0E25\u0E30\u0E1F\u0E37\u0E49\u0E19 SP \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 +8"
+    },
+    {
       id: "psychic_m1",
       name: "\u0E25\u0E33\u0E41\u0E2A\u0E07\u0E08\u0E34\u0E15\u0E2A\u0E31\u0E07\u0E2B\u0E32\u0E23",
       element: "psychic",
@@ -24074,6 +24920,26 @@ var skills_default2 = {
         }
       ],
       description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E40\u0E2B\u0E25\u0E47\u0E01 \xD71.55 (-22 SP) \xB7 \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E15\u0E34\u0E14\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25 \u{1FA78} (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) + \u0E40\u0E1E\u0E34\u0E48\u0E21 DEF \u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 12% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
+    },
+    {
+      id: "metal_s2",
+      name: "\u0E15\u0E2D\u0E01\u0E2B\u0E21\u0E38\u0E14\u0E17\u0E25\u0E32\u0E22\u0E42\u0E25\u0E48",
+      element: "metal",
+      tier: "S",
+      baseChance: 0.2,
+      damageMult: 1.2,
+      spCost: 20,
+      bonusAb: 20,
+      effects: [
+        {
+          type: "debuff_def",
+          target: "enemy",
+          chance: 0.55,
+          value: 0.15,
+          duration: 2
+        }
+      ],
+      description: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E40\u0E2B\u0E25\u0E47\u0E01 \xD71.20 (-20 SP) \xB7 \u0E40\u0E08\u0E32\u0E30\u0E40\u0E01\u0E23\u0E32\u0E30 AB +20% \u0E43\u0E19\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49 + \u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E25\u0E14 DEF \u0E28\u0E31\u0E15\u0E23\u0E39 15% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)"
     },
     {
       id: "metal_m1",
@@ -35431,6 +36297,15 @@ var StorageManager = class _StorageManager {
       obtainSources: this.getMaterialSources("enhance_protect_ore")
     });
     list.push({
+      id: "enhance_transfer_stone",
+      name: "\u0E2B\u0E34\u0E19\u0E2A\u0E01\u0E31\u0E14\u0E1E\u0E25\u0E31\u0E07\u0E16\u0E48\u0E32\u0E22\u0E42\u0E2D\u0E19",
+      count: inv.enhanceTransferStones || 0,
+      icon: "\u{1F52E}",
+      category: "\u0E27\u0E31\u0E2A\u0E14\u0E38\u0E15\u0E35\u0E1A\u0E27\u0E01",
+      description: "\u0E28\u0E34\u0E25\u0E32\u0E40\u0E27\u0E17\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E2A\u0E01\u0E31\u0E14\u0E41\u0E25\u0E30\u0E42\u0E2D\u0E19\u0E22\u0E49\u0E32\u0E22\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E15\u0E35\u0E1A\u0E27\u0E01 (+1 \u0E16\u0E36\u0E07 +12) 100% \u0E44\u0E1B\u0E22\u0E31\u0E07\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E0A\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19 (\u0E15\u0E49\u0E19\u0E17\u0E32\u0E07\u0E08\u0E30\u0E40\u0E2B\u0E25\u0E37\u0E2D +0 \u0E41\u0E25\u0E30\u0E16\u0E39\u0E01\u0E25\u0E49\u0E32\u0E07\u0E21\u0E19\u0E15\u0E23\u0E32)",
+      obtainSources: this.getMaterialSources("enhance_transfer_stone")
+    });
+    list.push({
       id: "arcane_dust",
       name: "\u0E1C\u0E07\u0E21\u0E19\u0E15\u0E23\u0E32\u0E27\u0E34\u0E0D\u0E0D\u0E32\u0E13\u0E2A\u0E31\u0E15\u0E27\u0E4C",
       count: inv.arcaneDust || 0,
@@ -35782,6 +36657,14 @@ var StorageManager = class _StorageManager {
       });
       return sources;
     }
+    if (materialId === "enhance_transfer_stone") {
+      sources.push({
+        icon: "\u{1F6D2}",
+        label: "\u0E23\u0E49\u0E32\u0E19\u0E04\u0E49\u0E32\u0E1E\u0E23\u0E35\u0E40\u0E21\u0E35\u0E22\u0E21 (40 \u{1F48E} \u2022 \u0E08\u0E33\u0E01\u0E31\u0E14 5 \u0E0A\u0E34\u0E49\u0E19/\u0E2A\u0E31\u0E1B\u0E14\u0E32\u0E2B\u0E4C) & \u0E15\u0E25\u0E32\u0E14\u0E21\u0E37\u0E14",
+        detail: "\u0E43\u0E0A\u0E49\u0E42\u0E2D\u0E19\u0E22\u0E49\u0E32\u0E22\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E15\u0E35\u0E1A\u0E27\u0E01 100% \u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E0A\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19 (\u0E43\u0E0A\u0E49 1\u20137 \u0E01\u0E49\u0E2D\u0E19\u0E15\u0E32\u0E21\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E15\u0E35\u0E1A\u0E27\u0E01)"
+      });
+      return sources;
+    }
     if (materialId === "wand_core") {
       sources.push({
         icon: "\u{1F9ED}",
@@ -35862,6 +36745,40 @@ var StorageManager = class _StorageManager {
         label: "\u0E14\u0E31\u0E19\u0E40\u0E08\u0E35\u0E49\u0E22\u0E19: \u0E2B\u0E2D\u0E41\u0E1A\u0E1A\u0E23\u0E48\u0E32\u0E07\u0E42\u0E1A\u0E23\u0E32\u0E13 (2 \u0E23\u0E2D\u0E1A/\u0E27\u0E31\u0E19)",
         detail: "\u0E01\u0E32\u0E23\u0E31\u0E19\u0E15\u0E35\u0E14\u0E23\u0E2D\u0E1B\u0E40\u0E28\u0E29\u0E28\u0E34\u0E25\u0E32\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E15\u0E32\u0E21\u0E23\u0E30\u0E14\u0E31\u0E1A Tier I\u2013V \u0E17\u0E38\u0E01\u0E23\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E0A\u0E19\u0E30"
       });
+      if (materialId === "shard_accessory_b") {
+        sources.push({
+          icon: "\u{1F9ED}",
+          label: "\u0E2A\u0E48\u0E07\u0E2D\u0E2D\u0E01\u0E2A\u0E33\u0E23\u0E27\u0E08: \u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E07\u0E41\u0E23\u0E48\u0E17\u0E2D\u0E07\u0E04\u0E33\u0E23\u0E49\u0E32\u0E07",
+          detail: "\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E40\u0E28\u0E29\u0E28\u0E34\u0E25\u0E32 B \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21\u0E17\u0E38\u0E01\u0E23\u0E2D\u0E1A\u0E2A\u0E33\u0E23\u0E27\u0E08 (\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 2\u20138 \u0E0A\u0E34\u0E49\u0E19\u0E15\u0E32\u0E21\u0E23\u0E30\u0E22\u0E30\u0E40\u0E27\u0E25\u0E32)"
+        });
+        sources.push({
+          icon: "\u{1F3EA}",
+          label: "\u0E23\u0E49\u0E32\u0E19\u0E04\u0E49\u0E32\u0E40\u0E2A\u0E1A\u0E35\u0E22\u0E07 (\u0E08\u0E33\u0E01\u0E31\u0E14 2 \u0E41\u0E1E\u0E47\u0E01/\u0E27\u0E31\u0E19)",
+          detail: "\u0E0B\u0E37\u0E49\u0E2D\u0E40\u0E28\u0E29\u0E28\u0E34\u0E25\u0E32 B \xD75 \u0E44\u0E14\u0E49\u0E14\u0E49\u0E27\u0E22 350 Gold (\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E23\u0E49\u0E32\u0E19\u0E04\u0E49\u0E32 Rank 1+)"
+        });
+      } else if (materialId === "shard_accessory_a") {
+        sources.push({
+          icon: "\u{1F9ED}",
+          label: "\u0E2A\u0E48\u0E07\u0E2D\u0E2D\u0E01\u0E2A\u0E33\u0E23\u0E27\u0E08: \u0E40\u0E15\u0E32\u0E2B\u0E25\u0E2D\u0E21\u0E2D\u0E32\u0E23\u0E4C\u0E40\u0E04\u0E19",
+          detail: "\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E40\u0E28\u0E29\u0E1C\u0E25\u0E36\u0E01 A \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21\u0E17\u0E38\u0E01\u0E23\u0E2D\u0E1A\u0E2A\u0E33\u0E23\u0E27\u0E08 (\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 2\u20138 \u0E0A\u0E34\u0E49\u0E19\u0E15\u0E32\u0E21\u0E23\u0E30\u0E22\u0E30\u0E40\u0E27\u0E25\u0E32)"
+        });
+        sources.push({
+          icon: "\u{1F3EA}",
+          label: "\u0E23\u0E49\u0E32\u0E19\u0E04\u0E49\u0E32\u0E40\u0E2A\u0E1A\u0E35\u0E22\u0E07 (\u0E08\u0E33\u0E01\u0E31\u0E14 2 \u0E41\u0E1E\u0E47\u0E01/\u0E27\u0E31\u0E19)",
+          detail: "\u0E0B\u0E37\u0E49\u0E2D\u0E40\u0E28\u0E29\u0E1C\u0E25\u0E36\u0E01 A \xD75 \u0E44\u0E14\u0E49\u0E14\u0E49\u0E27\u0E22 750 Gold (\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E23\u0E49\u0E32\u0E19\u0E04\u0E49\u0E32 Rank 2+)"
+        });
+      } else if (materialId === "shard_accessory_s") {
+        sources.push({
+          icon: "\u{1F9ED}",
+          label: "\u0E2A\u0E48\u0E07\u0E2D\u0E2D\u0E01\u0E2A\u0E33\u0E23\u0E27\u0E08: \u0E0B\u0E32\u0E01\u0E42\u0E1A\u0E23\u0E32\u0E13\u0E2A\u0E16\u0E32\u0E19\u0E25\u0E36\u0E01\u0E25\u0E31\u0E1A (\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E14\u0E48\u0E32\u0E19 4-10)",
+          detail: "\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A\u0E40\u0E28\u0E29\u0E41\u0E01\u0E19\u0E40\u0E17\u0E27\u0E30 S \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21\u0E15\u0E48\u0E2D\u0E23\u0E2D\u0E1A\u0E2A\u0E33\u0E23\u0E27\u0E08 (\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 6\u201312 \u0E0A\u0E34\u0E49\u0E19/\u0E27\u0E31\u0E19)"
+        });
+        sources.push({
+          icon: "\u{1F3EA}",
+          label: "\u0E23\u0E49\u0E32\u0E19\u0E04\u0E49\u0E32\u0E40\u0E2A\u0E1A\u0E35\u0E22\u0E07 (\u0E08\u0E33\u0E01\u0E31\u0E14 2 \u0E41\u0E1E\u0E47\u0E01/\u0E27\u0E31\u0E19)",
+          detail: "\u0E0B\u0E37\u0E49\u0E2D\u0E40\u0E28\u0E29\u0E41\u0E01\u0E19\u0E40\u0E17\u0E27\u0E30 S \xD75 \u0E44\u0E14\u0E49\u0E14\u0E49\u0E27\u0E22 1,600 Gold (\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E23\u0E49\u0E32\u0E19\u0E04\u0E49\u0E32 Rank 3+)"
+        });
+      }
       if (stages?.length) {
         sources.push({
           icon: "\u{1F5FA}\uFE0F",
@@ -36195,6 +37112,23 @@ var RESEARCH_ITEMS = {
     badge: "\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2A\u0E39\u0E07",
     accentColor: "#8b5cf6"
   },
+  cert_rebirth: {
+    id: "cert_rebirth",
+    name: "\u0E43\u0E1A\u0E23\u0E31\u0E1A\u0E23\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E27\u0E34\u0E08\u0E31\u0E22\u0E01\u0E32\u0E23\u0E01\u0E33\u0E40\u0E19\u0E34\u0E14\u0E43\u0E2B\u0E21\u0E48",
+    shortName: "\u0E43\u0E1A\u0E27\u0E34\u0E08\u0E31\u0E22\u0E01\u0E33\u0E40\u0E19\u0E34\u0E14\u0E43\u0E2B\u0E21\u0E48",
+    icon: "\u{1F525}",
+    kind: "certificate",
+    description: "\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C\u0E0A\u0E31\u0E49\u0E19\u0E2A\u0E39\u0E07\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E42\u0E2B\u0E21\u0E14\u0E27\u0E34\u0E08\u0E31\u0E22\u0E01\u0E32\u0E23\u0E01\u0E33\u0E40\u0E19\u0E34\u0E14\u0E43\u0E2B\u0E21\u0E48 (\u0E08\u0E38\u0E15\u0E34) \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E38\u0E01\u0E1E\u0E25\u0E31\u0E07\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07 Lv.50 + \u0E14\u0E32\u0E27\u0E15\u0E32\u0E21\u0E02\u0E31\u0E49\u0E19 (\u26051\u2192\u26055) \u0E43\u0E2B\u0E49\u0E40\u0E01\u0E34\u0E14\u0E43\u0E2B\u0E21\u0E48\u0E17\u0E35\u0E48 Lv.1 \u0E14\u0E49\u0E27\u0E22\u0E04\u0E48\u0E32\u0E2A\u0E40\u0E15\u0E15\u0E31\u0E2A\u0E40\u0E23\u0E34\u0E48\u0E21\u0E15\u0E49\u0E19\u0E2A\u0E39\u0E07\u0E02\u0E36\u0E49\u0E19\u0E21\u0E2B\u0E32\u0E28\u0E32\u0E25 \u0E41\u0E25\u0E30\u0E08\u0E38\u0E15\u0E34\u0E04\u0E23\u0E1A\u0E02\u0E31\u0E49\u0E19 5 \u0E1B\u0E25\u0E14\u0E40\u0E1E\u0E14\u0E32\u0E19\u0E40\u0E25\u0E40\u0E27\u0E25\u0E40\u0E1B\u0E47\u0E19 Lv.100 (\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 100%)",
+    effectText: "\u0E43\u0E0A\u0E49\u0E08\u0E38\u0E15\u0E34\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E27\u0E34\u0E08\u0E31\u0E22 (\u27261\u2013\u27265 \u2022 \u0E02\u0E31\u0E49\u0E19 5 \u0E1B\u0E25\u0E14 Lv.100)",
+    shopTab: "supply",
+    currency: "gold",
+    price: 25e3,
+    limitPeriod: "weekly",
+    baseLimit: 2,
+    minShopRank: 1,
+    badge: "\u0E08\u0E38\u0E15\u0E34 Lv.50",
+    accentColor: "#d97706"
+  },
   ins_failure_shield: {
     id: "ins_failure_shield",
     name: "\u0E1A\u0E31\u0E15\u0E23\u0E1B\u0E23\u0E30\u0E01\u0E31\u0E19\u0E01\u0E32\u0E23\u0E27\u0E34\u0E08\u0E31\u0E22\u0E25\u0E49\u0E21\u0E40\u0E2B\u0E25\u0E27",
@@ -36305,7 +37239,12 @@ var ONBOARDING_WORKSHOP_REWARD = {
 };
 var SAVE_KEY = "animalia_wild_heroes_save_v1";
 var MAX_HERO_LEVEL = 50;
+var MAX_HERO_LEVEL_REBIRTH_5 = 100;
 var MAX_HERO_STARS = 5;
+var MAX_HERO_REBIRTH = 5;
+function getHeroMaxLevel(rebirthCount = 0) {
+  return rebirthCount >= MAX_HERO_REBIRTH ? MAX_HERO_LEVEL_REBIRTH_5 : MAX_HERO_LEVEL;
+}
 var EGG_CONFIG = {
   normal: {
     durationMs: 10 * 60 * 1e3,
@@ -36420,7 +37359,7 @@ function getLevelUpCost(currentLevel) {
 function getCumulativeLevelUpCost(currentLevel) {
   let food = 0;
   let gold = 0;
-  const lvCap = Math.max(1, Math.min(MAX_HERO_LEVEL, Math.floor(currentLevel)));
+  const lvCap = Math.max(1, Math.min(MAX_HERO_LEVEL_REBIRTH_5, Math.floor(currentLevel)));
   for (let lv = 1; lv < lvCap; lv++) {
     const c = getLevelUpCost(lv);
     food += c.food;
@@ -36700,6 +37639,9 @@ var SaveManager = class {
         arcaneDust: 50,
         expeditionCompasses: 2,
         researchMagnifiers: 2,
+        idleHourglasses: 1,
+        idleLanterns: 1,
+        idleInstantTickets: 1,
         maxAccessorySlots: 60,
         blueprints: {
           bp_bracelet_b: 2,
@@ -37293,6 +38235,7 @@ var SaveManager = class {
     if ((costs.conductorCrystals ?? 0) > (inv.conductorCrystals || 0)) return false;
     if ((costs.enhanceLuckOres ?? 0) > (inv.enhanceLuckOres || 0)) return false;
     if ((costs.enhanceProtectOres ?? 0) > (inv.enhanceProtectOres || 0)) return false;
+    if ((costs.enhanceTransferStones ?? 0) > (inv.enhanceTransferStones || 0)) return false;
     if (costs.gold) inv.gold -= costs.gold;
     if (costs.crystals) inv.crystals -= costs.crystals;
     if (costs.food) inv.food -= costs.food;
@@ -37310,6 +38253,7 @@ var SaveManager = class {
     if (costs.conductorCrystals) inv.conductorCrystals = (inv.conductorCrystals || 0) - costs.conductorCrystals;
     if (costs.enhanceLuckOres) inv.enhanceLuckOres = (inv.enhanceLuckOres || 0) - costs.enhanceLuckOres;
     if (costs.enhanceProtectOres) inv.enhanceProtectOres = (inv.enhanceProtectOres || 0) - costs.enhanceProtectOres;
+    if (costs.enhanceTransferStones) inv.enhanceTransferStones = (inv.enhanceTransferStones || 0) - costs.enhanceTransferStones;
     this.save();
     return true;
   }
@@ -37355,6 +38299,42 @@ var SaveManager = class {
     this.data.inventory.researchMagnifiers = Math.max(0, (this.data.inventory.researchMagnifiers || 0) + amount);
     this.save();
   }
+  addIdleHourglasses(amount = 1) {
+    if (amount <= 0) return;
+    this.data.inventory.idleHourglasses = Math.max(0, (this.data.inventory.idleHourglasses || 0) + amount);
+    this.save();
+  }
+  consumeIdleHourglass(amount = 1) {
+    const cur = this.data.inventory.idleHourglasses || 0;
+    if (amount <= 0 || cur < amount) return false;
+    this.data.inventory.idleHourglasses = cur - amount;
+    this.save();
+    return true;
+  }
+  addIdleLanterns(amount = 1) {
+    if (amount <= 0) return;
+    this.data.inventory.idleLanterns = Math.max(0, (this.data.inventory.idleLanterns || 0) + amount);
+    this.save();
+  }
+  consumeIdleLantern(amount = 1) {
+    const cur = this.data.inventory.idleLanterns || 0;
+    if (amount <= 0 || cur < amount) return false;
+    this.data.inventory.idleLanterns = cur - amount;
+    this.save();
+    return true;
+  }
+  addIdleInstantTickets(amount = 1) {
+    if (amount <= 0) return;
+    this.data.inventory.idleInstantTickets = Math.max(0, (this.data.inventory.idleInstantTickets || 0) + amount);
+    this.save();
+  }
+  consumeIdleInstantTicket(amount = 1) {
+    const cur = this.data.inventory.idleInstantTickets || 0;
+    if (amount <= 0 || cur < amount) return false;
+    this.data.inventory.idleInstantTickets = cur - amount;
+    this.save();
+    return true;
+  }
   addWandCores(amount = 1) {
     if (amount <= 0) return;
     this.data.inventory.wandCores = Math.max(0, (this.data.inventory.wandCores || 0) + amount);
@@ -37373,6 +38353,14 @@ var SaveManager = class {
   addEnhanceProtectOres(amount = 1) {
     if (amount <= 0) return;
     this.data.inventory.enhanceProtectOres = Math.max(0, (this.data.inventory.enhanceProtectOres || 0) + amount);
+    this.save();
+  }
+  addEnhanceTransferStones(amount = 1) {
+    if (amount <= 0) return;
+    this.data.inventory.enhanceTransferStones = Math.max(
+      0,
+      (this.data.inventory.enhanceTransferStones || 0) + amount
+    );
     this.save();
   }
   addArenaMedals(amount = 1) {
@@ -37558,7 +38546,8 @@ var SaveManager = class {
   levelUpHero(heroId) {
     const hero = this.data.ownedHeroes[heroId];
     if (!hero) return { success: false, error: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E2E\u0E35\u0E42\u0E23\u0E48\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07" };
-    if (hero.level >= MAX_HERO_LEVEL) return { success: false, error: "\u0E2E\u0E35\u0E42\u0E23\u0E48\u0E16\u0E36\u0E07\u0E40\u0E25\u0E40\u0E27\u0E25\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E49\u0E27" };
+    const maxLv = getHeroMaxLevel(this.getHeroRebirthCount(heroId));
+    if (hero.level >= maxLv) return { success: false, error: `\u0E2E\u0E35\u0E42\u0E23\u0E48\u0E16\u0E36\u0E07\u0E40\u0E25\u0E40\u0E27\u0E25\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E49\u0E27 (Lv.${maxLv})` };
     const cost = getLevelUpCost(hero.level);
     if (!this.consumeResources({ food: cost.food, gold: cost.gold })) {
       return { success: false, error: `\u0E17\u0E23\u0E31\u0E1E\u0E22\u0E32\u0E01\u0E23\u0E44\u0E21\u0E48\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E40\u0E2A\u0E1A\u0E35\u0E22\u0E07 ${cost.food} \u0E41\u0E25\u0E30\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D ${cost.gold})` };
@@ -38078,6 +39067,27 @@ var SaveManager = class {
     this.save();
     return true;
   }
+  getHeroRebirthCount(heroId) {
+    const hero = this.data.ownedHeroes[heroId];
+    if (!hero) return 0;
+    const rc = typeof hero.rebirthCount === "number" ? Math.floor(hero.rebirthCount) : 0;
+    return Math.max(0, Math.min(MAX_HERO_REBIRTH, rc));
+  }
+  /** บันทึกการจุติสำเร็จ: เพิ่มขั้นจุติ +1 (สูงสุด 3) และรีเซ็ตเลเวลกลับเป็น Lv.1 โดยคงดาว/สกิล/อุปกรณ์/นิสัยไว้ทั้งหมด */
+  applyHeroRebirth(heroId) {
+    const hero = this.data.ownedHeroes[heroId];
+    if (!hero) return { success: false, oldRebirth: 0, newRebirth: 0 };
+    const oldRebirth = this.getHeroRebirthCount(heroId);
+    if (oldRebirth >= MAX_HERO_REBIRTH) {
+      return { success: false, oldRebirth, newRebirth: oldRebirth };
+    }
+    const newRebirth = oldRebirth + 1;
+    hero.rebirthCount = newRebirth;
+    hero.level = 1;
+    hero.exp = 0;
+    this.save();
+    return { success: true, oldRebirth, newRebirth };
+  }
   // ==========================================
   // ระบบไอเท็มวิจัย & บัตรประกันการวิจัย (Research Certificates & Insurance)
   // ==========================================
@@ -38132,10 +39142,25 @@ var SaveManager = class {
     const id = this.data.ownedHeroes[heroId]?.heldItemId;
     return isValidBattleItemId(id) ? id : null;
   }
+  /** ติดตั้ง/เปลี่ยน/ถอดไอเท็มถือต่อสู้ — หักจำนวนจากคลังทันทีเมื่อติดตั้ง และคืนเข้าคลัง +1 เมื่อถอดออกหรือเปลี่ยนชิ้น */
   setHeroHeldItem(heroId, itemId) {
     const hero = this.data.ownedHeroes[heroId];
     if (!hero) return false;
     if (itemId !== null && !isValidBattleItemId(itemId)) return false;
+    const prevId = this.getHeroHeldItem(heroId);
+    if (prevId === itemId) return true;
+    if (itemId !== null && this.getBattleItemCount(itemId) < 1) {
+      return false;
+    }
+    if (!this.data.inventory.battleItems) {
+      this.data.inventory.battleItems = {};
+    }
+    if (prevId !== null) {
+      this.data.inventory.battleItems[prevId] = (this.data.inventory.battleItems[prevId] || 0) + 1;
+    }
+    if (itemId !== null) {
+      this.data.inventory.battleItems[itemId] = Math.max(0, (this.data.inventory.battleItems[itemId] || 0) - 1);
+    }
     hero.heldItemId = itemId;
     this.save();
     return true;
@@ -38154,35 +39179,30 @@ var SaveManager = class {
     this.data.autoRestockBattleItems = enabled;
     this.save();
   }
-  /** ดึงรายการไอเท็มถือต่อสู้ที่พร้อมใช้งานจริงสำหรับทีมผู้เล่น (เช็กสต็อกในคลัง และรองรับการสงวนของในด่านฟาร์ม 3★) */
+  /** ดึงรายการไอเท็มถือต่อสู้ที่พร้อมใช้งานจริงสำหรับทีมผู้เล่น (ชิ้นที่ถืออยู่ถูกหักจากคลังตอนติดตั้งแล้ว และรองรับการสงวนของในด่านฟาร์ม 3★) */
   resolveTeamHeldItemsForBattle(heroIds, options = {}) {
     if (options.conserveIfCleared3Star && this.isConserveBattleItemsEnabled()) {
       return heroIds.map(() => null);
     }
-    const reserved = {};
-    return heroIds.map((hid) => {
-      const itemId = this.getHeroHeldItem(hid);
-      if (!itemId) return null;
-      const stock = this.getBattleItemCount(itemId);
-      const already = reserved[itemId] || 0;
-      if (stock > already) {
-        reserved[itemId] = already + 1;
-        return itemId;
-      }
-      return null;
-    });
+    return heroIds.map((hid) => this.getHeroHeldItem(hid));
   }
-  /** หักไอเท็มที่ถูกกระตุ้นใช้งานจริงหลังจบไฟต์ (หากปิด Auto-Restock หรือของหมดคลังจะถอดสล็อตตามความเหมาะสม) */
+  /** อัปเดตสล็อตไอเท็มที่ถูกใช้งานจริงหลังจบไฟต์ (ชิ้นที่ใช้ไปถูกหักตั้งแต่ตอนติดตั้งแล้ว หากเปิด Auto-Restock และยังมีของในคลังจะหักคลัง -1 เพื่อเติมชิ้นใหม่ให้) */
   applyConsumedBattleItems(consumed) {
     if (!consumed || consumed.length === 0) return;
     const autoRestock = this.isAutoRestockBattleItemsEnabled();
+    if (!this.data.inventory.battleItems) {
+      this.data.inventory.battleItems = {};
+    }
     for (const entry of consumed) {
-      this.consumeBattleItem(entry.itemId, 1);
-      if (!autoRestock) {
-        const hero = this.data.ownedHeroes[entry.heroId];
-        if (hero && hero.heldItemId === entry.itemId) {
-          hero.heldItemId = null;
-        }
+      const hero = this.data.ownedHeroes[entry.heroId];
+      if (!hero || hero.heldItemId !== entry.itemId) continue;
+      if (autoRestock && this.getBattleItemCount(entry.itemId) > 0) {
+        this.data.inventory.battleItems[entry.itemId] = Math.max(
+          0,
+          (this.data.inventory.battleItems[entry.itemId] || 0) - 1
+        );
+      } else {
+        hero.heldItemId = null;
       }
     }
     this.save();
@@ -38203,7 +39223,7 @@ var SaveManager = class {
     this.save();
     return { success: true };
   }
-  unlockSkill(skillId, goldCost, bookCost = 0) {
+  unlockSkill(skillId, goldCost, bookCost = 0, stoneCost = 0, stoneElement) {
     if (this.data.unlockedSkills.includes(skillId)) {
       return { success: false, error: "\u0E2A\u0E01\u0E34\u0E25\u0E19\u0E35\u0E49\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27" };
     }
@@ -38230,7 +39250,22 @@ var SaveManager = class {
       if (books < bookCost) {
         return { success: false, error: `\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E04\u0E31\u0E21\u0E20\u0E35\u0E23\u0E4C\u0E2A\u0E01\u0E34\u0E25 ${bookCost} \u0E40\u0E25\u0E48\u0E21 (\u0E21\u0E35 ${books} \u0E40\u0E25\u0E48\u0E21)` };
       }
+    }
+    const resolvedStoneEl = stoneElement || (sk.element !== "neutral" ? sk.element : "neutral");
+    if (stoneCost > 0) {
+      if (!this.data.inventory.elementStones) {
+        this.data.inventory.elementStones = {};
+      }
+      const stones = this.data.inventory.elementStones[resolvedStoneEl] || 0;
+      if (stones < stoneCost) {
+        return { success: false, error: `\u0E2B\u0E34\u0E19\u0E18\u0E32\u0E15\u0E38\u0E44\u0E21\u0E48\u0E1E\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ${stoneCost} \u0E01\u0E49\u0E2D\u0E19, \u0E21\u0E35 ${stones} \u0E01\u0E49\u0E2D\u0E19)` };
+      }
+    }
+    if (bookCost > 0) {
       this.data.inventory.skillBooks[skillId] -= bookCost;
+    }
+    if (stoneCost > 0) {
+      this.data.inventory.elementStones[resolvedStoneEl] = (this.data.inventory.elementStones[resolvedStoneEl] || 0) - stoneCost;
     }
     this.data.inventory.gold -= goldCost;
     this.data.unlockedSkills.push(skillId);
@@ -39700,6 +40735,21 @@ var WandManager = class _WandManager {
 var wandManager = WandManager.getInstance();
 
 // src/engine/combat.ts
+var ATB_MAX = 1e3;
+var SPD_MIN = 25;
+var SPD_CAP = 200;
+var VIRTUAL_ROUND_SEC = 2.6;
+function clampEffectiveSpd(spd) {
+  const safe = Number.isFinite(spd) ? spd : SPD_MIN;
+  return Math.max(SPD_MIN, Math.min(SPD_CAP, safe));
+}
+function computeAtbRate(effectiveSpd) {
+  const clamped = clampEffectiveSpd(effectiveSpd);
+  return 100 + 2 * clamped;
+}
+function computeAtbChargeSeconds(effectiveSpd) {
+  return ATB_MAX / computeAtbRate(effectiveSpd);
+}
 var CAMPAIGN_ENRAGE_WARN_TURN = 25;
 var CAMPAIGN_ENRAGE_TURN = 30;
 var CAMPAIGN_ENRAGE_ATK_MULT = 5;
@@ -39721,7 +40771,30 @@ function getSkillSpCost(tier, skillId) {
   if (!tier) return 0;
   return costs[tier] ?? 20;
 }
-function computeHeroStats(heroId, level = 1, stars = 1, applyCodexBuffs = true, accessoryStats) {
+var REBIRTH_STAT_CURVE = {
+  0: { lv1Mult: 1, lv50Mult: 1.98 },
+  1: { lv1Mult: 1.35, lv50Mult: 2.28 },
+  2: { lv1Mult: 1.55, lv50Mult: 2.57 },
+  3: { lv1Mult: 1.75, lv50Mult: 2.87 },
+  4: { lv1Mult: 1.95, lv50Mult: 3.17 },
+  5: { lv1Mult: 2.15, lv50Mult: 3.47, lv100Mult: 4.16 }
+};
+function getLevelAndRebirthStatMultiplier(level, rebirthCount = 0) {
+  const clampedRebirth = Math.max(0, Math.min(5, Math.floor(rebirthCount || 0)));
+  const clampedLv = Math.max(1, level);
+  if (clampedRebirth === 0) {
+    return 1 + (clampedLv - 1) * 0.02;
+  }
+  const curve = REBIRTH_STAT_CURVE[clampedRebirth] || REBIRTH_STAT_CURVE[0];
+  if (clampedLv <= 50) {
+    const perLv = (curve.lv50Mult - curve.lv1Mult) / 49;
+    return curve.lv1Mult + (clampedLv - 1) * perLv;
+  }
+  const lv100 = curve.lv100Mult ?? curve.lv50Mult + 0.69;
+  const perLvHigh = (lv100 - curve.lv50Mult) / 50;
+  return curve.lv50Mult + (clampedLv - 50) * perLvHigh;
+}
+function computeHeroStats(heroId, level = 1, stars = 1, applyCodexBuffs = true, accessoryStats, rebirthCount = 0) {
   const h = HERO_MAP.get(heroId);
   if (!h) throw new Error(`Unknown hero: ${heroId}`);
   const C = heroes_default.statFormula;
@@ -39731,9 +40804,18 @@ function computeHeroStats(heroId, level = 1, stars = 1, applyCodexBuffs = true, 
   const mults = h.customMultipliers || {};
   const maxSp = Math.round((C.spBase ?? 70) + sta * (C.spPerSTA ?? 0.8));
   const spRegen = C.spRegenFlat ?? (C.spRegenPctPerTurn ? Math.round(maxSp * C.spRegenPctPerTurn) : 6);
-  const lvlMult = 1 + (Math.max(1, level) - 1) * 0.02;
-  const starMult = stars === 2 ? 1.05 : stars === 3 ? 1.12 : stars === 4 ? 1.2 : stars === 5 ? 1.3 : 1;
+  const clampedStars = Math.max(1, Math.min(5, Math.floor(stars)));
+  const lvlMult = getLevelAndRebirthStatMultiplier(level, rebirthCount);
+  const starMult = clampedStars === 2 ? 1.08 : clampedStars === 3 ? 1.18 : clampedStars === 4 ? 1.32 : clampedStars === 5 ? 1.5 : 1;
   const progMult = lvlMult * starMult;
+  const starSecondaryBonusTable = {
+    1: { maxSp: 0, spd: 0, cri: 0, block: 0, hit: 0, flee: 0 },
+    2: { maxSp: 5, spd: 1, cri: 1, block: 1, hit: 1, flee: 1 },
+    3: { maxSp: 10, spd: 2, cri: 2, block: 2, hit: 2, flee: 2 },
+    4: { maxSp: 15, spd: 3, cri: 3, block: 3, hit: 3, flee: 3 },
+    5: { maxSp: 25, spd: 5, cri: 5, block: 5, hit: 5, flee: 5 }
+  };
+  const starSec = starSecondaryBonusTable[clampedStars] || starSecondaryBonusTable[1];
   const codex = applyCodexBuffs ? codexManager.getActiveCodexBuffs() : null;
   const codexHpPct = codex ? codex.hpPct : 0;
   const codexAtkPct = codex ? codex.atkPct : 0;
@@ -39758,17 +40840,17 @@ function computeHeroStats(heroId, level = 1, stars = 1, applyCodexBuffs = true, 
     agi: Math.round(agi * (1 + (progMult - 1) * 0.5)),
     sta: Math.round(sta * progMult),
     maxHp: Math.max(1, Math.round((C.hpBase + sta * C.hpPerSTA) * (mults.hp ?? 1) * progMult * (1 + codexHpPct)) + accHp),
-    maxSp: Math.max(0, maxSp + codexMaxSpBonus + accSp),
+    maxSp: Math.max(0, maxSp + starSec.maxSp + codexMaxSpBonus + accSp),
     spRegen,
     atk: Math.max(1, Math.round(str * C.atkPerSTR * (mults.atk ?? 1) * progMult * (1 + codexAtkPct)) + accAtk),
     def: Math.max(0, Math.round((10 + sta * C.defPerSTA) * (mults.def ?? 1) * progMult * (1 + codexDefPct)) + accDef),
-    spd: Math.max(10, C.spdBase + agi * C.spdPerAGI * (1 + (progMult - 1) * 0.2) + accSpd),
-    hit: Math.max(0, C.hitBase + agi * C.hitPerAGI + accHit),
-    flee: agi * C.fleePerAGI + accFlee,
-    cri: Math.max(0, Math.min(C.criCap, C.criBase + agi * C.criPerAGI + codexCriBonus + accCri)),
+    spd: Math.max(10, C.spdBase + agi * C.spdPerAGI * (1 + (progMult - 1) * 0.25) + starSec.spd + accSpd),
+    hit: Math.max(0, C.hitBase + agi * C.hitPerAGI + starSec.hit + accHit),
+    flee: agi * C.fleePerAGI + starSec.flee + accFlee,
+    cri: Math.max(0, Math.min(C.criCap, C.criBase + agi * C.criPerAGI + starSec.cri + codexCriBonus + accCri)),
     criDmg: Math.max(1, Number((C.criDmgBase + str * C.criDmgPerSTR + accCriDmg).toFixed(4))),
     ab: Math.max(0, Math.min(C.abCap, str * C.abPerSTR + accAb)),
-    block: Math.max(0, Math.min(C.blockCap ?? 60, sta * C.blockPerSTA + codexBlockBonus + accBlock))
+    block: Math.max(0, Math.min(C.blockCap ?? 60, sta * C.blockPerSTA + starSec.block + codexBlockBonus + accBlock))
   };
 }
 var MAX_SKILLS_PER_BRANCH = 2;
@@ -39825,10 +40907,10 @@ function sanitizeSkillLoadout(skillIds, defaultSkills = [], fillEmptyWithDefault
   }
   return result;
 }
-function createFighter(heroId, customSkills, level = 1, stars = 1, accessoryStats, natureId, natureLevel = 1, abilityLevel = 0) {
+function createFighter(heroId, customSkills, level = 1, stars = 1, accessoryStats, natureId, natureLevel = 1, abilityLevel = 0, rebirthCount = 0) {
   const h = HERO_MAP.get(heroId);
   if (!h) throw new Error(`Unknown hero: ${heroId}`);
-  const baseStats = computeHeroStats(heroId, level, stars, true, accessoryStats);
+  const baseStats = computeHeroStats(heroId, level, stars, true, accessoryStats, rebirthCount);
   const sigCfg = heroes_default.signatureByClass[h.rarity];
   const hasCustom = customSkills !== void 0;
   const rawSkills = hasCustom ? customSkills : h.defaultSkills;
@@ -40351,7 +41433,8 @@ function getEffectiveStats(f, enableAbilities = true) {
     s.atk = Math.max(1, s.atk * CAMPAIGN_ENRAGE_ATK_MULT);
   }
   s.def = Math.max(0, Number.isFinite(s.def) && Number.isFinite(defMult) ? s.def * Math.max(0.2, defMult) : 0);
-  s.spd = Math.max(10, Number.isFinite(s.spd) && Number.isFinite(spdMult) ? s.spd * Math.max(0.3, spdMult) : 10);
+  const preModSpd = Number.isFinite(s.spd) ? Math.min(SPD_CAP, Math.max(SPD_MIN, s.spd)) : SPD_MIN;
+  s.spd = clampEffectiveSpd(Number.isFinite(spdMult) ? preModSpd * Math.max(0.3, spdMult) : preModSpd);
   if (f.effects.some((e) => e.type === "root")) s.flee = 0;
   s.hit = Math.max(0, Number.isFinite(s.hit) ? s.hit : heroes_default.statFormula.hitBase);
   s.cri = Math.max(0, Math.min(80, Number.isFinite(s.cri) ? s.cri : 0));
@@ -40974,7 +42057,7 @@ function tickWandTempShield(fighters) {
 }
 var activeSelfBuffActor1v1 = null;
 function isSelfBuffStatusType(type) {
-  return type.startsWith("buff_") || type.startsWith("item_buff_") || type === "shield" || type === "regen" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "raging_thunder" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress" || type === "evasion" || type === "invincible";
+  return type.startsWith("buff_") || type.startsWith("item_buff_") || type === "shield" || type === "regen" || type === "regen_pct" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "raging_thunder" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress" || type === "evasion" || type === "invincible";
 }
 function isNegativeStatusType(type, value) {
   if (isSelfBuffStatusType(type)) return false;
@@ -41004,6 +42087,7 @@ var CLEANSEABLE_DEBUFF_TYPES = [
   "stone_curse",
   "curse",
   "paralysis",
+  "wine_mist",
   "debuff_atk",
   "debuff_def",
   "debuff_spd",
@@ -41060,11 +42144,13 @@ function hasLostOverHealThreshold(unit, missingThreshold = HEAL_MISSING_HP_THRES
 function getHealSmartProcBonus(skill, caster, alliesOnField, missingThreshold = HEAL_MISSING_HP_THRESHOLD) {
   const scope = getSkillHealScope(skill);
   if (scope === "none") return 0;
+  const canCleanse = skillHasCleanseEffect(skill);
+  const canReceiveHeal = (u) => canCleanse || !u.effects?.some((e) => e.type === "stone_curse");
   if (scope === "self") {
-    return hasLostOverHealThreshold(caster, missingThreshold) ? HEAL_SMART_PROC_BONUS : 0;
+    return canReceiveHeal(caster) && hasLostOverHealThreshold(caster, missingThreshold) ? HEAL_SMART_PROC_BONUS : 0;
   }
   const targets = alliesOnField && alliesOnField.length > 0 ? alliesOnField : [caster];
-  return targets.some((u) => u.hp > 0 && hasLostOverHealThreshold(u, missingThreshold)) ? HEAL_SMART_PROC_BONUS : 0;
+  return targets.some((u) => u.hp > 0 && canReceiveHeal(u) && hasLostOverHealThreshold(u, missingThreshold)) ? HEAL_SMART_PROC_BONUS : 0;
 }
 var SMART_AI_ANTI_WASTE_WEIGHTS = {
   fullHpPureHeal: 0.25,
@@ -41140,6 +42226,10 @@ var SMART_AI_TACTICAL_WEIGHTS = {
   // AoE เมื่อศัตรูมีชีวิต >= 3 ตัว
   elementAdvantage: 1.2,
   // ธาตุสกิลชนะทางเป้าหมาย
+  freezeElementAdvantage: 1.3,
+  // ธาตุสกิลชนะทางศัตรูที่ติดแช่แข็ง (เปลี่ยนเป็นธาตุน้ำแข็งชั่วคราว)
+  stoneCurseElementAdvantage: 1.3,
+  // ธาตุสกิลชนะทางศัตรูที่ติดกลายเป็นหิน (เปลี่ยนเป็นธาตุดินชั่วคราว)
   elementDisadvantage: 0.75,
   // ธาตุสกิลแพ้ทางเป้าหมาย (เฉพาะสกิลดาเมจ)
   comboVulnerability: 1.2,
@@ -41190,9 +42280,10 @@ function computeTacticalReadMultiplier(skill, ctx) {
   let negMult = 1;
   let tacticalTag = "";
   if (healScope !== "none") {
+    const canCleanse = skillHasCleanseEffect(skill);
     const healTargets = healScope === "all_allies" ? livingAllies : [ctx.caster];
     const hasCritical = healTargets.some(
-      (u) => u.baseStats.maxHp > 0 && u.hp > 0 && u.hp / u.baseStats.maxHp < 0.25
+      (u) => u.baseStats.maxHp > 0 && u.hp > 0 && u.hp / u.baseStats.maxHp < 0.25 && (canCleanse || !u.effects.some((e) => e.type === "stone_curse"))
     );
     if (hasCritical) {
       posMult *= SMART_AI_TACTICAL_WEIGHTS.criticalHeal;
@@ -41212,14 +42303,37 @@ function computeTacticalReadMultiplier(skill, ctx) {
   }
   const targetsEnemy = dmgMult > 0 || skill.targetScope === "all_enemies" || skill.targetScope === "front_enemies" || effects.some((e) => e.target === "enemy" || e.target === "all_enemies");
   if (targetsEnemy && primaryEnemy && skill.element && skill.element !== "neutral") {
-    const targetElem = primaryEnemy.effects.some((e) => e.type === "stone_curse") ? "earth" : primaryEnemy.element || "neutral";
+    const isPrimaryFrozen = primaryEnemy.effects.some((e) => e.type === "freeze");
+    const targetElem = isPrimaryFrozen ? "ice" : primaryEnemy.effects.some((e) => e.type === "stone_curse") ? "earth" : primaryEnemy.element || "neutral";
     const elemMult = getElementMultiplier(
       skill.element,
       targetElem,
       ctx.casterSide,
       ctx.forcedElementAdvantage ?? "actual"
     );
-    if (elemMult > 1) {
+    const hasFrozenEnemyAdvantage = dmgMult > 0 && livingEnemies.some(
+      (en) => en.effects.some((e) => e.type === "freeze") && getElementMultiplier(
+        skill.element,
+        "ice",
+        ctx.casterSide,
+        ctx.forcedElementAdvantage ?? "actual"
+      ) > 1
+    );
+    const hasStoneCurseEnemyAdvantage = dmgMult > 0 && livingEnemies.some(
+      (en) => !en.effects.some((e) => e.type === "freeze") && en.effects.some((e) => e.type === "stone_curse") && getElementMultiplier(
+        skill.element,
+        "earth",
+        ctx.casterSide,
+        ctx.forcedElementAdvantage ?? "actual"
+      ) > 1
+    );
+    if (hasFrozenEnemyAdvantage) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.freezeElementAdvantage;
+      if (!tacticalTag) tacticalTag = "\u2744\uFE0F [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E2A\u0E01\u0E34\u0E25\u0E0A\u0E19\u0E30\u0E17\u0E32\u0E07\u0E40\u0E1B\u0E49\u0E32\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07]";
+    } else if (hasStoneCurseEnemyAdvantage) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.stoneCurseElementAdvantage;
+      if (!tacticalTag) tacticalTag = "\u{1F5FF} [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E2A\u0E01\u0E34\u0E25\u0E0A\u0E19\u0E30\u0E17\u0E32\u0E07\u0E40\u0E1B\u0E49\u0E32\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19]";
+    } else if (elemMult > 1) {
       posMult *= SMART_AI_TACTICAL_WEIGHTS.elementAdvantage;
       if (!tacticalTag) tacticalTag = "\u26A1 [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E2A\u0E01\u0E34\u0E25\u0E0A\u0E19\u0E30\u0E17\u0E32\u0E07]";
     } else if (elemMult < 1 && dmgMult > 0) {
@@ -41228,13 +42342,18 @@ function computeTacticalReadMultiplier(skill, ctx) {
   }
   if (dmgMult > 0 && livingEnemies.length > 0) {
     const checkList = skill.targetScope === "all_enemies" || skill.targetScope === "front_enemies" ? livingEnemies : primaryEnemy ? [primaryEnemy] : livingEnemies;
+    const isFireDamageSkill = skill.element === "fire" || ctx.caster.element === "fire";
+    const hasWineMistTarget = isFireDamageSkill && livingEnemies.some((en) => en.effects.some((ef) => ef.type === "wine_mist"));
     const bonusReqStatus = skill.bonusIfTargetHas?.status;
     const hasComboTarget = checkList.some(
       (en) => en.effects.some(
         (ef) => COMBO_VULNERABLE_STATUS_TYPES.includes(ef.type) || (bonusReqStatus ? ef.type === bonusReqStatus : false)
       )
     );
-    if (hasComboTarget) {
+    if (hasWineMistTarget) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.comboVulnerability;
+      if (!tacticalTag) tacticalTag = "\u{1F525} [\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E01\u0E21: \u0E0B\u0E49\u0E33\u0E08\u0E38\u0E14\u0E2D\u0E48\u0E2D\u0E19\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32]";
+    } else if (hasComboTarget) {
       posMult *= SMART_AI_TACTICAL_WEIGHTS.comboVulnerability;
       if (!tacticalTag) tacticalTag = "\u{1F4A1} [\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E01\u0E21: \u0E04\u0E2D\u0E21\u0E42\u0E1A\u0E0B\u0E49\u0E33\u0E08\u0E38\u0E14\u0E2D\u0E48\u0E2D\u0E19]";
     }
@@ -41377,6 +42496,21 @@ function evaluateSmartSwap1v1(params) {
   }
   return { shouldSwap: false, reasonTag: "" };
 }
+function pickForcedWeightedSkillSlot(candidates, rng = Math.random) {
+  if (candidates.length === 0) return null;
+  let totalWeight = 0;
+  const weights = candidates.map((c) => {
+    const w = Math.max(0.01, c.effectiveChance);
+    totalWeight += w;
+    return w;
+  });
+  let r = rng() * totalWeight;
+  for (let i = 0; i < candidates.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return candidates[i];
+  }
+  return candidates[candidates.length - 1];
+}
 function rollWeightedSkillSlot(candidates, rng = Math.random) {
   const valid = candidates.filter((c) => c.effectiveChance > 0);
   if (valid.length === 0) return null;
@@ -41500,11 +42634,201 @@ function applyEffectToTarget(target, ef, enableAbilities = true) {
     () => applyEffectToTargetCore(target, ef, enableAbilities)
   );
 }
+var ATOMIC_SIGNATURE_EFFECT_TYPES = /* @__PURE__ */ new Set([
+  "burn",
+  "poison",
+  "freeze",
+  "stun",
+  "root",
+  "slow",
+  "blind",
+  "confusion",
+  "bleed",
+  "taunt",
+  "sleep",
+  "silence",
+  "vulnerable",
+  "wine_mist",
+  "raging_thunder",
+  "counter_stance",
+  "yata_mirror",
+  "shadow_clone",
+  "regen",
+  "regen_pct",
+  "shield",
+  "fire_skin",
+  "ice_skin",
+  "berserk",
+  "stone_curse",
+  "curse",
+  "paralysis",
+  "energy_coat",
+  "golden_bell_shield",
+  "elemental_ward",
+  "iron_body",
+  "iron_fortress",
+  "buff_atk",
+  "buff_def",
+  "buff_spd",
+  "buff_cri",
+  "buff_flee",
+  "buff_hit",
+  "buff_ab",
+  "buff_block",
+  "debuff_atk",
+  "debuff_def",
+  "debuff_spd",
+  "debuff_cri",
+  "debuff_hit",
+  "cleanse",
+  "dispel",
+  "heal_pct",
+  "sp_change",
+  "gauge_change",
+  "sp_drain",
+  "dispel_and_sp_drain",
+  "stun_and_gauge_drain",
+  "curse_and_silence",
+  "armor_break",
+  "armor_break_and_stun",
+  "max_poison_and_armor_break",
+  "dispel_all_and_blind"
+]);
+function isSelfTargetingAtomicEffectType(type, value) {
+  if (type.startsWith("buff_") || type.startsWith("item_buff_")) return true;
+  if (type === "sp_change" || type === "gauge_change") return (value ?? 1) >= 0;
+  return type === "shield" || type === "regen" || type === "regen_pct" || type === "cleanse" || type === "heal_pct" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "raging_thunder" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress";
+}
+function applyCompositeSignatureEffectFallback(params) {
+  const { att, allies, enemies, sigEffect, sigName, damageDealt, enableAbilities, applyEffect, appliedEffects } = params;
+  const type = String(sigEffect.type || "");
+  const dur = typeof sigEffect.duration === "number" ? sigEffect.duration : 2;
+  const parts = [];
+  let healed = 0;
+  let shieldGained = 0;
+  let spChanged = 0;
+  if (type === "lifesteal_pct") {
+    const pct = typeof sigEffect.value === "number" ? sigEffect.value : 0.2;
+    if (damageDealt > 0 && !hasStatus(att, "stone_curse")) {
+      const ls = Math.max(1, Math.round(damageDealt * pct));
+      const before = att.hp;
+      att.hp = Math.min(att.baseStats.maxHp, att.hp + ls);
+      healed += Math.max(0, Math.round(att.hp - before));
+      appliedEffects.push(`${sigName}: \u0E2A\u0E39\u0E1A\u0E40\u0E25\u0E37\u0E2D\u0E14 +${ls} HP`);
+    }
+    return { healed, shieldGained, spChanged };
+  }
+  const healPct = typeof sigEffect.healPercent === "number" ? sigEffect.healPercent : typeof sigEffect.heal === "number" ? sigEffect.heal : typeof sigEffect.teamHeal === "number" ? sigEffect.teamHeal : 0;
+  if (healPct > 0) {
+    for (const ally of allies) {
+      if (hasStatus(ally, "stone_curse")) continue;
+      const before = ally.hp;
+      const amt = Math.round(ally.baseStats.maxHp * healPct);
+      ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + amt);
+      if (ally === att || allies.length === 1) {
+        healed += Math.max(0, Math.round(ally.hp - before));
+      }
+    }
+    parts.push(`\u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 ${Math.round(healPct * 100)}%`);
+  }
+  const cleanseCount = sigEffect.cleanseAll === true ? 99 : typeof sigEffect.cleanse === "number" && sigEffect.cleanse > 0 ? sigEffect.cleanse : 0;
+  if (cleanseCount > 0) {
+    for (const ally of allies) {
+      applyEffect(ally, { type: "cleanse", count: cleanseCount }, enableAbilities);
+    }
+    parts.push(cleanseCount >= 99 ? "\u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14" : `\u0E25\u0E49\u0E32\u0E07 ${cleanseCount} \u0E14\u0E35\u0E1A\u0E31\u0E1F`);
+  }
+  const shieldPct = typeof sigEffect.shield === "number" ? sigEffect.shield : typeof sigEffect.teamShield === "number" ? sigEffect.teamShield : type === "team_shield" && typeof sigEffect.value === "number" ? sigEffect.value : 0;
+  if (shieldPct > 0) {
+    const shieldTargets = type === "cleave_slow_shield" ? [att] : allies;
+    for (const ally of shieldTargets) {
+      const shBefore = ally.shield;
+      applyEffect(ally, { type: "shield", value: shieldPct, duration: dur }, enableAbilities);
+      if (ally === att || shieldTargets.length === 1) {
+        shieldGained += Math.max(0, Math.round(ally.shield - shBefore));
+      }
+    }
+    parts.push(`\u0E40\u0E01\u0E23\u0E32\u0E30${shieldTargets.length > 1 ? "\u0E17\u0E35\u0E21 " : " "}${Math.round(shieldPct * 100)}% Max HP`);
+  }
+  const spGain = typeof sigEffect.sp === "number" ? sigEffect.sp : 0;
+  if (spGain > 0) {
+    for (const ally of allies) {
+      const spBefore = ally.sp;
+      ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + spGain);
+      if (ally === att || allies.length === 1) {
+        spChanged += Math.max(0, Math.round(ally.sp - spBefore));
+      }
+    }
+    parts.push(`+${spGain} SP`);
+  }
+  const buffDefVal = typeof sigEffect.buffDef === "number" ? sigEffect.buffDef : typeof sigEffect.def === "number" ? sigEffect.def : 0;
+  if (buffDefVal > 0) {
+    for (const ally of allies) {
+      applyEffect(ally, { type: "buff_def", value: buffDefVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`\u0E1A\u0E31\u0E1F DEF +${Math.round(buffDefVal * 100)}%`);
+  }
+  const buffAtkVal = typeof sigEffect.buffAtk === "number" ? sigEffect.buffAtk : typeof sigEffect.atk === "number" ? sigEffect.atk : 0;
+  if (buffAtkVal > 0) {
+    for (const ally of allies) {
+      applyEffect(ally, { type: "buff_atk", value: buffAtkVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`\u0E1A\u0E31\u0E1F ATK +${Math.round(buffAtkVal * 100)}%`);
+  }
+  const buffSpdVal = typeof sigEffect.buffSpd === "number" ? sigEffect.buffSpd : type !== "cleave_slow_shield" && typeof sigEffect.spd === "number" ? sigEffect.spd : 0;
+  if (buffSpdVal > 0) {
+    for (const ally of allies) {
+      applyEffect(ally, { type: "buff_spd", value: buffSpdVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`\u0E1A\u0E31\u0E1F SPD +${Math.round(buffSpdVal * 100)}%`);
+  }
+  const buffCriVal = typeof sigEffect.buffCri === "number" ? sigEffect.buffCri : typeof sigEffect.cri === "number" ? sigEffect.cri : 0;
+  if (buffCriVal > 0) {
+    const criTargets = type === "crit_burst" ? [att] : allies;
+    for (const ally of criTargets) {
+      applyEffect(ally, { type: "buff_cri", value: buffCriVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`\u0E1A\u0E31\u0E1F CRI +${Math.round(buffCriVal)}%`);
+  }
+  const bleedChance = typeof sigEffect.bleedChance === "number" ? sigEffect.bleedChance : 0;
+  if (bleedChance > 0 && enemies.length > 0) {
+    let bledAny = false;
+    for (const en of enemies) {
+      if (Math.random() < bleedChance) {
+        applyEffect(en, { type: "bleed", duration: dur }, enableAbilities);
+        bledAny = true;
+      }
+    }
+    if (bledAny) parts.push(`\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E44\u0E2B\u0E25 ${dur} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19`);
+  }
+  const blindChance = typeof sigEffect.blindChance === "number" ? sigEffect.blindChance : 0;
+  if (blindChance > 0 && enemies.length > 0) {
+    let blindedAny = false;
+    for (const en of enemies) {
+      if (Math.random() < blindChance) {
+        applyEffect(en, { type: "blind", duration: dur }, enableAbilities);
+        blindedAny = true;
+      }
+    }
+    if (blindedAny) parts.push(`\u0E15\u0E32\u0E1A\u0E2D\u0E14 ${dur} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19`);
+  }
+  const slowEnemyVal = typeof sigEffect.slowEnemy === "number" ? sigEffect.slowEnemy : type === "cleave_slow_shield" && typeof sigEffect.spd === "number" ? sigEffect.spd : 0;
+  if (slowEnemyVal > 0 && enemies.length > 0) {
+    for (const en of enemies) {
+      applyEffect(en, { type: "debuff_spd", value: slowEnemyVal, duration: dur }, enableAbilities);
+    }
+    parts.push(`\u0E25\u0E14 SPD \u0E28\u0E31\u0E15\u0E23\u0E39 ${Math.round(slowEnemyVal * 100)}%`);
+  }
+  if (parts.length > 0) {
+    appliedEffects.push(`${sigName}: ${parts.join(", ")}`);
+  }
+  return { healed, shieldGained, spChanged };
+}
 function applyEffectToTargetCore(target, ef, enableAbilities = true) {
   if ((ef.type === "stun" || ef.type === "paralysis") && hasStatus(target, "iron_body")) {
     return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E15\u0E31\u0E19/\u0E2D\u0E31\u0E21\u0E1E\u0E32\u0E15 100% (\u0E01\u0E32\u0E22\u0E32\u0E40\u0E2B\u0E25\u0E47\u0E01)`;
   }
-  if (enableAbilities && target.abilityId === "omniscient_gaze" && !ef.type.startsWith("buff_") && ef.type !== "shield" && ef.type !== "cleanse" && ef.type !== "heal_pct") {
+  if (enableAbilities && target.abilityId === "omniscient_gaze" && isNegativeStatusType(ef.type, ef.value)) {
     return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E25\u0E1A\u0E2A\u0E21\u0E1A\u0E39\u0E23\u0E13\u0E4C\u0E41\u0E1A\u0E1A (${target.abilityName})`;
   }
   if (enableAbilities && ef.type === "blind" && (target.abilityId === "hawk_eye" || target.abilityId === "solar_piercing_crest")) {
@@ -41598,7 +42922,7 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
     target.ccResistTurns = skills_default.statusRules.ccResistanceDuration;
   }
   if (ef.type === "cleanse") {
-    const debuffTypes = ["burn", "poison", "slow", "blind", "root", "stun", "freeze", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
+    const debuffTypes = ["burn", "poison", "slow", "blind", "root", "stun", "freeze", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "wine_mist", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
     const maxRemove = ef.count ?? 1;
     const removedNames = [];
     for (let i = 0; i < maxRemove; i++) {
@@ -41612,7 +42936,7 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
     return removedNames.length ? `\u0E25\u0E49\u0E32\u0E07\u0E2A\u0E16\u0E32\u0E19\u0E30 (${removedNames.join("+")})` : null;
   }
   if (ef.type === "dispel") {
-    const isBuff = (type) => type.startsWith("buff_") || type === "shield" || type === "regen" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress";
+    const isBuff = (type) => type.startsWith("buff_") || type === "shield" || type === "regen" || type === "regen_pct" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "raging_thunder" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress";
     const buffIndices = [];
     target.effects.forEach((e, idx) => {
       if (isBuff(e.type)) buffIndices.push(idx);
@@ -41631,12 +42955,14 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
       buff_block: "\u0E1A\u0E25\u0E47\u0E2D\u0E01+",
       shield: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19",
       regen: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07",
+      regen_pct: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07",
       fire_skin: "\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E1E\u0E25\u0E34\u0E07",
       ice_skin: "\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C",
       berserk: "\u0E04\u0E25\u0E31\u0E48\u0E07\u0E28\u0E36\u0E01",
       counter_stance: "\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A",
       yata_mirror: "\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30",
       shadow_clone: "\u0E40\u0E07\u0E32\u0E21\u0E32\u0E22\u0E32",
+      raging_thunder: "\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E04\u0E25\u0E31\u0E48\u0E07",
       energy_coat: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19",
       golden_bell_shield: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07",
       elemental_ward: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2A\u0E25\u0E32\u0E22\u0E18\u0E32\u0E15\u0E38",
@@ -41822,8 +43148,13 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
   if (ef.type === "curse_and_silence") {
     applyEffectToTarget(target, { type: "silence", duration: ef.duration ?? 2 }, enableAbilities);
     applyEffectToTarget(target, { type: "curse", duration: 999 }, enableAbilities);
-    target.effects = target.effects.filter((e) => !e.type.startsWith("buff_") && e.type !== "shield");
+    const allBuffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "raging_thunder", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
+    target.effects = target.effects.filter((e) => !e.type.startsWith("buff_") && !allBuffTypes.includes(e.type));
+    target.shield = 0;
     return `\u0E15\u0E34\u0E14\u0E43\u0E1A\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19), \u0E15\u0E34\u0E14\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30 \u{1F52E} \u0E41\u0E25\u0E30\u0E2A\u0E25\u0E32\u0E22\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14!`;
+  }
+  if (ef.type === "armor_break") {
+    return applyEffectToTarget(target, { type: "debuff_def", value: ef.value ?? 0.2, duration: ef.duration ?? 2 }, enableAbilities);
   }
   if (ef.type === "armor_break_and_stun") {
     const defRed = ef.defRedPct ?? ef.value ?? 0.3;
@@ -41839,7 +43170,7 @@ function applyEffectToTargetCore(target, ef, enableAbilities = true) {
     return `\u0E40\u0E19\u0E15\u0E23\u0E21\u0E23\u0E13\u0E30\u0E1E\u0E34\u0E29\u0E2D\u0E40\u0E27\u0E08\u0E35: \u0E15\u0E34\u0E14\u0E1E\u0E34\u0E29\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 2 \u0E0A\u0E31\u0E49\u0E19 (3 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19) & \u0E25\u0E14 DEF 30% (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
   }
   if (ef.type === "dispel_all_and_blind") {
-    const buffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
+    const buffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "raging_thunder", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
     target.effects = target.effects.filter((e) => !buffTypes.includes(e.type));
     target.shield = 0;
     const blindRes = applyEffectToTarget(target, { type: "blind", duration: ef.duration ?? 2 }, enableAbilities);
@@ -41960,6 +43291,11 @@ var BattleSession = class {
   winner = null;
   campaignEnrageWarned = false;
   campaignEnrageTriggered = false;
+  pendingAtbStart = null;
+  pendingPreActionAtb = null;
+  pendingAtbWaitSec = null;
+  pendingAtbActorToReset = null;
+  atbRoundClockSec = 0;
   constructor(teamAHeroIds, teamBHeroIds, options = {}) {
     const enableSkillEffects = options.enableSkillEffects ?? true;
     this.options = {
@@ -41967,7 +43303,7 @@ var BattleSession = class {
       enableSameElementBonus: options.enableSameElementBonus ?? enableSkillEffects,
       enableAbilities: options.enableAbilities ?? enableSkillEffects,
       forcedElementAdvantage: options.forcedElementAdvantage ?? "actual",
-      maxTurns: options.maxTurns ?? 60,
+      maxTurns: options.maxTurns ?? 100,
       aiIqA: options.aiIqA ?? 3,
       aiIqB: options.aiIqB ?? 2,
       battleStanceA: options.battleStanceA ?? "balanced",
@@ -41977,6 +43313,7 @@ var BattleSession = class {
       enableCampaignEnrage: options.enableCampaignEnrage ?? false,
       campaignEnrageWarnTurn: options.campaignEnrageWarnTurn ?? CAMPAIGN_ENRAGE_WARN_TURN,
       campaignEnrageTurn: options.campaignEnrageTurn ?? CAMPAIGN_ENRAGE_TURN,
+      turnSystem: options.turnSystem ?? "atb",
       customSkillsA: options.customSkillsA,
       customSkillsB: options.customSkillsB,
       teamALevels: options.teamALevels,
@@ -41990,8 +43327,11 @@ var BattleSession = class {
       teamANatures: options.teamANatures,
       teamANatureLevels: options.teamANatureLevels,
       teamAAbilityLevels: options.teamAAbilityLevels,
+      teamARebirths: options.teamARebirths ?? [],
+      teamBRebirths: options.teamBRebirths ?? [],
       playerProfileCombatBonuses: options.playerProfileCombatBonuses,
       teamBNatures: options.teamBNatures,
+      teamBAlwaysCastSkill: options.teamBAlwaysCastSkill ?? [],
       teamAHeldItems: options.teamAHeldItems,
       teamAWandState: options.teamAWandState
     };
@@ -42007,7 +43347,8 @@ var BattleSession = class {
           options.accessoryStatsA?.[idx],
           options.teamANatures?.[idx],
           options.teamANatureLevels?.[idx] ?? 1,
-          options.teamAAbilityLevels?.[idx] ?? 0
+          options.teamAAbilityLevels?.[idx] ?? 0,
+          options.teamARebirths?.[idx] ?? 0
         );
         applyPlayerProfileCombatBonusesToFighter(f, options.playerProfileCombatBonuses);
         f.heldItemId = options.teamAHeldItems?.[idx] ?? null;
@@ -42022,9 +43363,13 @@ var BattleSession = class {
     };
     this.teamB = {
       side: "B",
-      fighters: teamBHeroIds.map(
-        (id, idx) => createFighter(id, options.customSkillsB?.[idx], options.teamBLevels?.[idx] ?? 1, options.teamBStars?.[idx] ?? 1, options.accessoryStatsB?.[idx], options.teamBNatures?.[idx])
-      ),
+      fighters: teamBHeroIds.map((id, idx) => {
+        const f = createFighter(id, options.customSkillsB?.[idx], options.teamBLevels?.[idx] ?? 1, options.teamBStars?.[idx] ?? 1, options.accessoryStatsB?.[idx], options.teamBNatures?.[idx], 1, 0, options.teamBRebirths?.[idx] ?? 0);
+        if (options.teamBAlwaysCastSkill?.[idx]) {
+          f.alwaysCastSkill = true;
+        }
+        return f;
+      }),
       activeIndex: 0,
       swapCooldown: 0,
       autoCastSignature: true,
@@ -42109,6 +43454,7 @@ var BattleSession = class {
         maxSp: f.baseStats.maxSp,
         shield: f.shield,
         gauge: f.gauge,
+        atb: Math.round(f.atb ?? 0),
         effects: cloneCleanEffects(f.effects),
         reviveUsed: f.reviveUsed
       }))
@@ -42120,6 +43466,22 @@ var BattleSession = class {
     };
   }
   recordEvent(events, ev) {
+    if (this.pendingPreActionAtb && ev.actionType !== "swap" && ev.actionType !== "ko_swap") {
+      if (this.pendingAtbStart) {
+        ev.atbStart = this.pendingAtbStart;
+      }
+      ev.preActionAtb = this.pendingPreActionAtb;
+      if (this.pendingAtbWaitSec !== null) {
+        ev.atbWaitSec = Number(this.pendingAtbWaitSec.toFixed(3));
+      }
+      this.pendingAtbStart = null;
+      this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+    }
+    if (this.pendingAtbActorToReset && (ev.actionType === "normal" || ev.actionType === "skill" || ev.actionType === "signature" || ev.actionType === "skip")) {
+      this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+      this.pendingAtbActorToReset = null;
+    }
     ev.snapshot = this.captureSnapshot();
     events.push(ev);
     this.logs.push(ev);
@@ -42408,22 +43770,15 @@ var BattleSession = class {
         t.queuedSwap = false;
       }
     }
-    const fA = this.getActive(this.teamA);
-    const fB = this.getActive(this.teamB);
-    const spdA = getEffectiveStats(fA, this.options.enableAbilities).spd;
-    const spdB = getEffectiveStats(fB, this.options.enableAbilities).spd;
-    const aFirst = spdA === spdB ? Math.random() < 0.5 : spdA > spdB;
-    const order = aFirst ? [[this.teamA, this.teamB], [this.teamB, this.teamA]] : [[this.teamB, this.teamA], [this.teamA, this.teamB]];
-    for (const [attTeam, defTeam] of order) {
-      if (this.winner) break;
+    const runActorTurn = (attTeam, defTeam) => {
+      if (this.winner) return;
       const att = this.getActive(attTeam);
       const def = this.getActive(defTeam);
-      if (att.hp <= 0 || def.hp <= 0) continue;
+      if (att.hp <= 0 || def.hp <= 0) return;
       const statusKilled = this.processStartOfTurnStatuses(attTeam, defTeam, events);
       if (statusKilled) {
         this.checkKoAndBackup(attTeam, events);
-        if (this.winner) break;
-        continue;
+        return;
       }
       if (attTeam.side === "A") {
         this.emitHeldItemTrigger("A", att, "status_check", events);
@@ -42450,7 +43805,7 @@ var BattleSession = class {
         };
         this.recordEvent(events, ev);
         this.tickEndOfTurnStatuses(att);
-        continue;
+        return;
       }
       if (hasStatus(att, "paralysis")) {
         const flinchChance = skills_default.statusRules.paralysis?.flinchChance ?? 0.6;
@@ -42473,7 +43828,7 @@ var BattleSession = class {
           };
           this.recordEvent(events, ev);
           this.tickEndOfTurnStatuses(att);
-          continue;
+          return;
         }
       }
       if (hasStatus(att, "confusion")) {
@@ -42499,7 +43854,7 @@ var BattleSession = class {
           this.recordEvent(events, ev);
           this.tickEndOfTurnStatuses(att);
           this.checkKoAndBackup(attTeam, events);
-          continue;
+          return;
         } else {
           const confEv = {
             turn: this.turn,
@@ -42530,11 +43885,75 @@ var BattleSession = class {
       this.tickEndOfTurnStatuses(att);
       this.checkKoAndBackup(defTeam, events);
       if (!this.winner) this.checkKoAndBackup(attTeam, events);
+    };
+    const fAInit = this.getActive(this.teamA);
+    const fBInit = this.getActive(this.teamB);
+    const spdAInit = getEffectiveStats(fAInit, this.options.enableAbilities).spd;
+    const spdBInit = getEffectiveStats(fBInit, this.options.enableAbilities).spd;
+    if (this.options.turnSystem !== "round") {
+      let steps = 0;
+      while (!this.winner && this.atbRoundClockSec < VIRTUAL_ROUND_SEC && steps < 4) {
+        const fA = this.getActive(this.teamA);
+        const fB = this.getActive(this.teamB);
+        if (fA.hp <= 0 || fB.hp <= 0) break;
+        const rateA = computeAtbRate(getEffectiveStats(fA, this.options.enableAbilities).spd);
+        const rateB = computeAtbRate(getEffectiveStats(fB, this.options.enableAbilities).spd);
+        const dtA = Math.max(0, (ATB_MAX - (fA.atb ?? 0)) / rateA);
+        const dtB = Math.max(0, (ATB_MAX - (fB.atb ?? 0)) / rateB);
+        const minDt = Math.min(dtA, dtB);
+        this.pendingAtbStart = {
+          teamA: this.teamA.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+          teamB: this.teamB.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
+        };
+        fA.atb = (fA.atb ?? 0) + rateA * minDt;
+        fB.atb = (fB.atb ?? 0) + rateB * minDt;
+        this.atbRoundClockSec += minDt;
+        const aReady = (fA.atb ?? 0) >= (fB.atb ?? 0) - 1e-3;
+        const bReady = (fB.atb ?? 0) >= (fA.atb ?? 0) - 1e-3;
+        const pickA = aReady && bReady ? rateA === rateB ? Math.random() < 0.5 : rateA > rateB : aReady;
+        this.pendingPreActionAtb = {
+          teamA: this.teamA.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+          teamB: this.teamB.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
+        };
+        this.pendingAtbWaitSec = minDt;
+        this.pendingAtbActorToReset = pickA ? fA : fB;
+        const evStartIdx = events.length;
+        if (pickA) {
+          runActorTurn(this.teamA, this.teamB);
+        } else {
+          runActorTurn(this.teamB, this.teamA);
+        }
+        if (this.pendingAtbActorToReset) {
+          this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+          this.pendingAtbActorToReset = null;
+        }
+        if (events.length > evStartIdx) {
+          events[events.length - 1].snapshot = this.captureSnapshot();
+        }
+        this.pendingAtbStart = null;
+        this.pendingPreActionAtb = null;
+        this.pendingAtbWaitSec = null;
+        steps++;
+      }
+      if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC) {
+        this.atbRoundClockSec = Math.max(0, this.atbRoundClockSec % VIRTUAL_ROUND_SEC);
+      }
+    } else {
+      const aFirst = spdAInit === spdBInit ? Math.random() < 0.5 : spdAInit > spdBInit;
+      const order = aFirst ? [[this.teamA, this.teamB], [this.teamB, this.teamA]] : [[this.teamB, this.teamA], [this.teamA, this.teamB]];
+      for (const [attTeam, defTeam] of order) {
+        if (this.winner) break;
+        runActorTurn(attTeam, defTeam);
+      }
     }
     if (!this.winner && this.turn >= this.options.maxTurns) {
-      const hpPctA = this.teamA.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) / this.teamA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      const hpPctB = this.teamB.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) / this.teamB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      this.winner = hpPctA === hpPctB ? "draw" : hpPctA > hpPctB ? "A" : "B";
+      if (this.options.enableCampaignEnrage) {
+        this.winner = "B";
+      } else {
+        const hpPctA = this.teamA.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) / Math.max(1, this.teamA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        const hpPctB = this.teamB.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) / Math.max(1, this.teamB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        this.winner = hpPctA === hpPctB ? "draw" : hpPctA > hpPctB ? "A" : "B";
+      }
     }
     if (this.winner && events.length > 0) {
       events[events.length - 1].snapshot = this.captureSnapshot();
@@ -43060,7 +44479,7 @@ var BattleSession = class {
           dotDmg += d;
           notes.push(`\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30 \u{1F52E} -${Math.round(d)} HP`);
         }
-        if (ef.type === "regen") {
+        if (ef.type === "regen" || ef.type === "regen_pct") {
           const h = f.baseStats.maxHp * (ef.value ?? 0.06);
           regenHeal += h;
           notes.push(`\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E1B\u0E48\u0E32 +${Math.round(h)}`);
@@ -43126,7 +44545,7 @@ var BattleSession = class {
         f.sp = Math.min(f.baseStats.maxSp, f.sp + 4);
       }
     }
-    f.effects = tickFighterEndOfTurnEffects(f.effects, { forceZeroHardCc: true });
+    f.effects = tickFighterEndOfTurnEffects(f.effects);
     if (!hasStatus(f, "shield") && !hasStatus(f, "golden_bell_shield")) f.shield = 0;
   }
   executeAction(attTeam, defTeam, events) {
@@ -43197,6 +44616,23 @@ var BattleSession = class {
         if (att.sp < spCost) continue;
         eligibleSkills.push({ sk, spCost });
       }
+      if (att.alwaysCastSkill && eligibleSkills.length === 0) {
+        for (const slotId of att.skillSlots) {
+          const sk = SKILL_MAP.get(slotId);
+          if (!sk) continue;
+          if (sk.id === "secret_l" && hasStatus(att, "shadow_clone")) continue;
+          if ((sk.id === "defense_s" || sk.id === "defense_m1" || sk.id === "defense_l") && hasActiveExclusiveShield(att)) continue;
+          if (sk.damageMult === 0 && sk.effects.every((e) => e.type === "shield") && hasActiveExclusiveShield(att)) continue;
+          eligibleSkills.push({ sk, spCost: Math.min(att.sp, getSkillSpCost(sk.tier, sk.id)) });
+        }
+        if (eligibleSkills.length === 0) {
+          for (const slotId of att.skillSlots) {
+            const sk = SKILL_MAP.get(slotId);
+            if (!sk) continue;
+            eligibleSkills.push({ sk, spCost: Math.min(att.sp, getSkillSpCost(sk.tier, sk.id)) });
+          }
+        }
+      }
       const maxAffordableDamageMult = eligibleSkills.reduce(
         (mx, item) => Math.max(mx, item.sk.damageMult ?? 0),
         0
@@ -43265,7 +44701,7 @@ var BattleSession = class {
           })
         });
       }
-      const chosen = rollWeightedSkillSlot(candidates);
+      const chosen = att.alwaysCastSkill ? pickForcedWeightedSkillSlot(candidates) : rollWeightedSkillSlot(candidates);
       if (chosen) {
         att.sp -= chosen.spCost;
         this.performHit(
@@ -43717,6 +45153,34 @@ var BattleSession = class {
           burstPct: 0.05,
           appliedEffects
         });
+      } else if (actionType === "signature" && meta.sigEffect && appliedEffects.length === 0) {
+        if (ATOMIC_SIGNATURE_EFFECT_TYPES.has(meta.sigEffect.type)) {
+          const isSelf = isSelfTargetingAtomicEffectType(meta.sigEffect.type, meta.sigEffect.value);
+          const tgt = isSelf ? att : def;
+          const hpBefore = tgt.hp;
+          const shBefore = tgt.shield;
+          const spBefore = tgt.sp;
+          const res = applyEffectToTarget(tgt, meta.sigEffect, this.options.enableAbilities);
+          if (res) appliedEffects.push(res);
+          healed += Math.max(0, tgt.hp - hpBefore);
+          shieldGained += Math.max(0, tgt.shield - shBefore);
+          if (tgt === att) spChanged += tgt.sp - spBefore;
+        } else {
+          const fbRes = applyCompositeSignatureEffectFallback({
+            att,
+            allies: [att],
+            enemies: [def],
+            sigEffect: meta.sigEffect,
+            sigName: actionName,
+            damageDealt: 0,
+            enableAbilities: this.options.enableAbilities,
+            applyEffect: applyEffectToTarget,
+            appliedEffects
+          });
+          healed += fbRes.healed;
+          shieldGained += fbRes.shieldGained;
+          spChanged += fbRes.spChanged;
+        }
       } else if (actionType !== "signature" && this.options.enableAbilities && att.abilityId === "venomous_bee_hive" && def.hp > 0) {
         executeBeeSwarmStings(att, [def], {
           enableAbilities: true,
@@ -45109,6 +46573,9 @@ var BattleSession = class {
       if (sk && sk.effects) {
         for (const rawEf of sk.effects) {
           const ef = rawEf;
+          if (ef.ifTargetHasStatus && !hasStatus(def, ef.ifTargetHasStatus)) {
+            continue;
+          }
           const bonusChance = ef.bonusChanceIfSlowed && hasStatus(def, "slow") ? ef.bonusChanceIfSlowed : 0;
           const chance = (ef.chance ?? 1) + bonusChance;
           if (Math.random() < chance) {
@@ -45125,10 +46592,13 @@ var BattleSession = class {
         }
       }
       if (meta.sigEffect && Math.random() < (meta.sigEffectChance ?? 0.5)) {
-        const isSelf = meta.sigEffect.type.startsWith("buff_") || meta.sigEffect.type === "shield";
-        const tgt = isSelf ? att : def;
-        const res = applyEffectToTarget(tgt, meta.sigEffect, this.options.enableAbilities);
-        if (res) appliedEffects.push(res);
+        const appliedBeforeSig = appliedEffects.length;
+        if (ATOMIC_SIGNATURE_EFFECT_TYPES.has(meta.sigEffect.type)) {
+          const isSelf = isSelfTargetingAtomicEffectType(meta.sigEffect.type, meta.sigEffect.value);
+          const tgt = isSelf ? att : def;
+          const res = applyEffectToTarget(tgt, meta.sigEffect, this.options.enableAbilities);
+          if (res) appliedEffects.push(res);
+        }
         if (actionType === "signature" && att.id === "squirrel") {
           att.sp = Math.min(att.baseStats.maxSp, att.sp + 15);
           spChanged += 15;
@@ -45818,6 +47288,22 @@ var BattleSession = class {
           applyEffectToTarget(def, { type: "dispel", count: 2 }, this.options.enableAbilities);
           applyEffectToTarget(att, { type: "cleanse", count: 99 }, this.options.enableAbilities);
           appliedEffects.push(`\u0E21\u0E2B\u0E32\u0E1C\u0E19\u0E36\u0E01\u0E40\u0E01\u0E49\u0E32\u0E40\u0E19\u0E15\u0E23\u0E2A\u0E30\u0E01\u0E14\u0E2B\u0E21\u0E37\u0E48\u0E19\u0E2D\u0E2A\u0E39\u0E23: \u0E43\u0E1A\u0E49 & \u0E15\u0E32\u0E1A\u0E2D\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19, \u0E2A\u0E25\u0E32\u0E22\u0E1A\u0E31\u0E1F 2 \u0E2D\u0E22\u0E48\u0E32\u0E07 & \u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E15\u0E19\u0E40\u0E2D\u0E07`);
+        }
+        if (actionType === "signature" && !ATOMIC_SIGNATURE_EFFECT_TYPES.has(meta.sigEffect.type) && appliedEffects.length === appliedBeforeSig) {
+          const fbRes = applyCompositeSignatureEffectFallback({
+            att,
+            allies: [att],
+            enemies: [def],
+            sigEffect: meta.sigEffect,
+            sigName: actionName,
+            damageDealt: remainingDmg,
+            enableAbilities: this.options.enableAbilities,
+            applyEffect: applyEffectToTarget,
+            appliedEffects
+          });
+          healed += fbRes.healed;
+          shieldGained += fbRes.shieldGained;
+          spChanged += fbRes.spChanged;
         }
       }
     }
@@ -48351,6 +49837,247 @@ var enemies_default2 = {
   ]
 };
 
+// src/engine/graphics_manager.ts
+var GRAPHICS_PRESET_CONFIGS = {
+  low: {
+    preset: "low",
+    resolutionScale: 0.75,
+    targetFps: 30,
+    vfxQuality: "low",
+    reduceUiBlur: true
+  },
+  medium: {
+    preset: "medium",
+    resolutionScale: 1,
+    targetFps: 45,
+    vfxQuality: "medium",
+    reduceUiBlur: true
+  },
+  high: {
+    preset: "high",
+    resolutionScale: 2,
+    targetFps: 60,
+    vfxQuality: "high",
+    reduceUiBlur: false
+  }
+};
+var VALID_RESOLUTION_SCALES = [0.75, 1, 1.5, 2];
+var VALID_TARGET_FPS = [30, 45, 60];
+var VALID_VFX_QUALITIES = ["low", "medium", "high"];
+var STORAGE_KEY = "animalia_graphics_settings_v1";
+function detectRecommendedGraphicsPreset() {
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return "high";
+  }
+  const nav = navigator;
+  const cores = typeof nav.hardwareConcurrency === "number" ? nav.hardwareConcurrency : 8;
+  const mem = typeof nav.deviceMemory === "number" ? nav.deviceMemory : 8;
+  const isTouch = "ontouchstart" in window || (nav.maxTouchPoints ?? 0) > 0;
+  const isSmallScreen = Math.min(window.innerWidth || 1024, window.innerHeight || 768) <= 820;
+  if (isTouch && isSmallScreen) {
+    if (cores <= 4 || mem <= 3) return "low";
+    if (cores <= 6 || mem <= 4) return "medium";
+  }
+  return "high";
+}
+function buildDefaultSettings() {
+  const rec = detectRecommendedGraphicsPreset();
+  return {
+    ...GRAPHICS_PRESET_CONFIGS[rec],
+    showFpsCounter: false
+  };
+}
+function sanitizeSettings(raw) {
+  const def = buildDefaultSettings();
+  if (!raw || typeof raw !== "object") return def;
+  const resolutionScale = VALID_RESOLUTION_SCALES.includes(
+    raw.resolutionScale
+  ) ? raw.resolutionScale : def.resolutionScale;
+  const targetFps = VALID_TARGET_FPS.includes(raw.targetFps) ? raw.targetFps : def.targetFps;
+  const vfxQuality = VALID_VFX_QUALITIES.includes(raw.vfxQuality) ? raw.vfxQuality : def.vfxQuality;
+  const reduceUiBlur = typeof raw.reduceUiBlur === "boolean" ? raw.reduceUiBlur : def.reduceUiBlur;
+  const showFpsCounter = typeof raw.showFpsCounter === "boolean" ? raw.showFpsCounter : false;
+  const matchedPreset = inferPresetFromValues({ resolutionScale, targetFps, vfxQuality, reduceUiBlur });
+  return {
+    preset: matchedPreset,
+    resolutionScale,
+    targetFps,
+    vfxQuality,
+    reduceUiBlur,
+    showFpsCounter
+  };
+}
+function inferPresetFromValues(vals) {
+  for (const key of ["low", "medium", "high"]) {
+    const p = GRAPHICS_PRESET_CONFIGS[key];
+    if (p.resolutionScale === vals.resolutionScale && p.targetFps === vals.targetFps && p.vfxQuality === vals.vfxQuality && p.reduceUiBlur === vals.reduceUiBlur) {
+      return key;
+    }
+  }
+  return "custom";
+}
+var GraphicsManager = class {
+  settings;
+  listeners = /* @__PURE__ */ new Set();
+  fpsRafId = null;
+  fpsFrames = 0;
+  fpsLastTick = 0;
+  currentMeasuredFps = 0;
+  constructor() {
+    this.settings = this.loadFromStorage();
+  }
+  loadFromStorage() {
+    try {
+      if (typeof localStorage !== "undefined") {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return sanitizeSettings(JSON.parse(raw));
+        }
+      }
+    } catch {
+    }
+    return buildDefaultSettings();
+  }
+  persist() {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+      }
+    } catch {
+    }
+  }
+  notify() {
+    const snap = this.getSettings();
+    this.applyToDocument();
+    for (const fn of this.listeners) {
+      try {
+        fn(snap);
+      } catch {
+      }
+    }
+  }
+  getSettings() {
+    return { ...this.settings };
+  }
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+  applyPreset(preset) {
+    const cfg = GRAPHICS_PRESET_CONFIGS[preset];
+    this.settings = {
+      ...cfg,
+      showFpsCounter: this.settings.showFpsCounter
+    };
+    this.persist();
+    this.notify();
+    return this.getSettings();
+  }
+  updateSettings(patch) {
+    const next = sanitizeSettings({
+      ...this.settings,
+      ...patch
+    });
+    this.settings = next;
+    this.persist();
+    this.notify();
+    return this.getSettings();
+  }
+  resetToRecommended() {
+    const rec = detectRecommendedGraphicsPreset();
+    return this.applyPreset(rec);
+  }
+  /**
+   * คำนวณ DPR จริงของ Canvas โดยจำกัดไม่ให้เกินทั้ง devicePixelRatio ของเครื่อง (เมื่อ > 1) และค่าที่ผู้เล่นเลือก
+   * (กรณีเลือก 0.75x จะลดความละเอียดลงต่ำกว่า 1x ได้จริงเพื่อช่วยมือถือสเปกต่ำ)
+   */
+  getEffectiveCanvasDpr(devicePixelRatio) {
+    const rawDpr = typeof devicePixelRatio === "number" && Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : typeof window !== "undefined" && window.devicePixelRatio ? window.devicePixelRatio : 1;
+    const scale = this.settings.resolutionScale;
+    if (scale < 1) {
+      return scale;
+    }
+    return Math.min(rawDpr, scale);
+  }
+  /** ระยะห่างต่ำสุดระหว่างเฟรม (ms) สำหรับคุม Target FPS (มีเผื่อ VSync jitter 1.5ms) */
+  getMinFrameIntervalMs() {
+    if (this.settings.targetFps >= 60) return 0;
+    return Math.max(0, 1e3 / this.settings.targetFps - 1.5);
+  }
+  /** อัตราส่วนจำนวนอนุภาค Canvas ตามระดับ VFX Quality */
+  getParticleScale() {
+    if (this.settings.vfxQuality === "low") return 0.35;
+    if (this.settings.vfxQuality === "medium") return 0.65;
+    return 1;
+  }
+  /** ช่วงเวลาเกิดละอองแสงพื้นหลัง (วินาที) — คืน Infinity เพื่อปิดในโหมด Low */
+  getAmbientMoteIntervalSec() {
+    if (this.settings.vfxQuality === "low") return Number.POSITIVE_INFINITY;
+    if (this.settings.vfxQuality === "medium") return 0.28;
+    return 0.12;
+  }
+  /** นำค่ากราฟิกไปปรับใช้กับ Document (Lite UI CSS + FPS Counter) */
+  applyToDocument() {
+    if (typeof document === "undefined" || !document.documentElement) return;
+    const root = document.documentElement;
+    root.dataset.gfxPreset = this.settings.preset;
+    root.dataset.gfxVfx = this.settings.vfxQuality;
+    if (this.settings.reduceUiBlur) {
+      root.dataset.gfxLiteUi = "true";
+    } else {
+      delete root.dataset.gfxLiteUi;
+    }
+    this.syncFpsCounterOverlay();
+  }
+  syncFpsCounterOverlay() {
+    if (typeof document === "undefined" || typeof window === "undefined") return;
+    const existing = document.getElementById("animalia-fps-badge");
+    if (!this.settings.showFpsCounter) {
+      if (existing) existing.remove();
+      if (this.fpsRafId !== null) {
+        window.cancelAnimationFrame(this.fpsRafId);
+        this.fpsRafId = null;
+      }
+      return;
+    }
+    let badge = existing;
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.id = "animalia-fps-badge";
+      badge.className = "animalia-fps-badge";
+      badge.textContent = `-- FPS \u2022 ${this.settings.resolutionScale}\xD7`;
+      document.body.appendChild(badge);
+    }
+    if (this.fpsRafId === null) {
+      this.fpsFrames = 0;
+      this.fpsLastTick = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const tick = (now) => {
+        if (!this.settings.showFpsCounter) {
+          this.fpsRafId = null;
+          return;
+        }
+        this.fpsFrames++;
+        const elapsed = now - this.fpsLastTick;
+        if (elapsed >= 500) {
+          this.currentMeasuredFps = Math.round(this.fpsFrames * 1e3 / elapsed);
+          this.fpsFrames = 0;
+          this.fpsLastTick = now;
+          const el = document.getElementById("animalia-fps-badge");
+          if (el) {
+            const shownFps = Math.min(this.currentMeasuredFps, this.settings.targetFps);
+            el.textContent = `${shownFps}/${this.settings.targetFps} FPS \u2022 ${this.settings.resolutionScale}\xD7`;
+          }
+        }
+        this.fpsRafId = window.requestAnimationFrame(tick);
+      };
+      this.fpsRafId = window.requestAnimationFrame(tick);
+    }
+  }
+};
+var graphicsManager = new GraphicsManager();
+
 // src/ui/arena_canvas.ts
 var ELEMENT_CANVAS_COLORS = {
   fire: { primary: "#ff5722", secondary: "#ff9800", glow: "#fff176" },
@@ -48376,6 +50103,8 @@ var ArenaCanvasController = class {
   isRunning = false;
   lastTime = 0;
   dpr = 1;
+  lastRenderTime = 0;
+  unsubscribeGraphics = null;
   width = 800;
   height = 460;
   // Particle pool
@@ -48549,6 +50278,12 @@ var ArenaCanvasController = class {
     window.removeEventListener("orientationchange", this.handleResize);
     window.addEventListener("resize", this.handleResize);
     window.addEventListener("orientationchange", this.handleResize);
+    if (this.unsubscribeGraphics) {
+      this.unsubscribeGraphics();
+    }
+    this.unsubscribeGraphics = graphicsManager.subscribe(() => {
+      this.resize();
+    });
     return true;
   }
   handleResize = () => {
@@ -48562,7 +50297,7 @@ var ArenaCanvasController = class {
     const rect = this.stageEl.getBoundingClientRect();
     this.width = Math.max(320, rect.width || 800);
     this.height = Math.max(180, rect.height || 460);
-    this.dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+    this.dpr = graphicsManager.getEffectiveCanvasDpr();
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
     this.canvas.style.width = `${this.width}px`;
@@ -48600,6 +50335,10 @@ var ArenaCanvasController = class {
     if (typeof window !== "undefined") {
       window.removeEventListener("resize", this.handleResize);
       window.removeEventListener("orientationchange", this.handleResize);
+    }
+    if (this.unsubscribeGraphics) {
+      this.unsubscribeGraphics();
+      this.unsubscribeGraphics = null;
     }
     this.clearAllParticles();
     this.canvas = null;
@@ -48644,8 +50383,16 @@ var ArenaCanvasController = class {
   loop = () => {
     if (!this.isRunning) return;
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-    const dt = Math.min(0.064, (now - this.lastTime) / 1e3);
+    const minIntervalMs = graphicsManager.getMinFrameIntervalMs();
+    if (minIntervalMs > 0 && this.lastRenderTime > 0 && now - this.lastRenderTime < minIntervalMs) {
+      if (typeof window !== "undefined" && this.isRunning) {
+        this.animFrameId = window.requestAnimationFrame(this.loop);
+      }
+      return;
+    }
+    const dt = Math.min(0.1, (now - this.lastTime) / 1e3);
     this.lastTime = now;
+    this.lastRenderTime = now;
     this.update(dt);
     this.render();
     if (typeof window !== "undefined" && this.isRunning) {
@@ -48657,14 +50404,18 @@ var ArenaCanvasController = class {
    */
   update(rawDt) {
     const dt = Number.isFinite(rawDt) && rawDt > 0 ? rawDt : 0;
-    this.ambientTimer += dt;
-    if (this.ambientTimer > 0.12) {
-      this.ambientTimer = 0;
-      this.spawnAmbientMote();
+    const frameStep = Math.max(0.5, dt * 60);
+    const ambientInterval = graphicsManager.getAmbientMoteIntervalSec();
+    if (Number.isFinite(ambientInterval)) {
+      this.ambientTimer += dt;
+      if (this.ambientTimer > ambientInterval) {
+        this.ambientTimer = 0;
+        this.spawnAmbientMote();
+      }
     }
     for (const p of this.particles) {
       if (!p.active) continue;
-      p.life++;
+      p.life += frameStep;
       if (p.life >= p.maxLife || p.alpha <= 0.01) {
         p.active = false;
         continue;
@@ -48682,7 +50433,7 @@ var ArenaCanvasController = class {
     }
     for (const s of this.slashArcs) {
       if (!s.active) continue;
-      s.life++;
+      s.life += frameStep;
       s.alpha = Math.max(0, 1 - s.life / s.maxLife);
       if (s.life >= s.maxLife) {
         s.active = false;
@@ -48993,7 +50744,8 @@ var ArenaCanvasController = class {
   // Particle Allocator & Coordinates Helpers
   // ==========================================================================
   allocParticle() {
-    for (let i = 0; i < this.maxParticles; i++) {
+    const effectiveMax = Math.max(40, Math.floor(this.maxParticles * graphicsManager.getParticleScale()));
+    for (let i = 0; i < effectiveMax; i++) {
       if (!this.particles[i].active) {
         this.particles[i].active = true;
         this.particles[i].ax = 0;
@@ -50668,31 +52420,67 @@ var ArenaCanvasController = class {
         break;
       }
       case "iron_body_forge": {
-        const closeOffset = (1 - Math.min(1, progress * 2.2)) * span * 0.65;
-        const plateW = span * 0.42;
-        const plateH = span * 0.56;
-        ctx.globalAlpha = envelope * 0.92;
-        ctx.fillStyle = "#90a4ae";
-        ctx.strokeStyle = "#f8fafc";
-        ctx.lineWidth = 2.8;
+        const swell = Math.sin(Math.min(1, progress) * Math.PI);
+        const auraR = span * (0.62 + swell * 0.22);
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.78;
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.roundRect(se.x - plateW - closeOffset * 0.7, se.y - plateH * 0.5, plateW * 0.9, plateH, 6);
-        ctx.roundRect(se.x + plateW * 0.1 + closeOffset * 0.7, se.y - plateH * 0.5, plateW * 0.9, plateH, 6);
+        ctx.ellipse(se.x, se.y + span * 0.36, span * (0.52 + progress * 0.45), span * (0.14 + progress * 0.1), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        const auraGrad = ctx.createRadialGradient(se.x, se.y - span * 0.05, auraR * 0.12, se.x, se.y, auraR * 1.15);
+        auraGrad.addColorStop(0, "rgba(241, 245, 249, 0.62)");
+        auraGrad.addColorStop(0.48, "rgba(148, 163, 184, 0.50)");
+        auraGrad.addColorStop(0.78, "rgba(71, 85, 105, 0.28)");
+        auraGrad.addColorStop(1, "rgba(51, 65, 85, 0)");
+        ctx.globalAlpha = envelope * 0.95;
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+        const hexR = span * (0.58 + Math.sin(progress * Math.PI) * 0.12);
+        const hexRot = progress * 0.55;
+        ctx.globalAlpha = envelope * 0.72;
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.fillStyle = "rgba(148, 163, 184, 0.18)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = hexRot + i / 6 * Math.PI * 2 - Math.PI / 2;
+          const px = se.x + Math.cos(a) * hexR;
+          const py = se.y + Math.sin(a) * hexR * 1.06;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        if (progress > 0.35) {
-          ctx.strokeStyle = "#fbbf24";
-          ctx.lineWidth = 2.6;
-          for (let i = 0; i < 8; i++) {
-            const a = i / 8 * Math.PI * 2 + 0.2;
-            const d0 = span * 0.35;
-            const d1 = span * (0.55 + (progress - 0.35) * 0.9);
-            ctx.beginPath();
-            ctx.moveTo(se.x + Math.cos(a) * d0, se.y + Math.sin(a) * d0);
-            ctx.lineTo(se.x + Math.cos(a) * d1, se.y + Math.sin(a) * d1);
-            ctx.stroke();
-          }
+        for (let w = 0; w < 3; w++) {
+          const wp = Math.max(0, Math.min(1, progress * 1.35 - w * 0.22));
+          if (wp <= 0) continue;
+          const waveR = span * (0.38 + wp * 0.88);
+          const waveAlpha = (1 - wp) * envelope * (w === 0 ? 0.92 : 0.72);
+          ctx.globalAlpha = Math.max(0, waveAlpha);
+          ctx.strokeStyle = w === 0 ? "#f1f5f9" : w === 1 ? "#cbd5e1" : "#94a3b8";
+          ctx.lineWidth = (3.4 - w * 0.6) * (1 - wp * 0.45);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, waveR, 0, Math.PI * 2);
+          ctx.stroke();
         }
+        const sheenY = se.y + span * 0.55 - progress * span * 1.1;
+        const sheenGrad = ctx.createLinearGradient(se.x - span * 0.45, sheenY, se.x + span * 0.45, sheenY);
+        sheenGrad.addColorStop(0, "rgba(226, 232, 240, 0)");
+        sheenGrad.addColorStop(0.5, "rgba(248, 250, 252, 0.82)");
+        sheenGrad.addColorStop(1, "rgba(226, 232, 240, 0)");
+        ctx.globalAlpha = envelope * 0.85;
+        ctx.strokeStyle = sheenGrad;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(se.x - span * 0.42, sheenY);
+        ctx.lineTo(se.x + span * 0.42, sheenY);
+        ctx.stroke();
+        ctx.restore();
         break;
       }
       case "fortress_bastion_wall": {
@@ -51352,6 +53140,523 @@ var ArenaCanvasController = class {
           ctx.beginPath();
           ctx.arc(px, py, 2.2 + p % 3 * 0.9, 0, Math.PI * 2);
           ctx.fill();
+        }
+        break;
+      }
+      case "ember_spiral_ignite": {
+        const footY = se.y + Math.max(20, se.height * 0.3);
+        const riseH = Math.max(60, se.height * 0.9);
+        const baseR = Math.max(22, span * 0.48);
+        ctx.globalAlpha = envelope * 0.9;
+        for (let strand = 0; strand < 2; strand++) {
+          ctx.strokeStyle = strand === 0 ? se.color || "#ff5722" : se.secondaryColor || "#ffab00";
+          ctx.lineWidth = strand === 0 ? 4 : 2.5;
+          ctx.beginPath();
+          for (let step = 0; step <= 20; step++) {
+            const t = step / 20;
+            const ang = t * Math.PI * 3.5 + progress * 7 + strand * Math.PI;
+            const rad = baseR * (1 - t * 0.55) * (0.65 + progress * 0.5);
+            const sx = se.x + Math.cos(ang) * rad;
+            const sy = footY - t * riseH * Math.min(1, progress * 1.45);
+            if (step === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+        const burstR = baseR * (0.4 + progress * 0.85);
+        ctx.globalAlpha = envelope * 0.78;
+        ctx.strokeStyle = se.coreColor || "#fff59d";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, burstR, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 8; i++) {
+          const a = i / 8 * Math.PI * 2 + progress * 3.2;
+          const dist = burstR * (0.65 + i % 2 * 0.45);
+          ctx.fillStyle = i % 2 === 0 ? "#fff59d" : "#ff6d00";
+          ctx.beginPath();
+          ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist - progress * 14, 2.5 + i % 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
+      case "aqua_ripple_siphon": {
+        const baseR = Math.max(24, span * 0.52);
+        for (let ring = 0; ring < 3; ring++) {
+          const rp = Math.max(0, Math.min(1, progress * 1.35 - ring * 0.2));
+          if (rp <= 0) continue;
+          const rr = baseR * (0.35 + rp * 0.95);
+          ctx.globalAlpha = envelope * (1 - rp * 0.65) * 0.85;
+          ctx.strokeStyle = ring === 0 ? "#e0f7fa" : ring === 1 ? "#4fc3f7" : "#00bcd4";
+          ctx.lineWidth = 3.2 - ring * 0.7;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y + 8, rr, rr * 0.44, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        for (let d = 0; d < 7; d++) {
+          const a = d / 7 * Math.PI * 2 - progress * 4.2;
+          const rad = baseR * (0.95 - progress * 0.4);
+          const dx = se.x + Math.cos(a) * rad;
+          const dy = se.y + Math.sin(a) * rad * 0.55 - progress * 24;
+          ctx.globalAlpha = envelope * 0.95;
+          ctx.fillStyle = d % 2 === 0 ? "#80deea" : "#e0f7fa";
+          ctx.beginPath();
+          ctx.arc(dx, dy, 3 + d % 2 * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
+      case "gale_feather_dash": {
+        const arcR = Math.max(30, span * 0.68);
+        ctx.globalAlpha = envelope * 0.92;
+        for (let rib = 0; rib < 2; rib++) {
+          ctx.strokeStyle = rib === 0 ? "#26a69a" : "#80cbc4";
+          ctx.lineWidth = rib === 0 ? 4.5 : 2.6;
+          ctx.beginPath();
+          const startA = -Math.PI * 0.8 + progress * 2.2 + rib * 0.35;
+          const endA = startA + Math.PI * 1.15;
+          ctx.ellipse(se.x, se.y, arcR * (0.85 + rib * 0.2), arcR * 0.42, (rib === 0 ? -0.35 : 0.25) * se.dirX, startA, endA);
+          ctx.stroke();
+        }
+        for (let f = 0; f < 6; f++) {
+          const fa = f / 6 * Math.PI * 2 + progress * 3.5;
+          const fx = se.x + Math.cos(fa) * arcR * (0.4 + progress * 0.6);
+          const fy = se.y + Math.sin(fa) * arcR * 0.55 - progress * 12;
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.rotate(fa + 0.6);
+          ctx.globalAlpha = envelope * 0.9;
+          ctx.fillStyle = f % 2 === 0 ? "#e0f2f1" : "#4db6ac";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 8, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        break;
+      }
+      case "runic_stone_guard": {
+        const r = Math.max(28, span * 0.56) * (0.75 + Math.sin(Math.min(1, progress * 1.3) * Math.PI * 0.6) * 0.3);
+        ctx.globalAlpha = envelope * 0.88;
+        ctx.fillStyle = "rgba(141, 110, 99, 0.24)";
+        ctx.strokeStyle = se.secondaryColor || "#ffb74d";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        for (let v = 0; v < 6; v++) {
+          const a = v / 6 * Math.PI * 2 - Math.PI / 2;
+          const vx = se.x + Math.cos(a) * r;
+          const vy = se.y + Math.sin(a) * r;
+          if (v === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        for (let k = 0; k < 4; k++) {
+          const ka = k / 4 * Math.PI * 2 + progress * 3.6;
+          const kx = se.x + Math.cos(ka) * (r * 1.12);
+          const ky = se.y + Math.sin(ka) * (r * 0.72);
+          ctx.save();
+          ctx.translate(kx, ky);
+          ctx.rotate(ka);
+          ctx.fillStyle = "#8d6e63";
+          ctx.strokeStyle = "#ffecb3";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(0, -7);
+          ctx.lineTo(6, 0);
+          ctx.lineTo(0, 7);
+          ctx.lineTo(-6, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        break;
+      }
+      case "volt_overdrive_ring": {
+        const r = Math.max(24, span * 0.58) * (1.2 - progress * 0.45);
+        ctx.globalAlpha = envelope * 0.92;
+        ctx.strokeStyle = "#fdd835";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, Math.max(10, r), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "#40c4ff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, Math.max(8, r * 0.68), progress * 5, progress * 5 + Math.PI * 1.4);
+        ctx.stroke();
+        const boltLen = span * (0.75 + progress * 0.55);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(se.x - boltLen * 0.55 * se.dirX, se.y);
+        ctx.lineTo(se.x - boltLen * 0.12 * se.dirX, se.y - 9);
+        ctx.lineTo(se.x + boltLen * 0.14 * se.dirX, se.y + 8);
+        ctx.lineTo(se.x + boltLen * 0.55 * se.dirX, se.y);
+        ctx.stroke();
+        break;
+      }
+      case "frost_mist_vortex": {
+        const footY = se.y + Math.max(20, se.height * 0.3);
+        const rx = Math.max(30, span * (0.55 + progress * 0.45));
+        const ry = rx * 0.36;
+        const grad = ctx.createRadialGradient(se.x, footY, rx * 0.1, se.x, footY, rx * 1.1);
+        grad.addColorStop(0, "rgba(224, 247, 250, 0.52)");
+        grad.addColorStop(0.65, "rgba(77, 208, 225, 0.32)");
+        grad.addColorStop(1, "rgba(0, 172, 193, 0)");
+        ctx.globalAlpha = envelope * 0.92;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(se.x, footY, rx * 1.1, ry * 1.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#b2ebf2";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(se.x, footY, rx * 0.85, ry * 0.85, 0, progress * 4, progress * 4 + Math.PI * 1.45);
+        ctx.stroke();
+        const crystalR = Math.max(14, span * 0.28) * (0.7 + progress * 0.4);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.2;
+        for (let arm = 0; arm < 6; arm++) {
+          const a = arm / 6 * Math.PI * 2 + progress * 1.6;
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y);
+          ctx.lineTo(se.x + Math.cos(a) * crystalR, se.y + Math.sin(a) * crystalR);
+          ctx.stroke();
+        }
+        break;
+      }
+      case "sprout_dew_bloom": {
+        const footY = se.y + Math.max(20, se.height * 0.32);
+        const sproutH = Math.max(36, se.height * 0.56) * Math.min(1, progress * 1.5);
+        ctx.globalAlpha = envelope * 0.92;
+        ctx.strokeStyle = "#43a047";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(se.x, footY);
+        ctx.quadraticCurveTo(se.x - 6, footY - sproutH * 0.5, se.x, footY - sproutH);
+        ctx.stroke();
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(se.x + side * 4, footY - sproutH * 0.85);
+          ctx.rotate(side * (0.55 - progress * 0.2));
+          ctx.fillStyle = side === -1 ? "#66bb6a" : "#81c784";
+          ctx.beginPath();
+          ctx.ellipse(side * 10, 0, 12, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        for (let d = 0; d < 6; d++) {
+          const da = d / 6 * Math.PI * 2 + progress * 2.4;
+          const dx = se.x + Math.cos(da) * (span * 0.45);
+          const dy = footY - (0.2 + (d * 0.16 + progress * 0.85) % 0.85) * (sproutH + 26);
+          ctx.fillStyle = d % 2 === 0 ? "#fff59d" : "#b9f6ca";
+          ctx.beginPath();
+          ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
+      case "acid_corrode_splash": {
+        const r = Math.max(24, span * 0.5) * (0.55 + progress * 0.65);
+        ctx.globalAlpha = envelope * 0.88;
+        ctx.fillStyle = "rgba(142, 36, 170, 0.24)";
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#69f0ae";
+        ctx.lineWidth = 2.6;
+        for (let c = 0; c < 5; c++) {
+          const ca = c / 5 * Math.PI * 2 + 0.3;
+          const midR = r * 0.48;
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y);
+          ctx.lineTo(se.x + Math.cos(ca + 0.18) * midR, se.y + Math.sin(ca + 0.18) * midR);
+          ctx.lineTo(se.x + Math.cos(ca) * r, se.y + Math.sin(ca) * r);
+          ctx.stroke();
+        }
+        for (let b = 0; b < 8; b++) {
+          const ba = b / 8 * Math.PI * 2 + progress * 1.5;
+          const dist = r * (0.65 + progress * 0.55);
+          ctx.fillStyle = b % 2 === 0 ? "#69f0ae" : "#ba68c8";
+          ctx.beginPath();
+          ctx.arc(se.x + Math.cos(ba) * dist, se.y + Math.sin(ba) * dist + progress * 10, 3 + b % 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
+      case "shadow_mana_vortex": {
+        const r = Math.max(28, span * 0.58);
+        const grad = ctx.createRadialGradient(se.x, se.y, r * 0.1, se.x, se.y, r);
+        grad.addColorStop(0, "rgba(26, 11, 46, 0.72)");
+        grad.addColorStop(0.65, "rgba(106, 27, 154, 0.36)");
+        grad.addColorStop(1, "rgba(49, 27, 146, 0)");
+        ctx.globalAlpha = envelope * 0.95;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        for (let arm = 0; arm < 3; arm++) {
+          ctx.strokeStyle = arm === 0 ? "#ce93d8" : "#7e57c2";
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          for (let s = 0; s <= 14; s++) {
+            const t = s / 14;
+            const a = arm / 3 * Math.PI * 2 + t * Math.PI * 2.2 - progress * 6.5;
+            const rr = r * (1 - t * 0.85);
+            const vx = se.x + Math.cos(a) * rr;
+            const vy = se.y + Math.sin(a) * rr;
+            if (s === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.stroke();
+        }
+        for (let m = 0; m < 6; m++) {
+          const mp = (progress + m * 0.14) % 1;
+          const mx = se.x - se.dirX * mp * (span * 0.95) + Math.cos(m * 1.9) * 14;
+          const my = se.y + Math.sin(m * 2.1 + progress * 5) * 18;
+          ctx.fillStyle = "#40c4ff";
+          ctx.beginPath();
+          ctx.arc(mx, my, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
+      case "sacred_star_purify": {
+        const r = Math.max(26, span * 0.56) * (0.65 + Math.sin(Math.min(1, progress * 1.3) * Math.PI * 0.6) * 0.45);
+        ctx.globalAlpha = envelope * 0.95;
+        ctx.fillStyle = "rgba(255, 245, 157, 0.32)";
+        ctx.strokeStyle = "#ffd54f";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let p = 0; p < 16; p++) {
+          const a = p / 16 * Math.PI * 2 + progress * 2.2;
+          const rr = p % 2 === 0 ? r : r * 0.42;
+          const px = se.x + Math.cos(a) * rr;
+          const py = se.y + Math.sin(a) * rr;
+          if (p === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        for (let f = 0; f < 6; f++) {
+          const fa = f / 6 * Math.PI * 2 + progress * 2.8;
+          const fx = se.x + Math.cos(fa) * r * 0.9;
+          const fy = se.y + Math.sin(fa) * r * 0.55 - progress * 22;
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.rotate(fa + 0.5);
+          ctx.fillStyle = f % 2 === 0 ? "#ffffff" : "#ffe082";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 7, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        break;
+      }
+      case "mind_eye_ward": {
+        const rx = Math.max(30, span * 0.62) * (0.75 + progress * 0.35);
+        const ry = rx * 0.52;
+        ctx.globalAlpha = envelope * 0.9;
+        ctx.fillStyle = "rgba(213, 0, 249, 0.16)";
+        ctx.strokeStyle = "#ea80fc";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(se.x - rx, se.y);
+        ctx.quadraticCurveTo(se.x, se.y - ry * 1.45, se.x + rx, se.y);
+        ctx.quadraticCurveTo(se.x, se.y + ry * 1.45, se.x - rx, se.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        const eyeR = Math.max(9, rx * 0.28);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, eyeR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#d500f9";
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, eyeR * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case "rivet_pierce_bolt": {
+        const len = Math.max(46, span * 0.92);
+        ctx.globalAlpha = envelope * 0.95;
+        ctx.strokeStyle = "#90a4ae";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, span * 0.36, -Math.PI * 0.7, Math.PI * 0.7);
+        ctx.stroke();
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(se.x - len * 0.55 * se.dirX, se.y);
+        ctx.lineTo(se.x + len * 0.55 * se.dirX, se.y);
+        ctx.stroke();
+        for (let s = 0; s < 7; s++) {
+          const sa = (s - 3) / 3 * 0.75;
+          const dist = span * (0.35 + progress * 0.75);
+          ctx.strokeStyle = s % 2 === 0 ? "#fbbf24" : "#ff6d00";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x + 8 * se.dirX, se.y);
+          ctx.lineTo(se.x + Math.cos(sa) * dist * se.dirX, se.y + Math.sin(sa) * dist);
+          ctx.stroke();
+        }
+        break;
+      }
+      case "guard_break_thrust": {
+        const r = Math.max(26, span * 0.56) * (0.55 + progress * 0.65);
+        ctx.globalAlpha = envelope * 0.94;
+        ctx.strokeStyle = "#ff6d00";
+        ctx.lineWidth = 3.8;
+        ctx.beginPath();
+        ctx.ellipse(se.x, se.y, r * 0.48, r, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        const thrustLen = span * (0.65 + progress * 0.55);
+        ctx.strokeStyle = "#ffd54f";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(se.x - thrustLen * 0.5 * se.dirX, se.y);
+        ctx.lineTo(se.x + thrustLen * 0.55 * se.dirX, se.y);
+        ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+          const ka = k / 8 * Math.PI * 2 + 0.2;
+          const d0 = r * 0.45;
+          const d1 = r * (0.95 + progress * 0.45);
+          ctx.strokeStyle = k % 2 === 0 ? "#ff3d00" : "#fff59d";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x + Math.cos(ka) * d0, se.y + Math.sin(ka) * d0);
+          ctx.lineTo(se.x + Math.cos(ka) * d1, se.y + Math.sin(ka) * d1);
+          ctx.stroke();
+        }
+        break;
+      }
+      case "herbal_aroma_mist": {
+        const r = Math.max(26, span * 0.58) * (0.65 + progress * 0.45);
+        const grad = ctx.createRadialGradient(se.x, se.y, r * 0.1, se.x, se.y, r);
+        grad.addColorStop(0, "rgba(255, 245, 157, 0.36)");
+        grad.addColorStop(0.6, "rgba(105, 240, 174, 0.28)");
+        grad.addColorStop(1, "rgba(38, 166, 154, 0)");
+        ctx.globalAlpha = envelope * 0.92;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        for (let w = 0; w < 2; w++) {
+          ctx.strokeStyle = w === 0 ? "#ffe082" : "#69f0ae";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let s = 0; s <= 12; s++) {
+            const t = s / 12;
+            const wx = se.x + (w === 0 ? -8 : 8) + Math.sin(t * Math.PI * 2.5 + progress * 5 + w) * 12;
+            const wy = se.y + 18 - t * (span * 0.95) * Math.min(1, progress * 1.4);
+            if (s === 0) ctx.moveTo(wx, wy);
+            else ctx.lineTo(wx, wy);
+          }
+          ctx.stroke();
+        }
+        for (let m = 0; m < 6; m++) {
+          const ma = m / 6 * Math.PI * 2 + progress * 2.5;
+          ctx.fillStyle = m % 2 === 0 ? "#40c4ff" : "#a5d6a7";
+          ctx.beginPath();
+          ctx.arc(se.x + Math.cos(ma) * r * 0.72, se.y + Math.sin(ma) * r * 0.5 - progress * 18, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
+      case "snare_hourglass_bind": {
+        const r = Math.max(24, span * 0.5);
+        ctx.globalAlpha = envelope * 0.92;
+        for (let b = 0; b < 2; b++) {
+          ctx.strokeStyle = b === 0 ? "#7e57c2" : "#ce93d8";
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y + (b === 0 ? -6 : 8), r * (1.1 - progress * 0.22), r * 0.32, b === 0 ? 0.2 : -0.2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        const hg = Math.max(12, span * 0.22);
+        ctx.strokeStyle = "#ffd54f";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(se.x - hg, se.y - hg);
+        ctx.lineTo(se.x + hg, se.y - hg);
+        ctx.lineTo(se.x - hg, se.y + hg);
+        ctx.lineTo(se.x + hg, se.y + hg);
+        ctx.closePath();
+        ctx.stroke();
+        break;
+      }
+      case "focus_reticle_pulse": {
+        const r = Math.max(26, span * 0.56) * (1.2 - progress * 0.45);
+        ctx.globalAlpha = envelope * 0.95;
+        ctx.strokeStyle = "#00e5ff";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, Math.max(10, r), 0, Math.PI * 2);
+        ctx.stroke();
+        for (let k = 0; k < 4; k++) {
+          const a = k / 4 * Math.PI * 2 + progress * 2.4;
+          ctx.strokeStyle = "#ffd54f";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(se.x + Math.cos(a) * (r * 0.55), se.y + Math.sin(a) * (r * 0.55));
+          ctx.lineTo(se.x + Math.cos(a) * (r * 1.25), se.y + Math.sin(a) * (r * 1.25));
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, 4.5 + (1 - progress) * 4, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case "phantom_step_dispel": {
+        const r = Math.max(30, span * 0.64);
+        ctx.globalAlpha = envelope * 0.92;
+        for (let sl = 0; sl < 2; sl++) {
+          ctx.strokeStyle = sl === 0 ? "#e0e7ff" : "#9575cd";
+          ctx.lineWidth = sl === 0 ? 4 : 2.8;
+          ctx.beginPath();
+          const a0 = (sl === 0 ? -0.9 : 2.1) + progress * 1.8;
+          ctx.arc(se.x, se.y, r * (0.72 + sl * 0.18), a0, a0 + Math.PI * 0.95);
+          ctx.stroke();
+        }
+        for (let d = 0; d < 6; d++) {
+          const da = d / 6 * Math.PI * 2 + progress * 3;
+          const dist = r * (0.35 + progress * 0.85);
+          ctx.fillStyle = d % 2 === 0 ? "#c5cae9" : "#7e57c2";
+          ctx.fillRect(se.x + Math.cos(da) * dist - 2.5, se.y + Math.sin(da) * dist - 2.5, 5, 5);
+        }
+        break;
+      }
+      case "kite_shield_taunt_slam": {
+        const r = Math.max(26, span * 0.54) * (0.7 + Math.sin(Math.min(1, progress * 1.35) * Math.PI * 0.6) * 0.35);
+        ctx.globalAlpha = envelope * 0.94;
+        ctx.fillStyle = "rgba(100, 116, 139, 0.32)";
+        ctx.strokeStyle = "#ffb300";
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(se.x, se.y - r);
+        ctx.lineTo(se.x + r * 0.78, se.y - r * 0.42);
+        ctx.lineTo(se.x + r * 0.56, se.y + r * 0.45);
+        ctx.lineTo(se.x, se.y + r);
+        ctx.lineTo(se.x - r * 0.56, se.y + r * 0.45);
+        ctx.lineTo(se.x - r * 0.78, se.y - r * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        const ty = se.y - r * 1.15 - progress * 10;
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2.8;
+        for (const ox of [-10, 0, 10]) {
+          ctx.beginPath();
+          ctx.moveTo(se.x + ox * 0.6, ty + 8);
+          ctx.lineTo(se.x + ox, ty - 6);
+          ctx.stroke();
         }
         break;
       }
@@ -52829,11 +55134,11 @@ var audio_manifest_default = {
       id: "bgm_battle_ch3_volcano",
       category: "bgm",
       url: "/assets/audio/bgm/bgm_battle_ch3_volcano.mp3",
-      fileName: "fantasy_battle_march.mp3",
+      fileName: "battle_03.mp3",
       ext: "mp3",
       volumeScale: 1.1,
-      sizeBytes: 3104654,
-      updatedAt: "2026-11-18T17:16:37.299Z"
+      sizeBytes: 4716217,
+      updatedAt: "2026-12-02T06:26:59.154Z"
     },
     sfx_cast_windup: {
       id: "sfx_cast_windup",
@@ -53519,71 +55824,71 @@ var audio_manifest_default = {
       id: "bgm_battle_ch4_tartarus",
       category: "bgm",
       url: "/assets/audio/bgm/bgm_battle_ch4_tartarus.mp3",
-      fileName: "fantasy_battle_march.mp3",
+      fileName: "battle_04.mp3",
       ext: "mp3",
       volumeScale: 1.1,
-      sizeBytes: 3104654,
-      updatedAt: "2026-11-25T14:27:48.257Z"
+      sizeBytes: 4763198,
+      updatedAt: "2026-12-02T06:26:41.038Z"
     },
     bgm_battle_ch5_mines: {
       id: "bgm_battle_ch5_mines",
       category: "bgm",
       url: "/assets/audio/bgm/bgm_battle_ch5_mines.mp3",
-      fileName: "fantasy_battle_march.mp3",
+      fileName: "battle_05.mp3",
       ext: "mp3",
       volumeScale: 1.1,
-      sizeBytes: 3104654,
-      updatedAt: "2026-11-25T14:42:04.461Z"
+      sizeBytes: 5139803,
+      updatedAt: "2026-12-02T06:26:30.204Z"
     },
     bgm_battle_ch6_desert: {
       id: "bgm_battle_ch6_desert",
       category: "bgm",
       url: "/assets/audio/bgm/bgm_battle_ch6_desert.mp3",
-      fileName: "fantasy_battle_march.mp3",
+      fileName: "battle_06.mp3",
       ext: "mp3",
       volumeScale: 1.1,
-      sizeBytes: 3104654,
-      updatedAt: "2026-11-25T14:41:55.227Z"
+      sizeBytes: 4574564,
+      updatedAt: "2026-12-02T06:26:19.938Z"
     },
     bgm_battle_ch7_citadel: {
       id: "bgm_battle_ch7_citadel",
       category: "bgm",
       url: "/assets/audio/bgm/bgm_battle_ch7_citadel.mp3",
-      fileName: "fantasy_world_wonder.mp3",
+      fileName: "battle_07.mp3",
       ext: "mp3",
       volumeScale: 1.1,
-      sizeBytes: 3660340,
-      updatedAt: "2026-11-25T14:28:43.451Z"
+      sizeBytes: 4666907,
+      updatedAt: "2026-12-02T06:26:12.867Z"
     },
     bgm_battle_ch8_frost: {
       id: "bgm_battle_ch8_frost",
       category: "bgm",
       url: "/assets/audio/bgm/bgm_battle_ch8_frost.mp3",
-      fileName: "fantasy_battle_march.mp3",
+      fileName: "battle_08.mp3",
       ext: "mp3",
       volumeScale: 1.1,
-      sizeBytes: 3104654,
-      updatedAt: "2026-11-25T14:42:12.454Z"
+      sizeBytes: 4863220,
+      updatedAt: "2026-12-02T06:26:04.096Z"
     },
     bgm_battle_ch9_void: {
       id: "bgm_battle_ch9_void",
       category: "bgm",
       url: "/assets/audio/bgm/bgm_battle_ch9_void.mp3",
-      fileName: "fantasy_battle_march.mp3",
+      fileName: "battle_09.mp3",
       ext: "mp3",
       volumeScale: 1.1,
-      sizeBytes: 3104654,
-      updatedAt: "2026-11-25T14:42:16.216Z"
+      sizeBytes: 4957143,
+      updatedAt: "2026-12-02T06:25:55.983Z"
     },
     bgm_battle_ch10_nexus: {
       id: "bgm_battle_ch10_nexus",
       category: "bgm",
       url: "/assets/audio/bgm/bgm_battle_ch10_nexus.mp3",
-      fileName: "fantasy_battle_march.mp3",
+      fileName: "battle_10.mp3",
       ext: "mp3",
       volumeScale: 1.1,
-      sizeBytes: 3104654,
-      updatedAt: "2026-11-25T14:42:19.665Z"
+      sizeBytes: 4714057,
+      updatedAt: "2026-12-02T06:24:57.413Z"
     },
     bgm_wand_arcane_tempo: {
       id: "bgm_wand_arcane_tempo",
@@ -53684,6 +55989,16 @@ var audio_manifest_default = {
       volumeScale: 1,
       sizeBytes: 56064,
       updatedAt: "2026-11-30T06:22:22.988Z"
+    },
+    bgm_battle_final_boss: {
+      id: "bgm_battle_final_boss",
+      category: "bgm",
+      url: "/assets/audio/bgm/bgm_battle_final_boss.mp3",
+      fileName: "final_boss.mp3",
+      ext: "mp3",
+      volumeScale: 1.1,
+      sizeBytes: 4552937,
+      updatedAt: "2026-12-02T06:24:39.388Z"
     }
   }
 };
@@ -53829,6 +56144,12 @@ var BGM_TRACK_METADATA = {
     title: "\u0E28\u0E36\u0E01\u0E15\u0E31\u0E14\u0E2A\u0E34\u0E19\u0E23\u0E32\u0E0A\u0E31\u0E19\u0E2D\u0E2A\u0E39\u0E23\u0E1A\u0E23\u0E23\u0E1E\u0E01\u0E32\u0E25 (Boss Battle)",
     subtitle: "\u0E40\u0E1E\u0E25\u0E07\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E14\u0E48\u0E32\u0E19\u0E21\u0E34\u0E19\u0E34\u0E1A\u0E2D\u0E2A\u0E41\u0E25\u0E30\u0E1A\u0E2D\u0E2A\u0E43\u0E2B\u0E0D\u0E48\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E1A\u0E17",
     bpm: 160
+  },
+  bgm_battle_final_boss: {
+    id: "bgm_battle_final_boss",
+    title: "\u0E28\u0E36\u0E01\u0E15\u0E31\u0E14\u0E2A\u0E34\u0E19\u0E23\u0E32\u0E0A\u0E32\u0E41\u0E2B\u0E48\u0E07\u0E2A\u0E38\u0E0D\u0E0D\u0E32\u0E01\u0E32\u0E28 (\u0E1A\u0E2D\u0E2A\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22 10-10)",
+    subtitle: "\u0E40\u0E1E\u0E25\u0E07\u0E15\u0E48\u0E2D\u0E2A\u0E39\u0E49\u0E21\u0E2B\u0E32\u0E01\u0E32\u0E1E\u0E22\u0E4C\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E14\u0E48\u0E32\u0E19 10-10 \u0E1A\u0E31\u0E25\u0E25\u0E31\u0E07\u0E01\u0E4C\u0E43\u0E08\u0E01\u0E25\u0E32\u0E07\u0E2A\u0E38\u0E0D\u0E0D\u0E32\u0E01\u0E32\u0E28 (Final Boss)",
+    bpm: 168
   },
   bgm_battle_sandbox: {
     id: "bgm_battle_sandbox",
@@ -54103,6 +56424,16 @@ var BGM_SYNTH_PATTERNS = {
     lead: [74, 74, 77, 74, 73, null, 69, null, 70, 69, 67, 65, 69, null, 73, 76],
     arp: [50, 53, 57, 62, 49, 52, 57, 61, 46, 50, 53, 58, 45, 49, 52, 57],
     bass: [38, 38, 50, 38, 37, 37, 49, 37, 34, 34, 46, 34, 33, 33, 45, 37],
+    leadWave: "sawtooth",
+    arpWave: "square",
+    bassWave: "sawtooth",
+    percussionEverySteps: 1
+  },
+  // C Harmonic Minor — บอสสุดท้าย 10-10 ราชา Void มหากาพย์เร้าใจขั้นสุด
+  bgm_battle_final_boss: {
+    lead: [72, 75, 79, 80, 79, 75, 74, 71, 72, 79, 83, 84, 80, 79, 75, 74],
+    arp: [48, 51, 55, 60, 47, 50, 55, 59, 44, 48, 51, 56, 43, 47, 50, 55],
+    bass: [36, 36, 48, 36, 35, 35, 47, 35, 32, 32, 44, 32, 31, 31, 43, 35],
     leadWave: "sawtooth",
     arpWave: "square",
     bassWave: "sawtooth",
@@ -54400,7 +56731,16 @@ var ALL_AUDIO_SLOTS = [
     groupLabel: "\u0E40\u0E1E\u0E25\u0E07\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A\u0E09\u0E32\u0E01 (BGM)",
     title: "Battle: Guardian Boss",
     description: "\u0E40\u0E1E\u0E25\u0E07\u0E15\u0E48\u0E2D\u0E2A\u0E39\u0E49\u0E28\u0E36\u0E01\u0E1A\u0E2D\u0E2A\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E1A\u0E17\u0E41\u0E25\u0E30\u0E14\u0E48\u0E32\u0E19\u0E17\u0E49\u0E32\u0E17\u0E32\u0E22\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2A\u0E39\u0E07",
-    keywords: ["boss", "guardian", "elite", "final"]
+    keywords: ["boss", "guardian", "elite"]
+  },
+  {
+    id: "bgm_battle_final_boss",
+    kind: "bgm",
+    group: "bgm_stages",
+    groupLabel: "\u0E40\u0E1E\u0E25\u0E07\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A\u0E09\u0E32\u0E01 (BGM)",
+    title: "Battle: Final Boss (Stage 10-10)",
+    description: "\u0E40\u0E1E\u0E25\u0E07\u0E15\u0E48\u0E2D\u0E2A\u0E39\u0E49\u0E28\u0E36\u0E01\u0E1A\u0E2D\u0E2A\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22 \u0E14\u0E48\u0E32\u0E19 10-10 \u0E1A\u0E31\u0E25\u0E25\u0E31\u0E07\u0E01\u0E4C\u0E43\u0E08\u0E01\u0E25\u0E32\u0E07\u0E2A\u0E38\u0E0D\u0E0D\u0E32\u0E01\u0E32\u0E28 (\u0E23\u0E32\u0E0A\u0E32 Void)",
+    keywords: ["bgm_battle_final_boss", "final_boss", "stage_10_10", "10_10", "void_king", "sovereign", "final"]
   },
   {
     id: "bgm_battle_sandbox",
@@ -55748,12 +58088,15 @@ var AudioManager = class {
     const combinedScale = clampTrackVolumeScale(
       (options.volumeScale ?? 1) * this.getTrackVolumeScale(sfxId)
     );
+    if (sfxId === "sfx_enhance_success" || sfxId === "sfx_enhance_fail") {
+      this.stopSfx({ onlyIds: ["sfx_enhance_hammer"] });
+    }
     const customMeta = this.customTrackMeta.get(sfxId);
     const isLongBattleStartMusicOverBgm = sfxId === "sfx_battle_start" && Boolean(this.currentBgmTrack) && typeof customMeta?.sizeBytes === "number" && customMeta.sizeBytes > 35e4;
     const customUrl = synthOnly || isLongBattleStartMusicOverBgm ? void 0 : this.customTrackUrls.get(sfxId);
     if (customUrl && typeof Audio !== "undefined") {
       try {
-        if (sfxId === "sfx_battle_start" || sfxId === "sfx_victory_fanfare" || sfxId === "sfx_defeat_jingle") {
+        if (sfxId === "sfx_battle_start" || sfxId === "sfx_victory_fanfare" || sfxId === "sfx_defeat_jingle" || sfxId === "sfx_enhance_hammer") {
           this.stopSfx({ onlyIds: [sfxId] });
         }
         const audio = new Audio(customUrl);
@@ -56167,7 +58510,8 @@ var DUNGEON_ARENA_BACKGROUNDS = {
   food_hunting_ground: "/assets/backgrounds/dungeon_food_hunting.webp",
   gold_treasury: "/assets/backgrounds/dungeon_gold_treasury.webp",
   tower_eclipsed_spire: "/assets/backgrounds/tower_eclipsed_spire.webp",
-  pvp_sanctuary_arena: "/assets/backgrounds/pvp_sanctuary_arena.jpg"
+  pvp_sanctuary_arena: "/assets/backgrounds/pvp_sanctuary_arena.jpg",
+  boss_rush_arena: "/assets/backgrounds/chapter10_hollow_nexus.webp"
 };
 function resolveArenaChapter(config, state) {
   if (typeof config.chapter === "number" && config.chapter >= 1) {
@@ -56309,6 +58653,7 @@ function adapt1v1BattleData(session, snapshotOrActiveSnap) {
       shield,
       gauge,
       maxGauge: 100,
+      atb: snapF?.atb ?? f.atb ?? 0,
       skillSlots: Array.isArray(f.skillSlots) ? f.skillSlots : meta?.defaultSkills || [],
       signatureName: f.signatureName || meta?.signatureName || "\u0E17\u0E48\u0E32\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22",
       abilityName: f.abilityName || meta?.ability?.name || "",
@@ -56326,11 +58671,11 @@ function adapt1v1BattleData(session, snapshotOrActiveSnap) {
   };
   const party = teamA.fighters.map((f, idx) => {
     const isActive = idx === activeIndexA;
-    return mapFighter(f, isActive, !isActive, "A", snapA?.fighters[idx]);
+    return { ...mapFighter(f, isActive, !isActive, "A", snapA?.fighters[idx]), slotIndex: idx };
   });
   const enemies = teamB.fighters.map((f, idx) => {
     const isActive = idx === activeIndexB;
-    return mapFighter(f, isActive, !isActive, "B", snapB?.fighters[idx]);
+    return { ...mapFighter(f, isActive, !isActive, "B", snapB?.fighters[idx]), slotIndex: idx };
   });
   return { party, enemies };
 }
@@ -56364,6 +58709,7 @@ function adapt2v2BattleData(ts, snap) {
       shield,
       gauge,
       maxGauge: 100,
+      atb: snapF?.atb ?? tf.atb ?? 0,
       skillSlots: Array.isArray(tf.skillSlots) ? tf.skillSlots : meta?.defaultSkills || [],
       signatureName: tf.signatureName || meta?.signatureName || "\u0E17\u0E48\u0E32\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22",
       abilityName: tf.abilityName || meta?.ability?.name || "",
@@ -56381,8 +58727,8 @@ function adapt2v2BattleData(ts, snap) {
       spdDelta
     };
   };
-  const party = ts.squadA.fighters.map((f, idx) => mapTeamFighter(f, "A", snap?.teamA.fighters[idx]));
-  const enemies = ts.squadB.fighters.map((f, idx) => mapTeamFighter(f, "B", snap?.teamB.fighters[idx]));
+  const party = ts.squadA.fighters.map((f, idx) => ({ ...mapTeamFighter(f, "A", snap?.teamA.fighters[idx]), slotIndex: idx }));
+  const enemies = ts.squadB.fighters.map((f, idx) => ({ ...mapTeamFighter(f, "B", snap?.teamB.fighters[idx]), slotIndex: idx }));
   return { party, enemies };
 }
 var HERO_EMOJI_MAP = {
@@ -56538,10 +58884,38 @@ function getFighterAvatarEmoji(id, defaultElement) {
 function computeTurnOrderTimeline(allFighters, activeFighterId) {
   const onField = allFighters.filter((f) => !f.isKo && !f.isBackup);
   const fightersToQueue = onField.length > 0 ? onField : allFighters.filter((f) => !f.isKo);
-  fightersToQueue.sort((a, b) => b.effectiveSpd - a.effectiveSpd);
-  return fightersToQueue.map((f, idx) => {
+  if (fightersToQueue.length === 0) return [];
+  const simState = fightersToQueue.map((f) => ({
+    fighter: f,
+    atb: Math.max(0, Number.isFinite(f.atb ?? 0) ? f.atb ?? 0 : 0),
+    rate: computeAtbRate(f.effectiveSpd)
+  }));
+  const ordered = [];
+  const slotCount = fightersToQueue.length;
+  for (let step = 0; step < slotCount; step++) {
+    let minDt = Infinity;
+    for (const s of simState) {
+      const dt = Math.max(0, (ATB_MAX - s.atb) / s.rate);
+      if (dt < minDt) minDt = dt;
+    }
+    if (!Number.isFinite(minDt)) break;
+    for (const s of simState) {
+      s.atb += s.rate * minDt;
+    }
+    simState.sort((a, b) => {
+      const diffAtb = b.atb - a.atb;
+      if (Math.abs(diffAtb) > 1e-3) return diffAtb;
+      if (b.rate !== a.rate) return b.rate - a.rate;
+      return a.fighter.side === "A" ? -1 : 1;
+    });
+    const next = simState[0];
+    ordered.push(next.fighter);
+    next.atb = Math.max(0, next.atb - ATB_MAX);
+  }
+  return ordered.map((f, idx) => {
     const hpPct = Math.max(0, Math.min(100, Math.round(f.hp / Math.max(1, f.maxHp) * 100)));
-    const isActiveTurn = activeFighterId ? f.id === activeFighterId : idx === 0;
+    const atbPct = Math.max(0, Math.min(100, Math.round((f.atb ?? 0) / ATB_MAX * 100)));
+    const isActiveTurn = activeFighterId ? idx === 0 && f.id === activeFighterId : idx === 0;
     return {
       id: f.id,
       name: f.name,
@@ -56549,12 +58923,14 @@ function computeTurnOrderTimeline(allFighters, activeFighterId) {
       element: f.element,
       role: f.role,
       side: f.side,
+      slotIndex: f.slotIndex,
       effectiveSpd: f.effectiveSpd,
       baseSpd: f.baseSpd,
       spdDelta: f.spdDelta ?? 0,
       isActiveTurn,
       isKo: f.isKo,
-      hpPct
+      hpPct,
+      atbPct
     };
   });
 }
@@ -56655,15 +59031,19 @@ function renderTurnOrderTimelineHtml(timelineItems, activeFighterId) {
     const spdDelta = item.spdDelta ?? 0;
     const spdModClass = spdDelta > 0 ? "spd-up" : spdDelta < 0 ? "spd-down" : "";
     const spdDeltaTag = spdDelta !== 0 ? ` (${spdDelta > 0 ? `+${spdDelta}` : spdDelta})` : "";
+    const isAtSpdCap = item.effectiveSpd >= SPD_CAP;
+    const chargeSecLabel = `${computeAtbChargeSeconds(item.effectiveSpd).toFixed(2)} \u0E27\u0E34`;
+    const spdCapPillHtml = isAtSpdCap ? `<span class="t-badge-spd-cap" title="\u0E16\u0E36\u0E07\u0E40\u0E1E\u0E14\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 SPD ${SPD_CAP} (${chargeSecLabel}/\u0E40\u0E01\u0E08\u0E40\u0E15\u0E47\u0E21)">MAX</span>` : "";
     const spdModPillHtml = spdDelta > 0 ? `<span class="t-badge-spd-mod up" title="\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E02\u0E36\u0E49\u0E19 +${spdDelta}">\u25B2</span>` : spdDelta < 0 ? `<span class="t-badge-spd-mod down" title="\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E25\u0E14\u0E25\u0E07 ${spdDelta}">\u25BC</span>` : "";
     return `
         <div 
           class="timeline-fighter-badge ${sideClass} ${isActive ? "active-turn" : ""} ${item.isKo ? "is-ko" : ""} ${spdModClass}"
           data-fighter-id="${item.id}"
           data-side="${item.side}"
+          ${item.slotIndex !== void 0 ? `data-slot="${item.slotIndex}"` : ""}
           role="button"
           tabindex="0"
-          title="${item.name} (${isPlayer ? "\u0E1D\u0E48\u0E32\u0E22\u0E40\u0E23\u0E32" : "\u0E28\u0E31\u0E15\u0E23\u0E39"}) \u2022 SPD ${item.effectiveSpd}${spdDeltaTag} \u2022 HP ${item.hpPct}%"
+          title="${item.name} (${isPlayer ? "\u0E1D\u0E48\u0E32\u0E22\u0E40\u0E23\u0E32" : "\u0E28\u0E31\u0E15\u0E23\u0E39"}) \u2022 ATB ${item.atbPct ?? 0}% \u2022 SPD ${item.effectiveSpd}${isAtSpdCap ? " MAX" : ""}${spdDeltaTag} (${chargeSecLabel}/\u0E40\u0E01\u0E08\u0E40\u0E15\u0E47\u0E21) \u2022 HP ${item.hpPct}%"
         >
           <div class="t-badge-order-num">#${idx + 1}</div>
           <div class="t-badge-avatar-wrap ${spriteSet ? "has-pixel-sprite" : ""}">
@@ -56679,11 +59059,15 @@ function renderTurnOrderTimelineHtml(timelineItems, activeFighterId) {
             </div>
             <div class="t-badge-stats-row">
               ${spdModPillHtml}
-              <span class="t-badge-spd" title="\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27 SPD">\u26A1${item.effectiveSpd}${spdDeltaTag}</span>
+              <span class="t-badge-spd${isAtSpdCap ? " is-spd-cap" : ""}" title="\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27 SPD ${item.effectiveSpd}/${SPD_CAP} \u2022 \u0E40\u0E15\u0E34\u0E21\u0E40\u0E01\u0E08\u0E40\u0E15\u0E47\u0E21\u0E43\u0E19 ${chargeSecLabel}">\u26A1${item.effectiveSpd}${spdDeltaTag}</span>
+              ${spdCapPillHtml}
               <div class="t-badge-hp-mini-bar" title="HP: ${item.hpPct}%">
                 <div class="t-badge-hp-fill" style="width: ${item.hpPct}%; background-color: ${hpColor};"></div>
               </div>
               <span class="t-badge-hp-txt">${item.hpPct}%</span>
+            </div>
+            <div class="t-badge-atb-mini-bar" title="ATB: ${item.atbPct ?? 0}% (${chargeSecLabel}/\u0E40\u0E01\u0E08\u0E40\u0E15\u0E47\u0E21)">
+              <div class="t-badge-atb-fill" style="width: ${item.atbPct ?? 0}%;"></div>
             </div>
           </div>
         </div>
@@ -56695,7 +59079,7 @@ function renderTurnOrderTimelineHtml(timelineItems, activeFighterId) {
         <span class="timeline-lead-icon">\u23F1\uFE0F</span>
         <div class="timeline-lead-texts">
           <span class="timeline-lead-label">\u0E04\u0E34\u0E27\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19:</span>
-          <span class="timeline-lead-sub">\u0E40\u0E23\u0E35\u0E22\u0E07\u0E15\u0E32\u0E21 SPD</span>
+          <span class="timeline-lead-sub">ATB \u0E40\u0E01\u0E08</span>
         </div>
       </div>
       <div class="timeline-ribbon-track" id="timeline-ribbon-track">
@@ -56900,7 +59284,7 @@ function formatStatusEffectBadge(ef) {
         name: "\u0E22\u0E31\u0E48\u0E27\u0E22\u0E38",
         icon: "\u{1F4A2}",
         text: `\u{1F4A2} \u0E22\u0E31\u0E48\u0E27\u0E22\u0E38 ${dur}T`,
-        description: "\u0E16\u0E39\u0E01\u0E22\u0E31\u0E48\u0E27\u0E22\u0E38 \u0E15\u0E49\u0E2D\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35\u0E43\u0E2A\u0E48\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22\u0E17\u0E35\u0E48\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19",
+        description: "\u0E16\u0E39\u0E01\u0E22\u0E31\u0E48\u0E27\u0E22\u0E38 \u0E15\u0E49\u0E2D\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35\u0E43\u0E2A\u0E48\u0E40\u0E1B\u0E49\u0E32\u0E2B\u0E21\u0E32\u0E22\u0E17\u0E35\u0E48\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 \u0E41\u0E25\u0E30\u0E25\u0E14\u0E14\u0E32\u0E40\u0E21\u0E08\u0E17\u0E35\u0E48\u0E17\u0E33\u0E25\u0E07 10%",
         isBuff: false,
         duration: dur,
         stacks
@@ -56933,7 +59317,7 @@ function formatStatusEffectBadge(ef) {
         name: "\u0E40\u0E1B\u0E23\u0E32\u0E30\u0E1A\u0E32\u0E07",
         icon: "\u{1F494}",
         text: `\u{1F494} \u0E40\u0E1B\u0E23\u0E32\u0E30\u0E1A\u0E32\u0E07 ${dur}T`,
-        description: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E41\u0E15\u0E01\u0E2B\u0E31\u0E01 \u0E23\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22\u0E41\u0E23\u0E07\u0E02\u0E36\u0E49\u0E19 20%",
+        description: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E41\u0E15\u0E01\u0E2B\u0E31\u0E01 \u0E23\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22\u0E41\u0E23\u0E07\u0E02\u0E36\u0E49\u0E19 25% \u0E41\u0E25\u0E30\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E40\u0E01\u0E23\u0E32\u0E30\u0E44\u0E14\u0E49",
         isBuff: false,
         duration: dur,
         stacks
@@ -56944,7 +59328,7 @@ function formatStatusEffectBadge(ef) {
         name: "\u0E0A\u0E42\u0E25\u0E21\u0E2A\u0E38\u0E23\u0E32",
         icon: "\u{1F376}",
         text: `\u{1F376} \u0E0A\u0E42\u0E25\u0E21\u0E2A\u0E38\u0E23\u0E32 ${dur}T`,
-        description: "\u0E01\u0E25\u0E34\u0E48\u0E19\u0E2A\u0E38\u0E23\u0E32\u0E04\u0E25\u0E38\u0E49\u0E07 \u0E2B\u0E32\u0E01\u0E42\u0E14\u0E19\u0E18\u0E32\u0E15\u0E38\u0E44\u0E1F\u0E08\u0E30\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14\u0E40\u0E1B\u0E47\u0E19\u0E14\u0E32\u0E40\u0E21\u0E08 2 \u0E40\u0E17\u0E48\u0E32",
+        description: "\u0E0A\u0E42\u0E25\u0E21\u0E2A\u0E38\u0E23\u0E32 \u0E23\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22\u0E08\u0E32\u0E01\u0E18\u0E32\u0E15\u0E38\u0E44\u0E1F\u0E41\u0E23\u0E07\u0E02\u0E36\u0E49\u0E19 30% \u0E41\u0E25\u0E30\u0E14\u0E32\u0E40\u0E21\u0E08\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49\u0E41\u0E23\u0E07\u0E02\u0E36\u0E49\u0E19 50%",
         isBuff: false,
         duration: dur,
         stacks
@@ -56955,8 +59339,8 @@ function formatStatusEffectBadge(ef) {
         name: "\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E04\u0E25\u0E31\u0E48\u0E07",
         icon: "\u26A1",
         text: `\u26A1 \u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E04\u0E25\u0E31\u0E48\u0E07 ${dur}T`,
-        description: "\u0E01\u0E23\u0E30\u0E41\u0E2A\u0E44\u0E1F\u0E1F\u0E49\u0E32\u0E2A\u0E16\u0E34\u0E15\u0E0A\u0E47\u0E2D\u0E15 \u0E0A\u0E30\u0E25\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E41\u0E25\u0E30\u0E25\u0E14\u0E1E\u0E25\u0E31\u0E07\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19",
-        isBuff: false,
+        description: "\u0E40\u0E23\u0E35\u0E22\u0E01\u0E40\u0E21\u0E06\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E04\u0E25\u0E31\u0E48\u0E07 \u0E2A\u0E38\u0E48\u0E21\u0E1C\u0E48\u0E32\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32\u0E17\u0E38\u0E01\u0E15\u0E49\u0E19\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19 (\u0E42\u0E2D\u0E01\u0E32\u0E2A 70% \u0E1C\u0E48\u0E32\u0E28\u0E31\u0E15\u0E23\u0E39, 30% \u0E1C\u0E48\u0E32\u0E1E\u0E27\u0E01\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19)",
+        isBuff: true,
         duration: dur,
         stacks
       };
@@ -56977,7 +59361,7 @@ function formatStatusEffectBadge(ef) {
         name: "\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30",
         icon: "\u{1FA9E}",
         text: `\u{1FA9E} \u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30 ${dur}T`,
-        description: "\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22\u0E17\u0E32\u0E07\u0E40\u0E27\u0E17\u0E21\u0E19\u0E15\u0E23\u0E4C\u0E41\u0E25\u0E30\u0E14\u0E35\u0E1A\u0E31\u0E1F\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E22\u0E31\u0E07\u0E1C\u0E39\u0E49\u0E23\u0E48\u0E32\u0E22",
+        description: "\u0E01\u0E32\u0E07\u0E21\u0E48\u0E32\u0E19\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E16\u0E39\u0E01\u0E42\u0E08\u0E21\u0E15\u0E35\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A 55% \u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E41\u0E2A\u0E07\u0E08\u0E49\u0E32\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E1C\u0E39\u0E49\u0E42\u0E08\u0E21\u0E15\u0E35\u0E15\u0E34\u0E14\u0E15\u0E32\u0E1A\u0E2D\u0E14 2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19",
         isBuff: true,
         duration: dur,
         stacks
@@ -56988,7 +59372,7 @@ function formatStatusEffectBadge(ef) {
         name: "\u0E40\u0E07\u0E32\u0E21\u0E32\u0E22\u0E32",
         icon: "\u{1F465}",
         text: `\u{1F465} \u0E40\u0E07\u0E32\u0E21\u0E32\u0E22\u0E32 ${dur}T`,
-        description: "\u0E41\u0E22\u0E01\u0E23\u0E48\u0E32\u0E07\u0E40\u0E07\u0E32 \u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E35\u0E01\u0E01\u0E32\u0E23\u0E42\u0E08\u0E21\u0E15\u0E35\u0E04\u0E23\u0E31\u0E49\u0E07\u0E16\u0E31\u0E14\u0E44\u0E1B 100%",
+        description: "\u0E41\u0E22\u0E01\u0E23\u0E48\u0E32\u0E07\u0E40\u0E07\u0E32\u0E21\u0E32\u0E22\u0E32 \u0E17\u0E38\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E17\u0E35\u0E48\u0E42\u0E08\u0E21\u0E15\u0E35\u0E42\u0E14\u0E19 \u0E40\u0E07\u0E32\u0E08\u0E30\u0E1F\u0E31\u0E19\u0E0B\u0E49\u0E33\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E14\u0E49\u0E27\u0E22\u0E14\u0E32\u0E40\u0E21\u0E08 50% ATK",
         isBuff: true,
         duration: dur,
         stacks
@@ -57033,8 +59417,9 @@ function formatStatusEffectBadge(ef) {
       };
     }
     case "regen":
+    case "regen_pct":
       return {
-        type: "regen",
+        type: ef.type,
         name: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39",
         icon: "\u{1F49A}",
         text: `\u{1F49A} \u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 ${dur}T`,
@@ -57412,7 +59797,7 @@ function formatStatusEffectBadge(ef) {
       };
     }
     default: {
-      const isBuff = ef.type.startsWith("buff_");
+      const isBuff = ef.type.startsWith("buff_") || ef.type.startsWith("item_buff_") || ef.type.includes("shield") || ef.type.includes("regen") || ef.type.includes("ward");
       return {
         type: ef.type,
         name: ef.type,
@@ -57452,11 +59837,15 @@ var OVERHEAD_CC_TYPES = /* @__PURE__ */ new Set([
   "freeze",
   "sleep",
   "stone_curse",
+  "petrify",
   "silence",
   "confusion",
+  "confuse",
   "taunt",
   "blind",
+  "paralysis",
   "paralyze",
+  "root",
   "fear",
   "charm"
 ]);
@@ -57465,10 +59854,18 @@ var OVERHEAD_DEF_BUFF_TYPES = /* @__PURE__ */ new Set([
   "golden_bell_shield",
   "energy_coat",
   "regen",
+  "regen_pct",
   "iron_body",
   "iron_fortress",
   "elemental_ward",
-  "buff_def"
+  "buff_def",
+  "buff_block",
+  "buff_flee",
+  "counter_stance",
+  "yata_mirror",
+  "shadow_clone",
+  "fire_skin",
+  "ice_skin"
 ]);
 function getOverheadEffectPriority(type, isBuff) {
   if (OVERHEAD_CC_TYPES.has(type)) return 0;
@@ -57742,12 +60139,15 @@ function renderArenaUnitHtml(f, opts = {}) {
   const overheadEffectsHtml = renderOverheadEffectsHtml(f.effects);
   const statusVisuals = resolvePersistentStatusVisuals(f.effects, f.isKo);
   const unitLv = Math.max(1, Math.round(f.level || 1));
+  const resolvedSlot = opts.slotIndex ?? f.slotIndex;
+  const boxIdAttr = opts.isBackup ? `box-unit-${f.side}-backup` : opts.slotIndex !== void 0 ? `box-unit-${f.side}-${opts.slotIndex}` : `box-unit-${f.side}`;
   return `
     <div 
       class="arena-unit-box ${sideClass} ${spriteClass} ${activeTurnClass} ${backupClass} ${koClass} ${compactClass} ${stageBossClass} ${titanClass} ${enragedClass} unit-size-${(f.size || "M").toLowerCase()}"
-      id="${opts.isBackup ? `box-unit-${f.side}-backup` : `box-unit-${f.side}`}"
+      id="${boxIdAttr}"
       data-fighter-id="${f.id}"
       data-side="${f.side}"
+      ${resolvedSlot !== void 0 ? `data-slot="${resolvedSlot}"` : ""}
       data-size="${f.size || "M"}"
       data-status-body="${statusVisuals.bodyStatus || ""}"
       role="button"
@@ -57771,6 +60171,9 @@ function renderArenaUnitHtml(f, opts = {}) {
             </div>
             <div class="unit-overhead-sp-bar" title="SP: ${Math.round(f.sp)}/${Math.round(f.maxSp)}">
               <div class="overhead-sp-fill" style="width: ${spPct}%;"></div>
+            </div>
+            <div class="unit-overhead-atb-bar" title="ATB: ${Math.max(0, Math.min(100, Math.round((f.atb ?? 0) / ATB_MAX * 100)))}%">
+              <div class="overhead-atb-fill${(f.atb ?? 0) >= ATB_MAX ? " is-atb-full" : ""}" style="width: ${Math.max(0, Math.min(100, Math.round((f.atb ?? 0) / ATB_MAX * 100)))}%;"></div>
             </div>
           </div>
         </div>
@@ -57984,7 +60387,8 @@ function render2v2GridArenaHtml(party, enemies, activeId, _state, isBossRush = f
         isActiveTurn,
         isCompact: false,
         isBossRushTitan: isBossRush && side === "B",
-        gridRow: row
+        gridRow: row,
+        slotIndex: origIdx
       })}
               </div>
             `;
@@ -58988,10 +61392,71 @@ function getCombatFxClassForStatus(statusType) {
     case "energy_coat":
       return "fx-energy-coat";
     case "golden_bell_shield":
+      return "fx-golden-bell";
     case "elemental_ward":
+      return "fx-elemental-ward";
     case "iron_body":
+      return "fx-iron-body-aura";
     case "iron_fortress":
-      return "fx-shield-barrier";
+      return "fx-iron-fortress";
+    case "root":
+      return "fx-root-snare";
+    case "curse":
+    case "death_curse":
+      return "fx-curse-hex";
+    case "fire_skin":
+      return "fx-fire-skin";
+    case "ice_skin":
+      return "fx-ice-skin";
+    case "counter_stance":
+      return "fx-counter-stance";
+    case "yata_mirror":
+      return "fx-yata-mirror";
+    case "shadow_clone":
+      return "fx-shadow-clone";
+    case "berserk":
+      return "fx-berserk-fury";
+    case "regen":
+    case "regen_pct":
+      return "fx-regen-bloom";
+    case "wine_mist":
+      return "fx-wine-mist";
+    case "vulnerable":
+      return "fx-vulnerable-crack";
+    case "slow":
+      return "fx-slow-weight";
+    case "raging_thunder":
+      return "fx-raging-thunder";
+    case "bee_swarm":
+      return "fx-bee-swarm";
+    case "ant_swarm":
+      return "fx-ant-swarm";
+    case "buff_atk":
+    case "buff_cri":
+    case "buff_ab":
+    case "buff_hit":
+      return "fx-stat-up-offense";
+    case "buff_def":
+    case "buff_block":
+      return "fx-stat-up-defense";
+    case "buff_spd":
+    case "buff_flee":
+      return "fx-stat-up-speed";
+    case "debuff_def":
+      return "fx-stat-down-defense";
+    case "debuff_atk":
+    case "debuff_spd":
+    case "debuff_cri":
+    case "debuff_hit":
+    case "debuff":
+      return "fx-stat-down-generic";
+    case "item_buff_fury":
+    case "item_buff_ironbark":
+    case "item_buff_zephyr":
+    case "item_buff_purity":
+      return "fx-item-buff-sparkle";
+    case "campaign_enrage":
+      return "fx-berserk-fury";
     default:
       return null;
   }
@@ -59146,113 +61611,131 @@ var NORMAL_ATTACK_VFX_PROFILES = {
   }
 };
 var SKILL_VFX_PROFILES = {
-  // === 🔥 Fire (5) ===
+  // === 🔥 Fire (6) ===
   fire_s: { archetype: "projectile", projectileStyle: "orb", projectileCount: 1, renderProjectileStyle: "fireball" },
+  fire_s2: { archetype: "projectile", projectileStyle: "orb", projectileCount: 1, renderProjectileStyle: "fireball", specialImpact: "ember_spiral_ignite", colorOverride: { primary: "#ff5722", secondary: "#ffab00", glow: "#fff59d" } },
   fire_m1: { archetype: "melee_rush", specialImpact: "fang_bite", colorOverride: { primary: "#ff3d00", secondary: "#ffab00", glow: "#fff59d" } },
   fire_m2: { archetype: "support_aura", hitCount: 0, specialImpact: "flame_armor", colorOverride: { primary: "#ff3d00", secondary: "#ff9100", glow: "#fff59d" } },
   fire_l: { archetype: "beam_wave", beamKind: "volcano", renderBeamKind: "volcano" },
   fire_aoe: { archetype: "beam_wave", beamKind: "flame_wave", renderBeamKind: "flame_wave" },
-  // === 💧 Water (5) ===
+  // === 💧 Water (6) ===
   water_s: { archetype: "projectile", projectileStyle: "orb", projectileCount: 2, renderProjectileStyle: "water_droplet" },
+  water_s2: { archetype: "projectile", projectileStyle: "orb", projectileCount: 1, renderProjectileStyle: "water_droplet", specialImpact: "aqua_ripple_siphon", colorOverride: { primary: "#00bcd4", secondary: "#4fc3f7", glow: "#e0f7fa" } },
   water_m1: { archetype: "beam_wave", beamKind: "wave" },
   water_m2: { archetype: "support_aura", hitCount: 0, specialImpact: "water_veil", colorOverride: { primary: "#0288d1", secondary: "#4fc3f7", glow: "#e0f7fa" } },
   water_l: { archetype: "beam_wave", beamKind: "wave", renderBeamKind: "tsunami" },
   water_aoe: { archetype: "support_aura", hitCount: 0, specialImpact: "ocean_cleanse", colorOverride: { primary: "#00acc1", secondary: "#80deea", glow: "#e0f7fa" } },
-  // === 🌪️ Wind (5 - โทนสีเทาเงินสำหรับใบมีดลมและพายุ) ===
+  // === 🌪️ Wind (6 - โทนสีเทาเงิน/มรกตสำหรับใบมีดลมและพายุ) ===
   wind_s: { archetype: "projectile", projectileStyle: "crescent_blade", projectileCount: 2, renderProjectileStyle: "crescent_blade" },
+  wind_s2: { archetype: "melee_rush", specialImpact: "gale_feather_dash", colorOverride: { primary: "#26a69a", secondary: "#80cbc4", glow: "#e0f2f1" } },
   wind_m1: { archetype: "multi_strike", hitCount: 3, specialImpact: "triple_claw" },
   wind_m2: { archetype: "projectile", projectileStyle: "crescent_blade", projectileCount: 1, renderProjectileStyle: "crescent_blade" },
   wind_l: { archetype: "beam_wave", beamKind: "tornado", renderBeamKind: "tornado" },
   wind_aoe: { archetype: "beam_wave", beamKind: "tornado", renderBeamKind: "tornado" },
-  // === 🪨 Earth (5) ===
+  // === 🪨 Earth (6) ===
   earth_s: { archetype: "projectile", projectileStyle: "rock_boulder", projectileCount: 2, renderProjectileStyle: "rock_boulder" },
+  earth_s2: { archetype: "heavy_impact", specialImpact: "runic_stone_guard", colorOverride: { primary: "#8d6e63", secondary: "#ffb74d", glow: "#fff8e1" } },
   earth_m1: { archetype: "heavy_impact", specialImpact: "sinkhole_trap" },
   earth_m2: { archetype: "heavy_impact", specialImpact: "shield_bash", colorOverride: { primary: "#8d6e63", secondary: "#d7ccc8", glow: "#ffecb3" } },
   earth_l: { archetype: "heavy_impact", beamKind: "pillar", renderBeamKind: "quake_fissure" },
   earth_aoe: { archetype: "support_aura", hitCount: 0, specialImpact: "shield_bash", colorOverride: { primary: "#8d6e63", secondary: "#ffb74d", glow: "#ffecb3" } },
-  // === ⚡ Lightning (5 — 4 รูปแบบสายฟ้าไม่ซ้ำกัน) ===
+  // === ⚡ Lightning (6 — แยก 5 รูปแบบสายฟ้าไม่ซ้ำกัน) ===
   lightning_s: { archetype: "projectile", projectileStyle: "bolt", projectileCount: 2 },
+  lightning_s2: { archetype: "beam_wave", beamKind: "beam", specialImpact: "volt_overdrive_ring", colorOverride: { primary: "#fdd835", secondary: "#40c4ff", glow: "#ffffff" } },
   lightning_m1: { archetype: "beam_wave", beamKind: "lightning_chain", renderBeamKind: "lightning_chain" },
   lightning_m2: { archetype: "beam_wave", beamKind: "lightning_charge_field", renderBeamKind: "lightning_charge_field" },
   lightning_l: { archetype: "beam_wave", beamKind: "lightning" },
   lightning_aoe: { archetype: "beam_wave", beamKind: "lightning_storm_strikes", renderBeamKind: "lightning_storm_strikes" },
-  // === ❄️ Ice (5) ===
+  // === ❄️ Ice (6) ===
   ice_s: { archetype: "projectile", projectileStyle: "shard", projectileCount: 3, renderProjectileStyle: "snowflake" },
+  ice_s2: { archetype: "heavy_impact", specialImpact: "frost_mist_vortex", colorOverride: { primary: "#4dd0e1", secondary: "#b2ebf2", glow: "#ffffff" } },
   ice_m1: { archetype: "projectile", projectileStyle: "ice_lance", projectileCount: 1, renderProjectileStyle: "ice_lance" },
   ice_m2: { archetype: "support_aura", hitCount: 0, specialImpact: "shield_bash", colorOverride: { primary: "#00acc1", secondary: "#80deea", glow: "#e0f7fa" } },
   ice_l: { archetype: "beam_wave", beamKind: "blizzard", renderBeamKind: "blizzard" },
   ice_aoe: { archetype: "beam_wave", beamKind: "blizzard", renderBeamKind: "blizzard" },
-  // === 🌿 Plant (5) ===
+  // === 🌿 Plant (6) ===
   plant_s: { archetype: "projectile", projectileStyle: "vine_drain", projectileCount: 1, renderProjectileStyle: "vine_drain", renderBeamKind: "siphon_tether" },
+  plant_s2: { archetype: "heavy_impact", specialImpact: "sprout_dew_bloom", colorOverride: { primary: "#43a047", secondary: "#b9f6ca", glow: "#fff59d" } },
   plant_m1: { archetype: "beam_wave", beamKind: "vine_snare", renderBeamKind: "vine_snare" },
   plant_m2: { archetype: "projectile", projectileStyle: "leaf_petal", projectileCount: 2, renderProjectileStyle: "leaf_petal" },
   plant_l: { archetype: "beam_wave", beamKind: "vine_snare", renderBeamKind: "vine_snare" },
   plant_aoe: { archetype: "support_aura", hitCount: 0, specialImpact: "pollen_bloom", colorOverride: { primary: "#558b2f", secondary: "#aed581", glow: "#fff59d" } },
-  // === ☠️ Poison (5) ===
+  // === ☠️ Poison (6) ===
   poison_s: { archetype: "projectile", projectileStyle: "poison_needle", projectileCount: 3, renderProjectileStyle: "poison_needle" },
+  poison_s2: { archetype: "projectile", projectileStyle: "orb", projectileCount: 1, specialImpact: "acid_corrode_splash", colorOverride: { primary: "#8e24aa", secondary: "#69f0ae", glow: "#e1bee7" } },
   poison_m1: { archetype: "beam_wave", beamKind: "toxic_cloud", renderBeamKind: "toxic_cloud" },
   poison_m2: { archetype: "multi_strike", hitCount: 2, specialImpact: "fang_bite", colorOverride: { primary: "#8e24aa", secondary: "#69f0ae", glow: "#f3e5f5" } },
   poison_l: { archetype: "beam_wave", beamKind: "toxic_cloud", renderBeamKind: "toxic_cloud" },
   poison_aoe: { archetype: "support_aura", hitCount: 0, renderBeamKind: "toxic_cloud" },
-  // === 🌑 Dark (5) ===
+  // === 🌑 Dark (6) ===
   dark_s: { archetype: "melee_rush", specialImpact: "shadow_eclipse_claw" },
+  dark_s2: { archetype: "melee_rush", specialImpact: "shadow_mana_vortex", colorOverride: { primary: "#311b92", secondary: "#ce93d8", glow: "#40c4ff" } },
   dark_m1: { archetype: "beam_wave", beamKind: "toxic_cloud", colorOverride: { primary: "#311b92", secondary: "#7e57c2", glow: "#e1bee7" } },
   dark_m2: { archetype: "multi_strike", hitCount: 2, renderBeamKind: "siphon_tether" },
   dark_l: { archetype: "beam_wave", beamKind: "void_hole", renderBeamKind: "void_hole" },
   dark_aoe: { archetype: "beam_wave", beamKind: "void_hole", renderBeamKind: "void_hole" },
-  // === ✨ Light (5) ===
+  // === ✨ Light (6) ===
   light_s: { archetype: "beam_wave", beamKind: "beam", specialImpact: "solar_halo_burst" },
+  light_s2: { archetype: "projectile", projectileStyle: "orb", projectileCount: 1, specialImpact: "sacred_star_purify", colorOverride: { primary: "#fbc02d", secondary: "#fff59d", glow: "#ffffff" } },
   light_m1: { archetype: "beam_wave", beamKind: "holy_judgement", renderBeamKind: "holy_judgement" },
   light_m2: { archetype: "support_aura", hitCount: 0, specialImpact: "shield_bash", colorOverride: { primary: "#fbc02d", secondary: "#fff59d", glow: "#ffffff" } },
   light_l: { archetype: "beam_wave", beamKind: "beam", renderBeamKind: "holy_judgement" },
   light_aoe: { archetype: "support_aura", hitCount: 0, renderBeamKind: "holy_judgement", specialImpact: "solar_halo_burst", colorOverride: { primary: "#fbc02d", secondary: "#fff59d", glow: "#ffffff" } },
-  // === 🔮 Psychic (5 — แยกคลื่นพลังจิตไม่ซ้ำกัน) ===
+  // === 🔮 Psychic (6 — แยกคลื่นพลังจิตไม่ซ้ำกัน) ===
   psychic_s: { archetype: "projectile", projectileStyle: "spirit_pulse", projectileCount: 2, renderProjectileStyle: "spirit_pulse" },
+  psychic_s2: { archetype: "beam_wave", beamKind: "psychic_shockwave", specialImpact: "mind_eye_ward", colorOverride: { primary: "#d500f9", secondary: "#ea80fc", glow: "#ffffff" } },
   psychic_m1: { archetype: "beam_wave", beamKind: "helix_beam", renderBeamKind: "helix_beam" },
   psychic_m2: { archetype: "beam_wave", beamKind: "psychic_shockwave", renderBeamKind: "psychic_shockwave" },
   psychic_l: { archetype: "beam_wave", beamKind: "helix_beam", renderBeamKind: "helix_beam", specialImpact: "palm_shockwave", colorOverride: { primary: "#d500f9", secondary: "#ea80fc", glow: "#ffffff" } },
   psychic_aoe: { archetype: "beam_wave", beamKind: "psychic_maelstrom", renderBeamKind: "psychic_maelstrom" },
-  // === ⚙️ Metal (5) ===
+  // === ⚙️ Metal (6) ===
   metal_s: { archetype: "multi_strike", hitCount: 2, colorOverride: { primary: "#607d8b", secondary: "#e2e8f0", glow: "#fbbf24" } },
+  metal_s2: { archetype: "projectile", projectileStyle: "steel_spear", projectileCount: 1, renderProjectileStyle: "steel_spear", specialImpact: "rivet_pierce_bolt", colorOverride: { primary: "#546e7a", secondary: "#e2e8f0", glow: "#fbbf24" } },
   metal_m1: { archetype: "heavy_impact", beamKind: "anvil_crush", renderBeamKind: "anvil_crush", colorOverride: { primary: "#546e7a", secondary: "#e2e8f0", glow: "#fbbf24" } },
   metal_m2: { archetype: "heavy_impact", specialImpact: "shield_bash", colorOverride: { primary: "#78909c", secondary: "#e2e8f0", glow: "#fbbf24" } },
   metal_l: { archetype: "projectile", projectileStyle: "steel_spear", projectileCount: 2, renderProjectileStyle: "steel_spear", renderBeamKind: "anvil_crush", colorOverride: { primary: "#455a64", secondary: "#f1f5f9", glow: "#fbbf24" } },
   metal_aoe: { archetype: "projectile", projectileStyle: "saw_gear", projectileCount: 3, renderProjectileStyle: "saw_gear", renderBeamKind: "blade_tempest", colorOverride: { primary: "#607d8b", secondary: "#e2e8f0", glow: "#fbbf24" } },
-  // === 🥋 Martial (5 Neutral — 5 Bespoke Shapes) ===
+  // === 🥋 Martial (6 Neutral — 6 Bespoke Shapes) ===
   martial_s: { archetype: "multi_strike", hitCount: 2, specialImpact: "qi_fist", colorOverride: { primary: "#ff8f00", secondary: "#ffe082", glow: "#ffffff" } },
+  martial_s2: { archetype: "melee_rush", specialImpact: "guard_break_thrust", colorOverride: { primary: "#ff3d00", secondary: "#ffd54f", glow: "#ffffff" } },
   martial_m1: { archetype: "heavy_impact", specialImpact: "sweep_kick_arc", colorOverride: { primary: "#fb8c00", secondary: "#ffcc80", glow: "#ffffff" } },
   martial_m2: { archetype: "heavy_impact", specialImpact: "palm_shockwave", colorOverride: { primary: "#ff6f00", secondary: "#ffd54f", glow: "#ffffff" } },
   martial_l: { archetype: "multi_strike", hitCount: 3, specialImpact: "eight_trigram_barrage", colorOverride: { primary: "#ff8f00", secondary: "#ffe082", glow: "#ffffff" } },
   martial_aoe: { archetype: "beam_wave", beamKind: "line_breaker_fist", renderBeamKind: "line_breaker_fist", colorOverride: { primary: "#ff8f00", secondary: "#ffe082", glow: "#ffffff" } },
-  // === 💚 Medical (5 Neutral — 5 Bespoke Shapes) ===
+  // === 💚 Medical (6 Neutral — 6 Bespoke Shapes) ===
   medical_s: { archetype: "projectile", projectileStyle: "herb_bandage", projectileCount: 2, renderProjectileStyle: "herb_bandage", colorOverride: { primary: "#2e7d32", secondary: "#a5d6a7", glow: "#e8f5e9" } },
+  medical_s2: { archetype: "projectile", projectileStyle: "orb", projectileCount: 1, specialImpact: "herbal_aroma_mist", colorOverride: { primary: "#26a69a", secondary: "#ffe082", glow: "#40c4ff" } },
   medical_m1: { archetype: "projectile", projectileStyle: "silver_acupuncture", projectileCount: 3, renderProjectileStyle: "silver_acupuncture", colorOverride: { primary: "#00bfa5", secondary: "#eceff1", glow: "#ffd54f" } },
   medical_m2: { archetype: "support_aura", hitCount: 0, specialImpact: "divine_healing_palm", colorOverride: { primary: "#4caf50", secondary: "#fff59d", glow: "#ffffff" } },
   medical_l: { archetype: "support_aura", hitCount: 0, specialImpact: "lotus_rebirth_bloom", colorOverride: { primary: "#66bb6a", secondary: "#ffe082", glow: "#ffffff" } },
   medical_aoe: { archetype: "support_aura", hitCount: 0, specialImpact: "jade_elixir_rain", colorOverride: { primary: "#26a69a", secondary: "#69f0ae", glow: "#40c4ff" } },
-  // === 🎭 Trick (5 Neutral — 5 Bespoke Non-Overlapping Shapes) ===
+  // === 🎭 Trick (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
   trick_s: { archetype: "projectile", projectileStyle: "sand_blast", projectileCount: 2, renderProjectileStyle: "sand_blast", specialImpact: "blinding_sand_gust", colorOverride: { primary: "#a1887f", secondary: "#ffcc80", glow: "#fff8e1" } },
+  trick_s2: { archetype: "projectile", projectileStyle: "orb", projectileCount: 1, specialImpact: "snare_hourglass_bind", colorOverride: { primary: "#7e57c2", secondary: "#ffd54f", glow: "#f3e5f5" } },
   trick_m1: { archetype: "heavy_impact", specialImpact: "trap_snare" },
   trick_m2: { archetype: "heavy_impact", specialImpact: "puppet_cut_strings", colorOverride: { primary: "#7e57c2", secondary: "#ffd54f", glow: "#f3e5f5" } },
   trick_l: { archetype: "heavy_impact", specialImpact: "kunai_kill_array", colorOverride: { primary: "#616161", secondary: "#ab47bc", glow: "#ffe082" } },
   trick_aoe: { archetype: "support_aura", hitCount: 0, specialImpact: "smoke_bomb" },
-  // === ⚡ Catalyst (5 Neutral — 5 Bespoke Shapes) ===
+  // === ⚡ Catalyst (6 Neutral — 6 Bespoke Shapes) ===
   catalyst_s: { archetype: "projectile", projectileStyle: "heartbeat_ecg", projectileCount: 1, renderProjectileStyle: "heartbeat_ecg", colorOverride: { primary: "#ff5252", secondary: "#ff9100", glow: "#ffffff" } },
+  catalyst_s2: { archetype: "projectile", projectileStyle: "orb", projectileCount: 1, specialImpact: "focus_reticle_pulse", colorOverride: { primary: "#ffd54f", secondary: "#00e5ff", glow: "#ffffff" } },
   catalyst_m1: { archetype: "projectile", projectileStyle: "overcharge_core", projectileCount: 2, renderProjectileStyle: "overcharge_core", colorOverride: { primary: "#ffab00", secondary: "#40c4ff", glow: "#ffffff" } },
   catalyst_m2: { archetype: "beam_wave", beamKind: "elemental_fusion_burst", renderBeamKind: "elemental_fusion_burst", colorOverride: { primary: "#ff6d00", secondary: "#00e5ff", glow: "#ffffff" } },
   catalyst_l: { archetype: "support_aura", hitCount: 0, specialImpact: "crimson_rage" },
   catalyst_aoe: { archetype: "support_aura", hitCount: 0, specialImpact: "warhorn_resonance_ring", colorOverride: { primary: "#ff9100", secondary: "#40c4ff", glow: "#ffffff" } },
-  // === 📜 Secret (5 Neutral — 5 Bespoke Non-Overlapping Shapes) ===
+  // === 📜 Secret (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
   secret_s: { archetype: "multi_strike", hitCount: 3, projectileStyle: "alcohol_drop", renderProjectileStyle: "alcohol_drop", specialImpact: "sake_gourd_pour", colorOverride: { primary: "#ff8f00", secondary: "#ce93d8", glow: "#fff8e1" } },
+  secret_s2: { archetype: "melee_rush", specialImpact: "phantom_step_dispel", colorOverride: { primary: "#3949ab", secondary: "#c5cae9", glow: "#9575cd" } },
   secret_m1: { archetype: "beam_wave", beamKind: "beam", specialImpact: "yata_mirror", colorOverride: { primary: "#80deea", secondary: "#e0f7fa", glow: "#ffffff" } },
   secret_m2: { archetype: "melee_rush", specialImpact: "parry_crossed_blades", colorOverride: { primary: "#90caf9", secondary: "#e3f2fd", glow: "#ffffff" } },
   secret_m3: { archetype: "beam_wave", beamKind: "berserk_crimson_thunder", renderBeamKind: "berserk_crimson_thunder", colorOverride: { primary: "#ff1744", secondary: "#ffd54f", glow: "#ffffff" } },
   secret_l: { archetype: "melee_rush", specialImpact: "shadow_clone", colorOverride: { primary: "#311b92", secondary: "#9575cd", glow: "#e1bee7" } },
-  // === 🛡️ Defense (5 Neutral — 5 Bespoke Non-Overlapping Shapes) ===
+  // === 🛡️ Defense (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
   defense_s: { archetype: "support_aura", hitCount: 0, specialImpact: "golden_bell" },
+  defense_s2: { archetype: "heavy_impact", specialImpact: "kite_shield_taunt_slam", colorOverride: { primary: "#64748b", secondary: "#ffb300", glow: "#ef4444" } },
   defense_m1: { archetype: "support_aura", hitCount: 0, specialImpact: "prism_null_ward", colorOverride: { primary: "#4dd0e1", secondary: "#ffd54f", glow: "#ffffff" } },
   defense_m2: { archetype: "heavy_impact", specialImpact: "spiked_shield_ram", colorOverride: { primary: "#64748b", secondary: "#ffd54f", glow: "#40c4ff" } },
-  defense_l: { archetype: "support_aura", hitCount: 0, specialImpact: "iron_body_forge", colorOverride: { primary: "#90a4ae", secondary: "#eceff1", glow: "#fbbf24" } },
+  defense_l: { archetype: "support_aura", hitCount: 0, specialImpact: "iron_body_forge", colorOverride: { primary: "#94a3b8", secondary: "#e2e8f0", glow: "#cbd5e1" } },
   defense_aoe: { archetype: "support_aura", hitCount: 0, specialImpact: "fortress_bastion_wall", colorOverride: { primary: "#64748b", secondary: "#fde047", glow: "#ffffff" } }
 };
 var SIGNATURE_KEYWORD_PROFILES = [
@@ -59456,6 +61939,26 @@ function triggerHeavyCritShake(stageOrId, durationMs = 520, dirX = 1, flashColor
   }, durationMs);
   return stage;
 }
+var PERSISTENT_SHIELD_PRIORITY = [
+  "iron_body",
+  "golden_bell_shield",
+  "elemental_ward",
+  "energy_coat",
+  "shield"
+];
+var PERSISTENT_STANCE_PRIORITY = [
+  "yata_mirror",
+  "shadow_clone",
+  "counter_stance",
+  "berserk"
+];
+var PERSISTENT_TACTICAL_DEBUFF_PRIORITY = [
+  "taunt",
+  "wine_mist",
+  "raging_thunder",
+  "vulnerable",
+  "slow"
+];
 var PERSISTENT_CC_PRIORITY = [
   "freeze",
   "petrify",
@@ -59475,7 +61978,10 @@ var PERSISTENT_DOT_PRIORITY = [
 ];
 var PERSISTENT_BODY_PRIORITY = [
   ...PERSISTENT_CC_PRIORITY,
-  ...PERSISTENT_DOT_PRIORITY
+  ...PERSISTENT_DOT_PRIORITY,
+  "berserk",
+  "shadow_clone",
+  "iron_body"
 ];
 function mapEffectTypeToPersistentKey(type) {
   const key = (type || "").toLowerCase();
@@ -59517,38 +62023,103 @@ function mapEffectTypeToPersistentKey(type) {
       return "fire_skin";
     case "ice_skin":
       return "ice_skin";
+    case "iron_body":
+      return "iron_body";
+    case "golden_bell_shield":
+      return "golden_bell_shield";
+    case "elemental_ward":
+      return "elemental_ward";
+    case "energy_coat":
+      return "energy_coat";
+    case "shield":
+      return "shield";
+    case "iron_fortress":
+      return "iron_fortress";
+    case "taunt":
+      return "taunt";
+    case "counter_stance":
+      return "counter_stance";
+    case "yata_mirror":
+      return "yata_mirror";
+    case "shadow_clone":
+      return "shadow_clone";
+    case "berserk":
+      return "berserk";
+    case "regen":
+    case "regen_pct":
+      return "regen";
+    case "wine_mist":
+      return "wine_mist";
+    case "vulnerable":
+      return "vulnerable";
+    case "slow":
+      return "slow";
+    case "raging_thunder":
+      return "raging_thunder";
+    case "bee_swarm":
+      return "bee_swarm";
+    case "ant_swarm":
+      return "ant_swarm";
+    case "item_buff_fury":
+    case "item_buff_ironbark":
+    case "item_buff_zephyr":
+    case "item_buff_purity":
+      return "item_buff";
+    case "campaign_enrage":
+      return "campaign_enrage";
     default:
       return null;
   }
 }
 function resolvePersistentStatusVisuals(effects, isKo = false) {
   if (isKo || !effects || effects.length === 0) {
-    return { bodyStatus: null, overlayKeys: [], signature: "" };
+    return { bodyStatus: null, overlayKeys: [], beeStacks: 0, antStacks: 0, signature: "" };
   }
   const activeSet = /* @__PURE__ */ new Set();
+  let beeStacks = 0;
+  let antStacks = 0;
   for (const ef of effects) {
     if (ef.duration <= 0) continue;
     const mapped = mapEffectTypeToPersistentKey(ef.type);
     if (mapped) activeSet.add(mapped);
+    if (ef.type === "bee_swarm") {
+      beeStacks = Math.max(beeStacks, Math.min(3, Math.max(1, ef.stacks ?? 1)));
+    } else if (ef.type === "ant_swarm") {
+      antStacks = Math.max(antStacks, Math.min(3, Math.max(1, ef.stacks ?? 1)));
+    }
   }
   if (activeSet.size === 0) {
-    return { bodyStatus: null, overlayKeys: [], signature: "" };
+    return { bodyStatus: null, overlayKeys: [], beeStacks: 0, antStacks: 0, signature: "" };
   }
   const bodyStatus = PERSISTENT_BODY_PRIORITY.find((k) => activeSet.has(k)) || null;
   const primaryCc = PERSISTENT_CC_PRIORITY.find((k) => activeSet.has(k)) || null;
   const primaryDot = PERSISTENT_DOT_PRIORITY.find((k) => activeSet.has(k)) || null;
+  const primaryShield = PERSISTENT_SHIELD_PRIORITY.find((k) => activeSet.has(k)) || null;
+  const primaryStance = PERSISTENT_STANCE_PRIORITY.find((k) => activeSet.has(k)) || null;
+  const primaryTacticalDebuff = PERSISTENT_TACTICAL_DEBUFF_PRIORITY.find((k) => activeSet.has(k)) || null;
   const overlayKeys = [];
   if (activeSet.has("fire_skin")) overlayKeys.push("fire_skin");
   if (activeSet.has("ice_skin")) overlayKeys.push("ice_skin");
+  if (activeSet.has("iron_fortress")) overlayKeys.push("iron_fortress");
+  if (primaryShield) overlayKeys.push(primaryShield);
+  if (primaryStance) overlayKeys.push(primaryStance);
+  if (activeSet.has("regen")) overlayKeys.push("regen");
+  if (activeSet.has("bee_swarm")) overlayKeys.push("bee_swarm");
+  if (activeSet.has("ant_swarm")) overlayKeys.push("ant_swarm");
+  if (activeSet.has("item_buff")) overlayKeys.push("item_buff");
+  if (activeSet.has("campaign_enrage")) overlayKeys.push("campaign_enrage");
   if (primaryCc) overlayKeys.push(primaryCc);
   if (primaryDot) overlayKeys.push(primaryDot);
+  if (primaryTacticalDebuff) overlayKeys.push(primaryTacticalDebuff);
   return {
     bodyStatus,
     overlayKeys,
-    signature: `${bodyStatus || ""}|${overlayKeys.join(",")}`
+    beeStacks,
+    antStacks,
+    signature: `${bodyStatus || ""}|${overlayKeys.join(",")}|b${beeStacks}|a${antStacks}`
   };
 }
-function renderSingleStatusLoopMarkup(key) {
+function renderSingleStatusLoopMarkup(key, counts) {
   switch (key) {
     case "freeze":
       return `
@@ -59587,9 +62158,17 @@ function renderSingleStatusLoopMarkup(key) {
     case "paralysis":
       return `
         <div class="status-loop-fx status-loop-paralysis" aria-hidden="true">
-          <span class="sl-bolt b1">\u26A1</span>
-          <span class="sl-bolt b2">\u26A1</span>
-          <span class="sl-bolt b3">\u26A1</span>
+          <div class="sl-electric-ring"></div>
+          <svg class="sl-electric-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="sl-arc-path a1" d="M22 84 L12 64 L26 52 L16 32 L36 18 L56 12" />
+            <path class="sl-arc-path a2" d="M98 34 L108 54 L94 68 L104 86 L82 102 L60 108" />
+            <path class="sl-arc-path a3" d="M26 28 L46 38 L40 56 L66 64 L58 84 L88 92" />
+            <path class="sl-arc-path a4" d="M88 22 L70 36 L78 52 L52 62 L60 78 L32 94" />
+          </svg>
+          <span class="sl-spark s1"></span>
+          <span class="sl-spark s2"></span>
+          <span class="sl-spark s3"></span>
+          <span class="sl-spark s4"></span>
         </div>
       `;
     case "confusion":
@@ -59673,12 +62252,168 @@ function renderSingleStatusLoopMarkup(key) {
           <span class="sl-ice-skin-crystal c3">\u2744</span>
         </div>
       `;
+    case "iron_body":
+      return `
+        <div class="status-loop-fx status-loop-iron-body" aria-hidden="true">
+          <div class="sl-iron-aura-body"></div>
+          <div class="sl-iron-wave w1"></div>
+          <div class="sl-iron-wave w2"></div>
+          <div class="sl-iron-base-ring"></div>
+        </div>
+      `;
+    case "golden_bell_shield":
+      return `
+        <div class="status-loop-fx status-loop-golden-bell" aria-hidden="true">
+          <div class="sl-gbell-dome"></div>
+          <div class="sl-gbell-wave"></div>
+          <div class="sl-gbell-base"></div>
+        </div>
+      `;
+    case "elemental_ward":
+      return `
+        <div class="status-loop-fx status-loop-elemental-ward" aria-hidden="true">
+          <div class="sl-eward-prism-ring"></div>
+          <span class="sl-eward-shard s1"></span>
+          <span class="sl-eward-shard s2"></span>
+          <span class="sl-eward-shard s3"></span>
+          <span class="sl-eward-shard s4"></span>
+        </div>
+      `;
+    case "iron_fortress":
+      return `
+        <div class="status-loop-fx status-loop-iron-fortress" aria-hidden="true">
+          <div class="sl-fortress-base"></div>
+          <div class="sl-fortress-pillar left"></div>
+          <div class="sl-fortress-pillar right"></div>
+        </div>
+      `;
+    case "energy_coat":
+      return `
+        <div class="status-loop-fx status-loop-energy-coat" aria-hidden="true">
+          <div class="sl-ecoat-sphere"></div>
+          <div class="sl-ecoat-orbit"></div>
+        </div>
+      `;
+    case "shield":
+      return `
+        <div class="status-loop-fx status-loop-shield" aria-hidden="true">
+          <div class="sl-shield-dome"></div>
+        </div>
+      `;
+    case "taunt":
+      return `
+        <div class="status-loop-fx status-loop-taunt" aria-hidden="true">
+          <div class="sl-taunt-ring"></div>
+          <span class="sl-taunt-mark">\u{1F4A2}</span>
+        </div>
+      `;
+    case "counter_stance":
+      return `
+        <div class="status-loop-fx status-loop-counter-stance" aria-hidden="true">
+          <div class="sl-counter-ring"></div>
+          <span class="sl-counter-blade b1"></span>
+          <span class="sl-counter-blade b2"></span>
+        </div>
+      `;
+    case "yata_mirror":
+      return `
+        <div class="status-loop-fx status-loop-yata-mirror" aria-hidden="true">
+          <div class="sl-yata-pane"></div>
+          <div class="sl-yata-glint"></div>
+        </div>
+      `;
+    case "shadow_clone":
+      return `
+        <div class="status-loop-fx status-loop-shadow-clone" aria-hidden="true">
+          <div class="sl-clone-ghost g-left"></div>
+          <div class="sl-clone-ghost g-right"></div>
+        </div>
+      `;
+    case "berserk":
+      return `
+        <div class="status-loop-fx status-loop-berserk" aria-hidden="true">
+          <div class="sl-berserk-aura"></div>
+          <span class="sl-berserk-spark s1"></span>
+          <span class="sl-berserk-spark s2"></span>
+          <span class="sl-berserk-spark s3"></span>
+        </div>
+      `;
+    case "regen":
+      return `
+        <div class="status-loop-fx status-loop-regen" aria-hidden="true">
+          <span class="sl-regen-mote m1"></span>
+          <span class="sl-regen-mote m2"></span>
+          <span class="sl-regen-mote m3"></span>
+          <span class="sl-regen-mote m4"></span>
+        </div>
+      `;
+    case "wine_mist":
+      return `
+        <div class="status-loop-fx status-loop-wine-mist" aria-hidden="true">
+          <span class="sl-wine-cloud c1"></span>
+          <span class="sl-wine-cloud c2"></span>
+          <span class="sl-wine-cloud c3"></span>
+        </div>
+      `;
+    case "vulnerable":
+      return `
+        <div class="status-loop-fx status-loop-vulnerable" aria-hidden="true">
+          <div class="sl-vuln-reticle"></div>
+        </div>
+      `;
+    case "slow":
+      return `
+        <div class="status-loop-fx status-loop-slow" aria-hidden="true">
+          <div class="sl-slow-ring r1"></div>
+          <div class="sl-slow-ring r2"></div>
+        </div>
+      `;
+    case "raging_thunder":
+      return `
+        <div class="status-loop-fx status-loop-raging-thunder" aria-hidden="true">
+          <div class="sl-rthunder-arc a1"></div>
+          <div class="sl-rthunder-arc a2"></div>
+          <span class="sl-rthunder-spark s1"></span>
+          <span class="sl-rthunder-spark s2"></span>
+        </div>
+      `;
+    case "bee_swarm": {
+      const n = Math.min(3, Math.max(1, counts?.beeStacks || 1));
+      const dots = Array.from({ length: n }, (_, i) => `<span class="sl-bee-orbit o${i + 1}"><span class="sl-bee-dot"></span></span>`).join("");
+      return `
+        <div class="status-loop-fx status-loop-bee-swarm" data-stacks="${n}" aria-hidden="true">
+          ${dots}
+        </div>
+      `;
+    }
+    case "ant_swarm": {
+      const n = Math.min(3, Math.max(1, counts?.antStacks || 1));
+      const dots = Array.from({ length: n }, (_, i) => `<span class="sl-ant-orbit o${i + 1}"><span class="sl-ant-dot"></span></span>`).join("");
+      return `
+        <div class="status-loop-fx status-loop-ant-swarm" data-stacks="${n}" aria-hidden="true">
+          ${dots}
+        </div>
+      `;
+    }
+    case "item_buff":
+      return `
+        <div class="status-loop-fx status-loop-item-buff" aria-hidden="true">
+          <span class="sl-item-spark sp1">\u2726</span>
+          <span class="sl-item-spark sp2">\u2726</span>
+        </div>
+      `;
+    case "campaign_enrage":
+      return `
+        <div class="status-loop-fx status-loop-enrage" aria-hidden="true">
+          <div class="sl-enrage-ring"></div>
+        </div>
+      `;
   }
 }
 function renderPersistentStatusLayerHtml(effects, isKo = false) {
-  const { overlayKeys } = resolvePersistentStatusVisuals(effects, isKo);
-  if (overlayKeys.length === 0) return "";
-  return overlayKeys.map(renderSingleStatusLoopMarkup).join("");
+  const resolved = resolvePersistentStatusVisuals(effects, isKo);
+  if (resolved.overlayKeys.length === 0) return "";
+  return resolved.overlayKeys.map((k) => renderSingleStatusLoopMarkup(k, { beeStacks: resolved.beeStacks, antStacks: resolved.antStacks })).join("");
 }
 function triggerHitImpactSpark(targetOrId, mode = "normal", durationMs = 450, element) {
   if (!targetOrId) return null;
@@ -60363,7 +63098,7 @@ function applyRoleAffinityBonus(f) {
     f.roleAffinityActive = true;
     f.baseStats.def = Math.round(f.baseStats.def * 1.05);
     f.baseStats.block += 5;
-    f.roleAffinityDesc = "Tank \u0E41\u0E19\u0E27\u0E2B\u0E19\u0E49\u0E32 (DEF +5%, Block +5%, \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E23\u0E31\u0E1A\u0E14\u0E32\u0E40\u0E21\u0E08\u0E41\u0E17\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 40%)";
+    f.roleAffinityDesc = "Tank \u0E41\u0E19\u0E27\u0E2B\u0E19\u0E49\u0E32 (DEF +5%, Block +5%, \u0E42\u0E2D\u0E01\u0E32\u0E2A 60% \u0E23\u0E31\u0E1A\u0E14\u0E32\u0E40\u0E21\u0E08\u0E41\u0E17\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 40% \u0E40\u0E21\u0E37\u0E48\u0E2D HP > 50%)";
   } else if (role === "Striker" && row === "front") {
     f.roleAffinityActive = true;
     f.baseStats.atk = Math.round(f.baseStats.atk * 1.04);
@@ -60449,8 +63184,8 @@ function applyTribeResonanceToSquad(squad) {
   }
   return res;
 }
-function createTeamFighter(heroId, side, slotIndex, customPos, customSkills, level = 1, stars = 1, accessoryStats, natureId, natureLevel = 1, abilityLevel = 0) {
-  const baseF = createFighter(heroId, customSkills, level, stars, accessoryStats, natureId, natureLevel, abilityLevel);
+function createTeamFighter(heroId, side, slotIndex, customPos, customSkills, level = 1, stars = 1, accessoryStats, natureId, natureLevel = 1, abilityLevel = 0, rebirthCount = 0) {
+  const baseF = createFighter(heroId, customSkills, level, stars, accessoryStats, natureId, natureLevel, abilityLevel, rebirthCount);
   const heroMeta = HERO_MAP2.get(heroId);
   const defaultRow = heroMeta?.preferredRow || "mid";
   const pos = customPos || {
@@ -60472,19 +63207,42 @@ function hasStatus2(f, type) {
   return f.effects.some((e) => e.type === type);
 }
 var activeSelfBuffActor2v2 = null;
+var activePendingEndOfRoundTicks2v2 = null;
+var activeCurrentTurnActor2v2 = null;
+var activeCurrentTurnPreEffects2v2 = null;
 function applyEffectToTarget2(target, effect, enableAbilities = true) {
-  return applyEffectWithSelfBuffTracking(
+  const result = applyEffectWithSelfBuffTracking(
     target,
     effect.type,
     activeSelfBuffActor2v2,
     () => applyEffectToTargetCore2(target, effect, enableAbilities)
   );
+  if (result && !result.includes("\u0E44\u0E21\u0E48\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16") && !result.includes("\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19") && !result.includes("\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19") && !result.includes("\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19")) {
+    const preMap = activePendingEndOfRoundTicks2v2?.get(target);
+    if (preMap) {
+      for (const ef of target.effects) {
+        if (ef.type === effect.type) {
+          preMap.delete(ef);
+          if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+        }
+      }
+    }
+    if (activeCurrentTurnActor2v2 === target && activeCurrentTurnPreEffects2v2) {
+      for (const ef of target.effects) {
+        if (ef.type === effect.type) {
+          activeCurrentTurnPreEffects2v2.delete(ef);
+          if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+        }
+      }
+    }
+  }
+  return result;
 }
 function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
   if (target.bossRushStatusImmune && isNegativeStatusType(effect.type, effect.value)) {
     return `\u{1F6E1}\uFE0F \u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1A\u0E2D\u0E2A\u0E22\u0E31\u0E01\u0E29\u0E4C: \u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1C\u0E34\u0E14\u0E1B\u0E01\u0E15\u0E34 [${effect.type}] 100%!`;
   }
-  if (enableAbilities && target.abilityId === "omniscient_gaze" && !effect.type.startsWith("buff_") && effect.type !== "shield" && effect.type !== "cleanse" && effect.type !== "heal_pct") {
+  if (enableAbilities && target.abilityId === "omniscient_gaze" && isNegativeStatusType(effect.type, effect.value)) {
     return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E25\u0E1A\u0E2A\u0E21\u0E1A\u0E39\u0E23\u0E13\u0E4C\u0E41\u0E1A\u0E1A (${target.abilityName})`;
   }
   if (enableAbilities && effect.type === "blind" && (target.abilityId === "hawk_eye" || target.abilityId === "solar_piercing_crest")) {
@@ -60550,15 +63308,10 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
   if (enableAbilities && (effect.type === "poison" || effect.type === "curse") && target.abilityId === "lord_of_flies_feast") {
     return `\u0E20\u0E39\u0E21\u0E34\u0E04\u0E38\u0E49\u0E21\u0E01\u0E31\u0E19\u0E1E\u0E34\u0E29/\u0E04\u0E33\u0E2A\u0E32\u0E1B (${target.abilityName})`;
   }
-  if (enableAbilities && target.abilityId === "zen_mind" && !effect.type.startsWith("buff_") && effect.type !== "shield" && effect.type !== "cleanse" && effect.type !== "heal_pct" && effect.type !== "energy_coat" && effect.type !== "golden_bell_shield" && effect.type !== "elemental_ward" && effect.type !== "iron_body" && effect.type !== "iron_fortress") {
-    if (Math.random() < 0.25) {
-      return `\u0E08\u0E34\u0E15\u0E2A\u0E07\u0E1A\u0E19\u0E34\u0E48\u0E07 \u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E25\u0E1A (${target.abilityName})`;
-    }
-  }
   if (effect.type === "cleanse") {
     const count = effect.count ?? 1;
     const removed = [];
-    const debuffTypes = ["burn", "poison", "slow", "blind", "stun", "freeze", "root", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
+    const debuffTypes = ["burn", "poison", "slow", "blind", "stun", "freeze", "root", "confusion", "bleed", "taunt", "sleep", "silence", "vulnerable", "stone_curse", "curse", "paralysis", "wine_mist", "debuff_atk", "debuff_def", "debuff_spd", "debuff_cri", "debuff_hit"];
     for (let i = 0; i < count; i++) {
       const idx = target.effects.findIndex((e) => debuffTypes.includes(e.type));
       if (idx !== -1) {
@@ -60569,7 +63322,7 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
     return removed.length ? `\u0E25\u0E49\u0E32\u0E07\u0E2A\u0E16\u0E32\u0E19\u0E30 [${removed.join(", ")}]` : null;
   }
   if (effect.type === "dispel") {
-    const isBuff = (type) => type.startsWith("buff_") || type === "shield" || type === "regen" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress";
+    const isBuff = (type) => type.startsWith("buff_") || type === "shield" || type === "regen" || type === "regen_pct" || type === "fire_skin" || type === "ice_skin" || type === "berserk" || type === "counter_stance" || type === "yata_mirror" || type === "shadow_clone" || type === "raging_thunder" || type === "energy_coat" || type === "golden_bell_shield" || type === "elemental_ward" || type === "iron_body" || type === "iron_fortress";
     const buffIndices = [];
     target.effects.forEach((e, idx) => {
       if (isBuff(e.type)) buffIndices.push(idx);
@@ -60588,12 +63341,14 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
       buff_block: "\u0E1A\u0E25\u0E47\u0E2D\u0E01+",
       shield: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19",
       regen: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07",
+      regen_pct: "\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39\u0E15\u0E48\u0E2D\u0E40\u0E19\u0E37\u0E48\u0E2D\u0E07",
       fire_skin: "\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E1E\u0E25\u0E34\u0E07",
       ice_skin: "\u0E1C\u0E34\u0E27\u0E01\u0E32\u0E22\u0E40\u0E2B\u0E21\u0E31\u0E19\u0E15\u0E4C",
       berserk: "\u0E04\u0E25\u0E31\u0E48\u0E07\u0E28\u0E36\u0E01",
       counter_stance: "\u0E2A\u0E27\u0E19\u0E01\u0E25\u0E31\u0E1A",
       yata_mirror: "\u0E01\u0E23\u0E30\u0E08\u0E01\u0E22\u0E32\u0E15\u0E30",
       shadow_clone: "\u0E40\u0E07\u0E32\u0E21\u0E32\u0E22\u0E32",
+      raging_thunder: "\u0E2D\u0E31\u0E2A\u0E19\u0E35\u0E04\u0E25\u0E31\u0E48\u0E07",
       energy_coat: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E1E\u0E25\u0E31\u0E07\u0E07\u0E32\u0E19",
       golden_bell_shield: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E23\u0E30\u0E06\u0E31\u0E07\u0E17\u0E2D\u0E07",
       elemental_ward: "\u0E40\u0E01\u0E23\u0E32\u0E30\u0E2A\u0E25\u0E32\u0E22\u0E18\u0E32\u0E15\u0E38",
@@ -60681,12 +63436,12 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
   if (effect.type === "sp_change") {
     const val = effect.value ?? 10;
     target.sp = Math.min(target.baseStats.maxSp, Math.max(0, target.sp + val));
-    return `\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 SP +${val}`;
+    return val >= 0 ? `\u0E1F\u0E37\u0E49\u0E19\u0E1F\u0E39 SP +${val}` : `\u0E15\u0E31\u0E14 SP ${val}`;
   }
   if (effect.type === "gauge_change") {
     const val = effect.value ?? 10;
     target.gauge = Math.min(100, Math.max(0, target.gauge + val));
-    return `\u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 +${val}`;
+    return val >= 0 ? `\u0E40\u0E23\u0E48\u0E07\u0E40\u0E01\u0E08\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22 +${val}` : `\u0E25\u0E14\u0E40\u0E01\u0E08 ${val}`;
   }
   if (effect.type === "poison") {
     const addStacks = effect.stacks ?? 1;
@@ -60768,6 +63523,9 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
     }
     return `\u0E15\u0E34\u0E14\u0E15\u0E23\u0E36\u0E07\u0E23\u0E48\u0E32\u0E07 (${effect.duration ?? 2} \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
   }
+  if (effect.type === "armor_break") {
+    return applyEffectToTarget2(target, { type: "debuff_def", value: effect.value ?? 0.2, duration: effect.duration ?? 2 }, enableAbilities);
+  }
   if (effect.type === "armor_break_and_stun") {
     const defRed = effect.defRedPct ?? effect.value ?? 0.3;
     applyEffectToTarget2(target, { type: "debuff_def", value: defRed, duration: 2 }, enableAbilities);
@@ -60809,8 +63567,16 @@ function applyEffectToTargetCore2(target, effect, enableAbilities = true) {
       return `\u0E15\u0E34\u0E14\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30 \u{1F52E} (\u0E25\u0E14 HP 3%/\u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19)`;
     }
   }
+  if (effect.type === "curse_and_silence") {
+    applyEffectToTarget2(target, { type: "silence", duration: effect.duration ?? 2 }, enableAbilities);
+    applyEffectToTarget2(target, { type: "curse", duration: 999 }, enableAbilities);
+    const allBuffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "raging_thunder", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
+    target.effects = target.effects.filter((e) => !e.type.startsWith("buff_") && !allBuffTypes.includes(e.type));
+    target.shield = 0;
+    return `\u0E15\u0E34\u0E14\u0E43\u0E1A\u0E49 (2 \u0E40\u0E17\u0E34\u0E23\u0E4C\u0E19), \u0E15\u0E34\u0E14\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30 \u{1F52E} \u0E41\u0E25\u0E30\u0E2A\u0E25\u0E32\u0E22\u0E1A\u0E31\u0E1F\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14!`;
+  }
   if (effect.type === "dispel_all_and_blind") {
-    const buffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
+    const buffTypes = ["buff_atk", "buff_def", "buff_spd", "buff_cri", "buff_flee", "buff_hit", "buff_ab", "buff_block", "shield", "regen", "regen_pct", "fire_skin", "ice_skin", "berserk", "counter_stance", "yata_mirror", "shadow_clone", "raging_thunder", "energy_coat", "golden_bell_shield", "elemental_ward", "iron_body", "iron_fortress"];
     target.effects = target.effects.filter((e) => !buffTypes.includes(e.type));
     target.shield = 0;
     const blindRes = applyEffectToTarget2(target, { type: "blind", duration: effect.duration ?? 2 }, enableAbilities);
@@ -60962,19 +63728,28 @@ var TeamBattleSession = class {
   bossRushStaggerActiveUntilRound = 0;
   campaignEnrageWarned = false;
   campaignEnrageTriggered = false;
+  pendingAtbStart = null;
+  pendingPreActionAtb = null;
+  pendingAtbWaitSec = null;
+  pendingAtbActorToReset = null;
+  currentTurnActorSlot = void 0;
+  atbRoundClockSec = 0;
   options;
   wandStateA = null;
   wandStateB = null;
   /** แจ้งเตือนล่าสุดเมื่อฝั่งศัตรูโบกไม้กายสิทธิ์ใน PvP (แสดงเฉพาะข้อความ ไม่เล่นเพลงทับซ้อน) */
   lastEnemyWandAlert = null;
   enemyWandAlertSeq = 0;
+  /** คิวสถานะที่ผ่านคิวของตัวละครในรอบปัจจุบันแล้ว เพื่อลด/ล้างตอนจบรอบ (ไม่ให้สถานะ 1 เทิร์นหายกลางรอบ) */
+  pendingEndOfRoundTicks = /* @__PURE__ */ new Map();
+  currentTurnPreEffects = null;
   constructor(teamAHeroIds, teamBHeroIds, options = {}) {
     const enableSkillEffects = options.enableSkillEffects ?? true;
     const bossRushMode = Boolean(options.bossRushMode);
     const bossRushMaxRounds = options.bossRushMaxRounds ?? 10;
     const bossRushBossHp = options.bossRushBossHp ?? 999999999;
     this.options = {
-      maxTurns: bossRushMode ? bossRushMaxRounds : options.maxTurns ?? 50,
+      maxTurns: bossRushMode ? bossRushMaxRounds : options.maxTurns ?? 100,
       enableSkillEffects,
       enableSameElementBonus: options.enableSameElementBonus ?? enableSkillEffects,
       enableAbilities: options.enableAbilities ?? enableSkillEffects,
@@ -60988,6 +63763,7 @@ var TeamBattleSession = class {
       enableCampaignEnrage: options.enableCampaignEnrage ?? false,
       campaignEnrageWarnTurn: options.campaignEnrageWarnTurn ?? CAMPAIGN_ENRAGE_WARN_TURN,
       campaignEnrageTurn: options.campaignEnrageTurn ?? CAMPAIGN_ENRAGE_TURN,
+      turnSystem: options.turnSystem ?? "atb",
       forcedElementAdvantage: options.forcedElementAdvantage ?? "actual",
       bossRushMode,
       bossRushMaxRounds,
@@ -61007,8 +63783,11 @@ var TeamBattleSession = class {
       teamANatures: options.teamANatures,
       teamANatureLevels: options.teamANatureLevels,
       teamAAbilityLevels: options.teamAAbilityLevels,
+      teamARebirths: options.teamARebirths ?? [],
+      teamBRebirths: options.teamBRebirths ?? [],
       playerProfileCombatBonuses: options.playerProfileCombatBonuses,
       teamBNatures: options.teamBNatures,
+      teamBAlwaysCastSkill: options.teamBAlwaysCastSkill ?? [],
       teamAHeldItems: options.teamAHeldItems,
       teamAWandState: options.teamAWandState,
       teamBWandState: options.teamBWandState,
@@ -61034,7 +63813,8 @@ var TeamBattleSession = class {
           this.options.accessoryStatsA?.[idx],
           this.options.teamANatures?.[idx],
           this.options.teamANatureLevels?.[idx] ?? 1,
-          this.options.teamAAbilityLevels?.[idx] ?? 0
+          this.options.teamAAbilityLevels?.[idx] ?? 0,
+          this.options.teamARebirths?.[idx] ?? 0
         );
         applyPlayerProfileCombatBonusesToFighter(tf, this.options.playerProfileCombatBonuses);
         tf.heldItemId = this.options.teamAHeldItems?.[idx] ?? null;
@@ -61045,8 +63825,8 @@ var TeamBattleSession = class {
     this.squadB = {
       side: "B",
       autoCastSignature: true,
-      fighters: teamBHeroIds.map(
-        (id, idx) => createTeamFighter(
+      fighters: teamBHeroIds.map((id, idx) => {
+        const tf = createTeamFighter(
           id,
           "B",
           idx,
@@ -61055,9 +63835,16 @@ var TeamBattleSession = class {
           this.options.teamBLevels?.[idx] ?? 1,
           this.options.teamBStars?.[idx] ?? 1,
           this.options.accessoryStatsB?.[idx],
-          this.options.teamBNatures?.[idx]
-        )
-      )
+          this.options.teamBNatures?.[idx],
+          1,
+          0,
+          this.options.teamBRebirths?.[idx] ?? 0
+        );
+        if (this.options.teamBAlwaysCastSkill?.[idx]) {
+          tf.alwaysCastSkill = true;
+        }
+        return tf;
+      })
     };
     if (this.options.enableTribeResonance) {
       applyTribeResonanceToSquad(this.squadA);
@@ -61123,7 +63910,7 @@ var TeamBattleSession = class {
    * 4. Controller (ตัวป่วน): เล็งศัตรูที่มีบัพ + เลือดสูง (≥65%) เพื่อขัดจังหวะ (มีบัพ+เลือดสูง 75%, มีบัพ 60%, เลือดสูงไม่ติด CC 50%) ก่อนตกไปใช้ล่าธาตุแพ้ทาง/backlineChance เดิม
    * 5. ตำแหน่งและอาชีพอื่น (กลาง/หลัง): ใช้สัดส่วน backlineChance เดิม -> แถวหน้าสุดที่ยังมีชีวิต
    */
-  selectTargets(attacker, targetScope = "single_enemy") {
+  selectTargets(attacker, targetScope = "single_enemy", attackElement) {
     this.lastTargetReasonTag = "";
     const opposingSquad = this.getOpposingSquad(attacker.side);
     const friendlySquad = this.getLivingSquad(attacker.side);
@@ -61167,10 +63954,11 @@ var TeamBattleSession = class {
     const iqTargetScale = aiIq <= 1 ? 0 : aiIq === 2 ? 0.5 : 1;
     const natureExecBonus = attacker.natureId ? getPetNatureDef(attacker.natureId).ai.executeTargetBonus ?? 0 : 0;
     const findWeakElementTarget = (pool) => {
-      if (!attacker.element || attacker.element === "neutral") return null;
+      const effectiveAttackElem = attackElement && attackElement !== "neutral" ? attackElement : attacker.element;
+      if (!effectiveAttackElem || effectiveAttackElem === "neutral") return null;
       const weak = pool.filter(
         (e) => getElementMultiplier(
-          attacker.element,
+          effectiveAttackElem,
           getEffectiveElement(e),
           attacker.side,
           this.options.forcedElementAdvantage
@@ -61179,6 +63967,24 @@ var TeamBattleSession = class {
       if (weak.length === 0) return null;
       weak.sort((a, b) => a.hp - b.hp);
       return weak[0];
+    };
+    const hasEquippedFireSkill = attacker.skillSlots.some(
+      (sid) => SKILL_MAP3.get(sid)?.element === "fire"
+    );
+    const isActiveFireAttack = attackElement === "fire" || attacker.element === "fire";
+    const canExploitWineMist = isActiveFireAttack || hasEquippedFireSkill;
+    const wineMistFocusChance = (isActiveFireAttack ? 0.45 : 0.3) * iqTargetScale;
+    const findWineMistTarget = (pool) => {
+      if (!canExploitWineMist || wineMistFocusChance <= 0) return null;
+      const soaked = pool.filter((e) => e.effects.some((ef) => ef.type === "wine_mist"));
+      if (soaked.length === 0) return null;
+      soaked.sort((a, b) => {
+        const aBurn = a.effects.some((ef) => ef.type === "burn") ? 1 : 0;
+        const bBurn = b.effects.some((ef) => ef.type === "burn") ? 1 : 0;
+        if (aBurn !== bBurn) return bBurn - aBurn;
+        return a.hp - b.hp;
+      });
+      return soaked[0];
     };
     if (role === "Tank") {
       return pickFrontmostTarget();
@@ -61202,6 +64008,11 @@ var TeamBattleSession = class {
       }
       if (iqTargetScale > 0) {
         const reachablePool = livingEnemies.filter((f) => f.pos.row === "front" || f.pos.row === "mid");
+        const wineMistTarget = findWineMistTarget(reachablePool);
+        if (wineMistTarget && Math.random() < wineMistFocusChance) {
+          this.lastTargetReasonTag = "\u{1F525} [\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E01\u0E21: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32]";
+          return [wineMistTarget];
+        }
         const weakTarget = findWeakElementTarget(reachablePool);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = "\u26A1 [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E41\u0E1E\u0E49\u0E17\u0E32\u0E07]";
@@ -61234,6 +64045,11 @@ var TeamBattleSession = class {
           this.lastTargetReasonTag = "\u{1F5E1}\uFE0F [\u0E15\u0E31\u0E14\u0E01\u0E33\u0E25\u0E31\u0E07: \u0E25\u0E48\u0E32\u0E2A\u0E32\u0E22\u0E0B\u0E31\u0E1E\u0E1E\u0E2D\u0E23\u0E4C\u0E15]";
           return [enemySupporters[0]];
         }
+        const wineMistTarget = findWineMistTarget(livingEnemies);
+        if (wineMistTarget && Math.random() < wineMistFocusChance) {
+          this.lastTargetReasonTag = "\u{1F525} [\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E01\u0E21: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32]";
+          return [wineMistTarget];
+        }
         const weakTarget = findWeakElementTarget(livingEnemies);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = "\u26A1 [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E41\u0E1E\u0E49\u0E17\u0E32\u0E07]";
@@ -61241,9 +64057,13 @@ var TeamBattleSession = class {
         }
       }
     }
+    const frontmostRow = this.getFrontmostLivingRow(opposingSquad);
+    const frontmostPool = frontmostRow ? livingEnemies.filter((f) => f.pos.row === frontmostRow) : livingEnemies;
+    const isFrontlineNoBypass = row === "front" && (role === "Assassin" || role === "Controller" || role === "Supporter");
     if (role === "Controller") {
+      const controllerPool = isFrontlineNoBypass ? frontmostPool : livingEnemies;
       const disruptScale = (row === "mid" || row === "back" ? 1 : 0.6) * (aiIq <= 1 ? 0.5 : aiIq === 2 ? 0.75 : 1);
-      const disrupt = evaluateControllerDisruptorTargets(livingEnemies);
+      const disrupt = evaluateControllerDisruptorTargets(controllerPool);
       if (disrupt.buffedHighHpTarget && Math.random() < 0.75 * disruptScale) {
         this.lastTargetReasonTag = "\u{1F52E} [\u0E1B\u0E48\u0E27\u0E19\u0E41\u0E19\u0E27\u0E23\u0E1A: \u0E02\u0E31\u0E14\u0E15\u0E31\u0E27\u0E1A\u0E31\u0E1E\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E2A\u0E39\u0E07]";
         return [disrupt.buffedHighHpTarget];
@@ -61257,20 +64077,38 @@ var TeamBattleSession = class {
         return [disrupt.highHpTarget];
       }
       if (iqTargetScale > 0) {
-        const weakTarget = findWeakElementTarget(livingEnemies);
+        const wineMistTarget = findWineMistTarget(controllerPool);
+        if (wineMistTarget && Math.random() < wineMistFocusChance) {
+          this.lastTargetReasonTag = "\u{1F525} [\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E01\u0E21: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32]";
+          return [wineMistTarget];
+        }
+        const weakTarget = findWeakElementTarget(controllerPool);
         if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
           this.lastTargetReasonTag = "\u26A1 [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E41\u0E1E\u0E49\u0E17\u0E32\u0E07]";
           return [weakTarget];
         }
       }
-    } else if (iqTargetScale > 0 && (role === "Striker" || role === "Assassin")) {
-      const weakTarget = findWeakElementTarget(livingEnemies);
-      if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
-        this.lastTargetReasonTag = "\u26A1 [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E41\u0E1E\u0E49\u0E17\u0E32\u0E07]";
-        return [weakTarget];
+    } else if (iqTargetScale > 0) {
+      const isStriker = role === "Striker";
+      const frontMidRaw = livingEnemies.filter((f) => f.pos.row === "front" || f.pos.row === "mid");
+      const frontMidPool = frontMidRaw.length > 0 ? frontMidRaw : livingEnemies;
+      const wineMistPool = isFrontlineNoBypass ? frontmostPool : isStriker ? frontMidPool : livingEnemies;
+      const wineMistTarget = findWineMistTarget(wineMistPool);
+      if (wineMistTarget && Math.random() < wineMistFocusChance) {
+        this.lastTargetReasonTag = "\u{1F525} [\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E01\u0E21: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E1D\u0E19\u0E2A\u0E38\u0E23\u0E32]";
+        return [wineMistTarget];
+      }
+      if (isStriker || role === "Assassin") {
+        const weakPool = isFrontlineNoBypass ? frontmostPool : isStriker ? frontMidPool : livingEnemies;
+        const weakTarget = findWeakElementTarget(weakPool);
+        if (weakTarget && Math.random() < 0.35 * iqTargetScale) {
+          this.lastTargetReasonTag = "\u26A1 [\u0E2D\u0E48\u0E32\u0E19\u0E18\u0E32\u0E15\u0E38: \u0E25\u0E48\u0E32\u0E40\u0E1B\u0E49\u0E32\u0E41\u0E1E\u0E49\u0E17\u0E32\u0E07]";
+          return [weakTarget];
+        }
       }
     }
-    const backlineChance = normalizeBacklineChance(heroMeta?.backlineChance);
+    const isBacklineBlocked = isFrontlineNoBypass || role === "Striker";
+    const backlineChance = isBacklineBlocked ? 0 : normalizeBacklineChance(heroMeta?.backlineChance);
     const canInfiltrate = backlineChance > 0 && Math.random() < backlineChance;
     if (canInfiltrate) {
       const reversedRows = ["back", "mid", "front"];
@@ -61442,33 +64280,136 @@ var TeamBattleSession = class {
       this.winner = "DRAW";
       return true;
     }
-    allLiving.sort((a, b) => {
-      const spdA = getEffectiveStats(a, this.options.enableAbilities).spd;
-      const spdB = getEffectiveStats(b, this.options.enableAbilities).spd;
-      return spdB - spdA;
-    });
-    for (const actor of allLiving) {
-      if (actor.hp <= 0) continue;
-      if (this.isSquadWiped(this.squadA)) {
-        this.winner = "B";
-        if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
-        return true;
-      }
-      if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
-        this.winner = "A";
-        if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
-        return true;
-      }
-      const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
-      this.executeFighterTurn(actor);
-      if (bossRushBoss) {
-        const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
-        if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
-        if (bossRushBoss.hp <= 1e3) {
-          bossRushBoss.hp = this.options.bossRushBossHp;
+    this.pendingEndOfRoundTicks.clear();
+    activePendingEndOfRoundTicks2v2 = this.pendingEndOfRoundTicks;
+    try {
+      if (this.options.turnSystem !== "round") {
+        let steps = 0;
+        while (this.atbRoundClockSec < VIRTUAL_ROUND_SEC && steps < 16) {
+          if (this.isSquadWiped(this.squadA)) {
+            this.pendingEndOfRoundTicks.clear();
+            this.winner = "B";
+            if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+            return true;
+          }
+          if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+            this.pendingEndOfRoundTicks.clear();
+            this.winner = "A";
+            if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+            return true;
+          }
+          const livingNow = [
+            ...this.getLivingFighters(this.squadA),
+            ...this.getLivingFighters(this.squadB)
+          ];
+          if (!livingNow.length) break;
+          let minDt = Infinity;
+          const rateMap = /* @__PURE__ */ new Map();
+          for (const f of livingNow) {
+            const spd = getEffectiveStats(f, this.options.enableAbilities).spd;
+            const rate = computeAtbRate(spd);
+            rateMap.set(f, rate);
+            const dt = Math.max(0, (ATB_MAX - (f.atb ?? 0)) / rate);
+            if (dt < minDt) minDt = dt;
+          }
+          if (!Number.isFinite(minDt)) break;
+          this.pendingAtbStart = {
+            teamA: this.squadA.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+            teamB: this.squadB.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
+          };
+          for (const f of livingNow) {
+            const rate = rateMap.get(f) ?? computeAtbRate(1);
+            f.atb = (f.atb ?? 0) + rate * minDt;
+          }
+          this.atbRoundClockSec += minDt;
+          livingNow.sort((a, b) => {
+            const diffAtb = (b.atb ?? 0) - (a.atb ?? 0);
+            if (Math.abs(diffAtb) > 1e-3) return diffAtb;
+            const diffRate = (rateMap.get(b) ?? 0) - (rateMap.get(a) ?? 0);
+            if (diffRate !== 0) return diffRate;
+            return a.side === "A" ? -1 : 1;
+          });
+          const actor = livingNow[0];
+          if (!actor || actor.hp <= 0) break;
+          this.pendingPreActionAtb = {
+            teamA: this.squadA.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+            teamB: this.squadB.fighters.map((x) => x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))
+          };
+          this.pendingAtbWaitSec = minDt;
+          this.pendingAtbActorToReset = actor;
+          const actorSquad = actor.side === "A" ? this.squadA : this.squadB;
+          const resolvedActorSlot = actorSquad.fighters.indexOf(actor);
+          this.currentTurnActorSlot = resolvedActorSlot >= 0 ? resolvedActorSlot : void 0;
+          const logStartIdx = this.logs.length;
+          const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
+          this.executeFighterTurn(actor);
+          if (this.pendingAtbActorToReset) {
+            this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+            this.pendingAtbActorToReset = null;
+          }
+          this.flushActorStatusTicks(actor);
+          if (this.logs.length > logStartIdx) {
+            this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+          }
+          this.pendingAtbStart = null;
+          this.pendingPreActionAtb = null;
+          this.pendingAtbWaitSec = null;
+          this.currentTurnActorSlot = void 0;
+          if (bossRushBoss) {
+            const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
+            if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
+            if (bossRushBoss.hp <= 1e3) {
+              bossRushBoss.hp = this.options.bossRushBossHp;
+            }
+            this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === "A" && deltaDmg > 0);
+          }
+          steps++;
         }
-        this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === "A" && deltaDmg > 0);
+        if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC) {
+          this.atbRoundClockSec = Math.max(0, this.atbRoundClockSec % VIRTUAL_ROUND_SEC);
+        }
+      } else {
+        allLiving.sort((a, b) => {
+          const spdA = getEffectiveStats(a, this.options.enableAbilities).spd;
+          const spdB = getEffectiveStats(b, this.options.enableAbilities).spd;
+          return spdB - spdA;
+        });
+        for (const actor of allLiving) {
+          if (actor.hp <= 0) continue;
+          if (this.isSquadWiped(this.squadA)) {
+            this.pendingEndOfRoundTicks.clear();
+            this.winner = "B";
+            if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+            return true;
+          }
+          if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+            this.pendingEndOfRoundTicks.clear();
+            this.winner = "A";
+            if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+            return true;
+          }
+          const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
+          this.executeFighterTurn(actor);
+          if (bossRushBoss) {
+            const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
+            if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
+            if (bossRushBoss.hp <= 1e3) {
+              bossRushBoss.hp = this.options.bossRushBossHp;
+            }
+            this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === "A" && deltaDmg > 0);
+          }
+        }
+        this.flushEndOfRoundStatusTicks();
       }
+    } finally {
+      this.pendingAtbStart = null;
+      this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+      this.pendingAtbActorToReset = null;
+      this.currentTurnActorSlot = void 0;
+      activePendingEndOfRoundTicks2v2 = null;
+      activeCurrentTurnActor2v2 = null;
+      activeCurrentTurnPreEffects2v2 = null;
     }
     if (this.isSquadWiped(this.squadA)) {
       this.winner = "B";
@@ -61485,10 +64426,14 @@ var TeamBattleSession = class {
       if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
     }
-    if (this.round >= 30) {
-      const hpPctA = this.squadA.fighters.reduce((s, f) => s + f.hp, 0) / this.squadA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      const hpPctB = this.squadB.fighters.reduce((s, f) => s + f.hp, 0) / this.squadB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0);
-      this.winner = hpPctA > hpPctB ? "A" : hpPctB > hpPctA ? "B" : "DRAW";
+    if (this.round >= this.options.maxTurns) {
+      if (this.options.enableCampaignEnrage) {
+        this.winner = "B";
+      } else {
+        const hpPctA = this.squadA.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) / Math.max(1, this.squadA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        const hpPctB = this.squadB.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) / Math.max(1, this.squadB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+        this.winner = hpPctA > hpPctB ? "A" : hpPctB > hpPctA ? "B" : "DRAW";
+      }
       if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
       return true;
     }
@@ -61496,16 +64441,22 @@ var TeamBattleSession = class {
   }
   executeFighterTurn(f) {
     this.totalActions++;
-    if (hasStatus2(f, "stun") || hasStatus2(f, "freeze") || hasStatus2(f, "sleep") || hasStatus2(f, "stone_curse")) {
-      const isSleep = hasStatus2(f, "sleep");
-      const isStone = hasStatus2(f, "stone_curse");
+    const preTurnEffects = /* @__PURE__ */ new Map();
+    for (const ef of f.effects) {
+      preTurnEffects.set(ef, ef.duration);
+    }
+    this.currentTurnPreEffects = preTurnEffects;
+    activeCurrentTurnActor2v2 = f;
+    activeCurrentTurnPreEffects2v2 = preTurnEffects;
+    this.processStartOfTurn(f);
+    if (f.hp <= 0) {
       this.recordEvent({
         turn: this.round,
         actorSide: f.side,
         actorName: f.name,
         targetName: "-",
-        actionType: "skip",
-        actionName: isStone ? "\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19" : isSleep ? "\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25" : "\u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2B\u0E22\u0E38\u0E14\u0E01\u0E32\u0E23\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27",
+        actionType: "status",
+        actionName: "\u0E25\u0E49\u0E21\u0E25\u0E07\u0E08\u0E32\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1C\u0E34\u0E14\u0E1B\u0E01\u0E15\u0E34",
         damage: 0,
         healed: 0,
         shieldGained: 0,
@@ -61513,7 +64464,34 @@ var TeamBattleSession = class {
         isMiss: false,
         elementMult: 1,
         appliedEffects: [],
-        message: isSleep ? `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F4A4} ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E2B\u0E49\u0E27\u0E07\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25\u0E25\u0E36\u0E01 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!` : `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E15\u0E31\u0E19/\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!`
+        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E25\u0E49\u0E21\u0E25\u0E07\u0E43\u0E19\u0E2A\u0E19\u0E32\u0E21!`
+      });
+      this.currentTurnPreEffects = null;
+      activeCurrentTurnActor2v2 = null;
+      activeCurrentTurnPreEffects2v2 = null;
+      return;
+    }
+    if (hasStatus2(f, "stun") || hasStatus2(f, "freeze") || hasStatus2(f, "sleep") || hasStatus2(f, "stone_curse")) {
+      const isSleep = hasStatus2(f, "sleep");
+      const isStone = hasStatus2(f, "stone_curse");
+      const isFreeze = hasStatus2(f, "freeze");
+      const skipActionName = isStone ? "\u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19" : isSleep ? "\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25" : isFreeze ? "\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07" : "\u0E21\u0E36\u0E19\u0E07\u0E07";
+      const skipMessage = isStone ? `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F5FF} ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E01\u0E25\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E34\u0E19 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!` : isSleep ? `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F4A4} ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E2B\u0E49\u0E27\u0E07\u0E2B\u0E25\u0E31\u0E1A\u0E43\u0E2B\u0E25\u0E25\u0E36\u0E01 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!` : isFreeze ? `[\u0E23\u0E2D\u0E1A ${this.round}] \u2744\uFE0F ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E16\u0E39\u0E01\u0E41\u0E0A\u0E48\u0E41\u0E02\u0E47\u0E07 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!` : `[\u0E23\u0E2D\u0E1A ${this.round}] \u{1F4AB} ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E2A\u0E15\u0E31\u0E19 \u0E02\u0E49\u0E32\u0E21\u0E41\u0E2D\u0E47\u0E01\u0E0A\u0E31\u0E19!`;
+      this.recordEvent({
+        turn: this.round,
+        actorSide: f.side,
+        actorName: f.name,
+        targetName: "-",
+        actionType: "skip",
+        actionName: skipActionName,
+        damage: 0,
+        healed: 0,
+        shieldGained: 0,
+        isCrit: false,
+        isMiss: false,
+        elementMult: 1,
+        appliedEffects: [],
+        message: skipMessage
       });
       this.tickStatuses(f);
       return;
@@ -61540,26 +64518,6 @@ var TeamBattleSession = class {
         this.tickStatuses(f);
         return;
       }
-    }
-    this.processStartOfTurn(f);
-    if (f.hp <= 0) {
-      this.recordEvent({
-        turn: this.round,
-        actorSide: f.side,
-        actorName: f.name,
-        targetName: "-",
-        actionType: "status",
-        actionName: "\u0E25\u0E49\u0E21\u0E25\u0E07\u0E08\u0E32\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1C\u0E34\u0E14\u0E1B\u0E01\u0E15\u0E34",
-        damage: 0,
-        healed: 0,
-        shieldGained: 0,
-        isCrit: false,
-        isMiss: false,
-        elementMult: 1,
-        appliedEffects: [],
-        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} (\u0E1D\u0E31\u0E48\u0E07 ${f.side}) \u0E25\u0E49\u0E21\u0E25\u0E07\u0E43\u0E19\u0E2A\u0E19\u0E32\u0E21!`
-      });
-      return;
     }
     if (hasStatus2(f, "confusion")) {
       if (Math.random() < 0.6) {
@@ -61712,6 +64670,23 @@ var TeamBattleSession = class {
         if (f.sp < spCost) continue;
         eligibleSkills.push({ sk, spCost });
       }
+      if (f.alwaysCastSkill && eligibleSkills.length === 0) {
+        for (const slotId of f.skillSlots) {
+          const sk = SKILL_MAP3.get(slotId);
+          if (!sk) continue;
+          if (sk.id === "secret_l" && hasStatus2(f, "shadow_clone")) continue;
+          if ((sk.id === "defense_s" || sk.id === "defense_m1" || sk.id === "defense_l") && hasActiveExclusiveShield(f)) continue;
+          if (sk.damageMult === 0 && sk.effects.every((e) => e.type === "shield") && hasActiveExclusiveShield(f)) continue;
+          eligibleSkills.push({ sk, spCost: Math.min(f.sp, getSkillSpCost(sk.tier, sk.id)) });
+        }
+        if (eligibleSkills.length === 0) {
+          for (const slotId of f.skillSlots) {
+            const sk = SKILL_MAP3.get(slotId);
+            if (!sk) continue;
+            eligibleSkills.push({ sk, spCost: Math.min(f.sp, getSkillSpCost(sk.tier, sk.id)) });
+          }
+        }
+      }
       const maxAffordableDamageMult = eligibleSkills.reduce(
         (mx, item) => Math.max(mx, item.sk.damageMult ?? 0),
         0
@@ -61811,7 +64786,7 @@ var TeamBattleSession = class {
           })
         });
       }
-      const chosen = rollWeightedSkillSlot(candidates);
+      const chosen = f.alwaysCastSkill ? pickForcedWeightedSkillSlot(candidates) : rollWeightedSkillSlot(candidates);
       if (chosen) {
         f.sp -= chosen.spCost;
         runWithSelfBuffProtection(
@@ -61841,6 +64816,7 @@ var TeamBattleSession = class {
   processStartOfTurn(f) {
     const dotBaseHp = f.baseStats.maxHp >= 1e6 ? 5e4 : f.baseStats.maxHp;
     let dotDmg = 0;
+    const dotSources = [];
     let regenHeal = 0;
     if (this.options.enableSkillEffects) {
       const oppSquad = f.side === "A" ? this.squadB : this.squadA;
@@ -61849,12 +64825,15 @@ var TeamBattleSession = class {
         if (ef.type === "burn") {
           const wineMistMult = hasStatus2(f, "wine_mist") ? 1.5 : 1;
           dotDmg += dotBaseHp * skills_default.statusRules.burn.hpLossPctPerTurn * wineMistMult * venomDotMult;
+          if (!dotSources.includes("\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49")) dotSources.push("\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49");
         } else if (ef.type === "poison") {
           const stacks = ef.stacks ?? 1;
           dotDmg += dotBaseHp * skills_default.statusRules.poison.hpLossPctPerTurn * stacks * venomDotMult;
+          if (!dotSources.includes("\u0E1E\u0E34\u0E29")) dotSources.push("\u0E1E\u0E34\u0E29");
         } else if (ef.type === "curse") {
           dotDmg += dotBaseHp * skills_default.statusRules.curse.hpLossPctPerTurn * venomDotMult;
-        } else if (ef.type === "regen") {
+          if (!dotSources.includes("\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30")) dotSources.push("\u0E04\u0E33\u0E2A\u0E32\u0E1B\u0E21\u0E23\u0E13\u0E30");
+        } else if (ef.type === "regen" || ef.type === "regen_pct") {
           regenHeal += dotBaseHp * (ef.value ?? 0.06);
         } else if (ef.type === "raging_thunder") {
           const enemySquad = f.side === "A" ? this.squadB : this.squadA;
@@ -61893,13 +64872,14 @@ var TeamBattleSession = class {
       const dotReduction = this.options.enableAbilities && f.abilityId === "mud_hide" ? 0.6 : this.options.enableAbilities && f.abilityId === "duat_soul_eater" ? 0.65 : 1;
       dotDmg = Math.round(dotDmg * dotReduction);
       f.hp = Math.max(0, f.hp - dotDmg);
+      const dotLabel = dotSources.length > 0 ? dotSources.join("/") : "\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1C\u0E34\u0E14\u0E1B\u0E01\u0E15\u0E34";
       this.recordEvent({
         turn: this.round,
         actorSide: f.side,
         actorName: f.name,
         targetName: "-",
         actionType: "status",
-        actionName: "\u0E14\u0E32\u0E40\u0E21\u0E08\u0E08\u0E32\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E30",
+        actionName: `\u0E14\u0E32\u0E40\u0E21\u0E08\u0E08\u0E32\u0E01${dotLabel}`,
         damage: Math.round(dotDmg),
         healed: 0,
         shieldGained: 0,
@@ -61907,7 +64887,7 @@ var TeamBattleSession = class {
         isMiss: false,
         elementMult: 1,
         appliedEffects: [],
-        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} \u0E40\u0E2A\u0E35\u0E22 HP \u0E08\u0E32\u0E01\u0E40\u0E1C\u0E32\u0E44\u0E2B\u0E21\u0E49/\u0E1E\u0E34\u0E29 -${Math.round(dotDmg)} (HP ${Math.round(f.hp)}/${f.baseStats.maxHp})`
+        message: `[\u0E23\u0E2D\u0E1A ${this.round}] ${f.name} \u0E40\u0E2A\u0E35\u0E22 HP \u0E08\u0E32\u0E01${dotLabel} -${Math.round(dotDmg)} (HP ${Math.round(f.hp)}/${f.baseStats.maxHp})`
       });
     }
     if (regenHeal > 0 && f.hp > 0) {
@@ -62214,7 +65194,7 @@ var TeamBattleSession = class {
     return antDmg;
   }
   performNormalAttack(att, breathBonus) {
-    const targets = this.selectTargets(att, "single_enemy");
+    const targets = this.selectTargets(att, "single_enemy", att.element);
     if (!targets.length) return;
     const def = targets[0];
     const attStats = getEffectiveStats(att, this.options.enableAbilities);
@@ -62598,7 +65578,7 @@ var TeamBattleSession = class {
   }
   performSkill(att, sk, spCost, smartReasonTag = "") {
     const scope = sk.targetScope || "single_enemy";
-    const targets = this.selectTargets(att, scope);
+    const targets = this.selectTargets(att, scope, sk.damageMult > 0 ? sk.element : void 0);
     const appliedEffects = [];
     const smartTag = smartReasonTag ? ` ${smartReasonTag}` : "";
     const targetTag = this.lastTargetReasonTag ? ` ${this.lastTargetReasonTag}` : "";
@@ -63029,6 +66009,10 @@ var TeamBattleSession = class {
         });
       }
       for (const ef of sk.effects) {
+        const reqStatus = ef.ifTargetHasStatus;
+        if (reqStatus && !hasStatus2(def, reqStatus)) {
+          continue;
+        }
         const efTarget = ef.target;
         const rawChance = ef.chance ?? 1;
         const slowBonus = ef.bonusChanceIfSlowed && hasStatus2(def, "slow") ? ef.bonusChanceIfSlowed : 0;
@@ -63578,6 +66562,31 @@ var TeamBattleSession = class {
         appliedEffects,
         applyEffect: applyEffectToTarget2
       });
+    } else if (damageMult === 0 && heroMeta?.signatureEffect) {
+      const sigEf = heroMeta.signatureEffect;
+      const sigEfType = String(sigEf.type || "");
+      if (ATOMIC_SIGNATURE_EFFECT_TYPES.has(sigEfType)) {
+        const isSelf = isSelfTargetingAtomicEffectType(sigEfType, typeof sigEf.value === "number" ? sigEf.value : void 0);
+        const recipients = isSelf ? sigEf.target === "all_allies" ? friendlyLiving : [att] : enemyLiving;
+        for (const r of recipients) {
+          const res = applyEffectToTarget2(r, sigEf, this.options.enableAbilities);
+          if (res) appliedEffects.push(recipients.length > 1 ? `${r.name}: ${res}` : res);
+        }
+      } else {
+        const fb = applyCompositeSignatureEffectFallback({
+          att,
+          allies: friendlyLiving,
+          enemies: enemyLiving,
+          sigEffect: sigEf,
+          sigName: att.signatureName,
+          damageDealt: 0,
+          enableAbilities: this.options.enableAbilities,
+          applyEffect: applyEffectToTarget2,
+          appliedEffects
+        });
+        sigQueenShield += fb.shieldGained;
+        sigSpChanged += fb.spChanged;
+      }
     }
     const sigHealBonusMult = (att.roleHealShieldMult ?? 1) * (att.natureHealShieldMult ?? 1);
     let sigTotalTeamHeal = 0;
@@ -63613,7 +66622,7 @@ var TeamBattleSession = class {
       }
       const effectTarget = heroMeta?.signatureEffect?.target;
       const scope = effectTarget === "all_enemies" ? "all_enemies" : effectTarget === "front_enemies" ? "front_enemies" : "single_enemy";
-      const targets = scope === "all_enemies" ? enemyLiving : this.selectTargets(att, scope);
+      const targets = scope === "all_enemies" ? enemyLiving : this.selectTargets(att, scope, att.element);
       const hitReports = [];
       const targetHits = [];
       const defenderHeals = [];
@@ -63914,13 +66923,27 @@ var TeamBattleSession = class {
         );
         if (heroMeta?.signatureEffect) {
           const ef = heroMeta.signatureEffect;
-          const isDebuff = !ef.type.startsWith("buff_") && ef.type !== "shield" && !ef.type.startsWith("team_") && ef.type !== "cleanse";
-          if (isDebuff) {
-            const chance = Math.min(1, (ef.chance ?? sigCfg.effectChance) + (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0));
-            if (Math.random() < chance) {
-              const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
-              const res = applyEffectToTarget2(def, efPayload);
-              if (res && !appliedEffects.includes(res)) appliedEffects.push(res);
+          if (ATOMIC_SIGNATURE_EFFECT_TYPES.has(ef.type)) {
+            const isSelfBuff = isSelfTargetingAtomicEffectType(ef.type, ef.value);
+            if (!isSelfBuff) {
+              const chance = Math.min(1, (ef.chance ?? sigCfg.effectChance) + (att.tribeStatusChanceBonus || 0) + (att.roleStatusChanceBonus || 0));
+              if (Math.random() < chance) {
+                const efPayload = { ...ef, sourceId: `${att.side}_${att.slotIndex}` };
+                const res = applyEffectToTarget2(def, efPayload, this.options.enableAbilities);
+                if (res && !appliedEffects.includes(res)) appliedEffects.push(res);
+              }
+            } else if (def === targets[0]) {
+              const chance = Math.min(1, ef.chance ?? sigCfg.effectChance);
+              if (Math.random() < chance) {
+                const recipients = ef.target === "all_allies" ? friendlyLiving : [att];
+                for (const r of recipients) {
+                  const res = applyEffectToTarget2(r, ef, this.options.enableAbilities);
+                  if (res) {
+                    const entry = recipients.length > 1 ? `${r.name}: ${res}` : res;
+                    if (!appliedEffects.includes(entry)) appliedEffects.push(entry);
+                  }
+                }
+              }
             }
           }
         }
@@ -64387,6 +67410,21 @@ var TeamBattleSession = class {
           applyEffectToTarget2(ally, { type: "cleanse", count: 1 });
         }
         appliedEffects.push("\u0E40\u0E1E\u0E25\u0E34\u0E07\u0E2D\u0E21\u0E15\u0E30: \u0E2E\u0E35\u0E25\u0E17\u0E35\u0E21 +15% HP \u0E41\u0E25\u0E30\u0E25\u0E49\u0E32\u0E07\u0E14\u0E35\u0E1A\u0E31\u0E1F");
+      } else if (heroMeta?.signatureEffect && !ATOMIC_SIGNATURE_EFFECT_TYPES.has(heroMeta.signatureEffect.type) && appliedEffects.length === 0) {
+        const fb = applyCompositeSignatureEffectFallback({
+          att,
+          allies: friendlyLiving,
+          enemies: targets,
+          sigEffect: heroMeta.signatureEffect,
+          sigName: att.signatureName,
+          damageDealt: totalDamage,
+          enableAbilities: this.options.enableAbilities,
+          applyEffect: applyEffectToTarget2,
+          appliedEffects
+        });
+        sigQueenHeal += fb.healed;
+        sigQueenShield += fb.shieldGained;
+        sigSpChanged += fb.spChanged;
       }
       const allMissed = targetHits.length > 0 && targetHits.every((h) => h.isMiss);
       this.recordEvent({
@@ -64400,9 +67438,10 @@ var TeamBattleSession = class {
         targetScope: scope,
         targetHits,
         damage: totalDamage,
-        healed: 0,
+        healed: sigQueenHeal,
         defenderHeals: defenderHeals.length ? defenderHeals : void 0,
-        shieldGained: 0,
+        shieldGained: sigQueenShield,
+        spChanged: sigSpChanged || void 0,
         isCrit: anyCrit || hitReports.some((r) => r.includes("[CRIT!]")),
         isMiss: allMissed,
         isBlocked: anyBlocked,
@@ -64537,7 +67576,7 @@ var TeamBattleSession = class {
     return { finalDmg };
   }
   /**
-   * ค้นหา Tank แนวหน้าที่มีชีวิตและไม่ติดสถานะ CC รุนแรง เพื่อช่วยแบ่งรับดาเมจแทนพันธมิตรที่ไม่ใช่ Tank
+   * ค้นหา Tank แนวหน้าที่มีชีวิต (HP > 50%) และไม่ติดสถานะ CC รุนแรง เพื่อช่วยแบ่งรับดาเมจแทนพันธมิตรที่ไม่ใช่ Tank
    */
   findFrontlineCoverTank(defender) {
     const defRole = HERO_MAP2.get(defender.id)?.role ?? defender.role;
@@ -64545,6 +67584,7 @@ var TeamBattleSession = class {
     const livingAllies = this.getLivingFighters(this.getLivingSquad(defender.side));
     const candidates = livingAllies.filter((f) => {
       if (f === defender || f.hp <= 0) return false;
+      if (f.hp / Math.max(1, f.baseStats.maxHp) <= 0.5) return false;
       const role = HERO_MAP2.get(f.id)?.role ?? f.role;
       if (role !== "Tank") return false;
       if (f.pos?.row !== "front") return false;
@@ -64705,6 +67745,10 @@ var TeamBattleSession = class {
     }
   }
   tickStatuses(f) {
+    if (f.ccResistTurns > 0) {
+      f.ccResistTurns--;
+      if (f.ccResistTurns <= 0) f.ccResistStacks = 0;
+    }
     if (f.hp > 0) {
       if (f.accessoryStats?.activeSet4pc?.includes("abyssal_leviathan")) {
         f.sp = Math.min(f.baseStats.maxSp, f.sp + 6);
@@ -64713,8 +67757,61 @@ var TeamBattleSession = class {
         f.sp = Math.min(f.baseStats.maxSp, f.sp + 4);
       }
     }
-    f.effects = tickFighterEndOfTurnEffects(f.effects);
+    const preTurnEffects = this.currentTurnPreEffects;
+    this.currentTurnPreEffects = null;
+    activeCurrentTurnActor2v2 = null;
+    activeCurrentTurnPreEffects2v2 = null;
+    if (preTurnEffects) {
+      for (const ef of f.effects) {
+        if (!preTurnEffects.has(ef) && ef.skipNextTurnTick) {
+          ef.skipNextTurnTick = false;
+        }
+      }
+      this.pendingEndOfRoundTicks.set(f, preTurnEffects);
+    } else {
+      f.effects = tickFighterEndOfTurnEffects(f.effects);
+      if (!hasStatus2(f, "shield") && !hasStatus2(f, "golden_bell_shield")) f.shield = 0;
+    }
+  }
+  /** ลด duration เฉพาะบนเจ้าของเทิร์น (ใช้ในระบบ ATB เพื่อไม่ให้สถานะเพี้ยนเมื่อตัวไวออกถี่กว่าตัวช้า) */
+  flushActorStatusTicks(f) {
+    const preTurnEffects = this.pendingEndOfRoundTicks.get(f);
+    if (!preTurnEffects) return;
+    const effectsToTick = [];
+    const effectsToKeep = [];
+    for (const ef of f.effects) {
+      const prevDur = preTurnEffects.get(ef);
+      if (prevDur === void 0 || ef.duration > prevDur) {
+        if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+        effectsToKeep.push(ef);
+      } else {
+        effectsToTick.push(ef);
+      }
+    }
+    const ticked = tickFighterEndOfTurnEffects(effectsToTick);
+    f.effects = [...ticked, ...effectsToKeep];
     if (!hasStatus2(f, "shield") && !hasStatus2(f, "golden_bell_shield")) f.shield = 0;
+    this.pendingEndOfRoundTicks.delete(f);
+  }
+  /** ลด duration และล้างสถานะที่ผ่านคิวแล้วตอนจบรอบ (End of Round) เพื่อไม่ให้สถานะ 1 เทิร์นหายกลางรอบ */
+  flushEndOfRoundStatusTicks() {
+    for (const [f, preTurnEffects] of this.pendingEndOfRoundTicks.entries()) {
+      const effectsToTick = [];
+      const effectsToKeep = [];
+      for (const ef of f.effects) {
+        const prevDur = preTurnEffects.get(ef);
+        if (prevDur === void 0 || ef.duration > prevDur) {
+          if (ef.skipNextTurnTick) ef.skipNextTurnTick = false;
+          effectsToKeep.push(ef);
+        } else {
+          effectsToTick.push(ef);
+        }
+      }
+      const ticked = tickFighterEndOfTurnEffects(effectsToTick);
+      f.effects = [...ticked, ...effectsToKeep];
+      if (!hasStatus2(f, "shield") && !hasStatus2(f, "golden_bell_shield")) f.shield = 0;
+    }
+    this.pendingEndOfRoundTicks.clear();
   }
   /** ประมวลผลเอฟเฟกต์ On-Cast ทันทีเมื่อเริ่มใช้ไม้กายสิทธิ์ (ใช้ร่วมกันทั้งฝั่ง A และคู่แข่ง B ใน PvP) */
   executeWandOnCastForSide(casterSide, ws) {
@@ -64976,6 +68073,7 @@ var TeamBattleSession = class {
           maxSp: f.baseStats.maxSp,
           shield: f.shield,
           gauge: f.gauge,
+          atb: Math.round(f.atb ?? 0),
           effects: cloneCleanEffects(f.effects),
           reviveUsed: f.reviveUsed
         }))
@@ -64988,6 +68086,28 @@ var TeamBattleSession = class {
     };
   }
   recordEvent(ev) {
+    if (ev.actorSlot === void 0 && this.currentTurnActorSlot !== void 0) {
+      const squad = ev.actorSide === "A" ? this.squadA : this.squadB;
+      if (squad.fighters[this.currentTurnActorSlot]?.name === ev.actorName) {
+        ev.actorSlot = this.currentTurnActorSlot;
+      }
+    }
+    if (this.pendingPreActionAtb && ev.actionType !== "swap" && ev.actionType !== "ko_swap") {
+      if (this.pendingAtbStart) {
+        ev.atbStart = this.pendingAtbStart;
+      }
+      ev.preActionAtb = this.pendingPreActionAtb;
+      if (this.pendingAtbWaitSec !== null) {
+        ev.atbWaitSec = Number(this.pendingAtbWaitSec.toFixed(3));
+      }
+      this.pendingAtbStart = null;
+      this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+    }
+    if (this.pendingAtbActorToReset && (ev.actionType === "normal" || ev.actionType === "skill" || ev.actionType === "signature" || ev.actionType === "skip")) {
+      this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+      this.pendingAtbActorToReset = null;
+    }
     if (this.lastTargetReasonTag && (ev.actionType === "normal" || ev.actionType === "skill" || ev.actionType === "signature")) {
       ev.message = `${ev.message} \xB7 ${this.lastTargetReasonTag}`;
       this.lastTargetReasonTag = "";

@@ -1125,6 +1125,7 @@ export class TeamBattleSession {
   private pendingPreActionAtb: { teamA: number[]; teamB: number[] } | null = null;
   private pendingAtbWaitSec: number | null = null;
   private pendingAtbActorToReset: TeamFighterState | null = null;
+  private currentTurnActorSlot: number | undefined = undefined;
   private atbRoundClockSec = 0;
   public options: Required<Omit<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>> &
     Pick<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>;
@@ -1835,6 +1836,9 @@ export class TeamBattleSession {
           };
           this.pendingAtbWaitSec = minDt;
           this.pendingAtbActorToReset = actor;
+          const actorSquad = actor.side === 'A' ? this.squadA : this.squadB;
+          const resolvedActorSlot = actorSquad.fighters.indexOf(actor);
+          this.currentTurnActorSlot = resolvedActorSlot >= 0 ? resolvedActorSlot : undefined;
           const logStartIdx = this.logs.length;
 
           const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
@@ -1851,6 +1855,7 @@ export class TeamBattleSession {
           this.pendingAtbStart = null;
           this.pendingPreActionAtb = null;
           this.pendingAtbWaitSec = null;
+          this.currentTurnActorSlot = undefined;
 
           if (bossRushBoss) {
             const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
@@ -1864,7 +1869,7 @@ export class TeamBattleSession {
           steps++;
         }
         if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC) {
-          this.atbRoundClockSec -= VIRTUAL_ROUND_SEC;
+          this.atbRoundClockSec = Math.max(0, this.atbRoundClockSec % VIRTUAL_ROUND_SEC);
         }
       } else {
         // โหมดเดิม (Round-based): จัดเรียงคิวแอ็กชันตาม effective SPD (มากไปน้อย)
@@ -1908,6 +1913,7 @@ export class TeamBattleSession {
       this.pendingPreActionAtb = null;
       this.pendingAtbWaitSec = null;
       this.pendingAtbActorToReset = null;
+      this.currentTurnActorSlot = undefined;
       activePendingEndOfRoundTicks2v2 = null;
       activeCurrentTurnActor2v2 = null;
       activeCurrentTurnPreEffects2v2 = null;
@@ -5928,6 +5934,12 @@ export class TeamBattleSession {
   }
 
   private recordEvent(ev: TurnEvent) {
+    if (ev.actorSlot === undefined && this.currentTurnActorSlot !== undefined) {
+      const squad = ev.actorSide === 'A' ? this.squadA : this.squadB;
+      if (squad.fighters[this.currentTurnActorSlot]?.name === ev.actorName) {
+        ev.actorSlot = this.currentTurnActorSlot;
+      }
+    }
     if (
       this.pendingPreActionAtb &&
       ev.actionType !== 'swap' &&
