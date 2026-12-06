@@ -13,7 +13,7 @@
  * - Tabbed Combat Log (แท็บ Battle / System / Loot)
  */
 
-import { ATB_MAX, computeAtbRate, getElementMultiplier, getEffectiveStats, type FighterState, type ElementId, type Rarity, type ActiveEffect, type TurnEvent, type FighterSnapshot, type TeamSnapshot, type BattleSession } from '../engine/combat';
+import { ATB_MAX, SPD_CAP, computeAtbChargeSeconds, computeAtbRate, getElementMultiplier, getEffectiveStats, type FighterState, type ElementId, type Rarity, type ActiveEffect, type TurnEvent, type FighterSnapshot, type TeamSnapshot, type BattleSession } from '../engine/combat';
 import { getWandDef, renderWandIconHtml, type ActiveWandBattleState } from '../engine/wand_manager';
 import type { TeamBattleSession, TeamFighterState, TeamSquadState, GridRow, GridCoord } from '../engine/team_combat';
 import heroesData from '../data/heroes.json';
@@ -929,6 +929,11 @@ export function renderTurnOrderTimelineHtml(
       const spdDelta = item.spdDelta ?? 0;
       const spdModClass = spdDelta > 0 ? 'spd-up' : spdDelta < 0 ? 'spd-down' : '';
       const spdDeltaTag = spdDelta !== 0 ? ` (${spdDelta > 0 ? `+${spdDelta}` : spdDelta})` : '';
+      const isAtSpdCap = item.effectiveSpd >= SPD_CAP;
+      const chargeSecLabel = `${computeAtbChargeSeconds(item.effectiveSpd).toFixed(2)} วิ`;
+      const spdCapPillHtml = isAtSpdCap
+        ? `<span class="t-badge-spd-cap" title="ถึงเพดานความเร็วสูงสุด SPD ${SPD_CAP} (${chargeSecLabel}/เกจเต็ม)">MAX</span>`
+        : '';
       const spdModPillHtml = spdDelta > 0
         ? `<span class="t-badge-spd-mod up" title="ความเร็วเพิ่มขึ้น +${spdDelta}">▲</span>`
         : spdDelta < 0
@@ -942,7 +947,7 @@ export function renderTurnOrderTimelineHtml(
           data-side="${item.side}"
           role="button"
           tabindex="0"
-          title="${item.name} (${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) • ATB ${item.atbPct ?? 0}% • SPD ${item.effectiveSpd}${spdDeltaTag} • HP ${item.hpPct}%"
+          title="${item.name} (${isPlayer ? 'ฝ่ายเรา' : 'ศัตรู'}) • ATB ${item.atbPct ?? 0}% • SPD ${item.effectiveSpd}${isAtSpdCap ? ' MAX' : ''}${spdDeltaTag} (${chargeSecLabel}/เกจเต็ม) • HP ${item.hpPct}%"
         >
           <div class="t-badge-order-num">#${idx + 1}</div>
           <div class="t-badge-avatar-wrap ${spriteSet ? 'has-pixel-sprite' : ''}">
@@ -958,13 +963,14 @@ export function renderTurnOrderTimelineHtml(
             </div>
             <div class="t-badge-stats-row">
               ${spdModPillHtml}
-              <span class="t-badge-spd" title="ความเร็ว SPD">⚡${item.effectiveSpd}${spdDeltaTag}</span>
+              <span class="t-badge-spd${isAtSpdCap ? ' is-spd-cap' : ''}" title="ความเร็ว SPD ${item.effectiveSpd}/${SPD_CAP} • เติมเกจเต็มใน ${chargeSecLabel}">⚡${item.effectiveSpd}${spdDeltaTag}</span>
+              ${spdCapPillHtml}
               <div class="t-badge-hp-mini-bar" title="HP: ${item.hpPct}%">
                 <div class="t-badge-hp-fill" style="width: ${item.hpPct}%; background-color: ${hpColor};"></div>
               </div>
               <span class="t-badge-hp-txt">${item.hpPct}%</span>
             </div>
-            <div class="t-badge-atb-mini-bar" title="ATB: ${item.atbPct ?? 0}%">
+            <div class="t-badge-atb-mini-bar" title="ATB: ${item.atbPct ?? 0}% (${chargeSecLabel}/เกจเต็ม)">
               <div class="t-badge-atb-fill" style="width: ${item.atbPct ?? 0}%;"></div>
             </div>
           </div>

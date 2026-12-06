@@ -3876,15 +3876,17 @@ function updateUnitOverheadDom(side: 'A' | 'B', fighter: FighterSnapshot, skipOv
   if (spBar) {
     spBar.title = `SP: ${Math.round(fighter.sp)}/${Math.round(fighter.maxSp)}`;
   }
-  const atbPct = Math.max(0, Math.min(100, Math.round(((fighter.atb ?? 0) / ATB_MAX) * 100)));
-  const atbFill = box.querySelector<HTMLElement>('.overhead-atb-fill');
-  if (atbFill) {
-    atbFill.style.width = `${atbPct}%`;
-    atbFill.classList.toggle('is-atb-full', atbPct >= 100);
-  }
-  const atbBar = box.querySelector<HTMLElement>('.unit-overhead-atb-bar');
-  if (atbBar) {
-    atbBar.title = `ATB: ${atbPct}%`;
+  if (!isAtbActionLocked) {
+    const atbPct = Math.max(0, Math.min(100, Math.round(((fighter.atb ?? 0) / ATB_MAX) * 100)));
+    const atbFill = box.querySelector<HTMLElement>('.overhead-atb-fill');
+    if (atbFill) {
+      atbFill.style.width = `${atbPct}%`;
+      atbFill.classList.toggle('is-atb-full', atbPct >= 100);
+    }
+    const atbBar = box.querySelector<HTMLElement>('.unit-overhead-atb-bar');
+    if (atbBar) {
+      atbBar.title = `ATB: ${atbPct}%`;
+    }
   }
   const hpVal = box.querySelector<HTMLElement>('.hp-val');
   if (hpVal) {
@@ -4187,6 +4189,8 @@ function applySnapshotBarsToDOM(snap: { teamA: TeamSnapshot; teamB: TeamSnapshot
   updateBottomHudBarsDom(snap);
 }
 
+let isAtbActionLocked = false;
+
 function getBattleSpeedDiv(): number {
   return state.speed === 3 ? 2.5 : state.speed === 2 ? 1.6 : 1;
 }
@@ -4206,23 +4210,26 @@ function syncArenaAtbBarsFromValues(
         (state.mode === '1v1_tag' && idx === teamSnap.activeIndex
           ? document.getElementById(`box-unit-${side}`)
           : null);
-      const pct = f.hp <= 0 ? 0 : Math.max(0, Math.min(100, Math.round(((vals[idx] ?? 0) / ATB_MAX) * 100)));
+      const rawVal = vals[idx] ?? 0;
+      const pct = Math.max(0, Math.min(100, (rawVal / ATB_MAX) * 100));
+      const pctRounded = Math.round(pct);
+      const widthCss = `${pct.toFixed(2)}%`;
       if (box) {
         const atbFill = box.querySelector<HTMLElement>('.overhead-atb-fill');
         if (atbFill) {
           atbFill.style.transitionDuration = transitionMs > 0 ? `${transitionMs}ms` : '0ms';
-          atbFill.style.width = `${pct}%`;
-          atbFill.classList.toggle('is-atb-full', pct >= 100);
+          atbFill.style.width = widthCss;
+          atbFill.classList.toggle('is-atb-full', pct >= 99.9);
         }
         const atbBar = box.querySelector<HTMLElement>('.unit-overhead-atb-bar');
-        if (atbBar) atbBar.title = `ATB: ${pct}%`;
+        if (atbBar) atbBar.title = `ATB: ${pctRounded}%`;
       }
       // ซิงค์หลอด ATB ขนาดย่อบนแถบคิวเทิร์น (Turn Order Timeline) ไปพร้อมกัน
       document
         .querySelectorAll<HTMLElement>(`.timeline-fighter-badge[data-fighter-id="${f.id}"][data-side="${side}"] .t-badge-atb-fill`)
         .forEach(el => {
           el.style.transitionDuration = transitionMs > 0 ? `${transitionMs}ms` : '0ms';
-          el.style.width = `${pct}%`;
+          el.style.width = widthCss;
         });
     });
   };
@@ -4231,32 +4238,99 @@ function syncArenaAtbBarsFromValues(
 }
 
 /**
- * ช่วงเติมเกจ ATB ก่อนโจมตี -> หยุดเกจค้างไว้ระหว่างอนิเมชันโจมตี -> รีเซ็ตเกจผู้โจมตีและนับต่อหลังโจมตีเสร็จ
+ * เลื่อนหลอดเกจ ATB ของทุกตัวแบบเรียลไทม์ 60fps ด้วย requestAnimationFrame
+ * ป้องกันปัญหา CSS transition ข้ามเฟรมหลัง updateArenaUI() / innerHTML rebuild หรือหลังปล่อยท่าไม้ตาย
+ */
+async function animateAtbBarsRealtime(
+  fromAtb: { teamA: number[]; teamB: number[] },
+  toAtb: { teamA: number[]; teamB: number[] },
+  snap: TurnEvent['snapshot'],
+  durationMs: number,
+  epoch: number
+): Promise<void> {
+  if (!snap) return;
+  if (durationMs <= 16) {
+    syncArenaAtbBarsFromValues(toAtb, snap, 0);
+    return;
+  }
+  const hasChange =
+    toAtb.teamA.some((v, i) => Math.abs(v - (fromAtb.teamA[i] ?? 0)) > 0.5) ||
+    toAtb.teamB.some((v, i) => Math.abs(v - (fromAtb.teamB[i] ?? 0)) > 0.5);
+  if (!hasChange) {
+    syncArenaAtbBarsFromValues(toAtb, snap, 0);
+    return;
+  }
+
+  syncArenaAtbBarsFromValues(fromAtb, snap, 0);
+
+  await new Promise<void>(resolve => {
+    const startTs = performance.now();
+    const step = (now: number) => {
+      if (epoch !== activeBattleEpoch || state.screen !== 'battle') {
+        resolve();
+        return;
+      }
+      const p = Math.min(1, Math.max(0, (now - startTs) / durationMs));
+      const curA = toAtb.teamA.map((endVal, i) => {
+        const startVal = fromAtb.teamA[i] ?? 0;
+        return startVal + (endVal - startVal) * p;
+      });
+      const curB = toAtb.teamB.map((endVal, i) => {
+        const startVal = fromAtb.teamB[i] ?? 0;
+        return startVal + (endVal - startVal) * p;
+      });
+      syncArenaAtbBarsFromValues({ teamA: curA, teamB: curB }, snap, 0);
+      if (p >= 1) {
+        resolve();
+      } else {
+        window.requestAnimationFrame(step);
+      }
+    };
+    window.requestAnimationFrame(step);
+  });
+}
+
+/**
+ * ช่วงเติมเกจ ATB แบบเรียลไทม์ก่อนโจมตี -> หยุดเกจค้างไว้ระหว่างอนิเมชันโจมตี/ท่าไม้ตาย -> รีเซ็ตเกจผู้โจมตีและนับต่อหลังโจมตีเสร็จ
  */
 async function animateTurnEventWithAtbPause(ev: TurnEvent) {
   const stage = document.getElementById('arena-stage');
   const speedDiv = getBattleSpeedDiv();
+  const epoch = activeBattleEpoch;
   if (ev.preActionAtb && ev.snapshot) {
-    const fillMs = Math.max(140, Math.round(460 / speedDiv));
+    // ระยะเวลาเติมเกจ ATB ตามเวลาจริง (เพดาน SPD 200 = 2.00 วินาทีเต็มหลอดที่ 1x)
+    // อัตราเร็วเกจของแต่ละตัวเป็นอิสระจากตัวอื่น มีผลเฉพาะบัพ/ดีบัพความเร็วของตัวเอง
+    const rawWaitSec = ev.atbWaitSec;
+    const fillMs =
+      rawWaitSec !== undefined
+        ? rawWaitSec <= 0.01
+          ? Math.max(30, Math.round(45 / speedDiv))
+          : Math.max(80, Math.round((rawWaitSec * 1000) / speedDiv))
+        : Math.max(140, Math.round(460 / speedDiv));
+    const fromAtb = ev.atbStart ?? {
+      teamA: ev.snapshot.teamA.fighters.map((_, idx) => currentSnap?.teamA.fighters[idx]?.atb ?? 0),
+      teamB: ev.snapshot.teamB.fighters.map((_, idx) => currentSnap?.teamB.fighters[idx]?.atb ?? 0),
+    };
     stage?.classList.remove('is-atb-paused');
     stage?.classList.add('is-atb-charging');
-    // Force reflow เพื่อให้เบราว์เซอร์เริ่มวิ่งแอนิเมชันจากค่า ATB ก่อนหน้าอย่างนุ่มนวล
-    if (stage) void stage.offsetWidth;
-    syncArenaAtbBarsFromValues(ev.preActionAtb, ev.snapshot, fillMs);
-    await delay(fillMs + Math.round(40 / speedDiv));
-    // หยุดเกจ ATB ทุกตัวค้างไว้ตลอดจังหวะที่ตัวละครกำลังออกท่าโจมตี
+    await animateAtbBarsRealtime(fromAtb, ev.preActionAtb, ev.snapshot, fillMs, epoch);
+    if (epoch !== activeBattleEpoch || state.screen !== 'battle') return;
+    // หยุดเกจ ATB ทุกตัวค้างไว้ตลอดจังหวะที่ตัวละครกำลังออกท่าโจมตี/ท่าไม้ตาย
     stage?.classList.remove('is-atb-charging');
     stage?.classList.add('is-atb-paused');
+    await delay(Math.round(40 / speedDiv));
   }
+  isAtbActionLocked = true;
   try {
     await animateTurnEvent(ev);
   } finally {
-    // หลังโจมตีเสร็จสมบูรณ์ อัปเดตค่า ATB หลังใช้เทิร์น (รีเซ็ตตัวที่เพิ่งโจมตี) แล้วพร้อมนับต่อ
+    isAtbActionLocked = false;
+    // หลังโจมตีเสร็จสมบูรณ์ อัปเดตค่า ATB หลังใช้เทิร์น (รีเซ็ตเฉพาะตัวที่เพิ่งออกท่าเสร็จ) แล้วพร้อมนับต่อ
     if (ev.snapshot) {
       syncArenaAtbBarsFromValues(
         {
-          teamA: ev.snapshot.teamA.fighters.map(f => f.atb ?? 0),
-          teamB: ev.snapshot.teamB.fighters.map(f => f.atb ?? 0),
+          teamA: ev.snapshot.teamA.fighters.map(f => (f.hp <= 0 ? 0 : (f.atb ?? 0))),
+          teamB: ev.snapshot.teamB.fighters.map(f => (f.hp <= 0 ? 0 : (f.atb ?? 0))),
         },
         ev.snapshot,
         0
@@ -5440,7 +5514,7 @@ async function animateTurnEvent(ev: TurnEvent) {
     if (ev.actionName.includes('แช่แข็ง')) {
       skipText = `❄️ แช่แข็ง! ข้ามเทิร์น`;
       ccType = 'freeze';
-    } else if (ev.actionName.includes('มึนงง') || ev.actionName.includes('สตั้น')) {
+    } else if (ev.actionName.includes('มึนงง') || ev.actionName.includes('สตั้น') || ev.actionName.includes('สตัน')) {
       skipText = `💫 ติดสตัน! ข้ามเทิร์น`;
       ccType = 'stun';
     } else if (ev.actionName.includes('หลับ')) {
@@ -5465,10 +5539,11 @@ async function animateTurnEvent(ev: TurnEvent) {
       applySnapshotBarsToDOM(currentSnap);
     }
     appendCombatLog(ev);
-    updateArenaUI();
 
-    // ดีเลย์ 900ms ให้เห็นชัดเจนว่าถูกข้ามเทิร์นจากสถานะใด
+    // ดีเลย์ 900ms ให้เห็นข้อความข้ามเทิร์นและคงหลอด ATB ที่ 100% ไว้จนจบจังหวะก่อนค่อยรีเซ็ต
     await delay(900 / speedDiv);
+    updateArenaUI();
+    await delay(150 / speedDiv);
 
   } else if (ev.actionType === 'swap' || ev.actionType === 'ko_swap') {
     if (ev.snapshot) {

@@ -72,6 +72,7 @@ import {
   CAMPAIGN_ENRAGE_WARN_TURN,
   CAMPAIGN_ENRAGE_TURN,
   ATB_MAX,
+  VIRTUAL_ROUND_SEC,
   computeAtbRate,
   type BlockResolutionResult,
   canDefenderBlock,
@@ -1120,7 +1121,11 @@ export class TeamBattleSession {
   private bossRushStaggerActiveUntilRound = 0;
   private campaignEnrageWarned = false;
   private campaignEnrageTriggered = false;
+  private pendingAtbStart: { teamA: number[]; teamB: number[] } | null = null;
   private pendingPreActionAtb: { teamA: number[]; teamB: number[] } | null = null;
+  private pendingAtbWaitSec: number | null = null;
+  private pendingAtbActorToReset: TeamFighterState | null = null;
+  private atbRoundClockSec = 0;
   public options: Required<Omit<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>> &
     Pick<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>;
   public wandStateA: ActiveWandBattleState | null = null;
@@ -1768,17 +1773,10 @@ export class TeamBattleSession {
 
     try {
       if (this.options.turnSystem !== 'round') {
-        // ★ Discrete Turn-Based ATB + Virtual Round Clock (1 รอบจำลอง = เวลาเฉลี่ยของ 1 รอบมาตรฐาน) ★
-        const totalRateInit = allLiving.reduce(
-          (sum, f) => sum + computeAtbRate(getEffectiveStats(f, this.options.enableAbilities).spd),
-          0
-        );
-        const avgRate = totalRateInit / Math.max(1, allLiving.length);
-        const roundBudget = ATB_MAX / Math.max(1, avgRate);
-        let elapsedDt = 0;
+        // ★ Discrete Turn-Based ATB + Fixed Virtual Round Clock (2.60 วิ/รอบ — ความเร็วอิสระไม่หักล้างกันเอง) ★
         let steps = 0;
 
-        while (elapsedDt < roundBudget && steps < 16) {
+        while (this.atbRoundClockSec < VIRTUAL_ROUND_SEC && steps < 16) {
           if (this.isSquadWiped(this.squadA)) {
             this.pendingEndOfRoundTicks.clear();
             this.winner = 'B';
@@ -1809,11 +1807,16 @@ export class TeamBattleSession {
           }
           if (!Number.isFinite(minDt)) break;
 
+          this.pendingAtbStart = {
+            teamA: this.squadA.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+            teamB: this.squadB.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+          };
+
           for (const f of livingNow) {
             const rate = rateMap.get(f) ?? computeAtbRate(1);
             f.atb = (f.atb ?? 0) + rate * minDt;
           }
-          elapsedDt += minDt;
+          this.atbRoundClockSec += minDt;
 
           // เลือกนักสู้ที่เกจ ATB สูงสุด (ถ้าเท่ากันเลือก SPD สูงกว่า -> ฝั่ง A)
           livingNow.sort((a, b) => {
@@ -1827,16 +1830,27 @@ export class TeamBattleSession {
           if (!actor || actor.hp <= 0) break;
 
           this.pendingPreActionAtb = {
-            teamA: this.squadA.fighters.map(x => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
-            teamB: this.squadB.fighters.map(x => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+            teamA: this.squadA.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+            teamB: this.squadB.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
           };
-          actor.atb = Math.max(0, (actor.atb ?? 0) - ATB_MAX);
+          this.pendingAtbWaitSec = minDt;
+          this.pendingAtbActorToReset = actor;
+          const logStartIdx = this.logs.length;
 
           const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
           this.executeFighterTurn(actor);
-          this.pendingPreActionAtb = null;
-          // Per-Actor Status Tick: ลด duration เฉพาะบนเจ้าของเทิร์นหลังจบแอ็กชันของตัวเอง
+          if (this.pendingAtbActorToReset) {
+            this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+            this.pendingAtbActorToReset = null;
+          }
+          // Per-Actor Status Tick: ลด duration เฉพาะบนเจ้าของเทิร์นหลังจบแอ็กชัน/ข้ามเทิร์นของตัวเอง (1 รอบของตัวละครนั้น = -1 เทิร์น)
           this.flushActorStatusTicks(actor);
+          if (this.logs.length > logStartIdx) {
+            this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+          }
+          this.pendingAtbStart = null;
+          this.pendingPreActionAtb = null;
+          this.pendingAtbWaitSec = null;
 
           if (bossRushBoss) {
             const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
@@ -1848,6 +1862,9 @@ export class TeamBattleSession {
           }
 
           steps++;
+        }
+        if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC) {
+          this.atbRoundClockSec -= VIRTUAL_ROUND_SEC;
         }
       } else {
         // โหมดเดิม (Round-based): จัดเรียงคิวแอ็กชันตาม effective SPD (มากไปน้อย)
@@ -1887,7 +1904,10 @@ export class TeamBattleSession {
         this.flushEndOfRoundStatusTicks();
       }
     } finally {
+      this.pendingAtbStart = null;
       this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+      this.pendingAtbActorToReset = null;
       activePendingEndOfRoundTicks2v2 = null;
       activeCurrentTurnActor2v2 = null;
       activeCurrentTurnPreEffects2v2 = null;
@@ -5910,13 +5930,29 @@ export class TeamBattleSession {
   private recordEvent(ev: TurnEvent) {
     if (
       this.pendingPreActionAtb &&
+      ev.actionType !== 'swap' &&
+      ev.actionType !== 'ko_swap'
+    ) {
+      if (this.pendingAtbStart) {
+        ev.atbStart = this.pendingAtbStart;
+      }
+      ev.preActionAtb = this.pendingPreActionAtb;
+      if (this.pendingAtbWaitSec !== null) {
+        ev.atbWaitSec = Number(this.pendingAtbWaitSec.toFixed(3));
+      }
+      this.pendingAtbStart = null;
+      this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+    }
+    if (
+      this.pendingAtbActorToReset &&
       (ev.actionType === 'normal' ||
         ev.actionType === 'skill' ||
         ev.actionType === 'signature' ||
         ev.actionType === 'skip')
     ) {
-      ev.preActionAtb = this.pendingPreActionAtb;
-      this.pendingPreActionAtb = null;
+      this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+      this.pendingAtbActorToReset = null;
     }
     if (
       this.lastTargetReasonTag &&

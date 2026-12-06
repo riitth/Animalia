@@ -181,11 +181,31 @@ export interface CombatOptions {
 }
 
 export const ATB_MAX = 1000;
-export const ATB_SPEED_FLOOR = 60;
+/** เพดานความเร็วสูงสุดของเกม (คล้าย ASPD 193): ที่ SPD 200 ใช้เวลาเติมเกจ ATB เต็ม 100% เร็วที่สุด 2.00 วินาที */
+export const SPD_MIN = 25;
+export const SPD_CAP = 200;
+export const ATB_MIN_CHARGE_SEC = 2.0;
+/** นาฬิการอบมาตรฐานคงที่ (2.60 วินาทีจำลอง/รอบ) เพื่อไม่ให้ความเร็วของตัวละครอื่นมาหักล้างความยาวรอบหรือความเร็วของกันและกัน */
+export const VIRTUAL_ROUND_SEC = 2.6;
 
-/** คำนวณอัตราการเติมเกจ ATB ต่อหน่วยเวลาจำลอง (บีบอัดช่วง SPD ด้วย ATB_SPEED_FLOOR เพื่อไม่ให้ตัวไววนตีฟรีไม่หยุด) */
+export function clampEffectiveSpd(spd: number): number {
+  const safe = Number.isFinite(spd) ? spd : SPD_MIN;
+  return Math.max(SPD_MIN, Math.min(SPD_CAP, safe));
+}
+
+/**
+ * คำนวณอัตราการเติมเกจ ATB อิสระต่อ 1 วินาทีจริง (ที่ความเร็วเกม 1x)
+ * - เพดาน SPD = 200 -> 500 หน่วย/วิ -> เต็ม 1000 ใน 2.00 วินาทีเป๊ะ
+ * - ไม่มีผลหักล้างจากตัวละครอื่น เปลี่ยนเฉพาะจาก SPD ตนเอง + บัพ/ดีบัพความเร็ว
+ */
 export function computeAtbRate(effectiveSpd: number): number {
-  return ATB_SPEED_FLOOR + Math.max(1, Number.isFinite(effectiveSpd) ? effectiveSpd : 1);
+  const clamped = clampEffectiveSpd(effectiveSpd);
+  return 200 + 1.5 * clamped;
+}
+
+/** เวลาเติมเกจ ATB จาก 0% -> 100% ของตัวละครนี้ (วินาทีที่ความเร็ว 1x) */
+export function computeAtbChargeSeconds(effectiveSpd: number): number {
+  return ATB_MAX / computeAtbRate(effectiveSpd);
 }
 
 export const CAMPAIGN_ENRAGE_WARN_TURN = 25;
@@ -255,11 +275,18 @@ export interface TurnEvent {
   elementMult: number;
   appliedEffects: string[];
   message: string;
+  /** ค่าเกจ ATB (0–1000) ของนักสู้ทุกคนก่อนเริ่มนับเวลาเติมเกจของเทิร์นนี้ (ใช้เลื่อนหลอดแบบเรียลไทม์จากค่าจริง) */
+  atbStart?: {
+    teamA: number[];
+    teamB: number[];
+  };
   /** ค่าเกจ ATB (0–1000) ของนักสู้ทุกคน ณ วินาทีที่เจ้าของเทิร์นเติมเกจเต็ม 1000 ก่อนเริ่มออกแอ็กชัน (ใช้ให้ UI วิ่งเติมแล้วหยุดรอจังหวะโจมตี) */
   preActionAtb?: {
     teamA: number[];
     teamB: number[];
   };
+  /** ระยะเวลาเติมเกจ ATB จริง (วินาทีที่ความเร็ว 1x) ก่อนตัวละครนี้จะเต็ม 100% เพื่อใช้ซิงค์แอนิเมชันหลอด ATB ตามเวลาจริง */
+  atbWaitSec?: number;
   snapshot?: {
     teamA: TeamSnapshot;
     teamB: TeamSnapshot;
@@ -895,7 +922,8 @@ export function getEffectiveStats(f: FighterState, enableAbilities = true): Deri
     s.atk = Math.max(1, s.atk * CAMPAIGN_ENRAGE_ATK_MULT);
   }
   s.def = Math.max(0, Number.isFinite(s.def) && Number.isFinite(defMult) ? s.def * Math.max(0.2, defMult) : 0);
-  s.spd = Math.max(10, Number.isFinite(s.spd) && Number.isFinite(spdMult) ? s.spd * Math.max(0.3, spdMult) : 10);
+  const preModSpd = Number.isFinite(s.spd) ? Math.min(SPD_CAP, Math.max(SPD_MIN, s.spd)) : SPD_MIN;
+  s.spd = clampEffectiveSpd(Number.isFinite(spdMult) ? preModSpd * Math.max(0.3, spdMult) : preModSpd);
   if (f.effects.some(e => e.type === 'root')) s.flee = 0;
   s.hit = Math.max(0, Number.isFinite(s.hit) ? s.hit : heroesData.statFormula.hitBase);
   s.cri = Math.max(0, Math.min(80, Number.isFinite(s.cri) ? s.cri : 0));
@@ -3421,7 +3449,11 @@ export class BattleSession {
   public winner: 'A' | 'B' | 'draw' | null = null;
   private campaignEnrageWarned = false;
   private campaignEnrageTriggered = false;
+  private pendingAtbStart: { teamA: number[]; teamB: number[] } | null = null;
   private pendingPreActionAtb: { teamA: number[]; teamB: number[] } | null = null;
+  private pendingAtbWaitSec: number | null = null;
+  private pendingAtbActorToReset: FighterState | null = null;
+  private atbRoundClockSec = 0;
 
   constructor(teamAHeroIds: string[], teamBHeroIds: string[], options: CombatOptions = {}) {
     const enableSkillEffects = options.enableSkillEffects ?? true;
@@ -3601,13 +3633,29 @@ export class BattleSession {
   private recordEvent(events: TurnEvent[], ev: TurnEvent) {
     if (
       this.pendingPreActionAtb &&
+      ev.actionType !== 'swap' &&
+      ev.actionType !== 'ko_swap'
+    ) {
+      if (this.pendingAtbStart) {
+        ev.atbStart = this.pendingAtbStart;
+      }
+      ev.preActionAtb = this.pendingPreActionAtb;
+      if (this.pendingAtbWaitSec !== null) {
+        ev.atbWaitSec = Number(this.pendingAtbWaitSec.toFixed(3));
+      }
+      this.pendingAtbStart = null;
+      this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+    }
+    if (
+      this.pendingAtbActorToReset &&
       (ev.actionType === 'normal' ||
         ev.actionType === 'skill' ||
         ev.actionType === 'signature' ||
         ev.actionType === 'skip')
     ) {
-      ev.preActionAtb = this.pendingPreActionAtb;
-      this.pendingPreActionAtb = null;
+      this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+      this.pendingAtbActorToReset = null;
     }
     ev.snapshot = this.captureSnapshot();
     events.push(ev);
@@ -4052,12 +4100,9 @@ export class BattleSession {
     const spdBInit = getEffectiveStats(fBInit, this.options.enableAbilities).spd;
 
     if (this.options.turnSystem !== 'round') {
-      const avgRate = (computeAtbRate(spdAInit) + computeAtbRate(spdBInit)) / 2;
-      const roundBudget = ATB_MAX / Math.max(1, avgRate);
-      let elapsedDt = 0;
       let steps = 0;
 
-      while (!this.winner && elapsedDt < roundBudget && steps < 4) {
+      while (!this.winner && this.atbRoundClockSec < VIRTUAL_ROUND_SEC && steps < 4) {
         const fA = this.getActive(this.teamA);
         const fB = this.getActive(this.teamB);
         if (fA.hp <= 0 || fB.hp <= 0) break;
@@ -4068,9 +4113,14 @@ export class BattleSession {
         const dtB = Math.max(0, (ATB_MAX - (fB.atb ?? 0)) / rateB);
         const minDt = Math.min(dtA, dtB);
 
+        this.pendingAtbStart = {
+          teamA: this.teamA.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+          teamB: this.teamB.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+        };
+
         fA.atb = (fA.atb ?? 0) + rateA * minDt;
         fB.atb = (fB.atb ?? 0) + rateB * minDt;
-        elapsedDt += minDt;
+        this.atbRoundClockSec += minDt;
 
         const aReady = (fA.atb ?? 0) >= (fB.atb ?? 0) - 0.001;
         const bReady = (fB.atb ?? 0) >= (fA.atb ?? 0) - 0.001;
@@ -4079,19 +4129,33 @@ export class BattleSession {
           : aReady;
 
         this.pendingPreActionAtb = {
-          teamA: this.teamA.fighters.map(x => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
-          teamB: this.teamB.fighters.map(x => Math.min(ATB_MAX, Math.round(x.atb ?? 0))),
+          teamA: this.teamA.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+          teamB: this.teamB.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
         };
+        this.pendingAtbWaitSec = minDt;
+        this.pendingAtbActorToReset = pickA ? fA : fB;
+        const evStartIdx = events.length;
 
         if (pickA) {
-          fA.atb = Math.max(0, (fA.atb ?? 0) - ATB_MAX);
           runActorTurn(this.teamA, this.teamB);
         } else {
-          fB.atb = Math.max(0, (fB.atb ?? 0) - ATB_MAX);
           runActorTurn(this.teamB, this.teamA);
         }
+        if (this.pendingAtbActorToReset) {
+          this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+          this.pendingAtbActorToReset = null;
+        }
+        // อัปเดต snapshot สุดท้ายของเทิร์นนี้หลัง tickEndOfTurnStatuses เพื่อสะท้อนการลดรอบสถานะ CC (stun/freeze/confusion) ทันที
+        if (events.length > evStartIdx) {
+          events[events.length - 1].snapshot = this.captureSnapshot();
+        }
+        this.pendingAtbStart = null;
         this.pendingPreActionAtb = null;
+        this.pendingAtbWaitSec = null;
         steps++;
+      }
+      if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC) {
+        this.atbRoundClockSec -= VIRTUAL_ROUND_SEC;
       }
     } else {
       const aFirst = spdAInit === spdBInit ? Math.random() < 0.5 : spdAInit > spdBInit;
@@ -4716,7 +4780,8 @@ export class BattleSession {
         f.sp = Math.min(f.baseStats.maxSp, f.sp + 4);
       }
     }
-    f.effects = tickFighterEndOfTurnEffects(f.effects, { forceZeroHardCc: true });
+    // คำนวณการลดรอบสถานะทั้งหมด (รวม stun / freeze / sleep / stone_curse / confusion) ตามรอบ ATB ของตัวละครนั้นๆ (1 รอบ = -1 เทิร์น)
+    f.effects = tickFighterEndOfTurnEffects(f.effects);
     if (!hasStatus(f, 'shield') && !hasStatus(f, 'golden_bell_shield')) f.shield = 0;
   }
 

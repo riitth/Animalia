@@ -6107,3 +6107,64 @@
   - เพิ่มความหนาและแสงเรืองของ `.unit-overhead-atb-bar` (`5px`) และเพิ่มหลอด ATB ขนาดย่อ (`.t-badge-atb-mini-bar` / `.t-badge-atb-fill`) บนการ์ดคิวเทิร์นทุกใบพร้อมซิงค์แบบเรียลไทม์
 - **การตรวจสอบ:**
   - ชุดทดสอบ ATB 4 กรณี + `npm run test:boss-rush` + `npm run typecheck` + `npm run build` ผ่านสมบูรณ์
+
+
+---
+## [Backup #178] กำหนดเพดานความเร็ว SPD Cap (200 = 2.00 วินาที/เกจเต็ม) และระบบอัตราเร็ว ATB อิสระตามเวลาจริง
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/main.ts`
+  - `Animalia/src/ui/battle_view.ts`
+  - `Animalia/src/styles/cozy-phase4.css`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  1. **กำหนดเพดานความเร็วสไตล์ Ragnarok (`combat.ts`):**
+     - เพิ่มค่าคงที่ `SPD_MIN = 25`, `SPD_CAP = 200`, `ATB_MIN_CHARGE_SEC = 2.0`, `VIRTUAL_ROUND_SEC = 2.6` และฟังก์ชัน `clampEffectiveSpd(spd)`, `computeAtbRate(effectiveSpd) = 200 + 1.5 * clampedSpd`, `computeAtbChargeSeconds(effectiveSpd)`
+     - ที่เพดานสูงสุด `SPD = 200` เกจ ATB วิ่งที่ `500 หน่วย/วินาที` → เติม `0 → 1000` เต็มใน **2.00 วินาทีพอดี** (ที่ความเร็ว 1x)
+     - บังคับเพดานใน `getEffectiveStats()` ก่อนคูณบัพ/ดีบัพความเร็ว (`preModSpd = clamp(s.spd, 25, 200)`) แล้ว clamp ผลลัพธ์อีกครั้ง เพื่อป้องกันการอัด SPD เกิน 200 ไว้ต้านทานดีบัพ `slow` / `paralysis` แต่ยังยอมให้ `buff_spd` ดันตัวช้าขึ้นแตะเพดาน 200 ได้
+  2. **อัตราเร็ว ATB อิสระ 100% + Virtual Round Clock คงที่ (`combat.ts`, `team_combat.ts`):**
+     - แนบเวลาเติมเกจจริง `atbWaitSec` ลงใน `TurnEvent` ทำให้ความเร็วเกจของแต่ละตัวขึ้นกับค่า SPD และบัพ/ดีบัพของตัวเองเท่านั้น ไม่ถูกหักล้างหรือดึงช้า/เร็วตามตัวละครอื่นในสนาม
+     - เปลี่ยน Virtual Round Clock จากค่าเฉลี่ยความเร็วทีม (`avgRate`) มาใช้เวลาคงที่ `VIRTUAL_ROUND_SEC = 2.6` วินาที/รอบ เพื่อให้ Boss Rush (10 รอบ), Enrage และ Fever เดินตามนาฬิกาที่คงที่
+  3. **ซิงค์เวลาเติมเกจจริงเข้า UI และป้าย `MAX` (`main.ts`, `battle_view.ts`, `cozy-phase4.css`):**
+     - อัปเดต `animateTurnEventWithAtbPause()` ใน `main.ts` ให้ใช้ `ev.atbWaitSec * 1000 / speedDiv` เป็นระยะเวลาแอนิเมชันเติมเกจจริง (แทนค่าคงที่ `460ms`) พร้อมหยุดเกจค้าง (`is-atb-paused`) ระหว่างออกท่าโจมตีเช่นเดิม
+     - อัปเดตแถบคิวเทิร์นใน `battle_view.ts` ให้แสดงป้าย `MAX` สีทองเมื่อตัวละครแตะเพดาน `SPD 200` และแสดงเวลาเติมเกจเต็ม (`2.00 วิ/เกจเต็ม`) ใน Tooltip
+- **การตรวจสอบ:**
+  - ชุดทดสอบ ATB 6 กรณี (1v1/2v2/3v3, Per-Actor Status Tick, Boss Rush 10 รอบ, Turn Queue, SPD Cap 200 = 2.00s + ไม่มี overcap bypass บน slow/paralysis, อิสระจาก SPD ตัวอื่นทั้ง 1v1 & 3v3) + `npm run test:boss-rush` + `npm run typecheck` + `npm run build` ผ่านทั้งหมด (Exit code 0)
+
+
+---
+## [Backup #179] แก้ไขบั๊กเกจ ATB ศัตรูกระโดดทันทีหลังปล่อยท่าไม้ตาย (เลื่อนแถบแบบเรียลไทม์ 60fps ด้วย requestAnimationFrame)
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/main.ts`
+- **สาเหตุที่พบ:**
+  1. หลังปล่อยท่าไม้ตาย (เช่น ท่าที่ติดสถานะ `เผาไหม้/พิษ` หรือเมื่อศัตรูมี Passive Ability / Status ต้นเทิร์น) เหตุการณ์แรกของเทิร์นถัดไปเป็น `status` หรือ `ability` ซึ่งเดิม `recordEvent()` ไม่ได้แนบ `preActionAtb` / `atbWaitSec` ให้ ทำให้ UI ข้ามการวิ่งเกจแล้ววาร์ปหลอด ATB ของศัตรูขึ้นไปค่าใหม่ทันที
+  2. การใช้ CSS `transition` หลัง `updateArenaUI()` สร้าง DOM (`innerHTML`) ใหม่ในเฟรมเดียวกัน ทำให้เบราว์เซอร์ข้าม transition และกระโดดไปค่าปลายทาง รวมถึงการอัปเดต `updateUnitOverheadDom()` ระหว่างออกท่าทำให้หลอด ATB ถูกเขียนทับกลางอนิเมชัน
+- **รายละเอียดการแก้ไข:**
+  1. **บันทึก `atbStart` + `preActionAtb` บนเหตุการณ์แรกของทุกเทิร์น (`combat.ts`, `team_combat.ts`):**
+     - เพิ่มฟิลด์ `atbStart` ใน `TurnEvent` และแนบ `atbStart`, `preActionAtb`, `atbWaitSec` ให้กับเหตุการณ์แรกที่เกิดขึ้นในเทิร์นนั้นทันที (ครอบคลุมทั้ง `status` และ `ability` ต้นเทิร์น)
+     - เลื่อนการหักเกจ `actor.atb -= ATB_MAX` ไปทำเมื่อบันทึกแอ็กชันหลัก (`normal`/`skill`/`signature`/`skip`) พร้อม fallback กรณีตายจาก DoT/สับสน เพื่อให้หลอดของเจ้าของเทิร์นยังเต็ม 100% ระหว่างแสดงสถานะต้นเทิร์นแล้วค่อยรีเซ็ตเมื่อออกท่าเสร็จ
+  2. **เลื่อนหลอด ATB แบบเรียลไทม์ 60fps และล็อกหลอดระหว่างออกท่า (`main.ts`):**
+     - เพิ่ม `animateAtbBarsRealtime()` ใช้ `requestAnimationFrame` เลื่อนความกว้างหลอด ATB (`overhead-atb-fill` และ `t-badge-atb-fill`) จาก `atbStart` → `preActionAtb` ตามเวลาจริง (`atbWaitSec * 1000 / speedDiv`) ทำให้ไม่มีวันกระโดดแม้เพิ่งสร้าง DOM ใหม่หลังท่าไม้ตาย
+     - เพิ่มตัวแปรล็อก `isAtbActionLocked` เพื่อไม่ให้ `updateUnitOverheadDom()` เขียนทับหลอด ATB กลางอนิเมชันโจมตี/ท่าไม้ตาย และยกเลิกการตัดค่า ATB เป็น 0 ก่อนโดนท่าไม้ตายปิดฉาก
+- **การตรวจสอบ:**
+  - ชุดทดสอบ ATB 7 กรณี (เพิ่ม Test 7 ยืนยันไม่มีการกระโดดของเกจ ATB โดยไม่วิ่งแอนิเมชันหลังท่าไม้ตาย/เผาไหม้/Ability) + `npm run test:boss-rush` + `npm run typecheck` + `npm run build` ผ่านสมบูรณ์ (Exit code 0)
+
+
+---
+## [Backup #180] ปรับสมดุลสถานะ CC (สตัน/แช่แข็ง/หลับ/หิน/สับสน) กับระบบ ATB — นับลดตามรอบตัวละครและแก้หลอดเกจไหลย้อนกลับ
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/main.ts`
+  - `Animalia/src/styles/cozy-phase4.css`
+- **รายละเอียดการเปลี่ยนแปลง:**
+  1. **คำนวณสถานะ CC (`stun`, `freeze`, `sleep`, `stone_curse`, `confusion`, `paralysis`) ตามรอบ ATB ของตัวละครนั้นๆ (`combat.ts`, `team_combat.ts`):**
+     - ตัวละครที่ติด CC จะยังเติมเกจ ATB ตามค่า `SPD` ของตัวเองแบบเรียลไทม์ (ไม่ค้างและไม่ลดย้อนกลับ) เมื่อเกจเต็ม 100% จะข้ามเทิร์น/แสดงผลสับสน และลดจำนวนเทิร์นของสถานะลงทีละ 1 เฉพาะบนตัวละครนั้นๆ (ปลด `forceZeroHardCc: true` ใน 1v1 ให้สอดคล้องกับ 2v2/3v3)
+     - รีเฟรช `ev.snapshot` ของเหตุการณ์สุดท้ายในเทิร์นนั้นหลัง `tickEndOfTurnStatuses` / `flushActorStatusTicks` เพื่อให้ไอคอนสถานะ CC ที่หมดเวลาหรือลดจำนวนเทิร์นแล้วอัปเดตบนหน้าจอทันทีหลังจบจังหวะข้ามเทิร์น/สับสน
+  2. **แก้ปัญหาหลอดเกจ ATB ไม่แสดงความคืบหน้าและไหลย้อนกลับ (`main.ts`, `cozy-phase4.css`):**
+     - เปลี่ยน `.overhead-atb-fill` และ `.t-badge-atb-fill` ใน `cozy-phase4.css` เป็น `transition: none;` (เพราะการเดินเกจไปข้างหน้าขับเคลื่อนด้วย `requestAnimationFrame` 60fps แล้ว) ทำให้การรีเซ็ต `100% → 0%` หลังจบเทิร์น/ข้ามเทิร์นไม่ไหลย้อนกลับ
+     - แก้ลำดับใน `animateTurnEvent` (`actionType === 'skip'`) ใน `main.ts` ให้แสดงข้อความข้ามเทิร์นและดีเลย์ `900ms` ขณะที่หลอด ATB ค้างไว้ที่ `100%` ก่อน แล้วจึงเรียก `updateArenaUI()` เพื่อรีเซ็ตหลอดเป็น `0%` และอัปเดตสถานะ CC พร้อมรองรับคำว่า `สตัน` ทั้งสองรูปแบบการสะกด
+- **การตรวจสอบ:**
+  - ชุดทดสอบ ATB 8 กรณี (เพิ่ม Test 8 ทดสอบ Freeze 2T ลด 2→1→0 ตามรอบตัวละคร, Confusion 1T เดินเกจเต็มและล้างใน snapshot, 3v3 Stun 1T ล้างทันทีหลังข้ามเทิร์น) + `npm run test:boss-rush` + `npm run typecheck` + `npm run build` ผ่านทั้งหมด (Exit code 0)
