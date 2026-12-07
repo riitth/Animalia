@@ -287,25 +287,33 @@ for (const e of (enemiesData as any).enemies || []) {
 }
 
 /**
- * ดึงสถานะสไปรต์ล่าสุดจากเซิร์ฟเวอร์ (Vite / PHP)
+ * ดึงสถานะสไปรต์ล่าสุดจากเซิร์ฟเวอร์ (เฉพาะโหมดพัฒนา Vite Dev / Localhost เพื่อไม่ให้เกิด 404 บน Production Static Hosting เช่น Vercel)
  */
 export async function syncSpriteStatus(): Promise<void> {
-  try {
-    const res = await fetch('/api/sprite-status', { method: 'GET' });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.sprites) {
-        studioState.statusCache = data.sprites;
-        if (Array.isArray(data.manifest)) {
-          for (const id of data.manifest) {
-            ACTIVE_SPRITE_IDS.add(id.toLowerCase());
+  const isViteDev = Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV);
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  if (isViteDev) {
+    try {
+      const res = await fetch('/api/sprite-status', { method: 'GET' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.sprites) {
+          studioState.statusCache = data.sprites;
+          if (Array.isArray(data.manifest)) {
+            for (const id of data.manifest) {
+              ACTIVE_SPRITE_IDS.add(id.toLowerCase());
+            }
           }
+          return;
         }
-        return;
       }
+    } catch {
+      // Fallback below
     }
-  } catch (err) {
-    // Fallback: try PHP endpoint
+  } else if (isLocalHost) {
     try {
       const phpRes = await fetch('/api/upload_sprite.php?action=status');
       if (phpRes.ok) {
@@ -315,12 +323,12 @@ export async function syncSpriteStatus(): Promise<void> {
           return;
         }
       }
-    } catch (phpErr) {
+    } catch {
       // Offline fallback: rely on ACTIVE_SPRITE_IDS
     }
   }
 
-  // Fallback to active sprite ids
+  // Production / Offline fallback: rely on bundled ACTIVE_SPRITE_IDS manifest
   for (const id of ACTIVE_SPRITE_IDS) {
     if (!studioState.statusCache[id]) {
       studioState.statusCache[id] = { idle: true, attack: true, hit: true };

@@ -328,6 +328,172 @@ export async function cloudPullSave(params: {
 }
 
 /* =========================================================================
+   Duplicate Login & Concurrent Session Guard (Cross-Device + Multi-Tab)
+   ========================================================================= */
+
+export interface DuplicateLoginState {
+  accountId: string;
+  email?: string;
+  reason: 'remote_device' | 'same_browser_tab';
+  message: string;
+  detectedAt: number;
+}
+
+const SESSION_HEALTH_INTERVAL_MS = 30_000;
+const SESSION_HEALTH_MIN_GAP_MS = 10_000;
+const TAB_CLAIM_CHANNEL_NAME = 'animalia_active_session_v1';
+const TAB_CLAIM_STORAGE_KEY = 'animalia_active_tab_claim_v1';
+const CURRENT_TAB_ID = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+
+let activeDuplicateLoginState: DuplicateLoginState | null = null;
+const duplicateLoginListeners = new Set<(state: DuplicateLoginState | null) => void>();
+let sessionHealthInFlight = false;
+let lastSessionHealthCheckAt = 0;
+let tabClaimChannel: BroadcastChannel | null = null;
+
+function emitDuplicateLoginUpdate(): void {
+  const snap = activeDuplicateLoginState;
+  for (const fn of duplicateLoginListeners) {
+    try {
+      fn(snap);
+    } catch {
+      /* ignore listener errors */
+    }
+  }
+}
+
+export function getDuplicateLoginState(): DuplicateLoginState | null {
+  if (!activeDuplicateLoginState) return null;
+  const acc = authManager.getCurrentAccount();
+  if (acc && activeDuplicateLoginState.accountId && acc.accountId !== activeDuplicateLoginState.accountId) {
+    activeDuplicateLoginState = null;
+    return null;
+  }
+  return activeDuplicateLoginState;
+}
+
+export function clearDuplicateLoginState(): void {
+  if (!activeDuplicateLoginState) return;
+  activeDuplicateLoginState = null;
+  emitDuplicateLoginUpdate();
+}
+
+export function onDuplicateLogin(listener: (state: DuplicateLoginState | null) => void): () => void {
+  duplicateLoginListeners.add(listener);
+  return () => {
+    duplicateLoginListeners.delete(listener);
+  };
+}
+
+export function notifyDuplicateLogin(params: Omit<DuplicateLoginState, 'detectedAt'>): void {
+  cancelPendingCloudAutoSync();
+  const prev = activeDuplicateLoginState;
+  const next: DuplicateLoginState = {
+    accountId: params.accountId,
+    email: params.email,
+    reason: params.reason,
+    message: params.message,
+    detectedAt: Date.now(),
+  };
+  const changed =
+    !prev ||
+    prev.accountId !== next.accountId ||
+    prev.reason !== next.reason ||
+    prev.message !== next.message;
+  activeDuplicateLoginState = next;
+  if (changed) emitDuplicateLoginUpdate();
+}
+
+function handleRemoteSessionExpired(
+  acc: { accountId: string; email?: string },
+  customMessage?: string
+): string {
+  authManager.updateCloudSyncMeta(acc.accountId, { cloudSessionToken: '' });
+  const msg =
+    customMessage ||
+    'บัญชีนี้ถูกเข้าสู่ระบบจากอุปกรณ์หรือเบราว์เซอร์อื่นแล้ว กรุณาเข้าสู่ระบบใหม่อีกครั้งเพื่อดึงเซฟล่าสุดจากคลาวด์';
+  notifyDuplicateLogin({
+    accountId: acc.accountId,
+    email: acc.email,
+    reason: 'remote_device',
+    message: msg,
+  });
+  return msg;
+}
+
+function handleIncomingTabClaimPayload(payload: unknown): void {
+  if (!payload || typeof payload !== 'object') return;
+  const p = payload as { type?: string; tabId?: string; accountId?: string };
+  if (p.type !== 'CLAIM_TAB' || !p.tabId || p.tabId === CURRENT_TAB_ID || !p.accountId) return;
+  const acc = authManager.getCurrentAccount();
+  if (!acc || acc.accountId !== p.accountId) return;
+  notifyDuplicateLogin({
+    accountId: acc.accountId,
+    email: acc.email,
+    reason: 'same_browser_tab',
+    message:
+      'ตรวจพบการเปิดบัญชีนี้ซ้อนในอีกแท็บหนึ่งของเบราว์เซอร์นี้ ระบบจึงหยุดหน้าจอนี้ไว้เพื่อป้องกันเซฟทับกัน',
+  });
+}
+
+/** ประกาศสิทธิ์การเล่นบัญชีปัจจุบันบนแท็บนี้ (และแจ้งเตือนแท็บเก่าที่เปิดบัญชีเดียวกันให้หยุดทำงาน) */
+export function claimActiveTabSession(explicitAccountId?: string): void {
+  const accId = explicitAccountId || authManager.getCurrentAccount()?.accountId;
+  if (!accId) return;
+  clearDuplicateLoginState();
+  const payload = {
+    type: 'CLAIM_TAB',
+    tabId: CURRENT_TAB_ID,
+    accountId: accId,
+    ts: Date.now(),
+  };
+  try {
+    tabClaimChannel?.postMessage(payload);
+  } catch {
+    /* ignore */
+  }
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(TAB_CLAIM_STORAGE_KEY, JSON.stringify(payload));
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+/** ตรวจสอบสถานะเซสชันคลาวด์ว่าถูกเครื่องอื่นเข้าสู่ระบบซ้อนหรือไม่ */
+export async function checkCloudSessionHealth(opts?: {
+  force?: boolean;
+}): Promise<{ ok: boolean; expired?: boolean }> {
+  if (!isCloudSaveConfigured()) return { ok: true };
+  const acc = authManager.getCurrentAccount();
+  if (!acc || acc.type !== 'email' || !acc.cloudSessionToken) return { ok: true };
+  if (getDuplicateLoginState()) return { ok: false, expired: true };
+
+  const now = Date.now();
+  if (!opts?.force && now - lastSessionHealthCheckAt < SESSION_HEALTH_MIN_GAP_MS) {
+    return { ok: true };
+  }
+  if (sessionHealthInFlight) return { ok: true };
+
+  sessionHealthInFlight = true;
+  try {
+    const res = await cloudPullSave({
+      accountId: acc.accountId,
+      sessionToken: acc.cloudSessionToken,
+    });
+    lastSessionHealthCheckAt = Date.now();
+    if (!res.ok && res.code === 'SESSION_EXPIRED') {
+      handleRemoteSessionExpired(acc);
+      return { ok: false, expired: true };
+    }
+    return { ok: true };
+  } finally {
+    sessionHealthInFlight = false;
+  }
+}
+
+/* =========================================================================
    Cloud Save Auto-Sync Coordinator (Debounced + Manual Sync)
    ========================================================================= */
 
@@ -369,6 +535,14 @@ export async function syncCurrentAccountToCloudNow(opts?: {
       ok: false,
       code: 'NOT_CLOUD_SESSION',
       message: 'บัญชีนี้ยังไม่ได้ยืนยันเซสชันคลาวด์ กรุณาเข้าสู่ระบบด้วยอีเมลใหม่อีกครั้ง',
+    };
+  }
+  const dup = getDuplicateLoginState();
+  if (dup && dup.accountId === acc.accountId) {
+    return {
+      ok: false,
+      code: 'DUPLICATE_LOGIN',
+      message: dup.message,
     };
   }
   if (cloudAutoSyncInFlight) {
@@ -434,7 +608,7 @@ export async function syncCurrentAccountToCloudNow(opts?: {
     }
 
     if (res.code === 'SESSION_EXPIRED') {
-      authManager.updateCloudSyncMeta(acc.accountId, { cloudSessionToken: '' });
+      handleRemoteSessionExpired(acc);
     }
     return {
       ok: false,
@@ -472,7 +646,7 @@ export async function pullCurrentAccountFromCloudNow(): Promise<{
   });
   if (!res.ok || !res.saveJson) {
     if (res.code === 'SESSION_EXPIRED') {
-      authManager.updateCloudSyncMeta(acc.accountId, { cloudSessionToken: '' });
+      handleRemoteSessionExpired(acc);
     }
     return { ok: false, code: res.code, message: res.error || 'ดึงข้อมูลเซฟจากคลาวด์ไม่สำเร็จ' };
   }
@@ -512,8 +686,10 @@ export async function syncCloudOnStartupOrSwitch(opts?: {
   });
   if (!res.ok || !res.saveJson) {
     if (res.code === 'SESSION_EXPIRED') {
-      authManager.updateCloudSyncMeta(acc.accountId, { cloudSessionToken: '' });
-      const msg = '⚠️ บัญชีนี้ถูกเข้าสู่ระบบจากเครื่องอื่น กรุณาเข้าสู่ระบบด้วยอีเมลใหม่อีกครั้งเพื่อดึงเซฟล่าสุด';
+      const msg = handleRemoteSessionExpired(
+        acc,
+        '⚠️ บัญชีนี้ถูกเข้าสู่ระบบจากเครื่องอื่น กรุณาเข้าสู่ระบบด้วยอีเมลใหม่อีกครั้งเพื่อดึงเซฟล่าสุด'
+      );
       opts?.onSessionExpired?.(msg);
       return { ok: false, code: 'SESSION_EXPIRED', message: msg };
     }
@@ -548,7 +724,7 @@ export async function syncCloudOnStartupOrSwitch(opts?: {
   return { ok: true, updated: false };
 }
 
-/** เปิดใช้งาน Auto-Sync อัตโนมัติทุกครั้งที่มีการเซฟ (Debounce 2.5 วินาที + Flush เมื่อปิดหน้า/สลับแท็บ) */
+/** เปิดใช้งาน Auto-Sync อัตโนมัติ (Debounce 2.5 วินาที + Flush เมื่อปิดหน้า) และระบบตรวจจับล็อกอินซ้อน */
 export function initCloudAutoSync(): void {
   if (cloudAutoSyncInitialized) return;
   cloudAutoSyncInitialized = true;
@@ -556,6 +732,7 @@ export function initCloudAutoSync(): void {
   saveManager.onSave(() => {
     if (suppressNextAutoSync) return;
     if (!isCloudSaveConfigured()) return;
+    if (getDuplicateLoginState()) return;
     const acc = authManager.getCurrentAccount();
     if (!acc || acc.type !== 'email' || !acc.cloudSessionToken) return;
 
@@ -570,17 +747,50 @@ export function initCloudAutoSync(): void {
     if (!cloudAutoSyncTimer) return;
     clearTimeout(cloudAutoSyncTimer);
     cloudAutoSyncTimer = null;
+    if (getDuplicateLoginState()) return;
     void syncCurrentAccountToCloudNow({ keepalive: true });
   };
+
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
+      tabClaimChannel = new BroadcastChannel(TAB_CLAIM_CHANNEL_NAME);
+      tabClaimChannel.addEventListener('message', (ev) => {
+        handleIncomingTabClaimPayload(ev.data);
+      });
+    } catch {
+      tabClaimChannel = null;
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (ev) => {
+      if (ev.key !== TAB_CLAIM_STORAGE_KEY || !ev.newValue) return;
+      try {
+        handleIncomingTabClaimPayload(JSON.parse(ev.newValue));
+      } catch {
+        /* ignore malformed storage event */
+      }
+    });
+    window.addEventListener('pagehide', flushOnLeave);
+    window.addEventListener('focus', () => {
+      void checkCloudSessionHealth();
+    });
+    window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      void checkCloudSessionHealth();
+    }, SESSION_HEALTH_INTERVAL_MS);
+  }
 
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         flushOnLeave();
+      } else if (document.visibilityState === 'visible') {
+        void checkCloudSessionHealth();
       }
     });
   }
-  if (typeof window !== 'undefined') {
-    window.addEventListener('pagehide', flushOnLeave);
-  }
+
+  // ประกาศสิทธิ์แท็บปัจจุบันสำหรับบัญชีที่ใช้งานอยู่ (ป้องกันเปิด 2 แท็บพร้อมกันในเบราว์เซอร์เดียว)
+  claimActiveTabSession();
 }

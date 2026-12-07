@@ -135,7 +135,14 @@ import {
 } from './ui/inventory_view';
 import { renderShopViewHtml, bindShopViewEvents, focusShopTabAndItem } from './ui/shop_view';
 import { authManager } from './engine/auth_manager';
-import { initCloudAutoSync, syncCloudOnStartupOrSwitch } from './engine/cloud_save_service';
+import {
+  initCloudAutoSync,
+  syncCloudOnStartupOrSwitch,
+  getDuplicateLoginState,
+  clearDuplicateLoginState,
+  onDuplicateLogin,
+  claimActiveTabSession,
+} from './engine/cloud_save_service';
 import {
   initPlayerLiveServices,
   getActiveBanState,
@@ -6165,6 +6172,94 @@ function syncBanGuardOverlayInDom(): void {
   });
 }
 
+function syncDuplicateLoginOverlayInDom(): void {
+  if (typeof document === 'undefined') return;
+  const existing = document.getElementById('account-duplicate-login-overlay');
+  const dup = getDuplicateLoginState();
+  if (!dup || state.currentTab === 'admin' || state.screen === 'title' || state.screen === 'splash') {
+    existing?.remove();
+    return;
+  }
+
+  // หยุดการเล่นอัตโนมัติทันทีเพื่อไม่ให้เดินเทิร์นหรือเซฟทับข้อมูลเบื้องหลัง
+  if (autoPlayTimer !== null) {
+    window.clearTimeout(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+
+  const isSameTab = dup.reason === 'same_browser_tab';
+  const titleText = isSameTab
+    ? 'ตรวจพบการเปิดเกมซ้อนในแท็บอื่น'
+    : 'ตรวจพบการเข้าสู่ระบบซ้อนจากอุปกรณ์อื่น';
+  const iconText = isSameTab ? '📑' : '🔐';
+  const safeMsg = dup.message.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const accountLabel = dup.email ? dup.email : dup.accountId;
+
+  let overlay = existing;
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'account-duplicate-login-overlay';
+    overlay.style.cssText =
+      'position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,0.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;';
+    document.body.appendChild(overlay);
+  }
+  overlay.innerHTML = `
+    <div style="max-width:450px;width:100%;background:#1e293b;border:2px solid #f59e0b;border-radius:18px;padding:26px 24px;color:#f8fafc;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.55);">
+      <div style="font-size:2.6rem;margin-bottom:8px;">${iconText}</div>
+      <h2 style="margin:0 0 10px;color:#fde68a;font-size:1.22rem;">${titleText}</h2>
+      <p style="margin:0 0 14px;font-size:0.9rem;color:#e2e8f0;line-height:1.58;">
+        ${safeMsg}
+      </p>
+      <div style="padding:8px 12px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.38);font-size:0.8rem;color:#fef3c7;margin-bottom:16px;">
+        บัญชีที่ตรวจพบ: <code>${String(accountLabel).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${
+          isSameTab
+            ? `<button type="button" id="btn-dup-reclaim-tab" class="btn btn-primary" style="width:100%;">
+                ▶️ ย้ายกลับมาเล่นบนแท็บนี้ (รีโหลดเซฟล่าสุด)
+              </button>
+              <button type="button" id="btn-dup-relogin" class="btn btn-outline-secondary" style="width:100%;">
+                🚪 กลับหน้าเข้าสู่ระบบ
+              </button>`
+            : `<button type="button" id="btn-dup-relogin" class="btn btn-primary" style="width:100%;">
+                🔑 เข้าสู่ระบบใหม่ (ดึงเซฟล่าสุดจากคลาวด์)
+              </button>`
+        }
+      </div>
+    </div>
+  `;
+
+  overlay.querySelector('#btn-dup-reclaim-tab')?.addEventListener('click', () => {
+    const acc = authManager.getCurrentAccount();
+    claimActiveTabSession(acc?.accountId);
+    if (acc) {
+      saveManager.switchAccountSave(acc.accountId, {
+        isNewAccount: false,
+        playerName: acc.displayName,
+      });
+      if (acc.type === 'email' && acc.cloudSessionToken) {
+        void syncCloudOnStartupOrSwitch({
+          onPulled: ({ message }) => {
+            showToast(message, 'success');
+            if (state.screen !== 'battle') renderApp();
+          },
+        });
+      }
+    }
+    overlay?.remove();
+    renderApp();
+  });
+
+  overlay.querySelector('#btn-dup-relogin')?.addEventListener('click', () => {
+    authManager.logout();
+    clearDuplicateLoginState();
+    overlay?.remove();
+    state.screen = 'title';
+    renderApp();
+  });
+}
+
 function syncHeaderNoticeBadgeInDom(): void {
   if (typeof document === 'undefined') return;
   const btn = document.getElementById('btn-header-notice-board');
@@ -6217,6 +6312,7 @@ function syncTownSlideshowMountIfNeeded(): void {
 
 subscribeLiveServiceUpdates(() => {
   syncBanGuardOverlayInDom();
+  syncDuplicateLoginOverlayInDom();
   syncHeaderNoticeBadgeInDom();
   syncTownSlideshowMountIfNeeded();
   if (state.screen === 'core_loop' && state.currentTab !== 'admin') {
@@ -6250,5 +6346,10 @@ if (typeof window !== 'undefined') {
   });
 }
 
+onDuplicateLogin(() => {
+  syncDuplicateLoginOverlayInDom();
+});
+
 renderApp();
 syncBanGuardOverlayInDom();
+syncDuplicateLoginOverlayInDom();

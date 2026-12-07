@@ -19,6 +19,7 @@ import {
   type OnboardingStateInfo,
 } from '../engine/save_manager';
 import {
+  claimActiveTabSession,
   cloudLoginAccount,
   cloudRegisterAccount,
   cloudSetRecoveryCode,
@@ -599,6 +600,7 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
           }
         }
         showToast(toastMsg, toastType);
+        claimActiveTabSession((authManager.getCurrentAccount() || found).accountId);
         backdrop.remove();
         options.onAuthenticated?.({ account: authManager.getCurrentAccount() || found, isNewAccount: false });
       });
@@ -887,6 +889,7 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
               });
             }
             audioManager.playSfx('sfx_upgrade_success');
+            claimActiveTabSession(acc.accountId);
             showToast(`☁️ ยินดีต้อนรับกลับมา "${acc.displayName}"! โหลดเซฟคลาวด์สำเร็จ`, 'success');
             backdrop.remove();
             options.onAuthenticated?.({ account: acc, isNewAccount: false });
