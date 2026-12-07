@@ -3398,6 +3398,7 @@ function updateArenaUI() {
   if (!session || !currentSnap) return;
 
   const { party, enemies } = adapt1v1BattleData(session, currentSnap);
+  applyLockedAtbToViewData(party, enemies);
   applyStageBossFlagsToEnemies(enemies);
   const activeHero =
     party.find(p => p.isActive && !p.isKo) ||
@@ -3568,6 +3569,7 @@ function updateArena2v2UI() {
   if (!teamSession) return;
 
   const { party, enemies } = adapt2v2BattleData(teamSession, currentSnap);
+  applyLockedAtbToViewData(party, enemies);
   applyStageBossFlagsToEnemies(enemies);
   const activeHero = party.find(p => !p.isKo) || party[0] || null;
   const snapWinner = currentSnap ? currentSnap.winner : (teamSession.winner === 'DRAW' ? 'draw' : teamSession.winner);
@@ -4217,6 +4219,58 @@ function applySnapshotBarsToDOM(snap: { teamA: TeamSnapshot; teamB: TeamSnapshot
 }
 
 let isAtbActionLocked = false;
+let lockedAtbValues: { teamA: number[]; teamB: number[] } | null = null;
+
+/**
+ * ระหว่างที่ตัวละครกำลังออกท่าโจมตี/สกิล/แสดงสถานะผิดปกติ ให้คงค่าเกจ ATB ของทุกตัวไว้ตาม lockedAtbValues
+ * ป้องกันไม่ให้ updateArenaUI() ที่ถูกเรียกกลางจังหวะแอ็กชันไปดีดหรือรีเซ็ตหลอด ATB ของศัตรู/ผู้เล่นก่อนจบจังหวะ
+ */
+function applyLockedAtbToViewData(
+  party: Array<{ isKo: boolean; atb?: number }>,
+  enemies: Array<{ isKo: boolean; atb?: number }>
+): void {
+  if (!isAtbActionLocked || !lockedAtbValues) return;
+  party.forEach((f, idx) => {
+    if (f.isKo) {
+      f.atb = 0;
+      return;
+    }
+    const v = lockedAtbValues!.teamA[idx];
+    if (v !== undefined) f.atb = v;
+  });
+  enemies.forEach((f, idx) => {
+    if (f.isKo) {
+      f.atb = 0;
+      return;
+    }
+    const v = lockedAtbValues!.teamB[idx];
+    if (v !== undefined) f.atb = v;
+  });
+}
+
+function refreshTurnOrderTimelineOnly(): void {
+  const timelineRibbon = document.getElementById('turn-order-timeline-bar');
+  if (!timelineRibbon || !currentSnap) return;
+  if (state.mode === '2v2_grid' && teamSession) {
+    const { party, enemies } = adapt2v2BattleData(teamSession, currentSnap);
+    applyLockedAtbToViewData(party, enemies);
+    const activeHero = party.find(p => !p.isKo) || party[0] || null;
+    const currentActingFighterId = currentActiveFighterId || activeHero?.id;
+    const timelineItems = computeTurnOrderTimeline([...party, ...enemies], currentActingFighterId);
+    timelineRibbon.outerHTML = renderTurnOrderTimelineHtml(timelineItems, currentActingFighterId);
+  } else if (session) {
+    const { party, enemies } = adapt1v1BattleData(session, currentSnap);
+    applyLockedAtbToViewData(party, enemies);
+    const activeHero =
+      party.find(p => p.isActive && !p.isKo) ||
+      party.find(p => !p.isKo) ||
+      party[0] ||
+      null;
+    const currentActingFighterId = currentActiveFighterId || activeHero?.id;
+    const timelineItems = computeTurnOrderTimeline([...party, ...enemies], currentActingFighterId);
+    timelineRibbon.outerHTML = renderTurnOrderTimelineHtml(timelineItems, currentActingFighterId);
+  }
+}
 
 function getBattleSpeedDiv(): number {
   return state.speed === 3 ? 2.5 : state.speed === 2 ? 1.6 : 1;
@@ -4352,16 +4406,30 @@ async function animateTurnEventWithAtbPause(ev: TurnEvent) {
     stage?.classList.add('is-atb-charging');
     await animateAtbBarsRealtime(fromAtb, ev.preActionAtb, ev.snapshot, fillMs, epoch);
     if (epoch !== activeBattleEpoch || state.screen !== 'battle') return;
-    // หยุดเกจ ATB ทุกตัวค้างไว้ตลอดจังหวะที่ตัวละครกำลังออกท่าโจมตี/ท่าไม้ตาย
+    // หยุดเกจ ATB ทุกตัวค้างไว้ตลอดจังหวะที่ตัวละครกำลังออกท่าโจมตี/ท่าไม้ตาย/สถานะผิดปกติ
+    lockedAtbValues = {
+      teamA: [...ev.preActionAtb.teamA],
+      teamB: [...ev.preActionAtb.teamB],
+    };
     stage?.classList.remove('is-atb-charging');
     stage?.classList.add('is-atb-paused');
     await delay(Math.round(40 / speedDiv));
+  } else if (currentSnap) {
+    // เหตุการณ์ต่อเนื่องในเทิร์นเดียวกัน (เช่น โจมตี/สกิลหลัง DoT ต้นเทิร์น หรือ Ability เสริม)
+    // ให้ล็อกเกจ ATB ทุกตัวค้างไว้ที่ค่าปัจจุบันบนหน้าจอตลอดช่วงอนิเมชัน ไม่ให้ดีดเพิ่มหรือกระโดด
+    lockedAtbValues = {
+      teamA: currentSnap.teamA.fighters.map(f => (f.hp <= 0 ? 0 : (f.atb ?? 0))),
+      teamB: currentSnap.teamB.fighters.map(f => (f.hp <= 0 ? 0 : (f.atb ?? 0))),
+    };
+    stage?.classList.remove('is-atb-charging');
+    stage?.classList.add('is-atb-paused');
   }
   isAtbActionLocked = true;
   try {
     await animateTurnEvent(ev);
   } finally {
     isAtbActionLocked = false;
+    lockedAtbValues = null;
     // หลังโจมตีเสร็จสมบูรณ์ อัปเดตค่า ATB หลังใช้เทิร์น (รีเซ็ตเฉพาะตัวที่เพิ่งออกท่าเสร็จ) แล้วพร้อมนับต่อ
     if (ev.snapshot) {
       syncArenaAtbBarsFromValues(
@@ -4372,6 +4440,7 @@ async function animateTurnEventWithAtbPause(ev: TurnEvent) {
         ev.snapshot,
         0
       );
+      refreshTurnOrderTimelineOnly();
     }
     stage?.classList.remove('is-atb-paused');
     stage?.classList.remove('is-atb-charging');

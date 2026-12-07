@@ -9,7 +9,7 @@
 
 import heroesData from '../data/heroes.json';
 import elementsData from '../data/elements.json';
-import { saveManager, MAX_HERO_LEVEL, MAX_HERO_REBIRTH, type ResearchProjectId } from '../engine/save_manager';
+import { saveManager, MAX_HERO_LEVEL, MAX_HERO_REBIRTH, getHeroMaxLevel, type ResearchProjectId } from '../engine/save_manager';
 import { codexManager } from '../engine/codex_manager';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import {
@@ -550,21 +550,23 @@ function renderUpgradeTrackDetailHtml(
     const nextTier = REBIRTH_TIER_CONFIG[curRebirth];
     const heroLv = save.ownedHeroes[targetHeroId]?.level || 1;
     const heroStars = save.ownedHeroes[targetHeroId]?.stars || 1;
+    const curMaxLv = getHeroMaxLevel(curRebirth);
+    const nextMaxLv = nextTier ? getHeroMaxLevel(nextTier.targetRebirth) : getHeroMaxLevel(MAX_HERO_REBIRTH);
     const curBadge = curRebirth > 0 ? `✦${curRebirth}` : 'ยังไม่จุติ';
     const reqStars = nextTier?.requiredStars ?? 5;
     statusCompareHtml = `
       <div class="res-compare-box">
         <div class="rcb-side">
-          <span class="rcb-tag">ปัจจุบัน • Lv.${heroLv}/${curRebirth >= MAX_HERO_REBIRTH ? 100 : MAX_HERO_LEVEL} • ★${heroStars}</span>
+          <span class="rcb-tag">ปัจจุบัน • Lv.${heroLv}/${curMaxLv} • ★${heroStars}</span>
           <div class="rcb-main">🔥 ขั้นจุติ ${curBadge} / ✦${MAX_HERO_REBIRTH}</div>
-          ${nextTier ? `<div class="rcb-sub">เงื่อนไขขั้น ✦${nextTier.targetRebirth}: <strong>Lv.${MAX_HERO_LEVEL} + ★${reqStars}</strong></div>` : '<div class="rcb-sub is-up">🌟 ปลดเพดานเลเวลสูงสุด Lv.100 แล้ว!</div>'}
+          ${nextTier ? `<div class="rcb-sub">เงื่อนไขขั้น ✦${nextTier.targetRebirth}: <strong>Lv.${curMaxLv} + ★${reqStars}</strong></div>` : `<div class="rcb-sub is-up">🌟 ปลดเพดานเลเวลสูงสุด Lv.${curMaxLv} แล้ว!</div>`}
           ${nextTier && !odds.canStart && odds.blockedReason ? `<div class="rcb-warn">🔒 ${odds.blockedReason}</div>` : nextTier ? '<div class="rcb-sub is-up">✓ ผ่านเงื่อนไขเลเวลและดาวแล้ว</div>' : ''}
         </div>
         <div class="rcb-arrow">➜</div>
         <div class="rcb-side is-next">
-          <span class="rcb-tag">${!nextTier ? `🏅 จุติครบสูงสุด ✦${MAX_HERO_REBIRTH}` : `หลังจุติ • ขั้น ✦${nextTier.targetRebirth} (Lv.1)`}</span>
-          <div class="rcb-main">${!nextTier ? `🔥 ปลดเพดานถึง Lv.100` : `✨ เริ่มต้น Lv.1 (×${nextTier.lv1Mult.toFixed(2)} สเตตัสฐาน)`}</div>
-          <div class="rcb-sub is-up">${!nextTier ? 'สามารถอัปเลเวลต่อได้ถึง Lv.100 (+110% เหนือเดิม)' : nextTier.unlocksLv100 ? `🌟 ปลดเพดานเลเวลเป็น Lv.100! (Lv.50 +${nextTier.lv50BonusPct}%)` : `เมื่อปั้นถึง Lv.50 แกร่งขึ้น +${nextTier.lv50BonusPct}% เหนือเดิม`}</div>
+          <span class="rcb-tag">${!nextTier ? `🏅 จุติครบสูงสุด ✦${MAX_HERO_REBIRTH}` : `หลังจุติ • ขั้น ✦${nextTier.targetRebirth} (Lv.1/${nextMaxLv})`}</span>
+          <div class="rcb-main">${!nextTier ? `🔥 ปลดเพดานถึง Lv.${nextMaxLv}` : `✨ เริ่มต้น Lv.1 (×${nextTier.lv1Mult.toFixed(2)} สเตตัสฐาน)`}</div>
+          <div class="rcb-sub is-up">${!nextTier ? `สามารถอัปเลเวลต่อได้ถึง Lv.${nextMaxLv} (+110% เหนือเดิม)` : `🌟 ขยายเพดานเลเวลเป็น Lv.${nextMaxLv} (+10 เลเวล • Lv.50 +${nextTier.lv50BonusPct}%)`}</div>
           <div class="rcb-sub">คงดาว ★ สกิล อุปกรณ์ นิสัย ไว้ครบ 100%</div>
         </div>
       </div>
@@ -1149,7 +1151,7 @@ export function renderResearchViewHtml(now: Date = new Date()): string {
       id: 'rebirth',
       icon: '🔥',
       title: 'วิจัยการกำเนิดใหม่',
-      sub: 'จุติ Lv.50 + ★1–5 → Lv.100',
+      sub: 'จุติ ✦1–✦5 • เพิ่มเพดาน +10Lv/รอบ → Lv.100',
     },
     {
       id: 'species',

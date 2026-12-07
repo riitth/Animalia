@@ -641,13 +641,15 @@ export const ONBOARDING_WORKSHOP_REWARD = {
 
 export const SAVE_KEY = 'animalia_wild_heroes_save_v1';
 export const MAX_HERO_LEVEL = 50;
+export const HERO_REBIRTH_LEVEL_STEP = 10;
 export const MAX_HERO_LEVEL_REBIRTH_5 = 100;
 export const MAX_HERO_STARS = 5;
 export const MAX_HERO_REBIRTH = 5;
 
-/** คืนค่าเลเวลสูงสุดของสัตว์เลี้ยงตามขั้นจุติ (ปกติ Lv.50 • จุติครบขั้น 5 ปลดเพดานเป็น Lv.100) */
+/** คืนค่าเลเวลสูงสุดของสัตว์เลี้ยงตามขั้นจุติ (ปกติ Lv.50 • เพิ่มเพดานทีละ +10 ต่อการจุติ: ✦1=60, ✦2=70, ✦3=80, ✦4=90, ✦5=100) */
 export function getHeroMaxLevel(rebirthCount = 0): number {
-  return rebirthCount >= MAX_HERO_REBIRTH ? MAX_HERO_LEVEL_REBIRTH_5 : MAX_HERO_LEVEL;
+  const rb = Math.max(0, Math.min(MAX_HERO_REBIRTH, Math.floor(rebirthCount || 0)));
+  return Math.min(MAX_HERO_LEVEL_REBIRTH_5, MAX_HERO_LEVEL + rb * HERO_REBIRTH_LEVEL_STEP);
 }
 
 // อัตราดรอปและระยะเวลาฟักไข่ (อิงตาม 08_hatching_system.md)
