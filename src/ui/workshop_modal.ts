@@ -205,7 +205,7 @@ function openEnhanceOreShopPromptModal(
   const effectDesc = isLuck
     ? 'ใช้เมื่อตีบวก +6 ขึ้นไป เพื่อเพิ่มโอกาสตีบวกสำเร็จ +15%'
     : isTransfer
-    ? 'ใช้สกัดและโอนย้ายระดับตีบวก (+1 ถึง +12) 100% ไปยังอุปกรณ์ชนิดเดียวกัน (ต้นทางเหลือ +0 และถูกล้างมนตรา)'
+    ? 'ใช้สกัดและโอนย้ายระดับตีบวก (+1 ถึง +12) และมนตราทั้งหมด 100% ไปยังอุปกรณ์ชนิดเดียวกัน (ต้นทางเหลือ +0)'
     : 'ใช้เมื่อตีบวกขั้นเสี่ยงลดระดับ (+7/+8/+10/+11) ป้องกันระดับลด 100% เมื่อพลาด';
   const shopTabLabel = shopTab === 'premium' ? 'ร้านพรีเมียม' : 'ร้านเสบียง';
   const price = liveItem?.price ?? (isLuck ? 1200 : isTransfer ? 40 : 25);
@@ -2114,15 +2114,16 @@ function openEnhanceTransferConfirmModal(
   const preview = getEnhanceTransferPreview(source, target);
   if (!preview.canTransfer) return;
 
-  const clearedCount = preview.sourceClearedEnchantsCount;
+  const movedCount = preview.transferredEnchantsCount;
+  const replacedCount = preview.replacedTargetEnchantsCount;
   const wrapper = document.createElement('div');
   wrapper.innerHTML = `
-    <div class="res-modal-backdrop ws-ore-shop-modal-backdrop" id="ws-transfer-confirm-backdrop" role="dialog" aria-modal="true" aria-label="ยืนยันการโอนย้ายระดับตีบวก">
+    <div class="res-modal-backdrop ws-ore-shop-modal-backdrop" id="ws-transfer-confirm-backdrop" role="dialog" aria-modal="true" aria-label="ยืนยันการโอนย้ายตีบวกและมนตรา">
       <div class="res-modal-card res-modal-card--compact ws-transfer-confirm-card">
         <div class="res-modal-head">
           <div>
-            <h3>🔄 ยืนยันการโอนย้ายระดับตีบวก</h3>
-            <p class="res-modal-sub">โอนระดับ 100% ระหว่างอุปกรณ์ชนิดเดียวกัน (${formatSlotLabelThai(source.slotType)})</p>
+            <h3>🔄 ยืนยันการโอนย้ายตีบวก &amp; มนตรา</h3>
+            <p class="res-modal-sub">โอนพลังทั้งหมด 100% ระหว่างอุปกรณ์ชนิดเดียวกัน (${formatSlotLabelThai(source.slotType)})</p>
           </div>
           <button type="button" class="res-modal-close" id="btn-ws-transfer-confirm-close" aria-label="ปิดหน้าต่าง">✕</button>
         </div>
@@ -2134,7 +2135,7 @@ function openEnhanceTransferConfirmModal(
               <span class="ws-tc-icon">${renderAccessoryIconHtml(source.defId, source.icon || '💍')}</span>
               <div class="ws-tc-texts">
                 <strong>${source.name}</strong>
-                <span class="ws-tc-lvl-change is-down">+${preview.sourceLevelBefore} ➔ +0</span>
+                <span class="ws-tc-lvl-change is-down">+${preview.sourceLevelBefore} ➔ +0${movedCount > 0 ? ` • ✨${movedCount}➔0` : ''}</span>
               </div>
             </div>
           </div>
@@ -2147,7 +2148,7 @@ function openEnhanceTransferConfirmModal(
               <span class="ws-tc-icon">${renderAccessoryIconHtml(target.defId, target.icon || '💍')}</span>
               <div class="ws-tc-texts">
                 <strong>${target.name}</strong>
-                <span class="ws-tc-lvl-change is-up">+${preview.targetLevelBefore} ➔ +${preview.targetLevelAfter}</span>
+                <span class="ws-tc-lvl-change is-up">+${preview.targetLevelBefore} ➔ +${preview.targetLevelAfter}${movedCount > 0 ? ` • ✨+${movedCount}` : ''}</span>
               </div>
             </div>
           </div>
@@ -2155,9 +2156,13 @@ function openEnhanceTransferConfirmModal(
 
         <div class="ws-tc-warnings">
           <div>• อุปกรณ์ต้นทาง <strong>${source.name}</strong> จะยังอยู่ในคลัง แต่ระดับตีบวกเหลือ <strong>+0</strong></div>
-          ${clearedCount > 0
-            ? `<div class="is-danger">• ⚠️ มนตรา (Enchant) ของชิ้นต้นทางจำนวน <strong>${clearedCount} ช่อง</strong> จะถูกล้างทิ้งทันที!</div>`
-            : `<div>• ไม่มีการย้ายมนตรา — มนตราของชิ้นปลายทางจะคงอยู่ถาวร</div>`
+          ${movedCount > 0
+            ? `<div>• ✨ มนตรา (Enchant) จากต้นทางทั้งหมด <strong>${movedCount} ช่อง</strong> จะถูกโอนย้ายไปยัง <strong>${target.name}</strong> ครบ 100%</div>`
+            : `<div>• อุปกรณ์ต้นทางไม่มีมนตรา — โอนย้ายเฉพาะระดับตีบวก <strong>+${preview.sourceLevelBefore}</strong></div>`
+          }
+          ${replacedCount > 0
+            ? `<div class="is-danger">• ⚠️ มนตราเดิมของชิ้นปลายทาง (${replacedCount} ช่อง) จะถูกแทนที่ด้วยมนตราจากชิ้นต้นทาง</div>`
+            : ''
           }
         </div>
 
@@ -2216,13 +2221,18 @@ function renderEnhanceTransferPageHtml(state: WorkshopPageState, save: PlayerSav
     state.transferTargetId && save.inventory.accessories?.[state.transferTargetId]
       ? save.inventory.accessories[state.transferTargetId]
       : null;
-  if (
-    targetItem &&
-    (!sourceItem ||
-      targetItem.instanceId === sourceItem.instanceId ||
-      targetItem.slotType !== sourceItem.slotType ||
-      (targetItem.enhanceLevel || 0) >= (sourceItem.enhanceLevel || 0))
-  ) {
+  const canTransferLevelAndEnchant = (src: AccessoryItem, tgt: AccessoryItem): boolean => {
+    const srcLv = src.enhanceLevel || 0;
+    const tgtLv = tgt.enhanceLevel || 0;
+    const srcHasEnchants = (src.enchants?.length || 0) > 0;
+    return (
+      tgt.instanceId !== src.instanceId &&
+      tgt.slotType === src.slotType &&
+      (tgtLv < srcLv || (tgtLv === srcLv && srcHasEnchants))
+    );
+  };
+
+  if (targetItem && (!sourceItem || !canTransferLevelAndEnchant(sourceItem, targetItem))) {
     targetItem = null;
     state.transferTargetId = null;
   }
@@ -2245,12 +2255,7 @@ function renderEnhanceTransferPageHtml(state: WorkshopPageState, save: PlayerSav
       });
   } else if (sourceItem) {
     leftItems = allItems
-      .filter(
-        (it) =>
-          it.instanceId !== sourceItem!.instanceId &&
-          it.slotType === sourceItem!.slotType &&
-          (it.enhanceLevel || 0) < (sourceItem!.enhanceLevel || 0)
-      )
+      .filter((it) => canTransferLevelAndEnchant(sourceItem!, it))
       .sort((a, b) => {
         if (rarityScore[b.rarity] !== rarityScore[a.rarity]) return rarityScore[b.rarity] - rarityScore[a.rarity];
         if ((b.enhanceLevel || 0) !== (a.enhanceLevel || 0)) return (b.enhanceLevel || 0) - (a.enhanceLevel || 0);
@@ -2336,9 +2341,9 @@ function renderEnhanceTransferPageHtml(state: WorkshopPageState, save: PlayerSav
             <button type="button" class="btn btn-xs btn-outline-warning" id="btn-transfer-unlock-source">🔓 ปลดล็อก</button>
           </div>
         ` : isSource && eCount > 0 ? `
-          <div class="wst-inline-warn is-wipe">⚠️ มนตราเดิม ${eCount} ช่อง จะถูกล้างเมื่อโอน</div>
+          <div class="wst-inline-note">✨ โอนย้ายมนตราทั้งหมด ${eCount} ช่อง ไปยังปลายทางด้วย</div>
         ` : !isSource ? `
-          <div class="wst-inline-note">✨ คงมนตราเดิมถาวร • ช่องมนตรา ${getMaxEnchantSlots(lvlBefore)} ➔ ${getMaxEnchantSlots(lvlAfter)}</div>
+          <div class="wst-inline-note">✨ รับมนตราจากต้นทาง ${sourceItem?.enchants?.length || 0} ช่อง • ช่องมนตรา ${getMaxEnchantSlots(lvlBefore)} ➔ ${getMaxEnchantSlots(lvlAfter)}</div>
         ` : `
           <div class="wst-inline-note is-muted">📦 คงอุปกรณ์ต้นทางไว้ในคลังที่ +0</div>
         `}
@@ -2350,22 +2355,23 @@ function renderEnhanceTransferPageHtml(state: WorkshopPageState, save: PlayerSav
   if (!sourceItem) {
     previewBodyHtml = `
       <div class="ws-transfer-guide-box">
-        <div class="wst-guide-title">✨ ขั้นตอนการโอนย้ายระดับตีบวก</div>
+        <div class="wst-guide-title">✨ ขั้นตอนการโอนย้ายตีบวก &amp; มนตรา</div>
         <ol class="wst-guide-steps">
           <li>เลือก <strong>อุปกรณ์ต้นทาง</strong> ที่ตีบวกแล้ว (<code>+1</code> ขึ้นไป) จากรายการด้านซ้าย</li>
-          <li>ระบบจะกรองแสดงเฉพาะ <strong>อุปกรณ์ชนิดเดียวกัน</strong> (เช่น กำไล ➔ กำไล) ที่ระดับต่ำกว่าให้เลือกเป็นปลายทาง</li>
-          <li>ใช้ <strong>หินสกัดพลังถ่ายโอน</strong> และเหรียญทอง เพื่อโอนระดับตีบวกเต็ม <strong>100%</strong></li>
+          <li>ระบบจะกรองแสดงเฉพาะ <strong>อุปกรณ์ชนิดเดียวกัน</strong> (เช่น กำไล ➔ กำไล) ที่สามารถรับพลังต่อได้</li>
+          <li>ใช้ <strong>หินสกัดพลังถ่ายโอน</strong> และเหรียญทอง เพื่อโอนทั้ง <strong>ระดับตีบวก 100% และมนตราทั้งหมด</strong></li>
         </ol>
       </div>
     `;
   } else if (!targetItem) {
     const slotLabel = formatSlotLabelThai(sourceItem.slotType);
+    const hasSrcEnchants = (sourceItem.enchants?.length || 0) > 0;
     previewBodyHtml = `
       <div class="ws-transfer-guide-box is-step2">
         <div class="wst-guide-title">📥 กรุณาเลือก${slotLabel}ปลายทางจากรายการด้านซ้าย</div>
         <p class="wst-guide-desc">
-          ระบบกรองเฉพาะ <strong>${slotLabel}</strong> ที่มีระดับตีบวกต่ำกว่า <strong>+${sourceItem.enhanceLevel}</strong> ให้เรียบร้อยแล้ว
-          ${leftItems.length === 0 ? `<br><span class="wst-no-target-hint">⚠️ ยังไม่มี${slotLabel}ชิ้นอื่นที่ระดับต่ำกว่า +${sourceItem.enhanceLevel} ในคลัง</span>` : ''}
+          ระบบกรองเฉพาะ <strong>${slotLabel}</strong> ที่มีระดับตีบวก${hasSrcEnchants ? 'ไม่เกิน' : 'ต่ำกว่า'} <strong>+${sourceItem.enhanceLevel}</strong> ให้เรียบร้อยแล้ว
+          ${leftItems.length === 0 ? `<br><span class="wst-no-target-hint">⚠️ ยังไม่มี${slotLabel}ชิ้นอื่นที่รับโอนย้ายได้ในคลัง</span>` : ''}
         </p>
       </div>
     `;
@@ -2375,13 +2381,14 @@ function renderEnhanceTransferPageHtml(state: WorkshopPageState, save: PlayerSav
       const beforeVal = Math.round(preview.targetStatsBefore[key] || 0);
       const afterVal = Math.round(preview.targetStatsAfter[key] || 0);
       const diff = afterVal - beforeVal;
-      if (diff > 0) {
+      if (diff !== 0) {
         const meta = STAT_LABEL_THAI_MAP[key];
         const sfx = meta.suffix || '';
+        const diffLabel = diff > 0 ? `+${diff}${sfx}` : `${diff}${sfx}`;
         statDiffChips.push(`
           <div class="ws-transfer-stat-chip">
             <span class="wtsc-lbl">${meta.label}</span>
-            <span class="wtsc-val">${beforeVal}${sfx} ➔ <strong>${afterVal}${sfx}</strong> <em>+${diff}${sfx}</em></span>
+            <span class="wtsc-val">${beforeVal}${sfx} ➔ <strong>${afterVal}${sfx}</strong> <em style="${diff < 0 ? 'color:#f87171;' : ''}">${diffLabel}</em></span>
           </div>
         `);
       }
@@ -2430,7 +2437,7 @@ function renderEnhanceTransferPageHtml(state: WorkshopPageState, save: PlayerSav
         ` : ''}
 
         <div class="ws-transfer-rules-note">
-          ✓ โอนระดับ 100% (เฉพาะชนิดเดียวกัน) • ต้นทางเก็บไว้ที่ +0 และล้างมนตรา • ปลายทางคงมนตราเดิมถาวร
+          ✓ โอนทั้งระดับตีบวก 100% และมนตราทั้งหมด (เฉพาะอุปกรณ์ชนิดเดียวกัน) • ต้นทางเก็บไว้ที่ +0
         </div>
 
         <button
@@ -2445,7 +2452,7 @@ function renderEnhanceTransferPageHtml(state: WorkshopPageState, save: PlayerSav
             ? '🔮 หินสกัดพลังถ่ายโอนไม่พอ (คลิกช่องหินเพื่อซื้อ)'
             : !enoughGold
             ? '🪙 เหรียญทองไม่พอ'
-            : `🔄 โอนย้ายระดับตีบวก (+${preview.sourceLevelBefore} ➔ ${targetItem.name})`
+            : `🔄 โอนย้ายตีบวก +${preview.sourceLevelBefore}${preview.transferredEnchantsCount > 0 ? ` + มนตรา ${preview.transferredEnchantsCount} ช่อง` : ''} ➔ ${targetItem.name}`
           }
         </button>
       </div>
@@ -2594,8 +2601,8 @@ export function renderWorkshopPageHtml(activeTab?: WorkshopTab): string {
     },
     transfer: {
       icon: '🔄',
-      title: 'โอนย้ายระดับตีบวก (Enhance Transfer)',
-      subtitle: 'โอนระดับตีบวก 100% ไปยังอุปกรณ์ชนิดเดียวกันด้วยหินสกัดพลังถ่ายโอน (ต้นทางเหลือ +0 และล้างมนตรา)',
+      title: 'โอนย้ายตีบวก & มนตรา (Enhance Transfer)',
+      subtitle: 'โอนระดับตีบวก 100% และมนตราทั้งหมดไปยังอุปกรณ์ชนิดเดียวกันด้วยหินสกัดพลังถ่ายโอน (ต้นทางเหลือ +0)',
     },
     enchant: {
       icon: '✨',
@@ -3602,14 +3609,31 @@ function bindWorkshopInteractiveEvents(
 
         if (state.transferPickMode === 'target' && state.transferSourceId) {
           const src = save.inventory.accessories?.[state.transferSourceId];
-          if (src && picked.slotType === src.slotType && picked.instanceId !== src.instanceId && (picked.enhanceLevel || 0) < (src.enhanceLevel || 0)) {
+          const srcLv = src?.enhanceLevel || 0;
+          const pickedLv = picked.enhanceLevel || 0;
+          const srcHasEnchants = (src?.enchants?.length || 0) > 0;
+          if (
+            src &&
+            picked.slotType === src.slotType &&
+            picked.instanceId !== src.instanceId &&
+            (pickedLv < srcLv || (pickedLv === srcLv && srcHasEnchants))
+          ) {
             state.transferTargetId = id;
           }
         } else {
           state.transferSourceId = id;
-          // หากปลายทางเดิมคนละชนิดหรือระดับสูงกว่า/เท่ากับต้นทางใหม่ ให้ล้างปลายทางออกแล้วพาไปเลือกปลายทางทันที
+          // หากปลายทางเดิมคนละชนิดหรือรับโอนย้ายไม่ได้ ให้ล้างปลายทางออกแล้วพาไปเลือกปลายทางทันที
           const curTarget = state.transferTargetId ? save.inventory.accessories?.[state.transferTargetId] : null;
-          if (!curTarget || curTarget.instanceId === id || curTarget.slotType !== picked.slotType || (curTarget.enhanceLevel || 0) >= (picked.enhanceLevel || 0)) {
+          const pickedLv = picked.enhanceLevel || 0;
+          const pickedHasEnchants = (picked.enchants?.length || 0) > 0;
+          const curTargetLv = curTarget?.enhanceLevel || 0;
+          if (
+            !curTarget ||
+            curTarget.instanceId === id ||
+            curTarget.slotType !== picked.slotType ||
+            curTargetLv > pickedLv ||
+            (curTargetLv === pickedLv && !pickedHasEnchants)
+          ) {
             state.transferTargetId = null;
           }
           state.transferPickMode = 'target';

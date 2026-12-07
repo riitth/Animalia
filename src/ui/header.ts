@@ -642,7 +642,7 @@ function buildSidebarNavGroups(): SidebarNavGroup[] {
           id: 'workshop_transfer',
           icon: '🔄',
           label: 'โอนย้ายตีบวก',
-          title: 'โอนย้ายระดับตีบวก 100% ไปยังอุปกรณ์ชนิดเดียวกันด้วยหินสกัดพลังถ่ายโอน',
+          title: 'โอนย้ายระดับตีบวกและมนตราทั้งหมด 100% ไปยังอุปกรณ์ชนิดเดียวกันด้วยหินสกัดพลังถ่ายโอน',
           badge: `🔮 ${inv.enhanceTransferStones || 0}`,
           isSubmenu: true,
         },

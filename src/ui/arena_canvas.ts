@@ -227,6 +227,7 @@ export interface BeamWaveData {
 
 export type SpecialImpactStyle =
   | 'fang_bite'
+  | 'hydra_nine_bite'
   | 'triple_claw'
   | 'shadow_clone'
   | 'golden_bell'
@@ -244,6 +245,7 @@ export type SpecialImpactStyle =
   | 'spiked_shield_ram'
   | 'iron_body_forge'
   | 'fortress_bastion_wall'
+  | 'xuanwu_earth_wall'
   | 'divine_healing_palm'
   | 'lotus_rebirth_bloom'
   | 'jade_elixir_rain'
@@ -291,6 +293,7 @@ export type SpecialImpactStyle =
 
 export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'fang_bite',
+  'hydra_nine_bite',
   'triple_claw',
   'shadow_clone',
   'golden_bell',
@@ -308,6 +311,7 @@ export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'spiked_shield_ram',
   'iron_body_forge',
   'fortress_bastion_wall',
+  'xuanwu_earth_wall',
   'divine_healing_palm',
   'lotus_rebirth_bloom',
   'jade_elixir_rain',
@@ -2603,6 +2607,118 @@ export class ArenaCanvasController {
         }
         break;
       }
+      case 'hydra_nine_bite': {
+        // ไฮดราพฤกษาเก้าเศียร: รอยเขี้ยวกัดขย้ำ 9 แผลต่อเนื่องกระจายทั่วร่างเป้าหมาย พร้อมรอยเขี้ยวเรืองแสงและละอองพิษพฤกษา
+        const biteSlots: ReadonlyArray<{ ox: number; oy: number; rot: number }> = [
+          { ox: -0.58, oy: -0.52, rot: -0.32 },
+          { ox: 0.56, oy: -0.46, rot: 0.28 },
+          { ox: 0.0, oy: -0.62, rot: 0.05 },
+          { ox: -0.64, oy: 0.04, rot: -0.18 },
+          { ox: 0.62, oy: 0.08, rot: 0.22 },
+          { ox: -0.44, oy: 0.54, rot: 0.34 },
+          { ox: 0.46, oy: 0.5, rot: -0.3 },
+          { ox: 0.02, oy: 0.46, rot: 0.12 },
+          { ox: 0.0, oy: -0.02, rot: -0.08 }, // แผลที่ 9 กลางลำตัว (เศียรหลักปิดฉาก)
+        ];
+        const spreadX = Math.max(46, se.width * 0.58);
+        const spreadY = Math.max(46, se.height * 0.52);
+
+        for (let i = 0; i < biteSlots.length; i++) {
+          const slot = biteSlots[i];
+          const startP = i * 0.072; // 9 แผลไล่งับต่อเนื่องตั้งแต่ 0.00 -> 0.58
+          if (progress < startP) continue;
+          const localP = Math.min(1, (progress - startP) / (1 - startP));
+          const isFinalHead = i === 8;
+          const biteRadius = isFinalHead ? 22 : 15;
+          const bx = se.x + slot.ox * spreadX;
+          const by = se.y + slot.oy * spreadY;
+          const localFade = localP < 0.72 ? 1 : Math.max(0, 1 - (localP - 0.72) / 0.28);
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(slot.rot);
+
+          // 1) จังหวะเขี้ยวบน-ล่างงับลงมา (ช่วงแรกของแต่ละแผล)
+          if (localP < 0.42) {
+            const snapT = Math.min(1, localP / 0.18);
+            const jawGap = Math.max(1.5, (1 - snapT) * biteRadius * 1.15);
+            ctx.globalAlpha = Math.min(1, (1 - localP / 0.42) * 1.35);
+            for (const sign of [-1, 1]) {
+              ctx.fillStyle = sign < 0 ? se.secondaryColor : se.color;
+              ctx.strokeStyle = se.coreColor;
+              ctx.lineWidth = isFinalHead ? 2 : 1.5;
+              const fangOffsets = isFinalHead
+                ? [-biteRadius * 0.65, -biteRadius * 0.22, biteRadius * 0.22, biteRadius * 0.65]
+                : [-biteRadius * 0.55, 0, biteRadius * 0.55];
+              for (const fx of fangOffsets) {
+                const baseY = sign * (jawGap + 3);
+                const tipY = sign * (jawGap - (Math.abs(fx) > biteRadius * 0.4 ? biteRadius * 0.75 : biteRadius * 0.52));
+                const halfW = isFinalHead ? 4.5 : 3.4;
+                ctx.beginPath();
+                ctx.moveTo(fx - halfW, baseY);
+                ctx.lineTo(fx, tipY);
+                ctx.lineTo(fx + halfW, baseY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+              }
+            }
+          }
+
+          // 2) รอยแผลกัดเรืองแสง 2 โค้งบน-ล่าง + รูเขี้ยวเจาะ (ค้างให้เห็นชัดครบทั้ง 9 แผล)
+          ctx.globalAlpha = localFade * (isFinalHead ? 0.96 : 0.88);
+          ctx.strokeStyle = isFinalHead ? '#4ade80' : se.color;
+          ctx.lineWidth = isFinalHead ? 3.2 : 2.3;
+          for (const sign of [-1, 1]) {
+            ctx.beginPath();
+            ctx.arc(0, sign * (biteRadius * 0.42), biteRadius * 0.72, sign < 0 ? 0.22 * Math.PI : 1.22 * Math.PI, sign < 0 ? 0.78 * Math.PI : 1.78 * Math.PI);
+            ctx.stroke();
+          }
+
+          // รอยเจาะเขี้ยว (Puncture marks) สีแดงอมเขียวมรกต
+          const punctures = isFinalHead
+            ? [
+                [-biteRadius * 0.56, -biteRadius * 0.28],
+                [-biteRadius * 0.2, -biteRadius * 0.36],
+                [biteRadius * 0.2, -biteRadius * 0.36],
+                [biteRadius * 0.56, -biteRadius * 0.28],
+                [-biteRadius * 0.52, biteRadius * 0.28],
+                [0, biteRadius * 0.36],
+                [biteRadius * 0.52, biteRadius * 0.28],
+              ]
+            : [
+                [-biteRadius * 0.48, -biteRadius * 0.26],
+                [0, -biteRadius * 0.34],
+                [biteRadius * 0.48, -biteRadius * 0.26],
+                [-biteRadius * 0.44, biteRadius * 0.26],
+                [biteRadius * 0.44, biteRadius * 0.26],
+              ];
+          for (const [px, py] of punctures) {
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(px, py, isFinalHead ? 3.1 : 2.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = se.coreColor;
+            ctx.beginPath();
+            ctx.arc(px, py, isFinalHead ? 1.4 : 1.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 3) วงคลื่นกระแทกและละอองพิษพฤกษาแตกกระจายตอนงับโดน
+          if (localP < 0.35) {
+            const burstT = localP / 0.35;
+            ctx.globalAlpha = (1 - burstT) * 0.8;
+            ctx.strokeStyle = se.secondaryColor;
+            ctx.lineWidth = isFinalHead ? 2.6 : 1.8;
+            ctx.beginPath();
+            ctx.arc(0, 0, biteRadius * (0.45 + burstT * 0.95), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+        break;
+      }
       case 'triple_claw': {
         // รอยกรงเล็บ 3 เส้นเฉียงขนานกัน
         const reveal = Math.min(1, progress * 2.8);
@@ -3171,6 +3287,168 @@ export class ArenaCanvasController {
           ctx.fill();
           ctx.stroke();
         }
+        break;
+      }
+      case 'xuanwu_earth_wall': {
+        // 🐢🪨 กำแพงปฐพีดึกดำบรรพ์เสวียนอู่: กำแพงศิลาขนาดมหึมา 5 แท่งผสานลายกระดองเต่า พุ่งแทงทะลุพื้นดินขึ้นมาอย่างทรงพลัง
+        const thrustRaw = Math.min(1, progress * 3.1);
+        const rise = 1 - Math.pow(1 - thrustRaw, 3); // พุ่งแทงขึ้นจากพื้นอย่างเร็วแล้วล็อกนิ่งแข็งแกร่ง
+        const baseY = se.y + span * 0.58;
+        const wallScale = Math.max(1.15, se.width / 82);
+
+        // 1) รอยแยกพื้นดิน + แสงอำพันพุ่งขึ้นจากใต้ฐาน
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.9;
+        const crackGrad = ctx.createRadialGradient(se.x, baseY, 4, se.x, baseY, span * 1.15);
+        crackGrad.addColorStop(0, '#fde68a');
+        crackGrad.addColorStop(0.45, 'rgba(217, 119, 6, 0.72)');
+        crackGrad.addColorStop(1, 'rgba(28, 25, 23, 0)');
+        ctx.fillStyle = crackGrad;
+        ctx.beginPath();
+        ctx.ellipse(se.x, baseY, span * 1.15, span * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // เส้นรอยแยกแผ่นดินแผ่ซ้าย-ขวา
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        for (const dir of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(se.x, baseY);
+          ctx.lineTo(se.x + dir * span * 0.45, baseY + 5);
+          ctx.lineTo(se.x + dir * span * 0.85, baseY - 3);
+          ctx.lineTo(se.x + dir * span * 1.18, baseY + 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2) แท่งกำแพงศิลาขนาดมหึมา 5 ชั้น (กลางสูงใหญ่สุด + ขนาบข้างลดหลั่นทรงป้อมปราการปลายแหลมพุ่งแทง)
+        const slabs: ReadonlyArray<{ ox: number; w: number; h: number; tilt: number; delay: number; isCenter?: boolean }> = [
+          { ox: -0.82, w: 0.42, h: 1.02, tilt: -0.14, delay: 0.08 },
+          { ox: 0.82, w: 0.42, h: 1.02, tilt: 0.14, delay: 0.08 },
+          { ox: -0.44, w: 0.52, h: 1.38, tilt: -0.06, delay: 0.04 },
+          { ox: 0.44, w: 0.52, h: 1.38, tilt: 0.06, delay: 0.04 },
+          { ox: 0.0, w: 0.68, h: 1.72, tilt: 0, delay: 0.0, isCenter: true },
+        ];
+
+        ctx.save();
+        // ตัดคลิปใต้เส้นฐานเพื่อให้ดูเหมือนกำแพงพุ่งทะลุขึ้นมาจากใต้พื้นดินจริง
+        ctx.beginPath();
+        ctx.rect(se.x - span * 1.8, baseY - span * 2.5, span * 3.6, span * 2.56);
+        ctx.clip();
+
+        for (const slab of slabs) {
+          const localP = Math.max(0, Math.min(1, (progress - slab.delay) * 3.3));
+          const localRise = 1 - Math.pow(1 - localP, 3);
+          if (localRise <= 0.01) continue;
+
+          const sx = se.x + slab.ox * span * wallScale * 0.92;
+          const sw = slab.w * span * wallScale;
+          const sh = slab.h * span * wallScale;
+          const topY = baseY - sh * localRise;
+
+          ctx.save();
+          ctx.translate(sx, baseY);
+          ctx.rotate(slab.tilt);
+          ctx.globalAlpha = envelope * 0.97;
+
+          // เงาหินด้านหลัง + ตัวกำแพงศิลาหนาแข็งแกร่ง
+          const bodyGrad = ctx.createLinearGradient(-sw / 2, topY - baseY, sw / 2, 0);
+          bodyGrad.addColorStop(0, slab.isCenter ? '#57534e' : '#44403c');
+          bodyGrad.addColorStop(0.5, slab.isCenter ? '#3f3a36' : '#292524');
+          bodyGrad.addColorStop(1, '#1c1917');
+          ctx.fillStyle = bodyGrad;
+          ctx.strokeStyle = slab.isCenter ? '#fde68a' : '#d97706';
+          ctx.lineWidth = slab.isCenter ? 3.2 : 2.3;
+
+          ctx.beginPath();
+          ctx.moveTo(-sw * 0.54, 4);
+          ctx.lineTo(-sw * 0.48, topY - baseY + sh * 0.24);
+          ctx.lineTo(-sw * 0.16, topY - baseY + sh * 0.06);
+          ctx.lineTo(0, topY - baseY); // ยอดศิลาปลายแหลมพุ่งแทงขึ้นฟ้า
+          ctx.lineTo(sw * 0.16, topY - baseY + sh * 0.06);
+          ctx.lineTo(sw * 0.48, topY - baseY + sh * 0.24);
+          ctx.lineTo(sw * 0.54, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // สันเหลี่ยมแสงด้านซ้ายให้ดูเป็นศิลา 3 มิติหนาทึบ
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.18)';
+          ctx.beginPath();
+          ctx.moveTo(-sw * 0.48, topY - baseY + sh * 0.24);
+          ctx.lineTo(0, topY - baseY);
+          ctx.lineTo(-sw * 0.06, 2);
+          ctx.lineTo(-sw * 0.5, 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // ลายอักขระกระดองเต่าหกเหลี่ยมสีทองเรืองแสงบนแผ่นกำแพงกลาง
+          if (slab.isCenter && localRise > 0.45) {
+            const hexY = (topY - baseY) * 0.48;
+            const hexR = sw * 0.28;
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const ang = (Math.PI / 3) * k - Math.PI / 6;
+              const hx = Math.cos(ang) * hexR;
+              const hy = hexY + Math.sin(ang) * hexR;
+              if (k === 0) ctx.moveTo(hx, hy);
+              else ctx.lineTo(hx, hy);
+            }
+            ctx.closePath();
+            ctx.stroke();
+
+            // เส้นรอยร้าวพลังปฐพีวิ่งเชื่อมจากฐานขึ้นสู่ยอด
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(0, hexY + hexR);
+            ctx.lineTo(0, -4);
+            ctx.moveTo(0, hexY - hexR);
+            ctx.lineTo(0, topY - baseY + sh * 0.14);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // 3) เศษหินและกลุ่มควันดินระเบิดพุ่งกระจายจากฐานขณะกำแพงแทงขึ้น
+        ctx.save();
+        const debrisP = Math.min(1, progress * 1.45);
+        for (let i = 0; i < 8; i++) {
+          const angle = -Math.PI * (0.12 + (i / 7) * 0.76);
+          const dist = span * (0.35 + (i % 3) * 0.22) * debrisP;
+          const dx = se.x + Math.cos(angle) * dist * 1.25;
+          const dy = baseY + Math.sin(angle) * dist * 1.1 + debrisP * debrisP * 26;
+          const sz = (4 + (i % 3) * 2.5) * (1 - debrisP * 0.45);
+          ctx.globalAlpha = envelope * (1 - debrisP * 0.7) * 0.92;
+          ctx.fillStyle = i % 2 === 0 ? '#78716c' : '#d97706';
+          ctx.save();
+          ctx.translate(dx, dy);
+          ctx.rotate(debrisP * 4 + i);
+          ctx.fillRect(-sz / 2, -sz / 2, sz, sz * 0.85);
+          ctx.restore();
+        }
+
+        // กลุ่มฝุ่นปฐพีฟุ้งที่ฐานกำแพง
+        if (rise > 0.15) {
+          ctx.globalAlpha = envelope * 0.45 * (1 - progress * 0.5);
+          ctx.fillStyle = '#d6d3d1';
+          for (const ox of [-0.75, -0.32, 0.32, 0.75]) {
+            ctx.beginPath();
+            ctx.arc(
+              se.x + ox * span * (0.85 + progress * 0.3),
+              baseY - 4 - progress * 10,
+              span * (0.18 + progress * 0.14),
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+          }
+        }
+        ctx.restore();
         break;
       }
       case 'divine_healing_palm': {

@@ -112,11 +112,10 @@ export const SS_SIGNATURE_VFX_MAP: Record<string, SignatureVfxProfile> = {
     cutInTagline: 'พญาไฮดราเก้าเศียรแห่งพงไพร',
     domainStyle: 'wild_roar',
     phases: [
-      { kind: 'domain_burst', delayMs: 0, domainStyle: 'wild_roar', intensity: 1.5 },
+      { kind: 'domain_burst', delayMs: 0, domainStyle: 'wild_roar', intensity: 1.55 },
       { kind: 'rune_sigil', delayMs: 70, on: 'targets', scale: 1.45 },
       { kind: 'beam_wave', delayMs: 160, waveKind: 'vine_snare', width: 36 },
-      { kind: 'special_impact', delayMs: 290, style: 'fang_bite', on: 'targets' },
-      { kind: 'heavy_crush', delayMs: 380 },
+      { kind: 'heavy_crush', delayMs: 720 },
     ],
   },
   king_basilisk: {
@@ -192,11 +191,11 @@ export const SS_SIGNATURE_VFX_MAP: Record<string, SignatureVfxProfile> = {
     cutInTagline: 'เทพเต่าดำอสรพิษผู้พิทักษ์ปฐพี',
     domainStyle: 'fortress_quake',
     phases: [
-      { kind: 'domain_burst', delayMs: 0, domainStyle: 'fortress_quake', intensity: 1.5 },
-      { kind: 'rune_sigil', delayMs: 70, on: 'caster', scale: 1.5 },
-      { kind: 'special_impact', delayMs: 160, style: 'shield_bash', on: 'caster' },
-      { kind: 'beam_wave', delayMs: 250, waveKind: 'quake_fissure', width: 36 },
-      { kind: 'buff_wave', delayMs: 330, fxType: 'shield' },
+      { kind: 'domain_burst', delayMs: 0, domainStyle: 'fortress_quake', intensity: 1.55 },
+      { kind: 'rune_sigil', delayMs: 60, on: 'caster', scale: 1.5 },
+      { kind: 'special_impact', delayMs: 130, style: 'xuanwu_earth_wall', on: 'caster' },
+      { kind: 'beam_wave', delayMs: 240, waveKind: 'quake_fissure', width: 40 },
+      { kind: 'buff_wave', delayMs: 360, fxType: 'shield' },
     ],
   },
   naga: {

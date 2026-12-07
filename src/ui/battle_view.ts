@@ -4851,7 +4851,9 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
 };
 
 const SIGNATURE_KEYWORD_PROFILES: Array<[RegExp, Partial<ActionVfxProfile>]> = [
-  [/ระบำ|เพลงเคียว|พริบตา|เก้าเศียร|รุมทึ้ง|สามคม|ฟัน 3/, { archetype: 'multi_strike', hitCount: 3, specialImpact: 'triple_claw' }],
+  [/เก้าเศียร/, { archetype: 'multi_strike', hitCount: 9, specialImpact: 'hydra_nine_bite', colorOverride: { primary: '#16a34a', secondary: '#86efac', glow: '#f0fdf4' } }],
+  [/กำแพงปฐพี/, { archetype: 'heavy_impact', beamKind: 'quake_fissure', renderBeamKind: 'quake_fissure', specialImpact: 'xuanwu_earth_wall', colorOverride: { primary: '#d97706', secondary: '#fde68a', glow: '#fffbeb' } }],
+  [/ระบำ|เพลงเคียว|พริบตา|รุมทึ้ง|สามคม|ฟัน 3/, { archetype: 'multi_strike', hitCount: 3, specialImpact: 'triple_claw' }],
   [/เขี้ยว|ขย้ำ/, { archetype: 'melee_rush', specialImpact: 'fang_bite' }],
   [/ลำแสง|มหาทัณฑ์|แสงสุริยัน|รำแพน/, { archetype: 'beam_wave', beamKind: 'beam', renderBeamKind: 'holy_judgement' }],
   [/สายฟ้า|อัสนี|ฟ้าผ่า|อสุนี/, { archetype: 'beam_wave', beamKind: 'lightning' }],
@@ -6026,6 +6028,17 @@ export function computeCombatNumberMotion(
 
   if (options.totalHits && options.totalHits > 1 && options.hitIndex !== undefined) {
     const idx = Math.max(0, options.hitIndex);
+    if (options.totalHits >= 5) {
+      // กระจายตัวเลขดาเมจแบบ 3 คอลัมน์ × หลายแถว (เช่น ไฮดราเก้าเศียร 9 ฮิต) ให้อ่านง่ายทุกตัวไม่ลอยหลุดขอบบน
+      const colOffsets = [-34, 34, 0];
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      return {
+        popX: options.offsetX ?? colOffsets[col] + (row % 2 === 0 ? -4 : 4) * outDir,
+        popY: options.offsetY ?? 18 - row * 26 - (col === 2 ? 6 : 0),
+        arcX: outDir * (10 + col * 6),
+      };
+    }
     const zigzag = idx % 2 === 0 ? -18 : 18;
     return {
       popX: options.offsetX ?? zigzag + idx * 6 * outDir,

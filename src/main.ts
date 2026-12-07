@@ -4848,6 +4848,8 @@ async function animateTurnEvent(ev: TurnEvent) {
       } else if (vfxProfile.archetype === 'multi_strike' && !ev.isMiss && ev.damage > 0) {
         await delay((vfxProfile.isBasic ? 90 : 115) / speedDiv);
         const totalHits = Math.max(2, vfxProfile.hitCount || 3);
+        const isNineBite = vfxProfile.specialImpact === 'hydra_nine_bite';
+        const hitGapMs = isNineBite ? 68 : 95;
         const angles = [-34, 34, 0, -24];
         let remainingDmg = ev.damage;
 
@@ -4855,7 +4857,12 @@ async function animateTurnEvent(ev: TurnEvent) {
           arenaCanvas.spawnSpecialImpact(attBox, defBox, {
             style: vfxProfile.specialImpact,
             element: actionElem,
-            durationMs: (vfxProfile.isBasic ? 270 : 380) / speedDiv,
+            durationMs:
+              (isNineBite
+                ? Math.max(860, totalHits * 95)
+                : vfxProfile.isBasic
+                ? 270
+                : 380) / speedDiv,
             colorOverride: vfxProfile.colorOverride,
           });
         }
@@ -4884,14 +4891,16 @@ async function animateTurnEvent(ev: TurnEvent) {
                 colorOverride: vfxProfile.colorOverride,
               });
             }
-            arenaCanvas.spawnSlashBurst(attBox, defBox, {
-              isCrit: isFinal && (ev.isCrit || ev.actionType === 'signature'),
-              isSpecial: isSpecialAction,
-              element: actionElem,
-              angleDeg: angles[hitIdx % angles.length],
-              scale: isFinal ? 1.15 : 0.85,
-              colorOverride: vfxProfile.colorOverride,
-            });
+            if (!isNineBite) {
+              arenaCanvas.spawnSlashBurst(attBox, defBox, {
+                isCrit: isFinal && (ev.isCrit || ev.actionType === 'signature'),
+                isSpecial: isSpecialAction,
+                element: actionElem,
+                angleDeg: angles[hitIdx % angles.length],
+                scale: isFinal ? 1.15 : 0.85,
+                colorOverride: vfxProfile.colorOverride,
+              });
+            }
           }
 
           if (isFinal) {
@@ -4914,9 +4923,9 @@ async function animateTurnEvent(ev: TurnEvent) {
               );
             }
           } else {
-            audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: 0.72 });
+            audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: isNineBite ? 0.62 : 0.72 });
             if (defBox) {
-              triggerHitImpactSpark(defBox, 'normal', 220 / speedDiv, actionElem);
+              triggerHitImpactSpark(defBox, 'normal', (isNineBite ? 160 : 220) / speedDiv, actionElem);
             }
             spawnFloatingCombatNumber(defBox, {
               side: defSide,
@@ -4927,7 +4936,7 @@ async function animateTurnEvent(ev: TurnEvent) {
               hitIndex: hitIdx,
               totalHits,
             });
-            await delay(95 / speedDiv);
+            await delay(hitGapMs / speedDiv);
           }
         }
       } else {
@@ -4956,10 +4965,16 @@ async function animateTurnEvent(ev: TurnEvent) {
                 arenaCanvas.spawnHeavyCrush(box, actionElem, vfxProfile.colorOverride);
               }
               if (vfxProfile.specialImpact) {
+                const impactDurMs =
+                  vfxProfile.specialImpact === 'xuanwu_earth_wall'
+                    ? 640
+                    : vfxProfile.isBasic
+                    ? 270
+                    : 380;
                 arenaCanvas.spawnSpecialImpact(attBox, box, {
                   style: vfxProfile.specialImpact,
                   element: actionElem,
-                  durationMs: (vfxProfile.isBasic ? 270 : 380) / speedDiv,
+                  durationMs: impactDurMs / speedDiv,
                   colorOverride: vfxProfile.colorOverride,
                 });
               }

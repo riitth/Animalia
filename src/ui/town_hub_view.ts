@@ -306,8 +306,8 @@ function buildSubmenuItems(group: TownSubmenuGroup): { title: string; subtitle: 
       {
         tab: 'workshop_transfer',
         icon: '🔄',
-        label: 'โอนย้ายระดับตีบวก (100%)',
-        desc: 'ถ่ายโอนระดับตีบวกระหว่างอุปกรณ์ชนิดเดียวกันด้วยหินสกัดพลังถ่ายโอน',
+        label: 'โอนย้ายตีบวก & มนตรา (100%)',
+        desc: 'ถ่ายโอนระดับตีบวกและมนตราทั้งหมดระหว่างอุปกรณ์ชนิดเดียวกันด้วยหินสกัดพลังถ่ายโอน',
         badge: `🔮 ${inv.enhanceTransferStones || 0}`,
       },
       {

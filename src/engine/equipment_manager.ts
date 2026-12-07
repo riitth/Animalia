@@ -2618,6 +2618,8 @@ export interface EnhanceTransferPreview {
   sourceLevelBefore: number;
   sourceLevelAfter: number;
   sourceClearedEnchantsCount: number;
+  transferredEnchantsCount: number;
+  replacedTargetEnchantsCount: number;
   targetLevelBefore: number;
   targetLevelAfter: number;
   targetStatsBefore: AccessoryStats;
@@ -2631,6 +2633,8 @@ export interface EnhanceTransferResult {
   success: boolean;
   error?: string;
   transferredLevel: number;
+  transferredEnchants: number;
+  replacedTargetEnchants: number;
   sourcePreviousLevel: number;
   targetPreviousLevel: number;
   clearedSourceEnchants: number;
@@ -2675,7 +2679,7 @@ export function getEnhanceTransferCost(
 }
 
 /**
- * ตรวจสอบเงื่อนไขและคำนวณพรีวิวสเตตัสก่อน–หลังการโอนย้ายระดับตีบวก 100%
+ * ตรวจสอบเงื่อนไขและคำนวณพรีวิวสเตตัสก่อน–หลังการโอนย้ายทั้งหมด (ระดับตีบวก 100% + มนตราทั้งหมด)
  */
 export function getEnhanceTransferPreview(
   source: AccessoryItem,
@@ -2683,8 +2687,14 @@ export function getEnhanceTransferPreview(
 ): EnhanceTransferPreview {
   const srcLv = Math.max(0, Math.floor(source.enhanceLevel || 0));
   const tgtLv = Math.max(0, Math.floor(target.enhanceLevel || 0));
+  const srcEnchants = Array.isArray(source.enchants) ? source.enchants.map((e) => ({ ...e })) : [];
+  const tgtEnchantsCount = Array.isArray(target.enchants) ? target.enchants.length : 0;
   const targetStatsBefore = getAccessoryTotalStats(target);
-  const simulatedTarget: AccessoryItem = { ...target, enhanceLevel: Math.max(srcLv, tgtLv) };
+  const simulatedTarget: AccessoryItem = {
+    ...target,
+    enhanceLevel: Math.max(srcLv, tgtLv),
+    enchants: srcEnchants,
+  };
   const targetStatsAfter = getAccessoryTotalStats(simulatedTarget);
   const cost = getEnhanceTransferCost(srcLv, target.rarity);
 
@@ -2703,9 +2713,12 @@ export function getEnhanceTransferPreview(
   } else if (srcLv <= 0) {
     canTransfer = false;
     reason = 'อุปกรณ์ต้นทางต้องมีระดับตีบวกอย่างน้อย +1 ขึ้นไป';
-  } else if (srcLv <= tgtLv) {
+  } else if (srcLv < tgtLv || (srcLv === tgtLv && srcEnchants.length === 0)) {
     canTransfer = false;
-    reason = `ระดับตีบวกต้นทาง (+${srcLv}) ต้องสูงกว่าปลายทาง (+${tgtLv})`;
+    reason =
+      srcLv === tgtLv
+        ? `อุปกรณ์ต้นทาง (+${srcLv}) ต้องมีระดับสูงกว่าปลายทาง หรือมีมนตราให้โอนย้าย`
+        : `ระดับตีบวกต้นทาง (+${srcLv}) ต้องไม่ต่ำกว่าปลายทาง (+${tgtLv})`;
   }
 
   return {
@@ -2713,7 +2726,9 @@ export function getEnhanceTransferPreview(
     reason,
     sourceLevelBefore: srcLv,
     sourceLevelAfter: 0,
-    sourceClearedEnchantsCount: source.enchants?.length || 0,
+    sourceClearedEnchantsCount: 0,
+    transferredEnchantsCount: canTransfer ? srcEnchants.length : 0,
+    replacedTargetEnchantsCount: canTransfer ? tgtEnchantsCount : 0,
     targetLevelBefore: tgtLv,
     targetLevelAfter: canTransfer ? srcLv : tgtLv,
     targetStatsBefore,
@@ -2725,9 +2740,9 @@ export function getEnhanceTransferPreview(
 }
 
 /**
- * ดำเนินการโอนย้ายระดับตีบวก 100% จากอุปกรณ์ต้นทางไปยังปลายทางชนิดเดียวกัน
- * - ต้นทาง: ยังคงอยู่ แต่ระดับตีบวกรีเซ็ตเป็น +0, รีเซ็ต Pity และล้างมนตราทั้งหมดทิ้งทันที
- * - ปลายทาง: ได้รับระดับตีบวก 100% เต็มระดับ และคงมนตราเดิมของตัวเองไว้ถาวร
+ * ดำเนินการโอนย้ายทั้งหมด (ระดับตีบวก 100% + มนตราทั้งหมด) จากอุปกรณ์ต้นทางไปยังปลายทางชนิดเดียวกัน
+ * - ต้นทาง: ยังคงอยู่ แต่ระดับตีบวกรีเซ็ตเป็น +0, รีเซ็ต Pity และย้ายมนตราออกไปทั้งหมด
+ * - ปลายทาง: ได้รับระดับตีบวก 100% และมนตราทั้งหมดจากต้นทางแทนที่ของเดิม
  */
 export function transferAccessoryEnhance(
   sourceInstanceId: string,
@@ -2741,6 +2756,8 @@ export function transferAccessoryEnhance(
       success: false,
       error: 'ไม่พบอุปกรณ์ต้นทางหรือปลายทางในคลัง',
       transferredLevel: 0,
+      transferredEnchants: 0,
+      replacedTargetEnchants: 0,
       sourcePreviousLevel: 0,
       targetPreviousLevel: 0,
       clearedSourceEnchants: 0,
@@ -2752,8 +2769,10 @@ export function transferAccessoryEnhance(
   if (!preview.canTransfer) {
     return {
       success: false,
-      error: preview.reason || 'ไม่สามารถโอนย้ายระดับตีบวกได้',
+      error: preview.reason || 'ไม่สามารถโอนย้ายระดับตีบวกและมนตราได้',
       transferredLevel: 0,
+      transferredEnchants: 0,
+      replacedTargetEnchants: 0,
       sourcePreviousLevel: preview.sourceLevelBefore,
       targetPreviousLevel: preview.targetLevelBefore,
       clearedSourceEnchants: 0,
@@ -2769,6 +2788,8 @@ export function transferAccessoryEnhance(
       success: false,
       error: err,
       transferredLevel: 0,
+      transferredEnchants: 0,
+      replacedTargetEnchants: 0,
       sourcePreviousLevel: preview.sourceLevelBefore,
       targetPreviousLevel: preview.targetLevelBefore,
       clearedSourceEnchants: 0,
@@ -2783,6 +2804,8 @@ export function transferAccessoryEnhance(
       success: false,
       error: err,
       transferredLevel: 0,
+      transferredEnchants: 0,
+      replacedTargetEnchants: 0,
       sourcePreviousLevel: preview.sourceLevelBefore,
       targetPreviousLevel: preview.targetLevelBefore,
       clearedSourceEnchants: 0,
@@ -2791,15 +2814,17 @@ export function transferAccessoryEnhance(
     };
   }
 
-  // หักทรัพยากรและโอนย้ายระดับตีบวก 100%
+  // หักทรัพยากรและโอนย้ายระดับตีบวก 100% + มนตราทั้งหมด
   inv.enhanceTransferStones = stonesOwned - preview.cost.transferStones;
   inv.gold -= preview.cost.goldCost;
 
-  const clearedEnchants = source.enchants?.length || 0;
+  const movedEnchants = Array.isArray(source.enchants) ? source.enchants.map((e) => ({ ...e })) : [];
+  const replacedTargetEnchants = Array.isArray(target.enchants) ? target.enchants.length : 0;
   const transferredLevel = preview.sourceLevelBefore;
 
   target.enhanceLevel = transferredLevel;
   target.pityBonusRate = 0;
+  target.enchants = movedEnchants;
 
   source.enhanceLevel = 0;
   source.pityBonusRate = 0;
@@ -2808,11 +2833,13 @@ export function transferAccessoryEnhance(
   return {
     success: true,
     transferredLevel,
+    transferredEnchants: movedEnchants.length,
+    replacedTargetEnchants,
     sourcePreviousLevel: preview.sourceLevelBefore,
     targetPreviousLevel: preview.targetLevelBefore,
-    clearedSourceEnchants: clearedEnchants,
+    clearedSourceEnchants: 0,
     cost: preview.cost,
-    message: `🔄 โอนย้ายระดับตีบวก +${transferredLevel} สำเร็จ! ${target.name} เลื่อนเป็น +${transferredLevel} (${source.name} รีเซ็ตเป็น +0${clearedEnchants > 0 ? ` และล้างมนตรา ${clearedEnchants} ช่อง` : ''})`,
+    message: `🔄 โอนย้ายตีบวก +${transferredLevel}${movedEnchants.length > 0 ? ` และมนตรา ${movedEnchants.length} ช่อง` : ''} สำเร็จ! ${target.name} รับพลังครบ 100% (${source.name} รีเซ็ตเป็น +0)`,
   };
 }
 
