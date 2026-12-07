@@ -4819,8 +4819,13 @@ export class BattleSession {
         att.gauge -= 100;
         attTeam.queuedSignature = false;
         att.sigUsedCount++;
-        const customSigChance = (att.signatureEffect as { chance?: number } | undefined)?.chance;
-        this.performHit(attTeam, defTeam, 'signature', att.signatureName, sigDmgMult, att.element, {
+        const sigEffMeta = att.signatureEffect as { chance?: number; target?: string; count?: number } | undefined;
+        const customSigChance = sigEffMeta?.chance;
+        const effectiveSigMult =
+          sigEffMeta?.target === 'random_enemies'
+            ? sigDmgMult * Math.max(1, Number(sigEffMeta.count) || 3)
+            : sigDmgMult;
+        this.performHit(attTeam, defTeam, 'signature', att.signatureName, effectiveSigMult, att.element, {
           sigEffect: att.signatureEffect,
           sigEffectChance: customSigChance ?? sigCfg.effectChance,
         }, events);

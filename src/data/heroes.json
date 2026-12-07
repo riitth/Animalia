@@ -1660,7 +1660,7 @@
       "signatureName": "มหาสึนามิกลืนสมุทร",
       "signatureEffect": {
         "type": "dispel_and_sp_drain",
-        "target": "enemy",
+        "target": "all_enemies",
         "count": 1,
         "value": 25,
         "chance": 0.85
@@ -1678,7 +1678,7 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.3,
+      "customSigMult": 4.0,
       "size": "L",
       "tribe": "aquatic"
     },
@@ -1736,6 +1736,7 @@
       "signatureName": "มหาอัสนีบาตผ่าพิภพ",
       "signatureEffect": {
         "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
         "duration": 1,
         "value": 25,
         "chance": 0.85
@@ -1753,7 +1754,7 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.5,
+      "customSigMult": 3.8,
       "size": "L",
       "tribe": "avian"
     },
@@ -1848,6 +1849,7 @@
       "signatureName": "เนตรมรณะพิษอเวจี",
       "signatureEffect": {
         "type": "max_poison_and_armor_break",
+        "target": "all_enemies",
         "duration": 3,
         "value": 0.3,
         "chance": 0.9
@@ -1865,7 +1867,7 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.5,
+      "customSigMult": 3.8,
       "size": "L",
       "tribe": "reptile"
     },
@@ -1886,6 +1888,8 @@
       "signatureName": "เพลิงทมิฬทาร์ทารัส",
       "signatureEffect": {
         "type": "curse",
+        "target": "random_enemies",
+        "count": 3,
         "duration": 999,
         "chance": 0.8
       },
@@ -1902,7 +1906,7 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.7,
+      "customSigMult": 3.1,
       "size": "L",
       "tribe": "predator"
     },
@@ -1923,6 +1927,7 @@
       "signatureName": "แสงสุริยะพิพากษา",
       "signatureEffect": {
         "type": "dispel_all_and_blind",
+        "target": "all_enemies",
         "duration": 2,
         "chance": 0.85
       },
@@ -1939,7 +1944,7 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.4,
+      "customSigMult": 3.6,
       "size": "L",
       "tribe": "avian"
     },
@@ -6545,7 +6550,7 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.5,
+      "customSigMult": 2.2,
       "size": "L",
       "tribe": "beast"
     },
@@ -6605,7 +6610,7 @@
       "signatureName": "กำแพงธารน้ำแข็งเยติพิทักษ์",
       "signatureEffect": {
         "type": "yeti_glacial_wall",
-        "target": "enemy",
+        "target": "all_enemies",
         "shield": 0.25,
         "debuffAtk": 0.15,
         "duration": 2
@@ -6623,7 +6628,7 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 2.2,
+      "customSigMult": 1.9,
       "size": "L",
       "tribe": "spirit"
     },
@@ -7113,7 +7118,8 @@
       "signatureName": "ห่าเข็มพิษหางแมงป่องสังหาร",
       "signatureEffect": {
         "type": "manticore_tail_spikes",
-        "target": "enemy",
+        "target": "random_enemies",
+        "count": 3,
         "poisonStacks": 2,
         "poisonDuration": 3,
         "defRedPct": 0.3,
@@ -7133,7 +7139,7 @@
       ],
       "preferredRow": "mid",
       "backlineChance": 0.7,
-      "customSigMult": 4.3,
+      "customSigMult": 2.1,
       "size": "L",
       "tribe": "spirit"
     },

@@ -41,7 +41,7 @@ if (cerberus) {
   assert(cerberus.str + cerberus.agi + cerberus.sta === 182, `ผลรวมสเตตัสเท่ากับ SS Budget 182 (${cerberus.str + cerberus.agi + cerberus.sta})`);
   assert(cerberus.customMultipliers?.hp === 1.05, `ตัวคูณพิเศษ HP: ${cerberus.customMultipliers?.hp}`);
   assert(cerberus.customMultipliers?.atk === 1.05, `ตัวคูณพิเศษ ATK: ${cerberus.customMultipliers?.atk}`);
-  assert(cerberus.customSigMult === 4.7, `ตัวคูณท่าไม้ตาย Striker สูงสุด: ×${cerberus.customSigMult}`);
+  assert(cerberus.customSigMult === 3.1, `ตัวคูณท่าไม้ตาย Striker ต่อ 1 ฮิต (×3 ฮิตสุ่ม): ×${cerberus.customSigMult}`);
   assert(cerberus.signatureName === 'เพลิงทมิฬทาร์ทารัส', `ชื่อท่าไม้ตาย: ${cerberus.signatureName}`);
 }
 
@@ -78,7 +78,7 @@ assert(Boolean(cleanseRes && cleanseRes.includes('curse')), 'Cleanse สาม�
 // 4. ตรวจสอบคำอธิบายไม้ตายและ Lore ในฐานข้อมูล
 console.log('\n【 4. ตรวจสอบคำอธิบายท่าไม้ตาย และ Lore สัตว์ในตำนาน 】');
 const sigDesc = (rawSignatureDesc as Record<string, string>)['cerberus'];
-assert(Boolean(sigDesc && sigDesc.includes('×4.7') && sigDesc.includes('Curse')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
+assert(Boolean(sigDesc && sigDesc.includes('3 ฮิต') && sigDesc.includes('×3.1') && sigDesc.includes('Curse')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
 
 const lore = (rawLore as Record<string, { scientificName: string; category: string }>)['cerberus'];
 assert(Boolean(lore && lore.scientificName === 'Canis Tartarus Cerberus'), `ชื่อทางชีววิทยา/ตำนาน: ${lore?.scientificName}`);

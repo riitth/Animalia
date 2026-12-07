@@ -41,7 +41,7 @@ if (leviathan) {
   assert(leviathan.str + leviathan.agi + leviathan.sta === 182, `ผลรวมสเตตัสเท่ากับ SS Budget 182 (${leviathan.str + leviathan.agi + leviathan.sta})`);
   assert(leviathan.customMultipliers?.hp === 1.05, `ตัวคูณพิเศษ HP: ${leviathan.customMultipliers?.hp}`);
   assert(leviathan.customMultipliers?.atk === 1.05, `ตัวคูณพิเศษ ATK: ${leviathan.customMultipliers?.atk}`);
-  assert(leviathan.customSigMult === 4.3, `ตัวคูณท่าไม้ตาย Striker: ×${leviathan.customSigMult}`);
+  assert(leviathan.customSigMult === 4.0, `ตัวคูณท่าไม้ตาย Striker (หมู่): ×${leviathan.customSigMult}`);
 }
 
 // 2. ตรวจสอบ Ability: oceanic_surge (จ้าวคลั่งสมุทร)
@@ -71,7 +71,7 @@ assert(dummyTarget.effects.length === initialBuffCount - 1, `บัฟของ�
 // 4. ตรวจสอบคำอธิบายไม้ตายและ Lore ในฐานข้อมูล
 console.log('\n【 4. ตรวจสอบคำอธิบายท่าไม้ตาย และ Lore สัตว์ในตำนาน 】');
 const sigDesc = (rawSignatureDesc as Record<string, string>)['leviathan'];
-assert(Boolean(sigDesc && sigDesc.includes('×4.3') && sigDesc.includes('สลายบัฟ') && sigDesc.includes('-25 SP')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
+assert(Boolean(sigDesc && sigDesc.includes('ดาเมจหมู่') && sigDesc.includes('×4.0') && sigDesc.includes('สลายบัฟ') && sigDesc.includes('-25 SP')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
 
 const lore = (rawLore as Record<string, { scientificName: string; category: string }>)['leviathan'];
 assert(Boolean(lore && lore.scientificName === 'Draco Leviathan Oceanus'), `ชื่อทางชีววิทยา/ตำนาน: ${lore?.scientificName}`);

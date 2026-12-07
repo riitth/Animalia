@@ -4831,13 +4831,36 @@ async function animateTurnEvent(ev: TurnEvent) {
             width: vfxProfile.isBasic ? 12 : ev.actionType === 'signature' || ev.skillTier === 'L' ? 28 : 20,
             colorOverride: vfxProfile.colorOverride,
           });
-          if (vfxProfile.specialImpact && defBox) {
-            arenaCanvas.spawnSpecialImpact(attBox, defBox, {
-              style: vfxProfile.specialImpact,
-              element: actionElem,
-              durationMs: (vfxProfile.isBasic ? 250 : 400) / speedDiv,
-              colorOverride: vfxProfile.colorOverride,
-            });
+          if (vfxProfile.specialImpact) {
+            const isFullTeamCinematic =
+              vfxProfile.specialImpact === 'leviathan_mega_tsunami' ||
+              vfxProfile.specialImpact === 'thunderbird_sky_bolt' ||
+              vfxProfile.specialImpact === 'basilisk_poison_swamp' ||
+              vfxProfile.specialImpact === 'solar_diagonal_judgement' ||
+              vfxProfile.specialImpact === 'phoenix_heatwave';
+            const impactBoxes = isFullTeamCinematic ? defBoxes : defBox ? [defBox] : [];
+            const impactDurMs =
+              vfxProfile.specialImpact === 'basilisk_poison_swamp'
+                ? 920
+                : vfxProfile.specialImpact === 'thunderbird_sky_bolt'
+                ? 860
+                : vfxProfile.specialImpact === 'solar_diagonal_judgement'
+                ? 840
+                : vfxProfile.specialImpact === 'phoenix_heatwave'
+                ? 820
+                : vfxProfile.specialImpact === 'leviathan_mega_tsunami'
+                ? 780
+                : vfxProfile.isBasic
+                ? 250
+                : 400;
+            for (const box of impactBoxes) {
+              arenaCanvas.spawnSpecialImpact(attBox, box, {
+                style: vfxProfile.specialImpact,
+                element: actionElem,
+                durationMs: impactDurMs / speedDiv,
+                colorOverride: vfxProfile.colorOverride,
+              });
+            }
           }
         }
         await delay((vfxProfile.isBasic ? 105 : 135) / speedDiv);
@@ -4847,9 +4870,90 @@ async function animateTurnEvent(ev: TurnEvent) {
         dispatchAllTargetImpacts(true);
       } else if (vfxProfile.archetype === 'multi_strike' && !ev.isMiss && ev.damage > 0) {
         await delay((vfxProfile.isBasic ? 90 : 115) / speedDiv);
+        const isBlackHellfire = vfxProfile.specialImpact === 'cerberus_black_hellfire';
+        const isVenomWhip = vfxProfile.specialImpact === 'manticore_venom_whip';
+        if (isBlackHellfire || isVenomWhip) {
+          // ยิงสุ่มเป้าหมายทีละฮิต (ลูกไฟเพลิงทมิฬเซอร์เบอรัส หรือ แส้เข็มพิษสีม่วงแมนติคอร์ 3 เส้น)
+          const fallbackCount = Math.max(1, vfxProfile.hitCount || 3);
+          const hitsList =
+            ev.targetHits && ev.targetHits.length > 0
+              ? ev.targetHits
+              : Array.from({ length: fallbackCount }, (_, idx) => {
+                  const baseChunk = Math.max(1, Math.floor(ev.damage / fallbackCount));
+                  const dmgVal = idx === fallbackCount - 1 ? Math.max(1, ev.damage - baseChunk * (fallbackCount - 1)) : baseChunk;
+                  return {
+                    targetName: ev.targetName || '',
+                    damage: dmgVal,
+                    isCrit: idx === fallbackCount - 1 && ev.isCrit,
+                    isMiss: false,
+                    elementMult: ev.elementMult,
+                    isBlocked: Boolean(ev.isBlocked),
+                    isArmorBreak: Boolean(ev.isArmorBreak),
+                  };
+                });
+
+          const totalOrbs = hitsList.length;
+          const projFlyMs = isVenomWhip ? 105 : 155;
+          const projWaitMs = isVenomWhip ? 95 : 145;
+          const impactDurMs = isVenomWhip ? 380 : 440;
+          const betweenHitMs = isVenomWhip ? 70 : 90;
+
+          for (let hitIdx = 0; hitIdx < totalOrbs; hitIdx++) {
+            const h = hitsList[hitIdx];
+            const isFinal = hitIdx === totalOrbs - 1;
+            const hitTargetBox =
+              (h.targetName ? getArenaFighterBox(defSide, h.targetName, ev.snapshot) : null) ??
+              defBoxes[hitIdx % Math.max(1, defBoxes.length)] ??
+              defBox;
+
+            if (attBox && hitTargetBox) {
+              arenaCanvas.spawnProjectile(attBox, [hitTargetBox], {
+                element: isVenomWhip ? 'poison' : 'dark',
+                style: isVenomWhip ? 'poison_needle' : 'fireball',
+                durationMs: projFlyMs / speedDiv,
+                count: 1,
+                isCrit: Boolean(h.isCrit) || isFinal,
+                colorOverride: vfxProfile.colorOverride,
+              });
+            }
+            await delay(projWaitMs / speedDiv);
+
+            if (attBox && hitTargetBox) {
+              arenaCanvas.spawnSpecialImpact(attBox, hitTargetBox, {
+                style: isVenomWhip ? 'manticore_venom_whip' : 'cerberus_black_hellfire',
+                element: isVenomWhip ? 'poison' : 'dark',
+                durationMs: impactDurMs / speedDiv,
+                colorOverride: vfxProfile.colorOverride,
+              });
+            }
+            if (isFinal) {
+              triggerStageShake();
+            }
+            triggerHitFeedbackOnTarget(
+              hitTargetBox,
+              h.damage,
+              Boolean(h.isCrit),
+              Boolean(h.isMiss),
+              h.elementMult ?? ev.elementMult,
+              lungeOffset.recoilX,
+              lungeOffset.recoilRot,
+              true,
+              true,
+              hitIdx,
+              totalOrbs,
+              Boolean(h.isBlocked),
+              Boolean(h.isArmorBreak),
+              isFinal,
+            );
+            if (!isFinal) {
+              await delay(betweenHitMs / speedDiv);
+            }
+          }
+        } else {
         const totalHits = Math.max(2, vfxProfile.hitCount || 3);
         const isNineBite = vfxProfile.specialImpact === 'hydra_nine_bite';
-        const hitGapMs = isNineBite ? 68 : 95;
+        const isShadowTrinity = vfxProfile.specialImpact === 'kamaitachi_shadow_trinity';
+        const hitGapMs = isShadowTrinity ? 225 : isNineBite ? 68 : 95;
         const angles = [-34, 34, 0, -24];
         let remainingDmg = ev.damage;
 
@@ -4858,7 +4962,9 @@ async function animateTurnEvent(ev: TurnEvent) {
             style: vfxProfile.specialImpact,
             element: actionElem,
             durationMs:
-              (isNineBite
+              (isShadowTrinity
+                ? 840
+                : isNineBite
                 ? Math.max(860, totalHits * 95)
                 : vfxProfile.isBasic
                 ? 270
@@ -4877,7 +4983,11 @@ async function animateTurnEvent(ev: TurnEvent) {
 
         for (let hitIdx = 0; hitIdx < totalHits; hitIdx++) {
           const isFinal = hitIdx === totalHits - 1;
-          const chunkDmg = isFinal ? remainingDmg : Math.max(1, Math.floor(ev.damage / totalHits));
+          const chunkDmg = isFinal
+            ? remainingDmg
+            : isShadowTrinity
+            ? Math.max(1, Math.round(ev.damage * (1.0 / 4.3)))
+            : Math.max(1, Math.floor(ev.damage / totalHits));
           remainingDmg = Math.max(0, remainingDmg - chunkDmg);
 
           if (attBox && defBox) {
@@ -4891,7 +5001,7 @@ async function animateTurnEvent(ev: TurnEvent) {
                 colorOverride: vfxProfile.colorOverride,
               });
             }
-            if (!isNineBite) {
+            if (!isNineBite && !isShadowTrinity) {
               arenaCanvas.spawnSlashBurst(attBox, defBox, {
                 isCrit: isFinal && (ev.isCrit || ev.actionType === 'signature'),
                 isSpecial: isSpecialAction,
@@ -4939,6 +5049,7 @@ async function animateTurnEvent(ev: TurnEvent) {
             await delay(hitGapMs / speedDiv);
           }
         }
+        }
       } else {
         // melee_rush / heavy_impact (or miss fallback)
         if (ev.isMiss && defBox) {
@@ -4966,7 +5077,10 @@ async function animateTurnEvent(ev: TurnEvent) {
               }
               if (vfxProfile.specialImpact) {
                 const impactDurMs =
-                  vfxProfile.specialImpact === 'xuanwu_earth_wall'
+                  vfxProfile.specialImpact === 'khalkotauroi_flame_fist' ||
+                  vfxProfile.specialImpact === 'yeti_ice_wall'
+                    ? 760
+                    : vfxProfile.specialImpact === 'xuanwu_earth_wall'
                     ? 640
                     : vfxProfile.isBasic
                     ? 270

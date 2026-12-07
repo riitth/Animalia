@@ -41,7 +41,7 @@ if (basilisk) {
   assert(basilisk.str + basilisk.agi + basilisk.sta === 182, `ผลรวมสเตตัสเท่ากับ SS Budget 182 (${basilisk.str + basilisk.agi + basilisk.sta})`);
   assert(basilisk.customMultipliers?.hp === 1.05, `ตัวคูณพิเศษ HP: ${basilisk.customMultipliers?.hp}`);
   assert(basilisk.customMultipliers?.atk === 1.05, `ตัวคูณพิเศษ ATK: ${basilisk.customMultipliers?.atk}`);
-  assert(basilisk.customSigMult === 4.5, `ตัวคูณท่าไม้ตาย Striker: ×${basilisk.customSigMult}`);
+  assert(basilisk.customSigMult === 3.8, `ตัวคูณท่าไม้ตาย Striker (หมู่): ×${basilisk.customSigMult}`);
 }
 
 // 2. ตรวจสอบ Ability: caustic_venom_aura (ไอกรดพิษละลายกระดูก)
@@ -65,7 +65,7 @@ assert(Boolean(defDebuff && defDebuff.value === 0.30), `เป้าหมาย
 // 4. ตรวจสอบคำอธิบายไม้ตายและ Lore ในฐานข้อมูล
 console.log('\n【 4. ตรวจสอบคำอธิบายท่าไม้ตาย และ Lore สัตว์ในตำนาน 】');
 const sigDesc = (rawSignatureDesc as Record<string, string>)['king_basilisk'];
-assert(Boolean(sigDesc && sigDesc.includes('×4.5') && sigDesc.includes('พิษสะสมสูงสุด 2 ชั้น') && sigDesc.includes('ลด DEF 30%')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
+assert(Boolean(sigDesc && sigDesc.includes('ดาเมจหมู่') && sigDesc.includes('×3.8') && sigDesc.includes('พิษสะสมสูงสุด 2 ชั้น') && sigDesc.includes('ลด DEF 30%')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
 
 const lore = (rawLore as Record<string, { scientificName: string; category: string }>)['king_basilisk'];
 assert(Boolean(lore && lore.scientificName === 'Basiliscus Regalis Venenosus'), `ชื่อทางชีววิทยา/ตำนาน: ${lore?.scientificName}`);

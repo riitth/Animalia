@@ -4332,12 +4332,19 @@ export class TeamBattleSession {
       }
 
       // ดาเมจต้องเล็งเฉพาะศัตรูเสมอ ห้ามนำ target: "all_allies" ของบัฟมาใช้เป็นเป้าหมายดาเมจ
-      const effectTarget = (heroMeta?.signatureEffect as { target?: string })?.target;
+      const sigEffectMeta = heroMeta?.signatureEffect as { target?: string; count?: number } | undefined;
+      const effectTarget = sigEffectMeta?.target;
+      const isRandomMultiTarget = effectTarget === 'random_enemies';
+      const randomHitCount = isRandomMultiTarget ? Math.max(1, Number(sigEffectMeta?.count) || 3) : 0;
       const scope =
         effectTarget === 'all_enemies' ? 'all_enemies' :
         effectTarget === 'front_enemies' ? 'front_enemies' : 'single_enemy';
 
-      const targets = scope === 'all_enemies' ? enemyLiving : this.selectTargets(att, scope, att.element);
+      const targets = isRandomMultiTarget
+        ? Array.from({ length: randomHitCount }, () => enemyLiving[Math.floor(Math.random() * enemyLiving.length)]).filter(Boolean)
+        : scope === 'all_enemies'
+        ? enemyLiving
+        : this.selectTargets(att, scope, att.element);
       const hitReports: string[] = [];
       const targetHits: NonNullable<TurnEvent['targetHits']> = [];
       const defenderHeals: NonNullable<TurnEvent['defenderHeals']> = [];
@@ -4348,7 +4355,14 @@ export class TeamBattleSession {
       let elemMultSample = 1;
       let antAssistUsed = false;
 
-      for (const def of targets) {
+      for (const rawDef of targets) {
+        const alivePool = enemyLiving.filter(e => e.hp > 0);
+        const def = isRandomMultiTarget
+          ? alivePool.length > 0
+            ? alivePool[Math.floor(Math.random() * alivePool.length)]
+            : null
+          : rawDef;
+        if (!def) break;
         const elemMult = getElementMultiplier(att.element, getEffectiveElement(def), att.side, this.options.forcedElementAdvantage);
         const attStats = getEffectiveStats(att, this.options.enableAbilities);
         const defStats = getEffectiveStats(def, this.options.enableAbilities);

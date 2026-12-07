@@ -41,7 +41,7 @@ if (thunderbird) {
   assert(thunderbird.str + thunderbird.agi + thunderbird.sta === 182, `ผลรวมสเตตัสเท่ากับ SS Budget 182 (${thunderbird.str + thunderbird.agi + thunderbird.sta})`);
   assert(thunderbird.customMultipliers?.hp === 1.05, `ตัวคูณพิเศษ HP: ${thunderbird.customMultipliers?.hp}`);
   assert(thunderbird.customMultipliers?.atk === 1.05, `ตัวคูณพิเศษ ATK: ${thunderbird.customMultipliers?.atk}`);
-  assert(thunderbird.customSigMult === 4.5, `ตัวคูณท่าไม้ตาย Striker: ×${thunderbird.customSigMult}`);
+  assert(thunderbird.customSigMult === 3.8, `ตัวคูณท่าไม้ตาย Striker (หมู่): ×${thunderbird.customSigMult}`);
 }
 
 // 2. ตรวจสอบ Ability: static_discharge (ประกายประจุอัสนีคลั่ง)
@@ -73,7 +73,7 @@ assert(Boolean(immuneRes && immuneRes.includes('ภูมิคุ้มกั�
 // 4. ตรวจสอบคำอธิบายไม้ตายและ Lore ในฐานข้อมูล
 console.log('\n【 4. ตรวจสอบคำอธิบายท่าไม้ตาย และ Lore สัตว์ในตำนาน 】');
 const sigDesc = (rawSignatureDesc as Record<string, string>)['thunderbird'];
-assert(Boolean(sigDesc && sigDesc.includes('×4.5') && sigDesc.includes('สตัน') && sigDesc.includes('ตัดเกจ')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
+assert(Boolean(sigDesc && sigDesc.includes('ดาเมจหมู่') && sigDesc.includes('×3.8') && sigDesc.includes('สตัน') && sigDesc.includes('ตัดเกจ')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
 
 const lore = (rawLore as Record<string, { scientificName: string; category: string }>)['thunderbird'];
 assert(Boolean(lore && lore.scientificName === 'Aquila Fulgur Giganteus'), `ชื่อทางชีววิทยา/ตำนาน: ${lore?.scientificName}`);

@@ -42,7 +42,7 @@ if (griffin) {
   assert(griffin.str + griffin.agi + griffin.sta === 182, `ผลรวมสเตตัสเท่ากับ SS Budget 182 (${griffin.str + griffin.agi + griffin.sta})`);
   assert(griffin.customMultipliers?.hp === 1.05, `ตัวคูณพิเศษ HP: ${griffin.customMultipliers?.hp}`);
   assert(griffin.customMultipliers?.atk === 1.05, `ตัวคูณพิเศษ ATK: ${griffin.customMultipliers?.atk}`);
-  assert(griffin.customSigMult === 4.4, `ตัวคูณท่าไม้ตาย Striker: ×${griffin.customSigMult}`);
+  assert(griffin.customSigMult === 3.6, `ตัวคูณท่าไม้ตาย Striker (หมู่): ×${griffin.customSigMult}`);
   assert(griffin.signatureName === 'แสงสุริยะพิพากษา', `ชื่อท่าไม้ตาย: ${griffin.signatureName}`);
 }
 
@@ -86,7 +86,7 @@ assert(Boolean(targetBlind && targetBlind.duration === 2), `เป้าหม�
 // 4. ตรวจสอบคำอธิบายไม้ตายและ Lore ในฐานข้อมูล
 console.log('\n【 4. ตรวจสอบคำอธิบายท่าไม้ตาย และ Lore สัตว์ในตำนาน 】');
 const sigDesc = (rawSignatureDesc as Record<string, string>)['solar_griffin'];
-assert(Boolean(sigDesc && sigDesc.includes('×4.4') && sigDesc.includes('สลายบัฟของศัตรูทั้งหมด') && sigDesc.includes('ตาบอด')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
+assert(Boolean(sigDesc && sigDesc.includes('ดาเมจหมู่') && sigDesc.includes('×3.6') && sigDesc.includes('สลายบัฟของศัตรูทั้งหมด') && sigDesc.includes('ตาบอด')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
 
 const lore = (rawLore as Record<string, { scientificName: string; category: string }>)['solar_griffin'];
 assert(Boolean(lore && lore.scientificName === 'Gryphus Regalis Solaris'), `ชื่อทางชีววิทยา/ตำนาน: ${lore?.scientificName}`);
