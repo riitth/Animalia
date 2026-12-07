@@ -4402,7 +4402,7 @@ async function animateTurnEventWithAtbPause(ev: TurnEvent) {
   const speedDiv = getBattleSpeedDiv();
   const epoch = activeBattleEpoch;
   if (ev.preActionAtb && ev.snapshot) {
-    // ระยะเวลาเติมเกจ ATB ตามเวลาจริง (เพดาน SPD 200 = 2.00 วินาทีเต็มหลอดที่ 1x)
+    // ระยะเวลาเติมเกจ ATB ตามเวลาจริง (เพดาน SPD 300 = 2.00 วินาทีเต็มหลอดที่ 1x)
     // อัตราเร็วเกจของแต่ละตัวเป็นอิสระจากตัวอื่น มีผลเฉพาะบัพ/ดีบัพความเร็วของตัวเอง
     const rawWaitSec = ev.atbWaitSec;
     const fillMs =

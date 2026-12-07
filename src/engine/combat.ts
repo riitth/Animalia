@@ -181,26 +181,29 @@ export interface CombatOptions {
 }
 
 export const ATB_MAX = 1000;
-/** เพดานความเร็วสูงสุดของเกม (คล้าย ASPD 193): ที่ SPD 200 ใช้เวลาเติมเกจ ATB เต็ม 100% เร็วที่สุด 2.00 วินาที */
+/** เพดานความเร็วสูงสุดของเกม (คล้าย ASPD 193): ที่ SPD 300 ใช้เวลาเติมเกจ ATB เต็ม 100% เร็วที่สุด 2.00 วินาที */
 export const SPD_MIN = 25;
-export const SPD_CAP = 200;
+export const SPD_CAP = 300;
+/** เพดาน SPD ชั่วคราวเมื่อรวมบัพความเร็วระหว่างต่อสู้ (ให้ตัวที่ฐาน 300 ยังได้ประโยชน์จากบัพ SPD+ ได้ถึง +30%) */
+export const SPD_BUFFED_CAP = 390;
 export const ATB_MIN_CHARGE_SEC = 2.0;
 /** นาฬิการอบมาตรฐานคงที่ (2.60 วินาทีจำลอง/รอบ) เพื่อไม่ให้ความเร็วของตัวละครอื่นมาหักล้างความยาวรอบหรือความเร็วของกันและกัน */
 export const VIRTUAL_ROUND_SEC = 2.6;
 
-export function clampEffectiveSpd(spd: number): number {
+export function clampEffectiveSpd(spd: number, maxCap = SPD_BUFFED_CAP): number {
   const safe = Number.isFinite(spd) ? spd : SPD_MIN;
-  return Math.max(SPD_MIN, Math.min(SPD_CAP, safe));
+  return Math.max(SPD_MIN, Math.min(maxCap, safe));
 }
 
 /**
  * คำนวณอัตราการเติมเกจ ATB อิสระต่อ 1 วินาทีจริง (ที่ความเร็วเกม 1x)
- * - เพดาน SPD = 200 -> 500 หน่วย/วิ -> เต็ม 1000 ใน 2.00 วินาทีเป๊ะ
- * - ไม่มีผลหักล้างจากตัวละครอื่น เปลี่ยนเฉพาะจาก SPD ตนเอง + บัพ/ดีบัพความเร็ว
+ * - ใช้เส้นโค้งแบบ Diminishing Returns: ATB_MAX × SPD / (SPD + SPD_CAP)
+ * - เพดานฐาน SPD = 300 -> 500 หน่วย/วิ -> เต็ม 1000 ใน 2.00 วินาทีเป๊ะ (และบัพ SPD+ เร่งต่อได้ถึง SPD 390 ≈ 1.77 วิ)
+ * - ช่วงต้นเกม/กลางเกม (SPD 100–200) ยังเติมเกจไวกระชับ (4.00 วิ → 2.50 วิ) และตอบสนองต่อบัพ/ดีบัพความเร็วชัดเจน
  */
 export function computeAtbRate(effectiveSpd: number): number {
-  const clamped = clampEffectiveSpd(effectiveSpd);
-  return 100 + 2.0 * clamped;
+  const clamped = clampEffectiveSpd(effectiveSpd, SPD_BUFFED_CAP);
+  return Math.round(((ATB_MAX * clamped) / (clamped + SPD_CAP)) * 100) / 100;
 }
 
 /** เวลาเติมเกจ ATB จาก 0% -> 100% ของตัวละครนี้ (วินาทีที่ความเร็ว 1x) */
@@ -925,7 +928,8 @@ export function getEffectiveStats(f: FighterState, enableAbilities = true): Deri
   }
   s.def = Math.max(0, Number.isFinite(s.def) && Number.isFinite(defMult) ? s.def * Math.max(0.2, defMult) : 0);
   const preModSpd = Number.isFinite(s.spd) ? Math.min(SPD_CAP, Math.max(SPD_MIN, s.spd)) : SPD_MIN;
-  s.spd = clampEffectiveSpd(Number.isFinite(spdMult) ? preModSpd * Math.max(0.3, spdMult) : preModSpd);
+  const modSpd = Number.isFinite(spdMult) ? preModSpd * Math.max(0.25, spdMult) : preModSpd;
+  s.spd = clampEffectiveSpd(modSpd, spdMult > 1 ? SPD_BUFFED_CAP : SPD_CAP);
   if (f.effects.some(e => e.type === 'root')) s.flee = 0;
   s.hit = Math.max(0, Number.isFinite(s.hit) ? s.hit : heroesData.statFormula.hitBase);
   s.cri = Math.max(0, Math.min(80, Number.isFinite(s.cri) ? s.cri : 0));
