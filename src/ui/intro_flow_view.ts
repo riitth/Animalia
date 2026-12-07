@@ -25,6 +25,8 @@ import {
   cloudResetPasswordWithRecovery,
   isCloudSaveConfigured,
   pullCurrentAccountFromCloudNow,
+  runWithSuppressedCloudAutoSync,
+  syncCloudOnStartupOrSwitch,
   syncCurrentAccountToCloudNow,
 } from '../engine/cloud_save_service';
 import { audioManager } from '../engine/audio_manager';
@@ -560,25 +562,45 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
       });
     });
 
-    // สลับบัญชีด่วนจากรายการในเครื่อง
+    // สลับบัญชีด่วนจากรายการในเครื่อง (พร้อมดึงเซฟล่าสุดจากคลาวด์อัตโนมัติสำหรับบัญชีอีเมล)
     backdrop.querySelectorAll('[data-quick-account-id]').forEach(accBtn => {
-      accBtn.addEventListener('click', () => {
+      accBtn.addEventListener('click', async () => {
         const targetId = (accBtn as HTMLElement).dataset.quickAccountId;
         if (!targetId) return;
         const all = authManager.getAllAccounts();
         const found = all[targetId];
         if (!found) return;
         audioManager.playSfx('sfx_ui_click');
-        if (found.type === 'guest') {
-          authManager.loginAsGuest(found.displayName, false);
-        }
-        saveManager.switchAccountSave(found.accountId, {
-          isNewAccount: false,
-          playerName: found.displayName,
+        runWithSuppressedCloudAutoSync(() => {
+          if (found.type === 'guest') {
+            authManager.loginAsGuest(found.displayName, false);
+          } else {
+            authManager.switchToSavedAccount(found.accountId);
+          }
+          saveManager.switchAccountSave(found.accountId, {
+            isNewAccount: false,
+            playerName: found.displayName,
+          });
         });
-        showToast(`🔄 สลับไปยังบัญชี "${found.displayName}" เรียบร้อย`, 'info');
+
+        let toastMsg = `🔄 สลับไปยังบัญชี "${found.displayName}" เรียบร้อย`;
+        let toastType: 'info' | 'success' = 'info';
+        if (found.type === 'email' && isCloudSaveConfigured()) {
+          if (found.cloudSessionToken) {
+            const syncRes = await syncCloudOnStartupOrSwitch();
+            if (syncRes.updated && syncRes.message) {
+              toastMsg = syncRes.message;
+              toastType = 'success';
+            } else if (syncRes.code === 'SESSION_EXPIRED' && syncRes.message) {
+              toastMsg = syncRes.message;
+            }
+          } else {
+            toastMsg = `🔄 สลับบัญชี "${found.displayName}" แล้ว — กรุณาเข้าสู่ระบบด้วยรหัสผ่านอีกครั้งเพื่อดึงเซฟล่าสุดจากคลาวด์`;
+          }
+        }
+        showToast(toastMsg, toastType);
         backdrop.remove();
-        options.onAuthenticated?.({ account: found, isNewAccount: false });
+        options.onAuthenticated?.({ account: authManager.getCurrentAccount() || found, isNewAccount: false });
       });
     });
 
@@ -739,7 +761,9 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
               cloudSaveVersion: cloudRes.saveVersion || 1,
             });
             if (cloudRes.accountId !== res.account.accountId) {
-              saveManager.importAccountSaveData(cloudRes.accountId, saveManager.getData(), finalAcc.displayName);
+              runWithSuppressedCloudAutoSync(() => {
+                saveManager.importAccountSaveData(cloudRes.accountId!, saveManager.getData(), finalAcc.displayName);
+              });
             }
             res.account = finalAcc;
             const recCode = authManager.ensureRecoveryCodeForAccount(finalAcc.accountId);
@@ -851,11 +875,15 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
               cloudSaveVersion: cloudRes.saveVersion || 1,
             });
             if (cloudRes.saveJson && typeof cloudRes.saveJson === 'object' && Object.keys(cloudRes.saveJson).length > 0) {
-              saveManager.importAccountSaveData(acc.accountId, cloudRes.saveJson, acc.displayName);
+              runWithSuppressedCloudAutoSync(() => {
+                saveManager.importAccountSaveData(acc.accountId, cloudRes.saveJson!, acc.displayName);
+              });
             } else {
-              saveManager.switchAccountSave(acc.accountId, {
-                isNewAccount: false,
-                playerName: acc.displayName,
+              runWithSuppressedCloudAutoSync(() => {
+                saveManager.switchAccountSave(acc.accountId, {
+                  isNewAccount: false,
+                  playerName: acc.displayName,
+                });
               });
             }
             audioManager.playSfx('sfx_upgrade_success');

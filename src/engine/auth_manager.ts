@@ -358,6 +358,18 @@ class AuthManager {
     this.setActiveSession(null);
   }
 
+  /** สลับเซสชันไปยังบัญชีที่มีบันทึกไว้ในเครื่องนี้ */
+  public switchToSavedAccount(accountId: string): PlayerAccount | null {
+    const accounts = this.getAllAccounts();
+    const acc = accounts[accountId];
+    if (!acc) return null;
+    acc.lastLoginAt = Date.now();
+    accounts[accountId] = acc;
+    this.saveAllAccounts(accounts);
+    this.setActiveSession(accountId);
+    return acc;
+  }
+
   /**
    * บันทึก/อัปเดตบัญชีที่ผ่านการยืนยันจากระบบคลาวด์ลงเครื่องปัจจุบัน (รองรับการย้ายเครื่องเล่นใหม่ 100%)
    */

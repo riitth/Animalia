@@ -62,16 +62,23 @@ function buildHeaders(anonKey: string): Record<string, string> {
   return headers;
 }
 
-async function callRpc<T>(fnName: string, body: Record<string, unknown>): Promise<{ ok: boolean; offline?: boolean; data?: T; error?: string }> {
+async function callRpc<T>(
+  fnName: string,
+  body: Record<string, unknown>,
+  opts?: { keepalive?: boolean }
+): Promise<{ ok: boolean; offline?: boolean; data?: T; error?: string }> {
   const cfg = getSupabaseConfig();
   if (!cfg) {
     return { ok: false, offline: true, error: 'ยังไม่ได้ตั้งค่าการเชื่อมต่อคลาวด์' };
   }
   try {
+    const payload = JSON.stringify(body);
+    const useKeepalive = Boolean(opts?.keepalive && payload.length < 60_000);
     const res = await fetch(`${cfg.url}/rest/v1/rpc/${fnName}`, {
       method: 'POST',
       headers: buildHeaders(cfg.anonKey),
-      body: JSON.stringify(body),
+      body: payload,
+      ...(useKeepalive ? { keepalive: true } : {}),
     });
     if (!res.ok) {
       const txt = await res.text().catch(() => '');
@@ -239,14 +246,19 @@ export async function cloudPushSave(params: {
   displayName: string;
   saveData: PlayerSaveData;
   expectedMinVersion?: number;
+  keepalive?: boolean;
 }): Promise<CloudSaveResponse> {
-  const res = await callRpc<Record<string, unknown>>('cloud_save_progress', {
-    p_account_id: params.accountId,
-    p_session_token: params.sessionToken,
-    p_display_name: params.displayName,
-    p_save_json: params.saveData,
-    p_expected_min_version: params.expectedMinVersion ?? 0,
-  });
+  const res = await callRpc<Record<string, unknown>>(
+    'cloud_save_progress',
+    {
+      p_account_id: params.accountId,
+      p_session_token: params.sessionToken,
+      p_display_name: params.displayName,
+      p_save_json: params.saveData,
+      p_expected_min_version: params.expectedMinVersion ?? 0,
+    },
+    { keepalive: params.keepalive }
+  );
 
   if (!res.ok || !res.data) {
     return { ok: false, offline: res.offline, error: res.error };
@@ -324,9 +336,29 @@ let cloudAutoSyncInFlight = false;
 let cloudAutoSyncInitialized = false;
 let suppressNextAutoSync = false;
 
+/** ยกเลิกตัวนับ Auto-Sync ที่ค้างอยู่ (เช่น ก่อนสลับบัญชีหรือดึงเซฟจากคลาวด์) */
+export function cancelPendingCloudAutoSync(): void {
+  if (cloudAutoSyncTimer) {
+    clearTimeout(cloudAutoSyncTimer);
+    cloudAutoSyncTimer = null;
+  }
+}
+
+/** รันงานนำเข้าเซฟโดยไม่กระตุ้น Auto-Sync ย้อนกลับขึ้นคลาวด์ทันที */
+export function runWithSuppressedCloudAutoSync<T>(fn: () => T): T {
+  cancelPendingCloudAutoSync();
+  suppressNextAutoSync = true;
+  try {
+    return fn();
+  } finally {
+    suppressNextAutoSync = false;
+  }
+}
+
 /** ซิงก์เซฟบัญชีอีเมลปัจจุบันขึ้นคลาวด์ทันที (ใช้ได้ทั้ง Auto-Sync และปุ่มกดเอง) */
 export async function syncCurrentAccountToCloudNow(opts?: {
   forceIgnoreVersion?: boolean;
+  keepalive?: boolean;
 }): Promise<{ ok: boolean; offline?: boolean; code?: string; message: string }> {
   if (!isCloudSaveConfigured()) {
     return { ok: false, offline: true, message: 'ยังไม่ได้ตั้งค่าการเชื่อมต่อคลาวด์ (Supabase)' };
@@ -343,6 +375,7 @@ export async function syncCurrentAccountToCloudNow(opts?: {
     return { ok: true, message: 'กำลังซิงก์เซฟขึ้นคลาวด์อยู่...' };
   }
 
+  cancelPendingCloudAutoSync();
   cloudAutoSyncInFlight = true;
   try {
     const save = saveManager.getData();
@@ -352,6 +385,7 @@ export async function syncCurrentAccountToCloudNow(opts?: {
       displayName: save.playerName || acc.displayName,
       saveData: save,
       expectedMinVersion: opts?.forceIgnoreVersion ? 0 : acc.cloudSaveVersion || 0,
+      keepalive: opts?.keepalive,
     });
 
     if (res.ok) {
@@ -361,6 +395,42 @@ export async function syncCurrentAccountToCloudNow(opts?: {
         lastCloudSyncAt: Date.now(),
       });
       return { ok: true, message: '☁️ บันทึกเซฟขึ้นคลาวด์เรียบร้อยแล้ว!' };
+    }
+
+    // หากเกิด VERSION_CONFLICT (เช่น ตัวเลขเวอร์ชันในเครื่องคลาดเคลื่อนจากเซิร์ฟเวอร์)
+    // ให้ดึงข้อมูลคลาวด์มาเทียบเวลา lastSavedAt: ถ้าเซฟในเครื่องใหม่กว่าหรือเท่ากันให้ซิงก์ทับเวอร์ชันล่าสุดทันที
+    if (res.code === 'VERSION_CONFLICT' && !opts?.forceIgnoreVersion) {
+      const pulled = await cloudPullSave({
+        accountId: acc.accountId,
+        sessionToken: acc.cloudSessionToken,
+      });
+      if (pulled.ok && pulled.saveJson) {
+        const localTs = Number(save.lastSavedAt || 0);
+        const remoteTs = Number(pulled.saveJson.lastSavedAt || 0);
+        const serverVer = pulled.saveVersion ?? res.serverVersion ?? acc.cloudSaveVersion ?? 1;
+        if (localTs >= remoteTs) {
+          const retry = await cloudPushSave({
+            accountId: acc.accountId,
+            sessionToken: acc.cloudSessionToken,
+            displayName: save.playerName || acc.displayName,
+            saveData: save,
+            expectedMinVersion: serverVer,
+            keepalive: opts?.keepalive,
+          });
+          if (retry.ok) {
+            authManager.updateCloudSyncMeta(acc.accountId, {
+              cloudSynced: true,
+              cloudSaveVersion: retry.saveVersion ?? serverVer + 1,
+              lastCloudSyncAt: Date.now(),
+            });
+            return { ok: true, message: '☁️ บันทึกเซฟขึ้นคลาวด์เรียบร้อยแล้ว!' };
+          }
+        } else {
+          authManager.updateCloudSyncMeta(acc.accountId, {
+            cloudSaveVersion: serverVer,
+          });
+        }
+      }
     }
 
     if (res.code === 'SESSION_EXPIRED') {
@@ -381,6 +451,7 @@ export async function syncCurrentAccountToCloudNow(opts?: {
 export async function pullCurrentAccountFromCloudNow(): Promise<{
   ok: boolean;
   code?: string;
+  saveVersion?: number;
   message: string;
 }> {
   if (!isCloudSaveConfigured()) {
@@ -406,21 +477,78 @@ export async function pullCurrentAccountFromCloudNow(): Promise<{
     return { ok: false, code: res.code, message: res.error || 'ดึงข้อมูลเซฟจากคลาวด์ไม่สำเร็จ' };
   }
 
-  suppressNextAutoSync = true;
-  try {
-    saveManager.importAccountSaveData(acc.accountId, res.saveJson, res.displayName || acc.displayName);
+  runWithSuppressedCloudAutoSync(() => {
+    saveManager.importAccountSaveData(acc.accountId, res.saveJson!, res.displayName || acc.displayName);
     authManager.updateCloudSyncMeta(acc.accountId, {
       cloudSynced: true,
       cloudSaveVersion: res.saveVersion ?? acc.cloudSaveVersion ?? 1,
       lastCloudSyncAt: Date.now(),
     });
-  } finally {
-    suppressNextAutoSync = false;
-  }
-  return { ok: true, message: `📥 ดึงเซฟคลาวด์ล่าสุด (v${res.saveVersion || 1}) เรียบร้อยแล้ว!` };
+  });
+  return {
+    ok: true,
+    saveVersion: res.saveVersion ?? 1,
+    message: `📥 ดึงเซฟคลาวด์ล่าสุด (v${res.saveVersion || 1}) เรียบร้อยแล้ว!`,
+  };
 }
 
-/** เปิดใช้งาน Auto-Sync อัตโนมัติทุกครั้งที่มีการเซฟ (Debounce 6 วินาที เพื่อความลื่นไหล) */
+/**
+ * ตรวจสอบและดึงเซฟคลาวด์ล่าสุดอัตโนมัติเมื่อเปิดเกมหรือสลับบัญชีบนอุปกรณ์อื่น
+ * (ป้องกันปัญหาเปิดเครื่องรองที่เคยล็อกอินค้างไว้แล้วเห็นเซฟเก่าใน localStorage)
+ */
+export async function syncCloudOnStartupOrSwitch(opts?: {
+  onPulled?: (info: { version: number; message: string }) => void;
+  onSessionExpired?: (message: string) => void;
+}): Promise<{ ok: boolean; updated?: boolean; code?: string; message?: string }> {
+  if (!isCloudSaveConfigured()) return { ok: false };
+  const acc = authManager.getCurrentAccount();
+  if (!acc || acc.type !== 'email' || !acc.cloudSessionToken) {
+    return { ok: false, code: 'NOT_CLOUD_SESSION' };
+  }
+
+  const res = await cloudPullSave({
+    accountId: acc.accountId,
+    sessionToken: acc.cloudSessionToken,
+  });
+  if (!res.ok || !res.saveJson) {
+    if (res.code === 'SESSION_EXPIRED') {
+      authManager.updateCloudSyncMeta(acc.accountId, { cloudSessionToken: '' });
+      const msg = '⚠️ บัญชีนี้ถูกเข้าสู่ระบบจากเครื่องอื่น กรุณาเข้าสู่ระบบด้วยอีเมลใหม่อีกครั้งเพื่อดึงเซฟล่าสุด';
+      opts?.onSessionExpired?.(msg);
+      return { ok: false, code: 'SESSION_EXPIRED', message: msg };
+    }
+    return { ok: false, code: res.code, message: res.error };
+  }
+
+  const localSave = saveManager.getData();
+  const remoteVer = res.saveVersion ?? 1;
+  const localVer = acc.cloudSaveVersion ?? 0;
+  const remoteTs = Number(res.saveJson.lastSavedAt || 0);
+  const localTs = Number(localSave.lastSavedAt || 0);
+
+  if (remoteVer > localVer || remoteTs > localTs) {
+    runWithSuppressedCloudAutoSync(() => {
+      saveManager.importAccountSaveData(acc.accountId, res.saveJson!, res.displayName || acc.displayName);
+      authManager.updateCloudSyncMeta(acc.accountId, {
+        cloudSynced: true,
+        cloudSaveVersion: remoteVer,
+        lastCloudSyncAt: Date.now(),
+      });
+    });
+    const msg = `☁️ ซิงก์เซฟล่าสุดจากคลาวด์ (v${remoteVer}) เรียบร้อยแล้ว!`;
+    opts?.onPulled?.({ version: remoteVer, message: msg });
+    return { ok: true, updated: true, message: msg };
+  }
+
+  authManager.updateCloudSyncMeta(acc.accountId, {
+    cloudSynced: true,
+    cloudSaveVersion: Math.max(localVer, remoteVer),
+    lastCloudSyncAt: Date.now(),
+  });
+  return { ok: true, updated: false };
+}
+
+/** เปิดใช้งาน Auto-Sync อัตโนมัติทุกครั้งที่มีการเซฟ (Debounce 2.5 วินาที + Flush เมื่อปิดหน้า/สลับแท็บ) */
 export function initCloudAutoSync(): void {
   if (cloudAutoSyncInitialized) return;
   cloudAutoSyncInitialized = true;
@@ -435,16 +563,24 @@ export function initCloudAutoSync(): void {
     cloudAutoSyncTimer = setTimeout(() => {
       cloudAutoSyncTimer = null;
       void syncCurrentAccountToCloudNow();
-    }, 6000);
+    }, 2500);
   });
+
+  const flushOnLeave = () => {
+    if (!cloudAutoSyncTimer) return;
+    clearTimeout(cloudAutoSyncTimer);
+    cloudAutoSyncTimer = null;
+    void syncCurrentAccountToCloudNow({ keepalive: true });
+  };
 
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && cloudAutoSyncTimer) {
-        clearTimeout(cloudAutoSyncTimer);
-        cloudAutoSyncTimer = null;
-        void syncCurrentAccountToCloudNow();
+      if (document.visibilityState === 'hidden') {
+        flushOnLeave();
       }
     });
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', flushOnLeave);
   }
 }

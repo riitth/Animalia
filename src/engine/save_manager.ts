@@ -1021,8 +1021,10 @@ export class SaveManager {
     if (remoteSave && typeof remoteSave === 'object') {
       const prepared: PlayerSaveData = {
         ...remoteSave,
+        version: remoteSave.version || 1,
         playerName: remoteSave.playerName || fallbackName || 'ผู้อัญเชิญ',
       };
+      let storedOk = false;
       if (hasStorage) {
         try {
           const serialized = JSON.stringify(prepared);
@@ -1030,11 +1032,12 @@ export class SaveManager {
           if (this.activeSaveKey !== SAVE_KEY) {
             window.localStorage.setItem(SAVE_KEY, serialized);
           }
+          storedOk = true;
         } catch {
           // Ignore quota errors
         }
       }
-      this.data = this.load();
+      this.data = storedOk ? this.load() : prepared;
       this.emitSave();
       return this.data;
     }

@@ -135,7 +135,7 @@ import {
 } from './ui/inventory_view';
 import { renderShopViewHtml, bindShopViewEvents, focusShopTabAndItem } from './ui/shop_view';
 import { authManager } from './engine/auth_manager';
-import { initCloudAutoSync } from './engine/cloud_save_service';
+import { initCloudAutoSync, syncCloudOnStartupOrSwitch } from './engine/cloud_save_service';
 import {
   initPlayerLiveServices,
   getActiveBanState,
@@ -344,6 +344,19 @@ function initActiveAccountOnBoot(): 'splash' | 'core_loop' {
       isNewAccount: false,
       playerName: activeAcc.displayName,
     });
+    if (activeAcc.type === 'email' && activeAcc.cloudSessionToken) {
+      void syncCloudOnStartupOrSwitch({
+        onPulled: ({ message }) => {
+          showToast(message, 'success');
+          if (state.screen !== 'battle') {
+            renderApp();
+          }
+        },
+        onSessionExpired: (message) => {
+          showToast(message, 'info');
+        },
+      });
+    }
   }
   initPlayerLiveServices();
   try {
