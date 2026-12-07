@@ -85,8 +85,8 @@ export const RARITY_VFX_TIERS: Record<SignatureRarity, RarityVfxTierConfig> = {
   SS: {
     tier: 4,
     label: 'MYTHIC ULTIMATE',
-    windupMs: 540,
-    focusDurationMs: 1120,
+    windupMs: 950,
+    focusDurationMs: 2950,
     useDim: true,
     useSpotlight: true,
     useCutInBanner: true,
@@ -391,6 +391,9 @@ export function playHeroSignatureVfx(ctx: PlaySignatureVfxContext): void {
   const glow = profile.glowColor || palette.glow;
   const colorOverride = { primary, glow };
   const safeSpeed = Math.max(0.5, speedDiv || 1);
+  const isMythicSs = profile.rarity === 'SS';
+  // ยืดระยะเวลาเฟสเอฟเฟกต์ท่าไม้ตายระดับ SS ให้เล่นเต็มอารมณ์รวมประมาณ ~3 วินาทีที่ความเร็ว 1x
+  const delayScale = isMythicSs ? 2.1 : 1.0;
   const targets = defBoxes.length > 0 ? defBoxes : attBox ? [attBox] : [];
   const allies = allyBoxes && allyBoxes.length > 0 ? allyBoxes : attBox ? [attBox] : [];
 
@@ -416,7 +419,7 @@ export function playHeroSignatureVfx(ctx: PlaySignatureVfxContext): void {
 
         case 'slash_flurry': {
           const hits = Math.max(1, step.hits);
-          const interval = Math.max(40, Math.round((step.intervalMs ?? 85) / safeSpeed));
+          const interval = Math.max(40, Math.round(((step.intervalMs ?? 85) * delayScale) / safeSpeed));
           for (let i = 0; i < hits; i++) {
             const fireSlash = () => {
               for (const t of targets) {
@@ -441,6 +444,7 @@ export function playHeroSignatureVfx(ctx: PlaySignatureVfxContext): void {
               element,
               kind: step.waveKind,
               width: step.width ?? 30,
+              durationMs: isMythicSs ? Math.round(1150 / safeSpeed) : undefined,
               colorOverride,
             });
           }
@@ -452,6 +456,7 @@ export function playHeroSignatureVfx(ctx: PlaySignatureVfxContext): void {
               element,
               style: step.style,
               count: step.count ?? 3,
+              durationMs: isMythicSs ? Math.round(560 / safeSpeed) : undefined,
               colorOverride,
             });
           }
@@ -464,6 +469,7 @@ export function playHeroSignatureVfx(ctx: PlaySignatureVfxContext): void {
               arenaCanvas.spawnSpecialImpact(attBox, t, {
                 element,
                 style: step.style,
+                durationMs: isMythicSs ? Math.round(1550 / safeSpeed) : undefined,
                 colorOverride,
               });
             }
@@ -491,7 +497,7 @@ export function playHeroSignatureVfx(ctx: PlaySignatureVfxContext): void {
       }
     };
 
-    const waitMs = Math.round((step.delayMs || 0) / safeSpeed);
+    const waitMs = Math.round(((step.delayMs || 0) * delayScale) / safeSpeed);
     if (waitMs <= 0) {
       runStep();
     } else {

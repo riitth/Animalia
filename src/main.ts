@@ -4613,6 +4613,7 @@ async function animateTurnEvent(ev: TurnEvent) {
     }
 
     let activeSigProfile: SignatureVfxProfile | null = null;
+    let ssSigAnimStartMs: number | null = null;
     if (ev.actionType === 'signature') {
       if (attSide === 'A') {
         questManager.recordSignatureCast(state.battleSource === 'sandbox');
@@ -4635,6 +4636,9 @@ async function animateTurnEvent(ev: TurnEvent) {
         isAttackAction,
       });
       const tierCfg = RARITY_VFX_TIERS[activeSigProfile.rarity];
+      if (activeSigProfile.rarity === 'SS') {
+        ssSigAnimStartMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      }
 
       audioManager.playSfx('sfx_sig_cutin', { speedRate: speedDiv });
       const sigIcon = isAttackAction ? '🔥' : '✨';
@@ -4786,6 +4790,8 @@ async function animateTurnEvent(ev: TurnEvent) {
 
       const projStyle = vfxProfile.renderProjectileStyle ?? vfxProfile.projectileStyle;
       const beamKind = vfxProfile.renderBeamKind ?? vfxProfile.beamKind;
+      const isSsSig = activeSigProfile?.rarity === 'SS';
+      const ssVfxScale = isSsSig ? 1.85 : 1.0;
 
       if (vfxProfile.archetype === 'projectile') {
         const flyMs = (vfxProfile.isBasic ? 145 : 190) / speedDiv;
@@ -4857,7 +4863,7 @@ async function animateTurnEvent(ev: TurnEvent) {
               arenaCanvas.spawnSpecialImpact(attBox, box, {
                 style: vfxProfile.specialImpact,
                 element: actionElem,
-                durationMs: impactDurMs / speedDiv,
+                durationMs: (impactDurMs * ssVfxScale) / speedDiv,
                 colorOverride: vfxProfile.colorOverride,
               });
             }
@@ -4893,10 +4899,10 @@ async function animateTurnEvent(ev: TurnEvent) {
                 });
 
           const totalOrbs = hitsList.length;
-          const projFlyMs = isVenomWhip ? 105 : 155;
-          const projWaitMs = isVenomWhip ? 95 : 145;
-          const impactDurMs = isVenomWhip ? 380 : 440;
-          const betweenHitMs = isVenomWhip ? 70 : 90;
+          const projFlyMs = Math.round((isVenomWhip ? 105 : 155) * (isSsSig ? 1.45 : 1));
+          const projWaitMs = Math.round((isVenomWhip ? 95 : 145) * (isSsSig ? 1.45 : 1));
+          const impactDurMs = Math.round((isVenomWhip ? 380 : 440) * ssVfxScale);
+          const betweenHitMs = Math.round((isVenomWhip ? 70 : 90) * (isSsSig ? 1.65 : 1));
 
           for (let hitIdx = 0; hitIdx < totalOrbs; hitIdx++) {
             const h = hitsList[hitIdx];
@@ -4953,7 +4959,7 @@ async function animateTurnEvent(ev: TurnEvent) {
         const totalHits = Math.max(2, vfxProfile.hitCount || 3);
         const isNineBite = vfxProfile.specialImpact === 'hydra_nine_bite';
         const isShadowTrinity = vfxProfile.specialImpact === 'kamaitachi_shadow_trinity';
-        const hitGapMs = isShadowTrinity ? 225 : isNineBite ? 68 : 95;
+        const hitGapMs = Math.round((isShadowTrinity ? 225 : isNineBite ? 68 : 95) * (isSsSig ? 1.55 : 1));
         const angles = [-34, 34, 0, -24];
         let remainingDmg = ev.damage;
 
@@ -4962,13 +4968,15 @@ async function animateTurnEvent(ev: TurnEvent) {
             style: vfxProfile.specialImpact,
             element: actionElem,
             durationMs:
-              (isShadowTrinity
+              ((isShadowTrinity
                 ? 840
                 : isNineBite
                 ? Math.max(860, totalHits * 95)
                 : vfxProfile.isBasic
                 ? 270
-                : 380) / speedDiv,
+                : 380) *
+                ssVfxScale) /
+              speedDiv,
             colorOverride: vfxProfile.colorOverride,
           });
         }
@@ -5088,7 +5096,7 @@ async function animateTurnEvent(ev: TurnEvent) {
                 arenaCanvas.spawnSpecialImpact(attBox, box, {
                   style: vfxProfile.specialImpact,
                   element: actionElem,
-                  durationMs: impactDurMs / speedDiv,
+                  durationMs: (impactDurMs * ssVfxScale) / speedDiv,
                   colorOverride: vfxProfile.colorOverride,
                 });
               }
@@ -5126,6 +5134,17 @@ async function animateTurnEvent(ev: TurnEvent) {
         applySnapshotBarsToDOM(currentSnap, hasBuffOrDebuff || Boolean(ev.defenderHeals?.length));
       }
       appendCombatLog(ev);
+
+      // คงจังหวะให้แอนิเมชันเอฟเฟกต์ท่าไม้ตายระดับ SS เล่นครบอารมณ์รวมประมาณ ~3 วินาที (ที่ 1x)
+      if (ssSigAnimStartMs !== null) {
+        const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        const targetSsMs = 3000 / speedDiv;
+        const remainSsMs = Math.round(targetSsMs - (nowMs - ssSigAnimStartMs));
+        if (remainSsMs > 40) {
+          await delay(remainSsMs);
+        }
+        ssSigAnimStartMs = null;
+      }
 
       // แสดงตัวเลขฟื้นฟู HP ฝั่งผู้รับ/ผู้หลบหลีก (เช่น Ability เก้าชีวิตพริ้วไหว ของแมว)
       if (ev.defenderHeals && ev.defenderHeals.length > 0) {
@@ -5243,7 +5262,17 @@ async function animateTurnEvent(ev: TurnEvent) {
         applySnapshotBarsToDOM(currentSnap, hasBuffOrDebuff);
       }
       appendCombatLog(ev);
-      await delay(180 / speedDiv);
+      if (ssSigAnimStartMs !== null) {
+        const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        const targetSsMs = 3000 / speedDiv;
+        const remainSsMs = Math.round(targetSsMs - (nowMs - ssSigAnimStartMs));
+        if (remainSsMs > 40) {
+          await delay(remainSsMs);
+        }
+        ssSigAnimStartMs = null;
+      } else {
+        await delay(180 / speedDiv);
+      }
     }
 
     // ------------------------------------------------------------------------
