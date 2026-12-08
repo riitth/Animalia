@@ -168,6 +168,9 @@ export const CHAPTER_ARENA_BACKGROUNDS: Record<number, string> = {
   8: '/assets/backgrounds/chapter8_frostbound_void_city.webp',
   9: '/assets/backgrounds/chapter9_shattered_void_corridor.webp',
   10: '/assets/backgrounds/chapter10_hollow_nexus.webp',
+  11: '/assets/backgrounds/chapter11_void_rainforest.webp',
+  12: '/assets/backgrounds/chapter12_sunken_abyssal_city.webp',
+  13: '/assets/backgrounds/chapter13_eternal_magma_caldera.webp',
 };
 
 export const DUNGEON_ARENA_BACKGROUNDS: Partial<Record<string, string>> = {
@@ -583,6 +586,17 @@ const HERO_EMOJI_MAP: Record<string, string> = {
   bai_ze: '🌟',
   scarab: '🪲',
   makara: '🧜‍♀️',
+  void_thorn_colossus: '🌿',
+  void_miasma_stalker: '☠️',
+  void_spore_archon: '🍄',
+  void_abyssal_sentinel: '🔱',
+  void_angler_lurker: '🏮',
+  void_coral_reaper: '🪸',
+  void_trench_siren: '🔮',
+  void_magma_juggernaut: '🌋',
+  void_cinder_drake: '🐉',
+  void_obsidian_stalker: '🗡️',
+  void_pyro_shaman: '🔥',
   simurgh: '🕊️',
   yatagarasu: '🐦‍🔥',
   pixiu: '🦁',

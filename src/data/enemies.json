@@ -2302,6 +2302,372 @@
       "backlineChance": 0.2,
       "size": "L",
       "tribe": "mythic"
+    },
+    {
+      "id": "void_thorn_colossus",
+      "name": "โกเลมหนามสุญญากาศ Void",
+      "rarity": "S",
+      "element": "plant",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 64,
+      "agi": 44,
+      "sta": 96,
+      "signatureName": "เกราะเถาวัลย์หนามสุญญากาศ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.32,
+        "duration": 2
+      },
+      "ability": {
+        "id": "void_thorn_carapace",
+        "name": "เปลือกหนามหมอกม่วง",
+        "description": "DEF +18% & BLOCK +14% · ยืนตระหง่านแนวหน้าด้วยเถาวัลย์หนามกลายพันธุ์ที่ดูดซับพลังหมอกสุญญากาศ"
+      },
+      "defaultSkills": [
+        "plant_l",
+        "plant_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "plant"
+    },
+    {
+      "id": "void_miasma_stalker",
+      "name": "นักล่าหมอกพิษ Void",
+      "rarity": "S",
+      "element": "poison",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 78,
+      "agi": 80,
+      "sta": 54,
+      "signatureName": "กรงเล็บหมอกม่วงกลืนชีพ",
+      "signatureEffect": {
+        "type": "poison",
+        "duration": 3,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "violet_miasma_ambush",
+        "name": "ซุ่มโจมตีในหมอกพิษ",
+        "description": "SPD +15% & CRI +14% · โฉบออกจากหมอกสีม่วงลอบสังหารแนวหลังพร้อมฉาบพิษร้ายแรง"
+      },
+      "defaultSkills": [
+        "poison_l",
+        "poison_aoe",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.45,
+      "size": "M",
+      "tribe": "predator"
+    },
+    {
+      "id": "void_spore_archon",
+      "name": "มหาปุโรหิตสปอร์ม่วง Void",
+      "rarity": "S",
+      "element": "plant",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 56,
+      "agi": 68,
+      "sta": 84,
+      "signatureName": "ละอองสปอร์สุญญากาศคืนชีพ",
+      "signatureEffect": {
+        "type": "team_heal_cleanse_shield_def",
+        "target": "all_allies",
+        "healPercent": 0.18,
+        "cleanseAll": false,
+        "shield": 0.16,
+        "buffDef": 0.16,
+        "duration": 2
+      },
+      "ability": {
+        "id": "void_spore_blessing",
+        "name": "ม่านสปอร์ฟื้นฟูฝันร้าย",
+        "description": "FLEE +12% & BLOCK +12% · โปรยละอองสปอร์สีม่วงคอยเยียวยาและเสริมเกราะให้กองทัพ Void ในป่าฝนฝันร้าย"
+      },
+      "defaultSkills": [
+        "plant_m2",
+        "plant_aoe",
+        "medical_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.9,
+      "size": "M",
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_abyssal_sentinel",
+      "name": "นักรบศิลาใต้มหาสมุทร Void",
+      "rarity": "S",
+      "element": "water",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 66,
+      "agi": 46,
+      "sta": 100,
+      "signatureName": "ปราการแรงดันบาดาลสุญญากาศ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.34,
+        "duration": 2
+      },
+      "ability": {
+        "id": "abyssal_pressure_bulwark",
+        "name": "เกราะศิลาแรงดันบาดาล",
+        "description": "DEF +18% & BLOCK +16% · ผู้พิทักษ์ประตูเมืองจมสมุทรที่ยืนหยัดต้านทานแรงดันห้วงลึกและกางเกราะปกป้องกองทัพ"
+      },
+      "defaultSkills": [
+        "water_l",
+        "water_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "void_angler_lurker",
+      "name": "อสูรโคมไฟห้วงลึก Void",
+      "rarity": "S",
+      "element": "dark",
+      "archetype": "VOID_SPD",
+      "role": "Controller",
+      "str": 68,
+      "agi": 76,
+      "sta": 62,
+      "signatureName": "แสงโคมลวงตาอเวจี",
+      "signatureEffect": {
+        "type": "blind",
+        "target": "all_enemies",
+        "duration": 2,
+        "chance": 0.8
+      },
+      "ability": {
+        "id": "abyssal_lantern_mirage",
+        "name": "แสงโคมดับวิสัยทัศน์",
+        "description": "HIT +14 & FLEE +12% · แผ่แสงโคมไฟสีม่วงลวงตาทำให้ศัตรูทั้งสนามติดตาบอด (Blind) เปิดทางให้คราเคนจู่โจม!"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "trick_l",
+        "trick_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "size": "M",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "void_coral_reaper",
+      "name": "เพชฌฆาตปะการังต้องสาป Void",
+      "rarity": "S",
+      "element": "poison",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 88,
+      "agi": 72,
+      "sta": 56,
+      "signatureName": "คมปะการังพิษฉีกกระแสน้ำ",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "value": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "cursed_coral_edge",
+        "name": "คมปะการังพิษทะลวงเกราะ",
+        "description": "ATK +14% & CRI +12% · ฟาดฟันด้วยใบมีดปะการังอาบพิษสีม่วงที่ฉีกทำลายเกราะป้องกันของเป้าหมาย"
+      },
+      "defaultSkills": [
+        "poison_l",
+        "poison_aoe",
+        "martial_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.35,
+      "size": "M",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "void_trench_siren",
+      "name": "นักบวชห้วงสมุทรหมอกม่วง Void",
+      "rarity": "S",
+      "element": "psychic",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 58,
+      "agi": 72,
+      "sta": 86,
+      "signatureName": "บทสวดก้นเหวสุญญากาศ",
+      "signatureEffect": {
+        "type": "team_heal_cleanse_shield_def",
+        "target": "all_allies",
+        "healPercent": 0.18,
+        "cleanseAll": false,
+        "shield": 0.16,
+        "buffDef": 0.16,
+        "duration": 2
+      },
+      "ability": {
+        "id": "trench_siren_chant",
+        "name": "เสียงขับขานก้นสมุทร",
+        "description": "FLEE +12% & BLOCK +12% · ขับขานมนตราจากก้นเหวเพื่อเยียวยาและกางเกราะจิตคุ้มกันกองทัพใต้มหาสมุทร"
+      },
+      "defaultSkills": [
+        "psychic_l",
+        "psychic_aoe",
+        "medical_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.9,
+      "size": "M",
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_magma_juggernaut",
+      "name": "ยักษ์ศิลาแม็กม่า Void",
+      "rarity": "S",
+      "element": "earth",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 70,
+      "agi": 44,
+      "sta": 104,
+      "signatureName": "เกราะหินหลอมเหลวสุญญากาศ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.35,
+        "duration": 2
+      },
+      "ability": {
+        "id": "magma_juggernaut_crust",
+        "name": "เปลือกศิลาหลอมเหลว",
+        "description": "DEF +20% & BLOCK +16% · ยืนตระหง่านแนวหน้าด้วยเกราะหินบะซอลต์หลอมเหลวที่ดูดซับแรงกระแทกทุกทิศทาง"
+      },
+      "defaultSkills": [
+        "earth_l",
+        "earth_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "beast"
+    },
+    {
+      "id": "void_cinder_drake",
+      "name": "มังกรเถ้าถ่านปะทุ Void",
+      "rarity": "S",
+      "element": "fire",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 90,
+      "agi": 68,
+      "sta": 60,
+      "signatureName": "ลมหายใจลาวาผลาญปฐพี",
+      "signatureEffect": {
+        "type": "burn",
+        "target": "all_enemies",
+        "duration": 3,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "cinder_drake_eruption",
+        "name": "เปลวเถ้าถ่านปะทุนิรันดร์",
+        "description": "ATK +15% · แผดเผาทั้งสนามด้วยเพลิงลาวาปนหมอกม่วง สร้างสถานะเผาไหม้อย่างต่อเนื่อง"
+      },
+      "defaultSkills": [
+        "fire_l",
+        "fire_aoe",
+        "catalyst_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.25,
+      "size": "L",
+      "tribe": "mythic"
+    },
+    {
+      "id": "void_obsidian_stalker",
+      "name": "อสูรออบซิเดียนหมอกม่วง Void",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 84,
+      "agi": 82,
+      "sta": 56,
+      "signatureName": "คมมีดออบซิเดียนเฉือนเงา",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 2,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "obsidian_edge_ambush",
+        "name": "คมแก้วภูเขาไฟลอบสังหาร",
+        "description": "SPD +15% & CRI +15% · พุ่งออกจากหมอกม่วงด้วยคมมีดออบซิเดียนเจาะแนวหลังพร้อมทำให้เลือดไหล"
+      },
+      "defaultSkills": [
+        "metal_l",
+        "metal_aoe",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.45,
+      "size": "M",
+      "tribe": "predator"
+    },
+    {
+      "id": "void_pyro_shaman",
+      "name": "หมอผีอัคนีสุญญากาศ Void",
+      "rarity": "S",
+      "element": "fire",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 60,
+      "agi": 72,
+      "sta": 88,
+      "signatureName": "พิธีบูชาเปลวเพลิงนิรันดร์",
+      "signatureEffect": {
+        "type": "team_heal_cleanse_shield_def",
+        "target": "all_allies",
+        "healPercent": 0.18,
+        "cleanseAll": false,
+        "shield": 0.16,
+        "buffDef": 0.18,
+        "duration": 2
+      },
+      "ability": {
+        "id": "pyro_shaman_ember_rite",
+        "name": "มนตราถ่านเพลิงเยียวยา",
+        "description": "FLEE +12% & BLOCK +12% · ร่ายพิธีกรรมอัคนีคอยฟื้นฟูและเสริมเกราะให้กองทัพ Void และเบฮีมอธ"
+      },
+      "defaultSkills": [
+        "fire_m2",
+        "fire_aoe",
+        "medical_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.9,
+      "size": "M",
+      "tribe": "spirit"
     }
   ]
 }

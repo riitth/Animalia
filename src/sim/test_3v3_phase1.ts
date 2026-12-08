@@ -272,6 +272,81 @@ while (!sess10_10.winner && rounds10Boss < 60) {
 }
 assert(sess10_10.winner !== null, `stage_10_10 3v3 Void King Awakening boss battle ran cleanly to completion in ${sess10_10.round} rounds`);
 
+console.log('\n11. Chapter 11 Content & Void-Misted Rainforest (Verdant Hydra) Integration');
+const ch11Stages = campaignManager.getStagesByChapter(11);
+assert(ch11Stages.length === 10, `Chapter 11 has 10 stages (got ${ch11Stages.length})`);
+assert(ch11Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 11 stages are 3v3 SQUAD');
+assert(getArenaBackgroundUrl(11) === '/assets/backgrounds/chapter11_void_rainforest.webp', 'Chapter 11 Void-Misted Rainforest background registered');
+assert(campaignManager.getStage('stage_10_10')?.nextStageId === 'stage_11_1', 'stage_10_10 links to stage_11_1');
+const st1105 = campaignManager.getStage('stage_11_5');
+assert(st1105?.enemies.some(e => e.heroId === 'bakedanuki') === true, 'stage_11_5 mini-boss includes bakedanuki');
+const st1109 = campaignManager.getStage('stage_11_9');
+assert(st1109?.enemies.some(e => e.heroId === 'weretiger_saming') === true, 'stage_11_9 sub-boss includes weretiger_saming');
+const st1110 = campaignManager.getStage('stage_11_10');
+assert(st1110?.rewards.firstClear.egg === 'gold' && st1110?.rewards.firstClear.eggCount === 1, 'stage_11_10 awards 1 Gold Egg');
+assert(st1110?.rewards.firstClear.blueprints?.bp_ring_s === 1, 'stage_11_10 awards S Blueprint (bp_ring_s)');
+const battle11_10 = campaignManager.createCampaignBattle('stage_11_10');
+const sess11_10 = battle11_10.session as TeamBattleSession;
+assert(sess11_10.squadB.fighters.some(f => f.id === 'verdant_hydra'), 'stage_11_10 final boss includes verdant_hydra');
+assert(sess11_10.squadB.fighters.some(f => f.id === 'void_thorn_colossus'), 'stage_11_10 includes void_thorn_colossus');
+assert(sess11_10.squadB.fighters.some(f => f.id === 'void_spore_archon'), 'stage_11_10 includes void_spore_archon');
+let rounds11Boss = 0;
+while (!sess11_10.winner && rounds11Boss < 60) {
+  sess11_10.stepRound();
+  rounds11Boss++;
+}
+assert(sess11_10.winner !== null, `stage_11_10 3v3 Verdant Hydra boss battle ran cleanly to completion in ${sess11_10.round} rounds`);
+
+console.log('\n12. Chapter 12 Content & Sunken Cursed Abyssal City (Kraken) Integration');
+const ch12Stages = campaignManager.getStagesByChapter(12);
+assert(ch12Stages.length === 10, `Chapter 12 has 10 stages (got ${ch12Stages.length})`);
+assert(ch12Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 12 stages are 3v3 SQUAD');
+assert(getArenaBackgroundUrl(12) === '/assets/backgrounds/chapter12_sunken_abyssal_city.webp', 'Chapter 12 Sunken Abyssal City background registered');
+assert(campaignManager.getStage('stage_11_10')?.nextStageId === 'stage_12_1', 'stage_11_10 links to stage_12_1');
+const st1205 = campaignManager.getStage('stage_12_5');
+assert(st1205?.enemies.some(e => e.heroId === 'sperm_whale') === true, 'stage_12_5 mini-boss includes sperm_whale');
+const st1209 = campaignManager.getStage('stage_12_9');
+assert(st1209?.enemies.some(e => e.heroId === 'makara') === true, 'stage_12_9 sub-boss includes makara (Siren)');
+const st1210 = campaignManager.getStage('stage_12_10');
+assert(st1210?.rewards.firstClear.egg === 'gold' && st1210?.rewards.firstClear.eggCount === 1, 'stage_12_10 awards 1 Gold Egg');
+assert(st1210?.rewards.firstClear.blueprints?.bp_ring_s === 1, 'stage_12_10 awards S Blueprint (bp_ring_s)');
+const battle12_10 = campaignManager.createCampaignBattle('stage_12_10');
+const sess12_10 = battle12_10.session as TeamBattleSession;
+assert(sess12_10.squadB.fighters.some(f => f.id === 'kraken'), 'stage_12_10 final boss includes kraken');
+assert(sess12_10.squadB.fighters.some(f => f.id === 'void_abyssal_sentinel'), 'stage_12_10 includes void_abyssal_sentinel');
+assert(sess12_10.squadB.fighters.some(f => f.id === 'void_angler_lurker'), 'stage_12_10 includes void_angler_lurker');
+let rounds12Boss = 0;
+while (!sess12_10.winner && rounds12Boss < 60) {
+  sess12_10.stepRound();
+  rounds12Boss++;
+}
+assert(sess12_10.winner !== null, `stage_12_10 3v3 Kraken boss battle ran cleanly to completion in ${sess12_10.round} rounds`);
+
+console.log('\n13. Chapter 13 Content & Eternal Erupting Magma Caldera (Behemoth) Integration');
+const ch13Stages = campaignManager.getStagesByChapter(13);
+assert(ch13Stages.length === 10, `Chapter 13 has 10 stages (got ${ch13Stages.length})`);
+assert(ch13Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 13 stages are 3v3 SQUAD');
+assert(getArenaBackgroundUrl(13) === '/assets/backgrounds/chapter13_eternal_magma_caldera.webp', 'Chapter 13 Magma Caldera background registered');
+assert(campaignManager.getStage('stage_12_10')?.nextStageId === 'stage_13_1', 'stage_12_10 links to stage_13_1');
+const st1305 = campaignManager.getStage('stage_13_5');
+assert(st1305?.enemies.some(e => e.heroId === 'rhino') === true, 'stage_13_5 mini-boss includes rhino');
+const st1309 = campaignManager.getStage('stage_13_9');
+assert(st1309?.enemies.some(e => e.heroId === 'catoblepas') === true, 'stage_13_9 sub-boss includes catoblepas');
+const st1310 = campaignManager.getStage('stage_13_10');
+assert(st1310?.rewards.firstClear.egg === 'gold' && st1310?.rewards.firstClear.eggCount === 1, 'stage_13_10 awards 1 Gold Egg');
+assert(st1310?.rewards.firstClear.blueprints?.bp_ring_s === 1, 'stage_13_10 awards S Blueprint (bp_ring_s)');
+const battle13_10 = campaignManager.createCampaignBattle('stage_13_10');
+const sess13_10 = battle13_10.session as TeamBattleSession;
+assert(sess13_10.squadB.fighters.some(f => f.id === 'behemoth'), 'stage_13_10 final boss includes behemoth');
+assert(sess13_10.squadB.fighters.some(f => f.id === 'void_magma_juggernaut'), 'stage_13_10 includes void_magma_juggernaut');
+assert(sess13_10.squadB.fighters.some(f => f.id === 'void_pyro_shaman'), 'stage_13_10 includes void_pyro_shaman');
+let rounds13Boss = 0;
+while (!sess13_10.winner && rounds13Boss < 60) {
+  sess13_10.stepRound();
+  rounds13Boss++;
+}
+assert(sess13_10.winner !== null, `stage_13_10 3v3 Behemoth boss battle ran cleanly to completion in ${sess13_10.round} rounds`);
+
 console.log(`\n=== Result: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   process.exit(1);

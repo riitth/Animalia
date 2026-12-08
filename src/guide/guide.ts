@@ -158,6 +158,45 @@ const GUIDE_CHAPTERS: GuideChapter[] = [
     bgImg: '/assets/backgrounds/chapter10_hollow_nexus.webp',
     endingImg: '/assets/cutscenes/chapter10_ending.webp',
   },
+  {
+    chapter: 11,
+    nameTh: 'ป่าฝนหมอกสุญญากาศ',
+    nameEn: 'The Void-Misted Rainforest',
+    modeBadge: '3v3 NIGHTMARE ARC',
+    bossName: 'ไฮดราพฤกษา (พญาทานูกิ & พญาเสือสมิง)',
+    unlockHighlight: 'บทเริ่มต้นดินแดนฝันร้าย — หมอกม่วงและกองทัพ Void รุ่นอัปเกรด',
+    description:
+      'หลังถูกราชา Void ซัดกลับมายังป่าฝนที่คุ้นเคยซึ่งถูกหมอกสีม่วงกลืนกิน ฝ่ากองทัพ Void สุดแกร่ง ปลดปล่อยพญาทานูกิและพญาเสือสมิง ก่อนชำระล้าง “ไฮดราพฤกษา” ณ ต้นไม้โลก!',
+    mapImg: '/assets/maps/chapter11_void_rainforest_map.webp',
+    bgImg: '/assets/backgrounds/chapter11_void_rainforest.webp',
+    endingImg: '/assets/cutscenes/chapter11_ending.webp',
+  },
+  {
+    chapter: 12,
+    nameTh: 'นครต้องสาปใต้ห้วงสมุทร',
+    nameEn: 'The Sunken Cursed Abyssal City',
+    modeBadge: '3v3 NIGHTMARE ARC II',
+    bossName: 'คราเคน (วาฬสเปิร์ม & ไซเรน)',
+    unlockHighlight: 'เมืองโบราณก้นมหาสมุทรลึกสุดใจกลางโลกใต้ไอหมอกสีม่วง',
+    description:
+      'ดำดิ่งสู่เมืองโบราณใต้มหาสมุทรลึกสุดขีดที่มืดหม่นและถูกหมอกสีม่วงปกคลุม ฝ่ากองทัพ Void ใต้บาดาล สยบวาฬสเปิร์มและไซเรน ก่อนเผชิญหน้ากับ “คราเคน” ณ บัลลังก์ใจกลางนครจมสมุทร!',
+    mapImg: '/assets/maps/chapter12_sunken_city_map.webp',
+    bgImg: '/assets/backgrounds/chapter12_sunken_abyssal_city.webp',
+    endingImg: '/assets/cutscenes/chapter12_ending.webp',
+  },
+  {
+    chapter: 13,
+    nameTh: 'ดินแดนแม็กม่าปะทุนิรันดร์',
+    nameEn: 'The Eternal Erupting Magma Caldera',
+    modeBadge: '3v3 NIGHTMARE ARC III',
+    bossName: 'เบฮีมอธ (แรด & คาโตเบลปัส)',
+    unlockHighlight: 'ใจกลางปล่องภูเขาไฟยักษ์ที่เต็มไปด้วยแม็กม่าและไอหมอกสีม่วง',
+    description:
+      'ก้าวลงสู่ปล่องภูเขาไฟขนาดมหึมาที่ธารแม็กม่าและลาวาปะทุตลอดกาลท่ามกลางหมอกสีม่วง สยบแรดคลั่งและคาโตเบลปัส ก่อนเผชิญหน้ากับ “เบฮีมอธ” จ้าวแผ่นดินไหว!',
+    mapImg: '/assets/maps/chapter13_magma_caldera_map.webp',
+    bgImg: '/assets/backgrounds/chapter13_eternal_magma_caldera.webp',
+    endingImg: '/assets/cutscenes/chapter13_ending.webp',
+  },
 ];
 
 const HERO_SPOTLIGHTS: GuideHeroSpotlight[] = [

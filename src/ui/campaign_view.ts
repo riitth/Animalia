@@ -302,6 +302,51 @@ const CHAPTER_WORLD_MAPS: Record<number, ChapterWorldMapConfig> = {
       { stageNumber: 10, x: 85, y: 22, labelPos: 'bottom' }, // บอสใหญ่: บัลลังก์ใจกลางสุญญากาศราชา Void (บัลลังก์หน้าหลุมดำสุญญากาศขวาบน)
     ],
   },
+  11: {
+    imageUrl: 'assets/maps/chapter11_void_rainforest_map.webp',
+    nodes: [
+      { stageNumber: 1, x: 15, y: 82, labelPos: 'top' },    // ชายป่าหมอกสุญญากาศ (ลานป่าหมอกม่วงซ้ายล่าง)
+      { stageNumber: 2, x: 17, y: 52, labelPos: 'bottom' }, // หนองน้ำสปอร์ม่วง (เห็ดพิษเรืองแสงม่วง)
+      { stageNumber: 3, x: 29, y: 34, labelPos: 'bottom' }, // หล่มสุญญากาศดูดกลืน (ทางหินข้ามบึงมืด)
+      { stageNumber: 4, x: 40, y: 21, labelPos: 'bottom' }, // สายธารหมอกลวงมิติ (สะพานไม้เหนือลำธารม่วง)
+      { stageNumber: 5, x: 49, y: 45, labelPos: 'bottom' }, // มินิบอส: ค่ายกลใบไม้มายาพญาทานูกิ (โบราณสถานมอสกลางป่า)
+      { stageNumber: 6, x: 61, y: 71, labelPos: 'bottom' }, // ลานน้ำตกสุญญากาศคู่ (ลานผาระหว่างน้ำตกคู่สีม่วง)
+      { stageNumber: 7, x: 64, y: 30, labelPos: 'bottom' }, // ดงรากไม้หวีดหวิวต้องสาป (โคนรากไม้เรืองแสงม่วง)
+      { stageNumber: 8, x: 86, y: 74, labelPos: 'top' },    // โพรงกรดหมอกม่วง (ปากถ้ำกรดขวาล่าง)
+      { stageNumber: 9, x: 83, y: 47, labelPos: 'bottom' }, // รองบอส: บันไดเถาวัลย์พญาเสือสมิง (บันไดรากไม้เถาวัลย์)
+      { stageNumber: 10, x: 86, y: 19, labelPos: 'bottom' }, // บอสใหญ่: ต้นไม้โลกหมอกสุญญากาศ — ไฮดราพฤกษา (ต้นไม้โลกต้องสาป)
+    ],
+  },
+  12: {
+    imageUrl: 'assets/maps/chapter12_sunken_city_map.webp',
+    nodes: [
+      { stageNumber: 1, x: 13, y: 82, labelPos: 'top' },    // ซุ้มประตูนครจมสมุทร (ซุ้มประตูหินซ้ายล่าง)
+      { stageNumber: 2, x: 24, y: 58, labelPos: 'bottom' }, // ถนนเสาหินต้องคำสาป (แนวเสาหินหักพังฝั่งซ้าย)
+      { stageNumber: 3, x: 14, y: 31, labelPos: 'bottom' }, // จัตุรัสโคมไฟอเวจี (จัตุรัสโคมไฟสีม่วงซ้ายบน)
+      { stageNumber: 4, x: 37, y: 24, labelPos: 'bottom' }, // คลองแรงดันบาดาล (สะพานหินข้ามคลองบาดาล)
+      { stageNumber: 5, x: 49, y: 49, labelPos: 'bottom' }, // มินิบอส: เขื่อนแรงดันวาฬสเปิร์ม (เขื่อนหินกลางแผนที่)
+      { stageNumber: 6, x: 59, y: 80, labelPos: 'top' },    // หอคอยปะการังคำสาป (หอคอยปะการังม่วงด้านล่าง)
+      { stageNumber: 7, x: 66, y: 28, labelPos: 'bottom' }, // สุสานเรือรบโบราณ (ซากเรือรบอับปาง)
+      { stageNumber: 8, x: 84, y: 76, labelPos: 'top' },    // ลานอักขระน้ำวนสุญญากาศ (วงแหวนน้ำวนขวาล่าง)
+      { stageNumber: 9, x: 87, y: 48, labelPos: 'bottom' }, // มินิบอส: วิหารบทเพลงไซเรน (วิหารเสาพิณขวา)
+      { stageNumber: 10, x: 89, y: 19, labelPos: 'bottom' }, // บอสใหญ่: บัลลังก์ใจกลางนครจมสมุทร — คราเคน (พระราชวังจมสมุทรขวาบน)
+    ],
+  },
+  13: {
+    imageUrl: 'assets/maps/chapter13_magma_caldera_map.webp',
+    nodes: [
+      { stageNumber: 1, x: 13, y: 85, labelPos: 'top' },    // ขอบปล่องแม็กม่าหมอกม่วง (ทางเข้าปล่องภูเขาไฟซ้ายล่าง)
+      { stageNumber: 2, x: 26, y: 74, labelPos: 'bottom' }, // สะพานลาวาเดือดพล่าน (สะพานหินข้ามธารแม็กม่า)
+      { stageNumber: 3, x: 26, y: 50, labelPos: 'bottom' }, // ทุ่งหินออบซิเดียนปะทุ (เสาหินออบซิเดียนสีม่วงดำ)
+      { stageNumber: 4, x: 32, y: 29, labelPos: 'bottom' }, // หุบเขาเถ้าถ่านสุญญากาศ (หุบเหวเถ้าถ่านซ้ายบน)
+      { stageNumber: 5, x: 49, y: 46, labelPos: 'bottom' }, // มินิบอส: ป้อมปราการหินหลอมแรดคลั่ง (ป้อมหินหลอมเหลวกลางแผนที่)
+      { stageNumber: 6, x: 56, y: 72, labelPos: 'top' },    // ธารลาวาหมอกคราสสองสาย (ลานผาแบ่งน้ำตกลาวาคู่)
+      { stageNumber: 7, x: 66, y: 34, labelPos: 'bottom' }, // เตาหลอมแกนพิภพต้องสาป (เตาหลอมไฟม่วงส้ม)
+      { stageNumber: 8, x: 82, y: 79, labelPos: 'top' },    // บันไดภูเขาไฟหมอกม่วง (บันไดออบซิเดียนขวาล่าง)
+      { stageNumber: 9, x: 86, y: 50, labelPos: 'bottom' }, // มินิบอส: แท่นศิลาเนตรมรณะคาโตเบลปัส (แท่นหินรูปปั้นขวา)
+      { stageNumber: 10, x: 87, y: 20, labelPos: 'bottom' }, // บอสใหญ่: ใจกลางปล่องแม็กม่า — เบฮีมอธ (ปากปล่องภูเขาไฟยักษ์ขวาบน)
+    ],
+  },
 };
 
 function buildWorldMapCurveSegmentD(

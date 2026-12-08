@@ -102,6 +102,9 @@ function buildChapterStarChestTable(): Map<string, ChapterStarChestDef> {
     8:  [2400, 1500, 3800, 2100, 24, 48, 55, 110],
     9:  [2800, 1700, 4300, 2500, 28, 56, 60, 120],
     10: [3600, 2200, 5600, 3200, 35, 70, 65, 130],
+    11: [4200, 2600, 6600, 3800, 42, 84, 75, 145],
+    12: [4900, 3000, 7600, 4400, 48, 96, 85, 160],
+    13: [5600, 3400, 8800, 5000, 54, 108, 95, 175],
   };
 
   // โหมดยาก: [gold10, enh10, dust10, accQty20, dust20, cr20, cr30, omniQty30]
@@ -116,13 +119,16 @@ function buildChapterStarChestTable(): Map<string, ChapterStarChestDef> {
     8:  [2100, 16, 32,  9, 44, 35, 80,  7],
     9:  [2400, 18, 36, 10, 50, 40, 85,  8],
     10: [2800, 22, 44, 12, 56, 45, 90, 10],
+    11: [3200, 26, 52, 14, 64, 50, 100, 12],
+    12: [3600, 30, 60, 16, 72, 55, 110, 14],
+    13: [4000, 34, 68, 18, 80, 60, 120, 16],
   };
 
   const add = (def: ChapterStarChestDef) => {
     map.set(def.key, def);
   };
 
-  for (let ch = 1; ch <= 10; ch++) {
+  for (let ch = 1; ch <= 13; ch++) {
     const [g10, f10, g20, f20, e20, d20, cr20, cr30] = normalRows[ch];
 
     // Normal 10⭐
@@ -432,7 +438,7 @@ export interface CampaignBandMult {
 }
 
 export interface CampaignDifficultyBand {
-  id: 'ch1' | 'ch2_3' | 'ch4_5' | 'ch6_7' | 'ch8_9' | 'ch10';
+  id: 'ch1' | 'ch2_3' | 'ch4_5' | 'ch6_7' | 'ch8_9' | 'ch10' | 'ch11' | 'ch12' | 'ch13';
   label: string;
   normal: CampaignBandMult;
   boss: CampaignBandMult;
@@ -498,6 +504,24 @@ export const DEFAULT_CAMPAIGN_DIFFICULTY_CONFIG: CampaignDifficultyConfig = {
       label: 'บทที่ 10 (ราชา Void)',
       normal: { hpMult: 1.85, atkMult: 1.55, defMult: 1.48 },
       boss: { hpMult: 2.05, atkMult: 1.65, defMult: 1.55 },
+    },
+    ch11: {
+      id: 'ch11',
+      label: 'บทที่ 11 (ป่าฝนหมอกสุญญากาศ)',
+      normal: { hpMult: 2.02, atkMult: 1.65, defMult: 1.56 },
+      boss: { hpMult: 2.25, atkMult: 1.76, defMult: 1.64 },
+    },
+    ch12: {
+      id: 'ch12',
+      label: 'บทที่ 12 (นครต้องสาปใต้ห้วงสมุทร)',
+      normal: { hpMult: 2.20, atkMult: 1.75, defMult: 1.65 },
+      boss: { hpMult: 2.45, atkMult: 1.88, defMult: 1.74 },
+    },
+    ch13: {
+      id: 'ch13',
+      label: 'บทที่ 13 (ดินแดนแม็กม่าปะทุนิรันดร์)',
+      normal: { hpMult: 2.38, atkMult: 1.86, defMult: 1.74 },
+      boss: { hpMult: 2.65, atkMult: 2.00, defMult: 1.84 },
     },
   },
   hardNormal: { hpMult: 1.95, atkMult: 1.50, defMult: 1.42 },
@@ -635,7 +659,13 @@ export function getNormalModeBalanceScale(
             ? 'ch6_7'
             : chapter <= 9
               ? 'ch8_9'
-              : 'ch10';
+              : chapter <= 10
+                ? 'ch10'
+                : chapter <= 11
+                  ? 'ch11'
+                  : chapter <= 12
+                    ? 'ch12'
+                    : 'ch13';
 
   const band = cfg.bands[bandId];
   const base = isBossOrMini ? band.boss : band.normal;

@@ -73,6 +73,27 @@
       "chapterNameEn": "The Hollow Nexus",
       "chapterDescription": "ก้าวข้ามรอยแยกสุดท้ายเข้าสู่ใจกลางอาณาจักร Void! นำทัพ 3v3 SQUAD ฝ่าราชองครักษ์ ปลดปล่อยสฟิงซ์เหล็กกล้าและพญาฟีนิกซ์ เพื่อเผชิญหน้ากับ \"ราชา Void ร่างจริงที่ยังไม่สมบูรณ์\" (ธาตุปกติ ไร้จุดอ่อนธาตุ) — แต่บททดสอบที่แท้จริงเพิ่งจะเริ่มต้นขึ้น!",
       "requiredStageId": "stage_9_10"
+    },
+    {
+      "chapter": 11,
+      "chapterName": "ป่าฝนหมอกสุญญากาศ",
+      "chapterNameEn": "The Void-Misted Rainforest",
+      "chapterDescription": "คลื่นสุริยคราสย้อนกลับของราชา Void ซัดคุณกลับมาสู่ป่าฝนที่คุ้นเคย... แต่บัดนี้กลับถูกหมอกสีม่วงหนาทึบและกองทัพ Void สุดแกร่งกลืนกิน! นำทัพ 3v3 SQUAD ปลดปล่อยพญาทานูกิและพญาเสือสมิง ก่อนเผชิญหน้ากับบอสประจำภาค \"ไฮดราพฤกษา\" ณ ต้นไม้โลกต้องสาป!",
+      "requiredStageId": "stage_10_10"
+    },
+    {
+      "chapter": 12,
+      "chapterName": "นครต้องสาปใต้ห้วงสมุทร",
+      "chapterNameEn": "The Sunken Cursed Abyssal City",
+      "chapterDescription": "รอยแยกมิติเหนือมหาสมุทรดึงคุณดำดิ่งสู่เมืองโบราณใต้มหาสมุทรลึกสุดใจกลางโลกที่มืดหม่นและถูกหมอกสีม่วงปกคลุม! นำทัพ 3v3 SQUAD ฝ่ากองทัพ Void ใต้บาดาล สยบวาฬสเปิร์มและไซเรน ก่อนเผชิญหน้ากับบอสประจำบท \"คราเคน\" ณ บัลลังก์ใจกลางนครจมสมุทร!",
+      "requiredStageId": "stage_11_10"
+    },
+    {
+      "chapter": 13,
+      "chapterName": "ดินแดนแม็กม่าปะทุนิรันดร์",
+      "chapterNameEn": "The Eternal Erupting Magma Caldera",
+      "chapterDescription": "รอยแยกเปลือกโลกใต้ฐานนครจมสมุทรนำคุณสู่ใจกลางปล่องภูเขาไฟขนาดมหึมาที่เต็มไปด้วยแม็กม่า ลาวาไหลปะทุ และไอหมอกสีม่วงปกคลุม! นำทัพ 3v3 SQUAD สยบแรดคลั่งและคาโตเบลปัส ก่อนเผชิญหน้ากับบอสประจำภาค \"เบฮีมอธ\" ณ ใจกลางปล่องแม็กม่า!",
+      "requiredStageId": "stage_12_10"
     }
   ],
   "stages": [
@@ -7141,6 +7162,2400 @@
         "repeatClear": {
           "gold": 4300,
           "food": 2700
+        }
+      },
+      "nextStageId": "stage_11_1"
+    },
+    {
+      "id": "stage_11_1",
+      "chapter": 11,
+      "stageNumber": 1,
+      "name": "ชายป่าหมอกสุญญากาศ",
+      "nameEn": "Void-Misted Outskirts",
+      "description": "ตื่นขึ้นมา ณ ชายป่าที่คล้ายคลึงกับจุดเริ่มต้นในบทที่ 1 แต่หมอกสีม่วงหนาทึบปกคลุมทั่วผืนป่า กองทัพ Void ป่าฝนกลายพันธุ์บุกเข้าสกัดทันที!",
+      "battleMode": "3v3",
+      "recommendedLevel": 71,
+      "tutorialTopic": "บทที่ 11 (3v3): ดินแดนฝันร้ายหมอกม่วง — ศัตรู Void รุ่นอัปเกรด",
+      "tutorialGuide": [
+        "🟣 ศัตรูบทที่ 11 มีเลเวล Lv.51–56 และสกิลประสานทีมครบเครื่อง ทั้งแทงก์หนาม แอสซาซินหมอกพิษ และซัพพอร์ตสปอร์ม่วง!",
+        "🔥 โกเลมหนามสุญญากาศและมหาปุโรหิตสปอร์ม่วงเป็นธาตุพืช — ใช้ธาตุไฟ พิษ น้ำแข็ง หรือลม (ชนะทางพืช ×1.3) เพื่อทะลวงแนวรับ!"
+      ],
+      "storyDialogue": {
+        "intro": "หมอกสีม่วงหนาทึบแผ่ปกคลุมต้นไม้ใหญ่ที่คุ้นตา... เสียงกิ่งไม้หักดังขึ้นรอบทิศ พร้อมเงาร่างของกองทัพ Void ป่าฝนที่แข็งแกร่งกว่าเดิมหลายเท่า!",
+        "victory": "ฝ่าแนวสกัดแรกมาได้แล้ว! แม้ผืนป่านี้จะคล้ายบทที่ 1 แต่พลังของหมอกสุญญากาศกำลังกัดกินทุกชีวิตให้คลุ้มคลั่ง!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_thorn_colossus",
+          "level": 51,
+          "stars": 3,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_miasma_stalker",
+          "level": 51,
+          "stars": 3,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_spore_archon",
+          "level": 51,
+          "stars": 3,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "plant_m2",
+            "plant_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 8600,
+          "food": 5000,
+          "crystals": 440,
+          "warmth": 95,
+          "enhanceStones": 52,
+          "arcaneDust": 104
+        },
+        "repeatClear": {
+          "gold": 3650,
+          "food": 2300
+        }
+      },
+      "nextStageId": "stage_11_2"
+    },
+    {
+      "id": "stage_11_2",
+      "chapter": 11,
+      "stageNumber": 2,
+      "name": "หนองน้ำสปอร์ม่วง",
+      "nameEn": "Violet Spore Mire",
+      "description": "หนองน้ำพิษเดิมถูกย้อมเป็นสีม่วงเรืองแสง นักล่าหมอกพิษและผู้นำสารพายุสุญญากาศซุ่มโจมตีจากเงาหมอก!",
+      "battleMode": "3v3",
+      "recommendedLevel": 72,
+      "tutorialTopic": "รับมือพิษซ้อนทับ & สตันหมู่ในหนองน้ำหมอกม่วง",
+      "tutorialGuide": [
+        "☠️ นักล่าหมอกพิษ (Poison) ออกเทิร์นไวและแปะพิษต่อเนื่อง 3 เทิร์น — พกฮีโร่สายล้างสถานะหรือโล่ป้องกันจะช่วยลดความเสียหายได้มาก!"
+      ],
+      "storyDialogue": {
+        "intro": "ฟองก๊าซสีม่วงผุดขึ้นจากผิวน้ำพร้อมเสียงขู่คำราม! กองกำลังหมอกพิษพุ่งจู่โจมจากรอบด้าน!",
+        "victory": "หนองน้ำสงบลงชั่วคราว แต่รอยแยกมิติสีม่วงเบื้องหน้ายังคงแผ่ไอเย็นยะเยือกออกมาไม่หยุด!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 51,
+          "stars": 3,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "void_miasma_stalker",
+          "level": 52,
+          "stars": 3,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 52,
+          "stars": 3,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 8900,
+          "food": 5200,
+          "crystals": 450,
+          "warmth": 96,
+          "enhanceStones": 54,
+          "arcaneDust": 108
+        },
+        "repeatClear": {
+          "gold": 3750,
+          "food": 2360
+        }
+      },
+      "nextStageId": "stage_11_3"
+    },
+    {
+      "id": "stage_11_3",
+      "chapter": 11,
+      "stageNumber": 3,
+      "name": "หล่มสุญญากาศดูดกลืน",
+      "nameEn": "Abyssal Quagmire",
+      "description": "ทางหินข้ามบึงโคลนถูกแทนที่ด้วยหล่มพลังงานสุญญากาศ ยักษ์ศิลาและโกเลมหนามยืนคุมแนวหน้าอย่างแน่นหนา!",
+      "battleMode": "3v3",
+      "recommendedLevel": 73,
+      "tutorialTopic": "เจาะแนวแทงก์คู่ (เหล็ก + พืช) พร้อมซัพพอร์ตสปอร์ม่วง",
+      "tutorialGuide": [
+        "🛡️ ศัตรูด่านนี้เน้นแนวหน้าถึกมาก — ใช้สกิลเจาะเกราะ (Armor Break) และรีบตัดมหาปุโรหิตสปอร์ม่วงแถวหลังก่อน!"
+      ],
+      "storyDialogue": {
+        "intro": "พื้นดินใต้เท้าสั่นสะเทือนเมื่อโกเลมยักษ์สองตนผุดขึ้นจากหล่มโคลนสีม่วงเข้ม!",
+        "victory": "ปราการคู่พังทลายลง! เบื้องหน้าคือสะพานไม้ข้ามสายธารหมอกลวงมิติ!"
+      },
+      "enemies": [
+        {
+          "heroId": "nexus_aegis_colossus",
+          "level": 52,
+          "stars": 3,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thorn_colossus",
+          "level": 52,
+          "stars": 3,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_spore_archon",
+          "level": 52,
+          "stars": 3,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "plant_m2",
+            "plant_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 9200,
+          "food": 5400,
+          "crystals": 465,
+          "warmth": 98,
+          "enhanceStones": 56,
+          "arcaneDust": 112
+        },
+        "repeatClear": {
+          "gold": 3850,
+          "food": 2420
+        }
+      },
+      "nextStageId": "stage_11_4"
+    },
+    {
+      "id": "stage_11_4",
+      "chapter": 11,
+      "stageNumber": 4,
+      "name": "สายธารหมอกลวงมิติ",
+      "nameEn": "Rift-Mist Stream",
+      "description": "ลำธารสีม่วงสะท้อนภาพลวงตา เพชฌฆาตเอกฐานมิติและนักล่าหมอกพิษประสานการลอบโจมตีด้วยความเร็วสูง!",
+      "battleMode": "3v3",
+      "recommendedLevel": 74,
+      "tutorialTopic": "รับมือทีมสปีดสูง (Psychic + Poison Assassin)",
+      "tutorialGuide": [
+        "⚡ ศัตรูแถวกลางทั้งสองตัวมีความเร็วสูงและเจาะแนวหลังได้ดี — จัดตัวแทงก์ยั่วยุหรืออุปกรณ์เพิ่ม DEF/HP ให้ตัวซัพพอร์ต!"
+      ],
+      "storyDialogue": {
+        "intro": "สะพานไม้เหนือลำธารหมอกม่วงสั่นไหว เงาร่างสองสายพุ่งฉวัดเฉวียนออกจากรอยแยกมิติ!",
+        "victory": "ข้ามสายธารหมอกลวงมาได้สำเร็จ! โบราณสถานกลางป่าที่ถูกใบไม้มายาสีม่วงโอบล้อมปรากฏอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 52,
+          "stars": 3,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "singularity_assassin",
+          "level": 53,
+          "stars": 3,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_miasma_stalker",
+          "level": 53,
+          "stars": 3,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 9500,
+          "food": 5600,
+          "crystals": 480,
+          "warmth": 100,
+          "enhanceStones": 58,
+          "arcaneDust": 116,
+          "accessoryShards": {
+            "shard_accessory_s": 40
+          }
+        },
+        "repeatClear": {
+          "gold": 3950,
+          "food": 2500
+        }
+      },
+      "nextStageId": "stage_11_5"
+    },
+    {
+      "id": "stage_11_5",
+      "chapter": 11,
+      "stageNumber": 5,
+      "name": "มินิบอส: ค่ายกลใบไม้มายาพญาทานูกิ",
+      "nameEn": "Mini-Boss: Bakedanuki's Illusion Ruins",
+      "description": "ศึกมินิบอสกลางบทที่ 11 (3v3)! พญาทานูกิ (SS 🌿 Plant Controller) ถูกหมอกสุญญากาศครอบงำจนกางค่ายกลใบไม้ลวงตาขวางโบราณสถานกลางป่า!",
+      "battleMode": "3v3",
+      "recommendedLevel": 75,
+      "tutorialTopic": "มินิบอส 11-5: ปลดปล่อยพญาทานูกิ (🌿 Plant) & รับใบคราฟท์สร้อย S!",
+      "tutorialGuide": [
+        "🍃 พญาทานูกิ (SS Plant ★4) มีหลบหลีกสูงและร่ายภาพลวงตาให้ทีมติดสับสน/ตรึงร่าง — ใช้ฮีโร่ธาตุ ไฟ / พิษ / น้ำแข็ง / ลม (ชนะทางพืช ×1.3) และค่า HIT สูง!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณพญาทานูกิ ×15] และ [ใบคราฟท์สร้อย S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "ใบไม้เรืองแสงสีม่วงปลิวว่อนทั่วโบราณสถานกลางป่า! พญาทานูกิหัวเราะก้องด้วยดวงตาที่ถูกหมอก Void กลืนกิน: \"หลงทางอยู่ในป่าฝันร้ายนี้ไปตลอดกาลเถิด!\"",
+        "victory": "ค่ายกลใบไม้มายาสลายไป! พญาทานูกิได้สติกลับคืนและรีบเตือนด้วยสีหน้าเคร่งเครียด: \"หมอกม่วงนี้กำลังแผ่ออกมาจากรากของต้นไม้โลก! ทั้งพญาเสือสมิงและไฮดราพฤกษาต่างถูกกลืนกินไปหมดแล้ว!\""
+      },
+      "enemies": [
+        {
+          "heroId": "void_thorn_colossus",
+          "level": 53,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "bakedanuki",
+          "level": 54,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_m1",
+            "trick_l",
+            "secret_l"
+          ],
+          "statModifiers": {
+            "hpMult": 1.65,
+            "defMult": 1.15
+          }
+        },
+        {
+          "heroId": "void_spore_archon",
+          "level": 53,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "plant_m2",
+            "plant_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 10200,
+          "food": 6000,
+          "crystals": 580,
+          "warmth": 105,
+          "enhanceStones": 60,
+          "arcaneDust": 120,
+          "blueprints": {
+            "bp_necklace_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 55
+          },
+          "shards": {
+            "bakedanuki": 15
+          }
+        },
+        "repeatClear": {
+          "gold": 4100,
+          "food": 2600
+        }
+      },
+      "nextStageId": "stage_11_6"
+    },
+    {
+      "id": "stage_11_6",
+      "chapter": 11,
+      "stageNumber": 6,
+      "name": "ลานน้ำตกสุญญากาศคู่",
+      "nameEn": "Twin Void-Fall Terrace",
+      "description": "สายน้ำตกคู่แปรเปลี่ยนเป็นสายธารพลังงานสีม่วง พญามังกรเพลิงคราสและโกเลมหนามร่วมมือกันตั้งแนวสกัด!",
+      "battleMode": "3v3",
+      "recommendedLevel": 76,
+      "tutorialTopic": "รับมือคอมโบเผาไหม้หมู่ & โล่ฟื้นฟูต่อเนื่อง",
+      "tutorialGuide": [
+        "🔥 พญามังกรเพลิงคราส (Fire) ทำดาเมจเผาไหม้หมู่แรงมาก ขณะที่มหาปุโรหิตสุญญากาศคอยฮีลจากแนวหลัง — รีบเบิร์สตัวใดตัวหนึ่งให้ร่วงก่อน!"
+      ],
+      "storyDialogue": {
+        "intro": "ละอองน้ำตกสีม่วงสาดกระเซ็นทั่วลานหิน เสียงคำรามของมังกรเพลิงคราสดังกึกก้องท่ามกลางหมอกหนา!",
+        "victory": "ผ่านลานน้ำตกคู่มาได้แล้ว! รากไม้ยักษ์ที่บิดเบี้ยวทอดยาวเข้าสู่ใจกลางป่าหมอกม่วง!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_thorn_colossus",
+          "level": 54,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "eclipse_flame_wyrm",
+          "level": 54,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_oracle_archon",
+          "level": 54,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "light_m2",
+            "light_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 10500,
+          "food": 6200,
+          "crystals": 500,
+          "warmth": 106,
+          "enhanceStones": 62,
+          "arcaneDust": 124
+        },
+        "repeatClear": {
+          "gold": 4200,
+          "food": 2680
+        }
+      },
+      "nextStageId": "stage_11_7"
+    },
+    {
+      "id": "stage_11_7",
+      "chapter": 11,
+      "stageNumber": 7,
+      "name": "ดงรากไม้หวีดหวิวต้องสาป",
+      "nameEn": "Cursed Screaming Roots",
+      "description": "รากไม้ยักษ์เรืองแสงม่วงสั่นไหวราวกับมีชีวิต อัศวินทมิฬ นักล่าหมอกพิษ และผู้นำสารพายุปิดล้อมทุกเส้นทาง!",
+      "battleMode": "3v3",
+      "recommendedLevel": 77,
+      "tutorialTopic": "ฝ่าวงล้อมดีบัฟ (พิษ + สตัน + ดูดเกจ) ในดงรากไม้",
+      "tutorialGuide": [
+        "⚡ ระวังคอมโบดูดเกจไม้ตายจากผู้นำสารพายุควบคู่กับพิษจากนักล่าหมอก — ควรจัดลำดับการโจมตีและกดสกิลไม้ตายให้ถูกจังหวะ!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงหวีดหวิวดังสะท้อนจากโคนรากไม้ยักษ์ กองกำลังจู่โจมของ Void กระโจนออกมาจากเงาหมอก!",
+        "victory": "ทะลวงดงรากไม้ต้องสาปสำเร็จ! กลิ่นกรดฉุนและละอองสปอร์ม่วงเข้มข้นขึ้นทุกขณะ!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 54,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "void_miasma_stalker",
+          "level": 54,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 54,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 10900,
+          "food": 6500,
+          "crystals": 530,
+          "warmth": 108,
+          "enhanceStones": 65,
+          "arcaneDust": 130,
+          "accessoryShards": {
+            "shard_accessory_s": 50
+          }
+        },
+        "repeatClear": {
+          "gold": 4350,
+          "food": 2760
+        }
+      },
+      "nextStageId": "stage_11_8"
+    },
+    {
+      "id": "stage_11_8",
+      "chapter": 11,
+      "stageNumber": 8,
+      "name": "โพรงกรดหมอกม่วง",
+      "nameEn": "Violet Acid Hollow",
+      "description": "ปากถ้ำกรดที่เต็มไปด้วยไอพิษสีม่วง ยักษ์ศิลา เพชฌฆาตเอกฐาน และมหาปุโรหิตสปอร์ม่วงตั้งด่านสุดท้ายก่อนบันไดพฤกษา!",
+      "battleMode": "3v3",
+      "recommendedLevel": 78,
+      "tutorialTopic": "ด่านวัดพลังก่อนพบรองบอส — ตัดซัพพอร์ตและคุมเกม 3v3",
+      "tutorialGuide": [
+        "🔮 เพชฌฆาตเอกฐานมิติเจาะแนวหลังแรงมาก หากปล่อยให้มหาปุโรหิตสปอร์ม่วงฮีลเรื่อยๆ จะยืดเยื้อ — เน้นปิดฉากแนวหลังก่อน!"
+      ],
+      "storyDialogue": {
+        "intro": "ไอกรดสีม่วงพวยพุ่งจากปากโพรงหิน กององครักษ์ชั้นยอดของราชา Void ยืนขวางทางขึ้นสู่ยอดพฤกษา!",
+        "victory": "ป้อมปราการหน้าโพรงกรดแตกพ่าย! เสียงคำรามของพญาเสือสมิงดังก้องมาจากบันไดเถาวัลย์เบื้องบน!"
+      },
+      "enemies": [
+        {
+          "heroId": "nexus_aegis_colossus",
+          "level": 54,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "singularity_assassin",
+          "level": 55,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_spore_archon",
+          "level": 55,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "plant_m2",
+            "plant_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 11400,
+          "food": 6800,
+          "crystals": 560,
+          "warmth": 110,
+          "enhanceStones": 68,
+          "arcaneDust": 136,
+          "accessoryShards": {
+            "shard_accessory_s": 60
+          }
+        },
+        "repeatClear": {
+          "gold": 4500,
+          "food": 2850
+        }
+      },
+      "nextStageId": "stage_11_9"
+    },
+    {
+      "id": "stage_11_9",
+      "chapter": 11,
+      "stageNumber": 9,
+      "name": "รองบอส: บันไดเถาวัลย์พญาเสือสมิง",
+      "nameEn": "Sub-Boss: Weretiger's Thorn Ascent",
+      "description": "ศึกมินิบอสก่อนยอดพฤกษา (3v3)! พญาเสือสมิง (SS 🌿 Plant Assassin) ถูกหมอกสุญญากาศปลุกสัญชาตญาณนักล่า ซุ่มดักขย้ำผู้บุกรุกบนบันไดเถาวัลย์!",
+      "battleMode": "3v3",
+      "recommendedLevel": 79,
+      "tutorialTopic": "มินิบอส 11-9: สยบพญาเสือสมิง (🌿 Plant Assassin) & รับใบคราฟท์กำไล S!",
+      "tutorialGuide": [
+        "🐯 พญาเสือสมิง (SS Plant ★4) มีค่าหลบหลีกและเจาะเกราะสูงมาก พร้อมท่าไม้ตาย [อาคมสมิงพรางดงกระโจนขย้ำคอ] ที่รุนแรงและฟื้นเลือด — ใช้ธาตุ ไฟ / พิษ / น้ำแข็ง / ลม และตัวแทงก์รับดาเมจ!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณพญาเสือสมิง ×15] และ [ใบคราฟท์กำไล S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "ดวงตาสีเขียวมรกตอมม่วงวาวโรจน์กลางม่านเถาวัลย์! พญาเสือสมิงกระโจนลงมาขวางบันได: \"กลิ่นเลือดของผู้บุกรุก... จงกลายเป็นเหยื่อของพงไพรสุญญากาศเสียเถิด!\"",
+        "victory": "อาคมหมอกม่วงที่คลุมร่างพญาเสือสมิงสลายลง! มันคำรามต่ำอย่างสงบและหลีกทางให้: \"เบื้องบนคือต้นไม้โลก... ไฮดราพฤกษาเก้าเศียรกำลังดูดกลืนพลังหมอกม่วงจนไม่อาจควบคุมได้แล้ว รีบหยุดมันเถิด!\""
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 55,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "weretiger_saming",
+          "level": 55,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_m1",
+            "martial_l",
+            "trick_l"
+          ],
+          "statModifiers": {
+            "hpMult": 1.8,
+            "atkMult": 1.15,
+            "defMult": 1.15
+          }
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 55,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 12000,
+          "food": 7200,
+          "crystals": 640,
+          "warmth": 115,
+          "enhanceStones": 70,
+          "arcaneDust": 140,
+          "blueprints": {
+            "bp_bracelet_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 65
+          },
+          "shards": {
+            "weretiger_saming": 15
+          }
+        },
+        "repeatClear": {
+          "gold": 4700,
+          "food": 2950
+        }
+      },
+      "nextStageId": "stage_11_10"
+    },
+    {
+      "id": "stage_11_10",
+      "chapter": 11,
+      "stageNumber": 10,
+      "name": "ต้นไม้โลกหมอกสุญญากาศ: ไฮดราพฤกษา",
+      "nameEn": "Void-Misted World Tree: Verdant Hydra",
+      "description": "ศึกตัดสินบอสใหญ่บทที่ 11 (3v3 SQUAD)! เผชิญหน้ากับ \"ไฮดราพฤกษา\" (SS 🌿 Plant ★5) เทพพฤกษาเก้าเศียรที่ถูกหมอกสุญญากาศกลืนกิน ณ โคนต้นไม้โลก!",
+      "battleMode": "3v3",
+      "recommendedLevel": 80,
+      "isBossStage": true,
+      "tutorialTopic": "บอสใหญ่บทที่ 11 (3v3): ชำระล้างไฮดราพฤกษา & รับไข่ทองคำ + ใบคราฟท์ S!",
+      "tutorialGuide": [
+        "🐲 ไฮดราพฤกษา (SS Plant ★5) ฟื้นฟู HP 4% ทุกต้นเทิร์น + สร้างเกราะหนาม 15% จากดาเมจที่ทำได้ และท่าไม้ตาย [เก้าเศียรพฤกษากลืนปฐพี] สูบเลือด 25% พร้อมตรึงร่าง!",
+        "🔥 ใช้ทีมธาตุ ไฟ / พิษ / น้ำแข็ง / ลม (ชนะทางพืช ×1.3) รีบกำจัด มหาปุโรหิตสปอร์ม่วง แถวหลังก่อนเพื่อตัดการฮีลซ้อน แล้วรุมเบิร์สไฮดราพฤกษา!",
+        "🏆 รางวัลผ่านครั้งแรก: 🥚 ไข่ทองคำ ×1 + 📜 ใบคราฟท์แหวน S ×1 + 💎 900 Crystals + 🐲 เศษไฮดราพฤกษา ×20!"
+      ],
+      "storyDialogue": {
+        "intro": "เถาวัลย์ยักษ์อาบหมอกสีม่วงพุ่งทะยานรอบต้นไม้โลก! เก้าเศียรของไฮดราพฤกษาคำรามก้องสะเทือนผืนป่า: \"รากเหง้าแห่งป่าฝนนี้จะไม่มีวันพ่ายแพ้... จงถูกกลืนกินไปพร้อมหมอกสุญญากาศ!\"",
+        "victory": "ลำแสงสีเขียวมรกตและทองคำระเบิดออกจากโคนต้นไม้โลก ชำระล้างหมอกสีม่วงจนแตกสลาย! ไฮดราพฤกษาค่อยๆ ก้มเก้าเศียรลงอย่างสงบ ขณะที่รอยแยกมิติสีม่วงเหนือมหาสมุทรห้วงลึกปรากฏขึ้นที่เส้นขอบฟ้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_thorn_colossus",
+          "level": 55,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "verdant_hydra",
+          "level": 56,
+          "stars": 5,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_m1",
+            "martial_l",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.75,
+            "atkMult": 1.52,
+            "defMult": 1.48
+          }
+        },
+        {
+          "heroId": "void_spore_archon",
+          "level": 55,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "plant_m2",
+            "plant_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 13500,
+          "food": 8000,
+          "crystals": 900,
+          "warmth": 130,
+          "egg": "gold",
+          "eggCount": 1,
+          "enhanceStones": 75,
+          "arcaneDust": 150,
+          "blueprints": {
+            "bp_ring_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 75
+          },
+          "shards": {
+            "verdant_hydra": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 5000,
+          "food": 3200
+        }
+      },
+      "nextStageId": "stage_12_1"
+    },
+    {
+      "id": "stage_12_1",
+      "chapter": 12,
+      "stageNumber": 1,
+      "name": "ซุ้มประตูนครจมสมุทร",
+      "nameEn": "Sunken City Archway",
+      "description": "ดำดิ่งสู่ซุ้มประตูหินโบราณใต้มหาสมุทรลึกสุดขีดที่ถูกไอหมอกสีม่วงปกคลุม กองทัพ Void ใต้บาดาลเคลื่อนพลเข้าสกัดกั้นทันที!",
+      "battleMode": "3v3",
+      "recommendedLevel": 81,
+      "tutorialTopic": "บทที่ 12 (3v3): นครต้องสาปใต้ห้วงสมุทร — ศัตรู Void บาดาลชุดใหม่",
+      "tutorialGuide": [
+        "🌊 ศัตรูบทที่ 12 มีเลเวล Lv.56–62 นำโดยนักรบศิลาใต้มหาสมุทร เพชฌฆาตปะการังพิษ และนักบวชห้วงสมุทรหมอกม่วง!",
+        "⚡ นักรบศิลาใต้มหาสมุทรเป็นธาตุน้ำ (แพ้พืช/สายฟ้า/น้ำแข็ง ×1.3) — นำทีมธาตุสายฟ้าและพืชลงสนามจะได้เปรียบมาก!"
+      ],
+      "storyDialogue": {
+        "intro": "แสงสลัวสีครามตัดกับหมอกสีม่วงเข้มใต้ก้นมหาสมุทร... เสาหินโบราณทอดยาวเบื้องหน้า พร้อมองครักษ์ศิลาใต้มหาสมุทรที่ตื่นขึ้นจากความมืด!",
+        "victory": "ซุ้มประตูนครจมสมุทรเปิดออกแล้ว! เสียงสะท้อนของคลื่นโซนาร์และบทเพลงลึกลับดังก้องมาจากใจกลางเมืองต้องสาป!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_sentinel",
+          "level": 56,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_coral_reaper",
+          "level": 56,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_trench_siren",
+          "level": 56,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 9800,
+          "food": 5800,
+          "crystals": 480,
+          "warmth": 105,
+          "enhanceStones": 58,
+          "arcaneDust": 116
+        },
+        "repeatClear": {
+          "gold": 4100,
+          "food": 2600
+        }
+      },
+      "nextStageId": "stage_12_2"
+    },
+    {
+      "id": "stage_12_2",
+      "chapter": 12,
+      "stageNumber": 2,
+      "name": "ถนนเสาหินต้องคำสาป",
+      "nameEn": "Cursed Colonnade",
+      "description": "แนวเสาหินสลักอักขระโบราณถูกปกคลุมด้วยหมอกม่วง อสูรโคมไฟห้วงลึกและผู้นำสารพายุซุ่มยิงแสงลวงตาและสายฟ้าจากเงามืด!",
+      "battleMode": "3v3",
+      "recommendedLevel": 82,
+      "tutorialTopic": "รับมือคอมโบตาบอด (Blind) & สตัน/ดูดเกจหมู่",
+      "tutorialGuide": [
+        "🌑 อสูรโคมไฟห้วงลึก (Dark) ร่ายตาบอดหมู่ 2 เทิร์น — พกตัวล้างสถานะ (Cleanse) หรือเครื่องประดับเพิ่ม HIT จะช่วยไม่ให้ตีพลาด!"
+      ],
+      "storyDialogue": {
+        "intro": "แสงโคมไฟสีม่วงเรืองรองลอยล่องระหว่างเสาหินหักพัง ก่อนที่อสูรห้วงลึกจะพุ่งเข้าจู่โจม!",
+        "victory": "ผ่านถนนเสาหินมาได้แล้ว! จัตุรัสโคมไฟอเวจีที่มืดหม่นปรากฏอยู่ข้างหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 56,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "void_angler_lurker",
+          "level": 57,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 57,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 10100,
+          "food": 6000,
+          "crystals": 490,
+          "warmth": 107,
+          "enhanceStones": 60,
+          "arcaneDust": 120
+        },
+        "repeatClear": {
+          "gold": 4200,
+          "food": 2670
+        }
+      },
+      "nextStageId": "stage_12_3"
+    },
+    {
+      "id": "stage_12_3",
+      "chapter": 12,
+      "stageNumber": 3,
+      "name": "จัตุรัสโคมไฟอเวจี",
+      "nameEn": "Abyssal Lantern Plaza",
+      "description": "ลานหินกว้างกลางเมืองโบราณที่เต็มไปด้วยโคมไฟชีวภาพสีม่วง นักล่าหมอกพิษและอสูรโคมไฟร่วมมือกันดักสังหารในความมืด!",
+      "battleMode": "3v3",
+      "recommendedLevel": 83,
+      "tutorialTopic": "ฝ่าหมอกพิษและแสงลวงตาในจัตุรัสอเวจี",
+      "tutorialGuide": [
+        "☠️ ระวังการลอบโจมตีแนวหลังจากนักล่าหมอกพิษควบคู่กับตาบอดจากอสูรโคมไฟ — รีบเบิร์สแนวหลังก่อนจะโดนพิษซ้อน!"
+      ],
+      "storyDialogue": {
+        "intro": "หมอกสีม่วงหมุนวนรอบรูปปั้นโคมไฟโบราณ ดวงตาสีแดงอมม่วงนับสิบคู่จ้องมองมาจากเงาเสา!",
+        "victory": "แสงลวงตาดับลงแล้ว! เส้นทางทอดลงสู่คลองแรงดันบาดาลที่สั่นสะเทือนอย่างรุนแรง!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_sentinel",
+          "level": 57,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_miasma_stalker",
+          "level": 57,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_angler_lurker",
+          "level": 57,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 10400,
+          "food": 6200,
+          "crystals": 505,
+          "warmth": 109,
+          "enhanceStones": 62,
+          "arcaneDust": 124
+        },
+        "repeatClear": {
+          "gold": 4320,
+          "food": 2740
+        }
+      },
+      "nextStageId": "stage_12_4"
+    },
+    {
+      "id": "stage_12_4",
+      "chapter": 12,
+      "stageNumber": 4,
+      "name": "คลองแรงดันบาดาล",
+      "nameEn": "Trench Pressure Canal",
+      "description": "คลองส่งน้ำโบราณที่แรงดันมหาศาลบีบอัดทุกสรรพสิ่ง ยักษ์ศิลาและเพชฌฆาตปะการังต้องสาปเฝ้าสะพานหินสู่เขื่อนยักษ์!",
+      "battleMode": "3v3",
+      "recommendedLevel": 84,
+      "tutorialTopic": "ทลายแนวหน้าเหล็กหนา & ปะการังพิษเจาะเกราะ",
+      "tutorialGuide": [
+        "⚙️ ยักษ์ศิลาแกนสุญญากาศเป็นธาตุเหล็ก (แพ้ไฟ/น้ำ/สายฟ้า) ส่วนเพชฌฆาตปะการังเป็นพิษเจาะเกราะ — รีบตัดนักบวชแถวหลังก่อน!"
+      ],
+      "storyDialogue": {
+        "intro": "กระแสน้ำเชี่ยวกรากพัดพาหมอกม่วงผ่านสะพานหินโบราณ กองทัพ Void ขวางทางหน้าเขื่อนแรงดัน!",
+        "victory": "แนวสกัดหน้าเขื่อนพังทลาย! คลื่นโซนาร์ขนาดมหึมาสั่นสะเทือนผืนน้ำ... วาฬสเปิร์มยักษ์กำลังเคลื่อนตัวเข้ามา!"
+      },
+      "enemies": [
+        {
+          "heroId": "nexus_aegis_colossus",
+          "level": 57,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_coral_reaper",
+          "level": 58,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_trench_siren",
+          "level": 58,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 10800,
+          "food": 6400,
+          "crystals": 520,
+          "warmth": 112,
+          "enhanceStones": 64,
+          "arcaneDust": 128,
+          "accessoryShards": {
+            "shard_accessory_s": 45
+          }
+        },
+        "repeatClear": {
+          "gold": 4450,
+          "food": 2820
+        }
+      },
+      "nextStageId": "stage_12_5"
+    },
+    {
+      "id": "stage_12_5",
+      "chapter": 12,
+      "stageNumber": 5,
+      "name": "มินิบอส: เขื่อนแรงดันวาฬสเปิร์ม",
+      "nameEn": "Mini-Boss: Sperm Whale's Abyssal Dam",
+      "description": "ศึกมินิบอสกลางบทที่ 12 (3v3)! วาฬสเปิร์มยักษ์ (S 🌑 Dark Tank ★5) ถูกหมอกสุญญากาศครอบงำจนปล่อยคลื่นโซนาร์อเวจีถล่มทุกผู้ที่ผ่านเขื่อน!",
+      "battleMode": "3v3",
+      "recommendedLevel": 85,
+      "tutorialTopic": "มินิบอส 12-5: สยบวาฬสเปิร์ม (🌑 Dark Tank) & รับใบคราฟท์สร้อย S!",
+      "tutorialGuide": [
+        "🐋 วาฬสเปิร์ม (🌑 Dark ★5) ลดดาเมจ 10% + สะท้อนโซนาร์ 15% & ลด SPD เมื่อถูกตี และท่าไม้ตายสตันหมู่ 70% — ใช้ธาตุ แสง / สายฟ้า / ลม (ชนะทางมืด ×1.3)!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณวาฬสเปิร์ม ×20] และ [ใบคราฟท์สร้อย S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงคำรามคลื่นโซนาร์ก้องกังวานจนเสาหินแตกร้าว! วาฬสเปิร์มยักษ์ห่อหุ้มด้วยหมอกสีม่วงพุ่งทะยานออกมาจากเขื่อนแรงดันบาดาล!",
+        "victory": "คลื่นโซนาร์คลุ้มคลั่งสงบลง! วาฬสเปิร์มส่งเสียงร้องแผ่วเบาอย่างขอบคุณก่อนเปิดทางน้ำลึกเข้าสู่ใจกลางนครต้องสาป!"
+      },
+      "enemies": [
+        {
+          "heroId": "sperm_whale",
+          "level": 59,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "medical_l"
+          ],
+          "statModifiers": {
+            "hpMult": 1.9,
+            "atkMult": 1.15,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "void_angler_lurker",
+          "level": 58,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_trench_siren",
+          "level": 58,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 11500,
+          "food": 6800,
+          "crystals": 620,
+          "warmth": 116,
+          "enhanceStones": 68,
+          "arcaneDust": 136,
+          "blueprints": {
+            "bp_necklace_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 60
+          },
+          "shards": {
+            "sperm_whale": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 4600,
+          "food": 2920
+        }
+      },
+      "nextStageId": "stage_12_6"
+    },
+    {
+      "id": "stage_12_6",
+      "chapter": 12,
+      "stageNumber": 6,
+      "name": "หอคอยปะการังคำสาป",
+      "nameEn": "Cursed Coral Spire",
+      "description": "หอคอยปะการังสีม่วงเรืองแสงแทงทะลุซากวิหาร เพชฌฆาตปะการังและเพชฌฆาตเอกฐานมิติซุ่มจู่โจมจากยอดหอคอย!",
+      "battleMode": "3v3",
+      "recommendedLevel": 86,
+      "tutorialTopic": "รับมือดาเมจเจาะแนวหลังคู่ (Poison + Psychic)",
+      "tutorialGuide": [
+        "⚔️ ด่านนี้ศัตรูมีตัวดาเมจเร็วและแรง 2 ตัว — จัดแนวหน้าแทงก์ยั่วยุและรีบเก็บเพชฌฆาตเอกฐานมิติก่อนจะเสียตัวซัพพอร์ต!"
+      ],
+      "storyDialogue": {
+        "intro": "หนามปะการังสีม่วงคมกริบงอกขึ้นล้อมรอบทางเดิน เพชฌฆาตแห่งห้วงลึกพุ่งโฉบลงมาจากหอคอย!",
+        "victory": "หอคอยปะการังคำสาปพังทลาย! ซากเรือรบโบราณที่จมอยู่ใต้หมอกม่วงปรากฏขึ้นเบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_sentinel",
+          "level": 59,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_coral_reaper",
+          "level": 59,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "singularity_assassin",
+          "level": 59,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 11800,
+          "food": 7000,
+          "crystals": 540,
+          "warmth": 118,
+          "enhanceStones": 70,
+          "arcaneDust": 140
+        },
+        "repeatClear": {
+          "gold": 4750,
+          "food": 3020
+        }
+      },
+      "nextStageId": "stage_12_7"
+    },
+    {
+      "id": "stage_12_7",
+      "chapter": 12,
+      "stageNumber": 7,
+      "name": "สุสานเรือรบโบราณ",
+      "nameEn": "Ancient Warship Graveyard",
+      "description": "ซากเรือรบโบราณที่อับปางในห้วงลึกถูกหมอกม่วงปลุกวิญญาณ ราชองครักษ์ทมิฬ อสูรโคมไฟ และมหาปุโรหิตสุญญากาศปิดล้อมทุกทิศทาง!",
+      "battleMode": "3v3",
+      "recommendedLevel": 87,
+      "tutorialTopic": "ฝ่าทีมยื้อเกม (Dark Tank + Blind + Light Healer)",
+      "tutorialGuide": [
+        "🛡️ มหาปุโรหิตสุญญากาศแถวหลังคอยฮีลและกางเกราะต่อเนื่อง — เน้นสกิลเจาะเกราะหรือตัดแนวหลังให้ได้ก่อน!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงไม้ลั่นดังก้องจากซากเรือรบยักษ์ กองกำลังองครักษ์ Void ลอยตัวขึ้นมาจากห้วงมืด!",
+        "victory": "ข้ามสุสานเรือรบโบราณมาได้แล้ว! ลานอักขระน้ำวนสุญญากาศกำลังหมุนวนอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 59,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "void_angler_lurker",
+          "level": 60,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_oracle_archon",
+          "level": 60,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "light_m2",
+            "light_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 12300,
+          "food": 7300,
+          "crystals": 570,
+          "warmth": 120,
+          "enhanceStones": 73,
+          "arcaneDust": 146,
+          "accessoryShards": {
+            "shard_accessory_s": 55
+          }
+        },
+        "repeatClear": {
+          "gold": 4920,
+          "food": 3130
+        }
+      },
+      "nextStageId": "stage_12_8"
+    },
+    {
+      "id": "stage_12_8",
+      "chapter": 12,
+      "stageNumber": 8,
+      "name": "ลานอักขระน้ำวนสุญญากาศ",
+      "nameEn": "Void Maelstrom Sanctum",
+      "description": "วงแหวนอักขระน้ำวนขนาดมหึมาที่สูบพลังงานก้นสมุทร แนวป้องกันชั้นในของนครต้องสาปพร้อมบดขยี้ผู้บุกรุก!",
+      "battleMode": "3v3",
+      "recommendedLevel": 88,
+      "tutorialTopic": "ด่านวัดพลังก่อนวิหารไซเรน — คุมจังหวะ ATB และต้านสตัน",
+      "tutorialGuide": [
+        "⚡ ผู้นำสารพายุสุญญากาศจะชะลอเกจและสตันหมู่ ขณะที่เพชฌฆาตปะการังเจาะเกราะแนวหน้า — เตรียมทีม 3v3 ให้พร้อมเต็มพิกัด!"
+      ],
+      "storyDialogue": {
+        "intro": "อักขระสีม่วงบนพื้นหินสว่างวาบพร้อมแรงดูดของน้ำวนยักษ์! กององครักษ์ชั้นในบุกเข้าปะทะ!",
+        "victory": "น้ำวนสุญญากาศสงบลง! เสียงขับขานอันไพเราะแต่เยือกเย็นของไซเรนดังแว่วมาจากวิหารเบื้องบน!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_sentinel",
+          "level": 60,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_coral_reaper",
+          "level": 60,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 60,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 12800,
+          "food": 7600,
+          "crystals": 600,
+          "warmth": 122,
+          "enhanceStones": 76,
+          "arcaneDust": 152,
+          "accessoryShards": {
+            "shard_accessory_s": 65
+          }
+        },
+        "repeatClear": {
+          "gold": 5100,
+          "food": 3240
+        }
+      },
+      "nextStageId": "stage_12_9"
+    },
+    {
+      "id": "stage_12_9",
+      "chapter": 12,
+      "stageNumber": 9,
+      "name": "มินิบอส: วิหารบทเพลงไซเรน",
+      "nameEn": "Sub-Boss: Temple of the Siren's Chorus",
+      "description": "ศึกมินิบอสหน้าพระราชวังจมสมุทร (3v3)! ไซเรน (SS 💧 Water Supporter ★4) ถูกหมอกสุญญากาศบิดเบือนบทเพลงจนสะกดจิตผู้บุกรุกและเยียวยากองทัพ Void ไม่รู้จบ!",
+      "battleMode": "3v3",
+      "recommendedLevel": 89,
+      "tutorialTopic": "มินิบอส 12-9: ปลดปล่อยไซเรน (💧 Water Supporter) & รับใบคราฟท์กำไล S!",
+      "tutorialGuide": [
+        "🧜‍♀️ ไซเรน (SS Water ★4) ต้านทานใบ้/หลับ 100% และท่าไม้ตาย [มหาบทเพลงไซเรนกล่อมสมุทร] ฮีลหมู่ 28% + ล้างดีบัฟทั้งหมด + สับสน — ใช้ธาตุ พืช / สายฟ้า / น้ำแข็ง (ชนะทางน้ำ ×1.3) เบิร์สให้ไว!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณไซเรน ×15] และ [ใบคราฟท์กำไล S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "คลื่นเสียงสีม่วงแผ่กระจายออกจากเสาพิณโบราณ ไซเรนลอยตัวเหนือแท่นวิหารด้วยแววตาเลื่อนลอย: \"จงหลับใหลไปพร้อมบทเพลงแห่งก้นสมุทรชั่วนิรันดร์เถิด...\"",
+        "victory": "คำสาปหมอกม่วงแตกสลายไปพร้อมเสียงพิณ! ไซเรนได้สติกลับคืนและเอ่ยเตือน: \"ใจกลางพระราชวังเบื้องหน้า คราเคนจ้าวอสูรหมึกทมิฬกำลังถูกหมอกสุญญากาศกลืนกินอย่างสมบูรณ์... ระวังแสงโคมลวงตาของลูกสมุนมันด้วย!\""
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_sentinel",
+          "level": 60,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_coral_reaper",
+          "level": 60,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "makara",
+          "level": 61,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "water_m2",
+            "water_aoe",
+            "medical_l",
+            "medical_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 1.85,
+            "defMult": 1.18
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 13500,
+          "food": 8000,
+          "crystals": 680,
+          "warmth": 125,
+          "enhanceStones": 78,
+          "arcaneDust": 156,
+          "blueprints": {
+            "bp_bracelet_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 70
+          },
+          "shards": {
+            "makara": 15
+          }
+        },
+        "repeatClear": {
+          "gold": 5300,
+          "food": 3350
+        }
+      },
+      "nextStageId": "stage_12_10"
+    },
+    {
+      "id": "stage_12_10",
+      "chapter": 12,
+      "stageNumber": 10,
+      "name": "บัลลังก์ใจกลางนครจมสมุทร: คราเคน",
+      "nameEn": "Throne of the Sunken City: Kraken",
+      "description": "ศึกตัดสินบอสใหญ่บทที่ 12 (3v3 SQUAD)! เผชิญหน้ากับ \"คราเคน\" (SS 💧 Water Assassin ★5) จ้าวอสูรหมึกทมิฬแห่งก้นสมุทรที่ประสานพลังกับอสูรโคมไฟห้วงลึก!",
+      "battleMode": "3v3",
+      "recommendedLevel": 90,
+      "isBossStage": true,
+      "tutorialTopic": "บอสใหญ่บทที่ 12 (3v3): สยบคราเคน & รับไข่ทองคำ + ใบคราฟท์ S!",
+      "tutorialGuide": [
+        "🦑 คราเคน (SS Water ★5) ตีแรงขึ้น +30% และดูดเลือด 18% เมื่อเป้าหมายติดตาบอด (Blind) หรือตรึงร่าง (Root) + ท่าไม้ตาย [หมึกทมิฬหนวดอสูรฉุดลงเหวลึก] ดูด SP 20!",
+        "⚡ รีบกำจัด อสูรโคมไฟห้วงลึก แถวหลังก่อนเพื่อตัดสถานะ Blind แล้วใช้ทีมธาตุ สายฟ้า / พืช / น้ำแข็ง (ชนะทางน้ำ ×1.3) โค่นคราเคน!",
+        "🏆 รางวัลผ่านครั้งแรก: 🥚 ไข่ทองคำ ×1 + 📜 ใบคราฟท์แหวน S ×1 + 💎 960 Crystals + 🦑 เศษคราเคน ×20!"
+      ],
+      "storyDialogue": {
+        "intro": "หนวดอสูรขนาดมหึมาพันรอบเสาบัลลังก์ใต้มหาสมุทร หมึกสีดำอมม่วงพวยพุ่งกลืนแสงสว่างทั้งหมด! คราเคนคำรามก้องก้นเหว: \"ผู้ใดบังอาจรุกล้ำนครต้องสาป จงจมดิ่งสู่ห้วงมืดไปตลอดกาล!\"",
+        "victory": "หมอกสีม่วงและหมึกทมิฬสลายกลายเป็นสายน้ำสีไพลินอันบริสุทธิ์! คราเคนสงบลงและเปิดทางสู่รอยแยกเปลือกโลกเบื้องล่าง... เส้นทางบทต่อไปกำลังรออยู่!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_sentinel",
+          "level": 61,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "kraken",
+          "level": 62,
+          "stars": 5,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "water_l",
+            "water_m1",
+            "martial_l",
+            "trick_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.9,
+            "atkMult": 1.58,
+            "defMult": 1.52
+          }
+        },
+        {
+          "heroId": "void_angler_lurker",
+          "level": 61,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 15000,
+          "food": 9000,
+          "crystals": 960,
+          "warmth": 140,
+          "egg": "gold",
+          "eggCount": 1,
+          "enhanceStones": 84,
+          "arcaneDust": 168,
+          "blueprints": {
+            "bp_ring_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 85
+          },
+          "shards": {
+            "kraken": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 5600,
+          "food": 3600
+        }
+      },
+      "nextStageId": "stage_13_1"
+    },
+    {
+      "id": "stage_13_1",
+      "chapter": 13,
+      "stageNumber": 1,
+      "name": "ขอบปล่องแม็กม่าหมอกม่วง",
+      "nameEn": "Void-Misted Magma Rim",
+      "description": "ก้าวลงสู่ใจกลางปล่องภูเขาไฟยักษ์ที่ธารแม็กม่าเดือดพล่านและไอหมอกสีม่วงลอยคลุ้ง กองทัพ Void แห่งภูเขาไฟบุกเข้าสกัดทันที!",
+      "battleMode": "3v3",
+      "recommendedLevel": 91,
+      "tutorialTopic": "บทที่ 13 (3v3): ดินแดนแม็กม่าปะทุนิรันดร์ — ศัตรู Void ภูเขาไฟชุดใหม่",
+      "tutorialGuide": [
+        "🌋 ศัตรูบทที่ 13 มีเลเวล Lv.62–68 นำโดยยักษ์ศิลาแม็กม่า มังกรเถ้าถ่านปะทุ อสูรออบซิเดียน และหมอผีอัคนีสุญญากาศ!",
+        "💧 ธาตุน้ำ พืช และน้ำแข็ง จะได้เปรียบอย่างมากต่อศัตรูธาตุดินและไฟในปล่องภูเขาไฟนี้!"
+      ],
+      "storyDialogue": {
+        "intro": "ไอร้อนระอุพวยพุ่งจากธารลาวาใต้เท้า ผสมกับหมอกสีม่วงหนาทึบ! ยักษ์ศิลาแม็กม่าและมังกรเถ้าถ่านคำรามเข้าขวางทาง!",
+        "victory": "ฝ่าแนวสกัดขอบปล่องแม็กม่าได้สำเร็จ! เบื้องหน้าคือสะพานหินบะซอลต์เหนือธารลาวาเดือดพล่าน!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 62,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 62,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_pyro_shaman",
+          "level": 62,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "fire_m2",
+            "fire_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 11000,
+          "food": 6500,
+          "crystals": 520,
+          "warmth": 115,
+          "enhanceStones": 64,
+          "arcaneDust": 128
+        },
+        "repeatClear": {
+          "gold": 4600,
+          "food": 2900
+        }
+      },
+      "nextStageId": "stage_13_2"
+    },
+    {
+      "id": "stage_13_2",
+      "chapter": 13,
+      "stageNumber": 2,
+      "name": "สะพานลาวาเดือดพล่าน",
+      "nameEn": "Boiling Lava Bridge",
+      "description": "สะพานหินแตกร้าวทอดข้ามแม่น้ำแม็กม่า อสูรออบซิเดียนหมอกม่วงและมังกรเถ้าถ่านประสานการโจมตีด้วยเลือดไหลและเผาไหม้!",
+      "battleMode": "3v3",
+      "recommendedLevel": 92,
+      "tutorialTopic": "รับมือเลือดไหล (Bleed) & เผาไหม้หมู่ (Burn AoE)",
+      "tutorialGuide": [
+        "🔥 อสูรออบซิเดียนออกเทิร์นไวและเจาะแนวหลังแรงมาก — พกตัวล้างสถานะและแทงก์ยั่วยุจะช่วยให้ผ่านง่ายขึ้น!"
+      ],
+      "storyDialogue": {
+        "intro": "สะเก็ดลาวากระเด็นขึ้นเหนือสะพานหิน อสูรออบซิเดียนพุ่งทะยานออกจากหมอกม่วงด้วยคมมีดแก้วภูเขาไฟ!",
+        "victory": "ข้ามสะพานลาวามาได้แล้ว! ทุ่งเสาหินออบซิเดียนที่แตกร้าวสีม่วงแผ่กว้างอยู่ข้างหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 62,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "void_obsidian_stalker",
+          "level": 63,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 63,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 11400,
+          "food": 6700,
+          "crystals": 530,
+          "warmth": 117,
+          "enhanceStones": 66,
+          "arcaneDust": 132
+        },
+        "repeatClear": {
+          "gold": 4720,
+          "food": 2980
+        }
+      },
+      "nextStageId": "stage_13_3"
+    },
+    {
+      "id": "stage_13_3",
+      "chapter": 13,
+      "stageNumber": 3,
+      "name": "ทุ่งหินออบซิเดียนปะทุ",
+      "nameEn": "Erupting Obsidian Field",
+      "description": "ทุ่งเสาออบซิเดียนแหลมคมที่มีลาวาปะทุเป็นระยะ ยักษ์ศิลาแม็กม่า อสูรออบซิเดียน และผู้นำสารพายุตั้งแนวปิดล้อม!",
+      "battleMode": "3v3",
+      "recommendedLevel": 93,
+      "tutorialTopic": "ฝ่าทีมสปีด + สตัน + แทงก์หินหลอมเหลว",
+      "tutorialGuide": [
+        "⚡ ผู้นำสารพายุสุญญากาศคอยดูดเกจและสตันหมู่ — รีบจัดการแถวหลังก่อนโดนตัดจังหวะต่อเนื่อง!"
+      ],
+      "storyDialogue": {
+        "intro": "เสาออบซิเดียนรอบด้านสั่นสะเทือนพร้อมแสงประจุสีม่วง กองกำลัง Void โผล่ออกมาจากรอยแยกหิน!",
+        "victory": "ทะลวงทุ่งออบซิเดียนสำเร็จ! หุบเขาเถ้าถ่านที่ปกคลุมด้วยหมอกม่วงปรากฏอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 63,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_obsidian_stalker",
+          "level": 63,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 63,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 11800,
+          "food": 6950,
+          "crystals": 545,
+          "warmth": 119,
+          "enhanceStones": 68,
+          "arcaneDust": 136
+        },
+        "repeatClear": {
+          "gold": 4840,
+          "food": 3060
+        }
+      },
+      "nextStageId": "stage_13_4"
+    },
+    {
+      "id": "stage_13_4",
+      "chapter": 13,
+      "stageNumber": 4,
+      "name": "หุบเขาเถ้าถ่านสุญญากาศ",
+      "nameEn": "Void Ash Ravine",
+      "description": "หุบเหวที่เถ้าถ่านและสะเก็ดไฟปลิวว่อน ยักษ์ศิลา พญามังกรเพลิงคราส และหมอผีอัคนีเฝ้าทางเข้าสู่ป้อมปราการหินหลอมเหลว!",
+      "battleMode": "3v3",
+      "recommendedLevel": 94,
+      "tutorialTopic": "ทลายทีมไฟ-เหล็ก พร้อมซัพพอร์ตหมอผีอัคนี",
+      "tutorialGuide": [
+        "💧 นำฮีโร่ธาตุน้ำลงสนามจะได้เปรียบทั้งยักษ์ศิลา (เหล็ก) และมังกรเพลิงคราส/หมอผีอัคนี (ไฟ) ×1.3 พร้อมกัน!"
+      ],
+      "storyDialogue": {
+        "intro": "พายุเถ้าถ่านสีม่วงพัดโหมกระหน่ำในหุบเขา เปลวเพลิงคราสลุกโชนขึ้นขวางทางสู่ป้อมปราการ!",
+        "victory": "ฝ่าหุบเขาเถ้าถ่านมาได้แล้ว! เสียงฝีเท้าหนักหน่วงสั่นสะเทือนป้อมหิน... แรดคลั่งหุ้มเกราะหินหลอมกำลังพุ่งเข้ามา!"
+      },
+      "enemies": [
+        {
+          "heroId": "nexus_aegis_colossus",
+          "level": 63,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "eclipse_flame_wyrm",
+          "level": 64,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_pyro_shaman",
+          "level": 64,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "fire_m2",
+            "fire_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 12200,
+          "food": 7200,
+          "crystals": 560,
+          "warmth": 122,
+          "enhanceStones": 70,
+          "arcaneDust": 140,
+          "accessoryShards": {
+            "shard_accessory_s": 50
+          }
+        },
+        "repeatClear": {
+          "gold": 4950,
+          "food": 3150
+        }
+      },
+      "nextStageId": "stage_13_5"
+    },
+    {
+      "id": "stage_13_5",
+      "chapter": 13,
+      "stageNumber": 5,
+      "name": "มินิบอส: ป้อมปราการหินหลอมแรดคลั่ง",
+      "nameEn": "Mini-Boss: Rhino's Molten Bastion",
+      "description": "ศึกมินิบอสกลางบทที่ 13 (3v3)! แรดยักษ์ (S 🪨 Earth Tank ★5) ถูกหมอกสุญญากาศครอบงำจนพุ่งชนทุกสิ่งด้วยปราการหินถล่มและเกราะสะท้อนดาเมจ!",
+      "battleMode": "3v3",
+      "recommendedLevel": 95,
+      "tutorialTopic": "มินิบอส 13-5: สยบแรดคลั่ง (🪨 Earth Tank) & รับใบคราฟท์สร้อย S!",
+      "tutorialGuide": [
+        "🦏 แรด (🪨 Earth ★5) มีเกราะสะท้อนดาเมจ 12% และท่าไม้ตายสาปเป็นหิน (Stone Curse 65%) — ใช้ธาตุ พืช / น้ำ / น้ำแข็ง (ชนะทางดิน ×1.3) และรีบตัดหมอผีอัคนีแถวหลังก่อน!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณแรด ×20] และ [ใบคราฟท์สร้อย S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "กำแพงหินหลอมเหลวแตกกระจาย! แรดยักษ์นอศิลาอาบหมอกสีม่วงกระทืบเท้าจนพื้นปล่องภูเขาไฟสะเทือน: \"ไม่มีผู้ใดผ่านป้อมปราการนี้ไปได้!\"",
+        "victory": "หมอกม่วงบนตัวแรดยักษ์สลายไป! มันคำรามต่ำอย่างสงบและเปิดทางสู่ธารลาวาสองสายเบื้องล่าง!"
+      },
+      "enemies": [
+        {
+          "heroId": "rhino",
+          "level": 65,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_m2",
+            "martial_l",
+            "martial_m1"
+          ],
+          "statModifiers": {
+            "hpMult": 2.0,
+            "atkMult": 1.18,
+            "defMult": 1.22
+          }
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 64,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_pyro_shaman",
+          "level": 64,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "fire_m2",
+            "fire_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 13000,
+          "food": 7600,
+          "crystals": 660,
+          "warmth": 126,
+          "enhanceStones": 74,
+          "arcaneDust": 148,
+          "blueprints": {
+            "bp_necklace_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 65
+          },
+          "shards": {
+            "rhino": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 5150,
+          "food": 3260
+        }
+      },
+      "nextStageId": "stage_13_6"
+    },
+    {
+      "id": "stage_13_6",
+      "chapter": 13,
+      "stageNumber": 6,
+      "name": "ธารลาวาหมอกคราสสองสาย",
+      "nameEn": "Twin Eclipse Lava Streams",
+      "description": "ลานผาหินที่แบ่งน้ำตกแม็กม่าออกเป็นสองสาย มังกรเถ้าถ่านและเพชฌฆาตเอกฐานมิติซุ่มโจมตีท่ามกลางไอร้อน!",
+      "battleMode": "3v3",
+      "recommendedLevel": 96,
+      "tutorialTopic": "รับมือคอมโบเผาไหม้หมู่ & เพชฌฆาตเจาะแนวหลัง",
+      "tutorialGuide": [
+        "🔥 มังกรเถ้าถ่านและเพชฌฆาตเอกฐานทำดาเมจหนักมาก — รีบปิดฉากแนวกลาง/หลังก่อนทีมโดนเผาจนเสียเปรียบ!"
+      ],
+      "storyDialogue": {
+        "intro": "น้ำตกแม็กม่าสองสายไหลคำรามก้องหุบเหว แสงสีม่วงสะท้อนบนผิวน้ำลาวาขณะที่กองทัพ Void บุกจู่โจม!",
+        "victory": "ข้ามลานน้ำตกลาวามาได้แล้ว! เตาหลอมแกนพิภพต้องสาปกำลังลุกโชนอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 65,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 65,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "singularity_assassin",
+          "level": 65,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 13400,
+          "food": 7900,
+          "crystals": 580,
+          "warmth": 128,
+          "enhanceStones": 76,
+          "arcaneDust": 152
+        },
+        "repeatClear": {
+          "gold": 5300,
+          "food": 3360
+        }
+      },
+      "nextStageId": "stage_13_7"
+    },
+    {
+      "id": "stage_13_7",
+      "chapter": 13,
+      "stageNumber": 7,
+      "name": "เตาหลอมแกนพิภพต้องสาป",
+      "nameEn": "Cursed Core Forge",
+      "description": "เตาหลอมโบราณใต้ปล่องภูเขาไฟที่ถูกใช้หลอมอาวุธให้กองทัพ Void ยักษ์ศิลาแม็กม่า อสูรออบซิเดียน และหมอผีอัคนีตั้งรับอย่างเหนียวแน่น!",
+      "battleMode": "3v3",
+      "recommendedLevel": 97,
+      "tutorialTopic": "ทลายแนวแทงก์ดิน-แอสซาซินเหล็ก-ซัพพอร์ตไฟ",
+      "tutorialGuide": [
+        "🛡️ ทีมนี้สมดุลครบทั้งแทงก์ ดาเมจ และฮีล — ใช้สกิลเจาะเกราะและรีบเก็บหมอผีอัคนีแถวหลังให้ไวที่สุด!"
+      ],
+      "storyDialogue": {
+        "intro": "เปลวไฟสีส้มอมม่วงพวยพุ่งออกจากเตาหลอมยักษ์ กององครักษ์เตาหลอมกรูเข้ามาป้องกัน!",
+        "victory": "เตาหลอมแกนพิภพดับมอดลง! บันไดออบซิเดียนทอดสูงขึ้นสู่แท่นศิลาเนตรมรณะ!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 65,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_obsidian_stalker",
+          "level": 66,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_pyro_shaman",
+          "level": 66,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "fire_m2",
+            "fire_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 13900,
+          "food": 8250,
+          "crystals": 610,
+          "warmth": 130,
+          "enhanceStones": 79,
+          "arcaneDust": 158,
+          "accessoryShards": {
+            "shard_accessory_s": 60
+          }
+        },
+        "repeatClear": {
+          "gold": 5500,
+          "food": 3490
+        }
+      },
+      "nextStageId": "stage_13_8"
+    },
+    {
+      "id": "stage_13_8",
+      "chapter": 13,
+      "stageNumber": 8,
+      "name": "บันไดภูเขาไฟหมอกม่วง",
+      "nameEn": "Violet Caldera Ascent",
+      "description": "บันไดหินภูเขาไฟที่สั่นไหวจากแรงปะทุ อัศวินทมิฬ มังกรเถ้าถ่าน และผู้นำสารพายุขวางทางก่อนขึ้นสู่แท่นศิลาคาโตเบลปัส!",
+      "battleMode": "3v3",
+      "recommendedLevel": 98,
+      "tutorialTopic": "ด่านวัดพลังก่อนพบคาโตเบลปัส — ต้านเผาไหม้และสตัน",
+      "tutorialGuide": [
+        "⚡ ระวังจังหวะสตันหมู่จากผู้นำสารพายุควบคู่กับเผาไหม้หมู่จากมังกรเถ้าถ่าน — คุมจังหวะฮีลและล้างสถานะให้ดี!"
+      ],
+      "storyDialogue": {
+        "intro": "แผ่นดินไหวเบาๆ สั่นสะเทือนขั้นบันไดออบซิเดียน กองกำลังชั้นยอดของราชา Void ยืนเรียงแถวขวางหน้า!",
+        "victory": "ปราการขั้นบันไดแตกพ่าย! รูปปั้นหินของเหยื่อที่ถูกสาปตั้งเรียงรายรอบแท่นศิลาของคาโตเบลปัส!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 66,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 66,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 66,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 14500,
+          "food": 8600,
+          "crystals": 640,
+          "warmth": 132,
+          "enhanceStones": 82,
+          "arcaneDust": 164,
+          "accessoryShards": {
+            "shard_accessory_s": 70
+          }
+        },
+        "repeatClear": {
+          "gold": 5700,
+          "food": 3620
+        }
+      },
+      "nextStageId": "stage_13_9"
+    },
+    {
+      "id": "stage_13_9",
+      "chapter": 13,
+      "stageNumber": 9,
+      "name": "มินิบอส: แท่นศิลาเนตรมรณะคาโตเบลปัส",
+      "nameEn": "Sub-Boss: Catoblepas's Petrifying Altar",
+      "description": "ศึกมินิบอสหน้าปากปล่องแม็กม่า (3v3)! คาโตเบลปัส (SS 🪨 Earth Controller ★4) ถูกหมอกสุญญากาศปลุกเนตรศิลาสาปทุกชีวิตให้กลายเป็นหิน!",
+      "battleMode": "3v3",
+      "recommendedLevel": 99,
+      "tutorialTopic": "มินิบอส 13-9: ปลดปล่อยคาโตเบลปัส (🪨 Earth Controller) & รับใบคราฟท์กำไล S!",
+      "tutorialGuide": [
+        "🦬 คาโตเบลปัส (SS Earth ★4) กันสถานะกลายเป็นหิน 100%, ลดสปีด & HIT ต้นเทิร์น และท่าไม้ตาย [มหาเนตรศิลาสาปนิรันดร์] สาปหิน 80% — ใช้ธาตุ พืช / น้ำ / น้ำแข็ง และตัวล้างสถานะ!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณคาโตเบลปัส ×15] และ [ใบคราฟท์กำไล S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "ดวงตาสีม่วงหม่นของคาโตเบลปัสเงยขึ้นช้าๆ จากแท่นหินภูเขาไฟ: \"ผู้ใดสบเนตรแห่งปฐพี จงกลายเป็นศิลานิรันดร์คู่ปล่องแม็กม่าเสียเถิด...\"",
+        "victory": "คำสาปหมอกม่วงบนเนตรของคาโตเบลปัสสลายลง! มันก้มศีรษะเตือนด้วยน้ำเสียงหนักแน่น: \"เบื้องหน้าคือใจกลางปล่องแม็กม่า... เบฮีมอธกำลังคลุ้มคลั่งจนปล่องภูเขาไฟแทบจะถล่มลงมาแล้ว รีบหยุดมันเถิด!\""
+      },
+      "enemies": [
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 66,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_obsidian_stalker",
+          "level": 66,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "catoblepas",
+          "level": 67,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "earth_l",
+            "earth_m1",
+            "trick_m2",
+            "trick_l"
+          ],
+          "statModifiers": {
+            "hpMult": 1.95,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 15200,
+          "food": 9000,
+          "crystals": 720,
+          "warmth": 135,
+          "enhanceStones": 86,
+          "arcaneDust": 172,
+          "blueprints": {
+            "bp_bracelet_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 75
+          },
+          "shards": {
+            "catoblepas": 15
+          }
+        },
+        "repeatClear": {
+          "gold": 5900,
+          "food": 3750
+        }
+      },
+      "nextStageId": "stage_13_10"
+    },
+    {
+      "id": "stage_13_10",
+      "chapter": 13,
+      "stageNumber": 10,
+      "name": "ใจกลางปล่องแม็กม่า: เบฮีมอธ",
+      "nameEn": "Heart of the Magma Caldera: Behemoth",
+      "description": "ศึกตัดสินบอสใหญ่บทที่ 13 (3v3 SQUAD)! เผชิญหน้ากับ \"เบฮีมอธ\" (SS 🪨 Earth Striker ★5) จ้าวอสูรปฐพีแห่งแผ่นดินไหวที่ถูกหมอกสุญญากาศกลืนกิน ณ ใจกลางปล่องแม็กม่าปะทุนิรันดร์!",
+      "battleMode": "3v3",
+      "recommendedLevel": 100,
+      "isBossStage": true,
+      "tutorialTopic": "บอสใหญ่บทที่ 13 (3v3): สยบเบฮีมอธ & รับไข่ทองคำ + ใบคราฟท์ S!",
+      "tutorialGuide": [
+        "🦣 เบฮีมอธ (SS Earth ★5) ต้านทานสตันถาวร + คริแผ่นดินไหวหมู่ และท่าไม้ตาย [พสุธากัมปนาทถล่มโลกันตร์] หินถล่ม 3-HIT หมู่ (×3.4) พร้อมเจาะเกราะ 30% & สตัน 85%!",
+        "💧 รีบจัดการ หมอผีอัคนีสุญญากาศ แถวหลังก่อนเพื่อตัดการฮีล แล้วใช้ทีมธาตุ น้ำ / พืช / น้ำแข็ง (ชนะทางดิน ×1.3) โค่นเบฮีมอธ!",
+        "🏆 รางวัลผ่านครั้งแรก: 🥚 ไข่ทองคำ ×1 + 📜 ใบคราฟท์แหวน S ×1 + 💎 1,020 Crystals + 🦣 เศษเบฮีมอธ ×20!"
+      ],
+      "storyDialogue": {
+        "intro": "ปล่องภูเขาไฟทั้งลูกสั่นสะเทือนอย่างรุนแรง! เบฮีมอธยักษ์ก้าวขึ้นมาจากธารแม็กม่าท่ามกลางหมอกสีม่วงหนาทึบ: \"พสุธาและเปลวเพลิงจักบดขยี้ผู้บุกรุกให้เป็นเถ้าถ่าน!\"",
+        "victory": "แผ่นดินไหวสงบลงพร้อมหมอกสีม่วงที่แตกสลายกลายเป็นแสงสีทองอำพัน! เบฮีมอธก้มศีรษะอย่างสงบ ขณะที่รอยแยกสีม่วงแห่งห้วงอเวจีเปิดขึ้นที่เส้นขอบฟ้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 67,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "behemoth",
+          "level": 68,
+          "stars": 5,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_m2",
+            "martial_l",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 3.05,
+            "atkMult": 1.62,
+            "defMult": 1.56
+          }
+        },
+        {
+          "heroId": "void_pyro_shaman",
+          "level": 67,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "fire_m2",
+            "fire_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 16800,
+          "food": 10000,
+          "crystals": 1020,
+          "warmth": 150,
+          "egg": "gold",
+          "eggCount": 1,
+          "enhanceStones": 92,
+          "arcaneDust": 184,
+          "blueprints": {
+            "bp_ring_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 95
+          },
+          "shards": {
+            "behemoth": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 6300,
+          "food": 4000
         }
       },
       "nextStageId": null

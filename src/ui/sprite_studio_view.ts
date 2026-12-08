@@ -34,6 +34,7 @@ export interface UnitSpriteStatus {
 }
 
 export type StatusFilter = 'all' | 'complete' | 'incomplete' | 'missing' | 'white_bg';
+export type UnitTypeFilter = 'all' | 'hero' | 'enemy';
 export type ToleranceLevel = 'low' | 'normal' | 'high';
 export type SpriteUploadMode = 'multi' | 'single_all';
 export type PreviewBgMode = 'default' | 'greenscreen' | 'magenta' | 'dark';
@@ -51,9 +52,12 @@ export interface SpriteStudioState {
   searchQuery: string;
   selectedElement: string;
   selectedRarity: string;
+  selectedUnitType: UnitTypeFilter;
   selectedStatus: StatusFilter;
   previewBgMode: PreviewBgMode;
   magicWandActive: boolean;
+  isPreviewExpanded: boolean;
+  previewZoom: number;
   activeModalUnitId: string | null;
   activePreviewPose: PetSpritePose;
   uploadMode: SpriteUploadMode;
@@ -83,9 +87,12 @@ const studioState: SpriteStudioState = {
   searchQuery: '',
   selectedElement: 'all',
   selectedRarity: 'all',
+  selectedUnitType: 'all',
   selectedStatus: 'all',
   previewBgMode: 'default',
   magicWandActive: false,
+  isPreviewExpanded: false,
+  previewZoom: 1,
   activeModalUnitId: null,
   activePreviewPose: 'idle',
   uploadMode: 'multi',
@@ -395,6 +402,12 @@ export function renderSpriteStudioViewHtml(): string {
     if (studioState.selectedRarity !== 'all' && u.rarity !== studioState.selectedRarity) {
       return false;
     }
+    if (studioState.selectedUnitType === 'hero' && u.isEnemy) {
+      return false;
+    }
+    if (studioState.selectedUnitType === 'enemy' && !u.isEnemy) {
+      return false;
+    }
     const pCount = (u.poses.idle ? 1 : 0) + (u.poses.attack ? 1 : 0) + (u.poses.hit ? 1 : 0);
     if (studioState.selectedStatus === 'complete' && pCount !== 3) return false;
     if (studioState.selectedStatus === 'incomplete' && (pCount === 0 || pCount === 3)) return false;
@@ -417,6 +430,7 @@ export function renderSpriteStudioViewHtml(): string {
     { id: 'dark', name: '🌑 มืด' },
     { id: 'psychic', name: '🔮 พลังจิต' },
     { id: 'metal', name: '⚙️ เหล็ก' },
+    { id: 'neutral', name: '⚪ ไร้ธาตุ' },
   ];
 
   // นับจำนวนรวมและจำนวนที่ครบ 3 ท่าของแต่ละธาตุสำหรับแสดงในเมนูด้านข้าง
@@ -516,6 +530,12 @@ export function renderSpriteStudioViewHtml(): string {
               />
               ${studioState.searchQuery ? `<button type="button" class="btn-clear-search" id="btn-clear-studio-search" title="ล้างคำค้นหา">✕</button>` : ''}
             </div>
+
+            <select id="studio-type-select" class="studio-select sprite-compact-select" aria-label="กรองประเภทตัวละคร">
+              <option value="all" ${studioState.selectedUnitType === 'all' ? 'selected' : ''}>ทุกประเภท</option>
+              <option value="hero" ${studioState.selectedUnitType === 'hero' ? 'selected' : ''}>🐾 สัตว์เลี้ยง</option>
+              <option value="enemy" ${studioState.selectedUnitType === 'enemy' ? 'selected' : ''}>👾 ศัตรู/บอส</option>
+            </select>
 
             <select id="studio-rarity-select" class="studio-select sprite-compact-select" aria-label="กรองระดับ">
               <option value="all" ${studioState.selectedRarity === 'all' ? 'selected' : ''}>ทุกระดับ</option>
@@ -852,7 +872,18 @@ export function renderUploadModalHtml(unitId: string): string {
           <div class="modal-right-col">
             <div class="live-preview-card">
               <div class="preview-header">
-                <span class="preview-badge">🎮 พรีวิวแอนิเมชัน</span>
+                <div class="preview-header-top-row">
+                  <span class="preview-badge">🎮 พรีวิวแอนิเมชัน</span>
+                  <button
+                    type="button"
+                    class="btn btn-xs btn-primary btn-expand-preview"
+                    id="btn-expand-preview"
+                    ${!activeSrc ? 'disabled' : ''}
+                    title="เปิดหน้าต่างพรีวิวและแก้ไขขนาดใหญ่ (ซูมสูงสุด 300% + จิ้มลบพื้นขาวละเอียด)"
+                  >
+                    🔍 ขยายใหญ่
+                  </button>
+                </div>
                 <div class="sprite-bg-switcher is-modal-bg-switcher" role="group" aria-label="พื้นหลังตรวจภาพ">
                   <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'default' ? 'active' : ''} is-default" data-preview-bg-mode="default" title="พื้นหลังปกติ">🏁</button>
                   <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'greenscreen' ? 'active' : ''} is-greenscreen" data-preview-bg-mode="greenscreen" title="Green Screen ตรวจพื้นหลังสีขาว">🟩</button>
@@ -967,6 +998,91 @@ export function renderUploadModalHtml(unitId: string): string {
         </div>
       </div>
     </div>
+    ${studioState.isPreviewExpanded && activeSrc ? `
+      <div class="studio-large-preview-backdrop" id="studio-large-preview-backdrop" role="dialog" aria-modal="true" aria-label="หน้าต่างพรีวิวและแก้ไขสไปรต์ขนาดใหญ่">
+        <div class="studio-large-preview-card">
+          <div class="studio-modal-header large-preview-header">
+            <div class="modal-header-unit">
+              <span class="modal-unit-avatar" style="border-color: ${elemColor};">🔍</span>
+              <div class="modal-unit-name-row">
+                <h3 class="modal-title">พรีวิว &amp; แก้ไขละเอียด: ${unit.name}</h3>
+                <span class="unit-id-badge"><code>${unit.id}</code></span>
+              </div>
+            </div>
+            <button type="button" class="btn-modal-close" id="btn-close-large-preview" title="ปิดหน้าต่างขยายใหญ่">✕</button>
+          </div>
+
+          <div class="large-preview-toolbar">
+            <div class="lp-tool-group" role="group" aria-label="เลือกท่าทาง">
+              <button type="button" class="btn btn-xs btn-preview-pose ${studioState.activePreviewPose === 'idle' ? 'active' : ''}" data-preview-pose="idle">🧍 ยืน</button>
+              <button type="button" class="btn btn-xs btn-preview-pose ${studioState.activePreviewPose === 'attack' ? 'active' : ''}" data-preview-pose="attack">⚔️ ตี</button>
+              <button type="button" class="btn btn-xs btn-preview-pose ${studioState.activePreviewPose === 'hit' ? 'active' : ''}" data-preview-pose="hit">💥 ถูกตี</button>
+            </div>
+
+            <div class="sprite-bg-switcher is-modal-bg-switcher" role="group" aria-label="พื้นหลังตรวจภาพ">
+              <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'default' ? 'active' : ''} is-default" data-preview-bg-mode="default" title="พื้นหลังปกติ">🏁</button>
+              <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'greenscreen' ? 'active' : ''} is-greenscreen" data-preview-bg-mode="greenscreen" title="Green Screen">🟩</button>
+              <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'magenta' ? 'active' : ''} is-magenta" data-preview-bg-mode="magenta" title="Magenta">🟪</button>
+              <button type="button" class="sprite-bg-pill ${studioState.previewBgMode === 'dark' ? 'active' : ''} is-dark" data-preview-bg-mode="dark" title="พื้นหลังสีเข้ม">⬛</button>
+            </div>
+
+            <div class="lp-tool-group" role="group" aria-label="ระดับซูม">
+              ${[1, 1.5, 2, 3].map(z => `
+                <button type="button" class="btn btn-xs btn-lp-zoom ${studioState.previewZoom === z ? 'active' : ''}" data-preview-zoom="${z}">${Math.round(z * 100)}%</button>
+              `).join('')}
+            </div>
+
+            <div class="lp-tool-group" role="group" aria-label="ความไวลบพื้นขาว">
+              <span class="lp-tol-lbl">ความไว:</span>
+              ${([['low', 'ต่ำ'], ['normal', 'ปกติ'], ['high', 'สูง']] as const).map(([val, lbl]) => `
+                <button type="button" class="btn btn-xs btn-lp-tol ${studioState.bgTolerance === val ? 'active' : ''}" data-large-tol="${val}">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="large-preview-stage-viewport ${studioState.magicWandActive ? 'is-wand-mode' : ''}">
+            <div class="large-preview-stage-inner" style="width: ${Math.round(440 * studioState.previewZoom)}px; height: ${Math.round(440 * studioState.previewZoom)}px;">
+              <div class="preview-ground-platform large-ground-platform"></div>
+              <img
+                src="${activeSrc}"
+                alt="${unit.name}"
+                id="large-preview-sprite-img"
+                class="large-preview-sprite-img ${studioState.magicWandActive ? 'is-wand-paused' : `pose-${studioState.activePreviewPose}`} ${studioState.previewZoom > 1 ? 'is-zoomed' : ''}"
+                title="${studioState.magicWandActive ? 'คลิกตรงช่องสีขาวเพื่อเจาะลบเฉพาะจุด' : unit.name}"
+              />
+            </div>
+          </div>
+
+          <div class="large-preview-footer">
+            <div class="large-preview-tools-left">
+              <button
+                type="button"
+                class="btn btn-sm ${studioState.magicWandActive ? 'btn-primary is-wand-on' : 'btn-outline'}"
+                id="btn-toggle-magic-wand-large"
+              >
+                🪄 ${studioState.magicWandActive ? 'กำลังจิ้มลบ (คลิกในภาพได้เลย)' : 'เปิดโหมดจิ้มลบพื้นขาว'}
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline"
+                id="btn-clean-inner-white-large"
+              >
+                🕳️ ลบช่องขาวด้านในอัตโนมัติ
+              </button>
+              ${
+                (studioState.wandUndoStack[studioState.activePreviewPose]?.length || 0) > 0
+                  ? `<button type="button" class="btn btn-sm btn-outline-danger" id="btn-wand-undo-large">↩️ ย้อนกลับ (${studioState.wandUndoStack[studioState.activePreviewPose]?.length})</button>`
+                  : ''
+              }
+            </div>
+            <div class="large-preview-tools-right">
+              <div class="preview-bg-check-pill is-checking" id="large-preview-bg-check-pill">🔬 กำลังตรวจ...</div>
+              <button type="button" class="btn btn-sm btn-success" id="btn-done-large-preview">✅ เสร็จสิ้น</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    ` : ''}
   `;
 }
 
@@ -1619,11 +1735,19 @@ function applyPreviewBgModeToDom(container: HTMLElement, mode: PreviewBgMode): v
 
 function runModalLiveBgCheck(container: HTMLElement): void {
   const pill = container.querySelector<HTMLElement>('#preview-bg-check-pill');
+  const largePill = container.querySelector<HTMLElement>('#large-preview-bg-check-pill');
   const imgEl = container.querySelector<HTMLImageElement>('#preview-sprite-img');
   if (!pill || !imgEl || !imgEl.getAttribute('src')) return;
   const src = imgEl.getAttribute('src') || '';
-  pill.className = 'preview-bg-check-pill is-checking';
-  pill.textContent = '🔬 กำลังตรวจพื้นหลังขาว...';
+  const setPill = (cls: string, text: string) => {
+    pill.className = cls;
+    pill.textContent = text;
+    if (largePill && largePill.isConnected) {
+      largePill.className = cls;
+      largePill.textContent = text;
+    }
+  };
+  setPill('preview-bg-check-pill is-checking', '🔬 กำลังตรวจพื้นหลังขาว...');
 
   void inspectSpriteWhiteBg(src).then(res => {
     if (!pill.isConnected) return;
@@ -1631,17 +1755,15 @@ function runModalLiveBgCheck(container: HTMLElement): void {
       studioState.bgScanCache[studioState.activeModalUnitId] = res;
     }
     if (res.hasWhiteBg) {
-      pill.className = 'preview-bg-check-pill is-warn';
       if (res.whitePocketCount > 0) {
-        pill.textContent = `⚠️ พบช่องขาวด้านใน (${res.whitePocketCount} จุด) — กด "ลบช่องขาวด้านใน" หรือ "จิ้มลบพื้นขาว"`;
+        setPill('preview-bg-check-pill is-warn', `⚠️ พบช่องขาวด้านใน (${res.whitePocketCount} จุด) — กด "ลบช่องขาวด้านใน" หรือ "จิ้มลบพื้นขาว"`);
       } else if (res.whiteBorderPct >= 3) {
-        pill.textContent = `⚠️ พบพื้นหลังขาวติดขอบ (${res.whiteBorderPct}%) — แนะนำเปิด Green Screen ตรวจ`;
+        setPill('preview-bg-check-pill is-warn', `⚠️ พบพื้นหลังขาวติดขอบ (${res.whiteBorderPct}%) — แนะนำเปิด Green Screen ตรวจ`);
       } else {
-        pill.textContent = `⚠️ พบขอบขาวฟุ้งรอบตัว (${res.whiteHaloPct}%) — ลองปรับความไวลบพื้นเป็น "สูง"`;
+        setPill('preview-bg-check-pill is-warn', `⚠️ พบขอบขาวฟุ้งรอบตัว (${res.whiteHaloPct}%) — ลองปรับความไวลบพื้นเป็น "สูง"`);
       }
     } else {
-      pill.className = 'preview-bg-check-pill is-clean';
-      pill.textContent = '✅ พื้นหลังโปร่งใสสะอาด ไม่พบพื้นขาวหรือช่องขาวตกค้าง';
+      setPill('preview-bg-check-pill is-clean', '✅ พื้นหลังโปร่งใสสะอาด ไม่พบพื้นขาวหรือช่องขาวตกค้าง');
     }
   });
 }
@@ -1734,6 +1856,12 @@ function rerenderStudioPreservingScroll(
     const raritySelect = container.querySelector<HTMLSelectElement>('#studio-rarity-select');
     raritySelect?.addEventListener('change', e => {
       studioState.selectedRarity = (e.target as HTMLSelectElement).value;
+      rerenderStudioPreservingScroll(container, onStateChange);
+    });
+
+    const typeSelect = container.querySelector<HTMLSelectElement>('#studio-type-select');
+    typeSelect?.addEventListener('change', e => {
+      studioState.selectedUnitType = (e.target as HTMLSelectElement).value as UnitTypeFilter;
       rerenderStudioPreservingScroll(container, onStateChange);
     });
 
@@ -1835,6 +1963,8 @@ function rerenderStudioPreservingScroll(
       studioState.stagedImages = {};
       studioState.stagedRawFiles = {};
       studioState.magicWandActive = false;
+      studioState.isPreviewExpanded = false;
+      studioState.previewZoom = 1;
       studioState.wandUndoStack = {};
       rerenderModalOnly(container, onStateChange, true);
     };
@@ -1932,8 +2062,8 @@ function rerenderStudioPreservingScroll(
       }
     };
 
-    // Toggle Click-to-Erase Magic Wand mode
-    container.querySelector<HTMLButtonElement>('#btn-toggle-magic-wand')?.addEventListener('click', () => {
+    // Toggle Click-to-Erase Magic Wand mode (inline + large preview modal)
+    const handleToggleMagicWand = () => {
       studioState.magicWandActive = !studioState.magicWandActive;
       if (studioState.magicWandActive && studioState.previewBgMode === 'default') {
         studioState.previewBgMode = 'greenscreen';
@@ -1943,10 +2073,12 @@ function rerenderStudioPreservingScroll(
         showToast('🪄 เปิดโหมดจิ้มลบแล้ว — คลิกที่ช่องสีขาวด้านในตัวละครเพื่อเจาะลบเฉพาะจุด', 'info');
       }
       rerenderModalOnly(container, onStateChange);
-    });
+    };
+    container.querySelector<HTMLButtonElement>('#btn-toggle-magic-wand')?.addEventListener('click', handleToggleMagicWand);
+    container.querySelector<HTMLButtonElement>('#btn-toggle-magic-wand-large')?.addEventListener('click', handleToggleMagicWand);
 
-    // 1-click Auto Clean Interior White Pockets on current pose
-    container.querySelector<HTMLButtonElement>('#btn-clean-inner-white')?.addEventListener('click', async () => {
+    // 1-click Auto Clean Interior White Pockets on current pose (inline + large preview modal)
+    const handleCleanInnerWhite = async () => {
       const pose = studioState.activePreviewPose;
       const src = getActivePoseSrc(pose);
       if (!src) return;
@@ -1959,10 +2091,12 @@ function rerenderStudioPreservingScroll(
       applyEditedPoseDataUrl(pose, res.dataUrl);
       showToast(`🕳️ ลบช่องขาวด้านในออกแล้ว ${res.removedPockets} จุด! กด "บันทึกสไปรต์" เพื่อเซฟทับไฟล์จริง`, 'success');
       rerenderModalOnly(container, onStateChange);
-    });
+    };
+    container.querySelector<HTMLButtonElement>('#btn-clean-inner-white')?.addEventListener('click', handleCleanInnerWhite);
+    container.querySelector<HTMLButtonElement>('#btn-clean-inner-white-large')?.addEventListener('click', handleCleanInnerWhite);
 
-    // Undo last Magic Wand / Auto-Clean edit on active pose
-    container.querySelector<HTMLButtonElement>('#btn-wand-undo')?.addEventListener('click', () => {
+    // Undo last Magic Wand / Auto-Clean edit on active pose (inline + large preview modal)
+    const handleWandUndo = () => {
       const pose = studioState.activePreviewPose;
       const stack = studioState.wandUndoStack[pose];
       if (!stack || stack.length === 0) return;
@@ -1981,19 +2115,60 @@ function rerenderStudioPreservingScroll(
       }
       showToast('↩️ ย้อนกลับการลบครั้งล่าสุดแล้ว', 'info');
       rerenderModalOnly(container, onStateChange);
+    };
+    container.querySelector<HTMLButtonElement>('#btn-wand-undo')?.addEventListener('click', handleWandUndo);
+    container.querySelector<HTMLButtonElement>('#btn-wand-undo-large')?.addEventListener('click', handleWandUndo);
+
+    // Open / close Large Preview & Magic Wand Editor Modal
+    container.querySelector<HTMLButtonElement>('#btn-expand-preview')?.addEventListener('click', () => {
+      studioState.isPreviewExpanded = true;
+      rerenderModalOnly(container, onStateChange);
+    });
+    const closeLargePreview = () => {
+      studioState.isPreviewExpanded = false;
+      studioState.previewZoom = 1;
+      rerenderModalOnly(container, onStateChange);
+    };
+    container.querySelector<HTMLButtonElement>('#btn-close-large-preview')?.addEventListener('click', closeLargePreview);
+    container.querySelector<HTMLButtonElement>('#btn-done-large-preview')?.addEventListener('click', closeLargePreview);
+    const largeBackdrop = container.querySelector<HTMLElement>('#studio-large-preview-backdrop');
+    largeBackdrop?.addEventListener('click', e => {
+      if (e.target === largeBackdrop) closeLargePreview();
     });
 
-    // Click directly on preview sprite image while Magic Wand is active
-    const previewImgEl = container.querySelector<HTMLImageElement>('#preview-sprite-img');
-    if (previewImgEl && studioState.magicWandActive) {
-      previewImgEl.addEventListener('click', async e => {
+    // Zoom controls in Large Preview Modal
+    container.querySelectorAll<HTMLButtonElement>('[data-preview-zoom]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const z = Number(btn.dataset.previewZoom || 1);
+        if (Number.isFinite(z) && z >= 1 && z <= 3) {
+          studioState.previewZoom = z;
+          rerenderModalOnly(container, onStateChange);
+        }
+      });
+    });
+
+    // Tolerance controls in Large Preview Modal
+    container.querySelectorAll<HTMLButtonElement>('[data-large-tol]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tol = btn.dataset.largeTol as ToleranceLevel;
+        if (tol && tol !== studioState.bgTolerance) {
+          studioState.bgTolerance = tol;
+          rerenderModalOnly(container, onStateChange);
+        }
+      });
+    });
+
+    // Click directly on preview sprite image (inline OR large modal) while Magic Wand is active
+    const attachWandClick = (imgEl: HTMLImageElement | null) => {
+      if (!imgEl || !studioState.magicWandActive) return;
+      imgEl.addEventListener('click', async e => {
         const pose = studioState.activePreviewPose;
         const src = getActivePoseSrc(pose);
         if (!src) return;
 
-        const rect = previewImgEl.getBoundingClientRect();
-        const natW = previewImgEl.naturalWidth || 512;
-        const natH = previewImgEl.naturalHeight || 512;
+        const rect = imgEl.getBoundingClientRect();
+        const natW = imgEl.naturalWidth || 512;
+        const natH = imgEl.naturalHeight || 512;
         // Calculate rendered box inside object-fit: contain
         const boxAspect = rect.width / Math.max(1, rect.height);
         const imgAspect = natW / Math.max(1, natH);
@@ -2024,7 +2199,9 @@ function rerenderStudioPreservingScroll(
         showToast(`🪄 เจาะลบพื้นหลังจุดนี้แล้ว (${res.erasedPixels.toLocaleString()} px) — กด "บันทึกสไปรต์" เมื่อพอใจ`, 'success');
         rerenderModalOnly(container, onStateChange);
       });
-    }
+    };
+    attachWandClick(container.querySelector<HTMLImageElement>('#preview-sprite-img'));
+    attachWandClick(container.querySelector<HTMLImageElement>('#large-preview-sprite-img'));
 
     // Apply existing idle image to all 3 poses
     container.querySelector('#btn-apply-idle-to-all')?.addEventListener('click', () => {
