@@ -46,7 +46,7 @@ export const SIZE_INFO_MAP: Record<AnimalSize, SizeInfo> = {
  */
 export function getSizeInfo(size?: string | null): SizeInfo {
   if (size === 'S' || size === 's') return SIZE_INFO_MAP.S;
-  if (size === 'L' || size === 'l') return SIZE_INFO_MAP.L;
+  if (size === 'L' || size === 'l' || size === 'XL' || size === 'xl') return SIZE_INFO_MAP.L;
   return SIZE_INFO_MAP.M;
 }
 

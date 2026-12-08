@@ -27,6 +27,14 @@
 | 21_ss_assassin_mythical_beasts_design.md | แผนการออกแบบและวิเคราะห์: สัตว์มายาในตำนานระดับ SS สาย ASSASSIN ครบ 11 ธาตุ |
 | 22_sound_system_design_and_roadmap.md | แผนการออกแบบและสถาปัตยกรรมระบบเสียง (Sound & Audio Engine Architecture & SFX Design) |
 | 23_pet_accessory_and_equipment_system.md | ระบบเครื่องประดับและเครื่องรางสัตว์เลี้ยง 4 ช่อง: คลังเก็บของ เวิร์กช็อปตีบวก สลักมนตรา เซ็ตโบนัส และสลับเซ็ต 0 Cost (สมบูรณ์ 100%) |
+| 25_pet_pixel_sprite_template.md | มาตรฐานและเทมเพลตการสร้างภาพสไปรต์สัตว์เลี้ยง 2D Pixel Art (Pet Pixel Art Sprite Master Template) |
+| 26_external_ai_prompt_guide.md | คู่มือและชุดคำสั่งสร้างภาพ AI Pixel Art สัตว์เลี้ยง (External AI Prompt Guide) |
+| 27_update_log_skills_vfx_graphics_positioning.md | บันทึกการอัปเดตระบบสกิล S2, VFX, หน้าเลือกคัมภีร์, กราฟิก/เฟรมเรท และกฎตำแหน่งบทบาท (2026-12-02 – 2026-12-03) |
+| 28_project_progress_report.md | รายงานความคืบหน้าการพัฒนาโปรเจกต์ภาพรวม, สถานะรายระบบ และงานคงค้างล่าสุด |
+| ss_signature_vfx_checklist.md | Checklist ติดตามการปรับปรุงเอฟเฟกต์ท่าไม้ตายสัตว์เลี้ยงระดับ SS (ครบ 60 ตัว) |
+| skill_icons_remaining_prompts.md | แผนและ Prompt สำหรับสร้างไอคอนสกิลที่เหลือ (ชุด S16–S23) |
+| Design premium monster character cards.md | แนวทางออกแบบการ์ดตัวละครสัตว์เลี้ยงสไตล์ Fantasy MMORPG |
+| PolicyGuide.md | แนวทางการทำงานและการอนุมัติงานจาก Game Director |
 
 > หมายเหตุ: ตัวเลขทั้งหมดเป็น "ข้อเสนอเบื้องต้น" ต้องปรับด้วยการทดสอบบาลานซ์
 

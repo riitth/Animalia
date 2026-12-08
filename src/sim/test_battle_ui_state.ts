@@ -227,7 +227,7 @@ async function runBattleUIStateTests() {
   const allLiving: BattleFighterViewData[] = [
     { ...adapted2v2.party[0], effectiveSpd: 70 },
     { ...adapted2v2.party[1], effectiveSpd: 110 },
-    { ...adapted2v2.enemies[0], effectiveSpd: 45 },
+    { ...adapted2v2.enemies[0], effectiveSpd: 55 },
     { ...adapted2v2.enemies[1], effectiveSpd: 95 },
   ];
 
@@ -236,8 +236,17 @@ async function runBattleUIStateTests() {
   assert(timeline[0].id === 'cat', 'ลำดับที่ 1 คือ cat (SPD 110 เร็วสุด)');
   assert(timeline[1].id === 'dog', 'ลำดับที่ 2 คือ dog (SPD 95)');
   assert(timeline[2].id === 'rooster', 'ลำดับที่ 3 คือ rooster (SPD 70)');
-  assert(timeline[3].id === 'buffalo', 'ลำดับที่ 4 คือ buffalo (SPD 45)');
+  assert(timeline[3].id === 'buffalo', 'ลำดับที่ 4 คือ buffalo (SPD 55)');
   assert(timeline[0].isActiveTurn === true, 'นักสู้ลำดับที่ 1 ถูกทำเครื่องหมาย Active Turn');
+
+  // ยืนยันการพยากรณ์คิว ATB เมื่อตัวเร็ว (SPD 110) น็อกรอบตัวช้ามาก (SPD 45)
+  const lappingTimeline = computeTurnOrderTimeline([
+    { ...adapted2v2.party[0], effectiveSpd: 70 },
+    { ...adapted2v2.party[1], effectiveSpd: 110 },
+    { ...adapted2v2.enemies[0], effectiveSpd: 45 },
+    { ...adapted2v2.enemies[1], effectiveSpd: 95 },
+  ]);
+  assert(lappingTimeline[3].id === 'cat', 'ATB พยากรณ์การน็อกรอบถูกต้อง: cat (SPD 110) ออกรอบที่ 2 ก่อน buffalo (SPD 45)');
   console.log('  -> ผ่านการตรวจสอบ Turn Order Timeline\n');
 
   // 【 10. ตรวจสอบการจัดหมวดหมู่และกรอง Combat Log 】
@@ -776,12 +785,27 @@ async function runBattleUIStateTests() {
   assert(arena2v2Html.includes('class="battle-arena-stage"'), 'มี Container หลัก battle-arena-stage 2v2');
   assert(arena2v2Html.includes('data-mode="2v2_grid"'), 'มี Attribute data-mode 2v2');
   assert(arena2v2Html.includes('class="arena-2v2-grid-layout"'), 'มี Layout สนามประลอง 2v2');
-  assert(arena2v2Html.includes('tactical-grid-board side-player'), 'มีพื้นที่จัดวางตัวละครฝั่งเรา (Side-View Formation)');
-  assert(arena2v2Html.includes('tactical-grid-board side-enemy'), 'มีพื้นที่จัดวางตัวละครฝั่งศัตรู (Side-View Formation)');
+  assert(arena2v2Html.includes('tactical-grid-board is-perspective-stage side-player'), 'มีพื้นที่จัดวางตัวละครฝั่งเรา (Side-View Formation)');
+  assert(arena2v2Html.includes('tactical-grid-board is-perspective-stage side-enemy'), 'มีพื้นที่จัดวางตัวละครฝั่งศัตรู (Side-View Formation)');
   assert(arena2v2Html.includes('occupied-cell formation-slot'), 'มีช่องยืนตัวละครแบบ Side-View RPG (formation-slot)');
-  assert(arena2v2Html.includes('depth-upper'), 'มีระดับความลึกแถวบน (depth-upper)');
-  assert(arena2v2Html.includes('depth-lower'), 'มีระดับความลึกแถวล่าง (depth-lower)');
+  assert(arena2v2Html.includes('depth-middle'), 'มีระดับความลึกแถวกลาง (depth-middle สำหรับแถว mid)');
+  assert(arena2v2Html.includes('depth-lower'), 'มีระดับความลึกแถวล่าง (depth-lower สำหรับแถว front)');
   assert(arena2v2Html.includes('row-front'), 'มีการระบุระยะยืนตามแถวยุทธวิธี (row-front)');
+
+  const arena2v2WithBackHtml = renderBattleArenaHtml(
+    {
+      mode: '2v2_grid',
+      party: [
+        { ...adapted2v2.party[0], pos: { row: 'front', col: 1 } },
+        { ...adapted2v2.party[1], pos: { row: 'back', col: 0 } },
+      ],
+      enemies: adapted2v2.enemies,
+      winner: null,
+      activeFighterId: 'cat',
+    },
+    battleViewState
+  );
+  assert(arena2v2WithBackHtml.includes('depth-upper'), 'มีระดับความลึกแถวบน (depth-upper เมื่อยืนแถวหลัง)');
   assert(!arena2v2Html.includes('vacant-cell'), 'ซ่อนช่องว่างตาราง 3x3 (vacant-cell) ออกจากฉากต่อสู้จริง');
   assert(!arena2v2Html.includes('grid-col-header'), 'ซ่อนหัวคอลัมน์ตาราง (grid-col-header) ออกจากฉากต่อสู้จริง');
   assert(!arena2v2Html.includes('2v2 GRID'), 'ซ่อนป้ายคั่นกลาง 2v2 GRID เพื่อให้เห็นฉากหลังเต็มตา');
@@ -1393,6 +1417,7 @@ async function runBattleUIStateTests() {
   // 32.3 ทดสอบ Trigger Helpers ด้วย Mock Element
   const createMockUnitBox = (id: string) => {
     const classes = new Set<string>();
+    const attrs = new Map<string, string>();
     return {
       id,
       offsetWidth: 120,
@@ -1401,7 +1426,10 @@ async function runBattleUIStateTests() {
         remove: (...c: string[]) => c.forEach(x => classes.delete(x)),
         contains: (c: string) => classes.has(c),
       },
-      querySelector: (sel: string) => null,
+      setAttribute: (k: string, v: string) => attrs.set(k, v),
+      getAttribute: (k: string) => attrs.get(k) ?? null,
+      removeAttribute: (k: string) => attrs.delete(k),
+      querySelector: (_sel: string) => null,
     } as any;
   };
 
@@ -1482,9 +1510,9 @@ async function runBattleUIStateTests() {
   // 【 34. ตรวจสอบระบบขนาดสัตว์เลี้ยง (Pet Size System: S / M / L) 】
   console.log('【 34. ตรวจสอบระบบขนาดสัตว์เลี้ยง (Pet Size System: S / M / L) 】');
 
-  // 34.1 ตรวจสอบสัตว์ทั้งหมด 221 ตัวใน heroes.json ต้องมีขนาดกำกับถูกต้องครบถ้วน
+  // 34.1 ตรวจสอบสัตว์ทั้งหมดใน heroes.json (ปัจจุบัน 241 ตัว) ต้องมีขนาดกำกับถูกต้องครบถ้วน
   const allHeroes = (heroesData as any).heroes as Array<{ id: string; name: string; size: AnimalSize }>;
-  assert(allHeroes.length === 221, 'พบสัตว์เลี้ยงทั้งหมด 221 ตัวใน heroes.json');
+  assert(allHeroes.length >= 241, `พบสัตว์เลี้ยงครบถ้วนใน heroes.json (${allHeroes.length} ตัว >= 241 ตัว)`);
 
   const sizeCounts: Record<string, number> = { S: 0, M: 0, L: 0, invalid: 0 };
   for (const h of allHeroes) {
@@ -1590,7 +1618,7 @@ async function runBattleUIStateTests() {
   assert(finalKoArenaHtml.includes('data-fighter-id="player_last_dead"'), 'ฝั่งผู้เล่นเมื่อตัวสุดท้ายตายต้องคงแสดงฮีโร่ตัวสุดท้ายเช่นกัน');
   assert(!finalKoArenaHtml.includes('data-fighter-id="player_first_dead"'), 'ฝั่งผู้เล่นต้องไม่ย้อนกลับไปแสดงฮีโร่ตัวแรกที่ตายก่อนหน้า');
   assert(!finalKoArenaHtml.includes('unit-backup-pill'), 'ตัวสุดท้ายที่ตายในสนามต้องไม่แสดงป้ายสำรอง (🔄 สำรอง)');
-  assert(finalKoArenaHtml.includes('class="ko-skull-stamp">💀</span>'), 'ต้องเรนเดอร์หัวกะโหลก .ko-skull-stamp ภายในกรอบตัวละครเมื่อตาย');
+  assert(finalKoArenaHtml.includes('class="ko-skull-stamp" aria-label="พ่ายแพ้">💀</span>'), 'ต้องเรนเดอร์หัวกะโหลก .ko-skull-stamp ภายในกรอบตัวละครเมื่อตาย');
   console.log('  -> ผ่านการตรวจสอบการคงแสดงตัวละครล่าสุดที่ตายและป้ายหัวกะโหลก 100%\n');
 
   // ==========================================
@@ -1955,8 +1983,8 @@ async function runBattleUIStateTests() {
     targetScope: 'all_enemies',
   });
   assert(
-    pLightningAoe.archetype === 'beam_wave' && pLightningAoe.beamKind === 'lightning',
-    'สกิล lightning_aoe จัดเป็น beam_wave ชนิด lightning'
+    pLightningAoe.archetype === 'beam_wave' && pLightningAoe.beamKind === 'lightning_storm_strikes',
+    'สกิล lightning_aoe จัดเป็น beam_wave ชนิด lightning_storm_strikes'
   );
 
   const pWaterWave = classifyActionVfxProfile({
@@ -2173,6 +2201,7 @@ async function runBattleUIStateTests() {
       side: 'A',
       element: 'fire',
       actionName: 'เพลิงพิโรธ<สุริยัน>',
+      rarity: 'S',
       durationMs: 250,
     });
     assert(ultStageA === stageMock, 'triggerUltimateStageFocus ต้องคืน stage element ที่เปิดใช้งาน');

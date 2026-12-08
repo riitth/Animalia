@@ -8184,7 +8184,7 @@
         "defense_m1"
       ],
       "preferredRow": "front",
-      "size": "XL",
+      "size": "L",
       "tribe": "mythic"
     },
     {
@@ -8315,7 +8315,7 @@
         "defense_aoe"
       ],
       "preferredRow": "front",
-      "size": "XL",
+      "size": "L",
       "tribe": "mythic"
     },
     {
@@ -8576,7 +8576,7 @@
         "trick_aoe"
       ],
       "preferredRow": "mid",
-      "size": "XL",
+      "size": "L",
       "tribe": "mythic"
     },
     {
