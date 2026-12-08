@@ -2,7 +2,7 @@
 
 - **วันที่ตรวจสอบและบันทึก:** 2026-12-08
 - **เวอร์ชันแพ็กเกจ:** `animalia-wild-heroes@0.1.0`
-- **Commit ล่าสุด (`main`):** `98ad1ce` — `feat: add Chapters 14-16 & upgrade Story Mode 12-6+ to 4v4 Grand Squad with max-2-per-role limit`
+- **Commit ล่าสุด (`main`):** `2622a80` — `update pic pet` *(ต่อจาก `98ad1ce`: บท 14–16 & 4v4 Grand Squad)*
 - **สถานะ Git Working Tree:** Clean (ไม่มีไฟล์แก้ไขค้าง)
 - **สถานะคุณภาพโค้ด:** `npm run typecheck` (`tsc --noEmit`) **ผ่าน 0 Errors** · `test_4v4_phase1.ts` **ผ่าน 17/17**
 
@@ -13,12 +13,12 @@
 | หมวดหมู่ | จำนวนปัจจุบัน | รายละเอียดเพิ่มเติม |
 | :--- | :---: | :--- |
 | **ฮีโร่สัตว์เลี้ยง (`heroes.json`)** | **241 ตัว** | แบ่งระดับ `B: 61`, `A: 60`, `S: 60`, `SS: 60` (มีสไปรต์ครบ **241/241 ตัว — 100%**) |
-| **ศัตรู & บอส (`enemies.json`)** | **97 ตัว** | มีสไปรต์แล้ว **85/97 ตัว** (ขาดศัตรูใหม่บทที่ 14–16 จำนวน 12 ตัว) |
+| **ศัตรู & บอส (`enemies.json`)** | **97 ตัว** | มีสไปรต์แล้ว **94/97 ตัว** (ขาดศัตรูบทที่ 15 เพียง 3 ตัว) |
 | **สกิลต่อสู้ (`skills.json`)** | **108 สกิล** | ครอบคลุมทุกธาตุและสายอาชีพ พร้อมระบบ Skill Board 4 ช่อง |
 | **โหมดเนื้อเรื่อง (`stages.json`)** | **16 บท / 160 ด่าน** | เลเวลแนะนำ `Lv.1 – Lv.130` (ไล่ระดับ `1v1 → 2v2 → 3v3 → 4v4 Grand Squad`) |
 | **โครงสร้างโค้ดหลัก (`src/`)** | **91 โมดูล** | `src/engine/` 36 ไฟล์ · `src/ui/` 55 ไฟล์ · `src/data/` 7 ไฟล์ · `src/styles/` 7 ไฟล์ |
 | **ชุดทดสอบและจำลอง (`src/sim/`)** | **85 ไฟล์** | ครอบคลุม Combat, ATB, 3v3/4v4, Boss Rush, Tower, Equipment, Cloud Save, VFX, Mobile |
-| **แอสเซตสไปรต์ (`pet_sprites_manifest.json`)** | **326 ชุด** | ครอบคลุมฮีโร่ทุกตัว + ศัตรูบท 1–13 และบอสหลัก |
+| **แอสเซตสไปรต์ (`pet_sprites_manifest.json`)** | **335 ชุด** | ครอบคลุมฮีโร่ทุกตัว + ศัตรูบท 1–14, บท 16 ครบแล้ว และบท 15 อีก 1/4 |
 | **เอกสารออกแบบและประวัติ (`doc/`)** | **32 ไฟล์** | รวมรายงานฉบับนี้ (`doc/28_project_progress_report.md`) และ Backup Log ถึง `#181+` |
 
 ---
@@ -87,10 +87,10 @@
 
 1. **เพิ่มแอสเซตภาพของบทที่ 16 (Priority: สูง)**
    - ปัจจุบัน `public/assets/backgrounds/`, `cutscenes/`, และ `maps/` มีไฟล์ครบถึงบทที่ 15 แล้ว แต่ยังไม่มีไฟล์สำหรับ **บทที่ 16** (`chapter16` background, intro/ending cutscene, และ map)
-2. **สร้างและลงทะเบียนสไปรต์ศัตรูใหม่บทที่ 14–16 จำนวน 12 ตัว (Priority: สูง)**
-   - บท 14: `void_foundry_automaton`, `void_arc_welder_drone`, `void_gear_ripper`, `void_alchem_chemist`
-   - บท 15: `void_tesla_golem`, `void_turbine_wyvern`, `void_volt_hound`, `void_dynamo_conduit`
-   - บท 16: `void_bio_chimera_tank`, `void_plague_surgeon`, `void_gene_splicer`, `void_mutant_swarm`
+2. **สร้างและลงทะเบียนสไปรต์ศัตรูใหม่บทที่ 15 ที่เหลืออีก 3 ตัว (Priority: สูง)**
+   - บท 14 (✅ ครบ 4/4 ใน `2622a80`): `void_foundry_automaton`, `void_arc_welder_drone`, `void_gear_ripper`, `void_alchem_chemist`
+   - บท 15 (เหลือ 3/4): ขาด `void_turbine_wyvern`, `void_volt_hound`, `void_dynamo_conduit` *(เพิ่ม `void_tesla_golem` แล้ว)*
+   - บท 16 (✅ ครบ 4/4 ใน `2622a80`): `void_bio_chimera_tank`, `void_plague_surgeon`, `void_gene_splicer`, `void_mutant_swarm`
 3. **ดำเนินการอัปเกรด SS Signature VFX ที่เหลือ 45 ตัว (Priority: กลาง)**
    - เก็บงาน Striker ที่เหลือ 2 ตัว (`nine_tailed_fox`, `fafnir`) → Tank 9 ตัว → Assassin 10 ตัว → Controller 12 ตัว → Supporter 12 ตัว โดยใช้ `Admin VFX Tester Panel` ตรวจสอบและอัปเดต `doc/ss_signature_vfx_checklist.md`
 4. **บำรุงรักษาชุดทดสอบและเอกสารดัชนี (✅ ดำเนินการแล้ว — 2026-12-08)**

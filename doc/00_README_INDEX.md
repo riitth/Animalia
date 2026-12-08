@@ -31,6 +31,7 @@
 | 26_external_ai_prompt_guide.md | คู่มือและชุดคำสั่งสร้างภาพ AI Pixel Art สัตว์เลี้ยง (External AI Prompt Guide) |
 | 27_update_log_skills_vfx_graphics_positioning.md | บันทึกการอัปเดตระบบสกิล S2, VFX, หน้าเลือกคัมภีร์, กราฟิก/เฟรมเรท และกฎตำแหน่งบทบาท (2026-12-02 – 2026-12-03) |
 | 28_project_progress_report.md | รายงานความคืบหน้าการพัฒนาโปรเจกต์ภาพรวม, สถานะรายระบบ และงานคงค้างล่าสุด |
+| 29_restore_log_2026-12-08.md | บันทึกการแก้ไขและคู่มือคำสั่ง Git Restore/Rollback กลับคืน (2026-12-08) |
 | ss_signature_vfx_checklist.md | Checklist ติดตามการปรับปรุงเอฟเฟกต์ท่าไม้ตายสัตว์เลี้ยงระดับ SS (ครบ 60 ตัว) |
 | skill_icons_remaining_prompts.md | แผนและ Prompt สำหรับสร้างไอคอนสกิลที่เหลือ (ชุด S16–S23) |
 | Design premium monster character cards.md | แนวทางออกแบบการ์ดตัวละครสัตว์เลี้ยงสไตล์ Fantasy MMORPG |

@@ -6188,3 +6188,19 @@
      - ปรับการหักเศษ `atbRoundClockSec` เป็น `% VIRTUAL_ROUND_SEC` ป้องกันรอบว่าง 0 อีเวนต์เมื่อทุกตัวในสนามติด Slow หนัก
 - **การตรวจสอบ:**
   - ชุดทดสอบ ATB 9 กรณี (เพิ่ม Test 9 ทดสอบ 3v3 ศัตรูชนิดซ้ำ `wolf x3` แยก `data-slot` & `actorSlot` ครบทุกตัว + ทีม Slow สุด `SPD 25` ไม่มีรอบว่าง) + `npm run test:boss-rush` + `npm run typecheck` + `npm run build` ผ่านทั้งหมด (Exit code 0)
+
+
+---
+## [Backup #182] เก็บงานบำรุงรักษาชุดทดสอบ Battle UI (44/44), แก้บั๊กขนาดสัตว์ SS โลหะ (`XL → L`), อัปเดตสารบัญเอกสาร และบันทึก Restore Point (`2622a80`)
+- **Commit อ้างอิง:** `2622a80` (Restore Point ก่อนแก้: `98ad1ce`)
+- **ไฟล์ที่แก้ไข/สร้าง:**
+  - `Animalia/src/data/heroes.json` (แก้ `"size": "XL"` → `"L"` บน `fafnir`, `gullinbursti`, `iron_sphinx`)
+  - `Animalia/src/engine/pet_size.ts` (เพิ่ม fallback `XL/xl → L` ใน `getSizeInfo`)
+  - `Animalia/src/sim/test_battle_ui_state.ts` (อัปเดตหมวด 9, 20, 32, 34, 35, 38, 39 ให้ผ่านครบ 44/44 หมวด)
+  - `Animalia/doc/00_README_INDEX.md` (เพิ่มสารบัญเอกสารครบทุกไฟล์)
+  - `Animalia/doc/28_project_progress_report.md` (รายงานความคืบหน้าโปรเจกต์ ณ วันที่ 2026-12-08)
+  - `Animalia/doc/29_restore_log_2026-12-08.md` (บันทึกจุดเปลี่ยนและคำสั่ง Git Restore/Rollback ฉบับเต็ม)
+- **การตรวจสอบ:**
+  - `npm run test:battle-ui`: ผ่าน 44/44 หมวด (100%)
+  - `npm run typecheck`: ผ่าน 0 Errors
+  - `npm run build`: สำเร็จ (5.39s, Exit code 0)
