@@ -3493,6 +3493,23 @@ export function getSalvageYield(
   };
 }
 
+function findAccessoryEquippedHeroId(
+  instanceId: string,
+  save: PlayerSaveData
+): string | null {
+  if (!save.ownedHeroes) return null;
+  for (const hId in save.ownedHeroes) {
+    const eq = save.ownedHeroes[hId]?.equippedAccessories;
+    if (!eq) continue;
+    for (const slot of ['bracelet', 'necklace', 'ring_left', 'ring_right'] as AccessorySlot[]) {
+      if (eq[slot] === instanceId) {
+        return hId;
+      }
+    }
+  }
+  return null;
+}
+
 export function salvageAccessory(
   instanceId: string,
   save: PlayerSaveData,
@@ -3515,22 +3532,18 @@ export function salvageAccessory(
     };
   }
 
+  const equippedHeroId = findAccessoryEquippedHeroId(instanceId, save);
+  if (equippedHeroId) {
+    const errMsg = 'ไม่สามารถย่อยสลายได้ เนื่องจากอุปกรณ์นี้กำลังติดตั้งอยู่กับสัตว์เลี้ยง กรุณาถอดออกก่อน';
+    return {
+      success: false,
+      error: errMsg,
+      message: errMsg,
+    };
+  }
+
   const yieldRes = getSalvageYield(item, options);
   const itemName = item.name;
-
-  // ปลดออกจากสัตว์เลี้ยงที่สวมใส่อยู่ (ถ้ามี)
-  if (save.ownedHeroes) {
-    for (const hId in save.ownedHeroes) {
-      const eq = save.ownedHeroes[hId]?.equippedAccessories;
-      if (eq) {
-        for (const slot of ['bracelet', 'necklace', 'ring_left', 'ring_right'] as AccessorySlot[]) {
-          if (eq[slot] === instanceId) {
-            delete eq[slot];
-          }
-        }
-      }
-    }
-  }
 
   // ลบออกจากคลัง
   delete save.inventory.accessories[instanceId];
@@ -3571,6 +3584,7 @@ export function batchSalvageAccessories(
 ): BatchSalvageResult {
   let salvagedCount = 0;
   let skippedLockedCount = 0;
+  let skippedEquippedCount = 0;
   const totalYield: SalvageYield = { gold: 0, enhanceStones: 0, arcaneDust: 0 };
 
   for (const id of instanceIds) {
@@ -3578,6 +3592,10 @@ export function batchSalvageAccessories(
     if (!item) continue;
     if (item.isLocked) {
       skippedLockedCount++;
+      continue;
+    }
+    if (findAccessoryEquippedHeroId(id, save)) {
+      skippedEquippedCount++;
       continue;
     }
 
@@ -3590,13 +3608,18 @@ export function batchSalvageAccessories(
     }
   }
 
+  const skipNotes: string[] = [];
+  if (skippedLockedCount > 0) skipNotes.push(`ข้ามไอเทมล็อก ${skippedLockedCount} ชิ้น`);
+  if (skippedEquippedCount > 0) skipNotes.push(`ข้ามอุปกรณ์ที่ติดตั้งอยู่ ${skippedEquippedCount} ชิ้น`);
+  const skipText = skipNotes.length > 0 ? ` (${skipNotes.join(', ')})` : '';
+
   return {
     success: salvagedCount > 0,
     salvagedCount,
     skippedLockedCount,
     totalYield,
     message: salvagedCount > 0
-      ? `♻️ ย่อยสลายสำเร็จ ${salvagedCount} ชิ้น (ข้ามไอเทมล็อก ${skippedLockedCount} ชิ้น) ได้รับ ${totalYield.gold.toLocaleString()} Gold, หินเสริมพลัง ${totalYield.enhanceStones} ก้อน, ผงมนตรา ${totalYield.arcaneDust} หน่วย`
+      ? `♻️ ย่อยสลายสำเร็จ ${salvagedCount} ชิ้น${skipText} ได้รับ ${totalYield.gold.toLocaleString()} Gold, หินเสริมพลัง ${totalYield.enhanceStones} ก้อน, ผงมนตรา ${totalYield.arcaneDust} หน่วย`
       : 'ไม่มีไอเทมที่สามารถย่อยสลายได้',
   };
 }

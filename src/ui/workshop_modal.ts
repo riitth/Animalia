@@ -414,7 +414,7 @@ export function renderWorkshopModalHtml(state: WorkshopModalState, save: PlayerS
             ? (item ? renderEnchantTabHtml(item, inv, state.lockedAffixIds) : renderAccessorySelectorHtml(save, 'enchant'))
             : ''}
           ${state.activeTab === 'salvage'
-            ? (item ? renderSalvageTabHtml(item) : renderAccessorySelectorHtml(save, 'salvage'))
+            ? (item ? renderSalvageTabHtml(item, buildAccessoryOwnerMap(save).get(item.instanceId)) : renderAccessorySelectorHtml(save, 'salvage'))
             : ''}
         </div>
 
@@ -956,10 +956,14 @@ function renderCraftResultCelebrationHtml(result: CraftResult, isModalPopup: boo
  * ตัวเลือกเครื่องประดับจากคลังเมื่อเข้าแท็บ Enhance/Enchant/Salvage โดยยังไม่ได้เลือกไอเทม
  */
 export function renderAccessorySelectorHtml(save: PlayerSaveData, targetTab: 'enhance' | 'enchant' | 'salvage'): string {
-  const accessories = Object.values(save.inventory.accessories || {});
+  const allAccessories = Object.values(save.inventory.accessories || {});
+  const ownerMap = targetTab === 'salvage' ? buildAccessoryOwnerMap(save) : null;
+  const accessories = targetTab === 'salvage' && ownerMap
+    ? allAccessories.filter(it => !ownerMap.has(it.instanceId))
+    : allAccessories;
   const tabTitle = targetTab === 'enhance' ? 'เสริมพลัง (+1..+12)' : targetTab === 'enchant' ? 'สลักมนตรา (Enchant)' : 'ย่อยสลาย (Salvage)';
 
-  if (accessories.length === 0) {
+  if (allAccessories.length === 0) {
     return `
       <div class="ws-no-items-box">
         <span class="no-items-icon">💍</span>
@@ -968,6 +972,16 @@ export function renderAccessorySelectorHtml(save: PlayerSaveData, targetTab: 'en
         <button class="btn btn-primary" id="btn-goto-craft-empty">
           📜 ไปที่เมนูหลอมสร้าง
         </button>
+      </div>
+    `;
+  }
+
+  if (targetTab === 'salvage' && accessories.length === 0) {
+    return `
+      <div class="ws-no-items-box">
+        <span class="no-items-icon">🐾</span>
+        <h4>ไม่มีเครื่องประดับที่พร้อมย่อยสลาย</h4>
+        <p>เครื่องประดับทั้งหมด (${allAccessories.length} ชิ้น) กำลังติดตั้งอยู่กับสัตว์เลี้ยง กรุณาถอดออกก่อนจึงจะสามารถย่อยสลายได้</p>
       </div>
     `;
   }
@@ -1621,7 +1635,7 @@ export function renderEnchantTabHtml(
 /**
  * เรนเดอร์แท็บย่อยสลาย (Salvage Tab HTML)
  */
-export function renderSalvageTabHtml(item: AccessoryItem): string {
+export function renderSalvageTabHtml(item: AccessoryItem, equippedOwnerName?: string): string {
   const yieldRes = getSalvageYield(item);
 
   return `
@@ -1630,11 +1644,19 @@ export function renderSalvageTabHtml(item: AccessoryItem): string {
         <span class="warn-icon">⚠️</span>
         <div class="warn-texts">
           <strong>คำเตือนการย่อยสลาย:</strong>
-          <p>การย่อยสลายจะทำลายเครื่องประดับชิ้นนี้อย่างถาวรและคืนเป็นทรัพยากรพัฒนา 100% พร้อมเศษวัตถุดิบและโอกาสกู้คืนใบคราฟท์</p>
+          <p>การย่อยสลายจะทำลายเครื่องประดับชิ้นนี้อย่างถาวรและคืนเป็นทรัพยากรพัฒนา 100% พร้อมเศษวัตถุดิบและโอกาสกู้คืนใบคราฟท์ (เฉพาะอุปกรณ์ที่ไม่ได้ติดตั้งให้กับสัตว์เลี้ยง)</p>
         </div>
       </div>
 
-      ${item.isLocked ? `
+      ${equippedOwnerName ? `
+        <div class="salvage-lock-box salvage-equipped-box">
+          <span class="lock-icon">🐾</span>
+          <div class="lock-texts">
+            <h4>อุปกรณ์นี้กำลังติดตั้งอยู่กับสัตว์เลี้ยง (${equippedOwnerName})</h4>
+            <p>ไม่สามารถย่อยสลายอุปกรณ์ที่สวมใส่อยู่ได้ กรุณาถอดอุปกรณ์ออกจากสัตว์เลี้ยงก่อนดำเนินการ</p>
+          </div>
+        </div>
+      ` : item.isLocked ? `
         <div class="salvage-lock-box">
           <span class="lock-icon">🔒</span>
           <div class="lock-texts">
@@ -1789,10 +1811,22 @@ function renderWorkshopItemGridPanelHtml(
   save: PlayerSaveData
 ): string {
   const slotFilter = state.itemSlotFilter || 'all';
-  const { allItems, sortedItems, ownerMap } = getSortedFilteredWorkshopItems(slotFilter, save);
+  const { allItems, sortedItems: rawSortedItems, ownerMap } = getSortedFilteredWorkshopItems(slotFilter, save);
 
   if (allItems.length === 0) {
     return renderAccessorySelectorHtml(save, tab);
+  }
+
+  // แท็บย่อยสลายแสดงเฉพาะอุปกรณ์ที่ไม่ได้ติดตั้งให้กับสัตว์เลี้ยง
+  const eligibleAllCount = tab === 'salvage'
+    ? allItems.filter(it => !ownerMap.has(it.instanceId)).length
+    : allItems.length;
+  const sortedItems = tab === 'salvage'
+    ? rawSortedItems.filter(it => !ownerMap.has(it.instanceId))
+    : rawSortedItems;
+
+  if (tab === 'salvage' && eligibleAllCount === 0) {
+    return renderAccessorySelectorHtml(save, 'salvage');
   }
 
   const selectedItem =
@@ -1808,7 +1842,7 @@ function renderWorkshopItemGridPanelHtml(
     detailHtml = `
       <div class="ws-icon-grid-empty">
         <span>🔍</span>
-        <p>ไม่พบเครื่องประดับในหมวดหมู่นี้</p>
+        <p>${tab === 'salvage' ? 'ไม่พบเครื่องประดับที่ไม่ได้ติดตั้งในหมวดหมู่นี้' : 'ไม่พบเครื่องประดับในหมวดหมู่นี้'}</p>
       </div>
     `;
   } else {
@@ -1825,7 +1859,7 @@ function renderWorkshopItemGridPanelHtml(
     } else if (tab === 'enchant') {
       opHtml = renderEnchantTabHtml(selectedItem, save.inventory, state.lockedAffixIds);
     } else {
-      opHtml = renderSalvageTabHtml(selectedItem);
+      opHtml = renderSalvageTabHtml(selectedItem, ownerName);
     }
 
     detailHtml = `
@@ -1924,7 +1958,7 @@ function renderWorkshopItemGridPanelHtml(
         </div>
 
         <div class="ws-sidebar-list-head">
-          <span>🎒 อุปกรณ์ (${sortedItems.length}/${allItems.length})</span>
+          <span>${tab === 'salvage' ? `♻️ อุปกรณ์พร้อมย่อย (${sortedItems.length}/${eligibleAllCount})` : `🎒 อุปกรณ์ (${sortedItems.length}/${allItems.length})`}</span>
         </div>
 
         <div class="ws-items-icon-grid ws-sidebar-list">
@@ -1996,7 +2030,7 @@ function renderWorkshopItemActionModalHtml(
   } else if (tab === 'enchant') {
     opHtml = renderEnchantTabHtml(selectedItem, save.inventory, state.lockedAffixIds);
   } else {
-    opHtml = renderSalvageTabHtml(selectedItem);
+    opHtml = renderSalvageTabHtml(selectedItem, ownerName);
   }
 
   return `
@@ -2191,6 +2225,90 @@ function openEnhanceTransferConfirmModal(
     if (e.target === backdrop) close();
   });
   backdrop.querySelector('#btn-ws-transfer-confirm-ok')?.addEventListener('click', () => {
+    close();
+    onConfirm();
+  });
+}
+
+/**
+ * หน้าต่างกล่องข้อความแจ้งเตือนยืนยันการย่อยสลาย (แสดงไอคอนและรายละเอียดอุปกรณ์เพื่อตรวจสอบความถูกต้องก่อนย่อย)
+ */
+function openSalvageConfirmModal(
+  item: AccessoryItem,
+  onConfirm: () => void
+): void {
+  const existing = document.getElementById('ws-salvage-confirm-backdrop');
+  if (existing) existing.remove();
+
+  const yieldRes = getSalvageYield(item);
+  const rarityLower = item.rarity.toLowerCase();
+  const enchantCount = item.enchants?.length || 0;
+  const setCfg = item.setId ? ACCESSORY_SETS[item.setId] : null;
+  const bpChance = item.rarity === 'SS' ? 40 : item.rarity === 'S' ? 35 : item.rarity === 'A' ? 30 : 25;
+
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = `
+    <div class="res-modal-backdrop ws-ore-shop-modal-backdrop" id="ws-salvage-confirm-backdrop" role="dialog" aria-modal="true" aria-label="ยืนยันการย่อยสลายอุปกรณ์">
+      <div class="res-modal-card res-modal-card--compact ws-salvage-confirm-card">
+        <div class="res-modal-head">
+          <div>
+            <h3>♻️ ยืนยันการย่อยสลายอุปกรณ์</h3>
+            <p class="res-modal-sub">กรุณาตรวจสอบไอคอนและชื่ออุปกรณ์ให้ถูกต้องก่อนดำเนินการ</p>
+          </div>
+          <button type="button" class="res-modal-close" id="btn-ws-salvage-confirm-close" aria-label="ปิดหน้าต่าง">✕</button>
+        </div>
+
+        <div class="ws-sc-item-card rarity-${rarityLower}">
+          <div class="ws-sc-icon-box rarity-${rarityLower}">
+            <span class="ws-sc-rank rarity-${rarityLower}">${item.rarity}</span>
+            <span class="ws-sc-icon">${renderAccessoryIconHtml(item.defId, item.icon || '💍')}</span>
+            <span class="ws-sc-plus ${item.enhanceLevel > 0 ? '' : 'zero'}">+${item.enhanceLevel || 0}</span>
+          </div>
+          <div class="ws-sc-item-info">
+            <strong class="ws-sc-name">${item.name}</strong>
+            <div class="ws-sc-meta">
+              <span class="ws-sc-pill">Rank ${item.rarity}</span>
+              <span class="ws-sc-pill">${formatSlotLabelThai(item.slotType)}</span>
+              ${enchantCount > 0 ? `<span class="ws-sc-pill is-enchant">🔮 มนตรา ${enchantCount} ช่อง</span>` : ''}
+            </div>
+            ${setCfg ? `<div class="ws-sc-set">✨ เซ็ต: ${setCfg.name}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="ws-tc-warnings ws-sc-warnings">
+          <div class="is-danger">• ⚠️ การย่อยสลายจะทำลายอุปกรณ์ชิ้นนี้ถาวร ไม่สามารถกู้คืนได้</div>
+          ${(item.enhanceLevel || 0) > 0 ? `<div>• ระดับตีบวก <strong>+${item.enhanceLevel}</strong> จะถูกคืนเป็นทรัพยากรตามอัตราส่วน</div>` : ''}
+          ${enchantCount > 0 ? `<div>• มนตราทั้งหมด <strong>${enchantCount} ช่อง</strong> บนอุปกรณ์นี้จะหายไปพร้อมการย่อยสลาย</div>` : ''}
+        </div>
+
+        <div class="ws-tc-cost-strip ws-sc-yield-strip">
+          <span>จะได้รับคืน:</span>
+          <strong>${renderResourceIconHtml('gold', '🪙', 'eot-icon')} +${yieldRes.gold.toLocaleString()}</strong>
+          <strong>${renderResourceIconHtml('enhance_stones', '💎', 'eot-icon')} +${yieldRes.enhanceStones}</strong>
+          <strong>${renderResourceIconHtml('arcane_dust', '🔮', 'eot-icon')} +${yieldRes.arcaneDust}</strong>
+          ${yieldRes.shards ? `<strong>${renderResourceIconHtml(yieldRes.shards.shardId, '🔶', 'eot-icon')} +${yieldRes.shards.count}</strong>` : ''}
+          <span class="ws-sc-bp-note">📜 ใบคราฟท์ ${bpChance}%</span>
+        </div>
+
+        <div class="ws-tc-actions ws-sc-actions">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-ws-salvage-confirm-cancel">ยกเลิก</button>
+          <button type="button" class="btn btn-sm btn-salvage-submit danger" id="btn-ws-salvage-confirm-ok">♻️ ยืนยันย่อยสลายทันที</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const backdrop = wrapper.firstElementChild as HTMLElement | null;
+  if (!backdrop) return;
+  document.body.appendChild(backdrop);
+
+  const close = () => backdrop.remove();
+  backdrop.querySelector('#btn-ws-salvage-confirm-close')?.addEventListener('click', close);
+  backdrop.querySelector('#btn-ws-salvage-confirm-cancel')?.addEventListener('click', close);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) close();
+  });
+  backdrop.querySelector('#btn-ws-salvage-confirm-ok')?.addEventListener('click', () => {
     close();
     onConfirm();
   });
@@ -3498,24 +3616,45 @@ function bindWorkshopInteractiveEvents(
     }
   });
 
-  // Salvage action
+  // Salvage action (ตรวจสอบว่าไม่ได้ติดตั้งกับสัตว์เลี้ยง + เปิดหน้าต่างยืนยันพร้อมแสดงไอคอนก่อนย่อย)
   rootEl.querySelector('#btn-do-salvage')?.addEventListener('click', () => {
     if (!state.currentInstanceId) return;
     audioManager.unlockAudioContext();
-    const res = saveManager.salvageAccessory(state.currentInstanceId);
-    if (res.success) {
-      audioManager.playSfx('sfx_salvage_dismantle');
-      showToast(res.message, 'success');
-      state.currentInstanceId = null;
-      state.lockedAffixIds.clear();
-      if (opts?.isPageMode) {
-        workshopPageState.isActionModalOpen = false;
-      }
-      remountPreservingScroll();
-    } else {
+    const currentSave = saveManager.getData();
+    const targetItem = currentSave.inventory.accessories?.[state.currentInstanceId];
+    if (!targetItem) return;
+
+    const ownerName = buildAccessoryOwnerMap(currentSave).get(targetItem.instanceId);
+    if (ownerName) {
       audioManager.playSfx('sfx_workshop_error');
-      showToast(res.error || res.message, 'error');
+      showToast(`ไม่สามารถย่อยสลายได้ เนื่องจากอุปกรณ์นี้กำลังติดตั้งอยู่กับ ${ownerName} กรุณาถอดออกก่อน`, 'error');
+      return;
     }
+
+    if (targetItem.isLocked) {
+      audioManager.playSfx('sfx_workshop_error');
+      showToast('ไอเทมถูกล็อกไว้ 🔒 กรุณาปลดล็อกก่อนย่อยสลาย', 'error');
+      return;
+    }
+
+    audioManager.playSfx('sfx_ui_click');
+    const targetId = targetItem.instanceId;
+    openSalvageConfirmModal(targetItem, () => {
+      const res = saveManager.salvageAccessory(targetId);
+      if (res.success) {
+        audioManager.playSfx('sfx_salvage_dismantle');
+        showToast(res.message, 'success');
+        state.currentInstanceId = null;
+        state.lockedAffixIds.clear();
+        if (opts?.isPageMode) {
+          workshopPageState.isActionModalOpen = false;
+        }
+        remountPreservingScroll();
+      } else {
+        audioManager.playSfx('sfx_workshop_error');
+        showToast(res.error || res.message, 'error');
+      }
+    });
   });
 
   // --- ENHANCE TRANSFER TAB EVENTS ---

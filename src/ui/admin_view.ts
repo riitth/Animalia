@@ -68,6 +68,11 @@ import {
   renderAdminDungeonPanelHtml,
   bindAdminDungeonPanelEvents,
 } from './admin_dungeon_panel';
+import {
+  renderAdminVfxTesterPanelHtml,
+  bindAdminVfxTesterEvents,
+  cleanupAdminVfxTester,
+} from './admin_vfx_tester_panel';
 import { fetchAndApplyLiveGameConfig } from '../engine/live_config_service';
 import { showToast } from './toast';
 
@@ -82,6 +87,7 @@ export type AdminSubTab =
   | 'shop_items'
   | 'sprites'
   | 'audio_studio'
+  | 'vfx_tester'
   | 'sandbox';
 
 export const ADMIN_SESSION_STORAGE_KEY = 'animalia_admin_session_v1';
@@ -119,6 +125,7 @@ function loadStoredAdminSubTab(): AdminSubTab {
       saved === 'shop_items' ||
       saved === 'sprites' ||
       saved === 'audio_studio' ||
+      saved === 'vfx_tester' ||
       saved === 'sandbox'
     ) {
       return saved;
@@ -356,6 +363,9 @@ function renderAdminOverviewHtml(): string {
           <button type="button" class="btn btn-sm btn-outline-secondary" data-admin-jump="audio_studio">
             🎧 สตูดิโอเสียง
           </button>
+          <button type="button" class="btn btn-sm btn-gold" data-admin-jump="vfx_tester">
+            🎬 ทดสอบท่าไม้ตาย
+          </button>
           <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-admin-open-sandbox-quick">
             🥊 ประลอง Sandbox
           </button>
@@ -528,6 +538,8 @@ export function renderAdminViewHtml(): string {
     bodyHtml = renderSpriteStudioViewHtml();
   } else if (activeAdminTab === 'audio_studio') {
     bodyHtml = renderAudioStudioViewHtml();
+  } else if (activeAdminTab === 'vfx_tester') {
+    bodyHtml = renderAdminVfxTesterPanelHtml();
   } else if (activeAdminTab === 'sandbox') {
     bodyHtml = renderAdminSandboxPanelHtml();
   } else {
@@ -633,6 +645,13 @@ export function renderAdminViewHtml(): string {
         </button>
         <button
           type="button"
+          class="admin-subnav-btn${activeAdminTab === 'vfx_tester' ? ' active' : ''}"
+          data-admin-tab="vfx_tester"
+        >
+          <span>🎬 ทดสอบท่าไม้ตาย</span>
+        </button>
+        <button
+          type="button"
           class="admin-subnav-btn${activeAdminTab === 'sandbox' ? ' active' : ''}"
           data-admin-tab="sandbox"
         >
@@ -723,12 +742,14 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
 
   // 2) ปุ่มแถบบน (กลับหน้าเกม / ล็อกและออก)
   container.querySelector('#btn-admin-back-to-game')?.addEventListener('click', () => {
+    cleanupAdminVfxTester();
     audioManager.playSfx('sfx_ui_click');
     clearAdminUrlMarkers();
     options.onExitToGame();
   });
 
   container.querySelector('#btn-admin-lock-exit')?.addEventListener('click', () => {
+    cleanupAdminVfxTester();
     audioManager.playSfx('sfx_ui_click');
     void adminServerLogout();
     lockAdminSession();
@@ -742,6 +763,7 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
     btn.addEventListener('click', () => {
       const target = (btn.dataset.adminTab || btn.dataset.adminJump) as AdminSubTab | undefined;
       if (!target || target === activeAdminTab) return;
+      if (activeAdminTab === 'vfx_tester') cleanupAdminVfxTester();
       audioManager.playSfx('sfx_ui_click');
       setActiveAdminTab(target);
       options.onStateChange();
@@ -821,6 +843,11 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
 
   if (activeAdminTab === 'audio_studio') {
     bindAudioStudioEvents(bodyEl, options.onStateChange);
+    return;
+  }
+
+  if (activeAdminTab === 'vfx_tester') {
+    bindAdminVfxTesterEvents(bodyEl, options.onStateChange);
     return;
   }
 

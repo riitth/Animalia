@@ -342,7 +342,7 @@ const salvageLockedRes = equipmentManager.salvageAccessory(lockedItem.instanceId
 assert(!salvageLockedRes.success, 'ปฏิเสธการย่อยไอเทมที่ติดสถานะล็อก 🔒');
 assert(mockSave.inventory.accessories[lockedItem.instanceId] !== undefined, 'ไอเทมล็อกยังปลอดภัยในคลัง');
 
-// 7.3 ทดสอบการย่อยไอเทมสำเร็จและถอดออกจากฮีโร่อัตโนมัติ (Auto-unbind)
+// 7.3 ทดสอบปฏิเสธการย่อยไอเทมที่ติดตั้งอยู่กับสัตว์เลี้ยง และอนุญาตหลังถอดออกแล้ว
 const equippedItem = createMockItem('acc_equipped_item', 'S', 3);
 mockSave.inventory.accessories[equippedItem.instanceId] = equippedItem;
 
@@ -368,9 +368,15 @@ const goldBeforeSalvage = mockSave.inventory.gold;
 const stonesBeforeSalvage = mockSave.inventory.enhanceStones;
 
 const salvageEquippedRes = equipmentManager.salvageAccessory(equippedItem.instanceId, mockSave);
-assert(salvageEquippedRes.success, 'ย่อยไอเทมสำเร็จ');
+assert(!salvageEquippedRes.success, 'ปฏิเสธการย่อยไอเทมที่กำลังติดตั้งอยู่กับสัตว์เลี้ยง');
+assert(mockSave.inventory.accessories[equippedItem.instanceId] !== undefined, 'ไอเทมที่ติดตั้งอยู่ยังปลอดภัยในคลัง');
+assert(mockSave.ownedHeroes[testHeroId].equippedAccessories?.bracelet === equippedItem.instanceId, 'ไอเทมยังคงสวมใส่อยู่กับสัตว์เลี้ยง');
+
+// ถอดออกแล้วจึงย่อยสลายสำเร็จ
+delete mockSave.ownedHeroes[testHeroId].equippedAccessories!.bracelet;
+const salvageUnequippedRes = equipmentManager.salvageAccessory(equippedItem.instanceId, mockSave);
+assert(salvageUnequippedRes.success, 'ย่อยไอเทมสำเร็จหลังถอดออกจากสัตว์เลี้ยงแล้ว');
 assert(mockSave.inventory.accessories[equippedItem.instanceId] === undefined, 'ไอเทมถูกลบออกจากคลังแล้ว');
-assert(mockSave.ownedHeroes[testHeroId].equippedAccessories?.bracelet === undefined, 'ถอดไอเทมออกจากตัวฮีโร่อัตโนมัติเมื่อย่อยสลาย');
 assert(mockSave.inventory.gold > goldBeforeSalvage, 'ได้รับเงินทองจากการย่อยสลาย');
 assert(mockSave.inventory.enhanceStones > stonesBeforeSalvage, 'ได้รับหินตีบวกคืนจากการย่อยสลาย');
 
