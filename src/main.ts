@@ -1383,8 +1383,16 @@ function startCampaignBattle(stageId: string, difficulty: CampaignDifficulty = '
     return;
   }
 
+  const is4v4 = stage?.battleMode === '4v4';
   const is3v3 = stage?.battleMode === '3v3';
   const is2v2 = stage?.battleMode === '2v2';
+
+  if (is4v4 && ownedIds.length < 4) {
+    showToast('🥚 ด่านโหมด 4v4 ต้องมีสัตว์ฮีโร่อย่างน้อย 4 ตัว! กรุณาฟักไข่เพิ่มใน "ตู้ฟักไข่"', 'gold');
+    state.currentTab = 'incubator';
+    renderApp();
+    return;
+  }
 
   if (is3v3 && ownedIds.length < 3) {
     showToast('🥚 ด่านโหมด 3v3 ต้องมีสัตว์ฮีโร่อย่างน้อย 3 ตัว! กรุณาฟักไข่เพิ่มใน "ตู้ฟักไข่"', 'gold');
@@ -1393,7 +1401,14 @@ function startCampaignBattle(stageId: string, difficulty: CampaignDifficulty = '
     return;
   }
 
-  const slotPairs = is3v3
+  const slotPairs = is4v4
+    ? [
+        { heroId: save.activeTeam4v4?.slot0?.heroId || save.activeTeam3v3?.slot0?.heroId || ownedIds[0], isMain: true },
+        { heroId: save.activeTeam4v4?.slot1?.heroId || save.activeTeam3v3?.slot1?.heroId || ownedIds[1], isMain: false },
+        { heroId: save.activeTeam4v4?.slot2?.heroId || save.activeTeam3v3?.slot2?.heroId || ownedIds[2], isMain: false },
+        { heroId: save.activeTeam4v4?.slot3?.heroId || ownedIds[3] || ownedIds[0], isMain: false },
+      ]
+    : is3v3
     ? [
         { heroId: save.activeTeam3v3?.slot0?.heroId || save.activeTeam2v2.slot0.heroId || ownedIds[0], isMain: true },
         { heroId: save.activeTeam3v3?.slot1?.heroId || save.activeTeam2v2.slot1.heroId || ownedIds[1], isMain: false },
@@ -1468,8 +1483,8 @@ function startCampaignBattle(stageId: string, difficulty: CampaignDifficulty = '
     }
   }
 
-  const modeLabelSub = is3v3 ? ' (3v3 SQUAD)' : is2v2 ? ' (2v2 3×3)' : '';
-  const modeLabelBadge = is3v3 ? ' • 3v3' : is2v2 ? ' • 2v2' : '';
+  const modeLabelSub = is4v4 ? ' (4v4 GRAND SQUAD)' : is3v3 ? ' (3v3 SQUAD)' : is2v2 ? ' (2v2 3×3)' : '';
+  const modeLabelBadge = is4v4 ? ' • 4v4' : is3v3 ? ' • 3v3' : is2v2 ? ' • 2v2' : '';
 
   const hardTag = difficulty === 'hard' ? ' 🔥 HARD' : '';
   const loadingData: BattleLoadingData = {

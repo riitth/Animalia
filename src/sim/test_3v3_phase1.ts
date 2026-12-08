@@ -300,7 +300,8 @@ assert(sess11_10.winner !== null, `stage_11_10 3v3 Verdant Hydra boss battle ran
 console.log('\n12. Chapter 12 Content & Sunken Cursed Abyssal City (Kraken) Integration');
 const ch12Stages = campaignManager.getStagesByChapter(12);
 assert(ch12Stages.length === 10, `Chapter 12 has 10 stages (got ${ch12Stages.length})`);
-assert(ch12Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 12 stages are 3v3 SQUAD');
+assert(ch12Stages.slice(0, 5).every(s => s.battleMode === '3v3'), 'Stages 12-1 to 12-5 are 3v3 SQUAD');
+assert(ch12Stages.slice(5).every(s => s.battleMode === '4v4' && s.enemies.length === 4), 'Stages 12-6 to 12-10 are 4v4 GRAND SQUAD (4 enemies)');
 assert(getArenaBackgroundUrl(12) === '/assets/backgrounds/chapter12_sunken_abyssal_city.webp', 'Chapter 12 Sunken Abyssal City background registered');
 assert(campaignManager.getStage('stage_11_10')?.nextStageId === 'stage_12_1', 'stage_11_10 links to stage_12_1');
 const st1205 = campaignManager.getStage('stage_12_5');
@@ -315,17 +316,18 @@ const sess12_10 = battle12_10.session as TeamBattleSession;
 assert(sess12_10.squadB.fighters.some(f => f.id === 'kraken'), 'stage_12_10 final boss includes kraken');
 assert(sess12_10.squadB.fighters.some(f => f.id === 'void_abyssal_sentinel'), 'stage_12_10 includes void_abyssal_sentinel');
 assert(sess12_10.squadB.fighters.some(f => f.id === 'void_angler_lurker'), 'stage_12_10 includes void_angler_lurker');
+assert(sess12_10.squadB.fighters.length === 4, 'stage_12_10 spawns 4v4 Kraken boss squad');
 let rounds12Boss = 0;
 while (!sess12_10.winner && rounds12Boss < 60) {
   sess12_10.stepRound();
   rounds12Boss++;
 }
-assert(sess12_10.winner !== null, `stage_12_10 3v3 Kraken boss battle ran cleanly to completion in ${sess12_10.round} rounds`);
+assert(sess12_10.winner !== null, `stage_12_10 4v4 Kraken boss battle ran cleanly to completion in ${sess12_10.round} rounds`);
 
 console.log('\n13. Chapter 13 Content & Eternal Erupting Magma Caldera (Behemoth) Integration');
 const ch13Stages = campaignManager.getStagesByChapter(13);
 assert(ch13Stages.length === 10, `Chapter 13 has 10 stages (got ${ch13Stages.length})`);
-assert(ch13Stages.every(s => s.battleMode === '3v3'), 'All 10 Chapter 13 stages are 3v3 SQUAD');
+assert(ch13Stages.every(s => s.battleMode === '4v4' && s.enemies.length === 4), 'All 10 Chapter 13 stages are 4v4 GRAND SQUAD');
 assert(getArenaBackgroundUrl(13) === '/assets/backgrounds/chapter13_eternal_magma_caldera.webp', 'Chapter 13 Magma Caldera background registered');
 assert(campaignManager.getStage('stage_12_10')?.nextStageId === 'stage_13_1', 'stage_12_10 links to stage_13_1');
 const st1305 = campaignManager.getStage('stage_13_5');
@@ -346,6 +348,81 @@ while (!sess13_10.winner && rounds13Boss < 60) {
   rounds13Boss++;
 }
 assert(sess13_10.winner !== null, `stage_13_10 3v3 Behemoth boss battle ran cleanly to completion in ${sess13_10.round} rounds`);
+
+console.log('\n14. Chapter 14 Content & Subterranean Arcane Foundry (Thoth Ibis) Integration');
+const ch14Stages = campaignManager.getStagesByChapter(14);
+assert(ch14Stages.length === 10, `Chapter 14 has 10 stages (got ${ch14Stages.length})`);
+assert(ch14Stages.every(s => s.battleMode === '4v4' && s.enemies.length === 4), 'All 10 Chapter 14 stages are 4v4 GRAND SQUAD');
+assert(getArenaBackgroundUrl(14) === '/assets/backgrounds/chapter14_subterranean_foundry.webp', 'Chapter 14 Subterranean Foundry background registered');
+assert(campaignManager.getStage('stage_13_10')?.nextStageId === 'stage_14_1', 'stage_13_10 links to stage_14_1');
+const st1405 = campaignManager.getStage('stage_14_5');
+assert(st1405?.enemies.some(e => e.heroId === 'snapping_turtle') === true, 'stage_14_5 mini-boss includes snapping_turtle');
+const st1409 = campaignManager.getStage('stage_14_9');
+assert(st1409?.enemies.some(e => e.heroId === 'chimera') === true, 'stage_14_9 sub-boss includes chimera');
+const st1410 = campaignManager.getStage('stage_14_10');
+assert(st1410?.rewards.firstClear.egg === 'gold' && st1410?.rewards.firstClear.eggCount === 1, 'stage_14_10 awards 1 Gold Egg');
+assert(st1410?.rewards.firstClear.blueprints?.bp_ring_s === 1, 'stage_14_10 awards S Blueprint (bp_ring_s)');
+const battle14_10 = campaignManager.createCampaignBattle('stage_14_10');
+const sess14_10 = battle14_10.session as TeamBattleSession;
+assert(sess14_10.squadB.fighters.some(f => f.id === 'thoth_ibis'), 'stage_14_10 final boss includes thoth_ibis');
+assert(sess14_10.squadB.fighters.some(f => f.id === 'void_foundry_automaton'), 'stage_14_10 includes void_foundry_automaton');
+assert(sess14_10.squadB.fighters.some(f => f.id === 'void_gear_ripper'), 'stage_14_10 includes void_gear_ripper');
+let rounds14Boss = 0;
+while (!sess14_10.winner && rounds14Boss < 60) {
+  sess14_10.stepRound();
+  rounds14Boss++;
+}
+assert(sess14_10.winner !== null, `stage_14_10 3v3 Thoth Ibis boss battle ran cleanly to completion in ${sess14_10.round} rounds`);
+
+console.log('\n15. Chapter 15 Content & Void-Storm Power Plant (Kui) Integration');
+const ch15Stages = campaignManager.getStagesByChapter(15);
+assert(ch15Stages.length === 10, `Chapter 15 has 10 stages (got ${ch15Stages.length})`);
+assert(ch15Stages.every(s => s.battleMode === '4v4' && s.enemies.length === 4), 'All 10 Chapter 15 stages are 4v4 GRAND SQUAD');
+assert(getArenaBackgroundUrl(15) === '/assets/backgrounds/chapter15_void_storm_powerplant.webp', 'Chapter 15 Void-Storm Power Plant background registered');
+assert(campaignManager.getStage('stage_14_10')?.nextStageId === 'stage_15_1', 'stage_14_10 links to stage_15_1');
+const st1505 = campaignManager.getStage('stage_15_5');
+assert(st1505?.enemies.some(e => e.heroId === 'eagle') === true, 'stage_15_5 mini-boss includes eagle');
+const st1509 = campaignManager.getStage('stage_15_9');
+assert(st1509?.enemies.some(e => e.heroId === 'raiju') === true, 'stage_15_9 sub-boss includes raiju');
+const st1510 = campaignManager.getStage('stage_15_10');
+assert(st1510?.rewards.firstClear.egg === 'gold' && st1510?.rewards.firstClear.eggCount === 1, 'stage_15_10 awards 1 Gold Egg');
+assert(st1510?.rewards.firstClear.blueprints?.bp_ring_s === 1, 'stage_15_10 awards S Blueprint (bp_ring_s)');
+const battle15_10 = campaignManager.createCampaignBattle('stage_15_10');
+const sess15_10 = battle15_10.session as TeamBattleSession;
+assert(sess15_10.squadB.fighters.some(f => f.id === 'kui'), 'stage_15_10 final boss includes kui');
+assert(sess15_10.squadB.fighters.some(f => f.id === 'void_tesla_golem'), 'stage_15_10 includes void_tesla_golem');
+assert(sess15_10.squadB.fighters.some(f => f.id === 'void_dynamo_conduit'), 'stage_15_10 includes void_dynamo_conduit');
+let rounds15Boss = 0;
+while (!sess15_10.winner && rounds15Boss < 60) {
+  sess15_10.stepRound();
+  rounds15Boss++;
+}
+assert(sess15_10.winner !== null, `stage_15_10 3v3 Kui boss battle ran cleanly to completion in ${sess15_10.round} rounds`);
+
+console.log('\n16. Chapter 16 Content & Abyssal Bio-Genetics Laboratory (Beelzebub) Integration');
+const ch16Stages = campaignManager.getStagesByChapter(16);
+assert(ch16Stages.length === 10, `Chapter 16 has 10 stages (got ${ch16Stages.length})`);
+assert(ch16Stages.every(s => s.battleMode === '4v4' && s.enemies.length === 4), 'All 10 Chapter 16 stages are 4v4 GRAND SQUAD');
+assert(getArenaBackgroundUrl(16) === '/assets/backgrounds/chapter16_abyssal_biolab.webp', 'Chapter 16 Abyssal Bio-Lab background registered');
+assert(campaignManager.getStage('stage_15_10')?.nextStageId === 'stage_16_1', 'stage_15_10 links to stage_16_1');
+const st1606 = campaignManager.getStage('stage_16_6');
+assert(st1606?.enemies.some(e => e.heroId === 'ammut') === true, 'stage_16_6 mini-boss includes ammut');
+const st1609 = campaignManager.getStage('stage_16_9');
+assert(st1609?.enemies.some(e => e.heroId === 'queen_bee') === true, 'stage_16_9 sub-boss includes queen_bee');
+const st1610 = campaignManager.getStage('stage_16_10');
+assert(st1610?.rewards.firstClear.egg === 'gold' && st1610?.rewards.firstClear.eggCount === 1, 'stage_16_10 awards 1 Gold Egg');
+assert(st1610?.rewards.firstClear.blueprints?.bp_ring_s === 1, 'stage_16_10 awards S Blueprint (bp_ring_s)');
+const battle16_10 = campaignManager.createCampaignBattle('stage_16_10');
+const sess16_10 = battle16_10.session as TeamBattleSession;
+assert(sess16_10.squadB.fighters.some(f => f.id === 'beelzebub'), 'stage_16_10 final boss includes beelzebub');
+assert(sess16_10.squadB.fighters.some(f => f.id === 'void_bio_chimera_tank'), 'stage_16_10 includes void_bio_chimera_tank');
+assert(sess16_10.squadB.fighters.some(f => f.id === 'void_mutant_swarm'), 'stage_16_10 includes void_mutant_swarm');
+let rounds16Boss = 0;
+while (!sess16_10.winner && rounds16Boss < 60) {
+  sess16_10.stepRound();
+  rounds16Boss++;
+}
+assert(sess16_10.winner !== null, `stage_16_10 3v3 Beelzebub boss battle ran cleanly to completion in ${sess16_10.round} rounds`);
 
 console.log(`\n=== Result: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {

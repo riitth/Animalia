@@ -39,7 +39,7 @@ export function renderTribeGuideModalHtml(): string {
           <div class="tg-header-title-wrap">
             <span class="tg-header-badge">📘 บทนำระบบใหม่</span>
             <h2 id="tribe-guide-title">คู่มือระบบ 7 เผ่าสัตว์เลี้ยง &amp; พ้องเผ่าพันธุ์</h2>
-            <p>จัดทีมปลุกพลังพ้องเผ่าพันธุ์ 2v2 และสลักมนตราแก้ทางศัตรูรายเผ่าเพื่อชิงความได้เปรียบในสนามรบ!</p>
+            <p>จัดทีมปลุกพลังพ้องเผ่าพันธุ์ (2v2 / 3v3 / 4v4) และสลักมนตราแก้ทางศัตรูรายเผ่าเพื่อชิงความได้เปรียบในสนามรบ!</p>
           </div>
           <button type="button" class="modal-close-btn tg-close-btn" id="btn-close-tribe-guide" title="ปิดคู่มือ">✕</button>
         </div>
@@ -49,10 +49,12 @@ export function renderTribeGuideModalHtml(): string {
           <div class="tg-intro-grid">
             <div class="tg-rule-card">
               <div class="tg-rule-icon">🤝</div>
-              <div class="tg-rule-title">1. พ้องเผ่าพันธุ์ 2v2 (Tribe Resonance)</div>
+              <div class="tg-rule-title">1. พ้องเผ่าพันธุ์ (Tribe Resonance: 2v2 / 3v3 / 4v4)</div>
               <ul class="tg-rule-list">
-                <li><strong>เผ่าเดียวกัน ×2 (Same-Tribe):</strong> นำสัตว์เลี้ยงเผ่าเดียวกัน 2 ตัวลงทีม 2v2 จะปลดล็อกโบนัสเอกลักษณ์เฉพาะเผ่านั้นทันที</li>
-                <li><strong>ผสานต่างเผ่า (Mixed Synergy):</strong> จับคู่สัตว์คนละเผ่าไม่เสียเปล่า! ได้รับโบนัส <strong>All Core Stats (Max HP, ATK, DEF, SPD) +3%</strong> ทั้งทีม</li>
+                <li><strong>เผ่าเดียวกัน ×2 / ×3 / ×4:</strong> เผ่าเดียวกัน 2 ตัวปลดโบนัสเอกลักษณ์ • 3 ตัวรับพลัง <strong>×1.5</strong> • 4 ตัว (ในโหมด 4v4 ตั้งแต่ด่าน 12-6) รับพลังสูงสุด <strong>×1.85</strong>!</li>
+                <li><strong>ผสานคู่เผ่า 2+2 (Dual-Pair ใน 4v4):</strong> จับคู่เผ่าละ 2 ตัว (เช่น 2+2) รับโบนัสเผ่าหลัก ×2 พร้อม <strong>All Core Stats +2%</strong> ทั้งทีม</li>
+                <li><strong>ผสานต่างเผ่า (Mixed Synergy):</strong> คละเผ่าไม่เสียเปล่า! รับ <strong>All Core Stats +3%</strong> (2v2), <strong>+4%</strong> (3v3 Tri-Tribe) และ <strong>+5%</strong> (4v4 Quad-Tribe)</li>
+                <li><strong>🛡️ กติกาจำกัดสาย (Max 2/สาย):</strong> ในโหมด 3v3 และ 4v4 ลงสัตว์สายการต่อสู้เดียวกันได้สูงสุด <strong>2 ตัว/สาย</strong> (เช่น สูงสุด 2 Tank)</li>
               </ul>
             </div>
 

@@ -7806,6 +7806,50 @@ body.is-mobile-landscape .ws-sidebar-item {
   border-radius: 999px;
 }
 
+/* Role Limit Status Bar inside Quick Hero Selector (Max 2 per combat role) */
+.quick-role-limit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  background: #fdf6e9;
+  border: 1px solid #e7d3b3;
+  border-radius: 8px;
+}
+
+.quick-role-limit-bar .qrl-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #6d4c3d;
+}
+
+.quick-role-limit-bar .qrl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: #fffdf8;
+  border: 1px solid #d9c1a1;
+  color: #4a3528;
+}
+
+.quick-role-limit-bar .qrl-pill.is-full {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+.quick-hero-card.is-role-blocked {
+  opacity: 0.76;
+  background: #f8f4ef !important;
+  border-color: #e5d5c5 !important;
+}
+
 .quick-hero-list-scroll {
   padding: 10px 14px !important;
   display: flex;

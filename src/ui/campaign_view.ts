@@ -12,7 +12,15 @@ import {
   type ChapterStarChestRewards,
   type ChapterStarMilestoneTier,
 } from '../engine/campaign_manager';
-import { saveManager, EggType, GridRow, type Rarity } from '../engine/save_manager';
+import {
+  saveManager,
+  EggType,
+  GridRow,
+  validateTeamRoleLimit,
+  MAX_SAME_ROLE_PER_TEAM,
+  HERO_ROLE_LABELS_TH,
+  type Rarity,
+} from '../engine/save_manager';
 import { getElementStoneMeta } from '../engine/skill_board_manager';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import { ACCESSORY_BLUEPRINTS, ACCESSORY_SHARDS } from '../engine/crafting_manager';
@@ -347,6 +355,51 @@ const CHAPTER_WORLD_MAPS: Record<number, ChapterWorldMapConfig> = {
       { stageNumber: 10, x: 87, y: 20, labelPos: 'bottom' }, // บอสใหญ่: ใจกลางปล่องแม็กม่า — เบฮีมอธ (ปากปล่องภูเขาไฟยักษ์ขวาบน)
     ],
   },
+  14: {
+    imageUrl: 'assets/maps/chapter14_arcane_foundry_map.webp',
+    nodes: [
+      { stageNumber: 1, x: 13, y: 84, labelPos: 'top' },    // ประตูเหล็กโรงงานใต้พิภพ (ประตูโรงงานซ้ายล่าง)
+      { stageNumber: 2, x: 24, y: 62, labelPos: 'bottom' }, // สายพานลำเลียงพลังงานม่วง (แนวสายพานฝั่งซ้าย)
+      { stageNumber: 3, x: 16, y: 34, labelPos: 'bottom' }, // โถงฟันเฟืองยักษ์หมุนวน (โถงเฟืองซ้ายบน)
+      { stageNumber: 4, x: 37, y: 24, labelPos: 'bottom' }, // แผนกหลอมเกราะและท่อไอน้ำ (เตาหลอมท่อไอน้ำ)
+      { stageNumber: 5, x: 49, y: 48, labelPos: 'bottom' }, // มินิบอส: สายพานเกราะหนามเต่าสแนปปิ้ง (ป้อมเหล็กกลางโรงงาน)
+      { stageNumber: 6, x: 58, y: 76, labelPos: 'top' },    // ห้องปฏิกรณ์เคมีหมอกม่วง (ถังแก้วเคมีด้านล่าง)
+      { stageNumber: 7, x: 66, y: 30, labelPos: 'bottom' }, // ลานประกอบหุ่นจักรกลสุญญากาศ (ลานประกอบหุ่น)
+      { stageNumber: 8, x: 83, y: 78, labelPos: 'top' },    // สะพานท่อพลังงานแกนกลาง (สะพานเหล็กขวาล่าง)
+      { stageNumber: 9, x: 86, y: 49, labelPos: 'bottom' }, // มินิบอส: เตาปฏิกรณ์สามเศียรไคเมรา (เตาปฏิกรณ์ไฟขวา)
+      { stageNumber: 10, x: 88, y: 19, labelPos: 'bottom' }, // บอสใหญ่: ห้องควบคุมตราชั่งจักรกล — พญาไอบิส ธอธ (หอควบคุมขวาบน)
+    ],
+  },
+  15: {
+    imageUrl: 'assets/maps/chapter15_storm_powerplant_map.webp',
+    nodes: [
+      { stageNumber: 1, x: 13, y: 84, labelPos: 'top' },    // ลานหม้อแปลงไฟฟ้าแรงสูง (ลานหม้อแปลงซ้ายล่าง)
+      { stageNumber: 2, x: 24, y: 60, labelPos: 'bottom' }, // ทุ่งกังหันลมหมอกม่วง (ทุ่งกังหันฝั่งซ้าย)
+      { stageNumber: 3, x: 15, y: 32, labelPos: 'bottom' }, // ทางเดินสายเคเบิลแรงดันสูง (สายเคเบิลซ้ายบน)
+      { stageNumber: 4, x: 37, y: 24, labelPos: 'bottom' }, // สถานีเก็บประจุพายุอัสนี (สถานีเก็บประจุ)
+      { stageNumber: 5, x: 49, y: 48, labelPos: 'bottom' }, // มินิบอส: หอกังหันสายฟ้าอินทรีเวหา (หอกังหันกลางแผนที่)
+      { stageNumber: 6, x: 58, y: 76, labelPos: 'top' },    // อุโมงค์ลมกังหันสุญญากาศ (อุโมงค์ลมด้านล่าง)
+      { stageNumber: 7, x: 66, y: 30, labelPos: 'bottom' }, // ห้องกักขังสูบพลังงานสายฟ้า (ห้องสูบพลังงาน)
+      { stageNumber: 8, x: 83, y: 78, labelPos: 'top' },    // สะพานขดลวดเทสลามหาประลัย (สะพานเทสลาขวาล่าง)
+      { stageNumber: 9, x: 86, y: 49, labelPos: 'bottom' }, // มินิบอส: เตาปฏิกรณ์สายฟ้าแลบไรจู (สถานีปฏิกรณ์ขวา)
+      { stageNumber: 10, x: 88, y: 19, labelPos: 'bottom' }, // บอสใหญ่: แกนเครื่องกำเนิดอัสนี — พญาขุย (โดมเครื่องกำเนิดขวาบน)
+    ],
+  },
+  16: {
+    imageUrl: 'assets/maps/chapter16_biolab_valley_map.webp',
+    nodes: [
+      { stageNumber: 1, x: 13, y: 84, labelPos: 'top' },    // ประตูกักกันเชื้อกลางหุบเขา (ประตูกักกันซ้ายล่าง)
+      { stageNumber: 2, x: 22, y: 60, labelPos: 'bottom' }, // โถงแคปซูลเพาะเลี้ยงหมอกม่วง (โถงแคปซูลฝั่งซ้าย)
+      { stageNumber: 3, x: 16, y: 32, labelPos: 'bottom' }, // ห้องผ่าตัดดัดแปลงพันธุกรรม (โดมผ่าตัดซ้ายบน)
+      { stageNumber: 4, x: 36, y: 24, labelPos: 'bottom' }, // ศูนย์ปั่นแยกเซรุ่มสุญญากาศ (หอปั่นเซรุ่ม)
+      { stageNumber: 5, x: 38, y: 64, labelPos: 'top' },    // คลังเก็บตัวอย่างต้องห้าม (คลังแช่แข็งซ้ายกลาง)
+      { stageNumber: 6, x: 50, y: 48, labelPos: 'bottom' }, // มินิบอส: ห้องทดลองข้ามสายพันธุ์อัมมิต (ห้องทดลองกลางแผนที่)
+      { stageNumber: 7, x: 64, y: 28, labelPos: 'bottom' }, // ระเบียงหลอดแก้วเพาะเชื้อร้าย (ระเบียงกระจกด้านบน)
+      { stageNumber: 8, x: 82, y: 78, labelPos: 'top' },    // ห้องควบคุมความดันชีวภาพ (ประตูแอร์ล็อกขวาล่าง)
+      { stageNumber: 9, x: 86, y: 49, labelPos: 'bottom' }, // มินิบอส: รังเพาะเชื้อพญาราชินีผึ้ง (โดมรังผึ้งหกเหลี่ยมขวา)
+      { stageNumber: 10, x: 88, y: 19, labelPos: 'bottom' }, // บอสใหญ่: ห้องปฏิบัติการอเวจี — เบลเซบับ (หอคอยแกนชีวภาพขวาบน)
+    ],
+  },
 };
 
 function buildWorldMapCurveSegmentD(
@@ -638,7 +691,12 @@ export function renderCampaignViewHtml(): string {
   const has1v1 = stages.some(s => s.battleMode === '1v1');
   const has2v2 = stages.some(s => s.battleMode === '2v2');
   const has3v3 = stages.some(s => s.battleMode === '3v3');
-  const chapterModeLabel = has2v2 && has3v3
+  const has4v4 = stages.some(s => s.battleMode === '4v4');
+  const chapterModeLabel = has3v3 && has4v4
+    ? 'โหมด 3v3 & 4v4 กระดาน 3×3'
+    : has4v4
+    ? 'โหมด 4v4 Grand Squad กระดาน 3×3'
+    : has2v2 && has3v3
     ? 'โหมด 2v2 & 3v3 กระดาน 3×3'
     : has3v3
     ? 'โหมด 3v3 Squad กระดาน 3×3'
@@ -908,7 +966,8 @@ export function renderCampaignViewHtml(): string {
           const isMiniBoss = st.stageNumber === 5;
           const is2v2Stage = st.battleMode === '2v2';
           const is3v3Stage = st.battleMode === '3v3';
-          const isGridStage = is2v2Stage || is3v3Stage;
+          const is4v4Stage = st.battleMode === '4v4';
+          const isGridStage = is2v2Stage || is3v3Stage || is4v4Stage;
           const cardClass = !isUnlocked
             ? 'stage-card locked'
             : isCleared
@@ -933,7 +992,9 @@ export function renderCampaignViewHtml(): string {
             `;
           }).join('');
 
-          const modeBadge = is3v3Stage
+          const modeBadge = is4v4Stage
+            ? '<span class="stage-tag mode-4v4">🔥 4v4 GRAND</span>'
+            : is3v3Stage
             ? '<span class="stage-tag mode-3v3">⚔️ 3v3 SQUAD</span>'
             : is2v2Stage
             ? '<span class="stage-tag mode-2v2">⚔️ 2v2 3×3</span>'
@@ -1226,8 +1287,8 @@ function openStarChestPreviewModal(chest: ChapterStarChestStatus, onClaim?: () =
 }
 
 interface PlayerBriefCardParams {
-  slotKey: 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2';
-  slotClass: 'main' | 'backup' | 'third';
+  slotKey: 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'slot3';
+  slotClass: 'main' | 'backup' | 'third' | 'fourth';
   slotLabel: string;
   titleHint: string;
   heroId: string;
@@ -1321,22 +1382,32 @@ export function renderStageBriefingModalHtml(
   const isHardUnlocked = !overrides && campaignManager.isHardStageUnlocked(stage.id);
   const isCleared = isHard ? saveManager.isHardStageCleared(stage.id) : saveManager.isStageCleared(stage.id);
   const currentStars = isHard ? saveManager.getHardStageStars(stage.id) : saveManager.getStageStars(stage.id);
+  const is4v4 = stage.battleMode === '4v4';
   const is3v3 = stage.battleMode === '3v3';
   const is2v2 = stage.battleMode === '2v2';
-  const isGridMode = is2v2 || is3v3;
+  const isGridMode = is2v2 || is3v3 || is4v4;
 
-  // ข้อมูลทีมผู้เล่นปัจจุบัน (1v1, 2v2 หรือ 3v3 ขึ้นกับโหมดของด่าน)
+  // ข้อมูลทีมผู้เล่นปัจจุบัน (1v1, 2v2, 3v3 หรือ 4v4 ขึ้นกับโหมดของด่าน)
   const ownedIds = Object.keys(save.ownedHeroes || {});
   const fallbackMainId = save.activeTeam1v1.mainHeroId;
   const fallbackBackupId = save.activeTeam1v1.backupHeroId;
   const fallbackThirdId = ownedIds.find(id => id !== fallbackMainId && id !== fallbackBackupId) || ownedIds[2] || '';
-  const slot0 = is3v3
+  const fallbackFourthId =
+    ownedIds.find(id => id !== fallbackMainId && id !== fallbackBackupId && id !== fallbackThirdId) || ownedIds[3] || '';
+  const slot0 = is4v4
+    ? (save.activeTeam4v4?.slot0 ?? { heroId: save.activeTeam3v3?.slot0?.heroId || fallbackMainId, row: 'front' as GridRow, col: 0 })
+    : is3v3
     ? (save.activeTeam3v3?.slot0 ?? { heroId: save.activeTeam2v2?.slot0?.heroId || fallbackMainId, row: 'front' as GridRow, col: 1 })
     : (save.activeTeam2v2?.slot0 ?? { heroId: fallbackMainId, row: 'front' as GridRow, col: 1 });
-  const slot1 = is3v3
+  const slot1 = is4v4
+    ? (save.activeTeam4v4?.slot1 ?? { heroId: save.activeTeam3v3?.slot1?.heroId || fallbackBackupId, row: 'front' as GridRow, col: 2 })
+    : is3v3
     ? (save.activeTeam3v3?.slot1 ?? { heroId: save.activeTeam2v2?.slot1?.heroId || fallbackBackupId, row: 'mid' as GridRow, col: 1 })
     : (save.activeTeam2v2?.slot1 ?? { heroId: fallbackBackupId, row: 'back' as GridRow, col: 1 });
-  const slot2 = save.activeTeam3v3?.slot2 ?? { heroId: fallbackThirdId, row: 'back' as GridRow, col: 1 };
+  const slot2 = is4v4
+    ? (save.activeTeam4v4?.slot2 ?? { heroId: save.activeTeam3v3?.slot2?.heroId || fallbackThirdId, row: 'mid' as GridRow, col: 1 })
+    : (save.activeTeam3v3?.slot2 ?? { heroId: fallbackThirdId, row: 'back' as GridRow, col: 1 });
+  const slot3 = save.activeTeam4v4?.slot3 ?? { heroId: fallbackFourthId, row: 'back' as GridRow, col: 1 };
 
   const leadHeroId = isGridMode ? slot0.heroId : fallbackMainId;
   const leadMeta = HERO_MAP.get(leadHeroId);
@@ -1353,7 +1424,50 @@ export function renderStageBriefingModalHtml(
     matchupBadge = `<span class="matchup-pill matchup-dis">🔴 แพ้ธาตุ ${enemyElem?.name || ''} ×${matchupMult}</span>`;
   }
 
-  const playerCardsHtml = is3v3
+  const playerCardsHtml = is4v4
+    ? [
+        renderPlayerBriefCardHtml({
+          slotKey: 'slot0',
+          slotClass: 'main',
+          slotLabel: 'หน่วย 1 (Unit 1)',
+          titleHint: 'คลิกเพื่อเปลี่ยนฮีโร่หน่วย 1',
+          heroId: slot0.heroId,
+          heroData: save.ownedHeroes[slot0.heroId],
+          is2v2: true,
+          row: slot0.row,
+        }),
+        renderPlayerBriefCardHtml({
+          slotKey: 'slot1',
+          slotClass: 'backup',
+          slotLabel: 'หน่วย 2 (Unit 2)',
+          titleHint: 'คลิกเพื่อเปลี่ยนฮีโร่หน่วย 2',
+          heroId: slot1.heroId,
+          heroData: save.ownedHeroes[slot1.heroId],
+          is2v2: true,
+          row: slot1.row,
+        }),
+        renderPlayerBriefCardHtml({
+          slotKey: 'slot2',
+          slotClass: 'third',
+          slotLabel: 'หน่วย 3 (Unit 3)',
+          titleHint: 'คลิกเพื่อเปลี่ยนฮีโร่หน่วย 3',
+          heroId: slot2.heroId,
+          heroData: save.ownedHeroes[slot2.heroId],
+          is2v2: true,
+          row: slot2.row,
+        }),
+        renderPlayerBriefCardHtml({
+          slotKey: 'slot3',
+          slotClass: 'fourth',
+          slotLabel: 'หน่วย 4 (Unit 4)',
+          titleHint: 'คลิกเพื่อเปลี่ยนฮีโร่หน่วย 4',
+          heroId: slot3.heroId,
+          heroData: save.ownedHeroes[slot3.heroId],
+          is2v2: true,
+          row: slot3.row,
+        }),
+      ].join('')
+    : is3v3
     ? [
         renderPlayerBriefCardHtml({
           slotKey: 'slot0',
@@ -1435,7 +1549,7 @@ export function renderStageBriefingModalHtml(
       <div class="stage-briefing-modal${isHard ? ' is-hard-mode' : ''}">
         <div class="modal-header">
           <div>
-            <div class="modal-chapter-tag">${overrides?.headerTag || `${isHard ? '🔥 โหมดยาก (HARD) • ' : ''}ด่าน ${stage.chapter}-${stage.stageNumber} • ${is3v3 ? 'โหมด 3v3 SQUAD กระดาน 3×3 • ' : is2v2 ? 'โหมด 2v2 กระดาน 3×3 • ' : ''}${stage.nameEn}`}</div>
+            <div class="modal-chapter-tag">${overrides?.headerTag || `${isHard ? '🔥 โหมดยาก (HARD) • ' : ''}ด่าน ${stage.chapter}-${stage.stageNumber} • ${is4v4 ? 'โหมด 4v4 GRAND SQUAD กระดาน 3×3 • ' : is3v3 ? 'โหมด 3v3 SQUAD กระดาน 3×3 • ' : is2v2 ? 'โหมด 2v2 กระดาน 3×3 • ' : ''}${stage.nameEn}`}</div>
             <h2 class="modal-stage-title">${isHard ? '🔥 ' : ''}${stage.name}</h2>
           </div>
           <div class="briefing-header-right">
@@ -1473,14 +1587,15 @@ export function renderStageBriefingModalHtml(
                 <details class="tutorial-guide-card tutorial-2v2-box is-compact-guide">
                   <summary class="tut-header">
                     <span class="tut-icon">📘</span>
-                    <span class="tut-topic">${is3v3 ? 'กฎ 3v3 กระดาน 3×3: หน้า=Tank/Striker • กลาง=Assassin • หลัง=Support (3★ ≤ 12 รอบ)' : 'กฎ 2v2 กระดาน 3×3: หน้า=Tank/Striker • กลาง=Assassin • หลัง=Support (3★ ≤ 10 รอบ)'}</span>
+                    <span class="tut-topic">${is4v4 ? 'กฎ 4v4 กระดาน 3×3: ลงสูงสุด 2 ตัว/สาย • หน้า=Tank/Striker • กลาง=Assassin • หลัง=Support (3★ ≤ 14 รอบ)' : is3v3 ? 'กฎ 3v3 กระดาน 3×3: ลงสูงสุด 2 ตัว/สาย • หน้า=Tank/Striker • กลาง=Assassin • หลัง=Support (3★ ≤ 12 รอบ)' : 'กฎ 2v2 กระดาน 3×3: หน้า=Tank/Striker • กลาง=Assassin • หลัง=Support (3★ ≤ 10 รอบ)'}</span>
                     <span class="tut-toggle-hint">คู่มือ ▾</span>
                   </summary>
                   <ul class="tut-points">
-                    <li><strong>รูปแบบกระดาน 3×3:</strong> ส่งฮีโร่ลงสนามพร้อมกัน ${is3v3 ? '3 ตัว' : '2 ตัว'} (เลือกยืนใน <strong>แถวหน้า · แถวกลาง · แถวหลัง</strong>) ผลัดกันออกแอ็กชันเป็นรอบ (Round) ตามความเร็ว SPD</li>
+                    <li><strong>รูปแบบกระดาน 3×3:</strong> ส่งฮีโร่ลงสนามพร้อมกัน ${is4v4 ? '4 ตัว' : is3v3 ? '3 ตัว' : '2 ตัว'} (เลือกยืนใน <strong>แถวหน้า · แถวกลาง · แถวหลัง</strong>) ผลัดกันออกแอ็กชันเป็นรอบ (Round) ตามความเร็ว SPD</li>
+                    ${(is3v3 || is4v4) ? `<li><strong>กติกาจำกัดสายการต่อสู้:</strong> ลงตัวละครสายเดียวกันได้สูงสุดไม่เกิน <strong>${MAX_SAME_ROLE_PER_TEAM} ตัวต่อสาย</strong> (เช่น ลง Tank ได้สูงสุด 2 ตัว) เพื่อส่งเสริมการจัดทัพหลากหลายบทบาท</li>` : ''}
                     <li><strong>ระยะโจมตี &amp; การกำบัง:</strong> การโจมตีปกติจะเล็งศัตรูที่อยู่ <strong>แถวหน้าสุด</strong> ก่อน ส่วนสกิลสาย Assassin หรือสกิล AOE สามารถโจมตีข้ามไปแนวหลังได้</li>
                     <li><strong>โบนัสตำแหน่งประจำสาย (Role Affinity):</strong> <strong>Tank / Striker</strong> → <code>หน้า</code> • <strong>Assassin</strong> → <code>กลาง</code> • <strong>Controller</strong> → <code>กลาง/หลัง</code> • <strong>Supporter</strong> → <code>หลัง</code></li>
-                    <li><strong>เงื่อนไข 3 ดาว (${is3v3 ? '3v3' : '2v2'}):</strong> ชนะการต่อสู้ + ชนะภายใน <strong>${is3v3 ? '12 รอบ' : '10 รอบ'}</strong> + สมาชิกทั้ง ${is3v3 ? '3 ตัว' : '2 ตัว'}<strong>รอดชีวิตครบ</strong></li>
+                    <li><strong>เงื่อนไข 3 ดาว (${is4v4 ? '4v4' : is3v3 ? '3v3' : '2v2'}):</strong> ชนะการต่อสู้ + ชนะภายใน <strong>${is4v4 ? '14 รอบ' : is3v3 ? '12 รอบ' : '10 รอบ'}</strong> + สมาชิกทั้ง ${is4v4 ? '4 ตัว' : is3v3 ? '3 ตัว' : '2 ตัว'}<strong>รอดชีวิตครบ</strong></li>
                   </ul>
                 </details>
               ` : ''}
@@ -1576,19 +1691,22 @@ export function renderStageBriefingModalHtml(
               <!-- Player Team Section -->
               <div class="briefing-section is-compact-section">
                 <div class="briefing-team-head">
-                  <h4 class="section-title" style="margin-bottom:0;">${is3v3 ? '🐾 ทีมของคุณ (3v3 Squad)' : is2v2 ? '🐾 ทีมของคุณ (2v2 Team)' : '🐾 ทีมของคุณ (1v1 Team)'}</h4>
+                  <h4 class="section-title" style="margin-bottom:0;">${is4v4 ? '🐾 ทีมของคุณ (4v4 Grand Squad)' : is3v3 ? '🐾 ทีมของคุณ (3v3 Squad)' : is2v2 ? '🐾 ทีมของคุณ (2v2 Team)' : '🐾 ทีมของคุณ (1v1 Team)'}</h4>
                   <div>${matchupBadge}</div>
                 </div>
 
-                <div class="player-team-brief-grid${is3v3 ? ' is-3v3-grid' : ''}">
+                <div class="player-team-brief-grid${is4v4 ? ' is-4v4-grid' : is3v3 ? ' is-3v3-grid' : ''}">
                   ${playerCardsHtml}
                 </div>
 
                 ${isGridMode ? (() => {
                   const m0 = HERO_MAP.get(slot0.heroId);
                   const m1 = HERO_MAP.get(slot1.heroId);
-                  const m2 = is3v3 ? HERO_MAP.get(slot2.heroId) : null;
-                  const res = is3v3
+                  const m2 = (is3v3 || is4v4) ? HERO_MAP.get(slot2.heroId) : null;
+                  const m3 = is4v4 ? HERO_MAP.get(slot3.heroId) : null;
+                  const res = is4v4
+                    ? computeTeamTribeResonance((m0 as any)?.tribe, (m1 as any)?.tribe, (m2 as any)?.tribe, (m3 as any)?.tribe)
+                    : is3v3
                     ? computeTeamTribeResonance((m0 as any)?.tribe, (m1 as any)?.tribe, (m2 as any)?.tribe)
                     : computeTeamTribeResonance((m0 as any)?.tribe, (m1 as any)?.tribe);
                   if (!res) return '';
@@ -1623,7 +1741,7 @@ export function renderStageBriefingModalHtml(
                 </div>
 
                 <div class="team-adjust-actions">
-                  <button class="btn btn-xs btn-outline" id="btn-swap-main-backup" title="${is3v3 ? 'หมุนสลับลำดับสมาชิกทั้ง 3 ตัว' : is2v2 ? 'สลับคู่หู 1 และ 2' : 'สลับตำแหน่งระหว่างตัวหลักและตัวสำรอง'}">${is3v3 ? '🔄 หมุนทีม (1→2→3)' : is2v2 ? '🔄 สลับคู่หู (1⇋2)' : '🔄 สลับหลัก⇋สำรอง'}</button>
+                  <button class="btn btn-xs btn-outline" id="btn-swap-main-backup" title="${is4v4 ? 'หมุนสลับลำดับสมาชิกทั้ง 4 ตัว' : is3v3 ? 'หมุนสลับลำดับสมาชิกทั้ง 3 ตัว' : is2v2 ? 'สลับคู่หู 1 และ 2' : 'สลับตำแหน่งระหว่างตัวหลักและตัวสำรอง'}">${is4v4 ? '🔄 หมุนทีม (1→2→3→4)' : is3v3 ? '🔄 หมุนทีม (1→2→3)' : is2v2 ? '🔄 สลับคู่หู (1⇋2)' : '🔄 สลับหลัก⇋สำรอง'}</button>
                   <button class="btn btn-xs btn-gold" id="btn-open-quick-selector" title="เปิดหน้าต่างเลือกฮีโร่จัดทัพสำหรับด่านนี้">👥 จัดทัพด่วน</button>
                   <button class="btn btn-xs btn-outline btn-bhi-open-manager" id="btn-open-team-held-items" title="ตั้งค่าไอเท็มถือต่อสู้ให้ทั้งทีม (ยา/ลูกอม/เครื่องราง)">🎒 ยุทธภัณฑ์</button>
                   ${(() => {
@@ -1773,22 +1891,32 @@ export function openCustomStageBriefingModal(
   };
 
   const save = saveManager.getData();
+  const is4v4 = stage.battleMode === '4v4';
   const is3v3 = stage.battleMode === '3v3';
   const is2v2 = stage.battleMode === '2v2';
-  const isGridMode = is2v2 || is3v3;
+  const isGridMode = is2v2 || is3v3 || is4v4;
   const ownedIds = Object.keys(save.ownedHeroes || {});
   const mainHeroId = save.activeTeam1v1.mainHeroId;
   const backupHeroId = save.activeTeam1v1.backupHeroId;
   const thirdHeroId = ownedIds.find(id => id !== mainHeroId && id !== backupHeroId) || ownedIds[2] || '';
+  const fourthHeroId =
+    ownedIds.find(id => id !== mainHeroId && id !== backupHeroId && id !== thirdHeroId) || ownedIds[3] || '';
   const mainMeta = HERO_MAP.get(mainHeroId);
   const backupMeta = HERO_MAP.get(backupHeroId);
-  const slot0 = is3v3
+  const slot0 = is4v4
+    ? (save.activeTeam4v4?.slot0 ?? { heroId: save.activeTeam3v3?.slot0?.heroId || mainHeroId, row: 'front' as GridRow, col: 0 })
+    : is3v3
     ? (save.activeTeam3v3?.slot0 ?? { heroId: save.activeTeam2v2?.slot0?.heroId || mainHeroId, row: 'front' as GridRow, col: 1 })
     : (save.activeTeam2v2?.slot0 ?? { heroId: mainHeroId, row: 'front' as GridRow, col: 1 });
-  const slot1 = is3v3
+  const slot1 = is4v4
+    ? (save.activeTeam4v4?.slot1 ?? { heroId: save.activeTeam3v3?.slot1?.heroId || backupHeroId, row: 'front' as GridRow, col: 2 })
+    : is3v3
     ? (save.activeTeam3v3?.slot1 ?? { heroId: save.activeTeam2v2?.slot1?.heroId || backupHeroId, row: 'mid' as GridRow, col: 1 })
     : (save.activeTeam2v2?.slot1 ?? { heroId: backupHeroId, row: 'back' as GridRow, col: 1 });
-  const slot2 = save.activeTeam3v3?.slot2 ?? { heroId: thirdHeroId, row: 'back' as GridRow, col: 1 };
+  const slot2 = is4v4
+    ? (save.activeTeam4v4?.slot2 ?? { heroId: save.activeTeam3v3?.slot2?.heroId || thirdHeroId, row: 'mid' as GridRow, col: 1 })
+    : (save.activeTeam3v3?.slot2 ?? { heroId: thirdHeroId, row: 'back' as GridRow, col: 1 });
+  const slot3 = save.activeTeam4v4?.slot3 ?? { heroId: fourthHeroId, row: 'back' as GridRow, col: 1 };
 
   const resolveFreeGridCol = (
     preferredCol: number,
@@ -1918,9 +2046,20 @@ export function openCustomStageBriefingModal(
     });
   }
 
-  // 1. สลับตัวหลัก ⇋ ตัวสำรอง (หรือ คู่หู 1 ⇋ 2 ใน 2v2 / หมุนทีม 3v3)
+  // 1. สลับตัวหลัก ⇋ ตัวสำรอง (หรือ คู่หู 1 ⇋ 2 ใน 2v2 / หมุนทีม 3v3 / 4v4)
   root.querySelector('#btn-swap-main-backup')?.addEventListener('click', () => {
-    if (is3v3) {
+    if (is4v4) {
+      const next0 = { heroId: slot1.heroId, row: slot0.row, col: slot0.col };
+      const next1 = { heroId: slot2.heroId, row: slot1.row, col: resolveFreeGridCol(slot1.col, slot1.row, [next0]) };
+      const next2 = { heroId: slot3.heroId, row: slot2.row, col: resolveFreeGridCol(slot2.col, slot2.row, [next0, next1]) };
+      const next3 = { heroId: slot0.heroId, row: slot3.row, col: resolveFreeGridCol(slot3.col, slot3.row, [next0, next1, next2]) };
+      const res = saveManager.setActiveTeam4v4(next0, next1, next2, next3);
+      if (res.success) {
+        showToast('🔄 หมุนสลับลำดับสมาชิกทีม 4v4 สำเร็จ!', 'info');
+      } else {
+        showToast(res.error || 'ไม่สามารถหมุนสลับทีม 4v4 ได้', 'error');
+      }
+    } else if (is3v3) {
       const next0 = { heroId: slot1.heroId, row: slot0.row, col: slot0.col };
       const next1 = { heroId: slot2.heroId, row: slot1.row, col: resolveFreeGridCol(slot1.col, slot1.row, [next0]) };
       const next2 = { heroId: slot0.heroId, row: slot2.row, col: resolveFreeGridCol(slot2.col, slot2.row, [next0, next1]) };
@@ -1948,15 +2087,38 @@ export function openCustomStageBriefingModal(
     reopenSelf();
   });
 
-  // 1b. เปลี่ยนแถวยืน (หน้า / กลาง / หลัง) สำหรับโหมด 2v2 / 3v3
+  // 1b. เปลี่ยนแถวยืน (หน้า / กลาง / หลัง) สำหรับโหมด 2v2 / 3v3 / 4v4
   root.querySelectorAll('.btn-2v2-set-row').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
       if (!isGridMode) return;
       const el = btn as HTMLElement;
-      const slot = el.dataset.slot as 'slot0' | 'slot1' | 'slot2';
+      const slot = el.dataset.slot as 'slot0' | 'slot1' | 'slot2' | 'slot3';
       const newRow = el.dataset.row as GridRow;
       if (!slot || !newRow) return;
+
+      if (is4v4) {
+        const target = slot === 'slot0' ? slot0 : slot === 'slot1' ? slot1 : slot === 'slot2' ? slot2 : slot3;
+        const others = [slot0, slot1, slot2, slot3].filter(s => s !== target);
+        const nextTarget = {
+          ...target,
+          row: newRow,
+          col: resolveFreeGridCol(target.col, newRow, others),
+        };
+        const next0 = slot === 'slot0' ? nextTarget : slot0;
+        const next1 = slot === 'slot1' ? nextTarget : slot1;
+        const next2 = slot === 'slot2' ? nextTarget : slot2;
+        const next3 = slot === 'slot3' ? nextTarget : slot3;
+        const res = saveManager.setActiveTeam4v4(next0, next1, next2, next3);
+        if (res.success) {
+          const hName = HERO_MAP.get(nextTarget.heroId)?.name || nextTarget.heroId;
+          showToast(`📍 ย้าย [${hName}] ไปยืน${ROW_LABELS_TH[newRow]}แล้ว`, 'info');
+          reopenSelf();
+        } else {
+          showToast(res.error || 'ไม่สามารถเปลี่ยนแถวได้', 'error');
+        }
+        return;
+      }
 
       if (is3v3) {
         const target = slot === 'slot0' ? slot0 : slot === 'slot1' ? slot1 : slot2;
@@ -2052,7 +2214,7 @@ export function openCustomStageBriefingModal(
   root.querySelectorAll('.btn-quick-change-hero').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const slot = (btn as HTMLElement).dataset.slot as 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2';
+      const slot = (btn as HTMLElement).dataset.slot as 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'slot3';
       openQuickHeroSelectorModal(container, stage, slot || (isGridMode ? 'slot0' : 'main'), reopenSelf);
     });
   });
@@ -2061,7 +2223,7 @@ export function openCustomStageBriefingModal(
   root.querySelectorAll('.clickable-hero-brief').forEach(card => {
     card.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('.btn-quick-change-hero, .row-selector-controls')) return;
-      const slot = (card as HTMLElement).dataset.slot as 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2';
+      const slot = (card as HTMLElement).dataset.slot as 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'slot3';
       openQuickHeroSelectorModal(container, stage, slot || (isGridMode ? 'slot0' : 'main'), reopenSelf);
     });
   });
@@ -2128,9 +2290,13 @@ export interface QuickHeroOption {
   isMain: boolean;
   isBackup: boolean;
   isThird: boolean;
+  isFourth: boolean;
+  roleBlocked?: boolean;
+  roleBlockReason?: string;
 }
 
 export interface QuickHeroSelectorData {
+  is4v4: boolean;
   is3v3: boolean;
   is2v2: boolean;
   isGridMode: boolean;
@@ -2138,18 +2304,23 @@ export interface QuickHeroSelectorData {
   slot0Data: { heroId: string; row: GridRow; col: number };
   slot1Data: { heroId: string; row: GridRow; col: number };
   slot2Data: { heroId: string; row: GridRow; col: number };
+  slot3Data: { heroId: string; row: GridRow; col: number };
   currentMainId: string;
   currentBackupId: string;
   currentThirdId: string;
+  currentFourthId: string;
   slotAKey: 'slot0' | 'main';
   slotBKey: 'slot1' | 'backup';
   slotCKey: 'slot2';
+  slotDKey: 'slot3';
   slotATag: string;
   slotBTag: string;
   slotCTag: string;
+  slotDTag: string;
   isTargetPrimary: boolean;
   isTargetSecondary: boolean;
   isTargetThird: boolean;
+  isTargetFourth: boolean;
   focusEnemyIndex: number | null;
   enemyTargets: QuickHeroEnemyTarget[];
   heroOptions: QuickHeroOption[];
@@ -2157,37 +2328,57 @@ export interface QuickHeroSelectorData {
 
 export function buildQuickHeroSelectorData(
   stage: StageDefinition,
-  targetSlot: 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'any',
+  targetSlot: 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'slot3' | 'any',
   save = saveManager.getData()
 ): QuickHeroSelectorData {
+  const is4v4 = stage.battleMode === '4v4';
   const is3v3 = stage.battleMode === '3v3';
   const is2v2 = stage.battleMode === '2v2';
-  const isGridMode = is2v2 || is3v3;
+  const isGridMode = is2v2 || is3v3 || is4v4;
   const ownedIdsAll = Object.keys(save.ownedHeroes || {});
-  const slot0Data = is3v3
+  const slot0Data = is4v4
+    ? (save.activeTeam4v4?.slot0 ?? { heroId: save.activeTeam3v3?.slot0?.heroId || save.activeTeam1v1.mainHeroId, row: 'front' as GridRow, col: 0 })
+    : is3v3
     ? (save.activeTeam3v3?.slot0 ?? { heroId: save.activeTeam2v2?.slot0?.heroId || save.activeTeam1v1.mainHeroId, row: 'front' as GridRow, col: 1 })
     : (save.activeTeam2v2?.slot0 ?? { heroId: save.activeTeam1v1.mainHeroId, row: 'front' as GridRow, col: 1 });
-  const slot1Data = is3v3
+  const slot1Data = is4v4
+    ? (save.activeTeam4v4?.slot1 ?? { heroId: save.activeTeam3v3?.slot1?.heroId || save.activeTeam1v1.backupHeroId, row: 'front' as GridRow, col: 2 })
+    : is3v3
     ? (save.activeTeam3v3?.slot1 ?? { heroId: save.activeTeam2v2?.slot1?.heroId || save.activeTeam1v1.backupHeroId, row: 'mid' as GridRow, col: 1 })
     : (save.activeTeam2v2?.slot1 ?? { heroId: save.activeTeam1v1.backupHeroId, row: 'back' as GridRow, col: 1 });
-  const slot2Data = save.activeTeam3v3?.slot2 ?? {
-    heroId: ownedIdsAll.find(id => id !== slot0Data.heroId && id !== slot1Data.heroId) || '',
+  const slot2Data = is4v4
+    ? (save.activeTeam4v4?.slot2 ?? {
+        heroId: save.activeTeam3v3?.slot2?.heroId || ownedIdsAll.find(id => id !== slot0Data.heroId && id !== slot1Data.heroId) || '',
+        row: 'mid' as GridRow,
+        col: 1,
+      })
+    : (save.activeTeam3v3?.slot2 ?? {
+        heroId: ownedIdsAll.find(id => id !== slot0Data.heroId && id !== slot1Data.heroId) || '',
+        row: 'back' as GridRow,
+        col: 1,
+      });
+  const slot3Data = save.activeTeam4v4?.slot3 ?? {
+    heroId: ownedIdsAll.find(id => id !== slot0Data.heroId && id !== slot1Data.heroId && id !== slot2Data.heroId) || '',
     row: 'back' as GridRow,
     col: 1,
   };
 
   const currentMainId = isGridMode ? slot0Data.heroId : save.activeTeam1v1.mainHeroId;
   const currentBackupId = isGridMode ? slot1Data.heroId : save.activeTeam1v1.backupHeroId;
-  const currentThirdId = is3v3 ? slot2Data.heroId : '';
+  const currentThirdId = (is3v3 || is4v4) ? slot2Data.heroId : '';
+  const currentFourthId = is4v4 ? slot3Data.heroId : '';
   const slotAKey = isGridMode ? 'slot0' : 'main';
   const slotBKey = isGridMode ? 'slot1' : 'backup';
   const slotCKey = 'slot2';
-  const slotATag = is3v3 ? '⚔️ หน่วย 1' : is2v2 ? '⚔️ คู่หู 1' : '⚔️ ตัวหลัก';
-  const slotBTag = is3v3 ? '🛡️ หน่วย 2' : is2v2 ? '🛡️ คู่หู 2' : '🛡️ ตัวสำรอง';
+  const slotDKey = 'slot3';
+  const slotATag = (is3v3 || is4v4) ? '⚔️ หน่วย 1' : is2v2 ? '⚔️ คู่หู 1' : '⚔️ ตัวหลัก';
+  const slotBTag = (is3v3 || is4v4) ? '🛡️ หน่วย 2' : is2v2 ? '🛡️ คู่หู 2' : '🛡️ ตัวสำรอง';
   const slotCTag = '✨ หน่วย 3';
+  const slotDTag = '🔥 หน่วย 4';
   const isTargetPrimary = targetSlot === 'main' || targetSlot === 'slot0';
   const isTargetSecondary = targetSlot === 'backup' || targetSlot === 'slot1';
-  const isTargetThird = is3v3 && targetSlot === 'slot2';
+  const isTargetThird = (is3v3 || is4v4) && targetSlot === 'slot2';
+  const isTargetFourth = is4v4 && targetSlot === 'slot3';
 
   // สร้างรายการศัตรูทั้งหมดในด่าน (รองรับ 1v1, 2v2 และ 3v3)
   const validEnemies = (stage.enemies || []).filter(Boolean);
@@ -2195,9 +2386,9 @@ export function buildQuickHeroSelectorData(
   const enemyTargets: QuickHeroEnemyTarget[] = validEnemies.map((enemy, idx) => {
     const meta = HERO_MAP.get(enemy.heroId) || ENEMY_MAP.get(enemy.heroId) || null;
     const elemMeta = meta ? ELEMENT_MAP.get(meta.element) : null;
-    const defaultRow: GridRow = idx === 0 ? 'front' : idx === 1 && is3v3 ? 'mid' : 'back';
+    const defaultRow: GridRow = idx === 0 ? 'front' : idx === 1 && (is3v3 || is4v4) ? 'mid' : 'back';
     const row = ((enemy as { row?: GridRow }).row || defaultRow) as GridRow;
-    const roleIcon = idx === 0 ? '⚔️' : idx === 1 ? '🛡️' : '✨';
+    const roleIcon = idx === 0 ? '⚔️' : idx === 1 ? '🛡️' : idx === 2 ? '✨' : '🔥';
     const roleTag = !hasMultiEnemies
       ? '⚔️ ตัวหลัก'
       : isGridMode
@@ -2308,7 +2499,31 @@ export function buildQuickHeroSelectorData(
       cardStateClass,
       isMain: hId === currentMainId,
       isBackup: hId === currentBackupId,
-      isThird: is3v3 && hId === currentThirdId,
+      isThird: (is3v3 || is4v4) && hId === currentThirdId,
+      isFourth: is4v4 && hId === currentFourthId,
+      ...(() => {
+        if (!is3v3 && !is4v4) return {};
+        const teamIds = is4v4
+          ? [currentMainId, currentBackupId, currentThirdId, currentFourthId]
+          : [currentMainId, currentBackupId, currentThirdId];
+        // ถ้าตัวนี้อยู่ในทีมอยู่แล้ว การสลับตำแหน่งจะไม่เพิ่มจำนวนสาย
+        if (teamIds.includes(hId)) return {};
+        // ตรวจสอบว่าถ้าวางลงช่องเป้าหมาย (หรือตรวจภาพรวมเมื่อ targetSlot='any') จะเกิน 2 ตัว/สายหรือไม่
+        const otherSlots = isTargetPrimary
+          ? teamIds.slice(1)
+          : isTargetSecondary
+          ? teamIds.filter((_, i) => i !== 1)
+          : isTargetThird
+          ? teamIds.filter((_, i) => i !== 2)
+          : isTargetFourth
+          ? teamIds.filter((_, i) => i !== 3)
+          : teamIds;
+        const candidateCheck = validateTeamRoleLimit([...otherSlots, hId]);
+        if (!candidateCheck.valid) {
+          return { roleBlocked: true, roleBlockReason: candidateCheck.error };
+        }
+        return {};
+      })(),
     };
   });
 
@@ -2325,13 +2540,14 @@ export function buildQuickHeroSelectorData(
       const diffLead = (b.matchups[0]?.mult ?? 1) - (a.matchups[0]?.mult ?? 1);
       if (Math.abs(diffLead) > 1e-6) return diffLead;
     }
-    const aInTeam = a.isMain || a.isBackup || a.isThird ? 1 : 0;
-    const bInTeam = b.isMain || b.isBackup || b.isThird ? 1 : 0;
+    const aInTeam = a.isMain || a.isBackup || a.isThird || a.isFourth ? 1 : 0;
+    const bInTeam = b.isMain || b.isBackup || b.isThird || b.isFourth ? 1 : 0;
     if (aInTeam !== bInTeam) return bInTeam - aInTeam;
     return b.level - a.level;
   });
 
   return {
+    is4v4,
     is3v3,
     is2v2,
     isGridMode,
@@ -2339,18 +2555,23 @@ export function buildQuickHeroSelectorData(
     slot0Data,
     slot1Data,
     slot2Data,
+    slot3Data,
     currentMainId,
     currentBackupId,
     currentThirdId,
+    currentFourthId,
     slotAKey,
     slotBKey,
     slotCKey,
+    slotDKey,
     slotATag,
     slotBTag,
     slotCTag,
+    slotDTag,
     isTargetPrimary,
     isTargetSecondary,
     isTargetThird,
+    isTargetFourth,
     focusEnemyIndex,
     enemyTargets,
     heroOptions,
@@ -2360,13 +2581,14 @@ export function buildQuickHeroSelectorData(
 function openQuickHeroSelectorModal(
   container: HTMLElement,
   stage: StageDefinition,
-  targetSlot: 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'any',
+  targetSlot: 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'slot3' | 'any',
   onReopenBriefing: () => void
 ) {
   const root = container.querySelector('#quick-team-selector-root') || document.body;
   const save = saveManager.getData();
 
   const {
+    is4v4,
     is3v3,
     is2v2,
     isGridMode,
@@ -2374,31 +2596,51 @@ function openQuickHeroSelectorModal(
     slot0Data,
     slot1Data,
     slot2Data,
+    slot3Data,
     currentMainId,
     currentBackupId,
     currentThirdId,
+    currentFourthId,
     slotAKey,
     slotBKey,
     slotCKey,
+    slotDKey,
     slotATag,
     slotBTag,
     slotCTag,
+    slotDTag,
     isTargetPrimary,
     isTargetSecondary,
     isTargetThird,
+    isTargetFourth,
     enemyTargets,
     heroOptions,
   } = buildQuickHeroSelectorData(stage, targetSlot, save);
 
   const firstEnemyTarget = enemyTargets[0];
+  const currentTeamIdsForRoleBar = is4v4
+    ? [currentMainId, currentBackupId, currentThirdId, currentFourthId]
+    : is3v3
+    ? [currentMainId, currentBackupId, currentThirdId]
+    : [];
+  const roleCountMap = validateTeamRoleLimit(currentTeamIdsForRoleBar).counts;
+  const roleLimitSummaryHtml = (is3v3 || is4v4)
+    ? `<div class="quick-role-limit-bar">🛡️ <strong>จำกัดสูงสุด ${MAX_SAME_ROLE_PER_TEAM} ตัว/สาย:</strong> ${
+        Object.entries(roleCountMap)
+          .map(([r, c]) => `<span class="qrl-pill ${c >= MAX_SAME_ROLE_PER_TEAM ? 'is-full' : ''}">${HERO_ROLE_LABELS_TH[r] || r} ${c}/${MAX_SAME_ROLE_PER_TEAM}</span>`)
+          .join(' ')
+      }</div>`
+    : '';
 
   const slotTitle = isTargetPrimary
-    ? is3v3 ? 'เลือกหน่วย 1 (Unit 1)' : is2v2 ? 'เลือกคู่หู 1 (Unit 1)' : 'เลือกตัวหลัก (Main)'
+    ? (is3v3 || is4v4) ? 'เลือกหน่วย 1 (Unit 1)' : is2v2 ? 'เลือกคู่หู 1 (Unit 1)' : 'เลือกตัวหลัก (Main)'
     : isTargetSecondary
-    ? is3v3 ? 'เลือกหน่วย 2 (Unit 2)' : is2v2 ? 'เลือกคู่หู 2 (Unit 2)' : 'เลือกตัวสำรอง (Backup)'
+    ? (is3v3 || is4v4) ? 'เลือกหน่วย 2 (Unit 2)' : is2v2 ? 'เลือกคู่หู 2 (Unit 2)' : 'เลือกตัวสำรอง (Backup)'
     : isTargetThird
     ? 'เลือกหน่วย 3 (Unit 3)'
-    : is3v3 ? 'จัดทัพ 3v3 SQUAD (กระดาน 3×3)' : is2v2 ? 'จัดทัพ 2v2 (กระดาน 3×3)' : 'จัดทัพฮีโร่';
+    : isTargetFourth
+    ? 'เลือกหน่วย 4 (Unit 4)'
+    : is4v4 ? 'จัดทัพ 4v4 GRAND SQUAD (กระดาน 3×3)' : is3v3 ? 'จัดทัพ 3v3 SQUAD (กระดาน 3×3)' : is2v2 ? 'จัดทัพ 2v2 (กระดาน 3×3)' : 'จัดทัพฮีโร่';
 
   const modalEl = document.createElement('div');
   modalEl.className = 'quick-hero-selector-overlay';
@@ -2408,6 +2650,7 @@ function openQuickHeroSelectorModal(
       <div class="quick-selector-header">
         <div class="quick-selector-header-info">
           <h3 class="quick-selector-title">👥 จัดทัพด่วน: ${slotTitle}</h3>
+          ${roleLimitSummaryHtml}
           <div class="quick-selector-subtitle">
             ${hasMultiEnemies ? `
               <div class="quick-selector-enemies-bar">
@@ -2475,17 +2718,25 @@ function openQuickHeroSelectorModal(
             </div>
 
             <div class="quick-hero-card-right">
-              ${isTargetPrimary ? `
+              ${opt.roleBlocked && (isTargetPrimary || isTargetSecondary || isTargetThird || isTargetFourth) ? `
+                <button class="btn btn-xs btn-outline-disabled" disabled title="${opt.roleBlockReason || 'เต็มโควตาสายการต่อสู้ (2/2)'}">
+                  🔒 เต็มสาย (2/2)
+                </button>
+              ` : isTargetPrimary ? `
                 <button class="btn btn-xs ${opt.isMain ? 'btn-outline-disabled' : 'btn-success'} btn-apply-hero" data-hero-id="${opt.heroId}" data-target-slot="${slotAKey}" ${opt.isMain ? 'disabled' : ''}>
-                  ${opt.isMain ? `✓ ${slotATag}` : `${is3v3 ? '⚔️ เลือกหน่วย 1' : is2v2 ? '⚔️ เลือกคู่หู 1' : '⚔️ เลือกตัวหลัก'}`}
+                  ${opt.isMain ? `✓ ${slotATag}` : `${(is3v3 || is4v4) ? '⚔️ เลือกหน่วย 1' : is2v2 ? '⚔️ เลือกคู่หู 1' : '⚔️ เลือกตัวหลัก'}`}
                 </button>
               ` : isTargetSecondary ? `
                 <button class="btn btn-xs ${opt.isBackup ? 'btn-outline-disabled' : 'btn-primary'} btn-apply-hero" data-hero-id="${opt.heroId}" data-target-slot="${slotBKey}" ${opt.isBackup ? 'disabled' : ''}>
-                  ${opt.isBackup ? `✓ ${slotBTag}` : `${is3v3 ? '🛡️ เลือกหน่วย 2' : is2v2 ? '🛡️ เลือกคู่หู 2' : '🛡️ เลือกตัวสำรอง'}`}
+                  ${opt.isBackup ? `✓ ${slotBTag}` : `${(is3v3 || is4v4) ? '🛡️ เลือกหน่วย 2' : is2v2 ? '🛡️ เลือกคู่หู 2' : '🛡️ เลือกตัวสำรอง'}`}
                 </button>
               ` : isTargetThird ? `
                 <button class="btn btn-xs ${opt.isThird ? 'btn-outline-disabled' : 'btn-gold'} btn-apply-hero" data-hero-id="${opt.heroId}" data-target-slot="${slotCKey}" ${opt.isThird ? 'disabled' : ''}>
                   ${opt.isThird ? `✓ ${slotCTag}` : '✨ เลือกหน่วย 3'}
+                </button>
+              ` : isTargetFourth ? `
+                <button class="btn btn-xs ${opt.isFourth ? 'btn-outline-disabled' : 'btn-gold'} btn-apply-hero" data-hero-id="${opt.heroId}" data-target-slot="${slotDKey}" ${opt.isFourth ? 'disabled' : ''}>
+                  ${opt.isFourth ? `✓ ${slotDTag}` : '🔥 เลือกหน่วย 4'}
                 </button>
               ` : `
                 <button class="btn btn-xs ${opt.isMain ? 'btn-outline-disabled' : 'btn-success'} btn-apply-hero" data-hero-id="${opt.heroId}" data-target-slot="${slotAKey}" ${opt.isMain ? 'disabled' : ''} title="ตั้งเป็น${slotATag}">
@@ -2494,9 +2745,14 @@ function openQuickHeroSelectorModal(
                 <button class="btn btn-xs ${opt.isBackup ? 'btn-outline-disabled' : 'btn-primary'} btn-apply-hero" data-hero-id="${opt.heroId}" data-target-slot="${slotBKey}" ${opt.isBackup ? 'disabled' : ''} title="ตั้งเป็น${slotBTag}">
                   ${opt.isBackup ? `✓ ${slotBTag}` : slotBTag}
                 </button>
-                ${is3v3 ? `
+                ${(is3v3 || is4v4) ? `
                   <button class="btn btn-xs ${opt.isThird ? 'btn-outline-disabled' : 'btn-gold'} btn-apply-hero" data-hero-id="${opt.heroId}" data-target-slot="${slotCKey}" ${opt.isThird ? 'disabled' : ''} title="ตั้งเป็น${slotCTag}">
                     ${opt.isThird ? `✓ ${slotCTag}` : slotCTag}
+                  </button>
+                ` : ''}
+                ${is4v4 ? `
+                  <button class="btn btn-xs ${opt.isFourth ? 'btn-outline-disabled' : 'btn-gold'} btn-apply-hero" data-hero-id="${opt.heroId}" data-target-slot="${slotDKey}" ${opt.isFourth ? 'disabled' : ''} title="ตั้งเป็น${slotDTag}">
+                    ${opt.isFourth ? `✓ ${slotDTag}` : slotDTag}
                   </button>
                 ` : ''}
               `}
@@ -2527,8 +2783,65 @@ function openQuickHeroSelectorModal(
   modalEl.querySelectorAll('.btn-apply-hero').forEach(btn => {
     btn.addEventListener('click', () => {
       const heroId = (btn as HTMLElement).dataset.heroId;
-      const slot = (btn as HTMLElement).dataset.targetSlot as 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2';
+      const slot = (btn as HTMLElement).dataset.targetSlot as 'main' | 'backup' | 'slot0' | 'slot1' | 'slot2' | 'slot3';
       if (!heroId) return;
+
+      if (is4v4) {
+        let new0 = currentMainId;
+        let new1 = currentBackupId;
+        let new2 = currentThirdId;
+        let new3 = currentFourthId;
+
+        if (slot === 'slot0') {
+          if (heroId === currentBackupId) new1 = currentMainId;
+          else if (heroId === currentThirdId) new2 = currentMainId;
+          else if (heroId === currentFourthId) new3 = currentMainId;
+          new0 = heroId;
+        } else if (slot === 'slot1') {
+          if (heroId === currentMainId) new0 = currentBackupId;
+          else if (heroId === currentThirdId) new2 = currentBackupId;
+          else if (heroId === currentFourthId) new3 = currentBackupId;
+          new1 = heroId;
+        } else if (slot === 'slot2') {
+          if (heroId === currentMainId) new0 = currentThirdId;
+          else if (heroId === currentBackupId) new1 = currentThirdId;
+          else if (heroId === currentFourthId) new3 = currentThirdId;
+          new2 = heroId;
+        } else {
+          if (heroId === currentMainId) new0 = currentFourthId;
+          else if (heroId === currentBackupId) new1 = currentFourthId;
+          else if (heroId === currentThirdId) new2 = currentFourthId;
+          new3 = heroId;
+        }
+
+        const resolveFreeCol4 = (preferred: number, row: GridRow, others: Array<{ row: GridRow; col: number }>) => {
+          const taken = new Set(others.filter(o => o.row === row).map(o => o.col));
+          if (!taken.has(preferred)) return preferred;
+          for (const c of [1, 0, 2]) {
+            if (!taken.has(c)) return c;
+          }
+          return preferred;
+        };
+
+        const next0 = { heroId: new0, row: slot0Data.row, col: slot0Data.col };
+        const next1 = { heroId: new1, row: slot1Data.row, col: resolveFreeCol4(slot1Data.col, slot1Data.row, [next0]) };
+        const next2 = { heroId: new2, row: slot2Data.row, col: resolveFreeCol4(slot2Data.col, slot2Data.row, [next0, next1]) };
+        const next3 = { heroId: new3, row: slot3Data.row, col: resolveFreeCol4(slot3Data.col, slot3Data.row, [next0, next1, next2]) };
+
+        const res = saveManager.setActiveTeam4v4(next0, next1, next2, next3);
+        if (res.success) {
+          const n0 = HERO_MAP.get(new0)?.name || new0;
+          const n1 = HERO_MAP.get(new1)?.name || new1;
+          const n2 = HERO_MAP.get(new2)?.name || new2;
+          const n3 = HERO_MAP.get(new3)?.name || new3;
+          showToast(`⚔️ จัดทัพ 4v4 สำเร็จ! [${n0}] • [${n1}] • [${n2}] • [${n3}]`, 'success');
+          closeQuickSelector();
+          onReopenBriefing();
+        } else {
+          showToast(res.error || 'ไม่สามารถจัดทัพ 4v4 ได้', 'error');
+        }
+        return;
+      }
 
       if (is3v3) {
         let new0 = currentMainId;
@@ -2678,11 +2991,12 @@ export function showStageResultModal(
   const isWin = result.isVictory;
   const isHard = result.difficulty === 'hard';
   const stars = result.stars;
+  const is4v4 = stage.battleMode === '4v4';
   const is3v3 = stage.battleMode === '3v3';
   const is2v2 = stage.battleMode === '2v2';
-  const isGridMode = is2v2 || is3v3;
+  const isGridMode = is2v2 || is3v3 || is4v4;
   const roundUnit = isGridMode ? 'รอบ' : 'เทิร์น';
-  const turnLimit = is3v3 ? 12 : is2v2 ? 10 : 15;
+  const turnLimit = is4v4 ? 14 : is3v3 ? 12 : is2v2 ? 10 : 15;
   const underTurns = result.starConditions ? result.starConditions.underTurns : result.rounds <= turnLimit;
   const noKnockout = result.starConditions ? result.starConditions.noKnockout : stars === 3;
   const chapterStages = campaignManager.getStagesByChapter(stage.chapter);

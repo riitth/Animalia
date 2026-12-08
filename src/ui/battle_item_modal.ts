@@ -156,6 +156,10 @@ export function openTeamHeldItemsManagerModal(onChanged: () => void): void {
       save.activeTeam3v3?.slot0?.heroId,
       save.activeTeam3v3?.slot1?.heroId,
       save.activeTeam3v3?.slot2?.heroId,
+      save.activeTeam4v4?.slot0?.heroId,
+      save.activeTeam4v4?.slot1?.heroId,
+      save.activeTeam4v4?.slot2?.heroId,
+      save.activeTeam4v4?.slot3?.heroId,
     ].filter(Boolean) as string[]);
 
     const ownedIds = Object.keys(save.ownedHeroes).sort((a, b) => {

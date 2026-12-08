@@ -2720,6 +2720,10 @@ body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box
   width: 134px;
   height: 134px;
 }
+body.is-mobile-landscape .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 124px;
+  height: 124px;
+}
 body.is-mobile-landscape .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-emoji {
   font-size: 3.6rem;
 }
@@ -6954,6 +6958,40 @@ body.is-mobile-landscape .battle-bottom-hud.mode-3v3-trio .bottom-hud-dual-roste
 
 body.is-mobile-landscape .battle-bottom-hud.mode-3v3-trio .bottom-hud-main-bar.is-compact-row {
   min-height: 28px;
+  padding: 1px 4px;
+}
+
+/* ============================================================================
+ * 4v4 GRAND SQUAD MOBILE LANDSCAPE (800x360) STAGGERED FORMATION & COMPACT HUD
+ * ============================================================================ */
+
+body.is-mobile-landscape .arena-2v2-grid-layout.is-4v4-formation {
+  gap: clamp(10px, 2.2vw, 26px) !important;
+  max-width: 680px;
+  padding: 0 4px;
+}
+
+body.is-mobile-landscape .arena-2v2-grid-layout.is-4v4-formation .tactical-grid-board {
+  height: 152px;
+  min-height: 152px;
+  padding: 0;
+  --form-base-bottom: 8px;
+  --form-depth-span: 22px;
+}
+
+body.is-mobile-landscape .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box {
+  transform: scale(0.76);
+  transform-origin: bottom center;
+}
+
+body.is-mobile-landscape .battle-bottom-hud.mode-4v4-quad .bottom-hud-dual-roster.is-4v4-roster {
+  gap: 2px;
+  max-height: 102px;
+  overflow-y: auto;
+}
+
+body.is-mobile-landscape .battle-bottom-hud.mode-4v4-quad .bottom-hud-main-bar.is-compact-row {
+  min-height: 25px;
   padding: 1px 4px;
 }
 

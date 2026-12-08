@@ -219,13 +219,44 @@ export function computeTeamTribeResonance(
     counts.set(t, (counts.get(t) || 0) + 1);
   }
 
-  let topTribe: AnimalTribe | null = null;
-  let topCount = 0;
-  for (const [tribe, count] of counts.entries()) {
-    if (count > topCount) {
-      topTribe = tribe;
-      topCount = count;
-    }
+  const sortedTribes = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const topTribe: AnimalTribe | null = sortedTribes[0]?.[0] || null;
+  const topCount = sortedTribes[0]?.[1] || 0;
+  const secondTribe: AnimalTribe | null = sortedTribes[1]?.[0] || null;
+  const secondCount = sortedTribes[1]?.[1] || 0;
+
+  // 4-of-4 Same-Tribe Grand Resonance (×1.85)
+  if (topTribe && topCount >= 4) {
+    const info = TRIBE_INFO_MAP[topTribe];
+    const mods = SAME_TRIBE_MODIFIERS[topTribe];
+    const scaleMult = (m?: number) => (m && m !== 1 ? Number((1 + (m - 1) * 1.85).toFixed(3)) : 1);
+    const scaleFlat = (v?: number) => (v ? Math.round(v * 1.85) : 0);
+    const scaleDec = (v?: number) => (v ? Number((v * 1.85).toFixed(3)) : 0);
+
+    return {
+      ...DEFAULT_RESONANCE_BASE,
+      hpMult: scaleMult(mods.hpMult),
+      atkMult: scaleMult(mods.atkMult),
+      defMult: scaleMult(mods.defMult),
+      spdMult: scaleMult(mods.spdMult),
+      spdBonus: scaleFlat(mods.spdBonus),
+      spBonus: scaleFlat(mods.spBonus),
+      spRegenPerTurn: scaleFlat(mods.spRegenPerTurn),
+      criBonus: scaleFlat(mods.criBonus),
+      criDmgBonus: scaleDec(mods.criDmgBonus),
+      abBonus: scaleFlat(mods.abBonus),
+      fleeBonus: scaleFlat(mods.fleeBonus),
+      hitBonus: scaleFlat(mods.hitBonus),
+      statusResistPct: scaleDec(mods.statusResistPct),
+      statusChanceBonus: scaleDec(mods.statusChanceBonus),
+      startGaugeBonus: scaleFlat(mods.startGaugeBonus),
+      signatureDmgMult: scaleMult(mods.signatureDmgMult),
+      mode: 'same_tribe',
+      tribe: topTribe,
+      title: info.resonanceTitle.replace('×2', '×4'),
+      description: `${info.resonanceDesc} (มหาพ้องเผ่าพันธุ์ ×4)`,
+      icon: info.icon,
+    };
   }
 
   if (topTribe && topCount >= 3) {
@@ -261,6 +292,27 @@ export function computeTeamTribeResonance(
     };
   }
 
+  // 2+2 Dual-Tribe Resonance (4v4): โบนัสเผ่าหลัก ×2 + All Core Stats +2%
+  if (validTribes.length >= 4 && topTribe && topCount === 2 && secondTribe && secondCount === 2) {
+    const info = TRIBE_INFO_MAP[topTribe];
+    const info2 = TRIBE_INFO_MAP[secondTribe];
+    const mods = SAME_TRIBE_MODIFIERS[topTribe];
+    const addTwoPct = (m?: number) => Number((((m || 1) - 1) + 1.02).toFixed(3));
+    return {
+      ...DEFAULT_RESONANCE_BASE,
+      ...mods,
+      hpMult: addTwoPct(mods.hpMult),
+      atkMult: addTwoPct(mods.atkMult),
+      defMult: addTwoPct(mods.defMult),
+      spdMult: addTwoPct(mods.spdMult),
+      mode: 'same_tribe',
+      tribe: topTribe,
+      title: `ผสานคู่เผ่าพันธุ์ (${info.shortName} ×2 + ${info2.shortName} ×2)`,
+      description: `${info.resonanceDesc} + All Stats +2%`,
+      icon: info.icon,
+    };
+  }
+
   if (topTribe && topCount >= 2) {
     const info = TRIBE_INFO_MAP[topTribe];
     const mods = SAME_TRIBE_MODIFIERS[topTribe];
@@ -272,6 +324,20 @@ export function computeTeamTribeResonance(
       title: info.resonanceTitle,
       description: info.resonanceDesc,
       icon: info.icon,
+    };
+  }
+
+  if (validTribes.length >= 4) {
+    return {
+      ...DEFAULT_RESONANCE_BASE,
+      mode: 'mixed_tribe',
+      title: 'ผสาน 4 เผ่าพันธุ์ (Quad-Tribe Synergy)',
+      description: 'HP +5%, ATK +5%, DEF +5%, SPD +5%',
+      icon: '🌐',
+      hpMult: 1.05,
+      atkMult: 1.05,
+      defMult: 1.05,
+      spdMult: 1.05,
     };
   }
 

@@ -2668,6 +2668,401 @@
       "backlineChance": 0.9,
       "size": "M",
       "tribe": "spirit"
+    },
+    {
+      "id": "void_foundry_automaton",
+      "name": "หุ่นจักรกลเตาหลอม Void",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 72,
+      "agi": 46,
+      "sta": 108,
+      "signatureName": "เกราะเฟืองเหล็กสุญญากาศ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.36,
+        "duration": 2
+      },
+      "ability": {
+        "id": "foundry_automaton_plating",
+        "name": "แผ่นเกราะเตาหลอมเดินเครื่อง",
+        "description": "DEF +20% & BLOCK +18% · หุ่นจักรกลอุตสาหกรรมที่ยังคงทำงานเต็มกำลัง คอยยืนรับดาเมจและกางเกราะเหล็กคุ้มกันแนวรบ"
+      },
+      "defaultSkills": [
+        "metal_m2",
+        "metal_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_arc_welder_drone",
+      "name": "โดรนประจุอาร์คสุญญากาศ Void",
+      "rarity": "S",
+      "element": "lightning",
+      "archetype": "VOID_SPD",
+      "role": "Controller",
+      "str": 70,
+      "agi": 82,
+      "sta": 62,
+      "signatureName": "ลำแสงอาร์คเชื่อมมิติ",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.5,
+        "gaugeDrain": 20,
+        "duration": 1
+      },
+      "ability": {
+        "id": "arc_welder_overload",
+        "name": "ประจุอาร์คลัดวงจร",
+        "description": "SPD +14% & HIT +15% · โดรนซ่อมบำรุงติดปืนอาร์คไฟฟ้า ยิงกระแสไฟแรงสูงช็อตและชะลอเกจศัตรูทั้งทีม"
+      },
+      "defaultSkills": [
+        "lightning_l",
+        "lightning_aoe",
+        "trick_l",
+        "trick_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "size": "S",
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_gear_ripper",
+      "name": "จักรกลใบเลื่อยหมอกม่วง Void",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 94,
+      "agi": 76,
+      "sta": 58,
+      "signatureName": "ใบเลื่อยเฟืองคลั่งทะลวงเกราะ",
+      "signatureEffect": {
+        "type": "bleed",
+        "duration": 2,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "gear_ripper_overdrive",
+        "name": "ใบเลื่อยเฟืองเร่งรอบ",
+        "description": "ATK +16% & CRI +14% · ฟาดฟันด้วยใบเลื่อยจักรกลความเร็วสูงที่เจาะเกราะและทำให้ศัตรูเลือดไหลต่อเนื่อง"
+      },
+      "defaultSkills": [
+        "metal_l",
+        "metal_aoe",
+        "martial_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.3,
+      "size": "M",
+      "tribe": "predator"
+    },
+    {
+      "id": "void_alchem_chemist",
+      "name": "นักแปรธาตุไอพิษสุญญากาศ Void",
+      "rarity": "S",
+      "element": "poison",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 74,
+      "agi": 74,
+      "sta": 72,
+      "signatureName": "แก๊สหลอมละลายสายการผลิต",
+      "signatureEffect": {
+        "type": "poison",
+        "target": "all_enemies",
+        "duration": 3,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "alchem_corrosive_fumes",
+        "name": "ไอเคมีกัดกร่อนโรงงาน",
+        "description": "HIT +14 & ATK +10% · พ่นแก๊สพิษเคมีจากท่อโรงงานใส่ศัตรูทั้งสนามและลดเกราะป้องกัน"
+      },
+      "defaultSkills": [
+        "poison_l",
+        "poison_aoe",
+        "trick_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.8,
+      "size": "M",
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_tesla_golem",
+      "name": "โกเลมขดลวดเทสลา Void",
+      "rarity": "S",
+      "element": "lightning",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 74,
+      "agi": 48,
+      "sta": 112,
+      "signatureName": "ปราการฉนวนไฟฟ้าแรงสูง",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.36,
+        "duration": 2
+      },
+      "ability": {
+        "id": "tesla_golem_insulator",
+        "name": "เกราะขดลวดเทสลาแรงสูง",
+        "description": "DEF +20% & BLOCK +18% · ยืนตระหง่านแนวหน้าด้วยเกราะฉนวนไฟฟ้าแรงสูงและกางสนามประจุคุ้มกันกองทัพ"
+      },
+      "defaultSkills": [
+        "lightning_l",
+        "lightning_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_turbine_wyvern",
+      "name": "ไวเวิร์นกังหันวายุ Void",
+      "rarity": "S",
+      "element": "wind",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 96,
+      "agi": 82,
+      "sta": 60,
+      "signatureName": "พายุใบพัดเฉือนเวหา",
+      "signatureEffect": {
+        "type": "bleed",
+        "target": "all_enemies",
+        "duration": 2,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "turbine_wyvern_gale",
+        "name": "ใบพัดพายุหมอกม่วง",
+        "description": "ATK +15% & SPD +12% · กวาดล้างทั้งสนามด้วยคลื่นลมจากใบพัดกังหันยักษ์พร้อมสร้างบาดแผลเลือดไหล"
+      },
+      "defaultSkills": [
+        "wind_l",
+        "wind_aoe",
+        "catalyst_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.3,
+      "size": "L",
+      "tribe": "avian"
+    },
+    {
+      "id": "void_volt_hound",
+      "name": "สุนัขล่าประจุไฟฟ้าแรงสูง Void",
+      "rarity": "S",
+      "element": "lightning",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 88,
+      "agi": 88,
+      "sta": 56,
+      "signatureName": "เขี้ยวประจุโวลต์ทะลวงหลัง",
+      "signatureEffect": {
+        "type": "stun",
+        "duration": 1,
+        "chance": 0.6
+      },
+      "ability": {
+        "id": "volt_hound_surge",
+        "name": "ล่าเหยื่อความเร็วแสง",
+        "description": "SPD +16% & CRI +15% · พุ่งทะยานด้วยความเร็วไฟฟ้าแรงสูง ลอบขย้ำแนวหลังและช็อตให้ชะงัก"
+      },
+      "defaultSkills": [
+        "lightning_l",
+        "lightning_aoe",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.5,
+      "size": "M",
+      "tribe": "predator"
+    },
+    {
+      "id": "void_dynamo_conduit",
+      "name": "ผู้คุมไดนาโมสุญญากาศ Void",
+      "rarity": "S",
+      "element": "wind",
+      "archetype": "VOID_BAL",
+      "role": "Supporter",
+      "str": 62,
+      "agi": 78,
+      "sta": 90,
+      "signatureName": "กระแสไดนาโมคืนชีพ",
+      "signatureEffect": {
+        "type": "team_heal_cleanse_shield_def",
+        "target": "all_allies",
+        "healPercent": 0.18,
+        "cleanseAll": false,
+        "shield": 0.16,
+        "buffDef": 0.18,
+        "duration": 2
+      },
+      "ability": {
+        "id": "dynamo_conduit_charge",
+        "name": "ชาร์จพลังไดนาโมพายุ",
+        "description": "FLEE +12% & BLOCK +12% · ปั่นกระแสลมและไฟฟ้าคอยฟื้นฟูและเสริมเกราะคุ้มกันให้กองทัพโรงไฟฟ้าและพญาขุย"
+      },
+      "defaultSkills": [
+        "wind_m2",
+        "wind_aoe",
+        "medical_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.9,
+      "size": "M",
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_bio_chimera_tank",
+      "name": "อสูรทดลองชีวภาพหมายเลข X Void",
+      "rarity": "S",
+      "element": "dark",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 76,
+      "agi": 48,
+      "sta": 116,
+      "signatureName": "เซรุ่มกลายพันธุ์เกราะทมิฬ",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.38,
+        "duration": 2
+      },
+      "ability": {
+        "id": "bio_chimera_serum_plating",
+        "name": "เกราะชีวภาพเซรุ่มทมิฬ",
+        "description": "DEF +22% & BLOCK +18% · ร่างทดลองดัดแปลงพันธุกรรมขนาดยักษ์ที่ฉีดเซรุ่มสุญญากาศเพิ่มความทนทานแนวหน้า"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "beast"
+    },
+    {
+      "id": "void_plague_surgeon",
+      "name": "ศัลยแพทย์เพาะเชื้อสุญญากาศ Void",
+      "rarity": "S",
+      "element": "poison",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 94,
+      "agi": 86,
+      "sta": 58,
+      "signatureName": "มีดผ่าตัดเลเซอร์ฉีดพิษมรณะ",
+      "signatureEffect": {
+        "type": "poison",
+        "duration": 3,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "plague_surgeon_incision",
+        "name": "คมมีดผ่าตัดเพาะเชื้อ",
+        "description": "SPD +15% & CRI +16% · พุ่งเจาะแนวหลังด้วยมีดผ่าตัดเลเซอร์และเข็มฉีดพิษมรณะ"
+      },
+      "defaultSkills": [
+        "poison_l",
+        "poison_aoe",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.5,
+      "size": "M",
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_gene_splicer",
+      "name": "นักวิจัยตัดต่อพันธุกรรม Void",
+      "rarity": "S",
+      "element": "psychic",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 74,
+      "agi": 84,
+      "sta": 68,
+      "signatureName": "คลื่นสแกนบิดเบือนยีน",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.45,
+        "gaugeDrain": 20,
+        "duration": 1
+      },
+      "ability": {
+        "id": "gene_splicer_override",
+        "name": "แทรกแซงรหัสพันธุกรรม",
+        "description": "HIT +16 & FLEE +12% · ควบคุมเครื่องสแกนชีวภาพเพื่อก่อกวนจังหวะและดูดเกจไม้ตายศัตรูทั้งทีม"
+      },
+      "defaultSkills": [
+        "psychic_l",
+        "psychic_aoe",
+        "trick_l",
+        "trick_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "size": "M",
+      "tribe": "spirit"
+    },
+    {
+      "id": "void_mutant_swarm",
+      "name": "อสูรแมลงกลายพันธุ์เพาะเชื้อ Void",
+      "rarity": "S",
+      "element": "poison",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 98,
+      "agi": 80,
+      "sta": 62,
+      "signatureName": "กรดชีวภาพกัดกร่อนกระดูก",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "target": "all_enemies",
+        "value": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "mutant_swarm_bio_acid",
+        "name": "กรดชีวภาพกลายพันธุ์",
+        "description": "ATK +16% & CRI +14% · สาดกรดชีวภาพกัดกร่อนเกราะป้องกันทั้งสนามและทำดาเมจรุนแรง"
+      },
+      "defaultSkills": [
+        "poison_l",
+        "poison_aoe",
+        "catalyst_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.3,
+      "size": "M",
+      "tribe": "insect"
     }
   ]
 }

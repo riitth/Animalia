@@ -4537,10 +4537,24 @@ body.is-mobile-landscape .omni-hero-grid {
   font-weight: 800;
 }
 
+.stage-tag.mode-4v4 {
+  background: linear-gradient(135deg, #b91c1c 0%, #d97706 55%, #7c3aed 100%);
+  color: #fffbeb;
+  border: 1px solid rgba(253, 224, 71, 0.72);
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.42);
+  font-weight: 800;
+}
+
 .player-team-brief-grid.is-3v3-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+
+.player-team-brief-grid.is-4v4-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .player-hero-brief.third {
@@ -4552,8 +4566,22 @@ body.is-mobile-landscape .omni-hero-grid {
   color: #fff;
 }
 
+.player-hero-brief.fourth {
+  border-color: rgba(234, 88, 12, 0.58);
+}
+
+.player-hero-brief.fourth .slot-tag {
+  background: linear-gradient(135deg, #c2410c, #f97316);
+  color: #fff;
+}
+
 .quick-hero-active-tag.is-third {
   background: linear-gradient(135deg, #7b1fa2, #ab47bc);
+  color: #fff;
+}
+
+.quick-hero-active-tag.is-fourth {
+  background: linear-gradient(135deg, #c2410c, #ea580c);
   color: #fff;
 }
 
@@ -4585,6 +4613,39 @@ body.is-mobile-landscape .omni-hero-grid {
   padding-top: 2px;
   padding-bottom: 2px;
   min-height: 36px;
+}
+
+/* 4v4 Grand Squad Side-View 2.5D Perspective Formation (Desktop) */
+.arena-2v2-grid-layout.is-4v4-formation {
+  max-width: 960px;
+  gap: clamp(14px, 2.4vw, 38px);
+  padding: 0 clamp(8px, 1.8vw, 22px);
+}
+
+.arena-2v2-grid-layout.is-4v4-formation .tactical-grid-board {
+  height: 274px;
+  min-height: 274px;
+  --form-base-bottom: 24px;
+  --form-depth-span: 46px;
+}
+
+.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box {
+  transform: scale(0.86);
+  transform-origin: bottom center;
+}
+
+/* 4v4 Compact Bottom HUD (Desktop — 4 pairs fit cleanly without crowding Arena) */
+.battle-bottom-hud.mode-4v4-quad .bottom-hud-dual-roster.is-4v4-roster {
+  gap: 2px;
+  max-height: 146px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.battle-bottom-hud.mode-4v4-quad .bottom-hud-main-bar.is-compact-row {
+  padding-top: 1px;
+  padding-bottom: 1px;
+  min-height: 32px;
 }
 
 @media (max-width: 760px) {
@@ -8872,6 +8933,12 @@ body.is-mobile-landscape .tower-floor-card {
   min-width: 186px;
 }
 
+.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
+  transform: scale(0.95);
+  transform-origin: bottom center;
+  min-width: 178px;
+}
+
 .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
   width: 216px;
   height: 216px;
@@ -8880,6 +8947,11 @@ body.is-mobile-landscape .tower-floor-card {
 .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
   width: 204px;
   height: 204px;
+}
+
+.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 194px;
+  height: 194px;
 }
 
 .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-emoji {
@@ -24600,6 +24672,15 @@ body.is-mobile-landscape .quest-view-container.is-side-scope .quest-side-embed {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.stage-briefing-modal .player-team-brief-grid.is-4v4-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stage-briefing-modal .player-team-brief-grid.is-4v4-grid .player-hero-brief {
+  padding: 6px 8px;
+}
+
 .stage-briefing-modal .player-hero-brief {
   padding: 7px 9px;
   border-radius: 10px;
@@ -24827,7 +24908,8 @@ body.is-mobile-landscape .stage-briefing-modal .modal-footer .btn-primary.btn-lg
 /* เฉพาะมือถือแนวตั้งแคบ (< 520px) ค่อยเรียงลงมาเป็น 1 คอลัมน์ */
 @media (max-width: 519px) {
   .stage-briefing-modal .player-team-brief-grid,
-  .stage-briefing-modal .player-team-brief-grid.is-3v3-grid {
+  .stage-briefing-modal .player-team-brief-grid.is-3v3-grid,
+  .stage-briefing-modal .player-team-brief-grid.is-4v4-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -92,8 +92,29 @@
       "chapter": 13,
       "chapterName": "ดินแดนแม็กม่าปะทุนิรันดร์",
       "chapterNameEn": "The Eternal Erupting Magma Caldera",
-      "chapterDescription": "รอยแยกเปลือกโลกใต้ฐานนครจมสมุทรนำคุณสู่ใจกลางปล่องภูเขาไฟขนาดมหึมาที่เต็มไปด้วยแม็กม่า ลาวาไหลปะทุ และไอหมอกสีม่วงปกคลุม! นำทัพ 3v3 SQUAD สยบแรดคลั่งและคาโตเบลปัส ก่อนเผชิญหน้ากับบอสประจำภาค \"เบฮีมอธ\" ณ ใจกลางปล่องแม็กม่า!",
+      "chapterDescription": "รอยแยกเปลือกโลกใต้ฐานนครจมสมุทรนำคุณสู่ใจกลางปล่องภูเขาไฟขนาดมหึมาที่เต็มไปด้วยแม็กม่า ลาวาไหลปะทุ และไอหมอกสีม่วงปกคลุม! นำทัพ 4v4 SQUAD สยบแรดคลั่งและคาโตเบลปัส ก่อนเผชิญหน้ากับบอสประจำภาค \"เบฮีมอธ\" ณ ใจกลางปล่องแม็กม่า!",
       "requiredStageId": "stage_12_10"
+    },
+    {
+      "chapter": 14,
+      "chapterName": "โรงงานอุตสาหกรรมประหลาดใต้พิภพ",
+      "chapterNameEn": "The Subterranean Arcane Foundry",
+      "chapterDescription": "ใต้พิภพเบื้องล่างซ่อนโรงงานอุตสาหกรรมขนาดมหึมาที่ยังคงเดินเครื่องทำงานเต็มกำลังท่ามกลางไอหมอกสีม่วง! นำทัพ 4v4 SQUAD ฝ่ากองทัพจักรกล Void สยบเต่าสแนปปิ้งเกราะหนามและไคเมรา ก่อนเผชิญหน้ากับบอสประจำภาค \"พญาไอบิส ธอธ\" ณ ห้องควบคุมตราชั่งจักรกล!",
+      "requiredStageId": "stage_13_10"
+    },
+    {
+      "chapter": 15,
+      "chapterName": "โรงไฟฟ้าพายุอัสนีสุญญากาศ",
+      "chapterNameEn": "The Void-Storm Power Plant",
+      "chapterDescription": "โรงไฟฟ้าขนาดมหึมาอันกว้างขวางที่สูบพลังงานไฟฟ้าจากสัตว์สายพันธุ์ธาตุสายฟ้าและกังหันลมยักษ์เพื่อควบคุมเครือข่ายโรงงาน Void ท่ามกลางกระแสไฟฟ้าแรงสูงและไอหมอกสีม่วง! นำทัพ 4v4 SQUAD ปลดปล่อยอินทรีและไรจู ก่อนสยบบอสประจำบท \"พญาขุย\" ณ แกนเครื่องกำเนิดอัสนี!",
+      "requiredStageId": "stage_14_10"
+    },
+    {
+      "chapter": 16,
+      "chapterName": "โรงงานทดลองเพาะเชื้อดัดแปลงพันธุกรรมเถื่อนแห่งความมืดมิด",
+      "chapterNameEn": "The Abyssal Bio-Genetics Laboratory",
+      "chapterDescription": "ใจกลางหุบเขามืดมิดถัดจากโรงไฟฟ้าซ่อนห้องทดลองเพาะเชื้อและเครื่องมือแพทย์ทันสมัยขนาดมหึมาที่ถูกไอหมอกสีม่วงปกคลุม! นำทัพ 4v4 SQUAD ฝ่าอสูรดัดแปลงพันธุกรรม สยบอัมมิตและพญาราชินีผึ้ง ก่อนเผชิญหน้ากับบอสประจำภาค \"เบลเซบับ\" ณ ห้องปฏิบัติการอเวจี!",
+      "requiredStageId": "stage_15_10"
     }
   ],
   "stages": [
@@ -8359,12 +8380,15 @@
       "stageNumber": 6,
       "name": "หอคอยปะการังคำสาป",
       "nameEn": "Cursed Coral Spire",
-      "description": "หอคอยปะการังสีม่วงเรืองแสงแทงทะลุซากวิหาร เพชฌฆาตปะการังและเพชฌฆาตเอกฐานมิติซุ่มจู่โจมจากยอดหอคอย!",
-      "battleMode": "3v3",
+      "description": "🔥 ปลดล็อกศึก 4v4 Grand Squad! หอคอยปะการังสีม่วงเรืองแสงแทงทะลุซากวิหาร เพชฌฆาตปะการังและกองกำลังสุญญากาศทั้ง 4 ตัวซุ่มจู่โจมจากยอดหอคอย!",
+      "battleMode": "4v4",
       "recommendedLevel": 86,
-      "tutorialTopic": "รับมือดาเมจเจาะแนวหลังคู่ (Poison + Psychic)",
+      "tutorialTopic": "🔥 ปลดล็อกโหมด 4v4 GRAND SQUAD & กติกาจำกัดไม่เกิน 2 ตัว/สาย!",
       "tutorialGuide": [
-        "⚔️ ด่านนี้ศัตรูมีตัวดาเมจเร็วและแรง 2 ตัว — จัดแนวหน้าแทงก์ยั่วยุและรีบเก็บเพชฌฆาตเอกฐานมิติก่อนจะเสียตัวซัพพอร์ต!"
+        "🔥 ปลดล็อกศึก 4v4 Grand Squad ตั้งแต่ด่าน 12-6 เป็นต้นไป! ส่งฮีโร่ลงกระดาน 3×3 พร้อมกัน 4 ตัว (ส่วน PvP, ดันเจี้ยน, หอคอย และ Boss Rush ยังคงเป็น 3v3 ตามเดิม)",
+        "🛡️ กติกาจำกัดสายการต่อสู้ (Max 2/สาย): ในแต่ละทีมห้ามลงสัตว์เลี้ยงสายเดียวกันเกิน 2 ตัว (เช่น ลง Tank ไปแล้ว 2 ตัว จะไม่สามารถลง Tank ตัวที่ 3 ได้)",
+        "✨ พ้องเผ่าพันธุ์ระดับ 4 ตัว: เผ่าเดียวกัน ×4 รับโบนัส ×1.85 • คู่เผ่า 2+2 รับโบนัสหลัก ×2 + All Stats +2% • 4 เผ่าต่างกัน (Quad-Tribe) รับ All Stats +5%!",
+        "⭐ เงื่อนไข 3 ดาว (4v4): ชนะภายใน 14 รอบโดยไม่มีสัตว์เลี้ยงหมดสติ — ด่านนี้ศัตรูมีดาเมจเจาะแนวหลังคู่ (Poison + Psychic) ควรจัด Tank แถวหน้าและรีบเก็บแนวหลังก่อน!"
       ],
       "storyDialogue": {
         "intro": "หนามปะการังสีม่วงคมกริบงอกขึ้นล้อมรอบทางเดิน เพชฌฆาตแห่งห้วงลึกพุ่งโฉบลงมาจากหอคอย!",
@@ -8409,6 +8433,19 @@
             "trick_l",
             "martial_l"
           ]
+        },
+        {
+          "heroId": "void_angler_lurker",
+          "level": 59,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
         }
       ],
       "rewards": {
@@ -8434,7 +8471,7 @@
       "name": "สุสานเรือรบโบราณ",
       "nameEn": "Ancient Warship Graveyard",
       "description": "ซากเรือรบโบราณที่อับปางในห้วงลึกถูกหมอกม่วงปลุกวิญญาณ ราชองครักษ์ทมิฬ อสูรโคมไฟ และมหาปุโรหิตสุญญากาศปิดล้อมทุกทิศทาง!",
-      "battleMode": "3v3",
+      "battleMode": "4v4",
       "recommendedLevel": 87,
       "tutorialTopic": "ฝ่าทีมยื้อเกม (Dark Tank + Blind + Light Healer)",
       "tutorialGuide": [
@@ -8483,6 +8520,19 @@
             "medical_aoe",
             "catalyst_l"
           ]
+        },
+        {
+          "heroId": "void_abyssal_sentinel",
+          "level": 60,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
         }
       ],
       "rewards": {
@@ -8511,11 +8561,11 @@
       "name": "ลานอักขระน้ำวนสุญญากาศ",
       "nameEn": "Void Maelstrom Sanctum",
       "description": "วงแหวนอักขระน้ำวนขนาดมหึมาที่สูบพลังงานก้นสมุทร แนวป้องกันชั้นในของนครต้องสาปพร้อมบดขยี้ผู้บุกรุก!",
-      "battleMode": "3v3",
+      "battleMode": "4v4",
       "recommendedLevel": 88,
       "tutorialTopic": "ด่านวัดพลังก่อนวิหารไซเรน — คุมจังหวะ ATB และต้านสตัน",
       "tutorialGuide": [
-        "⚡ ผู้นำสารพายุสุญญากาศจะชะลอเกจและสตันหมู่ ขณะที่เพชฌฆาตปะการังเจาะเกราะแนวหน้า — เตรียมทีม 3v3 ให้พร้อมเต็มพิกัด!"
+        "⚡ ผู้นำสารพายุสุญญากาศจะชะลอเกจและสตันหมู่ ขณะที่เพชฌฆาตปะการังเจาะเกราะแนวหน้า — เตรียมทีม 4v4 ให้พร้อมเต็มพิกัด!"
       ],
       "storyDialogue": {
         "intro": "อักขระสีม่วงบนพื้นหินสว่างวาบพร้อมแรงดูดของน้ำวนยักษ์! กององครักษ์ชั้นในบุกเข้าปะทะ!",
@@ -8560,6 +8610,19 @@
             "trick_l",
             "trick_aoe"
           ]
+        },
+        {
+          "heroId": "void_angler_lurker",
+          "level": 60,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
         }
       ],
       "rewards": {
@@ -8587,8 +8650,8 @@
       "stageNumber": 9,
       "name": "มินิบอส: วิหารบทเพลงไซเรน",
       "nameEn": "Sub-Boss: Temple of the Siren's Chorus",
-      "description": "ศึกมินิบอสหน้าพระราชวังจมสมุทร (3v3)! ไซเรน (SS 💧 Water Supporter ★4) ถูกหมอกสุญญากาศบิดเบือนบทเพลงจนสะกดจิตผู้บุกรุกและเยียวยากองทัพ Void ไม่รู้จบ!",
-      "battleMode": "3v3",
+      "description": "ศึกมินิบอสหน้าพระราชวังจมสมุทร (4v4)! ไซเรน (SS 💧 Water Supporter ★4) ถูกหมอกสุญญากาศบิดเบือนบทเพลงจนสะกดจิตผู้บุกรุกและเยียวยากองทัพ Void ไม่รู้จบ!",
+      "battleMode": "4v4",
       "recommendedLevel": 89,
       "tutorialTopic": "มินิบอส 12-9: ปลดปล่อยไซเรน (💧 Water Supporter) & รับใบคราฟท์กำไล S!",
       "tutorialGuide": [
@@ -8642,6 +8705,19 @@
             "hpMult": 1.85,
             "defMult": 1.18
           }
+        },
+        {
+          "heroId": "void_angler_lurker",
+          "level": 61,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
         }
       ],
       "rewards": {
@@ -8675,8 +8751,8 @@
       "stageNumber": 10,
       "name": "บัลลังก์ใจกลางนครจมสมุทร: คราเคน",
       "nameEn": "Throne of the Sunken City: Kraken",
-      "description": "ศึกตัดสินบอสใหญ่บทที่ 12 (3v3 SQUAD)! เผชิญหน้ากับ \"คราเคน\" (SS 💧 Water Assassin ★5) จ้าวอสูรหมึกทมิฬแห่งก้นสมุทรที่ประสานพลังกับอสูรโคมไฟห้วงลึก!",
-      "battleMode": "3v3",
+      "description": "ศึกตัดสินบอสใหญ่บทที่ 12 (4v4 SQUAD)! เผชิญหน้ากับ \"คราเคน\" (SS 💧 Water Assassin ★5) จ้าวอสูรหมึกทมิฬแห่งก้นสมุทรที่ประสานพลังกับอสูรโคมไฟห้วงลึก!",
+      "battleMode": "4v4",
       "recommendedLevel": 90,
       "isBossStage": true,
       "tutorialTopic": "บอสใหญ่บทที่ 12 (3v3): สยบคราเคน & รับไข่ทองคำ + ใบคราฟท์ S!",
@@ -8733,6 +8809,19 @@
             "trick_l",
             "trick_aoe"
           ]
+        },
+        {
+          "heroId": "void_coral_reaper",
+          "level": 61,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
         }
       ],
       "rewards": {
@@ -8769,7 +8858,7 @@
       "name": "ขอบปล่องแม็กม่าหมอกม่วง",
       "nameEn": "Void-Misted Magma Rim",
       "description": "ก้าวลงสู่ใจกลางปล่องภูเขาไฟยักษ์ที่ธารแม็กม่าเดือดพล่านและไอหมอกสีม่วงลอยคลุ้ง กองทัพ Void แห่งภูเขาไฟบุกเข้าสกัดทันที!",
-      "battleMode": "3v3",
+      "battleMode": "4v4",
       "recommendedLevel": 91,
       "tutorialTopic": "บทที่ 13 (3v3): ดินแดนแม็กม่าปะทุนิรันดร์ — ศัตรู Void ภูเขาไฟชุดใหม่",
       "tutorialGuide": [
@@ -8819,6 +8908,19 @@
             "medical_aoe",
             "catalyst_l"
           ]
+        },
+        {
+          "heroId": "void_obsidian_stalker",
+          "level": 62,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "trick_l",
+            "martial_l"
+          ]
         }
       ],
       "rewards": {
@@ -8844,7 +8946,7 @@
       "name": "สะพานลาวาเดือดพล่าน",
       "nameEn": "Boiling Lava Bridge",
       "description": "สะพานหินแตกร้าวทอดข้ามแม่น้ำแม็กม่า อสูรออบซิเดียนหมอกม่วงและมังกรเถ้าถ่านประสานการโจมตีด้วยเลือดไหลและเผาไหม้!",
-      "battleMode": "3v3",
+      "battleMode": "4v4",
       "recommendedLevel": 92,
       "tutorialTopic": "รับมือเลือดไหล (Bleed) & เผาไหม้หมู่ (Burn AoE)",
       "tutorialGuide": [
@@ -8893,6 +8995,19 @@
             "catalyst_l",
             "martial_l"
           ]
+        },
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 63,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
         }
       ],
       "rewards": {
@@ -8918,7 +9033,7 @@
       "name": "ทุ่งหินออบซิเดียนปะทุ",
       "nameEn": "Erupting Obsidian Field",
       "description": "ทุ่งเสาออบซิเดียนแหลมคมที่มีลาวาปะทุเป็นระยะ ยักษ์ศิลาแม็กม่า อสูรออบซิเดียน และผู้นำสารพายุตั้งแนวปิดล้อม!",
-      "battleMode": "3v3",
+      "battleMode": "4v4",
       "recommendedLevel": 93,
       "tutorialTopic": "ฝ่าทีมสปีด + สตัน + แทงก์หินหลอมเหลว",
       "tutorialGuide": [
@@ -8967,6 +9082,19 @@
             "trick_l",
             "trick_aoe"
           ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 63,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
         }
       ],
       "rewards": {
@@ -8992,7 +9120,7 @@
       "name": "หุบเขาเถ้าถ่านสุญญากาศ",
       "nameEn": "Void Ash Ravine",
       "description": "หุบเหวที่เถ้าถ่านและสะเก็ดไฟปลิวว่อน ยักษ์ศิลา พญามังกรเพลิงคราส และหมอผีอัคนีเฝ้าทางเข้าสู่ป้อมปราการหินหลอมเหลว!",
-      "battleMode": "3v3",
+      "battleMode": "4v4",
       "recommendedLevel": 94,
       "tutorialTopic": "ทลายทีมไฟ-เหล็ก พร้อมซัพพอร์ตหมอผีอัคนี",
       "tutorialGuide": [
@@ -9041,6 +9169,19 @@
             "medical_aoe",
             "catalyst_l"
           ]
+        },
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 64,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
         }
       ],
       "rewards": {
@@ -9068,8 +9209,8 @@
       "stageNumber": 5,
       "name": "มินิบอส: ป้อมปราการหินหลอมแรดคลั่ง",
       "nameEn": "Mini-Boss: Rhino's Molten Bastion",
-      "description": "ศึกมินิบอสกลางบทที่ 13 (3v3)! แรดยักษ์ (S 🪨 Earth Tank ★5) ถูกหมอกสุญญากาศครอบงำจนพุ่งชนทุกสิ่งด้วยปราการหินถล่มและเกราะสะท้อนดาเมจ!",
-      "battleMode": "3v3",
+      "description": "ศึกมินิบอสกลางบทที่ 13 (4v4)! แรดยักษ์ (S 🪨 Earth Tank ★5) ถูกหมอกสุญญากาศครอบงำจนพุ่งชนทุกสิ่งด้วยปราการหินถล่มและเกราะสะท้อนดาเมจ!",
+      "battleMode": "4v4",
       "recommendedLevel": 95,
       "tutorialTopic": "มินิบอส 13-5: สยบแรดคลั่ง (🪨 Earth Tank) & รับใบคราฟท์สร้อย S!",
       "tutorialGuide": [
@@ -9094,7 +9235,7 @@
             "martial_m1"
           ],
           "statModifiers": {
-            "hpMult": 2.0,
+            "hpMult": 2,
             "atkMult": 1.18,
             "defMult": 1.22
           }
@@ -9123,6 +9264,19 @@
             "fire_aoe",
             "medical_aoe",
             "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 64,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
           ]
         }
       ],
@@ -9158,7 +9312,7 @@
       "name": "ธารลาวาหมอกคราสสองสาย",
       "nameEn": "Twin Eclipse Lava Streams",
       "description": "ลานผาหินที่แบ่งน้ำตกแม็กม่าออกเป็นสองสาย มังกรเถ้าถ่านและเพชฌฆาตเอกฐานมิติซุ่มโจมตีท่ามกลางไอร้อน!",
-      "battleMode": "3v3",
+      "battleMode": "4v4",
       "recommendedLevel": 96,
       "tutorialTopic": "รับมือคอมโบเผาไหม้หมู่ & เพชฌฆาตเจาะแนวหลัง",
       "tutorialGuide": [
@@ -9207,6 +9361,19 @@
             "trick_l",
             "martial_l"
           ]
+        },
+        {
+          "heroId": "void_obsidian_stalker",
+          "level": 65,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "trick_l",
+            "martial_l"
+          ]
         }
       ],
       "rewards": {
@@ -9232,7 +9399,7 @@
       "name": "เตาหลอมแกนพิภพต้องสาป",
       "nameEn": "Cursed Core Forge",
       "description": "เตาหลอมโบราณใต้ปล่องภูเขาไฟที่ถูกใช้หลอมอาวุธให้กองทัพ Void ยักษ์ศิลาแม็กม่า อสูรออบซิเดียน และหมอผีอัคนีตั้งรับอย่างเหนียวแน่น!",
-      "battleMode": "3v3",
+      "battleMode": "4v4",
       "recommendedLevel": 97,
       "tutorialTopic": "ทลายแนวแทงก์ดิน-แอสซาซินเหล็ก-ซัพพอร์ตไฟ",
       "tutorialGuide": [
@@ -9281,6 +9448,19 @@
             "medical_aoe",
             "catalyst_l"
           ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 66,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
         }
       ],
       "rewards": {
@@ -9309,7 +9489,7 @@
       "name": "บันไดภูเขาไฟหมอกม่วง",
       "nameEn": "Violet Caldera Ascent",
       "description": "บันไดหินภูเขาไฟที่สั่นไหวจากแรงปะทุ อัศวินทมิฬ มังกรเถ้าถ่าน และผู้นำสารพายุขวางทางก่อนขึ้นสู่แท่นศิลาคาโตเบลปัส!",
-      "battleMode": "3v3",
+      "battleMode": "4v4",
       "recommendedLevel": 98,
       "tutorialTopic": "ด่านวัดพลังก่อนพบคาโตเบลปัส — ต้านเผาไหม้และสตัน",
       "tutorialGuide": [
@@ -9358,6 +9538,19 @@
             "trick_l",
             "trick_aoe"
           ]
+        },
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 66,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
         }
       ],
       "rewards": {
@@ -9385,8 +9578,8 @@
       "stageNumber": 9,
       "name": "มินิบอส: แท่นศิลาเนตรมรณะคาโตเบลปัส",
       "nameEn": "Sub-Boss: Catoblepas's Petrifying Altar",
-      "description": "ศึกมินิบอสหน้าปากปล่องแม็กม่า (3v3)! คาโตเบลปัส (SS 🪨 Earth Controller ★4) ถูกหมอกสุญญากาศปลุกเนตรศิลาสาปทุกชีวิตให้กลายเป็นหิน!",
-      "battleMode": "3v3",
+      "description": "ศึกมินิบอสหน้าปากปล่องแม็กม่า (4v4)! คาโตเบลปัส (SS 🪨 Earth Controller ★4) ถูกหมอกสุญญากาศปลุกเนตรศิลาสาปทุกชีวิตให้กลายเป็นหิน!",
+      "battleMode": "4v4",
       "recommendedLevel": 99,
       "tutorialTopic": "มินิบอส 13-9: ปลดปล่อยคาโตเบลปัส (🪨 Earth Controller) & รับใบคราฟท์กำไล S!",
       "tutorialGuide": [
@@ -9440,6 +9633,19 @@
             "hpMult": 1.95,
             "defMult": 1.2
           }
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 67,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
         }
       ],
       "rewards": {
@@ -9473,8 +9679,8 @@
       "stageNumber": 10,
       "name": "ใจกลางปล่องแม็กม่า: เบฮีมอธ",
       "nameEn": "Heart of the Magma Caldera: Behemoth",
-      "description": "ศึกตัดสินบอสใหญ่บทที่ 13 (3v3 SQUAD)! เผชิญหน้ากับ \"เบฮีมอธ\" (SS 🪨 Earth Striker ★5) จ้าวอสูรปฐพีแห่งแผ่นดินไหวที่ถูกหมอกสุญญากาศกลืนกิน ณ ใจกลางปล่องแม็กม่าปะทุนิรันดร์!",
-      "battleMode": "3v3",
+      "description": "ศึกตัดสินบอสใหญ่บทที่ 13 (4v4 SQUAD)! เผชิญหน้ากับ \"เบฮีมอธ\" (SS 🪨 Earth Striker ★5) จ้าวอสูรปฐพีแห่งแผ่นดินไหวที่ถูกหมอกสุญญากาศกลืนกิน ณ ใจกลางปล่องแม็กม่าปะทุนิรันดร์!",
+      "battleMode": "4v4",
       "recommendedLevel": 100,
       "isBossStage": true,
       "tutorialTopic": "บอสใหญ่บทที่ 13 (3v3): สยบเบฮีมอธ & รับไข่ทองคำ + ใบคราฟท์ S!",
@@ -9531,6 +9737,19 @@
             "medical_aoe",
             "catalyst_l"
           ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 67,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
         }
       ],
       "rewards": {
@@ -9556,6 +9775,2800 @@
         "repeatClear": {
           "gold": 6300,
           "food": 4000
+        }
+      },
+      "nextStageId": "stage_14_1"
+    },
+    {
+      "id": "stage_14_1",
+      "chapter": 14,
+      "stageNumber": 1,
+      "name": "ประตูเหล็กโรงงานใต้พิภพ",
+      "nameEn": "Subterranean Foundry Gate",
+      "description": "ก้าวเข้าสู่โรงงานอุตสาหกรรมประหลาดใต้พิภพที่ยังเดินเครื่องทำงานอยู่เต็มกำลัง กองทัพจักรกล Void ท่ามกลางไอหมอกสีม่วงเข้าสกัดทันที!",
+      "battleMode": "4v4",
+      "recommendedLevel": 101,
+      "tutorialTopic": "บทที่ 14 (3v3): โรงงานอุตสาหกรรมใต้พิภพ — กองทัพจักรกล Void",
+      "tutorialGuide": [
+        "⚙️ ศัตรูบทที่ 14 มีเลเวล Lv.68–74 นำโดยหุ่นจักรกลเตาหลอม จักรกลใบเลื่อยหมอกม่วง และโดรนประจุอาร์คไฟฟ้า!",
+        "🔥 ศัตรูส่วนใหญ่ในโรงงานเป็นธาตุเหล็ก (แพ้ไฟ / น้ำ / สายฟ้า ×1.3) — จัดทีมธาตุไฟ น้ำ หรือสายฟ้าลงสนามจะได้เปรียบมาก!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงฟันเฟืองยักษ์หมุนดังกึกก้องท่ามกลางหมอกสีม่วงและไอน้ำ! ประตูเหล็กโรงงานเปิดออกพร้อมหุ่นจักรกลและโดรนประจุอาร์คที่พุ่งเข้าโจมตี!",
+        "victory": "ฝ่าประตูเหล็กเข้ามาได้แล้ว! สายพานลำเลียงพลังงานสีม่วงด้านในกำลังเดินเครื่องผลิตอาวุธให้ราชา Void อย่างไม่หยุดหย่อน!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 68,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_gear_ripper",
+          "level": 68,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 68,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_alchem_chemist",
+          "level": 68,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 12400,
+          "food": 7400,
+          "crystals": 560,
+          "warmth": 125,
+          "enhanceStones": 72,
+          "arcaneDust": 144
+        },
+        "repeatClear": {
+          "gold": 5100,
+          "food": 3250
+        }
+      },
+      "nextStageId": "stage_14_2"
+    },
+    {
+      "id": "stage_14_2",
+      "chapter": 14,
+      "stageNumber": 2,
+      "name": "สายพานลำเลียงพลังงานม่วง",
+      "nameEn": "Violet Energy Conveyor",
+      "description": "สายพานเหล็กกำลังลำเลียงผลึกพลังงานสีม่วงเข้าสู่โรงหลอม นักแปรธาตุไอพิษและโดรนประจุอาร์คดักซุ่มอยู่ตลอดแนวสายพาน!",
+      "battleMode": "4v4",
+      "recommendedLevel": 102,
+      "tutorialTopic": "รับมือแก๊สพิษหมู่ & โดรนดูดเกจ ATB",
+      "tutorialGuide": [
+        "☠️ นักแปรธาตุไอพิษปล่อยก๊าซพิษ 3 เทิร์นทั่วสนาม ขณะที่โดรนอาร์คคอยดูดเกจ — พกตัวล้างสถานะจะช่วยได้มาก!"
+      ],
+      "storyDialogue": {
+        "intro": "ท่อแก้วพลังงานสีม่วงสั่นไหวเหนือสายพาน นักแปรธาตุไอพิษพ่นควันพิษลงมาปิดล้อมทางเดิน!",
+        "victory": "ปิดระบบสายพานลำเลียงช่วงแรกสำเร็จ! โถงฟันเฟืองยักษ์ที่หมุนวนไม่หยุดปรากฏอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 68,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_alchem_chemist",
+          "level": 69,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 69,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_gear_ripper",
+          "level": 69,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 12800,
+          "food": 7650,
+          "crystals": 570,
+          "warmth": 127,
+          "enhanceStones": 74,
+          "arcaneDust": 148
+        },
+        "repeatClear": {
+          "gold": 5230,
+          "food": 3330
+        }
+      },
+      "nextStageId": "stage_14_3"
+    },
+    {
+      "id": "stage_14_3",
+      "chapter": 14,
+      "stageNumber": 3,
+      "name": "โถงฟันเฟืองยักษ์หมุนวน",
+      "nameEn": "Hall of Turning Gears",
+      "description": "ฟันเฟืองทองเหลืองขนาดเท่าตึกหมุนเสียงดังสนั่น กองกำลังเหล็กกล้าสามประสานบุกเฉือนแนวรบด้วยใบเลื่อยและคมออบซิเดียน!",
+      "battleMode": "4v4",
+      "recommendedLevel": 103,
+      "tutorialTopic": "ทลายทีมเหล็กกล้า 3 ตัวรวด (แพ้ไฟ / น้ำ / สายฟ้า)",
+      "tutorialGuide": [
+        "🔥 ศัตรูทั้ง 3 ตัวเป็นธาตุเหล็กทั้งหมด! จัดทีมไฟ น้ำ หรือสายฟ้าลงสนามจะทำดาเมจชนะทาง ×1.3 ทุกตัว!"
+      ],
+      "storyDialogue": {
+        "intro": "ประกายไฟกระเด็นจากซี่ฟันเฟืองขนาดยักษ์ จักรกลใบเลื่อยและอสูรออบซิเดียนพุ่งทะยานลงมาจากคานเหล็ก!",
+        "victory": "ข้ามโถงฟันเฟืองยักษ์มาได้แล้ว! แผนกหลอมเกราะและท่อไอน้ำกำลังเดือดพล่านอยู่ข้างหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "nexus_aegis_colossus",
+          "level": 69,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_gear_ripper",
+          "level": 69,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_obsidian_stalker",
+          "level": 69,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 69,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 13200,
+          "food": 7900,
+          "crystals": 585,
+          "warmth": 129,
+          "enhanceStones": 76,
+          "arcaneDust": 152
+        },
+        "repeatClear": {
+          "gold": 5360,
+          "food": 3410
+        }
+      },
+      "nextStageId": "stage_14_4"
+    },
+    {
+      "id": "stage_14_4",
+      "chapter": 14,
+      "stageNumber": 4,
+      "name": "แผนกหลอมเกราะและท่อไอน้ำ",
+      "nameEn": "Steam & Armor Smeltery",
+      "description": "เตาหลอมโลหะและท่อไอน้ำแรงดันสูงพ่นไอหมอกสีม่วงทั่วห้อง มังกรเถ้าถ่านและนักแปรธาตุไอพิษเฝ้าหน้าสายพานหลอมเกราะ!",
+      "battleMode": "4v4",
+      "recommendedLevel": 104,
+      "tutorialTopic": "รับมือเผาไหม้ + พิษหมู่ในแผนกหลอมเกราะ",
+      "tutorialGuide": [
+        "💧 นำฮีโร่ธาตุน้ำลงสนามจะชนะทางทั้งหุ่นจักรกลเตาหลอม (เหล็ก) และมังกรเถ้าถ่าน (ไฟ) พร้อมกัน!"
+      ],
+      "storyDialogue": {
+        "intro": "ไอน้ำร้อนปนหมอกม่วงพวยพุ่งออกจากวาล์วแรงดัน! กองกำลังแผนกหลอมเกราะกรูเข้ามาขวางทาง!",
+        "victory": "ฝ่าแผนกหลอมเกราะสำเร็จ! เสียงกระดองเหล็กกระแทกสายพานดังสนั่น... เต่าสแนปปิ้งเกราะหนามกำลังรออยู่!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 69,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 70,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_alchem_chemist",
+          "level": 70,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 70,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 13600,
+          "food": 8200,
+          "crystals": 600,
+          "warmth": 132,
+          "enhanceStones": 78,
+          "arcaneDust": 156,
+          "accessoryShards": {
+            "shard_accessory_s": 55
+          }
+        },
+        "repeatClear": {
+          "gold": 5500,
+          "food": 3500
+        }
+      },
+      "nextStageId": "stage_14_5"
+    },
+    {
+      "id": "stage_14_5",
+      "chapter": 14,
+      "stageNumber": 5,
+      "name": "มินิบอส: สายพานเกราะหนามเต่าสแนปปิ้ง",
+      "nameEn": "Mini-Boss: Snapping Turtle's Iron Line",
+      "description": "ศึกมินิบอสกลางบทที่ 14 (4v4)! เต่าสแนปปิ้งเกราะหนาม (S ⚙️ Metal Tank ★5) ถูกหมอกสุญญากาศเสริมเกราะหนามเหล็กกล้าเฝ้าป้อมสายพานกลางโรงงาน!",
+      "battleMode": "4v4",
+      "recommendedLevel": 105,
+      "tutorialTopic": "มินิบอส 14-5: สยบเต่าสแนปปิ้งเกราะหนาม (⚙️ Metal Tank) & รับใบคราฟท์สร้อย S!",
+      "tutorialGuide": [
+        "🐢 เต่าสแนปปิ้งเกราะหนาม (⚙️ Metal ★5) ลดดาเมจคริติคอล 25% + บล็อกแล้วกัดสวนกลับ 38% ATK และท่าไม้ตายสตัน/บัฟ DEF — ใช้ธาตุ ไฟ / น้ำ / สายฟ้า (ชนะทางเหล็ก ×1.3)!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณเต่าสแนปปิ้งเกราะหนาม ×20] และ [ใบคราฟท์สร้อย S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "ประตูนิรภัยเหล็กกล้าเลื่อนเปิดออกพร้อมไอน้ำสีม่วง! เต่าสแนปปิ้งเกราะหนามคำรามลั่น: \"กรามเหล็กแห่งโรงหลอมนี้จะบดขยี้ผู้บุกรุกทุกตัว!\"",
+        "victory": "เกราะหนามคลายหมอกม่วงลง! เต่าสแนปปิ้งเกราะหนามยอมเปิดทางผ่านป้อมสายพานสู่ห้องปฏิกรณ์เคมีชั้นใน!"
+      },
+      "enemies": [
+        {
+          "heroId": "snapping_turtle",
+          "level": 71,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_l",
+            "defense_l",
+            "defense_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.1,
+            "atkMult": 1.18,
+            "defMult": 1.24
+          }
+        },
+        {
+          "heroId": "void_gear_ripper",
+          "level": 70,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 70,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 70,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 14500,
+          "food": 8600,
+          "crystals": 700,
+          "warmth": 136,
+          "enhanceStones": 82,
+          "arcaneDust": 164,
+          "blueprints": {
+            "bp_necklace_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 70
+          },
+          "shards": {
+            "snapping_turtle": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 5700,
+          "food": 3620
+        }
+      },
+      "nextStageId": "stage_14_6"
+    },
+    {
+      "id": "stage_14_6",
+      "chapter": 14,
+      "stageNumber": 6,
+      "name": "ห้องปฏิกรณ์เคมีหมอกม่วง",
+      "nameEn": "Violet Alchemical Reactor",
+      "description": "ถังแก้วปฏิกรณ์ขนาดยักษ์เดือดปุดๆ ด้วยของเหลวสีม่วง นักแปรธาตุไอพิษและเพชฌฆาตเอกฐานมิติซุ่มโจมตีจากหลังถังเคมี!",
+      "battleMode": "4v4",
+      "recommendedLevel": 106,
+      "tutorialTopic": "รับมือพิษหมู่ & แอสซาซินพลังจิตเจาะแนวหลัง",
+      "tutorialGuide": [
+        "🔮 เพชฌฆาตเอกฐานมิติเจาะแนวหลังแรงมาก ควรจัดตัวแทงก์ยั่วยุและรีบเก็บแนวกลาง/หลังก่อนโดนพิษซ้อน!"
+      ],
+      "storyDialogue": {
+        "intro": "ฟองเคมีสีม่วงเดือดพล่านในถังแก้วสูงจรดเพดาน กองกำลังห้องปฏิกรณ์พุ่งเข้าสกัด!",
+        "victory": "ปิดวาล์วห้องปฏิกรณ์เคมีสำเร็จ! ลานประกอบหุ่นจักรกลสุญญากาศสว่างวาบด้วยประกายอาร์คอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 71,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_alchem_chemist",
+          "level": 71,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "singularity_assassin",
+          "level": 71,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 71,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 15000,
+          "food": 8900,
+          "crystals": 620,
+          "warmth": 138,
+          "enhanceStones": 84,
+          "arcaneDust": 168
+        },
+        "repeatClear": {
+          "gold": 5900,
+          "food": 3750
+        }
+      },
+      "nextStageId": "stage_14_7"
+    },
+    {
+      "id": "stage_14_7",
+      "chapter": 14,
+      "stageNumber": 7,
+      "name": "ลานประกอบหุ่นจักรกลสุญญากาศ",
+      "nameEn": "Void Automaton Assembly Bay",
+      "description": "แขนกลยักษ์กำลังประกอบหุ่นรบ Void อย่างไม่หยุดหย่อน ยักษ์ศิลา จักรกลใบเลื่อย และโดรนอาร์คเข้าโหมดป้องกันเต็มกำลัง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 107,
+      "tutorialTopic": "ฝ่าทีมเครื่องจักรกลเต็มรูปแบบ (เหล็ก + สายฟ้า)",
+      "tutorialGuide": [
+        "⚙️ รีบจัดการโดรนประจุอาร์คแถวหลังก่อน แล้วใช้ธาตุไฟ/น้ำทลายแนวหน้าและจักรกลใบเลื่อย!"
+      ],
+      "storyDialogue": {
+        "intro": "สัญญาณเตือนภัยโรงงานดังลั่น! แขนกลปล่อยหุ่นจักรกลชุดใหม่ลงสู่ลานประกอบ!",
+        "victory": "หยุดลานประกอบหุ่นจักรกลได้สำเร็จ! สะพานท่อพลังงานแกนกลางทอดยาวสู่เตาปฏิกรณ์สามเศียร!"
+      },
+      "enemies": [
+        {
+          "heroId": "nexus_aegis_colossus",
+          "level": 71,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_gear_ripper",
+          "level": 72,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 72,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 72,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 15600,
+          "food": 9250,
+          "crystals": 650,
+          "warmth": 140,
+          "enhanceStones": 87,
+          "arcaneDust": 174,
+          "accessoryShards": {
+            "shard_accessory_s": 65
+          }
+        },
+        "repeatClear": {
+          "gold": 6100,
+          "food": 3870
+        }
+      },
+      "nextStageId": "stage_14_8"
+    },
+    {
+      "id": "stage_14_8",
+      "chapter": 14,
+      "stageNumber": 8,
+      "name": "สะพานท่อพลังงานแกนกลาง",
+      "nameEn": "Core Conduit Catwalk",
+      "description": "สะพานเหล็กลอยฟ้าเหนือหุบเหวหมอกม่วงที่มีท่อพลังงานขนาดยักษ์พาดผ่าน กององครักษ์ชั้นยอดเฝ้าหน้าเตาปฏิกรณ์ของไคเมรา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 108,
+      "tutorialTopic": "ด่านวัดพลังก่อนพบไคเมรา — ต้านเผาไหม้และแก๊สพิษ",
+      "tutorialGuide": [
+        "🔥 ระวังดาเมจต่อเนื่องจากทั้งไฟเผาไหม้และแก๊สพิษ — พกสกิลฮีลหมู่และล้างสถานะให้พร้อม!"
+      ],
+      "storyDialogue": {
+        "intro": "สะพานเหล็กสั่นสะเทือนจากแรงดันท่อพลังงาน กองกำลังป้องกันชั้นในบุกเข้าปิดหัวสะพาน!",
+        "victory": "ข้ามสะพานท่อพลังงานมาได้แล้ว! เสียงคำรามสามเสียงพร้อมเปลวไฟสีส้ม-ม่วงดังก้องจากเตาปฏิกรณ์เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 72,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 72,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_alchem_chemist",
+          "level": 72,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 72,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 16200,
+          "food": 9600,
+          "crystals": 680,
+          "warmth": 142,
+          "enhanceStones": 90,
+          "arcaneDust": 180,
+          "accessoryShards": {
+            "shard_accessory_s": 75
+          }
+        },
+        "repeatClear": {
+          "gold": 6300,
+          "food": 4000
+        }
+      },
+      "nextStageId": "stage_14_9"
+    },
+    {
+      "id": "stage_14_9",
+      "chapter": 14,
+      "stageNumber": 9,
+      "name": "มินิบอส: เตาปฏิกรณ์สามเศียรไคเมรา",
+      "nameEn": "Sub-Boss: Chimera's Tri-Furnace",
+      "description": "ศึกมินิบอสหน้าห้องควบคุมหลัก (4v4)! ไคเมรา (SS 🔥 Fire Controller ★4) อสูรสามเศียรที่ถูกเสริมพลังจากเตาปฏิกรณ์เคมีและนักแปรธาตุไอพิษ!",
+      "battleMode": "4v4",
+      "recommendedLevel": 109,
+      "tutorialTopic": "มินิบอส 14-9: สยบไคเมรา (🔥 Fire Controller) & รับใบคราฟท์กำไล S!",
+      "tutorialGuide": [
+        "🦁 ไคเมรา (SS Fire ★4) ตีศัตรูที่ติดเผาไหม้หรือดีบัฟแรงขึ้น +20% พร้อมลด ATK 15% — รีบจัดการนักแปรธาตุไอพิษแถวหลังก่อน แล้วใช้ธาตุ น้ำ / สายฟ้า / ดิน (ชนะทางไฟ ×1.3)!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณไคเมรา ×15] และ [ใบคราฟท์กำไล S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "ประตูเตาปฏิกรณ์สามช่องระเบิดออกพร้อมเปลวเพลิงสีม่วง! ไคเมราคำรามก้องด้วยทั้งสามเศียร: \"เปลวเพลิงแห่งโรงงานนี้จะหลอมละลายพวกเจ้าให้สิ้นซาก!\"",
+        "victory": "ไฟคำสาปบนร่างไคเมราดับลง! มันถอยหลีกทางให้พร้อมคำเตือน: \"บนหอควบคุมเบื้องบน พญาไอบิส ธอธ กำลังถูกหมอกสุญญากาศบังคับให้เดินเครื่องจักรทั้งหมด... จงรีบปลดปล่อยท่านเถิด!\""
+      },
+      "enemies": [
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 72,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "chimera",
+          "level": 73,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "fire_l",
+            "fire_m1",
+            "trick_l",
+            "trick_m2"
+          ],
+          "statModifiers": {
+            "hpMult": 2.05,
+            "atkMult": 1.18,
+            "defMult": 1.18
+          }
+        },
+        {
+          "heroId": "void_alchem_chemist",
+          "level": 72,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 72,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 17000,
+          "food": 10000,
+          "crystals": 760,
+          "warmth": 145,
+          "enhanceStones": 94,
+          "arcaneDust": 188,
+          "blueprints": {
+            "bp_bracelet_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 85
+          },
+          "shards": {
+            "chimera": 15
+          }
+        },
+        "repeatClear": {
+          "gold": 6550,
+          "food": 4150
+        }
+      },
+      "nextStageId": "stage_14_10"
+    },
+    {
+      "id": "stage_14_10",
+      "chapter": 14,
+      "stageNumber": 10,
+      "name": "ห้องควบคุมตราชั่งจักรกล: พญาไอบิส ธอธ",
+      "nameEn": "Control Spire of Scales: Thoth Ibis",
+      "description": "ศึกตัดสินบอสใหญ่บทที่ 14 (4v4 SQUAD)! เผชิญหน้ากับ \"พญาไอบิส ธอธ\" (SS ⚙️ Metal Supporter ★5) จอมสถาปนิกแห่งตราชั่งโลหะผู้คุมโรงงานใต้พิภพ พร้อมหุ่นจักรกลเตาหลอมและจักรกลใบเลื่อย!",
+      "battleMode": "4v4",
+      "recommendedLevel": 110,
+      "isBossStage": true,
+      "tutorialTopic": "บอสใหญ่บทที่ 14 (3v3): ปลดปล่อยพญาไอบิส ธอธ & รับไข่ทองคำ + ใบคราฟท์ S!",
+      "tutorialGuide": [
+        "⚖️ พญาไอบิส ธอธ (SS Metal ★5) ภูมิคุ้มกันใบ้/คำสาป 100% + ต้นเทิร์นล้างดีบัฟ & กางโล่ทั้งทีม และท่าไม้ตาย [ตราชั่งสมดุลโลหะศักดิ์สิทธิ์] ฮีลหมู่ 24% + โล่ 22% + DEF +20%!",
+        "🔥 ศัตรูทั้ง 3 ตัวเป็นธาตุเหล็กทั้งหมด — จัดทีมธาตุ ไฟ / น้ำ / สายฟ้า (ชนะทางเหล็ก ×1.3) และรีบปิดฉากจักรกลใบเลื่อยหรือเจาะแนวหลังสยบพญาไอบิส ธอธ!",
+        "🏆 รางวัลผ่านครั้งแรก: 🥚 ไข่ทองคำ ×1 + 📜 ใบคราฟท์แหวน S ×1 + 💎 1,080 Crystals + ⚖️ เศษพญาไอบิส ธอธ ×20!"
+      ],
+      "storyDialogue": {
+        "intro": "ตราชั่งโลหะยักษ์กลางห้องควบคุมเปล่งแสงสีม่วง-ทอง! พญาไอบิส ธอธ สยายปีกโลหะท่ามกลางหมอกสุญญากาศ: \"สมการแห่งความว่างเปล่าคำนวณไว้แล้ว... จงพิสูจน์ว่าสมดุลของพวกเจ้าเหนือกว่าจักรกลเหล่านี้!\"",
+        "victory": "หมอกสีม่วงที่ครอบงำหอควบคุมสลายกลายเป็นแสงสีเงินทองอันบริสุทธิ์! สายการผลิตอาวุธของราชา Void หยุดชะงักลง ขณะที่ประตูมิติใหม่เปิดขึ้นเหนือโรงงานใต้พิภพ!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 73,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_gear_ripper",
+          "level": 73,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "martial_l",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 1.35,
+            "atkMult": 1.25
+          }
+        },
+        {
+          "heroId": "thoth_ibis",
+          "level": 74,
+          "stars": 5,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "medical_l",
+            "medical_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 3.15,
+            "atkMult": 1.55,
+            "defMult": 1.62
+          }
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 74,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 18800,
+          "food": 11200,
+          "crystals": 1080,
+          "warmth": 160,
+          "egg": "gold",
+          "eggCount": 1,
+          "enhanceStones": 100,
+          "arcaneDust": 200,
+          "blueprints": {
+            "bp_ring_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 105
+          },
+          "shards": {
+            "thoth_ibis": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 7000,
+          "food": 4450
+        }
+      },
+      "nextStageId": "stage_15_1"
+    },
+    {
+      "id": "stage_15_1",
+      "chapter": 15,
+      "stageNumber": 1,
+      "name": "ลานหม้อแปลงไฟฟ้าแรงสูง",
+      "nameEn": "High-Voltage Transformer Yard",
+      "description": "ก้าวเข้าสู่ลานโรงไฟฟ้าขนาดมหึมาที่ประกายไฟฟ้าแรงสูงแลบแปลบปลาบท่ามกลางไอหมอกสีม่วง โกเลมขดลวดเทสลาและสุนัขล่าประจุไฟฟ้าพุ่งเข้าสกัด!",
+      "battleMode": "4v4",
+      "recommendedLevel": 111,
+      "tutorialTopic": "บทที่ 15 (3v3): โรงไฟฟ้าพายุอัสนี — กองทัพไฟฟ้าแรงสูง & กังหันลม",
+      "tutorialGuide": [
+        "⚡ ศัตรูบทที่ 15 มีเลเวล Lv.74–80 นำโดยโกเลมขดลวดเทสลา ไวเวิร์นกังหันวายุ สุนัขล่าประจุไฟฟ้า และผู้คุมไดนาโม!",
+        "🪨 ศัตรูส่วนใหญ่เป็นธาตุสายฟ้า (แพ้ดิน / พืช / ลม ×1.3) และธาตุลม — นำฮีโร่ธาตุดิน พืช หรือไฟลงสนามจะได้เปรียบมาก!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงไฟฟ้าแรงสูงครางกระหึ่มทั่วลานหม้อแปลงยักษ์! ประกายสายฟ้าสีฟ้า-ม่วงพุ่งผ่านหมอกหนาขณะที่กองกำลังโรงไฟฟ้าเข้าประจำตำแหน่ง!",
+        "victory": "ฝ่าลานหม้อแปลงไฟฟ้ามาได้แล้ว! ทุ่งกังหันลมยักษ์ที่หมุนฝ่าหมอกสีม่วงแผ่กว้างอยู่สุดลูกหูลูกตา!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 74,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_volt_hound",
+          "level": 74,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_dynamo_conduit",
+          "level": 74,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "wind_m2",
+            "wind_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_turbine_wyvern",
+          "level": 74,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 14000,
+          "food": 8400,
+          "crystals": 600,
+          "warmth": 135,
+          "enhanceStones": 80,
+          "arcaneDust": 160
+        },
+        "repeatClear": {
+          "gold": 5700,
+          "food": 3650
+        }
+      },
+      "nextStageId": "stage_15_2"
+    },
+    {
+      "id": "stage_15_2",
+      "chapter": 15,
+      "stageNumber": 2,
+      "name": "ทุ่งกังหันลมหมอกม่วง",
+      "nameEn": "Violet Wind-Turbine Field",
+      "description": "ใบพัดกังหันลมขนาดมหึมาหมุนปั่นกระแสไฟฟ้าท่ามกลางหมอกม่วง ไวเวิร์นกังหันวายุและโดรนประจุอาร์คโฉบลงมาจู่โจม!",
+      "battleMode": "4v4",
+      "recommendedLevel": 112,
+      "tutorialTopic": "รับมือพายุใบพัดเลือดไหล & โดรนดูดเกจ ATB",
+      "tutorialGuide": [
+        "🌪️ ไวเวิร์นกังหันวายุทำดาเมจหมู่พร้อมเลือดไหล ขณะที่โดรนประจุอาร์คคอยสตันและดูดเกจ — รีบตัดแถวหลังก่อน!"
+      ],
+      "storyDialogue": {
+        "intro": "กระแสลมกรรโชกแรงพัดหมอกสีม่วงหมุนวนรอบเสากังหันยักษ์ ไวเวิร์นกังหันวายุคำรามโฉบลงมาจากท้องฟ้า!",
+        "victory": "ข้ามทุ่งกังหันลมมาได้สำเร็จ! ทางเดินสายเคเบิลแรงดันสูงทอดยาวสู่สถานีเก็บประจุ!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 74,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_turbine_wyvern",
+          "level": 75,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 75,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_volt_hound",
+          "level": 75,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 14450,
+          "food": 8650,
+          "crystals": 610,
+          "warmth": 137,
+          "enhanceStones": 82,
+          "arcaneDust": 164
+        },
+        "repeatClear": {
+          "gold": 5850,
+          "food": 3740
+        }
+      },
+      "nextStageId": "stage_15_3"
+    },
+    {
+      "id": "stage_15_3",
+      "chapter": 15,
+      "stageNumber": 3,
+      "name": "ทางเดินสายเคเบิลแรงดันสูง",
+      "nameEn": "High-Tension Cable Walkway",
+      "description": "สะพานสายเคเบิลขนาดเท่าลำตัวที่ส่งไฟฟ้าแรงสูงข้ามหุบเขา สุนัขล่าประจุไฟฟ้าและผู้นำสารพายุดักซุ่มโจมตีด้วยความเร็วแสง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 113,
+      "tutorialTopic": "รับมือทีมสปีดสายฟ้า (ช็อตสตัน + ดูดเกจ)",
+      "tutorialGuide": [
+        "⚡ ศัตรูแถวกลางและหลังเร็วมาก — พกฮีโร่ที่ต้านสตันหรือตัวล้างสถานะจะช่วยรักษาจังหวะทีมได้ดี!"
+      ],
+      "storyDialogue": {
+        "intro": "ประกายไฟฟ้าแล่นผ่านสายเคเบิลใต้เท้า เงาร่างสุนัขล่าประจุไฟฟ้าพุ่งแหวกหมอกม่วงเข้ามา!",
+        "victory": "ผ่านทางเดินสายเคเบิลมาได้แล้ว! แทงก์เก็บประจุขนาดยักษ์กำลังสั่นสะเทือนอยู่ข้างหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 75,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_volt_hound",
+          "level": 75,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 75,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_tesla_golem",
+          "level": 75,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 14900,
+          "food": 8920,
+          "crystals": 625,
+          "warmth": 139,
+          "enhanceStones": 84,
+          "arcaneDust": 168
+        },
+        "repeatClear": {
+          "gold": 6000,
+          "food": 3830
+        }
+      },
+      "nextStageId": "stage_15_4"
+    },
+    {
+      "id": "stage_15_4",
+      "chapter": 15,
+      "stageNumber": 4,
+      "name": "สถานีเก็บประจุพายุอัสนี",
+      "nameEn": "Storm Capacitor Bank",
+      "description": "หม้อเก็บประจุไฟฟ้าขนาดยักษ์เรียงรายสุดลูกหูลูกตา กองทัพโกเลมเทสลา ไวเวิร์นกังหัน และผู้คุมไดนาโมเฝ้าประตูสู่หอกังหันสายฟ้า!",
+      "battleMode": "4v4",
+      "recommendedLevel": 114,
+      "tutorialTopic": "ทลายทีมสายฟ้า-ลมสมดุลก่อนพบมินิบอสอินทรี",
+      "tutorialGuide": [
+        "🪨 รีบจัดการผู้คุมไดนาโมแถวหลังก่อนเพื่อตัดการฮีล แล้วใช้ธาตุดินหรือพืชเก็บโกเลมเทสลา!"
+      ],
+      "storyDialogue": {
+        "intro": "ประจุไฟฟ้าสีม่วงเข้มพุ่งขึ้นสู่ท้องฟ้าจากสถานีเก็บประจุ กองกำลังป้องกันกรูเข้ามาสกัด!",
+        "victory": "สถานีเก็บประจุหยุดทำงานแล้ว! เสียงร้องแหลมก้องเวหาของอินทรีสายฟ้าดังมาจากยอดหอกังหัน!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 75,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_turbine_wyvern",
+          "level": 76,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_dynamo_conduit",
+          "level": 76,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "wind_m2",
+            "wind_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_volt_hound",
+          "level": 76,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 15400,
+          "food": 9200,
+          "crystals": 640,
+          "warmth": 142,
+          "enhanceStones": 86,
+          "arcaneDust": 172,
+          "accessoryShards": {
+            "shard_accessory_s": 60
+          }
+        },
+        "repeatClear": {
+          "gold": 6150,
+          "food": 3920
+        }
+      },
+      "nextStageId": "stage_15_5"
+    },
+    {
+      "id": "stage_15_5",
+      "chapter": 15,
+      "stageNumber": 5,
+      "name": "มินิบอส: หอกังหันสายฟ้าอินทรีเวหา",
+      "nameEn": "Mini-Boss: Eagle's Lightning Spire",
+      "description": "ศึกมินิบอสกลางบทที่ 15 (4v4)! อินทรีสายฟ้า (S ⚡ Lightning Assassin ★5) ถูกหมอกสุญญากาศบังคับให้ปั่นกระแสไฟฟ้าบนหอกังหันหลักและโฉบโจมตีผู้บุกรุก!",
+      "battleMode": "4v4",
+      "recommendedLevel": 115,
+      "tutorialTopic": "มินิบอส 15-5: ปลดปล่อยอินทรี (⚡ Lightning Assassin) & รับใบคราฟท์สร้อย S!",
+      "tutorialGuide": [
+        "🦅 อินทรี (⚡ Lightning ★5) ไม่ติดตาบอดและตีเป้าหมายที่มี SPD ต่ำกว่าแรงขึ้น +30% พร้อมสตัน — ใช้ธาตุ ดิน / พืช / ลม (ชนะทางสายฟ้า ×1.3) และรีบตัดผู้คุมไดนาโมแถวหลัง!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณอินทรี ×20] และ [ใบคราฟท์สร้อย S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "สายฟ้าสีทองอมม่วงฟาดลงยอดหอกังหัน! อินทรีเวหาสยายปีกโฉบลงมาด้วยความเร็วสูง: \"สายลมและอัสนีแห่งสถานีนี้จะฉีกกระชากพวกเจ้าให้สิ้นซาก!\"",
+        "victory": "ปลอกคอสูบพลังงานแตกสลาย! อินทรีโผบินขึ้นฟ้าอย่างเป็นอิสระและกู่ร้องบอกทางไปยังห้องกักขังสัตว์สายฟ้าด้านใน!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 76,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "eagle",
+          "level": 77,
+          "stars": 5,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_m1",
+            "martial_l",
+            "martial_s"
+          ],
+          "statModifiers": {
+            "hpMult": 2.15,
+            "atkMult": 1.2,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "void_dynamo_conduit",
+          "level": 76,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "wind_m2",
+            "wind_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_turbine_wyvern",
+          "level": 76,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 16400,
+          "food": 9800,
+          "crystals": 740,
+          "warmth": 146,
+          "enhanceStones": 90,
+          "arcaneDust": 180,
+          "blueprints": {
+            "bp_necklace_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 78
+          },
+          "shards": {
+            "eagle": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 6400,
+          "food": 4050
+        }
+      },
+      "nextStageId": "stage_15_6"
+    },
+    {
+      "id": "stage_15_6",
+      "chapter": 15,
+      "stageNumber": 6,
+      "name": "อุโมงค์ลมกังหันสุญญากาศ",
+      "nameEn": "Void Wind-Tunnel Conduit",
+      "description": "อุโมงค์ลมแรงดันสูงที่เร่งกระแสลมปั่นไดนาโมขนาดยักษ์ ไวเวิร์นกังหันและเพชฌฆาตเอกฐานมิติบุกขนาบทั้งหน้าและหลัง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 116,
+      "tutorialTopic": "ฝ่าพายุใบพัด & แอสซาซินพลังจิตในอุโมงค์ลม",
+      "tutorialGuide": [
+        "🌪️ รีบเก็บเพชฌฆาตเอกฐานมิติแถวหลังก่อนโดนเจาะตัวซัพพอร์ต!"
+      ],
+      "storyDialogue": {
+        "intro": "แรงดูดจากอุโมงค์ลมกังหันพัดหมอกสีม่วงโหมกระหน่ำ กองกำลังเฝ้าอุโมงค์พุ่งเข้าสกัด!",
+        "victory": "ผ่านอุโมงค์ลมมาได้แล้ว! ห้องกักขังสูบพลังงานสายฟ้าสว่างจ้าด้วยประกายไฟฟ้าอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 77,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_turbine_wyvern",
+          "level": 77,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "singularity_assassin",
+          "level": 77,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_volt_hound",
+          "level": 77,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 17000,
+          "food": 10100,
+          "crystals": 660,
+          "warmth": 148,
+          "enhanceStones": 92,
+          "arcaneDust": 184
+        },
+        "repeatClear": {
+          "gold": 6600,
+          "food": 4200
+        }
+      },
+      "nextStageId": "stage_15_7"
+    },
+    {
+      "id": "stage_15_7",
+      "chapter": 15,
+      "stageNumber": 7,
+      "name": "ห้องกักขังสูบพลังงานสายฟ้า",
+      "nameEn": "Lightning Extraction Chamber",
+      "description": "ห้องกระจกแรงดันสูงที่ใช้สูบพลังงานจากสัตว์สายพันธุ์ธาตุสายฟ้าเพื่อจ่ายไฟให้ทั้งโรงงาน หุ่นจักรกล สุนัขประจุไฟฟ้า และโดรนอาร์คคุมเข้มทุกจุด!",
+      "battleMode": "4v4",
+      "recommendedLevel": 117,
+      "tutorialTopic": "ตัดระบบสูบไฟฟ้า — ต้านสตันและดูดเกจ",
+      "tutorialGuide": [
+        "⚡ ทีมศัตรูเน้นสตันและตัดเกจ ATB — ใช้ตัวล้างสถานะและฮีโร่ธาตุดิน/ไฟ/น้ำรับมือได้ดี!"
+      ],
+      "storyDialogue": {
+        "intro": "ท่อแก้วสูบกระแสไฟฟ้าสีเหลือง-ม่วงสว่างวาบไปทั่วห้อง กององครักษ์ระบบกักขังเปิดฉากโจมตีทันที!",
+        "victory": "ทำลายระบบสูบพลังงานห้องกักขังสำเร็จ! สะพานขดลวดเทสลามหาประลัยทอดตรงสู่เตาปฏิกรณ์สายฟ้าแลบ!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 77,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_m2",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_volt_hound",
+          "level": 78,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 78,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_tesla_golem",
+          "level": 78,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 17700,
+          "food": 10550,
+          "crystals": 690,
+          "warmth": 150,
+          "enhanceStones": 95,
+          "arcaneDust": 190,
+          "accessoryShards": {
+            "shard_accessory_s": 72
+          }
+        },
+        "repeatClear": {
+          "gold": 6820,
+          "food": 4350
+        }
+      },
+      "nextStageId": "stage_15_8"
+    },
+    {
+      "id": "stage_15_8",
+      "chapter": 15,
+      "stageNumber": 8,
+      "name": "สะพานขดลวดเทสลามหาประลัย",
+      "nameEn": "Grand Tesla Coil Bridge",
+      "description": "สะพานเหล็กขนาดมหึมาที่ขนาบข้างด้วยเสาขดลวดเทสลาสูงเสียดฟ้า ประกายสายฟ้าฟาดเชื่อมหากันไม่หยุดหย่อน!",
+      "battleMode": "4v4",
+      "recommendedLevel": 118,
+      "tutorialTopic": "ด่านวัดพลังก่อนพบไรจู — คุมจังหวะและกันสตันหมู่",
+      "tutorialGuide": [
+        "⚡ ผู้นำสารพายุสุญญากาศและไวเวิร์นกังหันสร้างดาเมจหมู่หนักมาก — เตรียมสกิลกางโล่และฮีลหมู่ให้พร้อม!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงสายฟ้าฟาดดังสนั่นสองข้างสะพานขดลวดเทสลา กองกำลังชั้นยอดของโรงไฟฟ้าเข้าปิดล้อม!",
+        "victory": "ข้ามสะพานขดลวดเทสลามาได้แล้ว! แสงสายฟ้าแลบวาบด้วยความเร็วเหนือสายตา... ไรจูกำลังรออยู่ที่เตาปฏิกรณ์!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 78,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_turbine_wyvern",
+          "level": 78,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 78,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_volt_hound",
+          "level": 78,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 18400,
+          "food": 11000,
+          "crystals": 720,
+          "warmth": 152,
+          "enhanceStones": 98,
+          "arcaneDust": 196,
+          "accessoryShards": {
+            "shard_accessory_s": 82
+          }
+        },
+        "repeatClear": {
+          "gold": 7050,
+          "food": 4500
+        }
+      },
+      "nextStageId": "stage_15_9"
+    },
+    {
+      "id": "stage_15_9",
+      "chapter": 15,
+      "stageNumber": 9,
+      "name": "มินิบอส: เตาปฏิกรณ์สายฟ้าแลบไรจู",
+      "nameEn": "Sub-Boss: Raiju's Flash Reactor",
+      "description": "ศึกมินิบอสหน้าแกนเครื่องกำเนิดไฟฟ้า (4v4)! ไรจู (SS ⚡ Lightning Assassin ★4) อสูรสายฟ้าแลบที่ถูกหมอกสุญญากาศเร่งความเร็วจนคลุ้มคลั่ง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 119,
+      "tutorialTopic": "มินิบอส 15-9: ปลดปล่อยไรจู (⚡ Lightning Assassin) & รับใบคราฟท์กำไล S!",
+      "tutorialGuide": [
+        "⚡ ไรจู (SS Lightning ★4) กัน Stun/Slow 100% + ตีเป้าหมาย SPD ต่ำกว่าแรงขึ้น +25% และท่าไม้ตาย [อสุนีบาตเขี้ยวแสงผ่าจุดตาย] ×4.3 สตัน & ดูดเกจ 25 — ใช้ธาตุ ดิน / พืช / ลม (ชนะทางสายฟ้า ×1.3)!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณไรจู ×15] และ [ใบคราฟท์กำไล S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "ประกายแสงสายฟ้าแลบวาบไปทั่วเตาปฏิกรณ์! ไรจูคำรามก้องด้วยดวงตาสีม่วงจ้า: \"ความเร็วของอัสนีบาตจะผ่าพวกเจ้าก่อนจะทันได้กะพริบตา!\"",
+        "victory": "ประจุหมอกม่วงบนร่างไรจูสลายลง! มันพยักหน้าอย่างสงบและเตือนด้วยเสียงทุ้ม: \"ในโดมแกนกลางเบื้องหน้า พญาขุยกำลังถูกใช้เป็นแหล่งจ่ายไฟหลักให้โรงงานทั้งหมด... ระวังเสียงกลองอัสนีที่ทำให้ทั้งทีมติดอัมพาตด้วย!\""
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 78,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "raiju",
+          "level": 79,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_m1",
+            "martial_l",
+            "trick_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.15,
+            "atkMult": 1.2,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 78,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_turbine_wyvern",
+          "level": 78,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 19200,
+          "food": 11400,
+          "crystals": 800,
+          "warmth": 155,
+          "enhanceStones": 102,
+          "arcaneDust": 204,
+          "blueprints": {
+            "bp_bracelet_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 92
+          },
+          "shards": {
+            "raiju": 15
+          }
+        },
+        "repeatClear": {
+          "gold": 7350,
+          "food": 4650
+        }
+      },
+      "nextStageId": "stage_15_10"
+    },
+    {
+      "id": "stage_15_10",
+      "chapter": 15,
+      "stageNumber": 10,
+      "name": "แกนเครื่องกำเนิดอัสนี: พญาขุย",
+      "nameEn": "Thunder Generator Core: Kui",
+      "description": "ศึกตัดสินบอสใหญ่บทที่ 15 (4v4 SQUAD)! เผชิญหน้ากับ \"พญาขุย\" (SS ⚡ Lightning Controller ★5) เทพอสูรกลองอัสนีที่ถูกหมอกสุญญากาศสูบพลังไฟฟ้าเพื่อควบคุมโรงไฟฟ้าทั้งหมด!",
+      "battleMode": "4v4",
+      "recommendedLevel": 120,
+      "isBossStage": true,
+      "tutorialTopic": "บอสใหญ่บทที่ 15 (3v3): ปลดปล่อยพญาขุย & รับไข่ทองคำ + ใบคราฟท์ S!",
+      "tutorialGuide": [
+        "⛈️ พญาขุย (SS Lightning ★5) กัน Stun & Paralysis 100% + ต้นเทิร์นส่งคลื่นเสียงอัมพาต 2 เทิร์น & ตัดเกจ -8 และท่าไม้ตาย [มหาเสียงกลองอสูรอัสนีบาตสะกดทัพ] โจมตีทั้งสนาม!",
+        "🪨 พกตัวล้างสถานะ (เช่น พญาไอบิส ธอธ / ไซเรน) รีบตัด ผู้คุมไดนาโม แถวหลังก่อน แล้วใช้ทีมธาตุ ดิน / พืช / ลม (ชนะทางสายฟ้า ×1.3) โค่นพญาขุย!",
+        "🏆 รางวัลผ่านครั้งแรก: 🥚 ไข่ทองคำ ×1 + 📜 ใบคราฟท์แหวน S ×1 + 💎 1,150 Crystals + ⛈️ เศษพญาขุย ×20!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงกลองอัสนีบาตดังกึกก้องสะท้านทั้งโรงไฟฟ้า! พญาขุยยืนตระหง่านกลางแกนเครื่องกำเนิดไฟฟ้าท่ามกลางพายุสายฟ้าและหมอกม่วง: \"จงฟังเสียงคำรามแห่งพายุอัสนีที่ไม่มีวันดับสูญ!\"",
+        "victory": "กลองอัสนีเปล่งแสงสีทองฟ้าบริสุทธิ์ ชำระล้างหมอกสีม่วงออกจากโรงไฟฟ้าทั้งหมด! กังหันลมยักษ์สงบลงพร้อมเหล่าสัตว์ธาตุสายฟ้าที่ได้รับการปลดปล่อย!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 79,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "kui",
+          "level": 80,
+          "stars": 5,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "lightning_aoe",
+            "lightning_l",
+            "lightning_m1",
+            "trick_l"
+          ],
+          "statModifiers": {
+            "hpMult": 3.25,
+            "atkMult": 1.65,
+            "defMult": 1.6
+          }
+        },
+        {
+          "heroId": "void_dynamo_conduit",
+          "level": 79,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "wind_m2",
+            "wind_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_turbine_wyvern",
+          "level": 79,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 21200,
+          "food": 12600,
+          "crystals": 1150,
+          "warmth": 170,
+          "egg": "gold",
+          "eggCount": 1,
+          "enhanceStones": 110,
+          "arcaneDust": 220,
+          "blueprints": {
+            "bp_ring_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 115
+          },
+          "shards": {
+            "kui": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 7850,
+          "food": 5000
+        }
+      },
+      "nextStageId": "stage_16_1"
+    },
+    {
+      "id": "stage_16_1",
+      "chapter": 16,
+      "stageNumber": 1,
+      "name": "ประตูกักกันเชื้อกลางหุบเขา",
+      "nameEn": "Valley Bio-Quarantine Gate",
+      "description": "ก้าวเข้าสู่ศูนย์ทดลองเพาะเชื้อดัดแปลงพันธุกรรมเถื่อนใจกลางหุบเขามืดมิดที่เต็มไปด้วยเครื่องมือแพทย์ทันสมัยและไอหมอกสีม่วง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 121,
+      "tutorialTopic": "บทที่ 16 (3v3): ห้องทดลองเพาะเชื้อแห่งความมืดมิด — อสูรดัดแปลงพันธุกรรม",
+      "tutorialGuide": [
+        "🧬 ศัตรูบทที่ 16 มีเลเวล Lv.80–86 นำโดยอสูรทดลองชีวภาพหมายเลข X ศัลยแพทย์เพาะเชื้อ และนักวิจัยตัดต่อพันธุกรรม!",
+        "☀️ ศัตรูส่วนใหญ่เป็นธาตุมืด (แพ้แสง/สายฟ้า/ลม ×1.3) และธาตุพิษ (แพ้ดิน/พลังจิต/เหล็ก ×1.3) — พกตัวล้างสถานะติดทีมไว้เสมอ!"
+      ],
+      "storyDialogue": {
+        "intro": "ไฟฉุกเฉินสีม่วงกะพริบหน้าประตูกักกันเชื้อเหล็กกล้า เสียงเครื่องตรวจชีพจรดังระงมท่ามกลางหมอกหนาขณะที่อสูรทดลองบุกออกมา!",
+        "victory": "ผ่านประตูกักกันเชื้อเข้ามาได้แล้ว! โถงแคปซูลเพาะเลี้ยงเรืองแสงสีเขียว-ม่วงเรียงรายสุดลูกหูลูกตา!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 80,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 80,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_gene_splicer",
+          "level": 80,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_mutant_swarm",
+          "level": 80,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 15800,
+          "food": 9500,
+          "crystals": 640,
+          "warmth": 145,
+          "enhanceStones": 88,
+          "arcaneDust": 176
+        },
+        "repeatClear": {
+          "gold": 6400,
+          "food": 4100
+        }
+      },
+      "nextStageId": "stage_16_2"
+    },
+    {
+      "id": "stage_16_2",
+      "chapter": 16,
+      "stageNumber": 2,
+      "name": "โถงแคปซูลเพาะเลี้ยงหมอกม่วง",
+      "nameEn": "Violet Incubation Hall",
+      "description": "หลอดแก้วเพาะเลี้ยงชีวภาพนับร้อยใบแตกร้าวปล่อยอสูรแมลงกลายพันธุ์และนักแปรธาตุไอพิษเข้าปิดล้อม!",
+      "battleMode": "4v4",
+      "recommendedLevel": 122,
+      "tutorialTopic": "รับมือกรดชีวภาพเจาะเกราะ & แก๊สพิษหมู่ซ้อนทับ",
+      "tutorialGuide": [
+        "☠️ อสูรแมลงกลายพันธุ์และนักแปรธาตุไอพิษสาดพิษและลดเกราะทั้งสนาม — ใช้ธาตุดิน พลังจิต หรือเหล็กข่มทางพิษ ×1.3!"
+      ],
+      "storyDialogue": {
+        "intro": "กระจกแคปซูลเพาะเลี้ยงระเบิดออกพร้อมของเหลวสีเขียว-ม่วง! อสูรแมลงกลายพันธุ์กรูเข้าจู่โจม!",
+        "victory": "เคลียร์โถงแคปซูลเพาะเลี้ยงสำเร็จ! ห้องผ่าตัดดัดแปลงพันธุกรรมสว่างจ้าด้วยไฟเลเซอร์อยู่ข้างหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 80,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_mutant_swarm",
+          "level": 81,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_alchem_chemist",
+          "level": 81,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 81,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 16250,
+          "food": 9750,
+          "crystals": 650,
+          "warmth": 147,
+          "enhanceStones": 90,
+          "arcaneDust": 180
+        },
+        "repeatClear": {
+          "gold": 6550,
+          "food": 4200
+        }
+      },
+      "nextStageId": "stage_16_3"
+    },
+    {
+      "id": "stage_16_3",
+      "chapter": 16,
+      "stageNumber": 3,
+      "name": "ห้องผ่าตัดดัดแปลงพันธุกรรม",
+      "nameEn": "Genetic Surgery Theater",
+      "description": "ห้องผ่าตัดขนาดใหญ่ที่แขนกลแพทย์และจอมอนิเตอร์ยังทำงานอยู่ ศัลยแพทย์เพาะเชื้อและนักวิจัยตัดต่อพันธุกรรมเข้าจู่โจม!",
+      "battleMode": "4v4",
+      "recommendedLevel": 123,
+      "tutorialTopic": "รับมือศัลยแพทย์เจาะแนวหลัง & สแกนดูดเกจ ATB",
+      "tutorialGuide": [
+        "🔮 นักวิจัยตัดต่อพันธุกรรมคอยดูดเกจและสตันหมู่ ขณะที่ศัลยแพทย์เจาะแนวหลัง — รีบปิดฉากแถวกลาง/หลังก่อน!"
+      ],
+      "storyDialogue": {
+        "intro": "ไฟผ่าตัดสีฟ้าเย็นเฉียบสว่างวาบกลางหมอกสีม่วง ศัลยแพทย์เพาะเชื้อควงมีดเลเซอร์พุ่งเข้ามา!",
+        "victory": "ปิดการทำงานแขนกลห้องผ่าตัดได้สำเร็จ! ศูนย์ปั่นแยกเซรุ่มสุญญากาศกำลังหมุนด้วยความเร็วสูงอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 81,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 81,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_gene_splicer",
+          "level": 81,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 81,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 16700,
+          "food": 10050,
+          "crystals": 665,
+          "warmth": 149,
+          "enhanceStones": 92,
+          "arcaneDust": 184
+        },
+        "repeatClear": {
+          "gold": 6700,
+          "food": 4300
+        }
+      },
+      "nextStageId": "stage_16_4"
+    },
+    {
+      "id": "stage_16_4",
+      "chapter": 16,
+      "stageNumber": 4,
+      "name": "ศูนย์ปั่นแยกเซรุ่มสุญญากาศ",
+      "nameEn": "Void Serum Centrifuge",
+      "description": "หอปั่นแยกเซรุ่มสีม่วงที่ส่งเชื้อกลายพันธุ์ไปทั่วโรงงาน กองกำลังพิษคู่และอสูรทดลองชีวภาพเข้าป้องกัน!",
+      "battleMode": "4v4",
+      "recommendedLevel": 124,
+      "tutorialTopic": "ฝ่าทีมพิษคู่เจาะเกราะและลอบสังหาร",
+      "tutorialGuide": [
+        "🧪 รีบตัดอสูรแมลงกลายพันธุ์และนักล่าหมอกพิษก่อนทีมโดนพิษซ้อนและเกราะแตก!"
+      ],
+      "storyDialogue": {
+        "intro": "เครื่องปั่นเซรุ่มขนาดยักษ์หมุนเสียงดังหึ่งๆ ไอพิษสีม่วงแผ่กระจายทั่วห้องทดลอง!",
+        "victory": "ทำลายหอปั่นแยกเซรุ่มสำเร็จ! คลังเก็บตัวอย่างต้องห้ามเปิดประตูออกท่ามกลางหมอกหนา!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 81,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_miasma_stalker",
+          "level": 82,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_mutant_swarm",
+          "level": 82,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 82,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 17150,
+          "food": 10300,
+          "crystals": 675,
+          "warmth": 151,
+          "enhanceStones": 94,
+          "arcaneDust": 188
+        },
+        "repeatClear": {
+          "gold": 6850,
+          "food": 4390
+        }
+      },
+      "nextStageId": "stage_16_5"
+    },
+    {
+      "id": "stage_16_5",
+      "chapter": 16,
+      "stageNumber": 5,
+      "name": "คลังเก็บตัวอย่างต้องห้าม",
+      "nameEn": "Forbidden Specimen Vault",
+      "description": "คลังแช่แข็งตัวอย่างชีวภาพต้องห้ามหน้าห้องทดลองข้ามสายพันธุ์ อสูรแมลงกลายพันธุ์และเพชฌฆาตเอกฐานมิติเข้าจู่โจม!",
+      "battleMode": "4v4",
+      "recommendedLevel": 125,
+      "tutorialTopic": "ด่านดักก่อนพบมินิบอสอัมมิต — ต้านเจาะเกราะและแอสซาซิน",
+      "tutorialGuide": [
+        "⚔️ ด่านนี้ศัตรูตีแรงทั้งหมู่และเดี่ยว — เก็บสกิลโล่/ฮีลไว้รับจังหวะเบิร์สและรีบเก็บเพชฌฆาตแถวหลัง!"
+      ],
+      "storyDialogue": {
+        "intro": "ไอน้ำเย็นและหมอกสีม่วงไหลทะลักออกจากคลังแช่แข็งตัวอย่าง กององครักษ์คลังตัวอย่างกรูเข้ามา!",
+        "victory": "ทะลวงคลังเก็บตัวอย่างต้องห้ามสำเร็จ! เสียงคำรามของอสูรสามร่าง อัมมิต ดังสะท้อนจากห้องทดลองข้ามสายพันธุ์!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 82,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_mutant_swarm",
+          "level": 82,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "singularity_assassin",
+          "level": 82,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 82,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 17600,
+          "food": 10600,
+          "crystals": 690,
+          "warmth": 154,
+          "enhanceStones": 96,
+          "arcaneDust": 192,
+          "accessoryShards": {
+            "shard_accessory_s": 65
+          }
+        },
+        "repeatClear": {
+          "gold": 7000,
+          "food": 4480
+        }
+      },
+      "nextStageId": "stage_16_6"
+    },
+    {
+      "id": "stage_16_6",
+      "chapter": 16,
+      "stageNumber": 6,
+      "name": "มินิบอส: ห้องทดลองข้ามสายพันธุ์อัมมิต",
+      "nameEn": "Mini-Boss: Ammut's Hybrid Chamber",
+      "description": "ศึกมินิบอสกลางบทที่ 16 (4v4)! อัมมิต (SS 🌑 Dark Tank ★4) อสูรข้ามสายพันธุ์ที่ถูกฉีดเซรุ่มสุญญากาศจนคลุ้มคลั่ง ดูดเลือดและกลืนวิญญาณผู้บุกรุก!",
+      "battleMode": "4v4",
+      "recommendedLevel": 126,
+      "tutorialTopic": "มินิบอส 16-6: ปลดปล่อยอัมมิต (🌑 Dark Tank) & รับใบคราฟท์สร้อย S!",
+      "tutorialGuide": [
+        "🐊 อัมมิต (SS Dark ★4) ลดดาเมจจากสถานะต่อเนื่อง (พิษ/เผา/เลือดไหล) 35% + ดูดเลือดตลอดเวลาและท่าไม้ตายสูบเลือด 35% & ดูดเกจ 15 — ใช้ดาเมจตรงธาตุ แสง / สายฟ้า / ลม (ชนะทางมืด ×1.3)!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณอัมมิต ×15] และ [ใบคราฟท์สร้อย S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "ตู้กักกันชีวภาพขนาดมหึมาแตกกระจาย! อัมมิตอสูรสามร่างคำรามก้องท่ามกลางหมอกสีม่วง: \"จิตวิญญาณของผู้บุกรุกจงกลายเป็นอาหารของห้องทดลองนี้!\"",
+        "victory": "เซรุ่มหมอกม่วงบนตัวอัมมิตสลายลง! มันถอยกลับอย่างสงบและเปิดทางสู่ระเบียงหลอดแก้วเพาะเชื้อชั้นใน!"
+      },
+      "enemies": [
+        {
+          "heroId": "ammut",
+          "level": 83,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_m1",
+            "martial_l",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.25,
+            "atkMult": 1.2,
+            "defMult": 1.22
+          }
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 82,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_gene_splicer",
+          "level": 82,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 82,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 18600,
+          "food": 11100,
+          "crystals": 790,
+          "warmth": 158,
+          "enhanceStones": 100,
+          "arcaneDust": 200,
+          "blueprints": {
+            "bp_necklace_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 85
+          },
+          "shards": {
+            "ammut": 15
+          }
+        },
+        "repeatClear": {
+          "gold": 7250,
+          "food": 4620
+        }
+      },
+      "nextStageId": "stage_16_7"
+    },
+    {
+      "id": "stage_16_7",
+      "chapter": 16,
+      "stageNumber": 7,
+      "name": "ระเบียงหลอดแก้วเพาะเชื้อร้าย",
+      "nameEn": "Pathogen Glass Corridor",
+      "description": "ทางเดินกระจกใสที่ขนาบด้วยท่อเชื้อโรคเรืองแสงสีเขียว-ม่วง กองทัพพิษและอัศวินทมิฬดักสกัดเต็มแนว!",
+      "battleMode": "4v4",
+      "recommendedLevel": 127,
+      "tutorialTopic": "ฝ่าระเบียงเชื้อร้าย — ต้านพิษหมู่และเจาะเกราะ",
+      "tutorialGuide": [
+        "☠️ ระวังพิษซ้อนทับจากทั้งอสูรแมลงกลายพันธุ์และนักแปรธาตุไอพิษ — พกตัวล้างสถานะจะผ่านได้สบายขึ้นมาก!"
+      ],
+      "storyDialogue": {
+        "intro": "ท่อแก้วเพาะเชื้อรอบระเบียงส่งเสียงสั่นสะเทือน ควันพิษสีม่วงรั่วไหลออกมาพร้อมกองกำลัง Void!",
+        "victory": "ผ่านระเบียงหลอดแก้วมาได้แล้ว! ห้องควบคุมความดันชีวภาพกำลังส่งสัญญาณเตือนภัยอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 83,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "void_mutant_swarm",
+          "level": 83,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_alchem_chemist",
+          "level": 83,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 83,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 19200,
+          "food": 11500,
+          "crystals": 720,
+          "warmth": 160,
+          "enhanceStones": 104,
+          "arcaneDust": 208,
+          "accessoryShards": {
+            "shard_accessory_s": 80
+          }
+        },
+        "repeatClear": {
+          "gold": 7480,
+          "food": 4760
+        }
+      },
+      "nextStageId": "stage_16_8"
+    },
+    {
+      "id": "stage_16_8",
+      "chapter": 16,
+      "stageNumber": 8,
+      "name": "ห้องควบคุมความดันชีวภาพ",
+      "nameEn": "Bio-Pressure Control Deck",
+      "description": "ประตูแอร์ล็อกควบคุมความดันหน้าเขตรังเพาะเชื้อ ศัลยแพทย์เพาะเชื้อและโดรนประจุอาร์คตั้งแนวป้องกันสุดท้าย!",
+      "battleMode": "4v4",
+      "recommendedLevel": 128,
+      "tutorialTopic": "ด่านวัดพลังก่อนพบรังพญาราชินีผึ้ง — คุมจังหวะและกันสตัน",
+      "tutorialGuide": [
+        "⚡ รีบจัดการโดรนประจุอาร์คแถวหลังก่อนโดนตัดเกจและสตันซ้ำ!"
+      ],
+      "storyDialogue": {
+        "intro": "วาล์วความดันเปิดพ่นหมอกสีม่วงหนาทึบ กององครักษ์ห้องควบคุมพุ่งเข้าสกัด!",
+        "victory": "ปลดล็อกประตูแอร์ล็อกสำเร็จ! เสียงกระพือปีกนับพันดังหึ่งก้องมาจากรังเพาะเชื้อพญาราชินีผึ้ง!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 83,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 84,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_arc_welder_drone",
+          "level": 84,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_gene_splicer",
+          "level": 84,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 20200,
+          "food": 12100,
+          "crystals": 760,
+          "warmth": 162,
+          "enhanceStones": 108,
+          "arcaneDust": 216,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 7850,
+          "food": 5000
+        }
+      },
+      "nextStageId": "stage_16_9"
+    },
+    {
+      "id": "stage_16_9",
+      "chapter": 16,
+      "stageNumber": 9,
+      "name": "มินิบอส: รังเพาะเชื้อพญาราชินีผึ้ง",
+      "nameEn": "Sub-Boss: Queen Bee's Bio-Hive",
+      "description": "ศึกมินิบอสหน้าห้องปฏิบัติการอเวจี (4v4)! พญาราชินีผึ้ง (SS ☠️ Poison Controller ★4) พาหะเพาะเชื้อที่เสกฝูงผึ้งอัดพิษซึมและพายุม่านผึ้งสับสนหมู่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 129,
+      "tutorialTopic": "มินิบอส 16-9: ปลดปล่อยพญาราชินีผึ้ง (☠️ Poison Controller) & รับใบคราฟท์กำไล S!",
+      "tutorialGuide": [
+        "🐝 พญาราชินีผึ้ง (SS Poison ★4) เสกฝูงผึ้งรุมต่อยอัดพิษซึมและท่าไม้ตาย [พายุม่านผึ้งคลั่งสับสนมรณะ] สับสนหมู่ 100% 3 เทิร์น — ใช้ธาตุ ดิน / พลังจิต / เหล็ก (ชนะทางพิษ ×1.3) + ตัวล้างสถานะ!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณพญาราชินีผึ้ง ×15] และ [ใบคราฟท์กำไล S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "รังแก้วหกเหลี่ยมสีม่วงอำพันเปิดออกพร้อมฝูงผึ้งเรืองแสงนับพัน! พญาราชินีผึ้งเอ่ยเสียงเย็นยะเยือก: \"จงกลายเป็นรังเพาะเชื้อใหม่ให้กองทัพของข้าเสียเถิด!\"",
+        "victory": "หมอกสีม่วงในรังเพาะเชื้อสลายลง! พญาราชินีผึ้งคืนสติและรีบเตือน: \"ในห้องปฏิบัติการแกนกลางเบื้องหน้า เบลเซบับกำลังเตรียมเปิดงานเลี้ยงฝูงแมลงวันอเวจี... ระวังการล้างดีบัฟและบัฟพลังของมันให้ดี!\""
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 84,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_mutant_swarm",
+          "level": 84,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "queen_bee",
+          "level": 85,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_aoe",
+            "poison_l",
+            "trick_aoe",
+            "trick_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.2,
+            "defMult": 1.22
+          }
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 85,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 21500,
+          "food": 12800,
+          "crystals": 850,
+          "warmth": 166,
+          "enhanceStones": 112,
+          "arcaneDust": 224,
+          "blueprints": {
+            "bp_bracelet_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 100
+          },
+          "shards": {
+            "queen_bee": 15
+          }
+        },
+        "repeatClear": {
+          "gold": 8200,
+          "food": 5200
+        }
+      },
+      "nextStageId": "stage_16_10"
+    },
+    {
+      "id": "stage_16_10",
+      "chapter": 16,
+      "stageNumber": 10,
+      "name": "ห้องปฏิบัติการอเวจี: เบลเซบับ",
+      "nameEn": "Abyssal Bio-Core: Beelzebub",
+      "description": "ศึกตัดสินบอสใหญ่บทที่ 16 (4v4 SQUAD)! เผชิญหน้ากับ \"เบลเซบับ\" (SS 🌑 Dark Supporter ★5) จ้าวแมลงวันอเวจีผู้คุมห้องทดลองเพาะเชื้อ พร้อมอสูรทดลองชีวภาพและอสูรแมลงกลายพันธุ์!",
+      "battleMode": "4v4",
+      "recommendedLevel": 130,
+      "isBossStage": true,
+      "tutorialTopic": "บอสใหญ่บทที่ 16 (3v3): สยบเบลเซบับ & รับไข่ทองคำ + ใบคราฟท์ S!",
+      "tutorialGuide": [
+        "🪰 เบลเซบับ (SS Dark ★5) กันคำสาปและพิษ 100% + ท่าไม้ตาย [งานเลี้ยงฝูงแมลงวันอเวจี] ฮีลหมู่ 26% + โล่ + ล้างดีบัฟ + บัฟ ATK +20% / SPD +15% + ดูด SP 12 & ตาบอด 75%!",
+        "☀️ ใช้ทีมธาตุ แสง / สายฟ้า / ลม (ชนะทางมืด ×1.3) รีบเจาะแนวหลังปิดฉากเบลเซบับ หรือเบิร์สอสูรแมลงกลายพันธุ์ก่อนโดนบัฟซ้อน!",
+        "🏆 รางวัลผ่านครั้งแรก: 🥚 ไข่ทองคำ ×1 + 📜 ใบคราฟท์แหวน S ×1 + 💎 1,220 Crystals + 🪰 เศษเบลเซบับ ×20!"
+      ],
+      "storyDialogue": {
+        "intro": "จอมอนิเตอร์ DNA เรืองแสงสีม่วงสว่างจ้าทั่วห้องปฏิบัติการแกนกลาง! เบลเซบับสยายปีกแมลงอเวจีท่ามกลางหมอกหนาทึบ: \"ยินดีต้อนรับสู่งานเลี้ยงแห่งวิวัฒนาการต้องห้าม... จงกลายเป็นตัวอย่างทดลองชิ้นเอกของข้าเสียเถิด!\"",
+        "victory": "แสงสีทองขาวบริสุทธิ์ชำระล้างห้องปฏิบัติการอเวจีจนหมอกสีม่วงแตกสลาย! ตู้เพาะเลี้ยงทั้งหมดปิดตัวลงอย่างปลอดภัยพร้อมปลดปล่อยสัตว์ทดลองสู่เสรีภาพ!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 85,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_mutant_swarm",
+          "level": 85,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "catalyst_l",
+            "martial_l"
+          ],
+          "statModifiers": {
+            "hpMult": 1.4,
+            "atkMult": 1.28
+          }
+        },
+        {
+          "heroId": "beelzebub",
+          "level": 86,
+          "stars": 5,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "dark_m2",
+            "dark_aoe",
+            "medical_l",
+            "medical_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 3.35,
+            "atkMult": 1.65,
+            "defMult": 1.65
+          }
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 86,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 23800,
+          "food": 14200,
+          "crystals": 1220,
+          "warmth": 180,
+          "egg": "gold",
+          "eggCount": 1,
+          "enhanceStones": 120,
+          "arcaneDust": 240,
+          "blueprints": {
+            "bp_ring_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 125
+          },
+          "shards": {
+            "beelzebub": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 8800,
+          "food": 5600
         }
       },
       "nextStageId": null

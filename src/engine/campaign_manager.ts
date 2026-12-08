@@ -105,6 +105,9 @@ function buildChapterStarChestTable(): Map<string, ChapterStarChestDef> {
     11: [4200, 2600, 6600, 3800, 42, 84, 75, 145],
     12: [4900, 3000, 7600, 4400, 48, 96, 85, 160],
     13: [5600, 3400, 8800, 5000, 54, 108, 95, 175],
+    14: [6400, 3900, 10000, 5800, 62, 124, 105, 195],
+    15: [7200, 4400, 11400, 6600, 70, 140, 115, 215],
+    16: [8100, 5000, 12800, 7400, 78, 156, 125, 235],
   };
 
   // โหมดยาก: [gold10, enh10, dust10, accQty20, dust20, cr20, cr30, omniQty30]
@@ -122,13 +125,16 @@ function buildChapterStarChestTable(): Map<string, ChapterStarChestDef> {
     11: [3200, 26, 52, 14, 64, 50, 100, 12],
     12: [3600, 30, 60, 16, 72, 55, 110, 14],
     13: [4000, 34, 68, 18, 80, 60, 120, 16],
+    14: [4500, 38, 76, 20, 88, 65, 130, 18],
+    15: [5000, 42, 84, 22, 96, 70, 140, 20],
+    16: [5500, 46, 92, 24, 104, 75, 150, 22],
   };
 
   const add = (def: ChapterStarChestDef) => {
     map.set(def.key, def);
   };
 
-  for (let ch = 1; ch <= 13; ch++) {
+  for (let ch = 1; ch <= 16; ch++) {
     const [g10, f10, g20, f20, e20, d20, cr20, cr30] = normalRows[ch];
 
     // Normal 10⭐
@@ -381,7 +387,7 @@ export interface StageDefinition {
   name: string;
   nameEn: string;
   description: string;
-  battleMode: '1v1' | '2v2' | '3v3';
+  battleMode: '1v1' | '2v2' | '3v3' | '4v4';
   recommendedLevel: number;
   isBossStage?: boolean;
   tutorialTopic?: string;
@@ -438,7 +444,7 @@ export interface CampaignBandMult {
 }
 
 export interface CampaignDifficultyBand {
-  id: 'ch1' | 'ch2_3' | 'ch4_5' | 'ch6_7' | 'ch8_9' | 'ch10' | 'ch11' | 'ch12' | 'ch13';
+  id: 'ch1' | 'ch2_3' | 'ch4_5' | 'ch6_7' | 'ch8_9' | 'ch10' | 'ch11' | 'ch12' | 'ch13' | 'ch14' | 'ch15' | 'ch16';
   label: string;
   normal: CampaignBandMult;
   boss: CampaignBandMult;
@@ -513,15 +519,33 @@ export const DEFAULT_CAMPAIGN_DIFFICULTY_CONFIG: CampaignDifficultyConfig = {
     },
     ch12: {
       id: 'ch12',
-      label: 'บทที่ 12 (นครต้องสาปใต้ห้วงสมุทร)',
+      label: 'บทที่ 12 (นครต้องสาปใต้ห้วงสมุทร — 3v3 / เริ่ม 4v4 ที่ 12-6)',
       normal: { hpMult: 2.20, atkMult: 1.75, defMult: 1.65 },
       boss: { hpMult: 2.45, atkMult: 1.88, defMult: 1.74 },
     },
     ch13: {
       id: 'ch13',
-      label: 'บทที่ 13 (ดินแดนแม็กม่าปะทุนิรันดร์)',
+      label: 'บทที่ 13 (ดินแดนแม็กม่าปะทุนิรันดร์ — 4v4)',
       normal: { hpMult: 2.38, atkMult: 1.86, defMult: 1.74 },
       boss: { hpMult: 2.65, atkMult: 2.00, defMult: 1.84 },
+    },
+    ch14: {
+      id: 'ch14',
+      label: 'บทที่ 14 (โรงงานอุตสาหกรรมใต้พิภพ — 4v4)',
+      normal: { hpMult: 2.56, atkMult: 1.98, defMult: 1.84 },
+      boss: { hpMult: 2.85, atkMult: 2.12, defMult: 1.94 },
+    },
+    ch15: {
+      id: 'ch15',
+      label: 'บทที่ 15 (โรงไฟฟ้าพายุอัสนีสุญญากาศ — 4v4)',
+      normal: { hpMult: 2.75, atkMult: 2.10, defMult: 1.94 },
+      boss: { hpMult: 3.05, atkMult: 2.25, defMult: 2.05 },
+    },
+    ch16: {
+      id: 'ch16',
+      label: 'บทที่ 16 (ห้องทดลองเพาะเชื้ออเวจี — 4v4)',
+      normal: { hpMult: 2.95, atkMult: 2.22, defMult: 2.05 },
+      boss: { hpMult: 3.25, atkMult: 2.38, defMult: 2.16 },
     },
   },
   hardNormal: { hpMult: 1.95, atkMult: 1.50, defMult: 1.42 },
@@ -665,16 +689,27 @@ export function getNormalModeBalanceScale(
                   ? 'ch11'
                   : chapter <= 12
                     ? 'ch12'
-                    : 'ch13';
+                    : chapter <= 13
+                      ? 'ch13'
+                      : chapter <= 14
+                        ? 'ch14'
+                        : chapter <= 15
+                          ? 'ch15'
+                          : 'ch16';
 
   const band = cfg.bands[bandId];
   const base = isBossOrMini ? band.boss : band.normal;
   const globalFactor = cfg.normalGlobalScalePct / 100;
+  // โหมด 4v4 (ด่าน 12-6 เป็นต้นไป) มีศัตรูเพิ่มขึ้นจาก 3 เป็น 4 ตัว ปรับลดสเตตัสต่อตัว -8%/-9%/-6% เพื่อรักษาสมดุลความสนุก
+  const is4v4Stage = chapter > 12 || (chapter === 12 && stageNumber >= 6);
+  const hp4v4Factor = is4v4Stage ? 0.92 : 1.0;
+  const atk4v4Factor = is4v4Stage ? 0.91 : 1.0;
+  const def4v4Factor = is4v4Stage ? 0.94 : 1.0;
 
   return {
-    hpMult: Number((base.hpMult * globalFactor).toFixed(2)),
-    atkMult: Number((base.atkMult * globalFactor).toFixed(2)),
-    defMult: Number((base.defMult * globalFactor).toFixed(2)),
+    hpMult: Number((base.hpMult * globalFactor * hp4v4Factor).toFixed(2)),
+    atkMult: Number((base.atkMult * globalFactor * atk4v4Factor).toFixed(2)),
+    defMult: Number((base.defMult * globalFactor * def4v4Factor).toFixed(2)),
   };
 }
 
@@ -914,6 +949,7 @@ export class CampaignManager {
     difficulty: CampaignDifficulty;
     is2v2: boolean;
     is3v3: boolean;
+    is4v4: boolean;
   } {
     if (difficulty === 'hard' && !this.isHardStageUnlocked(stageId)) {
       throw new Error('ต้องผ่านด่านนี้ในโหมดปกติครบ 3 ดาวก่อนจึงจะเข้าโหมดยากได้');
@@ -928,8 +964,9 @@ export class CampaignManager {
     const enemyAiIq: AiIqTier = this.resolveCampaignEnemyAiIq(stageId, difficulty);
 
     const save = saveManager.getData();
+    const is4v4 = stage.battleMode === '4v4';
     const is3v3 = stage.battleMode === '3v3';
-    const isGridTeam = stage.battleMode === '2v2' || is3v3;
+    const isGridTeam = stage.battleMode === '2v2' || is3v3 || is4v4;
 
     const rawBaseStage = this.getStage(stageId);
     const isBossOrMiniStage = Boolean(
@@ -951,7 +988,21 @@ export class CampaignManager {
       let teamAHeroIds: string[];
       let teamAPositions: GridCoord[];
 
-      if (is3v3) {
+      if (is4v4) {
+        const s0 = save.activeTeam4v4?.slot0?.heroId || save.activeTeam3v3?.slot0?.heroId || ownedIds[0] || 'buffalo';
+        const s1 = save.activeTeam4v4?.slot1?.heroId || save.activeTeam3v3?.slot1?.heroId || ownedIds.find(id => id !== s0) || ownedIds[1] || 'cat';
+        const s2 = save.activeTeam4v4?.slot2?.heroId || save.activeTeam3v3?.slot2?.heroId || ownedIds.find(id => id !== s0 && id !== s1) || ownedIds[2] || 'rooster';
+        const s3 = save.activeTeam4v4?.slot3?.heroId || ownedIds.find(id => id !== s0 && id !== s1 && id !== s2) || ownedIds[3] || '';
+        const defaultIds = [s0, s1, s2, s3].filter(Boolean);
+        const defaultPos: GridCoord[] = [
+          { row: save.activeTeam4v4?.slot0?.row || 'front', col: save.activeTeam4v4?.slot0?.col ?? 0 },
+          { row: save.activeTeam4v4?.slot1?.row || 'front', col: save.activeTeam4v4?.slot1?.col ?? 2 },
+          { row: save.activeTeam4v4?.slot2?.row || 'mid', col: save.activeTeam4v4?.slot2?.col ?? 1 },
+          { row: save.activeTeam4v4?.slot3?.row || 'back', col: save.activeTeam4v4?.slot3?.col ?? 1 },
+        ].slice(0, defaultIds.length);
+        teamAHeroIds = customOptions?.playerHeroIds || defaultIds;
+        teamAPositions = customOptions?.playerPositions || defaultPos;
+      } else if (is3v3) {
         const s0 = save.activeTeam3v3?.slot0?.heroId || save.activeTeam2v2?.slot0?.heroId || ownedIds[0] || 'buffalo';
         const s1 = save.activeTeam3v3?.slot1?.heroId || save.activeTeam2v2?.slot1?.heroId || ownedIds.find(id => id !== s0) || ownedIds[1] || 'cat';
         const s2 = save.activeTeam3v3?.slot2?.heroId || ownedIds.find(id => id !== s0 && id !== s1) || ownedIds[2] || 'rooster';
@@ -1049,7 +1100,7 @@ export class CampaignManager {
         applyStageEnemyModifiers(f, stage.enemies[idx]?.statModifiers);
       });
 
-      return { session, stage, difficulty, is2v2: true, is3v3 };
+      return { session, stage, difficulty, is2v2: true, is3v3, is4v4 };
     } else {
       // โหมด 1v1 แท็กทีม
       const ownedIds = Object.keys(save.ownedHeroes);
@@ -1134,7 +1185,7 @@ export class CampaignManager {
         applyStageEnemyModifiers(f, stage.enemies[idx]?.statModifiers);
       });
 
-      return { session, stage, difficulty, is2v2: false, is3v3: false };
+      return { session, stage, difficulty, is2v2: false, is3v3: false, is4v4: false };
     }
   }
 
@@ -1168,8 +1219,9 @@ export class CampaignManager {
       noKnockout = isVictory && soloSession.teamA.fighters.every(f => f.hp > 0);
     }
 
+    const is4v4 = stage.battleMode === '4v4';
     const is3v3 = stage.battleMode === '3v3';
-    const turnLimit = is3v3 ? 12 : is2v2 ? 10 : 15;
+    const turnLimit = is4v4 ? 14 : is3v3 ? 12 : is2v2 ? 10 : 15;
     const underTurns = isVictory && rounds <= turnLimit;
     const win = isVictory;
 

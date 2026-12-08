@@ -171,6 +171,9 @@ export const CHAPTER_ARENA_BACKGROUNDS: Record<number, string> = {
   11: '/assets/backgrounds/chapter11_void_rainforest.webp',
   12: '/assets/backgrounds/chapter12_sunken_abyssal_city.webp',
   13: '/assets/backgrounds/chapter13_eternal_magma_caldera.webp',
+  14: '/assets/backgrounds/chapter14_subterranean_foundry.webp',
+  15: '/assets/backgrounds/chapter15_void_storm_powerplant.webp',
+  16: '/assets/backgrounds/chapter16_abyssal_biolab.webp',
 };
 
 export const DUNGEON_ARENA_BACKGROUNDS: Partial<Record<string, string>> = {
@@ -597,6 +600,18 @@ const HERO_EMOJI_MAP: Record<string, string> = {
   void_cinder_drake: '🐉',
   void_obsidian_stalker: '🗡️',
   void_pyro_shaman: '🔥',
+  void_foundry_automaton: '🤖',
+  void_arc_welder_drone: '⚡',
+  void_gear_ripper: '⚙️',
+  void_alchem_chemist: '🧪',
+  void_tesla_golem: '⚡',
+  void_turbine_wyvern: '🌪️',
+  void_volt_hound: '🐺',
+  void_dynamo_conduit: '🌀',
+  void_bio_chimera_tank: '🧬',
+  void_plague_surgeon: '💉',
+  void_gene_splicer: '🔬',
+  void_mutant_swarm: '🦟',
   simurgh: '🕊️',
   yatagarasu: '🐦‍🔥',
   pixiu: '🦁',
@@ -849,7 +864,9 @@ export function renderBattleTopHudHtml(config: BattleTopHudConfig, state: Battle
     (config.battleSource === 'campaign'
       ? '🗺️ CAMPAIGN'
       : config.mode === '2v2_grid'
-      ? (config.totalParty && config.totalParty >= 3) || config.totalEnemies >= 3
+      ? (config.totalParty && config.totalParty >= 4) || config.totalEnemies >= 4
+        ? '🔥 4v4 GRAND'
+        : (config.totalParty && config.totalParty >= 3) || config.totalEnemies >= 3
         ? '⚔️ 3v3 SQUAD'
         : '⚔️ 2v2 GRID'
       : '🥊 1v1 TAG');
@@ -2622,11 +2639,12 @@ export function render2v2GridArenaHtml(
   };
 
   const is3v3Formation = party.length >= 3 || enemies.length >= 3;
+  const is4v4Formation = party.length >= 4 || enemies.length >= 4;
   const playerBoardHtml = renderSquadFormation(party, 'A');
   const enemyBoardHtml = renderSquadFormation(enemies, 'B');
 
   return `
-    <div class="arena-2v2-grid-layout${is3v3Formation ? ' is-3v3-formation' : ''}">
+    <div class="arena-2v2-grid-layout${is3v3Formation ? ' is-3v3-formation' : ''}${is4v4Formation ? ' is-4v4-formation' : ''}">
       <!-- Player Formation (Left) -->
       <div class="arena-grid-squad-box side-player">
         ${playerBoardHtml}
@@ -3718,6 +3736,7 @@ export function renderBattleBottomHudHtml(
 
   let rosterHtml = '';
   let is3v3Hud = false;
+  let is4v4Hud = false;
   if (is2v2) {
     const dualHeroes: (BattleFighterViewData | null)[] =
       partyHeroes && partyHeroes.length > 0
@@ -3731,12 +3750,13 @@ export function renderBattleBottomHudHtml(
         : [];
     const rowCount = Math.max(1, dualHeroes.length, dualEnemies.length);
     is3v3Hud = rowCount >= 3;
+    is4v4Hud = rowCount >= 4;
     const rowsHtml = Array.from({ length: rowCount }, (_, idx) =>
       renderHudPairRow(dualHeroes[idx] ?? null, dualEnemies[idx] ?? null, idx, true)
     ).join('');
 
     rosterHtml = `
-      <div class="bottom-hud-dual-roster${is3v3Hud ? ' is-3v3-roster' : ''}">
+      <div class="bottom-hud-dual-roster${is3v3Hud ? ' is-3v3-roster' : ''}${is4v4Hud ? ' is-4v4-roster' : ''}">
         ${rowsHtml}
       </div>
     `;
@@ -3747,7 +3767,7 @@ export function renderBattleBottomHudHtml(
   }
 
   return `
-    <footer class="battle-bottom-hud${is2v2 ? ' mode-2v2-dual' : ''}${is3v3Hud ? ' mode-3v3-trio' : ''}" id="battle-bottom-hud">
+    <footer class="battle-bottom-hud${is2v2 ? ' mode-2v2-dual' : ''}${is3v3Hud ? ' mode-3v3-trio' : ''}${is4v4Hud ? ' mode-4v4-quad' : ''}" id="battle-bottom-hud">
       <!-- Area 5B Top: Hero Vitals + 4 Auto-Proc Skills + Signature Cast Button -->
       ${rosterHtml}
 
@@ -6401,7 +6421,7 @@ export function renderBattleRetreatConfirmModalHtml(
   const modeLabel = isCampaign
     ? '🗺️ โหมดด่านผจญภัย (Campaign)'
     : mode === '2v2_grid'
-    ? '⚔️ โหมดประลอง Sandbox 2v2 / 3v3'
+    ? '⚔️ โหมดประลอง Sandbox 2v2 / 3v3 / 4v4'
     : '🥊 โหมดประลอง Sandbox 1v1';
   const turnLabel =
     typeof turnOrRound === 'number' && turnOrRound > 0

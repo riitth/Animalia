@@ -41,6 +41,63 @@ export type Rarity = 'B' | 'A' | 'S' | 'SS';
 export type EggType = 'normal' | 'gold' | 'mythic';
 export type GridRow = 'front' | 'mid' | 'back';
 
+/** กติกาจำกัดสายการต่อสู้ต่อ 1 ทีม: ลงสายเดียวกันได้สูงสุดไม่เกิน 2 ตัว (เช่น Tank ไม่เกิน 2 ตัว) */
+export const MAX_SAME_ROLE_PER_TEAM = 2;
+
+const HERO_ROLE_BY_ID: Record<string, string> = {};
+for (const h of (heroesData.heroes as Array<{ id: string; role?: string }>)) {
+  if (h?.id && h.role) {
+    HERO_ROLE_BY_ID[h.id] = h.role;
+  }
+}
+
+export const HERO_ROLE_LABELS_TH: Record<string, string> = {
+  Tank: 'แทงก์ (Tank)',
+  Striker: 'สไตรเกอร์ (Striker)',
+  Assassin: 'แอสซาซิน (Assassin)',
+  Controller: 'คอนโทรลเลอร์ (Controller)',
+  Supporter: 'ซัพพอร์ต (Supporter)',
+  Bruiser: 'บรูเซอร์ (Bruiser)',
+};
+
+export function getHeroCombatRole(heroId: string): string {
+  return HERO_ROLE_BY_ID[heroId] || 'Striker';
+}
+
+export interface TeamRoleLimitResult {
+  valid: boolean;
+  counts: Record<string, number>;
+  violatedRole?: string;
+  violatedCount?: number;
+  error?: string;
+}
+
+/**
+ * ตรวจสอบเงื่อนไขจำกัดสายการต่อสู้ในทีม: ห้ามลงตัวละครสายเดียวกันเกิน maxPerRole (ค่าเริ่มต้น 2 ตัว)
+ */
+export function validateTeamRoleLimit(
+  heroIds: Array<string | null | undefined>,
+  maxPerRole: number = MAX_SAME_ROLE_PER_TEAM
+): TeamRoleLimitResult {
+  const counts: Record<string, number> = {};
+  for (const id of heroIds) {
+    if (!id) continue;
+    const role = getHeroCombatRole(id);
+    counts[role] = (counts[role] || 0) + 1;
+    if (counts[role] > maxPerRole) {
+      const label = HERO_ROLE_LABELS_TH[role] || role;
+      return {
+        valid: false,
+        counts,
+        violatedRole: role,
+        violatedCount: counts[role],
+        error: `จำกัดสายการต่อสู้ไม่เกิน ${maxPerRole} ตัวต่อสาย (ไม่สามารถลงสาย ${label} เกิน ${maxPerRole} ตัวได้)`,
+      };
+    }
+  }
+  return { valid: true, counts };
+}
+
 export interface EquippedAccessories {
   bracelet?: string; // instanceId
   necklace?: string; // instanceId
@@ -515,6 +572,12 @@ export interface PlayerSaveData {
     slot1: { heroId: string; row: GridRow; col: number };
     slot2: { heroId: string; row: GridRow; col: number };
   };
+  activeTeam4v4?: {
+    slot0: { heroId: string; row: GridRow; col: number };
+    slot1: { heroId: string; row: GridRow; col: number };
+    slot2: { heroId: string; row: GridRow; col: number };
+    slot3: { heroId: string; row: GridRow; col: number };
+  };
   // ระบบฟักไข่
   incubatorSlots: (IncubatorSlot | null)[];
   pityCounterSS: number; // นับถอยหลังการันตี SS จากไข่ทอง (รีเซ็ตที่ 30)
@@ -945,6 +1008,12 @@ export class SaveManager {
         slot1: { heroId: '', row: 'mid', col: 1 },
         slot2: { heroId: '', row: 'back', col: 1 },
       },
+      activeTeam4v4: {
+        slot0: { heroId: '', row: 'front', col: 0 },
+        slot1: { heroId: '', row: 'front', col: 2 },
+        slot2: { heroId: '', row: 'mid', col: 1 },
+        slot3: { heroId: '', row: 'back', col: 1 },
+      },
       incubatorSlots: [null, null],
       totalEggsHatched: 0,
       clearedStages: {},
@@ -1180,6 +1249,12 @@ export class SaveManager {
         slot0: { heroId: 'buffalo', row: 'front', col: 1 },
         slot1: { heroId: 'cat', row: 'mid', col: 1 },
         slot2: { heroId: 'rooster', row: 'back', col: 1 },
+      },
+      activeTeam4v4: {
+        slot0: { heroId: 'buffalo', row: 'front', col: 0 },
+        slot1: { heroId: 'cat', row: 'front', col: 2 },
+        slot2: { heroId: 'rooster', row: 'mid', col: 1 },
+        slot3: { heroId: '', row: 'back', col: 1 },
       },
       incubatorSlots: [null, null], // 2 สล็อตสำหรับตู้ฟักไข่
       pityCounterSS: 0,
@@ -1545,6 +1620,51 @@ export class SaveManager {
           slot0: { heroId: h0, row: 'front', col: 1 },
           slot1: { heroId: h1, row: 'mid', col: 1 },
           slot2: { heroId: h2, row: 'back', col: 1 },
+        };
+      }
+
+      // Migration: activeTeam4v4 (สำหรับโหมด 4v4 ตั้งแต่ด่าน 12-6 เป็นต้นไป)
+      const t4 = parsed.activeTeam4v4;
+      const t4HeroIds = t4 ? [t4.slot0?.heroId, t4.slot1?.heroId, t4.slot2?.heroId, t4.slot3?.heroId] : [];
+      const t4DistinctCount = new Set(t4HeroIds.filter(Boolean)).size;
+      const t4Invalid =
+        !t4 ||
+        !t4.slot0 ||
+        !t4.slot1 ||
+        !t4.slot2 ||
+        !t4.slot3 ||
+        (ownedIds.length >= 4 &&
+          (!parsed.ownedHeroes[t4.slot0.heroId] ||
+            !parsed.ownedHeroes[t4.slot1.heroId] ||
+            !parsed.ownedHeroes[t4.slot2.heroId] ||
+            !parsed.ownedHeroes[t4.slot3.heroId] ||
+            t4DistinctCount < 4));
+
+      if (t4Invalid) {
+        const sortedByPower = [...ownedIds].sort(
+          (a, b) => (parsed.ownedHeroes[b]?.level || 1) - (parsed.ownedHeroes[a]?.level || 1)
+        );
+        const h0 = parsed.ownedHeroes[parsed.activeTeam3v3?.slot0?.heroId]
+          ? parsed.activeTeam3v3.slot0.heroId
+          : sortedByPower[0] || '';
+        const h1 = parsed.ownedHeroes[parsed.activeTeam3v3?.slot1?.heroId] && parsed.activeTeam3v3.slot1.heroId !== h0
+          ? parsed.activeTeam3v3.slot1.heroId
+          : sortedByPower.find(id => id !== h0) || '';
+        const h2 = parsed.ownedHeroes[parsed.activeTeam3v3?.slot2?.heroId] &&
+          parsed.activeTeam3v3.slot2.heroId !== h0 &&
+          parsed.activeTeam3v3.slot2.heroId !== h1
+          ? parsed.activeTeam3v3.slot2.heroId
+          : sortedByPower.find(id => id !== h0 && id !== h1) || '';
+        const picked3 = [h0, h1, h2].filter(Boolean);
+        const h3 =
+          sortedByPower.find(id => !picked3.includes(id) && validateTeamRoleLimit([...picked3, id]).valid) ||
+          sortedByPower.find(id => !picked3.includes(id)) ||
+          '';
+        parsed.activeTeam4v4 = {
+          slot0: { heroId: h0, row: 'front', col: 0 },
+          slot1: { heroId: h1, row: 'front', col: 2 },
+          slot2: { heroId: h2, row: 'mid', col: 1 },
+          slot3: { heroId: h3, row: 'back', col: 1 },
         };
       }
 
@@ -2358,7 +2478,46 @@ export class SaveManager {
     if (posSet.size < 3) {
       return { success: false, error: 'ห้ามวางฮีโร่ซ้อนกันบนพิกัดเดียวกัน' };
     }
+    const roleCheck = validateTeamRoleLimit(slots.map(s => s.heroId));
+    if (!roleCheck.valid) {
+      return { success: false, error: roleCheck.error };
+    }
     this.data.activeTeam3v3 = { slot0, slot1, slot2 };
+    this.save();
+    return { success: true };
+  }
+
+  /**
+   * จัดทีมต่อสู้ 4v4 บนกระดาน 3x3 (Slot 0 + Slot 1 + Slot 2 + Slot 3 — ตั้งแต่ด่าน 12-6 เป็นต้นไป)
+   */
+  public setActiveTeam4v4(
+    slot0: { heroId: string; row: GridRow; col: number },
+    slot1: { heroId: string; row: GridRow; col: number },
+    slot2: { heroId: string; row: GridRow; col: number },
+    slot3: { heroId: string; row: GridRow; col: number }
+  ): { success: boolean; error?: string } {
+    const slots = [slot0, slot1, slot2, slot3];
+    for (const s of slots) {
+      if (!this.data.ownedHeroes[s.heroId]) {
+        return { success: false, error: `ไม่พบฮีโร่ ${s.heroId} ในครอบครอง` };
+      }
+      if (s.col < 0 || s.col > 2) {
+        return { success: false, error: 'พิกัด Col ต้องอยู่ระหว่าง 0-2' };
+      }
+    }
+    const heroSet = new Set(slots.map(s => s.heroId));
+    if (heroSet.size < 4) {
+      return { success: false, error: 'ห้ามใช้ฮีโร่ตัวเดียวกันซ้ำในทีม 4v4' };
+    }
+    const posSet = new Set(slots.map(s => `${s.row}:${s.col}`));
+    if (posSet.size < 4) {
+      return { success: false, error: 'ห้ามวางฮีโร่ซ้อนกันบนพิกัดเดียวกัน' };
+    }
+    const roleCheck = validateTeamRoleLimit(slots.map(s => s.heroId));
+    if (!roleCheck.valid) {
+      return { success: false, error: roleCheck.error };
+    }
+    this.data.activeTeam4v4 = { slot0, slot1, slot2, slot3 };
     this.save();
     return { success: true };
   }
@@ -2572,6 +2731,28 @@ export class SaveManager {
         slot0: { heroId: s0, row: 'front', col: 1 },
         slot1: { heroId: s1, row: 'mid', col: 1 },
         slot2: { heroId: s2, row: 'back', col: 1 },
+      };
+    }
+    if (
+      updatedOwnedIds.length >= 4 &&
+      (!this.data.activeTeam4v4?.slot0?.heroId ||
+        !this.data.activeTeam4v4?.slot1?.heroId ||
+        !this.data.activeTeam4v4?.slot2?.heroId ||
+        !this.data.activeTeam4v4?.slot3?.heroId)
+    ) {
+      const s0 = this.data.activeTeam3v3?.slot0?.heroId || updatedOwnedIds[0];
+      const s1 = this.data.activeTeam3v3?.slot1?.heroId || updatedOwnedIds.find(id => id !== s0) || updatedOwnedIds[1];
+      const s2 = this.data.activeTeam3v3?.slot2?.heroId || updatedOwnedIds.find(id => id !== s0 && id !== s1) || updatedOwnedIds[2];
+      const picked3 = [s0, s1, s2];
+      const s3 =
+        updatedOwnedIds.find(id => !picked3.includes(id) && validateTeamRoleLimit([...picked3, id]).valid) ||
+        updatedOwnedIds.find(id => !picked3.includes(id)) ||
+        updatedOwnedIds[3];
+      this.data.activeTeam4v4 = {
+        slot0: { heroId: s0, row: 'front', col: 0 },
+        slot1: { heroId: s1, row: 'front', col: 2 },
+        slot2: { heroId: s2, row: 'mid', col: 1 },
+        slot3: { heroId: s3, row: 'back', col: 1 },
       };
     }
 
