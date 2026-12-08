@@ -4878,7 +4878,218 @@ async function animateTurnEvent(ev: TurnEvent) {
         await delay((vfxProfile.isBasic ? 90 : 115) / speedDiv);
         const isBlackHellfire = vfxProfile.specialImpact === 'cerberus_black_hellfire';
         const isVenomWhip = vfxProfile.specialImpact === 'manticore_venom_whip';
-        if (isBlackHellfire || isVenomWhip) {
+        const isGarudaBlades = vfxProfile.specialImpact === 'garuda_wind_blades';
+        const isBehemothRockslide = vfxProfile.specialImpact === 'behemoth_rockslide';
+        if (isBehemothRockslide) {
+          // เบฮีมอธ: เริ่มแรกสั่นสะเทือนแผ่นดินไหว ~0.5 วินาที -> ถล่มหินยักษ์พร้อมเศษดินลงมาจากเบื้องบน 3 HIT ใส่ศัตรูทุกตัว (รวม ×3.4)
+          triggerHeavyCritShake(stage, 520 / speedDiv, lungeOffset.dirX, '#d97706');
+          audioManager.playSfx('sfx_hit_crit', { speedRate: speedDiv, volumeScale: 0.72 });
+          if (attBox && defBoxes.length > 0) {
+            arenaCanvas.spawnBeamWave(attBox, defBoxes, {
+              element: 'earth',
+              kind: 'quake_fissure',
+              durationMs: 560 / speedDiv,
+              width: 38,
+              colorOverride: vfxProfile.colorOverride,
+            });
+          }
+          await delay(500 / speedDiv);
+
+          const totalWaves = 3;
+          const rockEntries =
+            ev.targetHits && ev.targetHits.length > 0
+              ? ev.targetHits.map((h, idx) => ({
+                  box: getArenaFighterBox(defSide, h.targetName, ev.snapshot) ?? defBoxes[idx] ?? defBox,
+                  totalDmg: h.damage,
+                  remaining: h.damage,
+                  isCrit: Boolean(h.isCrit),
+                  isMiss: Boolean(h.isMiss),
+                  elementMult: h.elementMult ?? ev.elementMult,
+                  isBlocked: Boolean(h.isBlocked ?? ev.isBlocked),
+                  isArmorBreak: Boolean(h.isArmorBreak ?? ev.isArmorBreak),
+                }))
+              : (defBoxes.length > 0 ? defBoxes : [defBox]).map((box) => ({
+                  box,
+                  totalDmg: ev.damage,
+                  remaining: ev.damage,
+                  isCrit: Boolean(ev.isCrit),
+                  isMiss: Boolean(ev.isMiss),
+                  elementMult: ev.elementMult,
+                  isBlocked: Boolean(ev.isBlocked),
+                  isArmorBreak: Boolean(ev.isArmorBreak),
+                }));
+
+          if (attBox) {
+            for (const entry of rockEntries) {
+              if (entry.box) {
+                arenaCanvas.spawnSpecialImpact(attBox, entry.box, {
+                  style: 'behemoth_rockslide',
+                  element: 'earth',
+                  durationMs: (1050 * ssVfxScale) / speedDiv,
+                  colorOverride: vfxProfile.colorOverride,
+                });
+              }
+            }
+          }
+
+          // รอจังหวะก้อนหินลูกแรกตกลงถึงเป้าหมาย
+          await delay(210 / speedDiv);
+
+          const rockGapMs = Math.round(255 * (isSsSig ? 1.35 : 1));
+          for (let hitIdx = 0; hitIdx < totalWaves; hitIdx++) {
+            const isFinal = hitIdx === totalWaves - 1;
+            triggerStageShake();
+            if (!isFinal) {
+              audioManager.playSfx('sfx_hit_crit', { speedRate: speedDiv, volumeScale: 0.78 });
+            }
+
+            rockEntries.forEach((entry, tIdx) => {
+              if (entry.isMiss) {
+                if (isFinal) {
+                  triggerHitFeedbackOnTarget(entry.box, 0, false, true, entry.elementMult, lungeOffset.recoilX, lungeOffset.recoilRot, true, true, hitIdx, totalWaves, false, false, tIdx === 0);
+                }
+                return;
+              }
+              const chunk = isFinal ? entry.remaining : Math.max(1, Math.floor(entry.totalDmg / totalWaves));
+              entry.remaining = Math.max(0, entry.remaining - chunk);
+              if (isFinal) {
+                triggerHitFeedbackOnTarget(
+                  entry.box,
+                  chunk,
+                  entry.isCrit,
+                  false,
+                  entry.elementMult,
+                  Math.round(lungeOffset.recoilX * 1.25),
+                  lungeOffset.recoilRot,
+                  true,
+                  true,
+                  hitIdx,
+                  totalWaves,
+                  entry.isBlocked,
+                  entry.isArmorBreak,
+                  tIdx === 0,
+                );
+              } else {
+                if (entry.box) triggerHitImpactSpark(entry.box, 'normal', 220 / speedDiv, 'earth');
+                spawnFloatingCombatNumber(entry.box, {
+                  side: defSide,
+                  value: chunk,
+                  kind: entry.isCrit ? 'crit' : 'damage',
+                  element: 'earth',
+                  elemMult: entry.elementMult,
+                  hitIndex: hitIdx,
+                  totalHits: totalWaves,
+                });
+              }
+            });
+
+            if (!isFinal) {
+              await delay(rockGapMs / speedDiv);
+            }
+          }
+        } else if (isGarudaBlades) {
+          // พญาครุฑ: ใบมีดลมคมกริบความเร็วสูง 3 เส้น พุ่งโจมตีศัตรูทุกตัว (รวม 3 HIT = ดาเมจสุทธิ ×3.5)
+          const totalBlades = 3;
+          const bladeEntries =
+            ev.targetHits && ev.targetHits.length > 0
+              ? ev.targetHits.map((h, idx) => ({
+                  box: getArenaFighterBox(defSide, h.targetName, ev.snapshot) ?? defBoxes[idx] ?? defBox,
+                  totalDmg: h.damage,
+                  remaining: h.damage,
+                  isCrit: Boolean(h.isCrit),
+                  isMiss: Boolean(h.isMiss),
+                  elementMult: h.elementMult ?? ev.elementMult,
+                  isBlocked: Boolean(h.isBlocked ?? ev.isBlocked),
+                  isArmorBreak: Boolean(h.isArmorBreak ?? ev.isArmorBreak),
+                }))
+              : (defBoxes.length > 0 ? defBoxes : [defBox]).map((box) => ({
+                  box,
+                  totalDmg: ev.damage,
+                  remaining: ev.damage,
+                  isCrit: Boolean(ev.isCrit),
+                  isMiss: Boolean(ev.isMiss),
+                  elementMult: ev.elementMult,
+                  isBlocked: Boolean(ev.isBlocked),
+                  isArmorBreak: Boolean(ev.isArmorBreak),
+                }));
+
+          if (attBox) {
+            for (const entry of bladeEntries) {
+              if (entry.box) {
+                arenaCanvas.spawnSpecialImpact(attBox, entry.box, {
+                  style: 'garuda_wind_blades',
+                  element: 'wind',
+                  durationMs: (840 * ssVfxScale) / speedDiv,
+                  colorOverride: vfxProfile.colorOverride,
+                });
+              }
+            }
+          }
+
+          const bladeGapMs = Math.round(215 * (isSsSig ? 1.45 : 1));
+          for (let hitIdx = 0; hitIdx < totalBlades; hitIdx++) {
+            const isFinal = hitIdx === totalBlades - 1;
+            if (attBox && defBoxes.length > 0) {
+              arenaCanvas.spawnProjectile(attBox, defBoxes, {
+                element: 'wind',
+                style: 'crescent_blade',
+                durationMs: 120 / speedDiv,
+                count: 1,
+                isCrit: isFinal || ev.isCrit,
+                colorOverride: vfxProfile.colorOverride,
+              });
+            }
+            if (isFinal) {
+              triggerStageShake();
+            } else {
+              audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: 0.75 });
+            }
+
+            bladeEntries.forEach((entry, tIdx) => {
+              if (entry.isMiss) {
+                if (isFinal) {
+                  triggerHitFeedbackOnTarget(entry.box, 0, false, true, entry.elementMult, lungeOffset.recoilX, lungeOffset.recoilRot, true, true, hitIdx, totalBlades, false, false, tIdx === 0);
+                }
+                return;
+              }
+              const chunk = isFinal ? entry.remaining : Math.max(1, Math.floor(entry.totalDmg / totalBlades));
+              entry.remaining = Math.max(0, entry.remaining - chunk);
+              if (isFinal) {
+                triggerHitFeedbackOnTarget(
+                  entry.box,
+                  chunk,
+                  entry.isCrit,
+                  false,
+                  entry.elementMult,
+                  lungeOffset.recoilX,
+                  lungeOffset.recoilRot,
+                  true,
+                  true,
+                  hitIdx,
+                  totalBlades,
+                  entry.isBlocked,
+                  entry.isArmorBreak,
+                  tIdx === 0,
+                );
+              } else {
+                if (entry.box) triggerHitImpactSpark(entry.box, 'normal', 190 / speedDiv, 'wind');
+                spawnFloatingCombatNumber(entry.box, {
+                  side: defSide,
+                  value: chunk,
+                  kind: entry.isCrit ? 'crit' : 'damage',
+                  element: 'wind',
+                  elemMult: entry.elementMult,
+                  hitIndex: hitIdx,
+                  totalHits: totalBlades,
+                });
+              }
+            });
+
+            if (!isFinal) {
+              await delay(bladeGapMs / speedDiv);
+            }
+          }
+        } else if (isBlackHellfire || isVenomWhip) {
           // ยิงสุ่มเป้าหมายทีละฮิต (ลูกไฟเพลิงทมิฬเซอร์เบอรัส หรือ แส้เข็มพิษสีม่วงแมนติคอร์ 3 เส้น)
           const fallbackCount = Math.max(1, vfxProfile.hitCount || 3);
           const hitsList =
@@ -5057,6 +5268,47 @@ async function animateTurnEvent(ev: TurnEvent) {
             await delay(hitGapMs / speedDiv);
           }
         }
+        }
+      } else if (vfxProfile.specialImpact === 'fenrir_glacial_jaws' && !ev.isMiss) {
+        // เฟนริร์: ไอหมอกเหมันต์ล่องลอย + หน้าจอเบลอๆ ก่อนเขี้ยวขนาดใหญ่สีน้ำเงินน้ำแข็งกัดขย้ำเป้าหมาย (ดาเมจเดี่ยว ×4.6)
+        const prevFilter = stage?.style?.filter ?? '';
+        const prevTrans = stage?.style?.transition ?? '';
+        try {
+          if (attBox && defBox) {
+            arenaCanvas.spawnSpecialImpact(attBox, defBox, {
+              style: 'fenrir_glacial_jaws',
+              element: 'ice',
+              durationMs: (1060 * ssVfxScale) / speedDiv,
+              colorOverride: vfxProfile.colorOverride,
+            });
+          }
+          if (stage && stage.style) {
+            stage.style.transition = 'filter 0.25s ease';
+            stage.style.filter = 'blur(3.2px) brightness(0.92) saturate(1.15)';
+          }
+          await delay(Math.round(620 * (isSsSig ? 1.35 : 1)) / speedDiv);
+          if (stage && stage.style) {
+            stage.style.filter = prevFilter;
+          }
+          triggerStageShake();
+          if (attBox && defBoxes.length > 0) {
+            arenaCanvas.spawnBeamWave(attBox, defBoxes, {
+              element: 'ice',
+              kind: 'blizzard',
+              durationMs: 420 / speedDiv,
+              width: 34,
+              colorOverride: vfxProfile.colorOverride,
+            });
+            for (const box of defBoxes) {
+              arenaCanvas.spawnHeavyCrush(box, 'ice', vfxProfile.colorOverride);
+            }
+          }
+          dispatchAllTargetImpacts(true);
+        } finally {
+          if (stage && stage.style) {
+            stage.style.filter = prevFilter;
+            stage.style.transition = prevTrans;
+          }
         }
       } else {
         // melee_rush / heavy_impact (or miss fallback)

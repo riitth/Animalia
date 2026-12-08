@@ -42,7 +42,7 @@ if (garuda) {
   assert(garuda.str + garuda.agi + garuda.sta === 182, `ผลรวมสเตตัสเท่ากับ SS Budget 182 (${garuda.str + garuda.agi + garuda.sta})`);
   assert(garuda.customMultipliers?.hp === 1.05, `ตัวคูณพิเศษ HP: ${garuda.customMultipliers?.hp}`);
   assert(garuda.customMultipliers?.atk === 1.05, `ตัวคูณพิเศษ ATK: ${garuda.customMultipliers?.atk}`);
-  assert(garuda.customSigMult === 4.4, `ตัวคูณท่าไม้ตาย Striker: ×${garuda.customSigMult}`);
+  assert(garuda.customSigMult === 3.5, `ตัวคูณท่าไม้ตาย Striker (หมู่ 3 ฮิต): ×${garuda.customSigMult}`);
 }
 
 // 2. ตรวจสอบ Ability: sky_rending_talons (กรงเล็บเวหาสังหาร)
@@ -69,7 +69,7 @@ assert(!fGaruda.effects.some(e => e.type === 'slow'), 'ครุฑไม่ม�
 // 3. ตรวจสอบคำอธิบายไม้ตายและ Lore ในฐานข้อมูล
 console.log('\n【 3. ตรวจสอบคำอธิบายท่าไม้ตาย และ Lore สัตว์ในตำนาน 】');
 const sigDesc = (rawSignatureDesc as Record<string, string>)['garuda'];
-assert(Boolean(sigDesc && sigDesc.includes('×4.4') && sigDesc.includes('การันตีคริติคอล 100%') && sigDesc.includes('เลือดไหล 2 เทิร์น')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
+assert(Boolean(sigDesc && sigDesc.includes('×3.5') && sigDesc.includes('3 ฮิต') && sigDesc.includes('การันตีคริติคอล 100%') && sigDesc.includes('เลือดไหล 2 เทิร์น')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
 
 const lore = (rawLore as Record<string, { scientificName: string; category: string }>)['garuda'];
 assert(Boolean(lore && lore.scientificName === 'Aquila Garuda Divinus'), `ชื่อทางชีววิทยา/ตำนาน: ${lore?.scientificName}`);

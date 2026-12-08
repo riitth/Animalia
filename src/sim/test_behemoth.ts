@@ -42,7 +42,7 @@ if (behemoth) {
   assert(behemoth.str + behemoth.agi + behemoth.sta === 182, `ผลรวมสเตตัสเท่ากับ SS Budget 182 (${behemoth.str + behemoth.agi + behemoth.sta})`);
   assert(behemoth.customMultipliers?.hp === 1.05, `ตัวคูณพิเศษ HP: ${behemoth.customMultipliers?.hp}`);
   assert(behemoth.customMultipliers?.atk === 1.05, `ตัวคูณพิเศษ ATK: ${behemoth.customMultipliers?.atk}`);
-  assert(behemoth.customSigMult === 4.5, `ตัวคูณท่าไม้ตาย Striker: ×${behemoth.customSigMult}`);
+  assert(behemoth.customSigMult === 3.4, `ตัวคูณท่าไม้ตาย Striker (หมู่ 3 ฮิต): ×${behemoth.customSigMult}`);
 }
 
 // 2. ตรวจสอบ Ability: colossal_tremor (พสุธาสะเทือนเลื่อนลั่น)
@@ -79,7 +79,7 @@ assert(Boolean(behemothAttackedRes && behemothAttackedRes.includes('ภูมิ
 // 4. ตรวจสอบคำอธิบายไม้ตายและ Lore ในฐานข้อมูล
 console.log('\n【 4. ตรวจสอบคำอธิบายท่าไม้ตาย และ Lore สัตว์ในตำนาน 】');
 const sigDesc = (rawSignatureDesc as Record<string, string>)['behemoth'];
-assert(Boolean(sigDesc && sigDesc.includes('×4.5') && sigDesc.includes('ทุบเกราะแตก')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
+assert(Boolean(sigDesc && sigDesc.includes('×3.4') && sigDesc.includes('3 ฮิต') && sigDesc.includes('ทุบเกราะแตก')), `คำอธิบายท่าไม้ตาย: "${sigDesc}"`);
 
 const lore = (rawLore as Record<string, { scientificName: string; category: string }>)['behemoth'];
 assert(Boolean(lore && lore.scientificName === 'Gigantus Terra Behemoth'), `ชื่อทางชีววิทยา/ตำนาน: ${lore?.scientificName}`);

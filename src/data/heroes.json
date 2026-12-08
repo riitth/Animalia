@@ -1621,7 +1621,7 @@
       "signatureName": "พสุธากัมปนาทถล่มโลกันตร์",
       "signatureEffect": {
         "type": "armor_break_and_stun",
-        "target": "enemy",
+        "target": "all_enemies",
         "duration": 1,
         "defRedPct": 0.3,
         "chance": 0.85
@@ -1639,7 +1639,7 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.5,
+      "customSigMult": 3.4,
       "size": "L",
       "tribe": "spirit"
     },
@@ -1699,6 +1699,7 @@
       "signatureName": "วายุสลาตันฉีกนภา",
       "signatureEffect": {
         "type": "bleed",
+        "target": "all_enemies",
         "duration": 2,
         "chance": 0.9
       },
@@ -1715,7 +1716,7 @@
       ],
       "preferredRow": "front",
       "backlineChance": 0,
-      "customSigMult": 4.4,
+      "customSigMult": 3.5,
       "size": "L",
       "tribe": "avian"
     },

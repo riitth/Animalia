@@ -22,11 +22,9 @@ export const SS_SIGNATURE_VFX_MAP: Record<string, SignatureVfxProfile> = {
     cutInTagline: 'พญาอสูรปฐพีผู้เขย่าผืนแผ่นดิน',
     domainStyle: 'fortress_quake',
     phases: [
-      { kind: 'domain_burst', delayMs: 0, domainStyle: 'fortress_quake', intensity: 1.6 },
-      { kind: 'rune_sigil', delayMs: 70, on: 'caster', scale: 1.5 },
-      { kind: 'beam_wave', delayMs: 170, waveKind: 'quake_fissure', width: 40 },
-      { kind: 'special_impact', delayMs: 300, style: 'shield_bash', on: 'targets' },
-      { kind: 'heavy_crush', delayMs: 390 },
+      { kind: 'domain_burst', delayMs: 0, domainStyle: 'fortress_quake', intensity: 1.65 },
+      { kind: 'rune_sigil', delayMs: 60, on: 'caster', scale: 1.5 },
+      { kind: 'beam_wave', delayMs: 120, waveKind: 'quake_fissure', width: 44 },
     ],
   },
   leviathan: {
@@ -52,11 +50,9 @@ export const SS_SIGNATURE_VFX_MAP: Record<string, SignatureVfxProfile> = {
     cutInTagline: 'พญาครุฑเจ้าเวหาผู้ฉีกนภา',
     domainStyle: 'wild_roar',
     phases: [
-      { kind: 'domain_burst', delayMs: 0, domainStyle: 'wild_roar', intensity: 1.5 },
-      { kind: 'rune_sigil', delayMs: 60, on: 'caster', scale: 1.4 },
-      { kind: 'beam_wave', delayMs: 150, waveKind: 'tornado', width: 38 },
-      { kind: 'special_impact', delayMs: 280, style: 'triple_claw', on: 'targets' },
-      { kind: 'slash_flurry', delayMs: 350, hits: 2, intervalMs: 75, heavy: true },
+      { kind: 'domain_burst', delayMs: 0, domainStyle: 'wild_roar', intensity: 1.6 },
+      { kind: 'rune_sigil', delayMs: 60, on: 'caster', scale: 1.45 },
+      { kind: 'beam_wave', delayMs: 140, waveKind: 'tornado', width: 42 },
     ],
   },
   phoenix: {
@@ -96,11 +92,10 @@ export const SS_SIGNATURE_VFX_MAP: Record<string, SignatureVfxProfile> = {
     cutInTagline: 'หมาป่ารัตติกาลผู้กลืนกินเหมันต์',
     domainStyle: 'abyssal_tide',
     phases: [
-      { kind: 'domain_burst', delayMs: 0, domainStyle: 'abyssal_tide', intensity: 1.5 },
-      { kind: 'rune_sigil', delayMs: 70, on: 'targets', scale: 1.4 },
-      { kind: 'special_impact', delayMs: 160, style: 'fang_bite', on: 'targets' },
-      { kind: 'beam_wave', delayMs: 280, waveKind: 'blizzard', width: 38 },
-      { kind: 'debuff_sigil', delayMs: 380, fxType: 'freeze' },
+      { kind: 'domain_burst', delayMs: 0, domainStyle: 'abyssal_tide', intensity: 1.55 },
+      { kind: 'rune_sigil', delayMs: 70, on: 'targets', scale: 1.45 },
+      { kind: 'beam_wave', delayMs: 260, waveKind: 'blizzard', width: 40 },
+      { kind: 'debuff_sigil', delayMs: 420, fxType: 'freeze' },
     ],
   },
   verdant_hydra: {
