@@ -4600,10 +4600,69 @@ body.is-mobile-landscape .ch-tab-name {
 
 /* Compact 3-Column Sprite Upload Modal (Left Options Rail + Center Drop/Slots + Right Mini Preview) */
 .studio-modal-card.is-compact-upload-modal {
+  position: relative;
   max-width: 760px;
   width: min(760px, calc(100vw - 24px));
   max-height: 78vh;
   border-radius: 14px;
+  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+/* Drag-and-Drop Visual Feedback (Modal-wide, Dropzone, Pose Slot, & Unit List Row) */
+.studio-modal-card .modal-drag-overlay-hint {
+  display: none;
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: none;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 24px);
+}
+
+.studio-modal-card .modal-drag-overlay-hint span {
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(6, 95, 70, 0.95);
+  border: 2px dashed #6ee7b7;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(6, 95, 70, 0.34);
+}
+
+.studio-modal-card.is-file-dragging {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45), 0 18px 40px rgba(0, 0, 0, 0.25) !important;
+}
+
+.studio-modal-card.is-file-dragging .modal-drag-overlay-hint {
+  display: flex;
+}
+
+.smart-batch-dropzone.drag-hover {
+  border-color: #10b981 !important;
+  border-style: dashed !important;
+  background: #d1fae5 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25) !important;
+  transform: scale(1.01);
+}
+
+.pose-upload-slot.drag-hover {
+  border-color: #f59e0b !important;
+  border-style: dashed !important;
+  background: #fef3c7 !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28) !important;
+  transform: translateY(-2px);
+}
+
+.sprite-unit-row.drag-hover {
+  border-color: #10b981 !important;
+  border-style: dashed !important;
+  background: linear-gradient(90deg, #ecfdf5 0%, #d1fae5 100%) !important;
+  box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.35) !important;
 }
 
 .is-compact-upload-modal .studio-modal-header {

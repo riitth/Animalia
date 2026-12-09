@@ -575,6 +575,89 @@ export function renderSpriteStudioViewHtml(): string {
   `;
 }
 
+const IMAGE_FILE_EXT_RE = /\.(png|jpe?g|webp|gif)$/i;
+let activeModalPasteCleanup: (() => void) | null = null;
+
+function isImageFile(file: File): boolean {
+  return Boolean(file && ((file.type && file.type.startsWith('image/')) || IMAGE_FILE_EXT_RE.test(file.name)));
+}
+
+function hasDraggedFiles(e: DragEvent): boolean {
+  const types = e.dataTransfer?.types;
+  if (!types) return false;
+  return Array.from(types).includes('Files');
+}
+
+function extractImageFilesFromDataTransfer(dt: DataTransfer | null): { images: File[]; totalFiles: number } {
+  if (!dt) return { images: [], totalFiles: 0 };
+  const rawFiles: File[] = [];
+  if (dt.files && dt.files.length > 0) {
+    rawFiles.push(...Array.from(dt.files));
+  } else if (dt.items && dt.items.length > 0) {
+    for (const item of Array.from(dt.items)) {
+      if (item.kind === 'file') {
+        const f = item.getAsFile();
+        if (f) rawFiles.push(f);
+      }
+    }
+  }
+  return {
+    images: rawFiles.filter(isImageFile),
+    totalFiles: rawFiles.length,
+  };
+}
+
+/**
+ * ผูก Drag-and-Drop แบบไม่กระพริบ (ใช้ dragDepth counter ป้องกัน dragleave หลอกเมื่อผ่านลูก Element)
+ */
+function bindRobustDropzone(
+  el: HTMLElement | null,
+  onImageFiles: (files: File[]) => void,
+  hoverClass: string = 'drag-hover',
+  stopBubble: boolean = true
+): void {
+  if (!el) return;
+  let dragDepth = 0;
+
+  el.addEventListener('dragenter', e => {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    if (stopBubble) e.stopPropagation();
+    dragDepth++;
+    el.classList.add(hoverClass);
+  });
+
+  el.addEventListener('dragover', e => {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    if (stopBubble) e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    el.classList.add(hoverClass);
+  });
+
+  el.addEventListener('dragleave', e => {
+    if (!hasDraggedFiles(e)) return;
+    if (stopBubble) e.stopPropagation();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) {
+      el.classList.remove(hoverClass);
+    }
+  });
+
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    if (stopBubble) e.stopPropagation();
+    dragDepth = 0;
+    el.classList.remove(hoverClass);
+    const { images, totalFiles } = extractImageFilesFromDataTransfer(e.dataTransfer);
+    if (images.length > 0) {
+      onImageFiles(images);
+    } else if (totalFiles > 0) {
+      showToast('⚠️ กรุณาลากวางไฟล์รูปภาพ (.png, .jpg, .webp) เท่านั้น', 'error');
+    }
+  });
+}
+
 /**
  * สร้าง HTML แถวรายการยูนิตแบบกระชับ (Compact Row List)
  */
@@ -587,7 +670,7 @@ function renderUnitCardHtml(u: UnitSpriteStatus): string {
   const idleImgSrc = u.poses.idle ? getSpriteAssetUrl(u.id, 'idle') : '';
 
   return `
-    <div class="sprite-unit-row ${pCount === 3 ? 'is-complete' : ''}" data-unit-id="${u.id}">
+    <div class="sprite-unit-row ${pCount === 3 ? 'is-complete' : ''}" data-unit-id="${u.id}" title="💡 ลากวางรูปสไปรต์ลงบนแถวนี้ได้เลย (1 รูปใช้ครบ 3 ท่า หรือ 2–3 รูปแยกท่า)">
       <div class="sprite-row-left">
         <div class="sprite-row-avatar" style="border-color: ${elemColor};">
           ${idleImgSrc ? `
@@ -661,16 +744,16 @@ function renderPoseSlotCardHtml(
       : '⚪ ว่าง';
 
   return `
-    <div class="pose-upload-slot ${stateCls}" title="${unitId}_${pose}.png">
+    <div class="pose-upload-slot ${stateCls}" data-pose-drop="${pose}" title="${unitId}_${pose}.png — ลากวางรูปลงช่องนี้ได้เลย">
       <div class="slot-header">
         <span class="slot-title">${meta.title}</span>
         <span class="slot-badge">${badgeText}</span>
       </div>
-      <div class="slot-preview-box" ${isSingleAllMode ? '' : `id="slot-drop-${pose}"`}>
+      <div class="slot-preview-box" id="slot-drop-${pose}">
         ${
           imgSrc
             ? `<img src="${imgSrc}" class="slot-thumb" alt="${pose}" />`
-            : `<div class="slot-placeholder"><span>${isSingleAllMode ? 'รอ 1 รูป' : meta.placeholder}</span></div>`
+            : `<div class="slot-placeholder"><span>${isSingleAllMode ? 'ลากวาง 1 รูปตรงนี้ได้เลย' : meta.placeholder}</span></div>`
         }
       </div>
       ${
@@ -728,7 +811,7 @@ export function renderUploadModalHtml(unitId: string): string {
           <span class="batch-drop-icon" aria-hidden="true">⚡</span>
           <div class="batch-drop-text">
             <strong>ลากวาง 1 รูป — ใช้ครบทั้ง 3 ท่าทันที</strong>
-            <p>สร้าง <code>idle</code> / <code>attack</code> / <code>hit</code> พร้อมกัน</p>
+            <p>วางตรงไหนก็ได้ในหน้าต่างนี้ หรือกด <code>Ctrl+V</code> • สร้าง <code>idle</code> / <code>attack</code> / <code>hit</code> พร้อมกัน</p>
           </div>
         </div>
         <div class="single-all-actions">
@@ -755,7 +838,7 @@ export function renderUploadModalHtml(unitId: string): string {
           <span class="batch-drop-icon" aria-hidden="true">📥</span>
           <div class="batch-drop-text">
             <strong>ลากวาง 1–3 รูปพร้อมกัน</strong>
-            <p>จับคู่ชื่อไฟล์ <code>idle</code>, <code>attack</code>, <code>hit</code> อัตโนมัติ</p>
+            <p>จับคู่ชื่อไฟล์ <code>idle</code>, <code>attack</code>, <code>hit</code> อัตโนมัติ (หรือวางลงแต่ละช่อง / กด <code>Ctrl+V</code>)</p>
           </div>
         </div>
         <div class="single-all-actions">
@@ -785,7 +868,14 @@ export function renderUploadModalHtml(unitId: string): string {
 
   return `
     <div class="studio-modal-backdrop" id="studio-modal-backdrop">
-      <div class="studio-modal-card is-compact-upload-modal">
+      <div class="studio-modal-card is-compact-upload-modal" id="studio-modal-drop-card">
+        <div class="modal-drag-overlay-hint" aria-hidden="true">
+          <span>${
+            isSingleAll
+              ? '⚡ ปล่อยรูปที่นี่ — นำไปใช้ครบทั้ง 3 ท่า (idle / attack / hit) ทันที!'
+              : '📥 ปล่อยรูปที่นี่ — จับคู่ชื่อไฟล์อัตโนมัติ (หรือวางตรงช่อง idle / attack / hit)'
+          }</span>
+        </div>
         <!-- SLIM MODAL HEADER -->
         <div class="studio-modal-header">
           <div class="modal-header-unit">
@@ -1945,6 +2035,61 @@ function rerenderStudioPreservingScroll(
       });
     });
 
+    // Direct drag-and-drop onto any unit row in the list (1 image -> single_all 3 poses, 2-3 images -> multi auto-match)
+    container.querySelectorAll<HTMLElement>('.sprite-unit-row[data-unit-id]').forEach(rowEl => {
+      const targetUnitId = rowEl.dataset.unitId;
+      if (!targetUnitId) return;
+      bindRobustDropzone(rowEl, async files => {
+        studioState.activeModalUnitId = targetUnitId;
+        studioState.stagedImages = {};
+        studioState.stagedRawFiles = {};
+        studioState.activePreviewPose = 'idle';
+        studioState.magicWandActive = false;
+        studioState.wandUndoStack = {};
+
+        if (files.length === 1) {
+          setSpriteUploadMode('single_all');
+          rerenderModalOnly(container, onStateChange, true);
+          showToast('⏳ กำลังนำเข้า 1 รูปสำหรับทั้ง 3 ท่า...', 'info');
+          try {
+            const b64 = await processSpriteImage(files[0], studioState.autoRemoveBg, studioState.bgTolerance);
+            applyImageToAllPoses(b64, files[0]);
+            showToast('✅ นำ 1 รูปใส่ครบทั้ง 3 ท่าเรียบร้อยแล้ว! กดบันทึกเพื่อใช้งานทันที', 'success');
+          } catch {
+            showToast(`❌ ประมวลผลไฟล์ ${files[0].name} ล้มเหลว`, 'error');
+          }
+          rerenderModalOnly(container, onStateChange);
+        } else {
+          setSpriteUploadMode('multi');
+          rerenderModalOnly(container, onStateChange, true);
+          showToast(`⏳ กำลังประมวลผลรูปภาพ ${files.length} ไฟล์...`, 'info');
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const name = file.name.toLowerCase();
+            let targetPose: PetSpritePose = 'idle';
+            if (name.includes('attack') || name.includes('โจมตี') || name.includes('_2') || name.includes('atk')) {
+              targetPose = 'attack';
+            } else if (name.includes('hit') || name.includes('hurt') || name.includes('บาดเจ็บ') || name.includes('_3')) {
+              targetPose = 'hit';
+            } else if (name.includes('idle') || name.includes('ยืน') || name.includes('_1')) {
+              targetPose = 'idle';
+            } else if (files.length >= 2) {
+              targetPose = i === 0 ? 'idle' : i === 1 ? 'attack' : 'hit';
+            }
+            try {
+              studioState.stagedRawFiles[targetPose] = file;
+              const processedB64 = await processSpriteImage(file, studioState.autoRemoveBg, studioState.bgTolerance);
+              studioState.stagedImages[targetPose] = processedB64;
+            } catch {
+              showToast(`❌ ประมวลผลไฟล์ ${file.name} ล้มเหลว`, 'error');
+            }
+          }
+          showToast('✅ นำเข้ารูปภาพเรียบร้อยแล้ว กดบันทึกเพื่อใช้งานทันที', 'success');
+          rerenderModalOnly(container, onStateChange);
+        }
+      });
+    });
+
     // Modal specific events (if open)
     if (studioState.activeModalUnitId) {
       bindModalEvents(container, onStateChange);
@@ -1959,6 +2104,10 @@ function rerenderStudioPreservingScroll(
     if (!unitId) return;
 
     const closeModal = () => {
+      if (activeModalPasteCleanup) {
+        activeModalPasteCleanup();
+        activeModalPasteCleanup = null;
+      }
       studioState.activeModalUnitId = null;
       studioState.stagedImages = {};
       studioState.stagedRawFiles = {};
@@ -2314,25 +2463,38 @@ function rerenderStudioPreservingScroll(
       singleAllInput.value = '';
     });
 
-    const bindDropzoneHover = (el: HTMLElement | null, onFileList: (files: FileList) => void) => {
-      if (!el) return;
-      el.addEventListener('dragover', e => {
+    // Prevent accidental browser navigation when dropping anywhere on the modal backdrop
+    const modalBackdropEl = container.querySelector<HTMLElement>('#studio-modal-backdrop');
+    modalBackdropEl?.addEventListener('dragover', e => {
+      if (hasDraggedFiles(e)) {
         e.preventDefault();
-        el.classList.add('drag-hover');
-      });
-      el.addEventListener('dragleave', () => {
-        el.classList.remove('drag-hover');
-      });
-      el.addEventListener('drop', e => {
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      }
+    });
+    modalBackdropEl?.addEventListener('drop', e => {
+      if (hasDraggedFiles(e)) {
         e.preventDefault();
-        el.classList.remove('drag-hover');
-        if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
-          onFileList(e.dataTransfer.files);
-        }
-      });
-    };
+      }
+    });
 
-    bindDropzoneHover(container.querySelector<HTMLElement>('#single-all-dropzone'), files => {
+    // Whole-modal dropzone: drop anywhere on the modal card!
+    const modalDropCardEl = container.querySelector<HTMLElement>('#studio-modal-drop-card');
+    bindRobustDropzone(
+      modalDropCardEl,
+      files => {
+        if (studioState.uploadMode === 'single_all') {
+          if (files[0]) processAndApplySingleFile(files[0], 'all');
+        } else {
+          handleIncomingFiles(files);
+        }
+      },
+      'is-file-dragging',
+      false
+    );
+
+    // Specific dropzones (stopBubble=true so dropping on a specific zone doesn't double-fire modal-wide drop)
+    bindRobustDropzone(container.querySelector<HTMLElement>('#single-all-dropzone'), files => {
+      modalDropCardEl?.classList.remove('is-file-dragging');
       if (files[0]) {
         processAndApplySingleFile(files[0], 'all');
       }
@@ -2347,11 +2509,12 @@ function rerenderStudioPreservingScroll(
       batchInput.value = '';
     });
 
-    bindDropzoneHover(container.querySelector<HTMLElement>('#smart-batch-dropzone'), files => {
+    bindRobustDropzone(container.querySelector<HTMLElement>('#smart-batch-dropzone'), files => {
+      modalDropCardEl?.classList.remove('is-file-dragging');
       handleIncomingFiles(files);
     });
 
-    // Individual slot file inputs & drop zones
+    // Individual slot file inputs & whole-slot drop zones (works in both multi & single_all modes!)
     container.querySelectorAll<HTMLInputElement>('.slot-file-input').forEach(input => {
       input.addEventListener('change', () => {
         const pose = input.dataset.pose as PetSpritePose;
@@ -2364,12 +2527,52 @@ function rerenderStudioPreservingScroll(
     });
 
     ALL_SPRITE_POSES.forEach(pose => {
-      bindDropzoneHover(container.querySelector<HTMLElement>(`#slot-drop-${pose}`), files => {
-        if (files[0]) {
+      const slotCardEl =
+        container.querySelector<HTMLElement>(`.pose-upload-slot[data-pose-drop="${pose}"]`) ||
+        container.querySelector<HTMLElement>(`#slot-drop-${pose}`);
+      bindRobustDropzone(slotCardEl, files => {
+        modalDropCardEl?.classList.remove('is-file-dragging');
+        if (!files[0]) return;
+        if (studioState.uploadMode === 'single_all') {
+          processAndApplySingleFile(files[0], 'all');
+        } else if (files.length > 1) {
+          handleIncomingFiles(files);
+        } else {
           processAndApplySingleFile(files[0], pose);
         }
       });
     });
+
+    // Clipboard Paste (Ctrl+V) support while upload modal is open
+    if (activeModalPasteCleanup) {
+      activeModalPasteCleanup();
+      activeModalPasteCleanup = null;
+    }
+    const handleModalPaste = (e: ClipboardEvent) => {
+      if (!studioState.activeModalUnitId) return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const pastedImages: File[] = [];
+      for (const item of Array.from(items)) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) pastedImages.push(f);
+        }
+      }
+      if (pastedImages.length === 0) return;
+      e.preventDefault();
+      if (studioState.uploadMode === 'single_all') {
+        processAndApplySingleFile(pastedImages[0], 'all');
+      } else if (pastedImages.length > 1) {
+        handleIncomingFiles(pastedImages);
+      } else {
+        processAndApplySingleFile(pastedImages[0], studioState.activePreviewPose || 'idle');
+      }
+    };
+    window.addEventListener('paste', handleModalPaste);
+    activeModalPasteCleanup = () => {
+      window.removeEventListener('paste', handleModalPaste);
+    };
 
     // Save button
     const saveBtn = container.querySelector<HTMLButtonElement>('#btn-save-sprites');
