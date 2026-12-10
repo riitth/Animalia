@@ -8935,52 +8935,92 @@ body.is-mobile-landscape .tower-floor-card {
   box-shadow: 0 2px 10px rgba(220, 38, 38, 0.55);
 }
 
-/* Player Team SS-Rarity Mythic Pet Scaling — Larger & More Imposing than Size L (154px) */
+/* Player Team SS-Rarity Mythic Pet Scaling — Proportional to Pet Size (S / M / L) */
 .arena-unit-box.side-player.is-ss-hero:not(.is-backup) {
-  min-width: 184px;
   z-index: 7;
 }
 
-.arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
-  width: 196px;
-  height: 196px;
+/* SS Size S (Normal S = 92px -> SS S = 112px) */
+.arena-unit-box.side-player.is-ss-hero.unit-size-s:not(.is-backup) {
+  min-width: 112px;
+}
+.arena-unit-box.side-player.is-ss-hero.unit-size-s:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 112px;
+  height: 112px;
+}
+.arena-unit-box.side-player.is-ss-hero.unit-size-s:not(.is-backup) .unit-sprite-emoji {
+  font-size: 3rem;
+}
+.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero.unit-size-s:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 106px;
+  height: 106px;
+}
+.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero.unit-size-s:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 100px;
+  height: 100px;
 }
 
-.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) {
+/* SS Size M (Normal M = 116px -> SS M = 142px, e.g. Kamaitachi) */
+.arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) {
+  min-width: 140px;
+}
+.arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 142px;
+  height: 142px;
+}
+.arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-emoji {
+  font-size: 3.8rem;
+}
+.arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) .unit-overhead-bar-wrap {
+  max-width: 152px;
+}
+.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 134px;
+  height: 134px;
+}
+.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 126px;
+  height: 126px;
+}
+
+/* SS Size L (Normal L = 154px -> SS L = 192px, e.g. Xuanwu / Fenrir) */
+.arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) {
+  min-width: 182px;
+}
+.arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 192px;
+  height: 192px;
+}
+.arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-emoji {
+  font-size: 4.9rem;
+}
+.arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) .unit-overhead-bar-wrap {
+  max-width: 182px;
+}
+.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) {
   transform: scale(0.98);
   transform-origin: bottom center;
-  min-width: 174px;
+  min-width: 172px;
 }
-
-.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
-  width: 184px;
-  height: 184px;
+.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 180px;
+  height: 180px;
 }
-
-.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) {
+.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) {
   transform: scale(0.92);
   transform-origin: bottom center;
-  min-width: 166px;
+  min-width: 164px;
 }
-
-.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
-  width: 174px;
-  height: 174px;
-}
-
-.arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-emoji {
-  font-size: 5rem;
-}
-
-.arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-overhead-bar-wrap {
-  max-width: 184px;
+.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 170px;
+  height: 170px;
 }
 
 .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-img {
   filter: drop-shadow(0 6px 14px rgba(245, 158, 11, 0.36)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
 }
 
-.arena-unit-box.side-player.is-ss-hero:not(.is-backup).has-pixel-sprite .unit-sprite-frame::after {
+.arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup).has-pixel-sprite .unit-sprite-frame::after {
   width: 82%;
   max-height: 24px;
   bottom: 4%;
@@ -9103,20 +9143,36 @@ body.is-mobile-landscape .tower-floor-card {
 
 /* Tablet / iPad & Shorter Desktop Viewports */
 @media (max-width: 1024px) {
-  .arena-unit-box.side-player.is-ss-hero:not(.is-backup) {
-    min-width: 166px;
+  .arena-unit-box.side-player.is-ss-hero.unit-size-s:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 102px;
+    height: 102px;
   }
-  .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
-    width: 176px;
-    height: 176px;
+  .arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 128px;
+    height: 128px;
   }
-  .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
-    width: 166px;
-    height: 166px;
+  .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 122px;
+    height: 122px;
   }
-  .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
-    width: 156px;
-    height: 156px;
+  .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 114px;
+    height: 114px;
+  }
+  .arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) {
+    min-width: 164px;
+  }
+  .arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 174px;
+    height: 174px;
+  }
+  .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 164px;
+    height: 164px;
+  }
+  .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 154px;
+    height: 154px;
   }
   .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
     min-width: 174px;
@@ -9139,7 +9195,15 @@ body.is-mobile-landscape .tower-floor-card {
 }
 
 @media (max-height: 540px) {
-  .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  .arena-unit-box.side-player.is-ss-hero.unit-size-s:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 88px;
+    height: 88px;
+  }
+  .arena-unit-box.side-player.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 112px;
+    height: 112px;
+  }
+  .arena-unit-box.side-player.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
     width: 140px;
     height: 140px;
   }
