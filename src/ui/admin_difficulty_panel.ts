@@ -99,6 +99,68 @@ export function renderAdminDifficultyPanelHtml(): string {
       <!-- Per-Chapter Normal Mode Band Table -->
       <div class="adm-diff-card">
         <div class="adm-diff-card-title">🗺️ ตารางตัวคูณโหมดปกติแยกตามช่วงบท (Normal Mode Bands)</div>
+
+        <!-- Bulk & Linear Curve Tuner (แยกประเภท HP / ATK / DEF) -->
+        <div class="adm-diff-bulk-box">
+          <div class="adm-diff-bulk-top">
+            <span class="adm-diff-bulk-title">📐 ปรับค่าทั้งตารางแบบแยกประเภท &amp; เชิงเส้น (บท 1 → บท 20)</span>
+            <div class="adm-diff-scope-pills" role="radiogroup" aria-label="เลือกกลุ่มเป้าหมาย">
+              <label class="adm-scope-pill"><input type="radio" name="adm-bulk-scope" value="normal" checked /> <span>🗺️ ด่านทั่วไป</span></label>
+              <label class="adm-scope-pill is-boss"><input type="radio" name="adm-bulk-scope" value="boss" /> <span>👑 มินิบอส/บอส</span></label>
+              <label class="adm-scope-pill"><input type="radio" name="adm-bulk-scope" value="both" /> <span>⚖️ ทั้งคู่</span></label>
+            </div>
+          </div>
+
+          <div class="adm-diff-linear-grid">
+            <div class="adm-linear-row">
+              <span class="adm-stat-badge is-hp">❤️ HP ×</span>
+              <label><span>เริ่ม (บท 1)</span><input type="number" step="0.05" min="0.4" max="5" id="adm-lin-hp-start" value="${cfg.bands.ch1.normal.hpMult}" /></label>
+              <span class="adm-lin-arrow">➜</span>
+              <label><span>จบ (บท 20)</span><input type="number" step="0.05" min="0.4" max="5" id="adm-lin-hp-end" value="${cfg.bands.ch20.normal.hpMult}" /></label>
+              <button type="button" class="btn btn-xs btn-outline-primary" data-linear-stat="hpMult">📐 เชิงเส้น HP</button>
+              <div class="adm-nudge-group">
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="hpMult:-10">-10%</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="hpMult:-5">-5%</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="hpMult:5">+5%</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="hpMult:10">+10%</button>
+              </div>
+            </div>
+
+            <div class="adm-linear-row">
+              <span class="adm-stat-badge is-atk">⚔️ ATK ×</span>
+              <label><span>เริ่ม (บท 1)</span><input type="number" step="0.05" min="0.4" max="5" id="adm-lin-atk-start" value="${cfg.bands.ch1.normal.atkMult}" /></label>
+              <span class="adm-lin-arrow">➜</span>
+              <label><span>จบ (บท 20)</span><input type="number" step="0.05" min="0.4" max="5" id="adm-lin-atk-end" value="${cfg.bands.ch20.normal.atkMult}" /></label>
+              <button type="button" class="btn btn-xs btn-outline-primary" data-linear-stat="atkMult">📐 เชิงเส้น ATK</button>
+              <div class="adm-nudge-group">
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="atkMult:-10">-10%</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="atkMult:-5">-5%</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="atkMult:5">+5%</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="atkMult:10">+10%</button>
+              </div>
+            </div>
+
+            <div class="adm-linear-row">
+              <span class="adm-stat-badge is-def">🛡️ DEF ×</span>
+              <label><span>เริ่ม (บท 1)</span><input type="number" step="0.05" min="0.4" max="5" id="adm-lin-def-start" value="${cfg.bands.ch1.normal.defMult}" /></label>
+              <span class="adm-lin-arrow">➜</span>
+              <label><span>จบ (บท 20)</span><input type="number" step="0.05" min="0.4" max="5" id="adm-lin-def-end" value="${cfg.bands.ch20.normal.defMult}" /></label>
+              <button type="button" class="btn btn-xs btn-outline-primary" data-linear-stat="defMult">📐 เชิงเส้น DEF</button>
+              <div class="adm-nudge-group">
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="defMult:-10">-10%</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="defMult:-5">-5%</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="defMult:5">+5%</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-bulk-nudge="defMult:10">+10%</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-diff-bulk-footer">
+            <button type="button" class="btn btn-xs btn-primary" id="btn-adm-linear-all">✨ คำนวณเชิงเส้นทั้ง HP / ATK / DEF พร้อมกัน</button>
+            <small>เมื่อปรับค่าในตารางแล้ว กดปุ่ม <strong>💾 บันทึกการตั้งค่า</strong> ด้านบนเพื่อเซฟและซิงก์ขึ้นคลาวด์</small>
+          </div>
+        </div>
+
         <div class="adm-diff-table-wrap">
           <table class="adm-diff-table">
             <thead>
@@ -200,6 +262,106 @@ export function bindAdminDifficultyPanelEvents(root: HTMLElement, onStateChange:
 
   rangeEl?.addEventListener('input', () => {
     if (rangeValEl) rangeValEl.textContent = `${rangeEl.value}%`;
+  });
+
+  // --- Bulk & Linear Curve Helpers (แยก HP / ATK / DEF) ---
+  const getSelectedBulkScopes = (): Array<'normal' | 'boss'> => {
+    const checked = root.querySelector<HTMLInputElement>('input[name="adm-bulk-scope"]:checked')?.value || 'normal';
+    if (checked === 'both') return ['normal', 'boss'];
+    return [checked === 'boss' ? 'boss' : 'normal'];
+  };
+
+  const clampBandVal = (v: number): number => Number(Math.max(0.4, Math.min(5.0, v)).toFixed(2));
+
+  const setBandInputVal = (bid: CampaignDifficultyBand['id'], scope: 'normal' | 'boss', stat: 'hpMult' | 'atkMult' | 'defMult', val: number) => {
+    const inp = root.querySelector<HTMLInputElement>(`.adm-diff-num[data-band="${bid}"][data-scope="${scope}"][data-stat="${stat}"]`);
+    if (!inp) return;
+    inp.value = String(clampBandVal(val));
+    inp.classList.remove('is-just-updated');
+    void inp.offsetWidth;
+    inp.classList.add('is-just-updated');
+  };
+
+  const applyLinearForStat = (stat: 'hpMult' | 'atkMult' | 'defMult', silent = false) => {
+    const prefix = stat === 'hpMult' ? 'hp' : stat === 'atkMult' ? 'atk' : 'def';
+    const startVal = Number(root.querySelector<HTMLInputElement>(`#adm-lin-${prefix}-start`)?.value);
+    const endVal = Number(root.querySelector<HTMLInputElement>(`#adm-lin-${prefix}-end`)?.value);
+    if (!Number.isFinite(startVal) || !Number.isFinite(endVal)) return;
+
+    const scopes = getSelectedBulkScopes();
+    const total = BAND_ORDER.length;
+    BAND_ORDER.forEach((bid, idx) => {
+      const t = total > 1 ? idx / (total - 1) : 0;
+      const baseLinear = startVal + (endVal - startVal) * t;
+      scopes.forEach((sc) => {
+        // หากเลือก "ทั้งคู่" ให้บอสสูงกว่าด่านทั่วไปอัตโนมัติ +10% (เว้นกรณีผู้ใช้เลือกเฉพาะ boss จะใช้ค่าตรงๆ)
+        const val = scopes.length === 2 && sc === 'boss' ? baseLinear * 1.1 : baseLinear;
+        setBandInputVal(bid, sc, stat, val);
+      });
+    });
+
+    if (!silent) {
+      const statLabel = stat === 'hpMult' ? 'HP' : stat === 'atkMult' ? 'ATK' : 'DEF';
+      const scopeLabel = scopes.length === 2 ? 'ด่านทั่วไป + บอส' : scopes[0] === 'boss' ? 'มินิบอส/บอส' : 'ด่านทั่วไป';
+      showToast(`📐 คำนวณเชิงเส้น ${statLabel} (${startVal} → ${endVal}) ให้ [${scopeLabel}] แล้ว — กด "💾 บันทึกการตั้งค่า" เพื่อเซฟ`, 'info');
+    }
+  };
+
+  // Sync start/end preview inputs when switching scope (normal vs boss)
+  root.querySelectorAll<HTMLInputElement>('input[name="adm-bulk-scope"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const sc: 'normal' | 'boss' = radio.value === 'boss' ? 'boss' : 'normal';
+      (['hpMult', 'atkMult', 'defMult'] as const).forEach((stat) => {
+        const prefix = stat === 'hpMult' ? 'hp' : stat === 'atkMult' ? 'atk' : 'def';
+        const firstVal = root.querySelector<HTMLInputElement>(`.adm-diff-num[data-band="ch1"][data-scope="${sc}"][data-stat="${stat}"]`)?.value;
+        const lastVal = root.querySelector<HTMLInputElement>(`.adm-diff-num[data-band="ch20"][data-scope="${sc}"][data-stat="${stat}"]`)?.value;
+        const sEl = root.querySelector<HTMLInputElement>(`#adm-lin-${prefix}-start`);
+        const eEl = root.querySelector<HTMLInputElement>(`#adm-lin-${prefix}-end`);
+        if (sEl && firstVal) sEl.value = firstVal;
+        if (eEl && lastVal) eEl.value = lastVal;
+      });
+    });
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-linear-stat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audioManager.playSfx('sfx_ui_click');
+      const stat = btn.dataset.linearStat as 'hpMult' | 'atkMult' | 'defMult';
+      if (stat) applyLinearForStat(stat, false);
+    });
+  });
+
+  root.querySelector('#btn-adm-linear-all')?.addEventListener('click', () => {
+    audioManager.playSfx('sfx_ui_click');
+    applyLinearForStat('hpMult', true);
+    applyLinearForStat('atkMult', true);
+    applyLinearForStat('defMult', true);
+    const scopes = getSelectedBulkScopes();
+    const scopeLabel = scopes.length === 2 ? 'ด่านทั่วไป + บอส (+10%)' : scopes[0] === 'boss' ? 'มินิบอส/บอส' : 'ด่านทั่วไป';
+    showToast(`✨ คำนวณเชิงเส้นครบทั้ง HP / ATK / DEF ให้ [${scopeLabel}] แล้ว — กด "💾 บันทึกการตั้งค่า" เพื่อเซฟ`, 'success');
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-bulk-nudge]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audioManager.playSfx('sfx_ui_click');
+      const [statRaw, pctRaw] = (btn.dataset.bulkNudge || '').split(':');
+      const stat = statRaw as 'hpMult' | 'atkMult' | 'defMult';
+      const pct = Number(pctRaw);
+      if (!stat || !Number.isFinite(pct)) return;
+      const mult = 1 + pct / 100;
+      const scopes = getSelectedBulkScopes();
+      BAND_ORDER.forEach((bid) => {
+        scopes.forEach((sc) => {
+          const inp = root.querySelector<HTMLInputElement>(`.adm-diff-num[data-band="${bid}"][data-scope="${sc}"][data-stat="${stat}"]`);
+          if (!inp) return;
+          const cur = Number(inp.value);
+          if (Number.isFinite(cur)) setBandInputVal(bid, sc, stat, cur * mult);
+        });
+      });
+      const statLabel = stat === 'hpMult' ? 'HP' : stat === 'atkMult' ? 'ATK' : 'DEF';
+      const scopeLabel = scopes.length === 2 ? 'ด่านทั่วไป + บอส' : scopes[0] === 'boss' ? 'มินิบอส/บอส' : 'ด่านทั่วไป';
+      showToast(`⚡ ปรับ ${statLabel} ทั้งหมด (${pct > 0 ? '+' : ''}${pct}%) ให้ [${scopeLabel}] แล้ว — กดบันทึกเพื่อเซฟ`, 'info');
+    });
   });
 
   root.querySelectorAll<HTMLButtonElement>('[data-diff-preset]').forEach((btn) => {
