@@ -108,6 +108,8 @@ function buildChapterStarChestTable(): Map<string, ChapterStarChestDef> {
     14: [6400, 3900, 10000, 5800, 62, 124, 105, 195],
     15: [7200, 4400, 11400, 6600, 70, 140, 115, 215],
     16: [8100, 5000, 12800, 7400, 78, 156, 125, 235],
+    17: [9100, 5600, 14400, 8300, 86, 172, 135, 255],
+    18: [10200, 6300, 16200, 9400, 96, 192, 150, 280],
   };
 
   // โหมดยาก: [gold10, enh10, dust10, accQty20, dust20, cr20, cr30, omniQty30]
@@ -128,13 +130,15 @@ function buildChapterStarChestTable(): Map<string, ChapterStarChestDef> {
     14: [4500, 38, 76, 20, 88, 65, 130, 18],
     15: [5000, 42, 84, 22, 96, 70, 140, 20],
     16: [5500, 46, 92, 24, 104, 75, 150, 22],
+    17: [6100, 50, 100, 26, 112, 80, 160, 24],
+    18: [6800, 55, 110, 28, 124, 88, 175, 26],
   };
 
   const add = (def: ChapterStarChestDef) => {
     map.set(def.key, def);
   };
 
-  for (let ch = 1; ch <= 16; ch++) {
+  for (let ch = 1; ch <= 18; ch++) {
     const [g10, f10, g20, f20, e20, d20, cr20, cr30] = normalRows[ch];
 
     // Normal 10⭐
@@ -444,7 +448,7 @@ export interface CampaignBandMult {
 }
 
 export interface CampaignDifficultyBand {
-  id: 'ch1' | 'ch2_3' | 'ch4_5' | 'ch6_7' | 'ch8_9' | 'ch10' | 'ch11' | 'ch12' | 'ch13' | 'ch14' | 'ch15' | 'ch16';
+  id: 'ch1' | 'ch2_3' | 'ch4_5' | 'ch6_7' | 'ch8_9' | 'ch10' | 'ch11' | 'ch12' | 'ch13' | 'ch14' | 'ch15' | 'ch16' | 'ch17' | 'ch18';
   label: string;
   normal: CampaignBandMult;
   boss: CampaignBandMult;
@@ -546,6 +550,18 @@ export const DEFAULT_CAMPAIGN_DIFFICULTY_CONFIG: CampaignDifficultyConfig = {
       label: 'บทที่ 16 (ห้องทดลองเพาะเชื้ออเวจี — 4v4)',
       normal: { hpMult: 2.95, atkMult: 2.22, defMult: 2.05 },
       boss: { hpMult: 3.25, atkMult: 2.38, defMult: 2.16 },
+    },
+    ch17: {
+      id: 'ch17',
+      label: 'บทที่ 17 (สุสานแช่แข็งแห่งอาร์กเตติกส์ — 4v4)',
+      normal: { hpMult: 3.15, atkMult: 2.34, defMult: 2.16 },
+      boss: { hpMult: 3.45, atkMult: 2.50, defMult: 2.28 },
+    },
+    ch18: {
+      id: 'ch18',
+      label: 'บทที่ 18 (ดินแดนผลึก 12 ธาตุอโคจร — 4v4)',
+      normal: { hpMult: 3.35, atkMult: 2.46, defMult: 2.28 },
+      boss: { hpMult: 3.65, atkMult: 2.62, defMult: 2.40 },
     },
   },
   hardNormal: { hpMult: 1.95, atkMult: 1.50, defMult: 1.42 },
@@ -695,7 +711,11 @@ export function getNormalModeBalanceScale(
                         ? 'ch14'
                         : chapter <= 15
                           ? 'ch15'
-                          : 'ch16';
+                          : chapter <= 16
+                            ? 'ch16'
+                            : chapter <= 17
+                              ? 'ch17'
+                              : 'ch18';
 
   const band = cfg.bands[bandId];
   const base = isBossOrMini ? band.boss : band.normal;

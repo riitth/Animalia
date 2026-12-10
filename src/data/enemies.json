@@ -3063,6 +3063,532 @@
       "backlineChance": 0.3,
       "size": "M",
       "tribe": "insect"
+    },
+    {
+      "id": "void_cryo_warden",
+      "name": "ผู้คุมสุสานเยือกแข็ง Void",
+      "rarity": "S",
+      "element": "ice",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 78,
+      "agi": 50,
+      "sta": 120,
+      "signatureName": "ปราการไนโตรเจนเยือกแข็ง",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.4,
+        "duration": 2
+      },
+      "ability": {
+        "id": "cryo_warden_permafrost",
+        "name": "เกราะไครโอสุญญากาศ",
+        "description": "DEF +24% & BLOCK +18% · ผู้คุมสุสานเกราะน้ำแข็งที่แบกถังไนโตรเจนเหลว ปกป้องคลังไวรัสโบราณแนวหน้า"
+      },
+      "defaultSkills": [
+        "ice_l",
+        "ice_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "beast"
+    },
+    {
+      "id": "void_permafrost_virus",
+      "name": "ไวรัสดึกดำบรรพ์แช่แข็ง Void",
+      "rarity": "S",
+      "element": "poison",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 78,
+      "agi": 88,
+      "sta": 70,
+      "signatureName": "พายุเกล็ดไวรัสโบราณ",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.48,
+        "gaugeDrain": 22,
+        "duration": 1
+      },
+      "ability": {
+        "id": "permafrost_virus_outbreak",
+        "name": "เชื้อไวรัสพันปีละลายน้ำแข็ง",
+        "description": "HIT +18 & FLEE +12% · ปล่อยสปอร์ไวรัสน้ำแข็งก่อกวนจังหวะและดูดเกจไม้ตายศัตรูทั้งสนาม"
+      },
+      "defaultSkills": [
+        "poison_l",
+        "poison_aoe",
+        "ice_aoe",
+        "trick_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "size": "M",
+      "tribe": "insect"
+    },
+    {
+      "id": "void_thawed_experiment",
+      "name": "ซากทดลองคืนชีพเยือกแข็ง Void",
+      "rarity": "S",
+      "element": "dark",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 102,
+      "agi": 84,
+      "sta": 64,
+      "signatureName": "กรงเล็บซากไครโอฉีกกระชาก",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "target": "all_enemies",
+        "value": 0.26,
+        "duration": 2
+      },
+      "ability": {
+        "id": "thawed_experiment_frenzy",
+        "name": "สัญชาตญาณซากทดลองคืนชีพ",
+        "description": "ATK +18% & CRI +15% · สัตว์ทดลองที่พังโลงแก้วไครโอออกมา จู่โจมเจาะเกราะอย่างคลุ้มคลั่ง"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "martial_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.3,
+      "size": "M",
+      "tribe": "predator"
+    },
+    {
+      "id": "void_glacial_medic",
+      "name": "นักแช่แข็งชีวภาพอเวจี Void",
+      "rarity": "S",
+      "element": "ice",
+      "archetype": "VOID_BAL",
+      "role": "Support",
+      "str": 72,
+      "agi": 82,
+      "sta": 78,
+      "signatureName": "เซรุ่มไครโอฟื้นฟูซากทดลอง",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.32,
+        "duration": 2
+      },
+      "ability": {
+        "id": "glacial_medic_stasis",
+        "name": "มนต์แช่แข็งประคองชีพ",
+        "description": "HP +16% & DEF +14% · นักบวชไครโอที่คอยฮีลหมู่และเคลือบเกราะน้ำแข็งให้เหล่าซากทดลอง"
+      },
+      "defaultSkills": [
+        "ice_l",
+        "ice_aoe",
+        "medical_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.9,
+      "size": "M",
+      "tribe": "spirit"
+    },
+    {
+      "id": "mini_void_terra_imp",
+      "name": "มินิวอยด์ผลึกปฐพีอโคจร",
+      "rarity": "S",
+      "element": "earth",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 74,
+      "agi": 56,
+      "sta": 114,
+      "signatureName": "โล่ผลึกศิลาอโคจร",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.36,
+        "duration": 2
+      },
+      "ability": {
+        "id": "mv_terra_armor",
+        "name": "เกราะผลึกปฐพี",
+        "description": "DEF +22% & BLOCK +16% · อิมป์จิ๋วเกราะผลึกหินอำพัน-ม่วง คอยคุ้มกันแนวหน้า"
+      },
+      "defaultSkills": [
+        "earth_l",
+        "earth_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "size": "S",
+      "tribe": "beast"
+    },
+    {
+      "id": "mini_void_tide_gremlin",
+      "name": "มินิวอยด์ผลึกวารีอโคจร",
+      "rarity": "S",
+      "element": "water",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 96,
+      "agi": 82,
+      "sta": 64,
+      "signatureName": "กระแสน้ำผลึกแรงดันสูง",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "target": "all_enemies",
+        "value": 0.22,
+        "duration": 2
+      },
+      "ability": {
+        "id": "mv_tide_jet",
+        "name": "คลื่นผลึกวารี",
+        "description": "ATK +16% & CRI +14% · ปีศาจจิ๋วผลึกน้ำทะเลลึก ยิงกระแสน้ำแรงดันสูงทะลวงเกราะ"
+      },
+      "defaultSkills": [
+        "water_l",
+        "water_aoe",
+        "martial_l",
+        "catalyst_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.35,
+      "size": "S",
+      "tribe": "aquatic"
+    },
+    {
+      "id": "mini_void_zephyr_sprite",
+      "name": "มินิวอยด์ผลึกวายุอโคจร",
+      "rarity": "S",
+      "element": "wind",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 76,
+      "agi": 92,
+      "sta": 64,
+      "signatureName": "พายุหมุนผลึกวายุ",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.42,
+        "gaugeDrain": 20,
+        "duration": 1
+      },
+      "ability": {
+        "id": "mv_zephyr_gust",
+        "name": "ลมกรดผลึกจิ๋ว",
+        "description": "SPD +16% & FLEE +14% · เกรมลินจิ๋วปีกผลึกวายุ ก่อกวนลดเกจ ATB ศัตรูทั้งสนาม"
+      },
+      "defaultSkills": [
+        "wind_l",
+        "wind_aoe",
+        "trick_l",
+        "trick_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "size": "S",
+      "tribe": "avian"
+    },
+    {
+      "id": "mini_void_ember_fiend",
+      "name": "มินิวอยด์ผลึกอัคคีอโคจร",
+      "rarity": "S",
+      "element": "fire",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 100,
+      "agi": 80,
+      "sta": 62,
+      "signatureName": "ลูกไฟผลึกทับทิมเผาผลาญ",
+      "signatureEffect": {
+        "type": "burn",
+        "duration": 3,
+        "chance": 0.85
+      },
+      "ability": {
+        "id": "mv_ember_blaze",
+        "name": "เปลวเพลิงผลึกอโคจร",
+        "description": "ATK +18% & CRI +14% · ปีศาจจิ๋วผลึกเพลิง พ่นลูกไฟเผาไหม้ต่อเนื่อง"
+      },
+      "defaultSkills": [
+        "fire_l",
+        "fire_aoe",
+        "catalyst_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.35,
+      "size": "S",
+      "tribe": "spirit"
+    },
+    {
+      "id": "mini_void_spark_gremlin",
+      "name": "มินิวอยด์ผลึกอัสนีอโคจร",
+      "rarity": "S",
+      "element": "lightning",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 94,
+      "agi": 94,
+      "sta": 58,
+      "signatureName": "ประกายสายฟ้าผลึกเจาะทะลุ",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.4,
+        "gaugeDrain": 18,
+        "duration": 1
+      },
+      "ability": {
+        "id": "mv_spark_dash",
+        "name": "ประกายอัสนีความเร็วสูง",
+        "description": "SPD +18% & CRI +16% · เกรมลินจิ๋วผลึกไฟฟ้า พุ่งช็อตแนวหลังด้วยความเร็วสายฟ้า"
+      },
+      "defaultSkills": [
+        "lightning_l",
+        "lightning_aoe",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.55,
+      "size": "S",
+      "tribe": "spirit"
+    },
+    {
+      "id": "mini_void_frost_sprite",
+      "name": "มินิวอยด์ผลึกเหมันต์อโคจร",
+      "rarity": "S",
+      "element": "ice",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 76,
+      "agi": 86,
+      "sta": 68,
+      "signatureName": "วงแหวนเกล็ดผลึกแช่แข็ง",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.45,
+        "gaugeDrain": 20,
+        "duration": 1
+      },
+      "ability": {
+        "id": "mv_frost_ring",
+        "name": "ไอเย็นผลึกอโคจร",
+        "description": "HIT +16 & DEF +12% · ภูตจิ๋วผลึกน้ำแข็ง โปรยวงแหวนเกล็ดน้ำแข็งแช่แข็งหมู่"
+      },
+      "defaultSkills": [
+        "ice_l",
+        "ice_aoe",
+        "trick_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "size": "S",
+      "tribe": "spirit"
+    },
+    {
+      "id": "mini_void_bramble_imp",
+      "name": "มินิวอยด์ผลึกพฤกษาอโคจร",
+      "rarity": "S",
+      "element": "plant",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 92,
+      "agi": 90,
+      "sta": 62,
+      "signatureName": "มีดผลึกใบไม้สูบชีวิต",
+      "signatureEffect": {
+        "type": "poison",
+        "duration": 3,
+        "chance": 0.8
+      },
+      "ability": {
+        "id": "mv_bramble_sap",
+        "name": "หนามผลึกพฤกษา",
+        "description": "SPD +15% & CRI +16% · ภูตจิ๋วเถาวัลย์ผลึกมรกต พุ่งล้วงแนวหลังพร้อมพิษพฤกษา"
+      },
+      "defaultSkills": [
+        "plant_l",
+        "plant_aoe",
+        "trick_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.5,
+      "size": "S",
+      "tribe": "spirit"
+    },
+    {
+      "id": "mini_void_venom_mite",
+      "name": "มินิวอยด์ผลึกพิษอโคจร",
+      "rarity": "S",
+      "element": "poison",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 80,
+      "agi": 86,
+      "sta": 66,
+      "signatureName": "สปอร์กรดผลึกพิษกระจาย",
+      "signatureEffect": {
+        "type": "poison",
+        "duration": 3,
+        "chance": 0.9
+      },
+      "ability": {
+        "id": "mv_venom_cloud",
+        "name": "หมอกพิษผลึกอโคจร",
+        "description": "HIT +18 & CRI +12% · แมลงจิ๋วผลึกพิษเรืองแสง พ่นสปอร์กรดพิษกัดกร่อนทั้งทีม"
+      },
+      "defaultSkills": [
+        "poison_l",
+        "poison_aoe",
+        "trick_aoe",
+        "catalyst_l"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.85,
+      "size": "S",
+      "tribe": "insect"
+    },
+    {
+      "id": "mini_void_umbra_imp",
+      "name": "มินิวอยด์ผลึกทมิฬอโคจร",
+      "rarity": "S",
+      "element": "dark",
+      "archetype": "VOID_SPD",
+      "role": "Assassin",
+      "str": 98,
+      "agi": 90,
+      "sta": 60,
+      "signatureName": "เคียวเงาผลึกออบซิเดียน",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "target": "all_enemies",
+        "value": 0.25,
+        "duration": 2
+      },
+      "ability": {
+        "id": "mv_umbra_reap",
+        "name": "เงาผลึกทมิฬ",
+        "description": "ATK +16% & CRI +18% · อิมป์เงาผลึกออบซิเดียน กวัดแกว่งเคียวทมิฬเจาะเกราะ"
+      },
+      "defaultSkills": [
+        "dark_l",
+        "dark_aoe",
+        "martial_l",
+        "trick_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.5,
+      "size": "S",
+      "tribe": "spirit"
+    },
+    {
+      "id": "mini_void_prism_wisp",
+      "name": "มินิวอยด์ผลึกแสงอโคจร",
+      "rarity": "S",
+      "element": "light",
+      "archetype": "VOID_ATK",
+      "role": "Striker",
+      "str": 96,
+      "agi": 86,
+      "sta": 64,
+      "signatureName": "ลำแสงปริซึมหักเหเจาะเกราะ",
+      "signatureEffect": {
+        "type": "debuff_def",
+        "target": "all_enemies",
+        "value": 0.24,
+        "duration": 2
+      },
+      "ability": {
+        "id": "mv_prism_beam",
+        "name": "ปริซึมแสงอโคจร",
+        "description": "ATK +18% & HIT +16 · ปีศาจจิ๋วผลึกแสงสีทอง-ม่วง ยิงลำแสงปริซึมเจาะเกราะรุนแรง"
+      },
+      "defaultSkills": [
+        "light_l",
+        "light_aoe",
+        "catalyst_l",
+        "martial_l"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.4,
+      "size": "S",
+      "tribe": "spirit"
+    },
+    {
+      "id": "mini_void_astral_pixie",
+      "name": "มินิวอยด์ผลึกพลังจิตอโคจร",
+      "rarity": "S",
+      "element": "psychic",
+      "archetype": "VOID_BAL",
+      "role": "Controller",
+      "str": 78,
+      "agi": 90,
+      "sta": 66,
+      "signatureName": "คลื่นอเมทิสต์ตาทิพย์",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.46,
+        "gaugeDrain": 22,
+        "duration": 1
+      },
+      "ability": {
+        "id": "mv_astral_mind",
+        "name": "ตาทิพย์ผลึกพลังจิต",
+        "description": "HIT +18 & FLEE +14% · ภูตจิ๋วผลึกอเมทิสต์ ยิงคลื่นจิตดูดเกจไม้ตายและก่อกวนจังหวะ"
+      },
+      "defaultSkills": [
+        "psychic_l",
+        "psychic_aoe",
+        "trick_l",
+        "trick_aoe"
+      ],
+      "preferredRow": "back",
+      "backlineChance": 0.9,
+      "size": "S",
+      "tribe": "spirit"
+    },
+    {
+      "id": "mini_void_chrome_goblin",
+      "name": "มินิวอยด์ผลึกศาสตราอโคจร",
+      "rarity": "S",
+      "element": "metal",
+      "archetype": "VOID_DEF",
+      "role": "Tank",
+      "str": 80,
+      "agi": 62,
+      "sta": 116,
+      "signatureName": "ปราการโครเมียมผลึกบิสมัท",
+      "signatureEffect": {
+        "type": "shield",
+        "value": 0.38,
+        "duration": 2
+      },
+      "ability": {
+        "id": "mv_chrome_plate",
+        "name": "เกราะโครเมียมอโคจร",
+        "description": "DEF +24% & BLOCK +18% · ก็อบลินจิ๋วเกราะโลหะ-ผลึกม่วง กางเกราะเหล็กทนทานแนวหน้า"
+      },
+      "defaultSkills": [
+        "metal_l",
+        "metal_aoe",
+        "defense_l",
+        "defense_aoe"
+      ],
+      "preferredRow": "front",
+      "backlineChance": 0.1,
+      "size": "S",
+      "tribe": "beast"
     }
   ]
 }

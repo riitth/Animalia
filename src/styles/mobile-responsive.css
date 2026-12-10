@@ -2707,6 +2707,27 @@ body.is-mobile-landscape .arena-unit-box.unit-size-l.compact .unit-sprite-frame.
   height: 76px;
 }
 
+/* Player Team SS-Rarity Pet Scaling on Smartphone Landscape */
+body.is-mobile-landscape .arena-unit-box.side-player.is-ss-hero:not(.is-backup) {
+  min-width: 122px;
+  max-width: none;
+}
+body.is-mobile-landscape .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 128px;
+  height: 128px;
+}
+body.is-mobile-landscape .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 120px;
+  height: 120px;
+}
+body.is-mobile-landscape .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 112px;
+  height: 112px;
+}
+body.is-mobile-landscape .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-emoji {
+  font-size: 3.3rem;
+}
+
 /* Chapter Boss & Boss Rush Titan Scaling on Smartphone Landscape */
 body.is-mobile-landscape .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
   min-width: 132px;

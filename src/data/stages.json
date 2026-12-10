@@ -115,6 +115,20 @@
       "chapterNameEn": "The Abyssal Bio-Genetics Laboratory",
       "chapterDescription": "ใจกลางหุบเขามืดมิดถัดจากโรงไฟฟ้าซ่อนห้องทดลองเพาะเชื้อและเครื่องมือแพทย์ทันสมัยขนาดมหึมาที่ถูกไอหมอกสีม่วงปกคลุม! นำทัพ 4v4 SQUAD ฝ่าอสูรดัดแปลงพันธุกรรม สยบอัมมิตและพญาราชินีผึ้ง ก่อนเผชิญหน้ากับบอสประจำภาค \"เบลเซบับ\" ณ ห้องปฏิบัติการอเวจี!",
       "requiredStageId": "stage_15_10"
+    },
+    {
+      "chapter": 17,
+      "chapterName": "สุสานแช่แข็งแห่งอาร์กเตติกส์",
+      "chapterNameEn": "The Cryogenic Arctic Necropolis",
+      "chapterDescription": "คลังแช่แข็งเชื้อไวรัสโบราณและสุสานซากสัตว์ทดลองใต้ธารน้ำแข็งอาร์กเตติกส์ที่ปกคลุมด้วยไอหมอกสุญญากาศ! ปลดปล่อยเสือดาวหิมะและฮราเอสเวลก์ ก่อนเผชิญหน้าบอสหมาป่าเหมันต์ “เฟนริร์” ในศึก 4v4 เต็มรูปแบบ!",
+      "unlockCondition": "ผ่านด่าน 16-10 (โรงงานทดลองเพาะเชื้ออเวจี)"
+    },
+    {
+      "chapter": 18,
+      "chapterName": "ดินแดนผลึก 12 ธาตุอโคจร",
+      "chapterNameEn": "The 12-Elemental Cursed Crystal Convergence",
+      "chapterDescription": "การละลายของสุสานแช่แข็งปลุกฝูง Mini-Void ทั้ง 12 ธาตุที่จำศีลอยู่ให้ออกอาละวาด จนหลอมรวมดินแดนผลึกทั้ง 12 ธาตุไว้ในแผนที่เดียว! พิชิตบททดสอบธาตุล้วน 12 ด่านย่อย (4v4 ไม่มีบอส/มินิบอส)!",
+      "unlockCondition": "ผ่านด่าน 17-10 (สุสานแช่แข็งแห่งอาร์กเตติกส์)"
     }
   ],
   "stages": [
@@ -12571,7 +12585,2030 @@
           "food": 5600
         }
       },
-      "nextStageId": null
+      "nextStageId": "stage_17_1"
+    },
+    {
+      "id": "stage_17_1",
+      "chapter": 17,
+      "stageNumber": 1,
+      "name": "ประตูธารน้ำแข็งสุญญากาศ",
+      "nameEn": "Void Glacier Gate",
+      "description": "ปากทางเข้าสู่สุสานแช่แข็งแห่งอาร์กเตติกส์ ไอหมอกสุญญากาศสีม่วง-ฟ้าพวยพุ่งออกจากประตูเหล็กไครโอขนาดยักษ์!",
+      "battleMode": "4v4",
+      "recommendedLevel": 131,
+      "tutorialTopic": "บทที่ 17 (4v4): รับมือคลังไวรัสแช่แข็ง & คอมโบน้ำแข็ง-พิษ",
+      "tutorialGuide": [
+        "❄️ ศัตรูบทที่ 17 เน้นธาตุน้ำแข็งและพิษไวรัส — จัดทีม 4v4 ที่ผสมธาตุไฟ / ดิน / โลหะ (ชนะทางน้ำแข็ง ×1.3) พร้อมตัวล้างดีบัฟ!"
+      ],
+      "storyDialogue": {
+        "intro": "ลมหิมะผสมไอหมอกสุญญากาศพัดกระหน่ำ! ประตูคลังแช่แข็งโบราณเปิดออกพร้อมกองกำลังผู้คุมไครโอ!",
+        "victory": "ฝ่าประตูธารน้ำแข็งเข้ามาได้แล้ว! เบื้องหน้าคือโถงโลงแก้วไครโอที่เรียงรายสุดลูกหูลูกตา!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_cryo_warden",
+          "level": 86,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 86,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 86,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "ice_aoe",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_glacial_medic",
+          "level": 86,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 24500,
+          "food": 14600,
+          "crystals": 620,
+          "warmth": 162,
+          "enhanceStones": 118,
+          "arcaneDust": 236,
+          "accessoryShards": {
+            "shard_accessory_s": 60
+          }
+        },
+        "repeatClear": {
+          "gold": 9800,
+          "food": 6100
+        }
+      },
+      "nextStageId": "stage_17_2"
+    },
+    {
+      "id": "stage_17_2",
+      "chapter": 17,
+      "stageNumber": 2,
+      "name": "ระเบียงโลงแก้วไครโอ",
+      "nameEn": "Cryogenic Coffin Corridor",
+      "description": "โลงแก้วแช่แข็งซากสัตว์ทดลองหลายตู้แตกร้าว ซากทดลองคืนชีพและนักวิจัยตัดต่อพันธุกรรมพุ่งเข้าจู่โจมท่ามกลางไอเย็น!",
+      "battleMode": "4v4",
+      "recommendedLevel": 132,
+      "tutorialTopic": "ตัดจังหวะแนวหลังก่อนถูกดูดเกจและเจาะเกราะ",
+      "tutorialGuide": [
+        "⚡ นักวิจัยตัดต่อพันธุกรรมและไวรัสดึกดำบรรพ์คอยดูดเกจไม้ตาย — รีบเก็บแนวหลังก่อนโดนแช่แข็งต่อเนื่อง!"
+      ],
+      "storyDialogue": {
+        "intro": "กระจกไครโอแตกกระจาย! ซากทดลองเยือกแข็งกระโจนออกจากหมอกสีม่วง!",
+        "victory": "เคลียร์ระเบียงโลงแก้วสำเร็จ! ท่อหล่อเย็นนำทางไปสู่คลังหลอดไวรัสพันปี!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_cryo_warden",
+          "level": 86,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 87,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_gene_splicer",
+          "level": 87,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 87,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "ice_aoe",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 25000,
+          "food": 14900,
+          "crystals": 630,
+          "warmth": 164,
+          "enhanceStones": 120,
+          "arcaneDust": 240,
+          "accessoryShards": {
+            "shard_accessory_s": 60
+          }
+        },
+        "repeatClear": {
+          "gold": 10000,
+          "food": 6220
+        }
+      },
+      "nextStageId": "stage_17_3"
+    },
+    {
+      "id": "stage_17_3",
+      "chapter": 17,
+      "stageNumber": 3,
+      "name": "คลังหลอดไวรัสพันปี",
+      "nameEn": "Ancient Viral Vault",
+      "description": "ศูนย์กักเก็บเชื้อไวรัสโบราณที่เหล่า Void แช่แข็งเอาไว้ อสูรทดลองชีวภาพและศัลยแพทย์เพาะเชื้อร่วมมือกับไวรัสแช่แข็งคุ้มกันคลัง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 133,
+      "tutorialTopic": "ระวังดาเมจพิษสะสม & ฮีลต่อเนื่องจากแนวหลัง",
+      "tutorialGuide": [
+        "☠️ ศัตรูมีทั้งพิษและฮีลหมู่ — ใช้สกิลหมู่เบิร์สต์หรือสกิลลดพลังป้องกันเพื่อปิดเกมให้ไว!"
+      ],
+      "storyDialogue": {
+        "intro": "หลอดแก้วเรืองแสงสีม่วงนับพันสั่นสะเทือน! ไวรัสดึกดำบรรพ์ลอยตัวออกมาปกป้องคลัง!",
+        "victory": "ปิดผนึกวาล์วคลังไวรัสพันปีได้แล้ว! เส้นทางต่อไปทอดลงสู่หุบเหวหมอกเยือกแข็ง!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 87,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 87,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 87,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "ice_aoe",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_glacial_medic",
+          "level": 87,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 25500,
+          "food": 15200,
+          "crystals": 640,
+          "warmth": 166,
+          "enhanceStones": 122,
+          "arcaneDust": 244,
+          "accessoryShards": {
+            "shard_accessory_s": 65
+          }
+        },
+        "repeatClear": {
+          "gold": 10200,
+          "food": 6340
+        }
+      },
+      "nextStageId": "stage_17_4"
+    },
+    {
+      "id": "stage_17_4",
+      "chapter": 17,
+      "stageNumber": 4,
+      "name": "หุบเหวหมอกเยือกแข็ง",
+      "nameEn": "Permafrost Mist Ravine",
+      "description": "สะพานน้ำแข็งข้ามหุบเหวลึกที่ปกคลุมด้วยไอหมอกหนาทึบ กองกำลังไครโอครบชุดวางกำลังดักซุ่มก่อนถึงถิ่นล่าของเสือดาวหิมะ!",
+      "battleMode": "4v4",
+      "recommendedLevel": 134,
+      "tutorialTopic": "จัดทัพ 4v4 ให้สมดุลก่อนปะทะมินิบอส 17-5",
+      "tutorialGuide": [
+        "🛡️ ด่านนี้ศัตรูครบ 4 สาย (Tank/Striker/Controller/Support) — วางแทงก์แถวหน้า 1–2 ตัวและเร่งเก็บนักแช่แข็งชีวภาพ!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงก้องสะท้อนในหุบเหวน้ำแข็ง! เงาร่างสีขาววูบไหวอยู่เหนือยอดผา!",
+        "victory": "ข้ามหุบเหวหมอกเยือกแข็งมาได้แล้ว! รอยอุ้งเท้าเสือดาวหิมะทอดยาวขึ้นสู่ลานพายุเบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_cryo_warden",
+          "level": 88,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 88,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 88,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "ice_aoe",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_glacial_medic",
+          "level": 88,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 26000,
+          "food": 15500,
+          "crystals": 650,
+          "warmth": 168,
+          "enhanceStones": 124,
+          "arcaneDust": 248,
+          "accessoryShards": {
+            "shard_accessory_s": 65
+          }
+        },
+        "repeatClear": {
+          "gold": 10400,
+          "food": 6460
+        }
+      },
+      "nextStageId": "stage_17_5"
+    },
+    {
+      "id": "stage_17_5",
+      "chapter": 17,
+      "stageNumber": 5,
+      "name": "มินิบอส: เงาล่าแห่งพายุหิมะ",
+      "nameEn": "Mini-Boss: Snow Leopard of the Blizzard",
+      "description": "ศึกมินิบอสกลางบทที่ 17 (4v4)! เสือดาวหิมะ (S ❄️ Ice Assassin ★5) ถูกหมอกสุญญากาศปลุกสัญชาตญาณนักล่าให้ซุ่มจู่โจมอย่างไร้เสียง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 135,
+      "tutorialTopic": "มินิบอส 17-5: สยบเสือดาวหิมะ (❄️ Ice Assassin) & รับใบคราฟท์สร้อย S!",
+      "tutorialGuide": [
+        "🐆 เสือดาวหิมะ (❄️ Ice ★5) มีความเร็วและคริติคอลสูงมาก — ใช้ธาตุไฟ / ดิน / โลหะ (ชนะทางน้ำแข็ง ×1.3) และระวังการล้วงแนวหลัง!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณเสือดาวหิมะ ×20] และ [ใบคราฟท์สร้อย S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "พายุหิมะโหมกระหน่ำจนมองไม่เห็นทาง! เสือดาวหิมะนัยน์ตาสีม่วงกระโจนลงมาจากชะง่อนผาเยือกแข็ง!",
+        "victory": "ไอหมอกสุญญากาศสลายออกจากร่างเสือดาวหิมะ! มันก้มศีรษะขอบคุณก่อนนำทางลึกเข้าสู่ห้องละลายน้ำแข็งชีวภาพ!"
+      },
+      "enemies": [
+        {
+          "heroId": "snow_leopard",
+          "level": 89,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "martial_l",
+            "trick_l"
+          ],
+          "statModifiers": {
+            "hpMult": 1.9,
+            "atkMult": 1.15,
+            "defMult": 1.18
+          }
+        },
+        {
+          "heroId": "void_cryo_warden",
+          "level": 88,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 88,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_glacial_medic",
+          "level": 88,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 27500,
+          "food": 16400,
+          "crystals": 720,
+          "warmth": 174,
+          "enhanceStones": 130,
+          "arcaneDust": 260,
+          "blueprints": {
+            "bp_necklace_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 75
+          },
+          "shards": {
+            "snow_leopard": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 10900,
+          "food": 6750
+        }
+      },
+      "nextStageId": "stage_17_6"
+    },
+    {
+      "id": "stage_17_6",
+      "chapter": 17,
+      "stageNumber": 6,
+      "name": "ห้องละลายน้ำแข็งชีวภาพ",
+      "nameEn": "Bio-Thawing Chamber",
+      "description": "เตาความร้อนพลังงาน Void กำลังละลายน้ำแข็งเพื่อปลุกซากสัตว์ทดลองจำนวนมาก ศัลยแพทย์เพาะเชื้อและไวรัสแช่แข็งร่วมขัดขวาง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 136,
+      "tutorialTopic": "หยุดยั้งการปลุกซากทดลอง — ระวังคอมโบพิษ + เจาะเกราะ",
+      "tutorialGuide": [
+        "🔥 ใช้ตัวดาเมจไฟ/โลหะปิดฉากศัลยแพทย์เพาะเชื้อและซากทดลองก่อนเกราะทีมจะแตก!"
+      ],
+      "storyDialogue": {
+        "intro": "ไอน้ำร้อนปะทะความเย็นจนเกิดหมอกหนาทึบ! เสียงกรีดร้องของซากทดลองดังก้องทั่วห้องละลายน้ำแข็ง!",
+        "victory": "ปิดเครื่องละลายน้ำแข็งลงได้แล้ว! ซากทดลองนับร้อยกลับคืนสู่การหลับใหล!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_cryo_warden",
+          "level": 89,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 89,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 89,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 89,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "ice_aoe",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 28000,
+          "food": 16700,
+          "crystals": 670,
+          "warmth": 172,
+          "enhanceStones": 132,
+          "arcaneDust": 264,
+          "accessoryShards": {
+            "shard_accessory_s": 70
+          }
+        },
+        "repeatClear": {
+          "gold": 11100,
+          "food": 6880
+        }
+      },
+      "nextStageId": "stage_17_7"
+    },
+    {
+      "id": "stage_17_7",
+      "chapter": 17,
+      "stageNumber": 7,
+      "name": "สุสานซากทดลองชั้นใน",
+      "nameEn": "Inner Specimen Necropolis",
+      "description": "ส่วนลึกที่สุดของสุสานแช่แข็ง เต็มไปด้วยอสูรทดลองรุ่นต้นแบบที่ถูกเก็บไว้นานนับศตวรรษ!",
+      "battleMode": "4v4",
+      "recommendedLevel": 137,
+      "tutorialTopic": "ทะลวงแนวหน้าเกราะหนาสองชั้น (Tank + Support)",
+      "tutorialGuide": [
+        "⚔️ อสูรทดลองชีวภาพมีโล่หนาและนักแช่แข็งคอยฮีล — พกสกิลเจาะเกราะหรือตัวทำดาเมจหมู่แรงๆ!"
+      ],
+      "storyDialogue": {
+        "intro": "อุณหภูมิลดฮวบลงจนเกร็ดน้ำแข็งเกาะตามอาวุธ! กองทัพซากทดลองชั้นในเดินเรียงหน้าเข้ามา!",
+        "victory": "ฝ่าสุสานชั้นในมาได้แล้ว! ลานพายุเกล็ดไวรัสกำลังหมุนวนอยู่เบื้องบน!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 89,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 90,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_gene_splicer",
+          "level": 90,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_glacial_medic",
+          "level": 90,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 28600,
+          "food": 17100,
+          "crystals": 685,
+          "warmth": 174,
+          "enhanceStones": 134,
+          "arcaneDust": 268,
+          "accessoryShards": {
+            "shard_accessory_s": 70
+          }
+        },
+        "repeatClear": {
+          "gold": 11350,
+          "food": 7020
+        }
+      },
+      "nextStageId": "stage_17_8"
+    },
+    {
+      "id": "stage_17_8",
+      "chapter": 17,
+      "stageNumber": 8,
+      "name": "ลานพายุเกล็ดไวรัส",
+      "nameEn": "Viral Blizzard Plateau",
+      "description": "ลานน้ำแข็งโล่งบนยอดธารน้ำแข็งก่อนถึงรังของพญาแร้งเหมันต์ พายุหิมะพัดพาเกล็ดไวรัสสุญญากาศปลิวว่อนทั่วฟ้า!",
+      "battleMode": "4v4",
+      "recommendedLevel": 138,
+      "tutorialTopic": "บททดสอบสุดท้ายก่อนรองบอสฮราเอสเวลก์ (SS)",
+      "tutorialGuide": [
+        "❄️ เตรียมทีม 4v4 ให้พร้อมรับมือสกิลหมู่แช่แข็งและดูดเกจในด่าน 17-9 และ 17-10!"
+      ],
+      "storyDialogue": {
+        "intro": "กระแสลมกรดเย็นยะเยือกพัดลงมาจากท้องฟ้า! เงาปีกมหึมาบดบังแสงออโรราไว้ชั่วขณะ!",
+        "victory": "ผ่านลานพายุเกล็ดไวรัสมาได้แล้ว! ฮราเอสเวลก์กำลังกางปีกคำรามอยู่บนยอดเสาน้ำแข็งเบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_cryo_warden",
+          "level": 90,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 90,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 90,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "ice_aoe",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_glacial_medic",
+          "level": 90,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 29200,
+          "food": 17500,
+          "crystals": 700,
+          "warmth": 176,
+          "enhanceStones": 138,
+          "arcaneDust": 276,
+          "accessoryShards": {
+            "shard_accessory_s": 75
+          }
+        },
+        "repeatClear": {
+          "gold": 11600,
+          "food": 7180
+        }
+      },
+      "nextStageId": "stage_17_9"
+    },
+    {
+      "id": "stage_17_9",
+      "chapter": 17,
+      "stageNumber": 9,
+      "name": "รองบอส: พญาแร้งผู้กลืนลมหนาว",
+      "nameEn": "Sub-Boss: Hraesvelgr of the Frozen Gale",
+      "description": "ศึกองครักษ์รองบอส (4v4)! ฮราเอสเวลก์ (SS ❄️ Ice Controller ★5) กระพือปีกปลุกพายุน้ำแข็งสุญญากาศปกคลุมสุสานอาร์กเตติกส์!",
+      "battleMode": "4v4",
+      "recommendedLevel": 139,
+      "tutorialTopic": "รองบอส 17-9: สยบฮราเอสเวลก์ (SS ❄️ Ice Controller) & รับใบคราฟท์ต่างหู S!",
+      "tutorialGuide": [
+        "🦅 ฮราเอสเวลก์ (SS ❄️ Ice ★5) ควบคุมสนามด้วยพายุน้ำแข็งและแช่แข็งหมู่ — ใช้ธาตุไฟ / ดิน / โลหะ และพกตัวล้างดีบัฟ!",
+        "🎁 พิชิตด่านนี้รับ [เศษวิญญาณฮราเอสเวลก์ ×15] และ [ใบคราฟท์ต่างหู S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงกระพือปีกดังกึกก้องราวพายุหิมะถล่ม! ฮราเอสเวลก์โฉบลงมาจากหอคอยน้ำแข็งพร้อมคลื่นความเย็นสุดขั้ว!",
+        "victory": "พายุลมหนาวสงบลง! ฮราเอสเวลก์หลุดพ้นจากหมอกสุญญากาศและบินขึ้นเปิดทางสู่บัลลังก์น้ำแข็งของเฟนริร์!"
+      },
+      "enemies": [
+        {
+          "heroId": "hraesvelgr",
+          "level": 91,
+          "stars": 5,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "wind_aoe",
+            "trick_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.15,
+            "atkMult": 1.2,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "void_cryo_warden",
+          "level": 90,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 90,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "ice_aoe",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_glacial_medic",
+          "level": 90,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 31000,
+          "food": 18500,
+          "crystals": 780,
+          "warmth": 184,
+          "enhanceStones": 144,
+          "arcaneDust": 288,
+          "blueprints": {
+            "bp_earring_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 85
+          },
+          "shards": {
+            "hraesvelgr": 15
+          }
+        },
+        "repeatClear": {
+          "gold": 12200,
+          "food": 7550
+        }
+      },
+      "nextStageId": "stage_17_10"
+    },
+    {
+      "id": "stage_17_10",
+      "chapter": 17,
+      "stageNumber": 10,
+      "isBossStage": true,
+      "name": "บอสใหญ่: บัลลังก์หมาป่าเหมันต์เฟนริร์",
+      "nameEn": "Final Boss: Fenrir of the Cryo-Abyss",
+      "description": "ศึกชี้ชะตาบทที่ 17 (4v4)! เฟนริร์ (SS ❄️ Ice Striker ★5) เจ้าแห่งหมาป่าเหมันต์ถูกโซ่สุญญากาศและไวรัสโบราณครอบงำจนคลุ้มคลั่งกลางสุสานแช่แข็ง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 140,
+      "tutorialTopic": "บอสใหญ่ 17-10: ปลดปล่อยเฟนริร์ (SS ❄️ Ice Striker) & ปิดผนึกคลังไวรัส!",
+      "tutorialGuide": [
+        "🐺 เฟนริร์ (SS ❄️ Ice ★5) ทำดาเมจน้ำแข็งรุนแรงและเจาะแนวหน้าอย่างต่อเนื่อง — จัดทีม 4v4 ธาตุไฟ / ดิน / โลหะ พร้อมแทงก์ 1–2 ตัวและฮีลเลอร์!",
+        "🎁 พิชิตบอสใหญ่รับ [ไข่ทองคำ ×1], [เศษวิญญาณเฟนริร์ ×20] และ [ใบคราฟท์แหวน S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงหอนก้องสะท้านธารน้ำแข็ง! โซ่ตรวนสีม่วงขาดสะบั้น เฟนริร์หมาป่าเหมันต์มหึมาพุ่งทะยานออกมาจากหมอกเยือกแข็ง!",
+        "victory": "โซ่สุญญากาศแตกสลาย! แสงอรุณและออโรราสีทองสาดส่องลงมาปิดผนึกคลังไวรัสโบราณ เฟนริร์ได้สติกลับคืนและคำรามอย่างสง่างาม!"
+      },
+      "enemies": [
+        {
+          "heroId": "fenrir",
+          "level": 91,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "dark_aoe",
+            "martial_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.25,
+            "defMult": 1.22
+          }
+        },
+        {
+          "heroId": "void_cryo_warden",
+          "level": 91,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 91,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 91,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "ice_aoe",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 36000,
+          "food": 21500,
+          "crystals": 950,
+          "warmth": 205,
+          "enhanceStones": 165,
+          "arcaneDust": 330,
+          "egg": "gold",
+          "eggCount": 1,
+          "blueprints": {
+            "bp_ring_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 100
+          },
+          "shards": {
+            "fenrir": 20
+          }
+        },
+        "repeatClear": {
+          "gold": 14000,
+          "food": 8600
+        }
+      },
+      "nextStageId": "stage_18_1"
+    },
+    {
+      "id": "stage_18_1",
+      "chapter": 18,
+      "stageNumber": 1,
+      "name": "ลานผลึกปฐพีอโคจร",
+      "nameEn": "Cursed Earth Crystal Field",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 1/12 (🪨 ธาตุดินล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุดินออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 141,
+      "tutorialTopic": "ผลึกธาตุดิน (🪨) — จัดทีมชนะทาง: น้ำ / พืช / น้ำแข็ง (×1.3)",
+      "tutorialGuide": [
+        "🪨 ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุดินล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ น้ำ / พืช / น้ำแข็ง ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "เสาผลึกหินสีอำพัน-ม่วงผุดขึ้นจากพื้นดิน! ฝูงมินิวอยด์ธาตุดินกรูเข้ามาป้องกันอาณาเขต!",
+        "victory": "ชำระล้างผลึกปฐพีสำเร็จ! แรงสั่นสะเทือนสงบลงพร้อมเปิดทางสู่แอ่งผลึกวารี!"
+      },
+      "enemies": [
+        {
+          "heroId": "mini_void_terra_imp",
+          "level": 92,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 92,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "sandstorm_scorpion",
+          "level": 92,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "icicle_fang_boar",
+          "level": 92,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "martial_l",
+            "trick_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 30900,
+          "food": 18550,
+          "crystals": 695,
+          "warmth": 178,
+          "enhanceStones": 139,
+          "arcaneDust": 278,
+          "accessoryShards": {
+            "shard_accessory_s": 70
+          }
+        },
+        "repeatClear": {
+          "gold": 12360,
+          "food": 7791
+        }
+      },
+      "nextStageId": "stage_18_2"
+    },
+    {
+      "id": "stage_18_2",
+      "chapter": 18,
+      "stageNumber": 2,
+      "name": "แอ่งผลึกวารีอโคจร",
+      "nameEn": "Cursed Water Crystal Basin",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 2/12 (💧 ธาตุน้ำล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุน้ำออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 142,
+      "tutorialTopic": "ผลึกธาตุน้ำ (💧) — จัดทีมชนะทาง: สายฟ้า / พืช / พิษ (×1.3)",
+      "tutorialGuide": [
+        "💧 ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุน้ำล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ สายฟ้า / พืช / พิษ ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "กระแสน้ำวนคริสตัลสีน้ำเงินเข้มหมุนเชี่ยว! มินิวอยด์ผลึกวารีและกองกำลังธาตุน้ำพุ่งเข้าปะทะ!",
+        "victory": "แอ่งผลึกวารีกลับคืนสู่ความใสสะอาด! พายุลมผลึกกำลังพัดแรงอยู่บนยอดผาถัดไป!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_abyssal_sentinel",
+          "level": 92,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "glacier_shard_crab",
+          "level": 92,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_tide_gremlin",
+          "level": 92,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "maelstrom_wisp",
+          "level": 92,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 31800,
+          "food": 19100,
+          "crystals": 710,
+          "warmth": 180,
+          "enhanceStones": 142,
+          "arcaneDust": 284,
+          "accessoryShards": {
+            "shard_accessory_s": 75
+          }
+        },
+        "repeatClear": {
+          "gold": 12720,
+          "food": 8022
+        }
+      },
+      "nextStageId": "stage_18_3"
+    },
+    {
+      "id": "stage_18_3",
+      "chapter": 18,
+      "stageNumber": 3,
+      "name": "ยอดผลึกวายุอโคจร",
+      "nameEn": "Cursed Wind Crystal Spire",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 3/12 (🌪️ ธาตุลมล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุลมออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 143,
+      "tutorialTopic": "ผลึกธาตุลม (🌪️) — จัดทีมชนะทาง: สายฟ้า / น้ำแข็ง / เหล็ก (×1.3)",
+      "tutorialGuide": [
+        "🌪️ ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุลมล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ สายฟ้า / น้ำแข็ง / เหล็ก ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "พายุหมุนผลึกสีเขียวอมฟ้าพัดกระหน่ำ! มินิวอยด์ผลึกวายุและฝูงสัตว์ปีกสุญญากาศโฉบลงมา!",
+        "victory": "พายุวายุอโคจรสงบลงแล้ว! ความร้อนระอุจากปล่องผลึกอัคคีกำลังปะทุอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_turbine_wyvern",
+          "level": 93,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "gale_harpy_raider",
+          "level": 93,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_zephyr_sprite",
+          "level": 93,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_dynamo_conduit",
+          "level": 93,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 32700,
+          "food": 19650,
+          "crystals": 725,
+          "warmth": 182,
+          "enhanceStones": 145,
+          "arcaneDust": 290,
+          "accessoryShards": {
+            "shard_accessory_s": 75
+          }
+        },
+        "repeatClear": {
+          "gold": 13080,
+          "food": 8253
+        }
+      },
+      "nextStageId": "stage_18_4"
+    },
+    {
+      "id": "stage_18_4",
+      "chapter": 18,
+      "stageNumber": 4,
+      "name": "ปล่องผลึกอัคคีอโคจร",
+      "nameEn": "Cursed Fire Crystal Crater",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 4/12 (🔥 ธาตุไฟล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุไฟออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 144,
+      "tutorialTopic": "ผลึกธาตุไฟ (🔥) — จัดทีมชนะทาง: น้ำ / ดิน / มืด (×1.3)",
+      "tutorialGuide": [
+        "🔥 ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุไฟล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ น้ำ / ดิน / มืด ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "เปลวไฟคริสตัลสีทับทิม-ม่วงลุกโชนทั่วปล่องภูเขาไฟ! มินิวอยด์ผลึกอัคคีและมังกรเพลิงสุญญากาศเข้าจู่โจม!",
+        "victory": "ดับเพลิงผลึกอโคจรลงได้แล้ว! เสียงประจุสายฟ้าดังเปรี้ยงปร้างมาจากหอผลึกอัสนี!"
+      },
+      "enemies": [
+        {
+          "heroId": "eclipse_flame_wyrm",
+          "level": 93,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 93,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "martial_l",
+            "trick_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_ember_fiend",
+          "level": 93,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_pyro_shaman",
+          "level": 93,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 33600,
+          "food": 20200,
+          "crystals": 740,
+          "warmth": 184,
+          "enhanceStones": 148,
+          "arcaneDust": 296,
+          "accessoryShards": {
+            "shard_accessory_s": 80
+          }
+        },
+        "repeatClear": {
+          "gold": 13440,
+          "food": 8484
+        }
+      },
+      "nextStageId": "stage_18_5"
+    },
+    {
+      "id": "stage_18_5",
+      "chapter": 18,
+      "stageNumber": 5,
+      "name": "หอผลึกอัสนีอโคจร",
+      "nameEn": "Cursed Lightning Crystal Tower",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 5/12 (⚡ ธาตุสายฟ้าล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุสายฟ้าออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 145,
+      "tutorialTopic": "ผลึกธาตุสายฟ้า (⚡) — จัดทีมชนะทาง: ดิน / พืช / พลังจิต (×1.3)",
+      "tutorialGuide": [
+        "⚡ ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุสายฟ้าล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ ดิน / พืช / พลังจิต ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "กระแสไฟฟ้าแรงสูงแลบแปลบปลาบระหว่างเสาผลึกสีทอง-ม่วง! มินิวอยด์ผลึกอัสนีพุ่งเข้ามาด้วยความเร็วแสง!",
+        "victory": "ตัดวงจรผลึกอัสนีอโคจรสำเร็จ! ไอเย็นยะเยือกแผ่ซ่านมาจากถ้ำผลึกเหมันต์ถัดไป!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 94,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_volt_hound",
+          "level": 94,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "martial_l",
+            "trick_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_spark_gremlin",
+          "level": 94,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "null_tempest_harbinger",
+          "level": 94,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 34500,
+          "food": 20750,
+          "crystals": 755,
+          "warmth": 186,
+          "enhanceStones": 151,
+          "arcaneDust": 302,
+          "accessoryShards": {
+            "shard_accessory_s": 80
+          }
+        },
+        "repeatClear": {
+          "gold": 13800,
+          "food": 8715
+        }
+      },
+      "nextStageId": "stage_18_6"
+    },
+    {
+      "id": "stage_18_6",
+      "chapter": 18,
+      "stageNumber": 6,
+      "name": "ถ้ำผลึกเหมันต์อโคจร",
+      "nameEn": "Cursed Ice Crystal Cavern",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 6/12 (❄️ ธาตุน้ำแข็งล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุน้ำแข็งออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 146,
+      "tutorialTopic": "ผลึกธาตุน้ำแข็ง (❄️) — จัดทีมชนะทาง: ไฟ / ดิน / เหล็ก (×1.3)",
+      "tutorialGuide": [
+        "❄️ ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุน้ำแข็งล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ ไฟ / ดิน / เหล็ก ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "เกล็ดผลึกน้ำแข็งสีฟ้า-ม่วงปกคลุมทั่วโถงถ้ำ! มินิวอยด์ผลึกเหมันต์และผู้คุมสุสานเยือกแข็งรวมพลขัดขวาง!",
+        "victory": "ละลายคำสาปในถ้ำผลึกเหมันต์สำเร็จ! เถาวัลย์คริสตัลสีมรกตเลื้อยรออยู่ด้านหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_cryo_warden",
+          "level": 94,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "blizzard_owl_mystic",
+          "level": 94,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_frost_sprite",
+          "level": 94,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_glacial_medic",
+          "level": 94,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 35400,
+          "food": 21300,
+          "crystals": 770,
+          "warmth": 188,
+          "enhanceStones": 154,
+          "arcaneDust": 308,
+          "accessoryShards": {
+            "shard_accessory_s": 85
+          }
+        },
+        "repeatClear": {
+          "gold": 14160,
+          "food": 8946
+        }
+      },
+      "nextStageId": "stage_18_7"
+    },
+    {
+      "id": "stage_18_7",
+      "chapter": 18,
+      "stageNumber": 7,
+      "name": "ดงผลึกพฤกษาอโคจร",
+      "nameEn": "Cursed Plant Crystal Thicket",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 7/12 (🌿 ธาตุพืชล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุพืชออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 147,
+      "tutorialTopic": "ผลึกธาตุพืช (🌿) — จัดทีมชนะทาง: ไฟ / น้ำแข็ง / พิษ (×1.3)",
+      "tutorialGuide": [
+        "🌿 ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุพืชล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ ไฟ / น้ำแข็ง / พิษ ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "ป่าเถาวัลย์ผลึกมรกตหนาทึบขยับไหว! มินิวอยด์ผลึกพฤกษาและยักษ์หนามสุญญากาศซุ่มจู่โจม!",
+        "victory": "แผ้วถางดงผลึกพฤกษาอโคจรได้สำเร็จ! ไอพิษสีเขียวเรืองแสงลอยขึ้นมาจากบึงผลึกพิษ!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_thorn_colossus",
+          "level": 95,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "mini_void_bramble_imp",
+          "level": 95,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "phantom_mandrake",
+          "level": 95,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_spore_archon",
+          "level": 95,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 36300,
+          "food": 21850,
+          "crystals": 785,
+          "warmth": 190,
+          "enhanceStones": 157,
+          "arcaneDust": 314,
+          "accessoryShards": {
+            "shard_accessory_s": 85
+          }
+        },
+        "repeatClear": {
+          "gold": 14520,
+          "food": 9177
+        }
+      },
+      "nextStageId": "stage_18_8"
+    },
+    {
+      "id": "stage_18_8",
+      "chapter": 18,
+      "stageNumber": 8,
+      "name": "บึงผลึกพิษอโคจร",
+      "nameEn": "Cursed Poison Crystal Bog",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 8/12 (☠️ ธาตุพิษล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุพิษออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 148,
+      "tutorialTopic": "ผลึกธาตุพิษ (☠️) — จัดทีมชนะทาง: ดิน / พลังจิต / เหล็ก (×1.3)",
+      "tutorialGuide": [
+        "☠️ ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุพิษล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ ดิน / พลังจิต / เหล็ก ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "ฟองกรดและสปอร์ผลึกพิษปะทุขึ้นทั่วบึง! มินิวอยด์ผลึกพิษและกองกำลังเพาะเชื้อบุกเข้าล้อม!",
+        "victory": "สยบฝูงมินิวอยด์ธาตุพิษลงได้แล้ว! เงาทมิฬอันเยือกเย็นแผ่ปกคลุมเหวผลึกเบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_mutant_swarm",
+          "level": 95,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 95,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_venom_mite",
+          "level": 95,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 95,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 37200,
+          "food": 22400,
+          "crystals": 800,
+          "warmth": 192,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 14880,
+          "food": 9408
+        }
+      },
+      "nextStageId": "stage_18_9"
+    },
+    {
+      "id": "stage_18_9",
+      "chapter": 18,
+      "stageNumber": 9,
+      "name": "เหวผลึกทมิฬอโคจร",
+      "nameEn": "Cursed Dark Crystal Abyss",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 9/12 (🌑 ธาตุมืดล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุมืดออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 149,
+      "tutorialTopic": "ผลึกธาตุมืด (🌑) — จัดทีมชนะทาง: แสง / สายฟ้า / ลม (×1.3)",
+      "tutorialGuide": [
+        "🌑 ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุมืดล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ แสง / สายฟ้า / ลม ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "ผลึกออบซิเดียนสีดำสนิทดูดกลืนแสงรอบด้าน! มินิวอยด์ผลึกทมิฬและอัศวินเงาสุญญากาศปรากฏตัวขึ้น!",
+        "victory": "แสงสว่างกลับคืนสู่เหวผลึกทมิฬ! แสงปริซึมเจิดจ้าผิดธรรมชาติส่องลงมาจากวิหารผลึกแสง!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 96,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 96,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "mini_void_umbra_imp",
+          "level": 96,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "trick_l"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 96,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38100,
+          "food": 22950,
+          "crystals": 815,
+          "warmth": 194,
+          "enhanceStones": 163,
+          "arcaneDust": 326,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15240,
+          "food": 9639
+        }
+      },
+      "nextStageId": "stage_18_10"
+    },
+    {
+      "id": "stage_18_10",
+      "chapter": 18,
+      "stageNumber": 10,
+      "name": "วิหารผลึกแสงอโคจร",
+      "nameEn": "Cursed Light Crystal Sanctuary",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 10/12 (✨ ธาตุแสงล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุแสงออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 150,
+      "tutorialTopic": "ผลึกธาตุแสง (✨) — จัดทีมชนะทาง: มืด / พิษ / พลังจิต (×1.3)",
+      "tutorialGuide": [
+        "✨ ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุแสงล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ มืด / พิษ / พลังจิต ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "ลำแสงปริซึมหักเหจนแสบตา! มินิวอยด์ผลึกแสงและเหล่านักบวชสุริยคราสอโคจรรวมพลังต้านทาน!",
+        "victory": "ชำระล้างวิหารผลึกแสงอโคจรสำเร็จ! เหลือเพียงวงกตพลังจิตและป้อมศาสตราอีก 2 ด่านเท่านั้น!"
+      },
+      "enemies": [
+        {
+          "heroId": "mini_void_prism_wisp",
+          "level": 96,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "light_l",
+            "light_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_oracle_archon",
+          "level": 96,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "light_l",
+            "light_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "eclipse_void_seraph",
+          "level": 96,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "light_l",
+            "light_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "eclipse_solar_priest",
+          "level": 96,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "light_l",
+            "light_aoe",
+            "medical_aoe",
+            "trick_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 39000,
+          "food": 23500,
+          "crystals": 830,
+          "warmth": 196,
+          "enhanceStones": 166,
+          "arcaneDust": 332,
+          "accessoryShards": {
+            "shard_accessory_s": 95
+          }
+        },
+        "repeatClear": {
+          "gold": 15600,
+          "food": 9870
+        }
+      },
+      "nextStageId": "stage_18_11"
+    },
+    {
+      "id": "stage_18_11",
+      "chapter": 18,
+      "stageNumber": 11,
+      "name": "วงกตผลึกพลังจิตอโคจร",
+      "nameEn": "Cursed Psychic Crystal Labyrinth",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 11/12 (🔮 ธาตุพลังจิตล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุพลังจิตออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 151,
+      "tutorialTopic": "ผลึกธาตุพลังจิต (🔮) — จัดทีมชนะทาง: มืด / พิษ / เหล็ก (×1.3)",
+      "tutorialGuide": [
+        "🔮 ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุพลังจิตล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ มืด / พิษ / เหล็ก ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "วงแหวนผลึกสีม่วงอมชมพูลอยคว้างบิดเบือนมิติ! มินิวอยด์ผลึกพลังจิตและจอมเวทแยกมิติบุกเข้าโจมตี!",
+        "victory": "ทำลายภาพลวงตาของวงกตพลังจิตได้แล้ว! เบื้องหน้าคือด่านสุดท้ายของทั้ง 12 ธาตุ — ป้อมผลึกศาสตราอโคจร!"
+      },
+      "enemies": [
+        {
+          "heroId": "singularity_assassin",
+          "level": 97,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "martial_l",
+            "trick_l"
+          ]
+        },
+        {
+          "heroId": "void_gene_splicer",
+          "level": 97,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "mini_void_astral_pixie",
+          "level": 97,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_trench_siren",
+          "level": 97,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 39900,
+          "food": 24050,
+          "crystals": 845,
+          "warmth": 198,
+          "enhanceStones": 169,
+          "arcaneDust": 338,
+          "accessoryShards": {
+            "shard_accessory_s": 95
+          }
+        },
+        "repeatClear": {
+          "gold": 15960,
+          "food": 10101
+        }
+      },
+      "nextStageId": "stage_18_12"
+    },
+    {
+      "id": "stage_18_12",
+      "chapter": 18,
+      "stageNumber": 12,
+      "name": "ป้อมผลึกศาสตราอโคจร",
+      "nameEn": "Cursed Metal Crystal Bastion",
+      "description": "บททดสอบผลึก 12 ธาตุอโคจร ด่านที่ 12/12 (⚙️ ธาตุเหล็กล้วน • 4v4 ไม่มีบอส/มินิบอส)! ฝูง Mini-Void ธาตุเหล็กออกอาละวาดเต็มพื้นที่!",
+      "battleMode": "4v4",
+      "recommendedLevel": 152,
+      "tutorialTopic": "ผลึกธาตุเหล็ก (⚙️) — จัดทีมชนะทาง: ไฟ / สายฟ้า / ดิน (×1.3)",
+      "tutorialGuide": [
+        "⚙️ ด่านนี้ศัตรูทั้ง 4 ตัวเป็นธาตุเหล็กล้วน (ไม่มีบอส/มินิบอส) — นำสัตว์เลี้ยงธาตุ ไฟ / สายฟ้า / ดิน ลงทีม 4v4 เพื่อทำดาเมจ ×1.3 และผ่าน 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "ด่านสุดท้ายแห่ง 12 ธาตุอโคจร! ป้อมโลหะโครเมียม-ผลึกบิสมัทสั่นสะเทือน มินิวอยด์ผลึกศาสตราและหุ่นจักรกลสุญญากาศตั้งแนวรบเต็มกำลัง!",
+        "victory": "ชำระล้างผลึกครบทั้ง 12 ธาตุอโคจรสำเร็จ! พลังธาตุทั้ง 12 กลับคืนสู่สมดุลอันงดงามและเปิดประตูมิติสู่ดินแดนถัดไป!"
+      },
+      "enemies": [
+        {
+          "heroId": "mini_void_chrome_goblin",
+          "level": 97,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 97,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "nexus_aegis_colossus",
+          "level": 97,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "defense_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_gear_ripper",
+          "level": 97,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 42000,
+          "food": 25000,
+          "crystals": 1050,
+          "warmth": 220,
+          "enhanceStones": 180,
+          "arcaneDust": 360,
+          "accessoryShards": {
+            "shard_accessory_s": 110
+          },
+          "egg": "gold",
+          "eggCount": 1,
+          "blueprints": {
+            "bp_ring_s": 1
+          }
+        },
+        "repeatClear": {
+          "gold": 16320,
+          "food": 10332
+        }
+      }
     }
   ]
 }

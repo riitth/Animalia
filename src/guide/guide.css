@@ -781,21 +781,30 @@ a {
 .chapter-roadmap-strip {
   margin-top: 22px;
   display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
-  align-items: center;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
 }
 
 .cr-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   background: var(--g-surface);
   border: 1.5px solid var(--g-border);
   border-radius: 14px;
-  padding: 14px;
+  padding: 13px 12px;
+  box-shadow: 0 2px 6px rgba(20, 44, 30, 0.04);
+}
+
+.cr-step.is-highlight {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fffdf6 0%, #fef3c7 100%);
 }
 
 .cr-badge {
   display: inline-block;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--g-emerald);
   background: var(--g-emerald-soft);
@@ -804,23 +813,33 @@ a {
   margin-bottom: 6px;
 }
 
+.cr-step.is-highlight .cr-badge {
+  background: #fde68a;
+  color: #92400e;
+}
+
 .cr-step strong {
   display: block;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  line-height: 1.35;
   color: var(--g-emerald-deep);
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .cr-step p {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  line-height: 1.48;
   color: var(--g-ink-muted);
 }
 
 .cr-arrow {
-  font-size: 1.2rem;
+  align-self: center;
+  justify-self: center;
+  font-size: 1.05rem;
   color: var(--g-accent);
   font-weight: 800;
+  user-select: none;
 }
 
 /* ---------- SYSTEMS TABS & PANELS ---------- */
@@ -1534,7 +1553,12 @@ a {
   }
 
   .chapter-roadmap-strip {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .chapter-roadmap-strip .cr-step:last-child {
+    grid-column: 1 / -1;
   }
 
   .cr-arrow {
@@ -1589,8 +1613,13 @@ a {
   .pillars-grid,
   .prologue-grid,
   .dungeons-grid,
-  .roadmap-grid {
+  .roadmap-grid,
+  .chapter-roadmap-strip {
     grid-template-columns: 1fr;
+  }
+
+  .chapter-roadmap-strip .cr-step:last-child {
+    grid-column: auto;
   }
 
   .hero-sprites-grid {

@@ -236,6 +236,32 @@ const GUIDE_CHAPTERS: GuideChapter[] = [
     bgImg: '/assets/backgrounds/chapter16_abyssal_biolab.webp',
     endingImg: '/assets/cutscenes/chapter16_ending.webp',
   },
+  {
+    chapter: 17,
+    nameTh: 'สุสานแช่แข็งแห่งอาร์กเตติกส์',
+    nameEn: 'The Cryogenic Arctic Necropolis',
+    modeBadge: '4v4 GRAND • NIGHTMARE ARC VII',
+    bossName: 'เฟนริร์ (เสือดาวหิมะ & ฮราเอสเวลก์)',
+    unlockHighlight: 'สมรภูมิ 4v4 คลังแช่แข็งเชื้อไวรัสโบราณและสุสานซากสัตว์ทดลองใต้ธารน้ำแข็ง',
+    description:
+      'บุกสุสานแช่แข็งแห่งอาร์กเตติกส์ที่ปกคลุมด้วยไอหมอกสุญญากาศ ปลดปล่อยเสือดาวหิมะและฮราเอสเวลก์ ก่อนสยบหมาป่าเหมันต์ “เฟนริร์” และปิดผนึกคลังไวรัสโบราณ!',
+    mapImg: '/assets/maps/chapter17_arctic_necropolis_map.webp',
+    bgImg: '/assets/backgrounds/chapter17_arctic_cryo_necropolis.webp',
+    endingImg: '/assets/cutscenes/chapter17_ending.webp',
+  },
+  {
+    chapter: 18,
+    nameTh: 'ดินแดนผลึก 12 ธาตุอโคจร',
+    nameEn: 'The 12-Elemental Cursed Crystal Convergence',
+    modeBadge: '4v4 GRAND • 12-ELEMENT GAUNTLET',
+    bossName: '12 ฝูงมินิวอยด์ (12 ด่านย่อย ไม่มีบอส)',
+    unlockHighlight: 'บททดสอบ 12 ด่านย่อยธาตุล้วน รวมผลึกทั้ง 12 ธาตุไว้ในแผนที่เดียว!',
+    description:
+      'ธารน้ำแข็งที่ละลายปลุกฝูง Mini-Void ครบทั้ง 12 ธาตุให้ออกอาละวาด! พิชิต 12 ด่านย่อยธาตุล้วน (18-1 ถึง 18-12) ด้วยการจัดทีม 4v4 แก้ทางธาตุเพื่อคืนสมดุลให้ดินแดนผลึก!',
+    mapImg: '/assets/maps/chapter18_12elements_crystal_map.webp',
+    bgImg: '/assets/backgrounds/chapter18_cursed_crystal_realm.webp',
+    endingImg: '/assets/cutscenes/chapter18_ending.webp',
+  },
 ];
 
 const HERO_SPOTLIGHTS: GuideHeroSpotlight[] = [

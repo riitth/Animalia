@@ -8921,6 +8921,57 @@ body.is-mobile-landscape .tower-floor-card {
   box-shadow: 0 2px 10px rgba(220, 38, 38, 0.55);
 }
 
+/* Player Team SS-Rarity Mythic Pet Scaling — Larger & More Imposing than Size L (154px) */
+.arena-unit-box.side-player.is-ss-hero:not(.is-backup) {
+  min-width: 184px;
+  z-index: 7;
+}
+
+.arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 196px;
+  height: 196px;
+}
+
+.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) {
+  transform: scale(0.98);
+  transform-origin: bottom center;
+  min-width: 174px;
+}
+
+.arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 184px;
+  height: 184px;
+}
+
+.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) {
+  transform: scale(0.92);
+  transform-origin: bottom center;
+  min-width: 166px;
+}
+
+.arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+  width: 174px;
+  height: 174px;
+}
+
+.arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-emoji {
+  font-size: 5rem;
+}
+
+.arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-overhead-bar-wrap {
+  max-width: 184px;
+}
+
+.arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-img {
+  filter: drop-shadow(0 6px 14px rgba(245, 158, 11, 0.36)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+}
+
+.arena-unit-box.side-player.is-ss-hero:not(.is-backup).has-pixel-sprite .unit-sprite-frame::after {
+  width: 82%;
+  max-height: 24px;
+  bottom: 4%;
+}
+
 /* Chapter Boss (บอสประจำบท 1-10 ถึง 10-10) — Larger than Size L (154px) */
 .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
   min-width: 196px;
@@ -9038,6 +9089,21 @@ body.is-mobile-landscape .tower-floor-card {
 
 /* Tablet / iPad & Shorter Desktop Viewports */
 @media (max-width: 1024px) {
+  .arena-unit-box.side-player.is-ss-hero:not(.is-backup) {
+    min-width: 166px;
+  }
+  .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 176px;
+    height: 176px;
+  }
+  .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 166px;
+    height: 166px;
+  }
+  .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 156px;
+    height: 156px;
+  }
   .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) {
     min-width: 174px;
   }
@@ -9059,6 +9125,10 @@ body.is-mobile-landscape .tower-floor-card {
 }
 
 @media (max-height: 540px) {
+  .arena-unit-box.side-player.is-ss-hero:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 140px;
+    height: 140px;
+  }
   .arena-unit-box.side-enemy.is-stage-boss:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
     width: 152px;
     height: 152px;

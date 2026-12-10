@@ -174,6 +174,8 @@ export const CHAPTER_ARENA_BACKGROUNDS: Record<number, string> = {
   14: '/assets/backgrounds/chapter14_subterranean_foundry.webp',
   15: '/assets/backgrounds/chapter15_void_storm_powerplant.webp',
   16: '/assets/backgrounds/chapter16_abyssal_biolab.webp',
+  17: '/assets/backgrounds/chapter17_arctic_cryo_necropolis.webp',
+  18: '/assets/backgrounds/chapter18_cursed_crystal_realm.webp',
 };
 
 export const DUNGEON_ARENA_BACKGROUNDS: Partial<Record<string, string>> = {
@@ -2277,6 +2279,8 @@ export function renderArenaUnitHtml(
   const compactClass = opts.isCompact ? 'compact' : '';
   const stageBossClass = isStageBoss ? 'is-stage-boss' : '';
   const titanClass = isTitanBoss ? 'is-boss-rush-titan' : '';
+  const unitRarity = (f.rarity || 'B').toUpperCase();
+  const ssHeroClass = unitRarity === 'SS' && !isBackupUnit && !isStageBoss && !isTitanBoss ? 'is-ss-hero' : '';
   const enragedClass = (f.effects || []).some(e => e.type === 'campaign_enrage') ? 'is-enraged' : '';
   const overheadEffectsHtml = renderOverheadEffectsHtml(f.effects);
   const statusVisuals = resolvePersistentStatusVisuals(f.effects, f.isKo);
@@ -2291,10 +2295,11 @@ export function renderArenaUnitHtml(
 
   return `
     <div 
-      class="arena-unit-box ${sideClass} ${spriteClass} ${activeTurnClass} ${backupClass} ${koClass} ${compactClass} ${stageBossClass} ${titanClass} ${enragedClass} unit-size-${(f.size || 'M').toLowerCase()}"
+      class="arena-unit-box ${sideClass} ${spriteClass} ${activeTurnClass} ${backupClass} ${koClass} ${compactClass} ${stageBossClass} ${titanClass} ${ssHeroClass} ${enragedClass} unit-size-${(f.size || 'M').toLowerCase()}"
       id="${boxIdAttr}"
       data-fighter-id="${f.id}"
       data-side="${f.side}"
+      data-rarity="${unitRarity}"
       ${resolvedSlot !== undefined ? `data-slot="${resolvedSlot}"` : ''}
       data-size="${f.size || 'M'}"
       data-status-body="${statusVisuals.bodyStatus || ''}"

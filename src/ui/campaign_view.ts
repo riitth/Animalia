@@ -400,6 +400,38 @@ const CHAPTER_WORLD_MAPS: Record<number, ChapterWorldMapConfig> = {
       { stageNumber: 10, x: 88, y: 19, labelPos: 'bottom' }, // บอสใหญ่: ห้องปฏิบัติการอเวจี — เบลเซบับ (หอคอยแกนชีวภาพขวาบน)
     ],
   },
+  17: {
+    imageUrl: 'assets/maps/chapter17_arctic_necropolis_map.webp',
+    nodes: [
+      { stageNumber: 1, x: 13, y: 84, labelPos: 'top' },    // ประตูธารน้ำแข็งสุญญากาศ
+      { stageNumber: 2, x: 23, y: 60, labelPos: 'bottom' }, // ระเบียงโลงแก้วไครโอ
+      { stageNumber: 3, x: 16, y: 32, labelPos: 'bottom' }, // คลังหลอดไวรัสพันปี
+      { stageNumber: 4, x: 36, y: 24, labelPos: 'bottom' }, // หุบเหวหมอกเยือกแข็ง
+      { stageNumber: 5, x: 49, y: 48, labelPos: 'bottom' }, // มินิบอส: เงาล่าแห่งพายุหิมะ (เสือดาวหิมะ)
+      { stageNumber: 6, x: 58, y: 76, labelPos: 'top' },    // ห้องละลายน้ำแข็งชีวภาพ
+      { stageNumber: 7, x: 66, y: 30, labelPos: 'bottom' }, // สุสานซากทดลองชั้นใน
+      { stageNumber: 8, x: 82, y: 78, labelPos: 'top' },    // ลานพายุเกล็ดไวรัส
+      { stageNumber: 9, x: 86, y: 49, labelPos: 'bottom' }, // รองบอส: พญาแร้งผู้กลืนลมหนาว (ฮราเอสเวลก์)
+      { stageNumber: 10, x: 88, y: 19, labelPos: 'bottom' }, // บอสใหญ่: บัลลังก์หมาป่าเหมันต์เฟนริร์
+    ],
+  },
+  18: {
+    imageUrl: 'assets/maps/chapter18_12elements_crystal_map.webp',
+    nodes: [
+      { stageNumber: 1,  x: 11, y: 84, labelPos: 'top' },    // 🪨 ดิน
+      { stageNumber: 2,  x: 20, y: 63, labelPos: 'bottom' }, // 💧 น้ำ
+      { stageNumber: 3,  x: 13, y: 36, labelPos: 'bottom' }, // 🌪️ ลม
+      { stageNumber: 4,  x: 28, y: 20, labelPos: 'bottom' }, // 🔥 ไฟ
+      { stageNumber: 5,  x: 38, y: 46, labelPos: 'bottom' }, // ⚡ สายฟ้า
+      { stageNumber: 6,  x: 42, y: 78, labelPos: 'top' },    // ❄️ น้ำแข็ง
+      { stageNumber: 7,  x: 56, y: 60, labelPos: 'bottom' }, // 🌿 พืช
+      { stageNumber: 8,  x: 54, y: 26, labelPos: 'bottom' }, // ☠️ พิษ
+      { stageNumber: 9,  x: 70, y: 42, labelPos: 'bottom' }, // 🌑 มืด
+      { stageNumber: 10, x: 74, y: 78, labelPos: 'top' },    // ✨ แสง
+      { stageNumber: 11, x: 88, y: 54, labelPos: 'bottom' }, // 🔮 พลังจิต
+      { stageNumber: 12, x: 87, y: 20, labelPos: 'bottom' }, // ⚙️ เหล็ก
+    ],
+  },
 };
 
 function buildWorldMapCurveSegmentD(
@@ -963,7 +995,7 @@ export function renderCampaignViewHtml(): string {
         ${stages.map(st => {
           const { isCleared, isUnlocked, stars } = getStageStatus(st);
           const isBoss = st.isBossStage;
-          const isMiniBoss = st.stageNumber === 5;
+          const isMiniBoss = st.stageNumber === 5 && st.chapter !== 18;
           const is2v2Stage = st.battleMode === '2v2';
           const is3v3Stage = st.battleMode === '3v3';
           const is4v4Stage = st.battleMode === '4v4';

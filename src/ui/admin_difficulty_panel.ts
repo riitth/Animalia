@@ -16,7 +16,7 @@ import { audioManager } from '../engine/audio_manager';
 import { pushAdminLiveConfig, renderLiveConfigCloudBannerHtml } from '../engine/live_config_service';
 import { showToast } from './toast';
 
-const BAND_ORDER: Array<CampaignDifficultyBand['id']> = ['ch1', 'ch2_3', 'ch4_5', 'ch6_7', 'ch8_9', 'ch10', 'ch11', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16'];
+const BAND_ORDER: Array<CampaignDifficultyBand['id']> = ['ch1', 'ch2_3', 'ch4_5', 'ch6_7', 'ch8_9', 'ch10', 'ch11', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16', 'ch17', 'ch18'];
 
 export function renderAdminDifficultyPanelHtml(): string {
   const cfg = getCampaignDifficultyConfig();

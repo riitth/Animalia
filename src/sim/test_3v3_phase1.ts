@@ -424,6 +424,59 @@ while (!sess16_10.winner && rounds16Boss < 60) {
 }
 assert(sess16_10.winner !== null, `stage_16_10 3v3 Beelzebub boss battle ran cleanly to completion in ${sess16_10.round} rounds`);
 
+console.log('\n17. Chapter 17 Content & Cryogenic Arctic Necropolis (Fenrir) Integration');
+const ch17Stages = campaignManager.getStagesByChapter(17);
+assert(ch17Stages.length === 10, `Chapter 17 has 10 stages (got ${ch17Stages.length})`);
+assert(ch17Stages.every(s => s.battleMode === '4v4' && s.enemies.length === 4), 'All 10 Chapter 17 stages are 4v4 GRAND SQUAD');
+assert(getArenaBackgroundUrl(17) === '/assets/backgrounds/chapter17_arctic_cryo_necropolis.webp', 'Chapter 17 Cryogenic Arctic Necropolis background registered');
+assert(campaignManager.getStage('stage_16_10')?.nextStageId === 'stage_17_1', 'stage_16_10 links to stage_17_1');
+const st1705 = campaignManager.getStage('stage_17_5');
+assert(st1705?.enemies.some(e => e.heroId === 'snow_leopard') === true, 'stage_17_5 mini-boss includes snow_leopard');
+const st1709 = campaignManager.getStage('stage_17_9');
+assert(st1709?.enemies.some(e => e.heroId === 'hraesvelgr') === true, 'stage_17_9 sub-boss includes hraesvelgr');
+const st1710 = campaignManager.getStage('stage_17_10');
+assert(st1710?.rewards.firstClear.egg === 'gold' && st1710?.rewards.firstClear.eggCount === 1, 'stage_17_10 awards 1 Gold Egg');
+assert(st1710?.rewards.firstClear.blueprints?.bp_ring_s === 1, 'stage_17_10 awards S Blueprint (bp_ring_s)');
+const battle17_10 = campaignManager.createCampaignBattle('stage_17_10');
+const sess17_10 = battle17_10.session as TeamBattleSession;
+assert(sess17_10.squadB.fighters.some(f => f.id === 'fenrir'), 'stage_17_10 final boss includes fenrir');
+assert(sess17_10.squadB.fighters.some(f => f.id === 'void_cryo_warden'), 'stage_17_10 includes void_cryo_warden');
+assert(sess17_10.squadB.fighters.some(f => f.id === 'void_permafrost_virus'), 'stage_17_10 includes void_permafrost_virus');
+let rounds17Boss = 0;
+while (!sess17_10.winner && rounds17Boss < 60) {
+  sess17_10.stepRound();
+  rounds17Boss++;
+}
+assert(sess17_10.winner !== null, `stage_17_10 4v4 Fenrir boss battle ran cleanly to completion in ${sess17_10.round} rounds`);
+
+console.log('\n18. Chapter 18 Content & 12-Elemental Cursed Crystal Convergence (12 Stages, No Boss) Integration');
+const ch18Stages = campaignManager.getStagesByChapter(18);
+assert(ch18Stages.length === 12, `Chapter 18 has 12 stages (got ${ch18Stages.length})`);
+assert(ch18Stages.every(s => s.battleMode === '4v4' && s.enemies.length === 4), 'All 12 Chapter 18 stages are 4v4 GRAND SQUAD');
+assert(ch18Stages.every(s => !s.isBossStage), 'Chapter 18 has no boss stages');
+assert(getArenaBackgroundUrl(18) === '/assets/backgrounds/chapter18_cursed_crystal_realm.webp', 'Chapter 18 Cursed Crystal Realm background registered');
+assert(campaignManager.getStage('stage_17_10')?.nextStageId === 'stage_18_1', 'stage_17_10 links to stage_18_1');
+const expectedMiniVoids = [
+  'mini_void_terra_imp', 'mini_void_tide_gremlin', 'mini_void_zephyr_sprite', 'mini_void_ember_fiend',
+  'mini_void_spark_gremlin', 'mini_void_frost_sprite', 'mini_void_bramble_imp', 'mini_void_venom_mite',
+  'mini_void_umbra_imp', 'mini_void_prism_wisp', 'mini_void_astral_pixie', 'mini_void_chrome_goblin',
+];
+assert(
+  expectedMiniVoids.every((mvId, idx) => ch18Stages[idx]?.enemies.some(e => e.heroId === mvId)),
+  'All 12 Chapter 18 stages feature their dedicated new Elemental Mini-Void'
+);
+const st1812 = campaignManager.getStage('stage_18_12');
+assert(st1812?.rewards.firstClear.egg === 'gold' && st1812?.rewards.firstClear.eggCount === 1, 'stage_18_12 awards 1 Gold Egg');
+assert(st1812?.rewards.firstClear.blueprints?.bp_ring_s === 1, 'stage_18_12 awards S Blueprint (bp_ring_s)');
+const battle18_12 = campaignManager.createCampaignBattle('stage_18_12');
+const sess18_12 = battle18_12.session as TeamBattleSession;
+let rounds18Final = 0;
+while (!sess18_12.winner && rounds18Final < 60) {
+  sess18_12.stepRound();
+  rounds18Final++;
+}
+assert(sess18_12.winner !== null, `stage_18_12 4v4 Metal Crystal battle ran cleanly to completion in ${sess18_12.round} rounds`);
+
 console.log(`\n=== Result: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   process.exit(1);
