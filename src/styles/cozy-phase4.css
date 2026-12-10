@@ -815,6 +815,20 @@
   background-repeat: no-repeat, no-repeat, no-repeat;
 }
 
+/* Chapters 11–20: ยกพื้นฉากหลังให้สูงขึ้นรับแนวการยืน 3v3 & 4v4 ไม่ให้ตัวละครลอยเหนือพื้น */
+.arena-background-scenery.chapter-11,
+.arena-background-scenery.chapter-12,
+.arena-background-scenery.chapter-13,
+.arena-background-scenery.chapter-14,
+.arena-background-scenery.chapter-15,
+.arena-background-scenery.chapter-16,
+.arena-background-scenery.chapter-17,
+.arena-background-scenery.chapter-18,
+.arena-background-scenery.chapter-19,
+.arena-background-scenery.chapter-20 {
+  background-position: center center, center 84%, center center;
+}
+
 .arena-announcement-pill {
   background: rgba(255, 253, 248, 0.94);
   border: 2px solid #e4d1b9;

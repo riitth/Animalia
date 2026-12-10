@@ -2583,6 +2583,35 @@ body.is-mobile-landscape .arena-background-scenery.chapter-4 {
   background-position: center center, center 60%, center center;
 }
 
+/* Chapters 11–20 บนมือถือแนวนอน: ยกพื้นฉากหลังขึ้นสูง (center 95%) เพื่อรองรับแถวหน้า-กลาง-หลังของ 3v3 & 4v4 ไม่ให้ตัวละครลอยเหนือพื้น */
+body.is-mobile-landscape .arena-background-scenery.chapter-11,
+body.is-mobile-landscape .arena-background-scenery.chapter-12,
+body.is-mobile-landscape .arena-background-scenery.chapter-13,
+body.is-mobile-landscape .arena-background-scenery.chapter-14,
+body.is-mobile-landscape .arena-background-scenery.chapter-15,
+body.is-mobile-landscape .arena-background-scenery.chapter-16,
+body.is-mobile-landscape .arena-background-scenery.chapter-17,
+body.is-mobile-landscape .arena-background-scenery.chapter-18,
+body.is-mobile-landscape .arena-background-scenery.chapter-19,
+body.is-mobile-landscape .arena-background-scenery.chapter-20 {
+  background-position: center center, center 95%, center center !important;
+}
+
+@media (max-width: 960px) {
+  .arena-background-scenery.chapter-11,
+  .arena-background-scenery.chapter-12,
+  .arena-background-scenery.chapter-13,
+  .arena-background-scenery.chapter-14,
+  .arena-background-scenery.chapter-15,
+  .arena-background-scenery.chapter-16,
+  .arena-background-scenery.chapter-17,
+  .arena-background-scenery.chapter-18,
+  .arena-background-scenery.chapter-19,
+  .arena-background-scenery.chapter-20 {
+    background-position: center center, center 92%, center center;
+  }
+}
+
 body.is-mobile-landscape .battle-arena-stage[data-mode='1v1_tag'] .arena-field-grid {
   align-items: flex-end;
   justify-content: center;
