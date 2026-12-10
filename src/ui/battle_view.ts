@@ -2284,7 +2284,7 @@ export function renderArenaUnitHtml(
   const unitRarity = (f.rarity || 'B').toUpperCase();
   const ssHeroClass = unitRarity === 'SS' && !isBackupUnit && !isStageBoss && !isTitanBoss ? 'is-ss-hero' : '';
   const enragedClass = (f.effects || []).some(e => e.type === 'campaign_enrage') ? 'is-enraged' : '';
-  const overheadEffectsHtml = renderOverheadEffectsHtml(f.effects);
+  const overheadEffectsHtml = f.isKo ? '' : renderOverheadEffectsHtml(f.effects);
   const statusVisuals = resolvePersistentStatusVisuals(f.effects, f.isKo);
   const unitLv = Math.max(1, Math.round(f.level || 1));
 
@@ -4550,7 +4550,7 @@ export function triggerBuffWave(
   theme: 'heal' | 'shield' | 'buff' | 'sp' | 'cleanse' | 'ability' | 'item' | 'enrage' = 'buff'
 ): HTMLElement | null {
   const el = resolveTargetElement(targetOrId);
-  if (!el) return null;
+  if (!el || el.classList.contains('is-ko')) return null;
 
   el.classList.remove('fx-buff-rise');
   el.setAttribute('data-fx-theme', theme);
@@ -4576,7 +4576,7 @@ export function triggerDebuffWave(
   durationMs = 650
 ): HTMLElement | null {
   const el = resolveTargetElement(targetOrId);
-  if (!el) return null;
+  if (!el || el.classList.contains('is-ko')) return null;
 
   el.classList.remove('fx-debuff-fall');
   void el.offsetWidth;
@@ -4598,7 +4598,7 @@ export function triggerHealGlow(
   durationMs = 650
 ): HTMLElement | null {
   const el = resolveTargetElement(targetOrId);
-  if (!el) return null;
+  if (!el || el.classList.contains('is-ko')) return null;
 
   el.classList.remove('fx-heal-glow');
   void el.offsetWidth;
@@ -5213,7 +5213,7 @@ export function triggerStatusCCOverlay(
   durationMs = 800
 ): HTMLElement | null {
   const el = resolveTargetElement(targetOrId);
-  if (!el) return null;
+  if (!el || el.classList.contains('is-ko')) return null;
 
   const fxClass = getCombatFxClassForStatus(statusType);
   if (!fxClass) return null;

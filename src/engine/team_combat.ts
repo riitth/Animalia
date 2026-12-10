@@ -513,6 +513,8 @@ function applyEffectToTarget(
   },
   enableAbilities = true
 ): string | null {
+  // เช็คเงื่อนไขตายก่อนเงื่อนไขอื่นเสมอ: หากเป้าหมาย HP เหลือ 0 แล้ว ห้ามแปะดีบัฟ/สถานะใดๆ เพิ่ม
+  if (target.hp <= 0) return null;
   const result = applyEffectWithSelfBuffTracking(target, effect.type, activeSelfBuffActor2v2, () =>
     applyEffectToTargetCore(target, effect, enableAbilities)
   );
@@ -559,6 +561,7 @@ function applyEffectToTargetCore(
   },
   enableAbilities = true
 ): string | null {
+  if (target.hp <= 0) return null;
   // Boss Rush Titan Boss: ป้องกันสถานะผิดปกติและดีบัฟทุกชนิด 100%
   if ((target as TeamFighterState).bossRushStatusImmune && isNegativeStatusType(effect.type, effect.value)) {
     return `🛡️ ภูมิคุ้มกันบอสยักษ์: ป้องกันสถานะผิดปกติ [${effect.type}] 100%!`;

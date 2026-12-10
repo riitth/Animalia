@@ -2684,6 +2684,8 @@ export function applyEffectToTarget(
   ef: { type: string; value?: number; duration?: number; stacks?: number; count?: number; sourceId?: string },
   enableAbilities = true
 ): string | null {
+  // เช็คเงื่อนไขตายก่อนเงื่อนไขอื่นเสมอ: หากเป้าหมาย HP เหลือ 0 แล้ว ห้ามแปะดีบัฟ/สถานะใดๆ เพิ่ม
+  if (target.hp <= 0) return null;
   return applyEffectWithSelfBuffTracking(target, ef.type, activeSelfBuffActor1v1, () =>
     applyEffectToTargetCore(target, ef, enableAbilities)
   );
@@ -2961,6 +2963,7 @@ function applyEffectToTargetCore(
   ef: { type: string; value?: number; duration?: number; stacks?: number; count?: number; sourceId?: string },
   enableAbilities = true
 ): string | null {
+  if (target.hp <= 0) return null;
   if ((ef.type === 'stun' || ef.type === 'paralysis') && hasStatus(target, 'iron_body')) {
     return `ภูมิคุ้มกันสตัน/อัมพาต 100% (กายาเหล็ก)`;
   }

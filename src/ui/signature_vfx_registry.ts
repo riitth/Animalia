@@ -491,6 +491,7 @@ export function playHeroSignatureVfx(ctx: PlaySignatureVfxContext): void {
 
         case 'debuff_sigil':
           for (const t of targets) {
+            if (t.classList.contains('is-ko')) continue;
             arenaCanvas.spawnDebuffParticles(t, step.fxType);
           }
           break;

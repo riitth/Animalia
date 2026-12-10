@@ -526,8 +526,8 @@ export function renderWandWorkshopHtml(): string {
     {
       id: elMatId,
       iconKey: elMatId,
-      fallback: el?.icon || '🔮',
-      label: `ศิลา${el?.name || def.element}`,
+      fallback: def.element === 'neutral' ? '⚪' : el?.icon || '🔮',
+      label: def.element === 'neutral' ? 'ศิลาธาตุปกติ' : `ศิลา${el?.name || def.element}`,
       need: cost.elementStones,
       have: elStock,
       displayVal: `${elStock}/${cost.elementStones}`,

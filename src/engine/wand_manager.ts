@@ -254,7 +254,7 @@ export const WAND_DEFINITIONS: Record<WandId, WandDef> = {
     name: 'คทาสื่อธาตุนิรันดร์',
     shortName: 'คทาสื่อธาตุ',
     icon: '🌈',
-    element: 'fire',
+    element: 'neutral',
     focus: 'elemental',
     accentColor: '#ec4899',
     commandName: 'บทเพลงเรโซแนนซ์ธาตุ!',
@@ -721,7 +721,8 @@ class WandManager {
     if ((inv.conductorCrystals || 0) < cost.conductorCrystals) return { success: false, message: `ผลึกวาทยากรไม่พอ (ต้องการ ${cost.conductorCrystals} 💠)` };
     if ((inv.arcaneDust || 0) < cost.arcaneDust) return { success: false, message: `ผงมนตราไม่พอ (ต้องการ ${cost.arcaneDust} ✨)` };
     if ((inv.elementStones?.[def.element] || 0) < cost.elementStones) {
-      return { success: false, message: `หินธาตุ (${def.element}) ไม่พอ (ต้องการ ${cost.elementStones} ก้อน)` };
+      const stoneLabel = def.element === 'neutral' ? 'ศิลาธาตุปกติ' : `หินธาตุ (${def.element})`;
+      return { success: false, message: `${stoneLabel} ไม่พอ (ต้องการ ${cost.elementStones} ก้อน)` };
     }
 
     saveManager.consumeResources({
@@ -761,7 +762,8 @@ class WandManager {
     if ((inv.conductorCrystals || 0) < cost.conductorCrystals) return { success: false, message: `ผลึกวาทยากรไม่พอ (ต้องการ ${cost.conductorCrystals} 💠)` };
     if ((inv.arcaneDust || 0) < cost.arcaneDust) return { success: false, message: `ผงมนตราไม่พอ (ต้องการ ${cost.arcaneDust} ✨)` };
     if ((inv.elementStones?.[def.element] || 0) < cost.elementStones) {
-      return { success: false, message: `หินธาตุ (${def.element}) ไม่พอ (ต้องการ ${cost.elementStones} ก้อน)` };
+      const stoneLabel = def.element === 'neutral' ? 'ศิลาธาตุปกติ' : `หินธาตุ (${def.element})`;
+      return { success: false, message: `${stoneLabel} ไม่พอ (ต้องการ ${cost.elementStones} ก้อน)` };
     }
 
     saveManager.consumeResources({
