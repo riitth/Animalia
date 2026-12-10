@@ -132,7 +132,7 @@ export type SignaturePhaseStep =
       kind: 'special_impact';
       delayMs: number;
       style: SpecialImpactStyle;
-      on?: 'caster' | 'targets';
+      on?: 'caster' | 'targets' | 'allies';
     }
   | {
       kind: 'heavy_crush';
@@ -463,7 +463,14 @@ export function playHeroSignatureVfx(ctx: PlaySignatureVfxContext): void {
           break;
 
         case 'special_impact': {
-          const list = step.on === 'caster' ? (attBox ? [attBox] : []) : targets;
+          const list =
+            step.on === 'caster'
+              ? attBox
+                ? [attBox]
+                : []
+              : step.on === 'allies'
+                ? allies
+                : targets;
           for (const t of list) {
             if (attBox) {
               arenaCanvas.spawnSpecialImpact(attBox, t, {
