@@ -110,6 +110,8 @@ function buildChapterStarChestTable(): Map<string, ChapterStarChestDef> {
     16: [8100, 5000, 12800, 7400, 78, 156, 125, 235],
     17: [9100, 5600, 14400, 8300, 86, 172, 135, 255],
     18: [10200, 6300, 16200, 9400, 96, 192, 150, 280],
+    19: [11500, 7100, 18200, 10600, 106, 212, 165, 310],
+    20: [13000, 8000, 20500, 12000, 120, 240, 185, 350],
   };
 
   // โหมดยาก: [gold10, enh10, dust10, accQty20, dust20, cr20, cr30, omniQty30]
@@ -132,13 +134,15 @@ function buildChapterStarChestTable(): Map<string, ChapterStarChestDef> {
     16: [5500, 46, 92, 24, 104, 75, 150, 22],
     17: [6100, 50, 100, 26, 112, 80, 160, 24],
     18: [6800, 55, 110, 28, 124, 88, 175, 26],
+    19: [7600, 60, 120, 30, 136, 96, 190, 28],
+    20: [8600, 68, 136, 34, 152, 108, 215, 32],
   };
 
   const add = (def: ChapterStarChestDef) => {
     map.set(def.key, def);
   };
 
-  for (let ch = 1; ch <= 18; ch++) {
+  for (let ch = 1; ch <= 20; ch++) {
     const [g10, f10, g20, f20, e20, d20, cr20, cr30] = normalRows[ch];
 
     // Normal 10⭐
@@ -448,7 +452,7 @@ export interface CampaignBandMult {
 }
 
 export interface CampaignDifficultyBand {
-  id: 'ch1' | 'ch2_3' | 'ch4_5' | 'ch6_7' | 'ch8_9' | 'ch10' | 'ch11' | 'ch12' | 'ch13' | 'ch14' | 'ch15' | 'ch16' | 'ch17' | 'ch18';
+  id: 'ch1' | 'ch2_3' | 'ch4_5' | 'ch6_7' | 'ch8_9' | 'ch10' | 'ch11' | 'ch12' | 'ch13' | 'ch14' | 'ch15' | 'ch16' | 'ch17' | 'ch18' | 'ch19' | 'ch20';
   label: string;
   normal: CampaignBandMult;
   boss: CampaignBandMult;
@@ -562,6 +566,18 @@ export const DEFAULT_CAMPAIGN_DIFFICULTY_CONFIG: CampaignDifficultyConfig = {
       label: 'บทที่ 18 (ดินแดนผลึก 12 ธาตุอโคจร — 4v4)',
       normal: { hpMult: 3.35, atkMult: 2.46, defMult: 2.28 },
       boss: { hpMult: 3.65, atkMult: 2.62, defMult: 2.40 },
+    },
+    ch19: {
+      id: 'ch19',
+      label: 'บทที่ 19 (ห้วงมิติแห่งความทรงจำ — 4v4 คู่บอสเท่ากันทุกด่าน)',
+      normal: { hpMult: 3.55, atkMult: 2.56, defMult: 2.38 },
+      boss: { hpMult: 3.55, atkMult: 2.56, defMult: 2.38 },
+    },
+    ch20: {
+      id: 'ch20',
+      label: 'บทที่ 20 (บัลลังก์ความว่างเปล่า — ศึกตัดสินสุดท้าย 4v4 / 4v1)',
+      normal: { hpMult: 3.75, atkMult: 2.68, defMult: 2.48 },
+      boss: { hpMult: 4.10, atkMult: 2.85, defMult: 2.60 },
     },
   },
   hardNormal: { hpMult: 1.95, atkMult: 1.50, defMult: 1.42 },
@@ -715,7 +731,11 @@ export function getNormalModeBalanceScale(
                             ? 'ch16'
                             : chapter <= 17
                               ? 'ch17'
-                              : 'ch18';
+                              : chapter <= 18
+                                ? 'ch18'
+                                : chapter <= 19
+                                  ? 'ch19'
+                                  : 'ch20';
 
   const band = cfg.bands[bandId];
   const base = isBossOrMini ? band.boss : band.normal;

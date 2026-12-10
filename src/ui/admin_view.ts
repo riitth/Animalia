@@ -478,6 +478,9 @@ function renderAdminOverviewHtml(): string {
             <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-admin-unlock-all">
               🚀 ปลดล็อกด่านเนื้อเรื่องครบทั้ง 10 บท (QA)
             </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-admin-unlock-latest">
+              🌌 ปลดล็อกบทที่ 11 ถึงบทปัจจุบัน (บทที่ ${Math.max(11, ...campaignManager.getAllStages().map(s => s.chapter))} • QA)
+            </button>
           </div>
         </div>
 
@@ -1040,5 +1043,10 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
 
   bodyEl.querySelector('#btn-admin-unlock-all')?.addEventListener('click', () => {
     unlockStagesUpTo(10, 'ครบทั้ง 10 บท');
+  });
+
+  bodyEl.querySelector('#btn-admin-unlock-latest')?.addEventListener('click', () => {
+    const latestChapter = Math.max(11, ...campaignManager.getAllStages().map(s => s.chapter));
+    unlockStagesUpTo(latestChapter, `บทที่ 11 ถึงบทปัจจุบัน (บทที่ ${latestChapter})`);
   });
 }

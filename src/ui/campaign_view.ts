@@ -432,6 +432,36 @@ const CHAPTER_WORLD_MAPS: Record<number, ChapterWorldMapConfig> = {
       { stageNumber: 12, x: 87, y: 20, labelPos: 'bottom' }, // ⚙️ เหล็ก
     ],
   },
+  19: {
+    imageUrl: 'assets/maps/chapter19_memory_rift_map.webp',
+    nodes: [
+      { stageNumber: 1, x: 12, y: 82, labelPos: 'top' },    // ความทรงจำ บท 1-2
+      { stageNumber: 2, x: 22, y: 58, labelPos: 'bottom' }, // ความทรงจำ บท 3-4
+      { stageNumber: 3, x: 16, y: 30, labelPos: 'bottom' }, // ความทรงจำ บท 5-6
+      { stageNumber: 4, x: 36, y: 22, labelPos: 'bottom' }, // ความทรงจำ บท 7-8
+      { stageNumber: 5, x: 46, y: 48, labelPos: 'bottom' }, // ความทรงจำ บท 9-10
+      { stageNumber: 6, x: 52, y: 78, labelPos: 'top' },    // ความทรงจำ บท 11-12
+      { stageNumber: 7, x: 66, y: 32, labelPos: 'bottom' }, // ความทรงจำ บท 13-14
+      { stageNumber: 8, x: 78, y: 74, labelPos: 'top' },    // ความทรงจำ บท 15-16
+      { stageNumber: 9, x: 86, y: 46, labelPos: 'bottom' }, // ความทรงจำ ไคเมรา & ไรจู
+      { stageNumber: 10, x: 88, y: 18, labelPos: 'bottom' }, // ความทรงจำ ฮราเอสเวลก์ & เฟนริร์
+    ],
+  },
+  20: {
+    imageUrl: 'assets/maps/chapter20_throne_of_emptiness_map.webp',
+    nodes: [
+      { stageNumber: 1, x: 13, y: 84, labelPos: 'top' },    // แนวหน้าป่าหมอกและบาดาล
+      { stageNumber: 2, x: 24, y: 60, labelPos: 'bottom' }, // แนวรบแม็กม่าและจักรกลใต้พิภพ
+      { stageNumber: 3, x: 16, y: 32, labelPos: 'bottom' }, // แนวรบพายุอัสนีและชีวภาพอเวจี
+      { stageNumber: 4, x: 37, y: 24, labelPos: 'bottom' }, // แนวรบสุสานอาร์กเตติกส์
+      { stageNumber: 5, x: 49, y: 48, labelPos: 'bottom' }, // มินิบอส: องครักษ์ผลึก 4 ธาตุหลัก
+      { stageNumber: 6, x: 58, y: 76, labelPos: 'top' },    // พายุผลึกอัสนี เหมันต์ และพิษ
+      { stageNumber: 7, x: 66, y: 30, labelPos: 'bottom' }, // องครักษ์ผลึกแสง เงา และศาสตรา
+      { stageNumber: 8, x: 82, y: 76, labelPos: 'top' },    // กององครักษ์หัวกะทิแห่งห้วงมิติ
+      { stageNumber: 9, x: 85, y: 48, labelPos: 'bottom' }, // รองบอส: เงาสะท้อนแห่งราชา Void
+      { stageNumber: 10, x: 88, y: 18, labelPos: 'bottom' }, // ศึกตัดสินสุดท้าย: บัลลังก์ความว่างเปล่า (4v1)
+    ],
+  },
 };
 
 function buildWorldMapCurveSegmentD(
@@ -995,7 +1025,7 @@ export function renderCampaignViewHtml(): string {
         ${stages.map(st => {
           const { isCleared, isUnlocked, stars } = getStageStatus(st);
           const isBoss = st.isBossStage;
-          const isMiniBoss = st.stageNumber === 5 && st.chapter !== 18;
+          const isMiniBoss = st.stageNumber === 5 && st.chapter !== 18 && st.chapter !== 19;
           const is2v2Stage = st.battleMode === '2v2';
           const is3v3Stage = st.battleMode === '3v3';
           const is4v4Stage = st.battleMode === '4v4';

@@ -262,6 +262,32 @@ const GUIDE_CHAPTERS: GuideChapter[] = [
     bgImg: '/assets/backgrounds/chapter18_cursed_crystal_realm.webp',
     endingImg: '/assets/cutscenes/chapter18_ending.webp',
   },
+  {
+    chapter: 19,
+    nameTh: 'ห้วงมิติแห่งความทรงจำ',
+    nameEn: 'The Ethereal Rift of Memories',
+    modeBadge: '4v4 GRAND • MEMORY BOSS DUOS',
+    bossName: '20 บอสความทรงจำในอดีต (ด่านละ 2 ตัว)',
+    unlockHighlight: '10 ด่านคู่บอสความทรงจำจากบทที่ 1–17 (ยกเว้นบอส Void) ระดับความยากเท่ากันทุกด่าน!',
+    description:
+      'ก้าวเข้าสู่ห้วงมิติอันว่างเปล่าที่ปกคลุมด้วยกลุ่มควันสีเทาแห่งความทรงจำ! พิชิตภาพจำลองบอสเก่าคู่ละ 2 ตัวครบ 10 ด่านด้วยทีม 4v4 เพื่อพิสูจน์การเติบโตของคุณ!',
+    mapImg: '/assets/maps/chapter19_memory_rift_map.webp',
+    bgImg: '/assets/backgrounds/chapter19_ethereal_memory_rift.webp',
+    endingImg: '/assets/cutscenes/chapter19_ending.webp',
+  },
+  {
+    chapter: 20,
+    nameTh: 'บัลลังก์ความว่างเปล่า — ศึกตัดสินสุดท้าย',
+    nameEn: 'The Throne of Emptiness: Final Reckoning',
+    modeBadge: '4v4 GRAND • GRAND FINALE (4v1 BOSS)',
+    bossName: 'จักรพรรดิราชา Void เต็มพลัง (4 รุม 1)',
+    unlockHighlight: 'บทสรุปสุดท้าย! ฝ่ากองทัพ Void ทุกบทสู่ศึก 4v1 ปะทะราชา Void โจมตีหมู่ทุกสกิล!',
+    description:
+      'บุกขึ้นสู่บัลลังก์ต้องสาปแห่งกิเลสและความรุนแรง ฝ่ากองกำลัง Void และ Mini-Void จากทุกบทที่ผ่านมา ก่อนเข้าสู่ศึกตัดสิน 4 รุม 1 กับจักรพรรดิราชา Void เต็มพลังเพื่อทวงคืนโลก Animalia!',
+    mapImg: '/assets/maps/chapter20_throne_of_emptiness_map.webp',
+    bgImg: '/assets/backgrounds/chapter20_throne_of_emptiness.webp',
+    endingImg: '/assets/cutscenes/chapter20_ending.webp',
+  },
 ];
 
 const HERO_SPOTLIGHTS: GuideHeroSpotlight[] = [

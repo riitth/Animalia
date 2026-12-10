@@ -3589,6 +3589,40 @@
       "backlineChance": 0.1,
       "size": "S",
       "tribe": "beast"
+    },
+    {
+      "id": "void_king_sovereign",
+      "name": "จักรพรรดิราชา Void (เต็มพลัง)",
+      "rarity": "SS",
+      "element": "neutral",
+      "archetype": "CERBERUS",
+      "role": "Striker",
+      "str": 128,
+      "agi": 96,
+      "sta": 135,
+      "signatureName": "มหาพิพากษาบัลลังก์ความว่างเปล่า",
+      "signatureEffect": {
+        "type": "stun_and_gauge_drain",
+        "target": "all_enemies",
+        "stunChance": 0.55,
+        "gaugeDrain": 35,
+        "duration": 1
+      },
+      "ability": {
+        "id": "throne_of_emptiness_sovereign",
+        "name": "ผู้ครองบัลลังก์แห่งความว่างเปล่า",
+        "description": "ร่างสมบูรณ์เกือบ 100% · เป็นธาตุปกติ (Neutral) ไร้จุดอ่อนแพ้ทางทุกธาตุ และทุกการโจมตีเป็นคลื่นทำลายล้างหมู่ทั้งสนาม"
+      },
+      "defaultSkills": [
+        "dark_aoe",
+        "psychic_aoe",
+        "martial_aoe",
+        "trick_aoe"
+      ],
+      "preferredRow": "mid",
+      "backlineChance": 0.1,
+      "size": "L",
+      "tribe": "mythic"
     }
   ]
 }

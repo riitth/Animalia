@@ -477,6 +477,55 @@ while (!sess18_12.winner && rounds18Final < 60) {
 }
 assert(sess18_12.winner !== null, `stage_18_12 4v4 Metal Crystal battle ran cleanly to completion in ${sess18_12.round} rounds`);
 
+console.log('\n19. Chapter 19 Content & Ethereal Rift of Memories (10 Equal-Difficulty 2-Boss Echo Stages) Integration');
+const ch19Stages = campaignManager.getStagesByChapter(19);
+assert(ch19Stages.length === 10, `Chapter 19 has 10 stages (got ${ch19Stages.length})`);
+assert(ch19Stages.every(s => s.battleMode === '4v4' && s.enemies.length === 2), 'All 10 Chapter 19 stages are 4v4 vs 2 Memory Bosses');
+assert(ch19Stages.every(s => !s.isBossStage), 'Chapter 19 has no boss badges');
+assert(
+  ch19Stages.every(s => s.recommendedLevel === 155 && s.enemies.every(e => e.level === 98 && !e.heroId.includes('void'))),
+  'All 10 Chapter 19 stages have equal difficulty (recLv=155, enemyLv=98) and zero Void bosses'
+);
+assert(getArenaBackgroundUrl(19) === '/assets/backgrounds/chapter19_ethereal_memory_rift.webp', 'Chapter 19 Ethereal Rift of Memories background registered');
+assert(campaignManager.getStage('stage_18_12')?.nextStageId === 'stage_19_1', 'stage_18_12 links to stage_19_1');
+const st1910 = campaignManager.getStage('stage_19_10');
+assert(st1910?.rewards.firstClear.egg === 'gold' && st1910?.rewards.firstClear.eggCount === 1, 'stage_19_10 awards 1 Gold Egg');
+assert(st1910?.rewards.firstClear.blueprints?.bp_ring_s === 1, 'stage_19_10 awards S Blueprint (bp_ring_s)');
+const battle19_10 = campaignManager.createCampaignBattle('stage_19_10');
+const sess19_10 = battle19_10.session as TeamBattleSession;
+assert(sess19_10.squadB.fighters.length === 2, 'stage_19_10 spawns exactly 2 Memory Bosses (Fenrir + Hraesvelgr)');
+let rounds19Final = 0;
+while (!sess19_10.winner && rounds19Final < 60) {
+  sess19_10.stepRound();
+  rounds19Final++;
+}
+assert(sess19_10.winner !== null, `stage_19_10 4v4 vs 2 Memory Bosses ran cleanly to completion in ${sess19_10.round} rounds`);
+
+console.log('\n20. Chapter 20 Content & The Throne of Emptiness (Grand Finale 4v1 Void King Sovereign) Integration');
+const ch20Stages = campaignManager.getStagesByChapter(20);
+assert(ch20Stages.length === 10, `Chapter 20 has 10 stages (got ${ch20Stages.length})`);
+assert(ch20Stages.slice(0, 9).every(s => s.battleMode === '4v4' && s.enemies.length === 4), 'Stages 20-1 to 20-9 are 4v4 GRAND SQUAD (4 enemies)');
+assert(getArenaBackgroundUrl(20) === '/assets/backgrounds/chapter20_throne_of_emptiness.webp', 'Chapter 20 Throne of Emptiness background registered');
+assert(campaignManager.getStage('stage_19_10')?.nextStageId === 'stage_20_1', 'stage_19_10 links to stage_20_1');
+const st2010 = campaignManager.getStage('stage_20_10');
+assert(st2010?.isBossStage === true && st2010?.enemies.length === 1 && st2010?.enemies[0].heroId === 'void_king_sovereign', 'stage_20_10 is 4v1 solo Final Boss (void_king_sovereign)');
+assert(
+  st2010?.enemies[0].customSkills?.every(sk => sk.endsWith('_aoe')) === true,
+  'void_king_sovereign uses 100% AoE devastation skills'
+);
+assert(st2010?.rewards.firstClear.egg === 'mythic' && st2010?.rewards.firstClear.eggCount === 1, 'stage_20_10 awards 1 Mythic Egg');
+assert(st2010?.rewards.firstClear.blueprints?.bp_ring_ss === 1, 'stage_20_10 awards SS Blueprint (bp_ring_ss)');
+const battle20_10 = campaignManager.createCampaignBattle('stage_20_10');
+const sess20_10 = battle20_10.session as TeamBattleSession;
+assert(sess20_10.squadB.fighters.length === 1 && sess20_10.squadB.fighters[0].id === 'void_king_sovereign', 'stage_20_10 spawns 1 solo Full-Power Void King');
+assert(sess20_10.squadB.fighters[0].element === 'neutral', 'void_king_sovereign is neutral element');
+let rounds20Final = 0;
+while (!sess20_10.winner && rounds20Final < 60) {
+  sess20_10.stepRound();
+  rounds20Final++;
+}
+assert(sess20_10.winner !== null, `stage_20_10 4v1 Full-Power Void King final battle ran cleanly to completion in ${sess20_10.round} rounds`);
+
 console.log(`\n=== Result: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   process.exit(1);

@@ -129,6 +129,20 @@
       "chapterNameEn": "The 12-Elemental Cursed Crystal Convergence",
       "chapterDescription": "การละลายของสุสานแช่แข็งปลุกฝูง Mini-Void ทั้ง 12 ธาตุที่จำศีลอยู่ให้ออกอาละวาด จนหลอมรวมดินแดนผลึกทั้ง 12 ธาตุไว้ในแผนที่เดียว! พิชิตบททดสอบธาตุล้วน 12 ด่านย่อย (4v4 ไม่มีบอส/มินิบอส)!",
       "unlockCondition": "ผ่านด่าน 17-10 (สุสานแช่แข็งแห่งอาร์กเตติกส์)"
+    },
+    {
+      "chapter": 19,
+      "chapterName": "ห้วงมิติแห่งความทรงจำ",
+      "chapterNameEn": "The Ethereal Rift of Memories",
+      "chapterDescription": "ความแปรปรวนของดินแดน 12 ธาตุฉีกเปิดห้วงมิติอันว่างเปล่าที่ปกคลุมด้วยกลุ่มควันสีเทาแห่งความทรงจำ! เผชิญหน้าภาพจำลองเหล่าบอสเก่าจากบทที่ 1–17 ด่านละ 2 ตัว (ยกเว้นบอส Void) โดยทุกด่านมีความยากเท่าเทียมกันในศึก 4v4!",
+      "unlockCondition": "ผ่านด่าน 18-12 (ดินแดนผลึก 12 ธาตุอโคจร)"
+    },
+    {
+      "chapter": 20,
+      "chapterName": "บัลลังก์ความว่างเปล่า — ศึกตัดสินสุดท้าย",
+      "chapterNameEn": "The Throne of Emptiness: Final Reckoning",
+      "chapterDescription": "บทสรุปสุดท้ายแห่งมหาสงคราม Animalia! บุกฝ่าแนวป้องกันกองทัพ Void จากทุกบทที่ผ่านมา (20-1 ถึง 20-9) ก่อนเข้าสู่ศึกตัดสิน 4 รุม 1 กับ “จักรพรรดิราชา Void เต็มพลัง” ผู้ครองบัลลังก์ต้องสาปที่โจมตีหมู่ทั้งสนาม!",
+      "unlockCondition": "ผ่านด่าน 19-10 (ห้วงมิติแห่งความทรงจำ)"
     }
   ],
   "stages": [
@@ -14607,6 +14621,1658 @@
         "repeatClear": {
           "gold": 16320,
           "food": 10332
+        }
+      },
+      "nextStageId": "stage_19_1"
+    },
+    {
+      "id": "stage_19_1",
+      "chapter": 19,
+      "stageNumber": 1,
+      "name": "ความทรงจำแห่งพงไพรและห้วงสมุทร",
+      "nameEn": "Memory of Forest & Abyss",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 1/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: ไฟ / สายฟ้า",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ ไฟ / สายฟ้า เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "กลุ่มควันสีเทาหมุนวนก่อตัวเป็นเงาร่างของอุรังอุตังและเลเวียธาน บอสผู้เฝ้าบทที่ 1 และ 2!",
+        "victory": "ภาพความทรงจำแห่งพงไพรและห้วงสมุทรค่อยๆ จางหายเป็นละอองแสงสีเงิน!"
+      },
+      "enemies": [
+        {
+          "heroId": "orangutan",
+          "level": 98,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "defense_l",
+            "trick_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "leviathan",
+          "level": 98,
+          "stars": 5,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "martial_l",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38000,
+          "food": 22500,
+          "crystals": 820,
+          "warmth": 196,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_19_2"
+    },
+    {
+      "id": "stage_19_2",
+      "chapter": 19,
+      "stageNumber": 2,
+      "name": "ความทรงจำแห่งปราการศิลาและนรกภูมิ",
+      "nameEn": "Memory of Bastion & Underworld",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 2/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: น้ำ / แสง",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ น้ำ / แสง เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "หมอกสีเทาก่อตัวเป็นปราการเต่ามังกรเสวียนอู่เคียงข้างสุนัขสามหัวเซอร์เบอรัส!",
+        "victory": "ควันความทรงจำแห่งบทที่ 3 และ 4 สลายตัวลงอย่างสงบ!"
+      },
+      "enemies": [
+        {
+          "heroId": "xuanwu",
+          "level": 98,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "cerberus",
+          "level": 98,
+          "stars": 5,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "trick_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38000,
+          "food": 22500,
+          "crystals": 820,
+          "warmth": 196,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_19_3"
+    },
+    {
+      "id": "stage_19_3",
+      "chapter": 19,
+      "stageNumber": 3,
+      "name": "ความทรงจำแห่งพิษร้ายและสุริยัน",
+      "nameEn": "Memory of Venom & Sun",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 3/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: ดิน / มืด",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ ดิน / มืด เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "แสงสีทองและไอพิษผุดขึ้นจากควันสีเทา — บาซิลิสก์และพญากริฟฟอนสุริยันปรากฏกายพร้อมกัน!",
+        "victory": "ความทรงจำแห่งเหมืองคริสตัลและทะเลทรายสุริยันจางหายไปในสายหมอก!"
+      },
+      "enemies": [
+        {
+          "heroId": "king_basilisk",
+          "level": 98,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "martial_l",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "solar_griffin",
+          "level": 98,
+          "stars": 5,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "light_l",
+            "light_aoe",
+            "martial_l",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38000,
+          "food": 22500,
+          "crystals": 820,
+          "warmth": 196,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_19_4"
+    },
+    {
+      "id": "stage_19_4",
+      "chapter": 19,
+      "stageNumber": 4,
+      "name": "ความทรงจำแห่งอัสนีและเหมันต์",
+      "nameEn": "Memory of Storm & Frost",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 4/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: ดิน / ไฟ",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ ดิน / ไฟ เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงฟ้าร้องและพายุหิมะสะท้อนในความว่างเปล่า — ธันเดอร์เบิร์ดและเยติพุ่งออกมาจากกลุ่มควัน!",
+        "victory": "พายุสายฟ้าและหิมะแห่งความทรงจำสงบลงแล้ว!"
+      },
+      "enemies": [
+        {
+          "heroId": "yeti",
+          "level": 98,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "thunderbird",
+          "level": 98,
+          "stars": 5,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38000,
+          "food": 22500,
+          "crystals": 820,
+          "warmth": 196,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_19_5"
+    },
+    {
+      "id": "stage_19_5",
+      "chapter": 19,
+      "stageNumber": 5,
+      "name": "ความทรงจำแห่งจิ้งจอกและวิหคอมตะ",
+      "nameEn": "Memory of Nine-Tails & Phoenix",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 5/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: มืด / น้ำ",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ มืด / น้ำ เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "หางเพลิงและแสงพลังจิตสีม่วงเรืองรองในหมอกสีเทา — พญาจิ้งจอกเก้าหางและฟีนิกซ์ปรากฏตัว!",
+        "victory": "เปลวเพลิงอมตะและแสงจันทราสลายกลับสู่ความว่างเปล่า!"
+      },
+      "enemies": [
+        {
+          "heroId": "nine_tailed_fox",
+          "level": 98,
+          "stars": 5,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "catalyst_l",
+            "trick_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "phoenix",
+          "level": 98,
+          "stars": 5,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38000,
+          "food": 22500,
+          "crystals": 820,
+          "warmth": 196,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_19_6"
+    },
+    {
+      "id": "stage_19_6",
+      "chapter": 19,
+      "stageNumber": 6,
+      "name": "ความทรงจำแห่งป่าหมอกและอสุรีบาดาล",
+      "nameEn": "Memory of Hydra & Kraken",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 6/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: ไฟ / สายฟ้า",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ ไฟ / สายฟ้า เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "เถาวัลย์ยักษ์และหนวดอสูรบาดาลแหวกกลุ่มควันสีเทาออกมา — ไฮดราพฤกษาและคราเคน!",
+        "victory": "ความทรงจำแห่งป่าฝนและนครบาดาลคลี่คลายลงอย่างสง่างาม!"
+      },
+      "enemies": [
+        {
+          "heroId": "verdant_hydra",
+          "level": 98,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "medical_l",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "kraken",
+          "level": 98,
+          "stars": 5,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "trick_l",
+            "martial_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38000,
+          "food": 22500,
+          "crystals": 820,
+          "warmth": 196,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_19_7"
+    },
+    {
+      "id": "stage_19_7",
+      "chapter": 19,
+      "stageNumber": 7,
+      "name": "ความทรงจำแห่งแม็กม่าและปัญญาเหล็ก",
+      "nameEn": "Memory of Behemoth & Thoth",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 7/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: ไฟ / น้ำ",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ ไฟ / น้ำ เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "แผ่นดินสะเทือนพร้อมเสียงฟันเฟืองจักรกล — เบฮีมอธและพญาไอบิส ธอธ ก้าวออกมาจากหมอกความทรงจำ!",
+        "victory": "เงาร่างแห่งดินแดนแม็กม่าและโรงงานใต้พิภพจางหายไปในแสงสีเงิน!"
+      },
+      "enemies": [
+        {
+          "heroId": "behemoth",
+          "level": 98,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "martial_l",
+            "defense_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "thoth_ibis",
+          "level": 98,
+          "stars": 5,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38000,
+          "food": 22500,
+          "crystals": 820,
+          "warmth": 196,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_19_8"
+    },
+    {
+      "id": "stage_19_8",
+      "chapter": 19,
+      "stageNumber": 8,
+      "name": "ความทรงจำแห่งกลองอัสนีและจ้าวอเวจี",
+      "nameEn": "Memory of Kui & Beelzebub",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 8/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: ดิน / แสง",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ ดิน / แสง เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงกลองอัสนีดังสะท้อนคู่กับเสียงหึ่งของแมลงอเวจี — พญาขุยและเบลเซบับปรากฏกายจากกลุ่มควัน!",
+        "victory": "เสียงกลองและไอหมอกอเวจีสงบลงท่ามกลางความว่างเปล่า!"
+      },
+      "enemies": [
+        {
+          "heroId": "kui",
+          "level": 98,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "beelzebub",
+          "level": 98,
+          "stars": 5,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "medical_aoe",
+            "poison_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38000,
+          "food": 22500,
+          "crystals": 820,
+          "warmth": 196,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_19_9"
+    },
+    {
+      "id": "stage_19_9",
+      "chapter": 19,
+      "stageNumber": 9,
+      "name": "ความทรงจำแห่งไคเมราและอสูรสายฟ้า",
+      "nameEn": "Memory of Chimera & Raiju",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 9/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: ดิน / น้ำ",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ ดิน / น้ำ เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "เปลวไฟสามหัวและสายฟ้าสีครามปะทุขึ้นกลางหมอกสีเทา — ไคเมราและไรจูพุ่งเข้าประชิด!",
+        "victory": "ภาพจำลองแห่งไคเมราและไรจูสลายเป็นประกายแสงสีเงิน!"
+      },
+      "enemies": [
+        {
+          "heroId": "chimera",
+          "level": 98,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "poison_aoe",
+            "trick_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "raiju",
+          "level": 98,
+          "stars": 5,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "martial_l",
+            "trick_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 38000,
+          "food": 22500,
+          "crystals": 820,
+          "warmth": 196,
+          "enhanceStones": 160,
+          "arcaneDust": 320,
+          "accessoryShards": {
+            "shard_accessory_s": 90
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_19_10"
+    },
+    {
+      "id": "stage_19_10",
+      "chapter": 19,
+      "stageNumber": 10,
+      "name": "ความทรงจำแห่งพายุหิมะและหมาป่าเหมันต์",
+      "nameEn": "Memory of Hraesvelgr & Fenrir",
+      "description": "ห้วงมิติแห่งความทรงจำ ด่านที่ 10/10 (4v4 ปะทะ 2 บอสความทรงจำ • ระดับความยากเท่ากันทุกด่าน)! เผชิญหน้าภาพจำลองเหล่าบอสในอดีตท่ามกลางกลุ่มควันสีเทา!",
+      "battleMode": "4v4",
+      "recommendedLevel": 155,
+      "tutorialTopic": "บอสความทรงจำคู่ (Lv.98 เท่ากันทุกด่าน) — ธาตุแนะนำ: ไฟ / ดิน / เหล็ก",
+      "tutorialGuide": [
+        "🌫️ ทุกด่านในบทที่ 19 มีบอสความทรงจำ 2 ตัวที่ระดับความเก่งเท่ากันหมด — จัดทีม 4v4 ที่เน้นธาตุ ไฟ / ดิน / เหล็ก เพื่อเอาชนะและเก็บ 3 ดาวภายใน 14 รอบ!"
+      ],
+      "storyDialogue": {
+        "intro": "บททดสอบสุดท้ายของห้วงความทรงจำ! กลุ่มควันสีเทาก่อร่างเป็นคู่หูแห่งอาร์กเตติกส์ — ฮราเอสเวลก์และเฟนริร์!",
+        "victory": "ภาพความทรงจำทั้งหมดสลายกลายเป็นแสงสีทองอันอบอุ่น ห้วงมิติแห่งความทรงจำเปิดประตูสู่ขอบฟ้าใหม่!"
+      },
+      "enemies": [
+        {
+          "heroId": "fenrir",
+          "level": 98,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "dark_aoe",
+            "martial_l"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "hraesvelgr",
+          "level": 98,
+          "stars": 5,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "wind_aoe",
+            "trick_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.35,
+            "atkMult": 1.24,
+            "defMult": 1.2
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 46000,
+          "food": 27500,
+          "crystals": 1150,
+          "warmth": 235,
+          "enhanceStones": 195,
+          "arcaneDust": 390,
+          "accessoryShards": {
+            "shard_accessory_s": 120
+          },
+          "egg": "gold",
+          "eggCount": 1,
+          "blueprints": {
+            "bp_ring_s": 1
+          }
+        },
+        "repeatClear": {
+          "gold": 15200,
+          "food": 9400
+        }
+      },
+      "nextStageId": "stage_20_1"
+    },
+    {
+      "id": "stage_20_1",
+      "chapter": 20,
+      "stageNumber": 1,
+      "name": "แนวหน้าป่าหมอกและบาดาล",
+      "nameEn": "Vanguard of Rainforest & Abyss",
+      "description": "บันไดหินออบซิเดียนขั้นแรกสู่บัลลังก์ความว่างเปล่า! กองทัพ Void จากป่าฝนหมอกสุญญากาศและนครบาดาล (บท 11–12) ถูกเกณฑ์มาตั้งแนวต้าน!",
+      "battleMode": "4v4",
+      "recommendedLevel": 156,
+      "tutorialTopic": "บทที่ 20: กองทัพรวมพลทุกบท — รับมือแนวป้องกันแรก (บท 11–12)",
+      "tutorialGuide": [
+        "⚔️ ศัตรูผสมผสานธาตุพืช น้ำ และพิษ — เก็บตัวฮีลแนวหลังอย่างอาร์คอนสปอร์ก่อนแนวหน้าจะยืนยื้อได้นาน!"
+      ],
+      "storyDialogue": {
+        "intro": "ท้องฟ้าเบื้องบนถูกกลืนด้วยสุริยคราสสีม่วง-แดง! กองทัพ Void จากป่าฝนและนครบาดาลดาหน้าเข้าขวางทางขึ้นสู่บัลลังก์!",
+        "victory": "ทะลวงแนวป้องกันแรกสำเร็จ! ก้าวขึ้นสู่ขั้นบันไดแห่งแม็กม่าและจักรกล!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_thorn_colossus",
+          "level": 99,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_abyssal_sentinel",
+          "level": 99,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_coral_reaper",
+          "level": 99,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_spore_archon",
+          "level": 99,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 40000,
+          "food": 24000,
+          "crystals": 860,
+          "warmth": 200,
+          "enhanceStones": 165,
+          "arcaneDust": 330,
+          "accessoryShards": {
+            "shard_accessory_s": 95
+          }
+        },
+        "repeatClear": {
+          "gold": 16000,
+          "food": 9800
+        }
+      },
+      "nextStageId": "stage_20_2"
+    },
+    {
+      "id": "stage_20_2",
+      "chapter": 20,
+      "stageNumber": 2,
+      "name": "แนวรบแม็กม่าและจักรกลใต้พิภพ",
+      "nameEn": "Frontline of Magma & Foundry",
+      "description": "กองกำลังหลอมเหลวและหุ่นจักรกลสุญญากาศจากบทที่ 13–14 ประสานเกราะเหล็กและเปลวเพลิงขวางเส้นทาง!",
+      "battleMode": "4v4",
+      "recommendedLevel": 157,
+      "tutorialTopic": "ทะลวงแนวหน้าคู่เกราะหนา (ดิน + เหล็ก) จากบท 13–14",
+      "tutorialGuide": [
+        "🔥 นำตัวทำดาเมจน้ำและไฟมาเจาะเกราะคู่หน้าของยักษ์แม็กม่าและหุ่นจักรกล!"
+      ],
+      "storyDialogue": {
+        "intro": "เสียงฟันเฟืองและเปลวเพลิงปะทุขึ้นกลางความมืด! กองทัพจากภูเขาไฟและโรงงานใต้พิภพเคลื่อนพลเข้ามา!",
+        "victory": "บดขยี้กองกำลังแม็กม่าและจักรกลลงได้แล้ว! ประจุสายฟ้าและไอพิษกำลังก่อตัวอยู่ขั้นถัดไป!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_magma_juggernaut",
+          "level": 100,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_foundry_automaton",
+          "level": 100,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "void_cinder_drake",
+          "level": 100,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_alchem_chemist",
+          "level": 100,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 41000,
+          "food": 24600,
+          "crystals": 880,
+          "warmth": 204,
+          "enhanceStones": 168,
+          "arcaneDust": 336,
+          "accessoryShards": {
+            "shard_accessory_s": 95
+          }
+        },
+        "repeatClear": {
+          "gold": 16400,
+          "food": 10050
+        }
+      },
+      "nextStageId": "stage_20_3"
+    },
+    {
+      "id": "stage_20_3",
+      "chapter": 20,
+      "stageNumber": 3,
+      "name": "แนวรบพายุอัสนีและชีวภาพอเวจี",
+      "nameEn": "Frontline of Storm & Bio-Abyss",
+      "description": "โกเลมสายฟ้าเทสลาและอสูรทดลองชีวภาพจากบทที่ 15–16 ร่วมมือกับศัลยแพทย์เพาะเชื้อดักซุ่มโจมตี!",
+      "battleMode": "4v4",
+      "recommendedLevel": 158,
+      "tutorialTopic": "รับมือคอมโบช็อตสายฟ้า + พิษเจาะแนวหลัง (บท 15–16)",
+      "tutorialGuide": [
+        "⚡ รีบเก็บหมาป่าสายฟ้าและศัลยแพทย์เพาะเชื้อก่อนแนวหลังทีมเราจะโดนล้วง!"
+      ],
+      "storyDialogue": {
+        "intro": "สายฟ้าสีม่วงฟาดลงบนแท่นหินพร้อมกลิ่นเซรุ่มกลายพันธุ์! กองทัพจากโรงไฟฟ้าและห้องทดลองบุกเข้าปะทะ!",
+        "victory": "ผ่านแนวรบสายฟ้าและชีวภาพมาได้แล้ว! ลมหนาวจากสุสานอาร์กเตติกส์พัดลงมาจากเบื้องบน!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_tesla_golem",
+          "level": 100,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_bio_chimera_tank",
+          "level": 100,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_volt_hound",
+          "level": 101,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "martial_l",
+            "trick_l"
+          ]
+        },
+        {
+          "heroId": "void_plague_surgeon",
+          "level": 101,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 42000,
+          "food": 25200,
+          "crystals": 900,
+          "warmth": 208,
+          "enhanceStones": 172,
+          "arcaneDust": 344,
+          "accessoryShards": {
+            "shard_accessory_s": 100
+          }
+        },
+        "repeatClear": {
+          "gold": 16800,
+          "food": 10300
+        }
+      },
+      "nextStageId": "stage_20_4"
+    },
+    {
+      "id": "stage_20_4",
+      "chapter": 20,
+      "stageNumber": 4,
+      "name": "แนวรบสุสานอาร์กเตติกส์",
+      "nameEn": "Arctic Cryo-Legion",
+      "description": "กองกำลังไครโอครบชุดจากบทที่ 17 ถูกเรียกมาแช่แข็งเส้นทางสู่บัลลังก์ความว่างเปล่า!",
+      "battleMode": "4v4",
+      "recommendedLevel": 159,
+      "tutorialTopic": "ฝ่ากองกำลังแช่แข็งและไวรัสพันปี (บท 17)",
+      "tutorialGuide": [
+        "❄️ ใช้ธาตุไฟ / ดิน / โลหะ และตัวล้างดีบัฟเพื่อต้านแช่แข็งและพิษไวรัส!"
+      ],
+      "storyDialogue": {
+        "intro": "เกล็ดน้ำแข็งสีม่วงแผ่ปกคลุมบันไดออบซิเดียน! ผู้คุมสุสานและซากทดลองคืนชีพเข้าปิดล้อม!",
+        "victory": "ทลายแนวป้องกันไครโอสำเร็จ! ฝูงมินิวอยด์ผลึกธาตุจากบทที่ 18 กำลังรวมตัวอยู่เบื้องหน้า!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_cryo_warden",
+          "level": 101,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_thawed_experiment",
+          "level": 101,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "void_permafrost_virus",
+          "level": 101,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "ice_aoe",
+            "trick_aoe"
+          ]
+        },
+        {
+          "heroId": "void_glacial_medic",
+          "level": 101,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 43000,
+          "food": 25800,
+          "crystals": 920,
+          "warmth": 212,
+          "enhanceStones": 176,
+          "arcaneDust": 352,
+          "accessoryShards": {
+            "shard_accessory_s": 100
+          }
+        },
+        "repeatClear": {
+          "gold": 17200,
+          "food": 10550
+        }
+      },
+      "nextStageId": "stage_20_5"
+    },
+    {
+      "id": "stage_20_5",
+      "chapter": 20,
+      "stageNumber": 5,
+      "name": "มินิบอส: องครักษ์ผลึก 4 ธาตุหลัก",
+      "nameEn": "Mini-Boss: Primordial 4-Element Mini-Voids",
+      "description": "ศึกมินิบอสกลางบทที่ 20 (4v4)! ฝูง Mini-Void 4 ธาตุพื้นฐาน (ดิน น้ำ ลม ไฟ ★5) ที่ได้รับพลังจากบัลลังก์ความว่างเปล่าพุ่งเข้าประสานงาน!",
+      "battleMode": "4v4",
+      "recommendedLevel": 160,
+      "tutorialTopic": "มินิบอส 20-5: สยบองครักษ์ Mini-Void 4 ธาตุหลัก (★5)!",
+      "tutorialGuide": [
+        "💎 มินิวอยด์ทั้ง 4 ตัวถูกเสริมพลังจากบัลลังก์เป็นระดับ ★5 — จัดทีมสมดุล 4 ตัวเพื่อรับมือการโจมตีหลากธาตุ!",
+        "🎁 พิชิตด่านนี้รับ [ใบคราฟท์สร้อย S ×1] และชิ้นส่วนอัปเกรดชุดใหญ่!"
+      ],
+      "storyDialogue": {
+        "intro": "แสงผลึกดิน น้ำ ลม ไฟ ปะทุขึ้นพร้อมกัน! องครักษ์มินิวอยด์ 4 ธาตุหลักกระโจนลงมาขวางบันไดชั้นกลาง!",
+        "victory": "สยบองครักษ์ 4 ธาตุหลักลงได้แล้ว! เดินหน้าต่อสู่ชั้นในของบัลลังก์ความว่างเปล่า!"
+      },
+      "enemies": [
+        {
+          "heroId": "mini_void_terra_imp",
+          "level": 102,
+          "stars": 5,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "earth_l",
+            "earth_aoe",
+            "defense_l",
+            "defense_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 1.5,
+            "atkMult": 1.12,
+            "defMult": 1.15
+          }
+        },
+        {
+          "heroId": "mini_void_tide_gremlin",
+          "level": 102,
+          "stars": 5,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "water_l",
+            "water_aoe",
+            "martial_l",
+            "catalyst_l"
+          ],
+          "statModifiers": {
+            "hpMult": 1.35,
+            "atkMult": 1.12,
+            "defMult": 1.1
+          }
+        },
+        {
+          "heroId": "mini_void_ember_fiend",
+          "level": 102,
+          "stars": 5,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "fire_l",
+            "fire_aoe",
+            "catalyst_l",
+            "martial_l"
+          ],
+          "statModifiers": {
+            "hpMult": 1.35,
+            "atkMult": 1.12,
+            "defMult": 1.1
+          }
+        },
+        {
+          "heroId": "mini_void_zephyr_sprite",
+          "level": 102,
+          "stars": 5,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "wind_l",
+            "wind_aoe",
+            "trick_l",
+            "trick_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 1.35,
+            "atkMult": 1.12,
+            "defMult": 1.1
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 46000,
+          "food": 27500,
+          "crystals": 1020,
+          "warmth": 220,
+          "enhanceStones": 185,
+          "arcaneDust": 370,
+          "blueprints": {
+            "bp_necklace_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 110
+          }
+        },
+        "repeatClear": {
+          "gold": 18000,
+          "food": 11000
+        }
+      },
+      "nextStageId": "stage_20_6"
+    },
+    {
+      "id": "stage_20_6",
+      "chapter": 20,
+      "stageNumber": 6,
+      "name": "พายุผลึกอัสนี เหมันต์ และพิษ",
+      "nameEn": "Mini-Void Storm & Venom Wave",
+      "description": "ฝูง Mini-Void สายก่อกวนและพิษ (สายฟ้า น้ำแข็ง พืช พิษ) จากบทที่ 18 ผนึกกำลังสกัดกั้นไม่ให้เข้าใกล้ยอดปราสาท!",
+      "battleMode": "4v4",
+      "recommendedLevel": 161,
+      "tutorialTopic": "รับมือทีมก่อกวนความเร็วสูง (สายฟ้า + น้ำแข็ง + พิษ)",
+      "tutorialGuide": [
+        "🛡️ พกตัวล้างดีบัฟและโล่ป้องกันหมู่เพื่อรับมือสตันและพิษต่อเนื่อง!"
+      ],
+      "storyDialogue": {
+        "intro": "ประกายไฟฟ้า เกล็ดน้ำแข็ง และหมอกพิษปะปนกันกลางอากาศ! ฝูงมินิวอยด์ระลอกที่สองเข้าจู่โจม!",
+        "victory": "กวาดล้างฝูงมินิวอยด์สายพายุและพิษสำเร็จ!"
+      },
+      "enemies": [
+        {
+          "heroId": "mini_void_spark_gremlin",
+          "level": 102,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "lightning_l",
+            "lightning_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_bramble_imp",
+          "level": 102,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "plant_l",
+            "plant_aoe",
+            "trick_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_frost_sprite",
+          "level": 102,
+          "stars": 4,
+          "row": "back",
+          "col": 2,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_venom_mite",
+          "level": 102,
+          "stars": 4,
+          "row": "back",
+          "col": 0,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "trick_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 44500,
+          "food": 26800,
+          "crystals": 960,
+          "warmth": 218,
+          "enhanceStones": 182,
+          "arcaneDust": 364,
+          "accessoryShards": {
+            "shard_accessory_s": 105
+          }
+        },
+        "repeatClear": {
+          "gold": 17800,
+          "food": 10900
+        }
+      },
+      "nextStageId": "stage_20_7"
+    },
+    {
+      "id": "stage_20_7",
+      "chapter": 20,
+      "stageNumber": 7,
+      "name": "องครักษ์ผลึกแสง เงา และศาสตรา",
+      "nameEn": "Mini-Void High-Elemental Guard",
+      "description": "ฝูง Mini-Void 4 ธาตุชั้นสูง (เหล็ก มืด แสง พลังจิต) ตั้งแนวป้องกันหน้าประตูชั้นในของบัลลังก์!",
+      "battleMode": "4v4",
+      "recommendedLevel": 162,
+      "tutorialTopic": "ทะลวงองครักษ์ผลึก 4 ธาตุชั้นสูง",
+      "tutorialGuide": [
+        "⚔️ ก็อบลินโครเมียมกางโล่หนาส่วนภูตพลังจิตดูดเกจ — รีบเบิร์สต์แนวหลังให้ได้ก่อน!"
+      ],
+      "storyDialogue": {
+        "intro": "แสงปริซึมและเงาทมิฬตัดกันเป็นเส้นสายกลางความมืด! มินิวอยด์ธาตุชั้นสูง 4 ตัวพุ่งเข้าขวาง!",
+        "victory": "ฝูงมินิวอยด์ทั้งหมดถูกปราบลงอย่างสิ้นเชิงแล้ว! เหลือเพียงกององครักษ์หัวกะทิของราชา Void!"
+      },
+      "enemies": [
+        {
+          "heroId": "mini_void_chrome_goblin",
+          "level": 103,
+          "stars": 4,
+          "row": "front",
+          "col": 1,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "mini_void_umbra_imp",
+          "level": 103,
+          "stars": 4,
+          "row": "mid",
+          "col": 0,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "martial_l",
+            "trick_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_prism_wisp",
+          "level": 103,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "light_l",
+            "light_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "mini_void_astral_pixie",
+          "level": 103,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 45500,
+          "food": 27400,
+          "crystals": 980,
+          "warmth": 222,
+          "enhanceStones": 186,
+          "arcaneDust": 372,
+          "accessoryShards": {
+            "shard_accessory_s": 110
+          }
+        },
+        "repeatClear": {
+          "gold": 18200,
+          "food": 11150
+        }
+      },
+      "nextStageId": "stage_20_8"
+    },
+    {
+      "id": "stage_20_8",
+      "chapter": 20,
+      "stageNumber": 8,
+      "name": "กององครักษ์หัวกะทิแห่งห้วงมิติ",
+      "nameEn": "Elite Guard of the Hollow Throne",
+      "description": "เหล่าขุนพลหัวกะทิจากทางเดินสุญญากาศและแกนกลางมิติ (บท 9–10) ยืนหยัดเป็นกำแพงเหล็กด่านรองสุดท้าย!",
+      "battleMode": "4v4",
+      "recommendedLevel": 163,
+      "tutorialTopic": "ฝ่ากำแพงขุนพลหัวกะทิแห่ง Hollow Nexus (บท 9–10)",
+      "tutorialGuide": [
+        "🔥 เตรียมทีม 4v4 ให้พร้อมเต็มพิกัดสำหรับด่านรองบอส 20-9 และศึกตัดสิน 4v1 ด่าน 20-10!"
+      ],
+      "storyDialogue": {
+        "intro": "ประตูยักษ์หน้าลานบัลลังก์เปิดออก! เหล่าขุนพลหัวกะทิในเกราะออบซิเดียนตั้งขบวนพร้อมรบ!",
+        "victory": "ทำลายแนวองครักษ์หัวกะทิสำเร็จ! เงาสะท้อนของราชา Void ยืนรออยู่หน้าบันไดขั้นสุดท้าย!"
+      },
+      "enemies": [
+        {
+          "heroId": "nexus_aegis_colossus",
+          "level": 103,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "metal_l",
+            "metal_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_abyssal_paladin",
+          "level": 103,
+          "stars": 4,
+          "row": "front",
+          "col": 2,
+          "customSkills": [
+            "dark_l",
+            "dark_aoe",
+            "defense_l",
+            "defense_m2"
+          ]
+        },
+        {
+          "heroId": "singularity_assassin",
+          "level": 104,
+          "stars": 4,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "martial_l",
+            "trick_l"
+          ]
+        },
+        {
+          "heroId": "void_oracle_archon",
+          "level": 104,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "light_l",
+            "light_aoe",
+            "medical_aoe",
+            "catalyst_l"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 47000,
+          "food": 28200,
+          "crystals": 1020,
+          "warmth": 226,
+          "enhanceStones": 192,
+          "arcaneDust": 384,
+          "accessoryShards": {
+            "shard_accessory_s": 115
+          }
+        },
+        "repeatClear": {
+          "gold": 18800,
+          "food": 11500
+        }
+      },
+      "nextStageId": "stage_20_9"
+    },
+    {
+      "id": "stage_20_9",
+      "chapter": 20,
+      "stageNumber": 9,
+      "name": "รองบอส: เงาสะท้อนแห่งราชา Void",
+      "nameEn": "Sub-Boss: Sovereign Echo Gatekeeper",
+      "description": "ด่านหน้าสุดท้ายก่อนบัลลังก์ (4v4)! เงาสะท้อนราชา Void (★5) นำทัพ 3 ขุนพล Void เฝ้าหน้าทางขึ้นสู่บัลลังก์ความว่างเปล่า!",
+      "battleMode": "4v4",
+      "recommendedLevel": 164,
+      "tutorialTopic": "รองบอส 20-9: สยบเงาสะท้อนราชา Void & รับใบคราฟท์ต่างหู S!",
+      "tutorialGuide": [
+        "👑 เงาสะท้อนราชา Void และขุนพลทั้ง 3 มีทั้งโล่หนา พิษ และดูดเกจ — รีบคุมจังหวะเพื่อเปิดทางสู่ศึกตัดสินสุดท้าย 20-10!",
+        "🎁 พิชิตด่านนี้รับ [ใบคราฟท์ต่างหู S ×1]!"
+      ],
+      "storyDialogue": {
+        "intro": "“คิดว่าจะก้าวขึ้นไปถึงบัลลังก์แห่งความว่างเปล่าได้ง่ายๆ งั้นหรือ? จงผ่านข้าไปให้ได้เสียก่อน!”",
+        "victory": "เงาสะท้อนแตกสลาย! บัดนี้เบื้องหน้ามีเพียง “บัลลังก์แห่งความว่างเปล่า” และจักรพรรดิราชา Void เต็มพลัง!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_king_echo",
+          "level": 105,
+          "stars": 5,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "dark_aoe",
+            "psychic_aoe",
+            "martial_l",
+            "trick_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 2.2,
+            "atkMult": 1.25,
+            "defMult": 1.2
+          }
+        },
+        {
+          "heroId": "void_cryo_warden",
+          "level": 104,
+          "stars": 4,
+          "row": "front",
+          "col": 0,
+          "customSkills": [
+            "ice_l",
+            "ice_aoe",
+            "defense_l",
+            "defense_aoe"
+          ]
+        },
+        {
+          "heroId": "void_mutant_swarm",
+          "level": 104,
+          "stars": 4,
+          "row": "mid",
+          "col": 2,
+          "customSkills": [
+            "poison_l",
+            "poison_aoe",
+            "catalyst_l",
+            "martial_l"
+          ]
+        },
+        {
+          "heroId": "void_gene_splicer",
+          "level": 104,
+          "stars": 4,
+          "row": "back",
+          "col": 1,
+          "customSkills": [
+            "psychic_l",
+            "psychic_aoe",
+            "trick_l",
+            "trick_aoe"
+          ]
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 50000,
+          "food": 30000,
+          "crystals": 1150,
+          "warmth": 235,
+          "enhanceStones": 205,
+          "arcaneDust": 410,
+          "blueprints": {
+            "bp_earring_s": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 125
+          }
+        },
+        "repeatClear": {
+          "gold": 19800,
+          "food": 12100
+        }
+      },
+      "nextStageId": "stage_20_10"
+    },
+    {
+      "id": "stage_20_10",
+      "chapter": 20,
+      "stageNumber": 10,
+      "isBossStage": true,
+      "name": "ศึกตัดสินสุดท้าย: บัลลังก์ความว่างเปล่า",
+      "nameEn": "Final Reckoning: Void King Full Power",
+      "description": "ศึกตัดสินสุดท้ายแห่งโลก Animalia (4 รุม 1)! จักรพรรดิราชา Void เต็มพลังผู้ครอบครองบัลลังก์แห่งกิเลสและความรุนแรง ยืนหยัดเพียงลำพังพร้อมคลื่นทำลายล้างหมู่ทุกสกิล!",
+      "battleMode": "4v4",
+      "recommendedLevel": 168,
+      "tutorialTopic": "ศึกตัดสินสุดท้าย 4v1: ราชา Void เต็มพลัง (⚪ ไร้ธาตุ • โจมตีหมู่ทุกสกิล!)",
+      "tutorialGuide": [
+        "👑 ราชา Void เต็มพลัง (SS ⚪ ไร้ธาตุ) ไม่มีจุดอ่อนแพ้ทางธาตุใดๆ และทุกสกิลเป็นดาเมจหมู่ทั้งสนาม + ท่าไม้ตายสตันและดูดเกจทั้งทีม!",
+        "🛡️ จัดทีม 4 ตัวที่สมดุลสุดขีด (แนะนำ: Tank 1 + Support ฮีลหมู่/กางเกราะ 1 + DPS 2) พร้อมไอเท็มถือต่อสู้และไม้กายสิทธิ์เต็มพิกัด!",
+        "🏆 พิชิตศึกตัดสินรับ [ไข่ตำนาน Mythic Egg ×1], [ใบคราฟท์แหวน SS ×1] และ [คริสตัล ×2,000]!"
+      ],
+      "storyDialogue": {
+        "intro": "“บัลลังก์แห่งความว่างเปล่านี้คืออำนาจสูงสุด... โลก Animalia ทั้งใบอยู่ในกำมือข้าแล้ว! จงเข้ามาพร้อมกันทั้งสี่คน แล้วดูว่าสายสัมพันธ์อันอ่อนแอของพวกเจ้าจะทนพลังทำลายล้างนี้ได้สักกี่อึดใจ!”",
+        "victory": "บัลลังก์แห่งความว่างเปล่าแตกร้าวและสลายกลายเป็นละอองแสงสีทอง! สุริยคราสสีม่วงจางหายไป แสงอรุณแห่งสันติภาพสาดส่องคืนสู่โลก Animalia ทั้งใบอย่างสมบูรณ์!"
+      },
+      "enemies": [
+        {
+          "heroId": "void_king_sovereign",
+          "level": 108,
+          "stars": 5,
+          "row": "mid",
+          "col": 1,
+          "customSkills": [
+            "dark_aoe",
+            "psychic_aoe",
+            "martial_aoe",
+            "trick_aoe"
+          ],
+          "statModifiers": {
+            "hpMult": 5.8,
+            "atkMult": 1.48,
+            "defMult": 1.38
+          }
+        }
+      ],
+      "rewards": {
+        "firstClear": {
+          "gold": 80000,
+          "food": 48000,
+          "crystals": 2000,
+          "warmth": 300,
+          "enhanceStones": 300,
+          "arcaneDust": 600,
+          "egg": "mythic",
+          "eggCount": 1,
+          "blueprints": {
+            "bp_ring_ss": 1
+          },
+          "accessoryShards": {
+            "shard_accessory_s": 150
+          }
+        },
+        "repeatClear": {
+          "gold": 25000,
+          "food": 15500
         }
       }
     }

@@ -176,6 +176,8 @@ export const CHAPTER_ARENA_BACKGROUNDS: Record<number, string> = {
   16: '/assets/backgrounds/chapter16_abyssal_biolab.webp',
   17: '/assets/backgrounds/chapter17_arctic_cryo_necropolis.webp',
   18: '/assets/backgrounds/chapter18_cursed_crystal_realm.webp',
+  19: '/assets/backgrounds/chapter19_ethereal_memory_rift.webp',
+  20: '/assets/backgrounds/chapter20_throne_of_emptiness.webp',
 };
 
 export const DUNGEON_ARENA_BACKGROUNDS: Partial<Record<string, string>> = {
@@ -4897,6 +4899,7 @@ const SIGNATURE_KEYWORD_PROFILES: Array<[RegExp, Partial<ActionVfxProfile>]> = [
   [/ระบำ|เพลงเคียว|พริบตา|รุมทึ้ง|สามคม|ฟัน 3/, { archetype: 'multi_strike', hitCount: 3, specialImpact: 'triple_claw' }],
   [/เขี้ยวรัตติกาล/, { archetype: 'heavy_impact', beamKind: 'blizzard', renderBeamKind: 'blizzard', specialImpact: 'fenrir_glacial_jaws', colorOverride: { primary: '#0284c7', secondary: '#7dd3fc', glow: '#f0f9ff' } }],
   [/เขี้ยว|ขย้ำ/, { archetype: 'melee_rush', specialImpact: 'fang_bite' }],
+  [/เพลิงกัลป์สามเศียร/, { archetype: 'multi_strike', hitCount: 3, beamKind: 'chimera_flamethrower', renderBeamKind: 'chimera_flamethrower', colorOverride: { primary: '#ea580c', secondary: '#fde047', glow: '#fffbeb' } }],
   [/เพลิงอมตะ/, { archetype: 'beam_wave', beamKind: 'flame_wave', renderBeamKind: 'flame_wave', specialImpact: 'phoenix_heatwave', colorOverride: { primary: '#ea580c', secondary: '#fde047', glow: '#fffbeb' } }],
   [/แสงสุริยะพิพากษา/, { archetype: 'beam_wave', beamKind: 'beam', renderBeamKind: 'holy_judgement', specialImpact: 'solar_diagonal_judgement', colorOverride: { primary: '#f59e0b', secondary: '#fef08a', glow: '#ffffff' } }],
   [/ลำแสง|มหาทัณฑ์|แสงสุริยัน|รำแพน/, { archetype: 'beam_wave', beamKind: 'beam', renderBeamKind: 'holy_judgement' }],
@@ -4904,6 +4907,15 @@ const SIGNATURE_KEYWORD_PROFILES: Array<[RegExp, Partial<ActionVfxProfile>]> = [
   [/สายฟ้า|อัสนี|ฟ้าผ่า|อสุนี/, { archetype: 'beam_wave', beamKind: 'lightning' }],
   [/มหาสึนามิ/, { archetype: 'beam_wave', beamKind: 'wave', renderBeamKind: 'tsunami', specialImpact: 'leviathan_mega_tsunami', colorOverride: { primary: '#0284c7', secondary: '#38bdf8', glow: '#e0f2fe' } }],
   [/สึนามิ|คลื่น|มหาสมุทร/, { archetype: 'beam_wave', beamKind: 'wave', renderBeamKind: 'tsunami' }],
+  [/มหาสมุทรนาคราชกลืนมหาพิภพ/, { archetype: 'multi_strike', hitCount: 2, specialImpact: 'naga_serpent_deluge', colorOverride: { primary: '#0ea5e9', secondary: '#5eead4', glow: '#e0f2fe' } }],
+  [/อัสนีบาตคชสารสะท้านปฐพี/, { archetype: 'multi_strike', hitCount: 3, specialImpact: 'erawan_thunder_stomp', colorOverride: { primary: '#facc15', secondary: '#fef08a', glow: '#ffffff' } }],
+  [/พฤกษากระดองหนามสยบปฐพี/, { archetype: 'multi_strike', hitCount: 2, specialImpact: 'tarasque_thorn_quake', colorOverride: { primary: '#16a34a', secondary: '#86efac', glow: '#dcfce7' } }],
+  [/ก้ามยักษ์ตัดพิภพปล่อยไอพิษ/, { archetype: 'multi_strike', hitCount: 2, specialImpact: 'karkinos_venom_pincer', colorOverride: { primary: '#a855f7', secondary: '#84cc16', glow: '#f5d0fe' } }],
+  [/พิพากษากลืนวิญญาณใต้พิภพ/, { archetype: 'multi_strike', hitCount: 2, specialImpact: 'ammut_soul_judgement', colorOverride: { primary: '#7e22ce', secondary: '#f43f5e', glow: '#fde047' } }],
+  [/คำรามก้องแสงสุริยะศักดิ์สิทธิ์/, { archetype: 'multi_strike', hitCount: 3, specialImpact: 'nemean_solar_roar', colorOverride: { primary: '#fbbf24', secondary: '#fef08a', glow: '#ffffff' } }],
+  [/มิติมายากลืนฝันร้ายคืนชีพ/, { archetype: 'multi_strike', hitCount: 2, specialImpact: 'baku_nightmare_vortex', colorOverride: { primary: '#c084fc', secondary: '#67e8f9', glow: '#f5d0fe' } }],
+  [/ปราการขนทองอมตะ/, { archetype: 'support_aura', hitCount: 0, specialImpact: 'gullinbursti_golden_aegis', colorOverride: { primary: '#fbbf24', secondary: '#fef08a', glow: '#fffbeb' } }],
+  [/กางปีกสกัดมหาวายุ/, { archetype: 'multi_strike', hitCount: 3, specialImpact: 'ziz_spiral_cyclone', colorOverride: { primary: '#14b8a6', secondary: '#5eead4', glow: '#f0fdfa' } }],
   [/วายุสลาตันฉีกนภา/, { archetype: 'multi_strike', hitCount: 3, projectileStyle: 'crescent_blade', renderProjectileStyle: 'crescent_blade', specialImpact: 'garuda_wind_blades', colorOverride: { primary: '#14b8a6', secondary: '#fef08a', glow: '#ffffff' } }],
   [/พายุ|วาตภัย|ลม|เฉือน|มีด/, { archetype: 'beam_wave', beamKind: 'tornado', renderProjectileStyle: 'crescent_blade' }],
   [/ห่าเข็มพิษ/, { archetype: 'multi_strike', hitCount: 3, projectileStyle: 'poison_needle', renderProjectileStyle: 'poison_needle', specialImpact: 'manticore_venom_whip', colorOverride: { primary: '#9333ea', secondary: '#c084fc', glow: '#faf5ff' } }],
