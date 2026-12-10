@@ -3,7 +3,14 @@
  * หน้าจอตู้ฟักไข่ 2 ช่อง, การนับเวลาถอยหลังแบบเรียลไทม์, เร่งเวลาด้วยพลังอบอุ่น, และการกะเทาะสุ่มฮีโร่
  */
 
-import { saveManager, EggType, EGG_CONFIG, getEggHatchRateConfig, EGG_RARITY_ORDER } from '../engine/save_manager';
+import {
+  saveManager,
+  EggType,
+  EGG_CONFIG,
+  getEggHatchRateConfig,
+  EGG_RARITY_ORDER,
+  getInstantHatchCrystalCost,
+} from '../engine/save_manager';
 import { renderNatureBadgeHtml } from '../engine/pet_nature';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import { getAllHeroes, getAllElements, computeHeroStats } from '../engine/combat';
@@ -91,6 +98,8 @@ export function renderIncubatorViewHtml(): string {
           const eggEmoji = slot.eggType === 'gold' ? '🟡' : slot.eggType === 'mythic' ? '🟣' : '🥚';
           const eggVisualHtml = renderResourceIconHtml(eggResId, eggEmoji, 'res-item-icon-img inc-egg-hero-img');
           const eggTypeName = slot.eggType === 'gold' ? 'ไข่ทองคำ' : slot.eggType === 'mythic' ? 'ไข่มายา' : 'ไข่ธรรมดา';
+          const instantCost = getInstantHatchCrystalCost(remainingMs);
+          const canAffordInstant = inv.crystals >= instantCost;
 
           return `
             <div class="incubator-chamber occupied is-compact ${slot.eggType} ${isReady ? 'ready-to-hatch' : ''}" data-slot-idx="${slotIdx}">
@@ -123,8 +132,8 @@ export function renderIncubatorViewHtml(): string {
                     <button class="btn btn-xs btn-outline-warmth btn-warm-slot" data-slot-idx="${slotIdx}" ${inv.warmth <= 0 ? 'disabled' : ''}>
                       🔥 พลังอบอุ่น -10 นาที (มี ${inv.warmth})
                     </button>
-                    <button class="btn btn-xs btn-outline-crystals btn-instant-slot" data-slot-idx="${slotIdx}">
-                      💎 ฟักทันที (50 💎)
+                    <button class="btn btn-xs btn-outline-crystals btn-instant-slot" id="slot-instant-btn-${slotIdx}" data-slot-idx="${slotIdx}" ${!canAffordInstant ? 'disabled' : ''} title="คำนวณตามเวลาคงเหลือ (5 💎 / 10 นาที)">
+                      💎 ฟักทันที (${instantCost.toLocaleString()} 💎)
                     </button>
                   </div>
                 `}
@@ -179,7 +188,8 @@ export function bindIncubatorEvents(container: HTMLElement, onIncubatorChanged: 
 
       const res = saveManager.placeEgg(slotIdx, eggType);
       if (res.success) {
-        showToast(`🥚 วางไข่ ${eggType === 'gold' ? 'ทองคำ' : 'ธรรมดา'} ในช่องที่ ${slotIdx + 1} สำเร็จ! กำลังเริ่มฟัก...`, 'info');
+        const eggLabel = eggType === 'gold' ? 'ทองคำ' : eggType === 'mythic' ? 'มายา' : 'ธรรมดา';
+        showToast(`🥚 วางไข่${eggLabel} ในช่องที่ ${slotIdx + 1} สำเร็จ! กำลังเริ่มฟัก...`, 'info');
         onIncubatorChanged();
       } else {
         showToast(`❌ วางไข่ไม่สำเร็จ: ${res.error}`, 'error');
@@ -201,16 +211,17 @@ export function bindIncubatorEvents(container: HTMLElement, onIncubatorChanged: 
     });
   });
 
-  // Instant hatch (Graybox Fast Hatch)
+  // Instant hatch with Crystals (scaled by remaining time: 5 crystals per 10 mins)
   container.querySelectorAll('.btn-instant-slot').forEach(btn => {
     btn.addEventListener('click', () => {
       const slotIdx = Number((btn as HTMLElement).dataset.slotIdx);
-      const ok = saveManager.instantHatchSlot(slotIdx);
-      if (ok) {
-        showToast('⚡ เร่งฟักทันทีสำเร็จ! ไข่พร้อมกะเทาะแล้ว', 'success');
+      const res = saveManager.instantHatchSlotWithCrystals(slotIdx);
+      if (res.success) {
+        audioManager.playSfx('sfx_upgrade_success');
+        showToast(`💎 ใช้ ${(res.crystalsSpent ?? 0).toLocaleString()} เพชร เร่งฟักทันทีสำเร็จ! ไข่พร้อมกะเทาะแล้ว`, 'success');
         onIncubatorChanged();
       } else {
-        showToast('❌ ไม่สามารถเร่งฟักได้ (ไม่มีไข่ในช่องนี้)', 'error');
+        showToast(`❌ ${res.error || 'ไม่สามารถเร่งฟักได้'}`, 'error');
       }
     });
   });

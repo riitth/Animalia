@@ -60,8 +60,25 @@ assert.equal(loaded.inventory.gold, 125_000, 'Imported cloud gold must apply');
 assert.equal(authManager.getCurrentAccount()?.cloudSaveVersion, 8, 'cloudSaveVersion must update to 8');
 
 // 3. Re-opening on same device via switchAccountSave must keep the imported cloud save
+//    AND must NOT bump lastSavedAt or emit a spurious save event when playerName is unchanged!
+let bootSaveEvents = 0;
+const unsubBoot = saveManager.onSave(() => {
+  bootSaveEvents++;
+});
 const reopened = saveManager.switchAccountSave(acc.accountId, { isNewAccount: false, playerName: acc.displayName });
+unsubBoot();
+
 assert.equal(reopened.playerLevel, 35);
 assert.equal(reopened.inventory.gold, 125_000);
+assert.equal(
+  reopened.lastSavedAt,
+  999_999,
+  'switchAccountSave on boot with unchanged playerName must NOT bump lastSavedAt'
+);
+assert.equal(
+  bootSaveEvents,
+  0,
+  'switchAccountSave on boot with unchanged playerName must NOT trigger onSave / cloud auto-push'
+);
 
 console.log('ALL CROSS-DEVICE CLOUD SAVE TESTS PASSED');

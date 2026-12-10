@@ -487,6 +487,28 @@ export async function checkCloudSessionHealth(opts?: {
       handleRemoteSessionExpired(acc);
       return { ok: false, expired: true };
     }
+    if (res.ok && res.saveJson && !cloudAutoSyncInFlight && !cloudAutoSyncDirty) {
+      const localSave = saveManager.getData();
+      const remoteVer = res.saveVersion ?? 1;
+      const localVer = acc.cloudSaveVersion ?? 0;
+      const remoteTs = Number(res.saveJson.lastSavedAt || 0);
+      const localTs = Number(localSave.lastSavedAt || 0);
+      if (remoteVer > localVer || remoteTs > localTs) {
+        runWithSuppressedCloudAutoSync(() => {
+          saveManager.importAccountSaveData(acc.accountId, res.saveJson!, res.displayName || acc.displayName);
+          authManager.updateCloudSyncMeta(acc.accountId, {
+            cloudSynced: true,
+            cloudSaveVersion: remoteVer,
+            lastCloudSyncAt: Date.now(),
+          });
+        });
+        syncMilestoneSnapshot(acc.accountId, saveManager.getData());
+        emitCloudSavePulled({
+          version: remoteVer,
+          message: `☁️ ซิงก์เซฟล่าสุดจากคลาวด์ (v${remoteVer}) เรียบร้อยแล้ว!`,
+        });
+      }
+    }
     return { ok: true };
   } finally {
     sessionHealthInFlight = false;
@@ -494,13 +516,93 @@ export async function checkCloudSessionHealth(opts?: {
 }
 
 /* =========================================================================
-   Cloud Save Auto-Sync Coordinator (Debounced + Manual Sync)
+   Cloud Save Auto-Sync Coordinator (Immediate Milestone + Fast Debounce + Dirty Queue)
    ========================================================================= */
 
+const AUTO_SYNC_DEBOUNCE_MS = 800;
+const AUTO_SYNC_MAX_RETRIES = 3;
+
 let cloudAutoSyncTimer: ReturnType<typeof setTimeout> | null = null;
+let cloudAutoSyncRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let cloudAutoSyncRetryCount = 0;
 let cloudAutoSyncInFlight = false;
+let cloudAutoSyncDirty = false;
 let cloudAutoSyncInitialized = false;
 let suppressNextAutoSync = false;
+let startupCloudSyncInFlight: Promise<{ ok: boolean; updated?: boolean; code?: string; message?: string }> | null =
+  null;
+let lastMilestoneSnapshot: {
+  accountId: string;
+  heroCount: number;
+  stageCount: number;
+  playerLevel: number;
+} | null = null;
+
+const cloudPullListeners = new Set<(info: { version: number; message: string }) => void>();
+
+export function onCloudSavePulled(listener: (info: { version: number; message: string }) => void): () => void {
+  cloudPullListeners.add(listener);
+  return () => {
+    cloudPullListeners.delete(listener);
+  };
+}
+
+function emitCloudSavePulled(info: { version: number; message: string }): void {
+  for (const fn of cloudPullListeners) {
+    try {
+      fn(info);
+    } catch {
+      /* ignore listener errors */
+    }
+  }
+}
+
+function computeMilestoneSnapshot(accountId: string, data: PlayerSaveData) {
+  return {
+    accountId,
+    heroCount: Object.keys(data.ownedHeroes || {}).length,
+    stageCount: Object.keys(data.clearedStages || {}).length,
+    playerLevel: Number(data.playerLevel || 1),
+  };
+}
+
+function syncMilestoneSnapshot(accountId: string, data: PlayerSaveData): void {
+  lastMilestoneSnapshot = computeMilestoneSnapshot(accountId, data);
+}
+
+function isMajorMilestoneGain(accountId: string, data: PlayerSaveData): boolean {
+  const next = computeMilestoneSnapshot(accountId, data);
+  const prev = lastMilestoneSnapshot;
+  lastMilestoneSnapshot = next;
+  if (!prev || prev.accountId !== accountId) {
+    return false;
+  }
+  return (
+    next.heroCount > prev.heroCount ||
+    next.stageCount > prev.stageCount ||
+    next.playerLevel > prev.playerLevel
+  );
+}
+
+function clearRetryTimer(): void {
+  if (cloudAutoSyncRetryTimer) {
+    clearTimeout(cloudAutoSyncRetryTimer);
+    cloudAutoSyncRetryTimer = null;
+  }
+}
+
+function scheduleAutoSyncRetry(): void {
+  if (cloudAutoSyncRetryCount >= AUTO_SYNC_MAX_RETRIES) return;
+  clearRetryTimer();
+  const delayMs = 3000 * Math.pow(2, cloudAutoSyncRetryCount);
+  cloudAutoSyncRetryCount += 1;
+  cloudAutoSyncRetryTimer = setTimeout(() => {
+    cloudAutoSyncRetryTimer = null;
+    if (cloudAutoSyncDirty && !cloudAutoSyncInFlight && !getDuplicateLoginState()) {
+      void syncCurrentAccountToCloudNow();
+    }
+  }, delayMs);
+}
 
 /** ยกเลิกตัวนับ Auto-Sync ที่ค้างอยู่ (เช่น ก่อนสลับบัญชีหรือดึงเซฟจากคลาวด์) */
 export function cancelPendingCloudAutoSync(): void {
@@ -508,6 +610,9 @@ export function cancelPendingCloudAutoSync(): void {
     clearTimeout(cloudAutoSyncTimer);
     cloudAutoSyncTimer = null;
   }
+  clearRetryTimer();
+  cloudAutoSyncRetryCount = 0;
+  cloudAutoSyncDirty = false;
 }
 
 /** รันงานนำเข้าเซฟโดยไม่กระตุ้น Auto-Sync ย้อนกลับขึ้นคลาวด์ทันที */
@@ -525,7 +630,7 @@ export function runWithSuppressedCloudAutoSync<T>(fn: () => T): T {
 export async function syncCurrentAccountToCloudNow(opts?: {
   forceIgnoreVersion?: boolean;
   keepalive?: boolean;
-}): Promise<{ ok: boolean; offline?: boolean; code?: string; message: string }> {
+}): Promise<{ ok: boolean; offline?: boolean; queued?: boolean; code?: string; message: string }> {
   if (!isCloudSaveConfigured()) {
     return { ok: false, offline: true, message: 'ยังไม่ได้ตั้งค่าการเชื่อมต่อคลาวด์ (Supabase)' };
   }
@@ -545,54 +650,85 @@ export async function syncCurrentAccountToCloudNow(opts?: {
       message: dup.message,
     };
   }
-  if (cloudAutoSyncInFlight) {
-    return { ok: true, message: 'กำลังซิงก์เซฟขึ้นคลาวด์อยู่...' };
+
+  // หากกำลังซิงก์คลาวด์ตอนเปิดเกมอยู่ ให้รอจนดึงเซฟเสร็จก่อนเพื่อไม่ให้เซฟเก่าในเครื่องไปทับคลาวด์
+  if (startupCloudSyncInFlight && !opts?.forceIgnoreVersion && !opts?.keepalive) {
+    cloudAutoSyncDirty = true;
+    await startupCloudSyncInFlight.catch(() => undefined);
+    // หาก startup pull นำเข้าเซฟคลาวด์ใหม่กว่าแล้ว cancelPendingCloudAutoSync จะล้าง dirty ให้เอง
+    if (!cloudAutoSyncDirty) {
+      return { ok: true, message: '☁️ ซิงก์เซฟล่าสุดจากคลาวด์เรียบร้อยแล้ว!' };
+    }
   }
 
-  cancelPendingCloudAutoSync();
+  // หากมีการซิงก์ค้างอยู่ อย่าทิ้งเซฟใหม่! ตั้งธง dirty ไว้เพื่อให้ยิงซ้ำทันทีเมื่อรอบนี้จบ
+  if (cloudAutoSyncInFlight) {
+    cloudAutoSyncDirty = true;
+    return { ok: true, queued: true, message: 'กำลังซิงก์เซฟล่าสุดขึ้นคลาวด์...' };
+  }
+
+  if (cloudAutoSyncTimer) {
+    clearTimeout(cloudAutoSyncTimer);
+    cloudAutoSyncTimer = null;
+  }
+  clearRetryTimer();
+  cloudAutoSyncDirty = false;
   cloudAutoSyncInFlight = true;
+  let shouldRetry = false;
   try {
+    const freshAcc = authManager.getCurrentAccount();
+    if (!freshAcc || freshAcc.accountId !== acc.accountId || !freshAcc.cloudSessionToken) {
+      return {
+        ok: false,
+        code: 'NOT_CLOUD_SESSION',
+        message: 'บัญชีนี้ยังไม่ได้ยืนยันเซสชันคลาวด์ กรุณาเข้าสู่ระบบด้วยอีเมลใหม่อีกครั้ง',
+      };
+    }
     const save = saveManager.getData();
     const res = await cloudPushSave({
-      accountId: acc.accountId,
-      sessionToken: acc.cloudSessionToken,
-      displayName: save.playerName || acc.displayName,
+      accountId: freshAcc.accountId,
+      sessionToken: freshAcc.cloudSessionToken,
+      displayName: save.playerName || freshAcc.displayName,
       saveData: save,
-      expectedMinVersion: opts?.forceIgnoreVersion ? 0 : acc.cloudSaveVersion || 0,
+      expectedMinVersion: opts?.forceIgnoreVersion ? 0 : freshAcc.cloudSaveVersion || 0,
       keepalive: opts?.keepalive,
     });
 
     if (res.ok) {
-      authManager.updateCloudSyncMeta(acc.accountId, {
+      cloudAutoSyncRetryCount = 0;
+      authManager.updateCloudSyncMeta(freshAcc.accountId, {
         cloudSynced: true,
-        cloudSaveVersion: res.saveVersion ?? (acc.cloudSaveVersion || 0) + 1,
+        cloudSaveVersion: res.saveVersion ?? (freshAcc.cloudSaveVersion || 0) + 1,
         lastCloudSyncAt: Date.now(),
       });
       return { ok: true, message: '☁️ บันทึกเซฟขึ้นคลาวด์เรียบร้อยแล้ว!' };
     }
 
     // หากเกิด VERSION_CONFLICT (เช่น ตัวเลขเวอร์ชันในเครื่องคลาดเคลื่อนจากเซิร์ฟเวอร์)
-    // ให้ดึงข้อมูลคลาวด์มาเทียบเวลา lastSavedAt: ถ้าเซฟในเครื่องใหม่กว่าหรือเท่ากันให้ซิงก์ทับเวอร์ชันล่าสุดทันที
+    // ให้ดึงข้อมูลคลาวด์มาเทียบเวลา lastSavedAt:
+    // - ถ้าเซฟในเครื่องใหม่กว่าหรือเท่ากัน -> อัปโหลดทับเวอร์ชันล่าสุดทันที
+    // - ถ้าเซฟบนคลาวด์ใหม่กว่า -> นำเข้าเซฟคลาวด์ลงเครื่องจริง ๆ (ไม่ปล่อยค้างเซฟเก่าไว้!)
     if (res.code === 'VERSION_CONFLICT' && !opts?.forceIgnoreVersion) {
       const pulled = await cloudPullSave({
-        accountId: acc.accountId,
-        sessionToken: acc.cloudSessionToken,
+        accountId: freshAcc.accountId,
+        sessionToken: freshAcc.cloudSessionToken,
       });
       if (pulled.ok && pulled.saveJson) {
         const localTs = Number(save.lastSavedAt || 0);
         const remoteTs = Number(pulled.saveJson.lastSavedAt || 0);
-        const serverVer = pulled.saveVersion ?? res.serverVersion ?? acc.cloudSaveVersion ?? 1;
+        const serverVer = pulled.saveVersion ?? res.serverVersion ?? freshAcc.cloudSaveVersion ?? 1;
         if (localTs >= remoteTs) {
           const retry = await cloudPushSave({
-            accountId: acc.accountId,
-            sessionToken: acc.cloudSessionToken,
-            displayName: save.playerName || acc.displayName,
+            accountId: freshAcc.accountId,
+            sessionToken: freshAcc.cloudSessionToken,
+            displayName: save.playerName || freshAcc.displayName,
             saveData: save,
             expectedMinVersion: serverVer,
             keepalive: opts?.keepalive,
           });
           if (retry.ok) {
-            authManager.updateCloudSyncMeta(acc.accountId, {
+            cloudAutoSyncRetryCount = 0;
+            authManager.updateCloudSyncMeta(freshAcc.accountId, {
               cloudSynced: true,
               cloudSaveVersion: retry.saveVersion ?? serverVer + 1,
               lastCloudSyncAt: Date.now(),
@@ -600,15 +736,31 @@ export async function syncCurrentAccountToCloudNow(opts?: {
             return { ok: true, message: '☁️ บันทึกเซฟขึ้นคลาวด์เรียบร้อยแล้ว!' };
           }
         } else {
-          authManager.updateCloudSyncMeta(acc.accountId, {
-            cloudSaveVersion: serverVer,
+          runWithSuppressedCloudAutoSync(() => {
+            saveManager.importAccountSaveData(
+              freshAcc.accountId,
+              pulled.saveJson!,
+              pulled.displayName || freshAcc.displayName
+            );
+            authManager.updateCloudSyncMeta(freshAcc.accountId, {
+              cloudSynced: true,
+              cloudSaveVersion: serverVer,
+              lastCloudSyncAt: Date.now(),
+            });
           });
+          syncMilestoneSnapshot(freshAcc.accountId, saveManager.getData());
+          const pullMsg = `☁️ ซิงก์เซฟล่าสุดจากคลาวด์ (v${serverVer}) เรียบร้อยแล้ว!`;
+          emitCloudSavePulled({ version: serverVer, message: pullMsg });
+          return { ok: true, message: pullMsg };
         }
       }
     }
 
     if (res.code === 'SESSION_EXPIRED') {
-      handleRemoteSessionExpired(acc);
+      handleRemoteSessionExpired(freshAcc);
+    } else if (res.offline || (res.code !== 'NOT_FOUND' && res.code !== 'ACCOUNT_BANNED')) {
+      cloudAutoSyncDirty = true;
+      shouldRetry = true;
     }
     return {
       ok: false,
@@ -618,6 +770,16 @@ export async function syncCurrentAccountToCloudNow(opts?: {
     };
   } finally {
     cloudAutoSyncInFlight = false;
+    if (shouldRetry) {
+      scheduleAutoSyncRetry();
+    } else if (cloudAutoSyncDirty && !getDuplicateLoginState()) {
+      // มีการเซฟใหม่เข้ามาขณะกำลังอัปโหลดรอบก่อน -> ส่งซ้ำทันทีเพื่อไม่ให้เซฟใหม่ตกหล่น
+      setTimeout(() => {
+        if (cloudAutoSyncDirty && !cloudAutoSyncInFlight && !getDuplicateLoginState()) {
+          void syncCurrentAccountToCloudNow();
+        }
+      }, 0);
+    }
   }
 }
 
@@ -659,6 +821,7 @@ export async function pullCurrentAccountFromCloudNow(): Promise<{
       lastCloudSyncAt: Date.now(),
     });
   });
+  syncMilestoneSnapshot(acc.accountId, saveManager.getData());
   return {
     ok: true,
     saveVersion: res.saveVersion ?? 1,
@@ -680,73 +843,139 @@ export async function syncCloudOnStartupOrSwitch(opts?: {
     return { ok: false, code: 'NOT_CLOUD_SESSION' };
   }
 
-  const res = await cloudPullSave({
-    accountId: acc.accountId,
-    sessionToken: acc.cloudSessionToken,
-  });
-  if (!res.ok || !res.saveJson) {
-    if (res.code === 'SESSION_EXPIRED') {
-      const msg = handleRemoteSessionExpired(
-        acc,
-        '⚠️ บัญชีนี้ถูกเข้าสู่ระบบจากเครื่องอื่น กรุณาเข้าสู่ระบบด้วยอีเมลใหม่อีกครั้งเพื่อดึงเซฟล่าสุด'
-      );
-      opts?.onSessionExpired?.(msg);
-      return { ok: false, code: 'SESSION_EXPIRED', message: msg };
+  if (startupCloudSyncInFlight) {
+    const existingRes = await startupCloudSyncInFlight;
+    if (existingRes.updated && existingRes.message) {
+      opts?.onPulled?.({ version: authManager.getCurrentAccount()?.cloudSaveVersion || 1, message: existingRes.message });
+    } else if (existingRes.code === 'SESSION_EXPIRED' && existingRes.message) {
+      opts?.onSessionExpired?.(existingRes.message);
     }
-    return { ok: false, code: res.code, message: res.error };
+    return existingRes;
   }
 
-  const localSave = saveManager.getData();
-  const remoteVer = res.saveVersion ?? 1;
-  const localVer = acc.cloudSaveVersion ?? 0;
-  const remoteTs = Number(res.saveJson.lastSavedAt || 0);
-  const localTs = Number(localSave.lastSavedAt || 0);
-
-  if (remoteVer > localVer || remoteTs > localTs) {
-    runWithSuppressedCloudAutoSync(() => {
-      saveManager.importAccountSaveData(acc.accountId, res.saveJson!, res.displayName || acc.displayName);
-      authManager.updateCloudSyncMeta(acc.accountId, {
-        cloudSynced: true,
-        cloudSaveVersion: remoteVer,
-        lastCloudSyncAt: Date.now(),
-      });
+  const runSync = async (): Promise<{ ok: boolean; updated?: boolean; code?: string; message?: string }> => {
+    const res = await cloudPullSave({
+      accountId: acc.accountId,
+      sessionToken: acc.cloudSessionToken!,
     });
-    const msg = `☁️ ซิงก์เซฟล่าสุดจากคลาวด์ (v${remoteVer}) เรียบร้อยแล้ว!`;
-    opts?.onPulled?.({ version: remoteVer, message: msg });
-    return { ok: true, updated: true, message: msg };
-  }
+    if (!res.ok || !res.saveJson) {
+      if (res.code === 'SESSION_EXPIRED') {
+        const msg = handleRemoteSessionExpired(
+          acc,
+          '⚠️ บัญชีนี้ถูกเข้าสู่ระบบจากเครื่องอื่น กรุณาเข้าสู่ระบบด้วยอีเมลใหม่อีกครั้งเพื่อดึงเซฟล่าสุด'
+        );
+        opts?.onSessionExpired?.(msg);
+        return { ok: false, code: 'SESSION_EXPIRED', message: msg };
+      }
+      return { ok: false, code: res.code, message: res.error };
+    }
 
-  authManager.updateCloudSyncMeta(acc.accountId, {
-    cloudSynced: true,
-    cloudSaveVersion: Math.max(localVer, remoteVer),
-    lastCloudSyncAt: Date.now(),
+    const localSave = saveManager.getData();
+    const remoteVer = res.saveVersion ?? 1;
+    const localVer = acc.cloudSaveVersion ?? 0;
+    const remoteTs = Number(res.saveJson.lastSavedAt || 0);
+    const localTs = Number(localSave.lastSavedAt || 0);
+
+    if (remoteVer > localVer || remoteTs > localTs) {
+      runWithSuppressedCloudAutoSync(() => {
+        saveManager.importAccountSaveData(acc.accountId, res.saveJson!, res.displayName || acc.displayName);
+        authManager.updateCloudSyncMeta(acc.accountId, {
+          cloudSynced: true,
+          cloudSaveVersion: remoteVer,
+          lastCloudSyncAt: Date.now(),
+        });
+      });
+      syncMilestoneSnapshot(acc.accountId, saveManager.getData());
+      const msg = `☁️ ซิงก์เซฟล่าสุดจากคลาวด์ (v${remoteVer}) เรียบร้อยแล้ว!`;
+      opts?.onPulled?.({ version: remoteVer, message: msg });
+      emitCloudSavePulled({ version: remoteVer, message: msg });
+      return { ok: true, updated: true, message: msg };
+    }
+
+    authManager.updateCloudSyncMeta(acc.accountId, {
+      cloudSynced: true,
+      cloudSaveVersion: Math.max(localVer, remoteVer),
+      lastCloudSyncAt: Date.now(),
+    });
+    syncMilestoneSnapshot(acc.accountId, localSave);
+
+    // หากเซฟในเครื่องใหม่กว่าคลาวด์จริง ๆ (เช่น เคยเล่นแบบออฟไลน์แล้วกลับมาออนไลน์) ให้รีบอัปโหลดขึ้นคลาวด์ทันที
+    if (localTs > remoteTs + 1000) {
+      cloudAutoSyncDirty = true;
+      setTimeout(() => {
+        if (cloudAutoSyncDirty && !cloudAutoSyncInFlight && !getDuplicateLoginState()) {
+          void syncCurrentAccountToCloudNow();
+        }
+      }, 0);
+    }
+
+    return { ok: true, updated: false };
+  };
+
+  startupCloudSyncInFlight = runSync().finally(() => {
+    startupCloudSyncInFlight = null;
   });
-  return { ok: true, updated: false };
+  return startupCloudSyncInFlight;
 }
 
-/** เปิดใช้งาน Auto-Sync อัตโนมัติ (Debounce 2.5 วินาที + Flush เมื่อปิดหน้า) และระบบตรวจจับล็อกอินซ้อน */
+/** รอผลการซิงก์คลาวด์ตอนเปิดเกม (ใช้ก่อนกดเข้าสู่โลกเกมเพื่อดึงเซฟล่าสุดจากคลาวด์ให้เรียบร้อย) */
+export async function waitForPendingCloudStartupSync(
+  timeoutMs = 3500
+): Promise<{ ok: boolean; updated?: boolean; code?: string; message?: string } | null> {
+  if (!isCloudSaveConfigured()) return null;
+  const acc = authManager.getCurrentAccount();
+  if (!acc || acc.type !== 'email' || !acc.cloudSessionToken) return null;
+
+  const pending = startupCloudSyncInFlight || syncCloudOnStartupOrSwitch();
+  return Promise.race([
+    pending,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+  ]);
+}
+
+/** เปิดใช้งาน Auto-Sync อัตโนมัติ (Immediate สำหรับสัตว์เลี้ยง/ด่านใหม่ + Debounce 0.8 วินาที + Retry + Flush เมื่อปิดหน้า) */
 export function initCloudAutoSync(): void {
   if (cloudAutoSyncInitialized) return;
   cloudAutoSyncInitialized = true;
 
-  saveManager.onSave(() => {
+  const initialAcc = authManager.getCurrentAccount();
+  if (initialAcc) {
+    syncMilestoneSnapshot(initialAcc.accountId, saveManager.getData());
+  }
+
+  saveManager.onSave((data) => {
     if (suppressNextAutoSync) return;
     if (!isCloudSaveConfigured()) return;
     if (getDuplicateLoginState()) return;
     const acc = authManager.getCurrentAccount();
     if (!acc || acc.type !== 'email' || !acc.cloudSessionToken) return;
 
-    if (cloudAutoSyncTimer) clearTimeout(cloudAutoSyncTimer);
+    const immediate = isMajorMilestoneGain(acc.accountId, data);
+    cloudAutoSyncDirty = true;
+
+    if (cloudAutoSyncTimer) {
+      clearTimeout(cloudAutoSyncTimer);
+      cloudAutoSyncTimer = null;
+    }
+
+    if (immediate) {
+      // ได้สัตว์เลี้ยงใหม่ / ผ่านด่านใหม่ / อัปเลเวล -> ซิงก์ขึ้นคลาวด์ทันทีไม่ต้องรอ!
+      void syncCurrentAccountToCloudNow();
+      return;
+    }
+
     cloudAutoSyncTimer = setTimeout(() => {
       cloudAutoSyncTimer = null;
       void syncCurrentAccountToCloudNow();
-    }, 2500);
+    }, AUTO_SYNC_DEBOUNCE_MS);
   });
 
   const flushOnLeave = () => {
-    if (!cloudAutoSyncTimer) return;
-    clearTimeout(cloudAutoSyncTimer);
-    cloudAutoSyncTimer = null;
+    if (!cloudAutoSyncTimer && !cloudAutoSyncDirty) return;
+    if (cloudAutoSyncTimer) {
+      clearTimeout(cloudAutoSyncTimer);
+      cloudAutoSyncTimer = null;
+    }
     if (getDuplicateLoginState()) return;
     void syncCurrentAccountToCloudNow({ keepalive: true });
   };
@@ -772,6 +1001,12 @@ export function initCloudAutoSync(): void {
       }
     });
     window.addEventListener('pagehide', flushOnLeave);
+    window.addEventListener('online', () => {
+      if (cloudAutoSyncDirty && !cloudAutoSyncInFlight && !getDuplicateLoginState()) {
+        cloudAutoSyncRetryCount = 0;
+        void syncCurrentAccountToCloudNow();
+      }
+    });
     window.addEventListener('focus', () => {
       void checkCloudSessionHealth();
     });

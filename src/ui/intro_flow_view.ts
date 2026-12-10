@@ -29,6 +29,7 @@ import {
   runWithSuppressedCloudAutoSync,
   syncCloudOnStartupOrSwitch,
   syncCurrentAccountToCloudNow,
+  waitForPendingCloudStartupSync,
 } from '../engine/cloud_save_service';
 import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
@@ -216,9 +217,50 @@ export function bindTitleScreenEvents(
     audioManager.playBgm('bgm_hub_sanctuary');
   };
 
-  // 1. เข้าเล่นทันทีด้วยบัญชีที่ล็อกอินอยู่แล้ว
-  container.querySelector('#btn-title-enter-world')?.addEventListener('click', () => {
+  // 1. เข้าเล่นทันทีด้วยบัญชีที่ล็อกอินอยู่แล้ว (รอซิงก์เซฟล่าสุดจากคลาวด์ก่อนเข้าโลกเกม)
+  const enterWorldBtn = container.querySelector<HTMLButtonElement>('#btn-title-enter-world');
+  enterWorldBtn?.addEventListener('click', async () => {
+    if (enterWorldBtn.disabled) return;
     unlockAndPlayTitleBgm();
+
+    const acc = authManager.getCurrentAccount();
+    if (acc && acc.type === 'email' && isCloudSaveConfigured()) {
+      if (!acc.cloudSessionToken) {
+        showToast('🔐 กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านเพื่อดึงเซฟล่าสุดจากคลาวด์', 'info');
+        openAuthModal({
+          initialMode: 'login',
+          prefillEmail: acc.email || '',
+          onAuthenticated: ({ isNewAccount }) => {
+            callbacks.onEnterGame({ playPrologue: isNewAccount || !saveManager.isIntroPrologueSeen() });
+          },
+        });
+        return;
+      }
+      const origHtml = enterWorldBtn.innerHTML;
+      enterWorldBtn.disabled = true;
+      enterWorldBtn.innerHTML = '⏳ กำลังซิงก์เซฟล่าสุดจากคลาวด์...';
+      try {
+        const syncRes = await waitForPendingCloudStartupSync(3500);
+        if (syncRes?.code === 'SESSION_EXPIRED') {
+          showToast(
+            syncRes.message || '🔐 บัญชีนี้ถูกเข้าสู่ระบบจากเครื่องอื่น กรุณาเข้าสู่ระบบใหม่เพื่อดึงเซฟล่าสุด',
+            'info'
+          );
+          openAuthModal({
+            initialMode: 'login',
+            prefillEmail: acc.email || '',
+            onAuthenticated: ({ isNewAccount }) => {
+              callbacks.onEnterGame({ playPrologue: isNewAccount || !saveManager.isIntroPrologueSeen() });
+            },
+          });
+          return;
+        }
+      } finally {
+        enterWorldBtn.disabled = false;
+        enterWorldBtn.innerHTML = origHtml;
+      }
+    }
+
     const shouldPlayPrologue = !saveManager.isIntroPrologueSeen();
     callbacks.onEnterGame({ playPrologue: shouldPlayPrologue });
   });
@@ -304,6 +346,7 @@ export type AuthModalMode = 'register' | 'login' | 'guest' | 'bind' | 'forgot';
 export interface OpenAuthModalOptions {
   initialMode?: AuthModalMode;
   prefillName?: string;
+  prefillEmail?: string;
   onAuthenticated?: (info: { account: PlayerAccount; isNewAccount: boolean }) => void;
 }
 
@@ -312,7 +355,7 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
 
   const currentAcc = authManager.getCurrentAccount();
   let mode: AuthModalMode = options.initialMode || (currentAcc?.type === 'guest' ? 'bind' : 'register');
-  let prefillEmail = '';
+  let prefillEmail = options.prefillEmail || '';
 
   const backdrop = document.createElement('div');
   backdrop.id = 'animalia-auth-modal-backdrop';

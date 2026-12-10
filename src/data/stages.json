@@ -189,7 +189,7 @@
           "gold": 360,
           "food": 200,
           "crystals": 25,
-          "warmth": 15,
+          "warmth": 1,
           "egg": "normal"
         },
         "repeatClear": {
@@ -238,7 +238,7 @@
           "gold": 440,
           "food": 240,
           "crystals": 25,
-          "warmth": 15
+          "warmth": 1
         },
         "repeatClear": {
           "gold": 130,
@@ -286,7 +286,7 @@
           "gold": 520,
           "food": 260,
           "crystals": 30,
-          "warmth": 15
+          "warmth": 1
         },
         "repeatClear": {
           "gold": 145,
@@ -334,7 +334,7 @@
           "gold": 610,
           "food": 280,
           "crystals": 30,
-          "warmth": 15
+          "warmth": 1
         },
         "repeatClear": {
           "gold": 160,
@@ -395,7 +395,7 @@
           "gold": 800,
           "food": 380,
           "crystals": 60,
-          "warmth": 20,
+          "warmth": 3,
           "egg": "gold"
         },
         "repeatClear": {
@@ -457,7 +457,7 @@
           "gold": 690,
           "food": 320,
           "crystals": 35,
-          "warmth": 15
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 205,
@@ -518,7 +518,7 @@
           "gold": 770,
           "food": 380,
           "crystals": 40,
-          "warmth": 15,
+          "warmth": 2,
           "skillBook": "plant_m1"
         },
         "repeatClear": {
@@ -580,7 +580,7 @@
           "gold": 860,
           "food": 440,
           "crystals": 45,
-          "warmth": 20,
+          "warmth": 2,
           "egg": "normal"
         },
         "repeatClear": {
@@ -642,7 +642,7 @@
           "gold": 1100,
           "food": 550,
           "crystals": 60,
-          "warmth": 25,
+          "warmth": 2,
           "skillBook": "poison_m2"
         },
         "repeatClear": {
@@ -710,7 +710,7 @@
           "gold": 2480,
           "food": 1200,
           "crystals": 200,
-          "warmth": 30,
+          "warmth": 5,
           "egg": "gold",
           "shards": {
             "orangutan": 30
@@ -762,7 +762,7 @@
           "gold": 520,
           "food": 220,
           "crystals": 30,
-          "warmth": 40,
+          "warmth": 2,
           "enhanceStones": 3,
           "arcaneDust": 5
         },
@@ -816,7 +816,8 @@
           "arcaneDust": 6,
           "blueprints": {
             "bp_ring_b": 1
-          }
+          },
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 310,
@@ -864,7 +865,7 @@
           "gold": 580,
           "food": 240,
           "crystals": 40,
-          "warmth": 45,
+          "warmth": 2,
           "enhanceStones": 4,
           "arcaneDust": 6,
           "accessoryShards": {
@@ -922,7 +923,8 @@
           "arcaneDust": 8,
           "blueprints": {
             "bp_necklace_b": 1
-          }
+          },
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 350,
@@ -983,7 +985,7 @@
           "gold": 830,
           "food": 350,
           "crystals": 65,
-          "warmth": 60,
+          "warmth": 4,
           "egg": "normal",
           "enhanceStones": 6,
           "arcaneDust": 10,
@@ -1057,7 +1059,8 @@
           "arcaneDust": 8,
           "accessoryShards": {
             "shard_accessory_a": 10
-          }
+          },
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 385,
@@ -1123,7 +1126,8 @@
           "arcaneDust": 10,
           "blueprints": {
             "bp_ring_a": 1
-          }
+          },
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 415,
@@ -1184,7 +1188,7 @@
           "gold": 800,
           "food": 340,
           "crystals": 55,
-          "warmth": 55,
+          "warmth": 2,
           "enhanceStones": 6,
           "arcaneDust": 12,
           "blueprints": {
@@ -1264,7 +1268,8 @@
           },
           "shards": {
             "shark": 12
-          }
+          },
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 485,
@@ -1331,7 +1336,7 @@
           "gold": 1520,
           "food": 650,
           "crystals": 140,
-          "warmth": 120,
+          "warmth": 6,
           "egg": "gold",
           "enhanceStones": 10,
           "arcaneDust": 20,
@@ -1391,7 +1396,7 @@
           "gold": 940,
           "food": 400,
           "crystals": 50,
-          "warmth": 15,
+          "warmth": 2,
           "enhanceStones": 6,
           "arcaneDust": 12
         },
@@ -1443,7 +1448,8 @@
           "crystals": 55,
           "skillBook": "fire_l",
           "enhanceStones": 6,
-          "arcaneDust": 14
+          "arcaneDust": 14,
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 415,
@@ -1491,7 +1497,7 @@
           "gold": 1100,
           "food": 460,
           "crystals": 60,
-          "warmth": 20,
+          "warmth": 2,
           "enhanceStones": 7,
           "arcaneDust": 15,
           "accessoryShards": {
@@ -1549,7 +1555,8 @@
           "arcaneDust": 16,
           "blueprints": {
             "bp_necklace_s": 1
-          }
+          },
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 485,
@@ -1610,7 +1617,7 @@
           "gold": 1380,
           "food": 580,
           "crystals": 90,
-          "warmth": 25,
+          "warmth": 4,
           "egg": "normal",
           "enhanceStones": 9,
           "arcaneDust": 18,
@@ -1685,7 +1692,8 @@
           "arcaneDust": 20,
           "accessoryShards": {
             "shard_accessory_s": 10
-          }
+          },
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 550,
@@ -1753,7 +1761,8 @@
           },
           "shards": {
             "perentie": 10
-          }
+          },
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 580,
@@ -1814,7 +1823,7 @@
           "gold": 1710,
           "food": 720,
           "crystals": 100,
-          "warmth": 25,
+          "warmth": 2,
           "skillBook": "dark_l",
           "enhanceStones": 11,
           "arcaneDust": 24,
@@ -1895,7 +1904,8 @@
           },
           "shards": {
             "khalkotauroi": 12
-          }
+          },
+          "warmth": 2
         },
         "repeatClear": {
           "gold": 650,
@@ -1962,7 +1972,7 @@
           "gold": 2620,
           "food": 1100,
           "crystals": 220,
-          "warmth": 40,
+          "warmth": 6,
           "egg": "gold",
           "enhanceStones": 15,
           "arcaneDust": 30,
@@ -2023,7 +2033,7 @@
           "gold": 1240,
           "food": 520,
           "crystals": 65,
-          "warmth": 18,
+          "warmth": 2,
           "enhanceStones": 6,
           "arcaneDust": 14
         },
@@ -2073,7 +2083,7 @@
           "gold": 1310,
           "food": 540,
           "crystals": 65,
-          "warmth": 18,
+          "warmth": 2,
           "enhanceStones": 7,
           "arcaneDust": 15
         },
@@ -2123,7 +2133,7 @@
           "gold": 1380,
           "food": 580,
           "crystals": 70,
-          "warmth": 20,
+          "warmth": 2,
           "enhanceStones": 7,
           "arcaneDust": 16
         },
@@ -2173,7 +2183,7 @@
           "gold": 1450,
           "food": 600,
           "crystals": 75,
-          "warmth": 20,
+          "warmth": 2,
           "enhanceStones": 8,
           "arcaneDust": 18
         },
@@ -2227,7 +2237,7 @@
           "gold": 1930,
           "food": 800,
           "crystals": 120,
-          "warmth": 25,
+          "warmth": 5,
           "enhanceStones": 10,
           "arcaneDust": 22,
           "blueprints": {
@@ -2289,7 +2299,7 @@
           "gold": 1590,
           "food": 660,
           "crystals": 80,
-          "warmth": 22,
+          "warmth": 2,
           "enhanceStones": 8,
           "arcaneDust": 18
         },
@@ -2339,7 +2349,7 @@
           "gold": 1680,
           "food": 700,
           "crystals": 85,
-          "warmth": 22,
+          "warmth": 2,
           "enhanceStones": 9,
           "arcaneDust": 20
         },
@@ -2395,7 +2405,7 @@
           "gold": 1790,
           "food": 740,
           "crystals": 90,
-          "warmth": 24,
+          "warmth": 2,
           "enhanceStones": 9,
           "arcaneDust": 22
         },
@@ -2445,7 +2455,7 @@
           "gold": 1960,
           "food": 820,
           "crystals": 100,
-          "warmth": 26,
+          "warmth": 2,
           "enhanceStones": 11,
           "arcaneDust": 24
         },
@@ -2514,7 +2524,7 @@
           "gold": 3310,
           "food": 1400,
           "crystals": 260,
-          "warmth": 45,
+          "warmth": 8,
           "egg": "gold",
           "enhanceStones": 18,
           "arcaneDust": 35,
@@ -2587,7 +2597,7 @@
           "gold": 2070,
           "food": 900,
           "crystals": 130,
-          "warmth": 24,
+          "warmth": 2,
           "enhanceStones": 12,
           "arcaneDust": 24
         },
@@ -2650,7 +2660,7 @@
           "gold": 2210,
           "food": 950,
           "crystals": 135,
-          "warmth": 24,
+          "warmth": 2,
           "enhanceStones": 12,
           "arcaneDust": 25
         },
@@ -2713,7 +2723,7 @@
           "gold": 2350,
           "food": 1000,
           "crystals": 140,
-          "warmth": 26,
+          "warmth": 2,
           "skillBook": "poison_l",
           "enhanceStones": 13,
           "arcaneDust": 26
@@ -2777,7 +2787,7 @@
           "gold": 2480,
           "food": 1050,
           "crystals": 145,
-          "warmth": 28,
+          "warmth": 2,
           "enhanceStones": 14,
           "arcaneDust": 28,
           "blueprints": {
@@ -2847,7 +2857,7 @@
           "gold": 3040,
           "food": 1300,
           "crystals": 200,
-          "warmth": 36,
+          "warmth": 5,
           "egg": "gold",
           "enhanceStones": 16,
           "arcaneDust": 32,
@@ -2931,7 +2941,7 @@
           "gold": 2900,
           "food": 1250,
           "crystals": 180,
-          "warmth": 34,
+          "warmth": 3,
           "skillBook": "earth_l",
           "enhanceStones": 16,
           "arcaneDust": 32
@@ -3007,7 +3017,7 @@
           "gold": 3040,
           "food": 1300,
           "crystals": 165,
-          "warmth": 34,
+          "warmth": 3,
           "enhanceStones": 17,
           "arcaneDust": 34
         },
@@ -3083,7 +3093,7 @@
           "gold": 3240,
           "food": 1380,
           "crystals": 175,
-          "warmth": 36,
+          "warmth": 3,
           "enhanceStones": 18,
           "arcaneDust": 36,
           "blueprints": {
@@ -3161,7 +3171,7 @@
           "gold": 3450,
           "food": 1450,
           "crystals": 190,
-          "warmth": 38,
+          "warmth": 3,
           "enhanceStones": 19,
           "arcaneDust": 38,
           "accessoryShards": {
@@ -3246,7 +3256,7 @@
           "gold": 4420,
           "food": 1850,
           "crystals": 320,
-          "warmth": 55,
+          "warmth": 8,
           "egg": "gold",
           "enhanceStones": 22,
           "arcaneDust": 45,
@@ -3332,7 +3342,7 @@
           "gold": 2500,
           "food": 1500,
           "crystals": 180,
-          "warmth": 36,
+          "warmth": 3,
           "enhanceStones": 18,
           "arcaneDust": 36
         },
@@ -3407,7 +3417,7 @@
           "gold": 2600,
           "food": 1560,
           "crystals": 185,
-          "warmth": 38,
+          "warmth": 3,
           "enhanceStones": 19,
           "arcaneDust": 38
         },
@@ -3482,7 +3492,7 @@
           "gold": 2700,
           "food": 1620,
           "crystals": 190,
-          "warmth": 40,
+          "warmth": 3,
           "skillBook": "fire_l",
           "enhanceStones": 20,
           "arcaneDust": 40
@@ -3558,7 +3568,7 @@
           "gold": 2800,
           "food": 1680,
           "crystals": 195,
-          "warmth": 40,
+          "warmth": 3,
           "enhanceStones": 20,
           "arcaneDust": 42,
           "accessoryShards": {
@@ -3641,7 +3651,7 @@
           "gold": 3400,
           "food": 2000,
           "crystals": 260,
-          "warmth": 48,
+          "warmth": 5,
           "egg": "gold",
           "enhanceStones": 22,
           "arcaneDust": 46,
@@ -3723,7 +3733,7 @@
           "gold": 3000,
           "food": 1800,
           "crystals": 210,
-          "warmth": 44,
+          "warmth": 3,
           "skillBook": "light_l",
           "enhanceStones": 22,
           "arcaneDust": 44
@@ -3799,7 +3809,7 @@
           "gold": 3150,
           "food": 1880,
           "crystals": 215,
-          "warmth": 45,
+          "warmth": 3,
           "enhanceStones": 23,
           "arcaneDust": 46
         },
@@ -3874,7 +3884,7 @@
           "gold": 3300,
           "food": 1960,
           "crystals": 225,
-          "warmth": 46,
+          "warmth": 3,
           "enhanceStones": 24,
           "arcaneDust": 48,
           "blueprints": {
@@ -3952,7 +3962,7 @@
           "gold": 3500,
           "food": 2050,
           "crystals": 240,
-          "warmth": 48,
+          "warmth": 3,
           "enhanceStones": 25,
           "arcaneDust": 50,
           "accessoryShards": {
@@ -4037,7 +4047,7 @@
           "gold": 4200,
           "food": 2400,
           "crystals": 380,
-          "warmth": 65,
+          "warmth": 8,
           "egg": "gold",
           "enhanceStones": 28,
           "arcaneDust": 55,
@@ -4123,7 +4133,7 @@
           "gold": 3600,
           "food": 2100,
           "crystals": 230,
-          "warmth": 48,
+          "warmth": 3,
           "enhanceStones": 24,
           "arcaneDust": 48
         },
@@ -4198,7 +4208,7 @@
           "gold": 3750,
           "food": 2200,
           "crystals": 235,
-          "warmth": 50,
+          "warmth": 3,
           "enhanceStones": 25,
           "arcaneDust": 50
         },
@@ -4273,7 +4283,7 @@
           "gold": 3900,
           "food": 2300,
           "crystals": 240,
-          "warmth": 50,
+          "warmth": 3,
           "skillBook": "wind_l",
           "enhanceStones": 26,
           "arcaneDust": 52
@@ -4349,7 +4359,7 @@
           "gold": 4050,
           "food": 2380,
           "crystals": 250,
-          "warmth": 52,
+          "warmth": 3,
           "enhanceStones": 26,
           "arcaneDust": 54,
           "accessoryShards": {
@@ -4432,7 +4442,7 @@
           "gold": 4800,
           "food": 2800,
           "crystals": 310,
-          "warmth": 58,
+          "warmth": 6,
           "egg": "gold",
           "enhanceStones": 30,
           "arcaneDust": 60,
@@ -4514,7 +4524,7 @@
           "gold": 4300,
           "food": 2550,
           "crystals": 265,
-          "warmth": 54,
+          "warmth": 3,
           "skillBook": "lightning_l",
           "enhanceStones": 28,
           "arcaneDust": 56
@@ -4590,7 +4600,7 @@
           "gold": 4450,
           "food": 2650,
           "crystals": 270,
-          "warmth": 55,
+          "warmth": 3,
           "enhanceStones": 29,
           "arcaneDust": 58
         },
@@ -4665,7 +4675,7 @@
           "gold": 4600,
           "food": 2750,
           "crystals": 280,
-          "warmth": 56,
+          "warmth": 3,
           "enhanceStones": 30,
           "arcaneDust": 60,
           "blueprints": {
@@ -4743,7 +4753,7 @@
           "gold": 4800,
           "food": 2850,
           "crystals": 295,
-          "warmth": 58,
+          "warmth": 3,
           "enhanceStones": 31,
           "arcaneDust": 62,
           "accessoryShards": {
@@ -4828,7 +4838,7 @@
           "gold": 5600,
           "food": 3200,
           "crystals": 440,
-          "warmth": 75,
+          "warmth": 10,
           "egg": "gold",
           "enhanceStones": 35,
           "arcaneDust": 70,
@@ -4913,7 +4923,7 @@
           "gold": 4900,
           "food": 2900,
           "crystals": 290,
-          "warmth": 60,
+          "warmth": 3,
           "enhanceStones": 30,
           "arcaneDust": 60
         },
@@ -4988,7 +4998,7 @@
           "gold": 5100,
           "food": 3000,
           "crystals": 295,
-          "warmth": 62,
+          "warmth": 3,
           "enhanceStones": 31,
           "arcaneDust": 62
         },
@@ -5063,7 +5073,7 @@
           "gold": 5300,
           "food": 3100,
           "crystals": 300,
-          "warmth": 64,
+          "warmth": 3,
           "skillBook": "ice_l",
           "enhanceStones": 32,
           "arcaneDust": 64
@@ -5138,7 +5148,7 @@
           "gold": 5500,
           "food": 3200,
           "crystals": 310,
-          "warmth": 65,
+          "warmth": 3,
           "enhanceStones": 33,
           "arcaneDust": 66,
           "accessoryShards": {
@@ -5221,7 +5231,7 @@
           "gold": 6400,
           "food": 3700,
           "crystals": 380,
-          "warmth": 72,
+          "warmth": 6,
           "egg": "gold",
           "enhanceStones": 36,
           "arcaneDust": 72,
@@ -5303,7 +5313,7 @@
           "gold": 5800,
           "food": 3400,
           "crystals": 325,
-          "warmth": 68,
+          "warmth": 3,
           "skillBook": "water_l",
           "enhanceStones": 34,
           "arcaneDust": 68
@@ -5378,7 +5388,7 @@
           "gold": 6000,
           "food": 3550,
           "crystals": 335,
-          "warmth": 70,
+          "warmth": 3,
           "enhanceStones": 35,
           "arcaneDust": 70
         },
@@ -5453,7 +5463,7 @@
           "gold": 6200,
           "food": 3650,
           "crystals": 345,
-          "warmth": 72,
+          "warmth": 3,
           "enhanceStones": 36,
           "arcaneDust": 72,
           "blueprints": {
@@ -5531,7 +5541,7 @@
           "gold": 6500,
           "food": 3800,
           "crystals": 360,
-          "warmth": 74,
+          "warmth": 3,
           "enhanceStones": 38,
           "arcaneDust": 75,
           "accessoryShards": {
@@ -5616,7 +5626,7 @@
           "gold": 7600,
           "food": 4400,
           "crystals": 500,
-          "warmth": 85,
+          "warmth": 10,
           "egg": "gold",
           "enhanceStones": 42,
           "arcaneDust": 85,
@@ -5701,7 +5711,7 @@
           "gold": 5600,
           "food": 3300,
           "crystals": 320,
-          "warmth": 70,
+          "warmth": 3,
           "enhanceStones": 35,
           "arcaneDust": 70
         },
@@ -5776,7 +5786,7 @@
           "gold": 5800,
           "food": 3450,
           "crystals": 330,
-          "warmth": 72,
+          "warmth": 3,
           "enhanceStones": 36,
           "arcaneDust": 72
         },
@@ -5851,7 +5861,7 @@
           "gold": 6000,
           "food": 3550,
           "crystals": 340,
-          "warmth": 74,
+          "warmth": 3,
           "skillBook": "metal_l",
           "enhanceStones": 37,
           "arcaneDust": 74
@@ -5927,7 +5937,7 @@
           "gold": 6200,
           "food": 3650,
           "crystals": 350,
-          "warmth": 76,
+          "warmth": 3,
           "enhanceStones": 38,
           "arcaneDust": 76,
           "accessoryShards": {
@@ -6009,7 +6019,7 @@
           "gold": 7000,
           "food": 4100,
           "crystals": 420,
-          "warmth": 80,
+          "warmth": 6,
           "enhanceStones": 42,
           "arcaneDust": 84,
           "blueprints": {
@@ -6093,7 +6103,7 @@
           "gold": 6600,
           "food": 3900,
           "crystals": 370,
-          "warmth": 78,
+          "warmth": 4,
           "skillBook": "metal_aoe",
           "enhanceStones": 40,
           "arcaneDust": 80
@@ -6168,7 +6178,7 @@
           "gold": 6800,
           "food": 4000,
           "crystals": 380,
-          "warmth": 80,
+          "warmth": 4,
           "enhanceStones": 41,
           "arcaneDust": 82
         },
@@ -6242,7 +6252,7 @@
           "gold": 7100,
           "food": 4200,
           "crystals": 400,
-          "warmth": 82,
+          "warmth": 4,
           "enhanceStones": 42,
           "arcaneDust": 85,
           "accessoryShards": {
@@ -6324,7 +6334,7 @@
           "gold": 7600,
           "food": 4500,
           "crystals": 460,
-          "warmth": 86,
+          "warmth": 4,
           "enhanceStones": 45,
           "arcaneDust": 90,
           "accessoryShards": {
@@ -6412,7 +6422,7 @@
           "gold": 8800,
           "food": 5200,
           "crystals": 600,
-          "warmth": 95,
+          "warmth": 10,
           "egg": "gold",
           "eggCount": 2,
           "enhanceStones": 48,
@@ -6495,7 +6505,7 @@
           "gold": 7400,
           "food": 4300,
           "crystals": 400,
-          "warmth": 85,
+          "warmth": 4,
           "enhanceStones": 44,
           "arcaneDust": 88
         },
@@ -6569,7 +6579,7 @@
           "gold": 7600,
           "food": 4450,
           "crystals": 410,
-          "warmth": 86,
+          "warmth": 4,
           "enhanceStones": 45,
           "arcaneDust": 90
         },
@@ -6643,7 +6653,7 @@
           "gold": 7800,
           "food": 4600,
           "crystals": 420,
-          "warmth": 88,
+          "warmth": 4,
           "enhanceStones": 46,
           "arcaneDust": 92
         },
@@ -6717,7 +6727,7 @@
           "gold": 8000,
           "food": 4750,
           "crystals": 430,
-          "warmth": 90,
+          "warmth": 4,
           "enhanceStones": 47,
           "arcaneDust": 94,
           "accessoryShards": {
@@ -6799,7 +6809,7 @@
           "gold": 8800,
           "food": 5200,
           "crystals": 520,
-          "warmth": 94,
+          "warmth": 6,
           "enhanceStones": 50,
           "arcaneDust": 100,
           "blueprints": {
@@ -6882,7 +6892,7 @@
           "gold": 8400,
           "food": 4950,
           "crystals": 460,
-          "warmth": 92,
+          "warmth": 4,
           "enhanceStones": 48,
           "arcaneDust": 96
         },
@@ -6956,7 +6966,7 @@
           "gold": 8700,
           "food": 5150,
           "crystals": 480,
-          "warmth": 94,
+          "warmth": 4,
           "enhanceStones": 50,
           "arcaneDust": 100
         },
@@ -7030,7 +7040,7 @@
           "gold": 9000,
           "food": 5350,
           "crystals": 500,
-          "warmth": 96,
+          "warmth": 4,
           "enhanceStones": 52,
           "arcaneDust": 104,
           "accessoryShards": {
@@ -7112,7 +7122,7 @@
           "gold": 9600,
           "food": 5700,
           "crystals": 580,
-          "warmth": 100,
+          "warmth": 4,
           "enhanceStones": 55,
           "arcaneDust": 110,
           "accessoryShards": {
@@ -7200,7 +7210,7 @@
           "gold": 11000,
           "food": 6500,
           "crystals": 800,
-          "warmth": 120,
+          "warmth": 10,
           "egg": "mythic",
           "eggCount": 1,
           "enhanceStones": 60,
@@ -7283,7 +7293,7 @@
           "gold": 8600,
           "food": 5000,
           "crystals": 440,
-          "warmth": 95,
+          "warmth": 4,
           "enhanceStones": 52,
           "arcaneDust": 104
         },
@@ -7357,7 +7367,7 @@
           "gold": 8900,
           "food": 5200,
           "crystals": 450,
-          "warmth": 96,
+          "warmth": 4,
           "enhanceStones": 54,
           "arcaneDust": 108
         },
@@ -7431,7 +7441,7 @@
           "gold": 9200,
           "food": 5400,
           "crystals": 465,
-          "warmth": 98,
+          "warmth": 4,
           "enhanceStones": 56,
           "arcaneDust": 112
         },
@@ -7505,7 +7515,7 @@
           "gold": 9500,
           "food": 5600,
           "crystals": 480,
-          "warmth": 100,
+          "warmth": 4,
           "enhanceStones": 58,
           "arcaneDust": 116,
           "accessoryShards": {
@@ -7587,7 +7597,7 @@
           "gold": 10200,
           "food": 6000,
           "crystals": 580,
-          "warmth": 105,
+          "warmth": 8,
           "enhanceStones": 60,
           "arcaneDust": 120,
           "blueprints": {
@@ -7670,7 +7680,7 @@
           "gold": 10500,
           "food": 6200,
           "crystals": 500,
-          "warmth": 106,
+          "warmth": 4,
           "enhanceStones": 62,
           "arcaneDust": 124
         },
@@ -7744,7 +7754,7 @@
           "gold": 10900,
           "food": 6500,
           "crystals": 530,
-          "warmth": 108,
+          "warmth": 4,
           "enhanceStones": 65,
           "arcaneDust": 130,
           "accessoryShards": {
@@ -7821,7 +7831,7 @@
           "gold": 11400,
           "food": 6800,
           "crystals": 560,
-          "warmth": 110,
+          "warmth": 4,
           "enhanceStones": 68,
           "arcaneDust": 136,
           "accessoryShards": {
@@ -7904,7 +7914,7 @@
           "gold": 12000,
           "food": 7200,
           "crystals": 640,
-          "warmth": 115,
+          "warmth": 4,
           "enhanceStones": 70,
           "arcaneDust": 140,
           "blueprints": {
@@ -7995,7 +8005,7 @@
           "gold": 13500,
           "food": 8000,
           "crystals": 900,
-          "warmth": 130,
+          "warmth": 12,
           "egg": "gold",
           "eggCount": 1,
           "enhanceStones": 75,
@@ -8081,7 +8091,7 @@
           "gold": 9800,
           "food": 5800,
           "crystals": 480,
-          "warmth": 105,
+          "warmth": 4,
           "enhanceStones": 58,
           "arcaneDust": 116
         },
@@ -8155,7 +8165,7 @@
           "gold": 10100,
           "food": 6000,
           "crystals": 490,
-          "warmth": 107,
+          "warmth": 4,
           "enhanceStones": 60,
           "arcaneDust": 120
         },
@@ -8229,7 +8239,7 @@
           "gold": 10400,
           "food": 6200,
           "crystals": 505,
-          "warmth": 109,
+          "warmth": 4,
           "enhanceStones": 62,
           "arcaneDust": 124
         },
@@ -8303,7 +8313,7 @@
           "gold": 10800,
           "food": 6400,
           "crystals": 520,
-          "warmth": 112,
+          "warmth": 4,
           "enhanceStones": 64,
           "arcaneDust": 128,
           "accessoryShards": {
@@ -8386,7 +8396,7 @@
           "gold": 11500,
           "food": 6800,
           "crystals": 620,
-          "warmth": 116,
+          "warmth": 8,
           "enhanceStones": 68,
           "arcaneDust": 136,
           "blueprints": {
@@ -8485,7 +8495,7 @@
           "gold": 11800,
           "food": 7000,
           "crystals": 540,
-          "warmth": 118,
+          "warmth": 4,
           "enhanceStones": 70,
           "arcaneDust": 140
         },
@@ -8572,7 +8582,7 @@
           "gold": 12300,
           "food": 7300,
           "crystals": 570,
-          "warmth": 120,
+          "warmth": 4,
           "enhanceStones": 73,
           "arcaneDust": 146,
           "accessoryShards": {
@@ -8662,7 +8672,7 @@
           "gold": 12800,
           "food": 7600,
           "crystals": 600,
-          "warmth": 122,
+          "warmth": 4,
           "enhanceStones": 76,
           "arcaneDust": 152,
           "accessoryShards": {
@@ -8757,7 +8767,7 @@
           "gold": 13500,
           "food": 8000,
           "crystals": 680,
-          "warmth": 125,
+          "warmth": 4,
           "enhanceStones": 78,
           "arcaneDust": 156,
           "blueprints": {
@@ -8861,7 +8871,7 @@
           "gold": 15000,
           "food": 9000,
           "crystals": 960,
-          "warmth": 140,
+          "warmth": 12,
           "egg": "gold",
           "eggCount": 1,
           "enhanceStones": 84,
@@ -8960,7 +8970,7 @@
           "gold": 11000,
           "food": 6500,
           "crystals": 520,
-          "warmth": 115,
+          "warmth": 4,
           "enhanceStones": 64,
           "arcaneDust": 128
         },
@@ -9047,7 +9057,7 @@
           "gold": 11400,
           "food": 6700,
           "crystals": 530,
-          "warmth": 117,
+          "warmth": 4,
           "enhanceStones": 66,
           "arcaneDust": 132
         },
@@ -9134,7 +9144,7 @@
           "gold": 11800,
           "food": 6950,
           "crystals": 545,
-          "warmth": 119,
+          "warmth": 4,
           "enhanceStones": 68,
           "arcaneDust": 136
         },
@@ -9221,7 +9231,7 @@
           "gold": 12200,
           "food": 7200,
           "crystals": 560,
-          "warmth": 122,
+          "warmth": 4,
           "enhanceStones": 70,
           "arcaneDust": 140,
           "accessoryShards": {
@@ -9317,7 +9327,7 @@
           "gold": 13000,
           "food": 7600,
           "crystals": 660,
-          "warmth": 126,
+          "warmth": 8,
           "enhanceStones": 74,
           "arcaneDust": 148,
           "blueprints": {
@@ -9413,7 +9423,7 @@
           "gold": 13400,
           "food": 7900,
           "crystals": 580,
-          "warmth": 128,
+          "warmth": 5,
           "enhanceStones": 76,
           "arcaneDust": 152
         },
@@ -9500,7 +9510,7 @@
           "gold": 13900,
           "food": 8250,
           "crystals": 610,
-          "warmth": 130,
+          "warmth": 5,
           "enhanceStones": 79,
           "arcaneDust": 158,
           "accessoryShards": {
@@ -9590,7 +9600,7 @@
           "gold": 14500,
           "food": 8600,
           "crystals": 640,
-          "warmth": 132,
+          "warmth": 5,
           "enhanceStones": 82,
           "arcaneDust": 164,
           "accessoryShards": {
@@ -9685,7 +9695,7 @@
           "gold": 15200,
           "food": 9000,
           "crystals": 720,
-          "warmth": 135,
+          "warmth": 5,
           "enhanceStones": 86,
           "arcaneDust": 172,
           "blueprints": {
@@ -9789,7 +9799,7 @@
           "gold": 16800,
           "food": 10000,
           "crystals": 1020,
-          "warmth": 150,
+          "warmth": 12,
           "egg": "gold",
           "eggCount": 1,
           "enhanceStones": 92,
@@ -9888,7 +9898,7 @@
           "gold": 12400,
           "food": 7400,
           "crystals": 560,
-          "warmth": 125,
+          "warmth": 5,
           "enhanceStones": 72,
           "arcaneDust": 144
         },
@@ -9975,7 +9985,7 @@
           "gold": 12800,
           "food": 7650,
           "crystals": 570,
-          "warmth": 127,
+          "warmth": 5,
           "enhanceStones": 74,
           "arcaneDust": 148
         },
@@ -10062,7 +10072,7 @@
           "gold": 13200,
           "food": 7900,
           "crystals": 585,
-          "warmth": 129,
+          "warmth": 5,
           "enhanceStones": 76,
           "arcaneDust": 152
         },
@@ -10149,7 +10159,7 @@
           "gold": 13600,
           "food": 8200,
           "crystals": 600,
-          "warmth": 132,
+          "warmth": 5,
           "enhanceStones": 78,
           "arcaneDust": 156,
           "accessoryShards": {
@@ -10245,7 +10255,7 @@
           "gold": 14500,
           "food": 8600,
           "crystals": 700,
-          "warmth": 136,
+          "warmth": 8,
           "enhanceStones": 82,
           "arcaneDust": 164,
           "blueprints": {
@@ -10341,7 +10351,7 @@
           "gold": 15000,
           "food": 8900,
           "crystals": 620,
-          "warmth": 138,
+          "warmth": 5,
           "enhanceStones": 84,
           "arcaneDust": 168
         },
@@ -10428,7 +10438,7 @@
           "gold": 15600,
           "food": 9250,
           "crystals": 650,
-          "warmth": 140,
+          "warmth": 5,
           "enhanceStones": 87,
           "arcaneDust": 174,
           "accessoryShards": {
@@ -10518,7 +10528,7 @@
           "gold": 16200,
           "food": 9600,
           "crystals": 680,
-          "warmth": 142,
+          "warmth": 5,
           "enhanceStones": 90,
           "arcaneDust": 180,
           "accessoryShards": {
@@ -10614,7 +10624,7 @@
           "gold": 17000,
           "food": 10000,
           "crystals": 760,
-          "warmth": 145,
+          "warmth": 5,
           "enhanceStones": 94,
           "arcaneDust": 188,
           "blueprints": {
@@ -10722,7 +10732,7 @@
           "gold": 18800,
           "food": 11200,
           "crystals": 1080,
-          "warmth": 160,
+          "warmth": 12,
           "egg": "gold",
           "eggCount": 1,
           "enhanceStones": 100,
@@ -10821,7 +10831,7 @@
           "gold": 14000,
           "food": 8400,
           "crystals": 600,
-          "warmth": 135,
+          "warmth": 5,
           "enhanceStones": 80,
           "arcaneDust": 160
         },
@@ -10908,7 +10918,7 @@
           "gold": 14450,
           "food": 8650,
           "crystals": 610,
-          "warmth": 137,
+          "warmth": 5,
           "enhanceStones": 82,
           "arcaneDust": 164
         },
@@ -10995,7 +11005,7 @@
           "gold": 14900,
           "food": 8920,
           "crystals": 625,
-          "warmth": 139,
+          "warmth": 5,
           "enhanceStones": 84,
           "arcaneDust": 168
         },
@@ -11082,7 +11092,7 @@
           "gold": 15400,
           "food": 9200,
           "crystals": 640,
-          "warmth": 142,
+          "warmth": 5,
           "enhanceStones": 86,
           "arcaneDust": 172,
           "accessoryShards": {
@@ -11178,7 +11188,7 @@
           "gold": 16400,
           "food": 9800,
           "crystals": 740,
-          "warmth": 146,
+          "warmth": 8,
           "enhanceStones": 90,
           "arcaneDust": 180,
           "blueprints": {
@@ -11274,7 +11284,7 @@
           "gold": 17000,
           "food": 10100,
           "crystals": 660,
-          "warmth": 148,
+          "warmth": 5,
           "enhanceStones": 92,
           "arcaneDust": 184
         },
@@ -11361,7 +11371,7 @@
           "gold": 17700,
           "food": 10550,
           "crystals": 690,
-          "warmth": 150,
+          "warmth": 5,
           "enhanceStones": 95,
           "arcaneDust": 190,
           "accessoryShards": {
@@ -11451,7 +11461,7 @@
           "gold": 18400,
           "food": 11000,
           "crystals": 720,
-          "warmth": 152,
+          "warmth": 5,
           "enhanceStones": 98,
           "arcaneDust": 196,
           "accessoryShards": {
@@ -11547,7 +11557,7 @@
           "gold": 19200,
           "food": 11400,
           "crystals": 800,
-          "warmth": 155,
+          "warmth": 5,
           "enhanceStones": 102,
           "arcaneDust": 204,
           "blueprints": {
@@ -11651,7 +11661,7 @@
           "gold": 21200,
           "food": 12600,
           "crystals": 1150,
-          "warmth": 170,
+          "warmth": 12,
           "egg": "gold",
           "eggCount": 1,
           "enhanceStones": 110,
@@ -11750,7 +11760,7 @@
           "gold": 15800,
           "food": 9500,
           "crystals": 640,
-          "warmth": 145,
+          "warmth": 5,
           "enhanceStones": 88,
           "arcaneDust": 176
         },
@@ -11837,7 +11847,7 @@
           "gold": 16250,
           "food": 9750,
           "crystals": 650,
-          "warmth": 147,
+          "warmth": 5,
           "enhanceStones": 90,
           "arcaneDust": 180
         },
@@ -11924,7 +11934,7 @@
           "gold": 16700,
           "food": 10050,
           "crystals": 665,
-          "warmth": 149,
+          "warmth": 5,
           "enhanceStones": 92,
           "arcaneDust": 184
         },
@@ -12011,7 +12021,7 @@
           "gold": 17150,
           "food": 10300,
           "crystals": 675,
-          "warmth": 151,
+          "warmth": 5,
           "enhanceStones": 94,
           "arcaneDust": 188
         },
@@ -12098,7 +12108,7 @@
           "gold": 17600,
           "food": 10600,
           "crystals": 690,
-          "warmth": 154,
+          "warmth": 10,
           "enhanceStones": 96,
           "arcaneDust": 192,
           "accessoryShards": {
@@ -12194,7 +12204,7 @@
           "gold": 18600,
           "food": 11100,
           "crystals": 790,
-          "warmth": 158,
+          "warmth": 5,
           "enhanceStones": 100,
           "arcaneDust": 200,
           "blueprints": {
@@ -12290,7 +12300,7 @@
           "gold": 19200,
           "food": 11500,
           "crystals": 720,
-          "warmth": 160,
+          "warmth": 5,
           "enhanceStones": 104,
           "arcaneDust": 208,
           "accessoryShards": {
@@ -12380,7 +12390,7 @@
           "gold": 20200,
           "food": 12100,
           "crystals": 760,
-          "warmth": 162,
+          "warmth": 5,
           "enhanceStones": 108,
           "arcaneDust": 216,
           "accessoryShards": {
@@ -12475,7 +12485,7 @@
           "gold": 21500,
           "food": 12800,
           "crystals": 850,
-          "warmth": 166,
+          "warmth": 5,
           "enhanceStones": 112,
           "arcaneDust": 224,
           "blueprints": {
@@ -12583,7 +12593,7 @@
           "gold": 23800,
           "food": 14200,
           "crystals": 1220,
-          "warmth": 180,
+          "warmth": 15,
           "egg": "gold",
           "eggCount": 1,
           "enhanceStones": 120,
@@ -12681,7 +12691,7 @@
           "gold": 24500,
           "food": 14600,
           "crystals": 620,
-          "warmth": 162,
+          "warmth": 5,
           "enhanceStones": 118,
           "arcaneDust": 236,
           "accessoryShards": {
@@ -12771,7 +12781,7 @@
           "gold": 25000,
           "food": 14900,
           "crystals": 630,
-          "warmth": 164,
+          "warmth": 5,
           "enhanceStones": 120,
           "arcaneDust": 240,
           "accessoryShards": {
@@ -12861,7 +12871,7 @@
           "gold": 25500,
           "food": 15200,
           "crystals": 640,
-          "warmth": 166,
+          "warmth": 5,
           "enhanceStones": 122,
           "arcaneDust": 244,
           "accessoryShards": {
@@ -12951,7 +12961,7 @@
           "gold": 26000,
           "food": 15500,
           "crystals": 650,
-          "warmth": 168,
+          "warmth": 5,
           "enhanceStones": 124,
           "arcaneDust": 248,
           "accessoryShards": {
@@ -13047,7 +13057,7 @@
           "gold": 27500,
           "food": 16400,
           "crystals": 720,
-          "warmth": 174,
+          "warmth": 10,
           "enhanceStones": 130,
           "arcaneDust": 260,
           "blueprints": {
@@ -13143,7 +13153,7 @@
           "gold": 28000,
           "food": 16700,
           "crystals": 670,
-          "warmth": 172,
+          "warmth": 5,
           "enhanceStones": 132,
           "arcaneDust": 264,
           "accessoryShards": {
@@ -13233,7 +13243,7 @@
           "gold": 28600,
           "food": 17100,
           "crystals": 685,
-          "warmth": 174,
+          "warmth": 5,
           "enhanceStones": 134,
           "arcaneDust": 268,
           "accessoryShards": {
@@ -13323,7 +13333,7 @@
           "gold": 29200,
           "food": 17500,
           "crystals": 700,
-          "warmth": 176,
+          "warmth": 5,
           "enhanceStones": 138,
           "arcaneDust": 276,
           "accessoryShards": {
@@ -13419,7 +13429,7 @@
           "gold": 31000,
           "food": 18500,
           "crystals": 780,
-          "warmth": 184,
+          "warmth": 5,
           "enhanceStones": 144,
           "arcaneDust": 288,
           "blueprints": {
@@ -13522,7 +13532,7 @@
           "gold": 36000,
           "food": 21500,
           "crystals": 950,
-          "warmth": 205,
+          "warmth": 15,
           "enhanceStones": 165,
           "arcaneDust": 330,
           "egg": "gold",
@@ -13620,7 +13630,7 @@
           "gold": 30900,
           "food": 18550,
           "crystals": 695,
-          "warmth": 178,
+          "warmth": 6,
           "enhanceStones": 139,
           "arcaneDust": 278,
           "accessoryShards": {
@@ -13710,7 +13720,7 @@
           "gold": 31800,
           "food": 19100,
           "crystals": 710,
-          "warmth": 180,
+          "warmth": 6,
           "enhanceStones": 142,
           "arcaneDust": 284,
           "accessoryShards": {
@@ -13800,7 +13810,7 @@
           "gold": 32700,
           "food": 19650,
           "crystals": 725,
-          "warmth": 182,
+          "warmth": 6,
           "enhanceStones": 145,
           "arcaneDust": 290,
           "accessoryShards": {
@@ -13890,7 +13900,7 @@
           "gold": 33600,
           "food": 20200,
           "crystals": 740,
-          "warmth": 184,
+          "warmth": 6,
           "enhanceStones": 148,
           "arcaneDust": 296,
           "accessoryShards": {
@@ -13980,7 +13990,7 @@
           "gold": 34500,
           "food": 20750,
           "crystals": 755,
-          "warmth": 186,
+          "warmth": 6,
           "enhanceStones": 151,
           "arcaneDust": 302,
           "accessoryShards": {
@@ -14070,7 +14080,7 @@
           "gold": 35400,
           "food": 21300,
           "crystals": 770,
-          "warmth": 188,
+          "warmth": 6,
           "enhanceStones": 154,
           "arcaneDust": 308,
           "accessoryShards": {
@@ -14160,7 +14170,7 @@
           "gold": 36300,
           "food": 21850,
           "crystals": 785,
-          "warmth": 190,
+          "warmth": 6,
           "enhanceStones": 157,
           "arcaneDust": 314,
           "accessoryShards": {
@@ -14250,7 +14260,7 @@
           "gold": 37200,
           "food": 22400,
           "crystals": 800,
-          "warmth": 192,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -14340,7 +14350,7 @@
           "gold": 38100,
           "food": 22950,
           "crystals": 815,
-          "warmth": 194,
+          "warmth": 6,
           "enhanceStones": 163,
           "arcaneDust": 326,
           "accessoryShards": {
@@ -14430,7 +14440,7 @@
           "gold": 39000,
           "food": 23500,
           "crystals": 830,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 166,
           "arcaneDust": 332,
           "accessoryShards": {
@@ -14520,7 +14530,7 @@
           "gold": 39900,
           "food": 24050,
           "crystals": 845,
-          "warmth": 198,
+          "warmth": 6,
           "enhanceStones": 169,
           "arcaneDust": 338,
           "accessoryShards": {
@@ -14610,7 +14620,7 @@
           "gold": 42000,
           "food": 25000,
           "crystals": 1050,
-          "warmth": 220,
+          "warmth": 6,
           "enhanceStones": 180,
           "arcaneDust": 360,
           "accessoryShards": {
@@ -14689,7 +14699,7 @@
           "gold": 38000,
           "food": 22500,
           "crystals": 820,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -14763,7 +14773,7 @@
           "gold": 38000,
           "food": 22500,
           "crystals": 820,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -14837,7 +14847,7 @@
           "gold": 38000,
           "food": 22500,
           "crystals": 820,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -14911,7 +14921,7 @@
           "gold": 38000,
           "food": 22500,
           "crystals": 820,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -14985,7 +14995,7 @@
           "gold": 38000,
           "food": 22500,
           "crystals": 820,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -15059,7 +15069,7 @@
           "gold": 38000,
           "food": 22500,
           "crystals": 820,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -15133,7 +15143,7 @@
           "gold": 38000,
           "food": 22500,
           "crystals": 820,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -15207,7 +15217,7 @@
           "gold": 38000,
           "food": 22500,
           "crystals": 820,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -15281,7 +15291,7 @@
           "gold": 38000,
           "food": 22500,
           "crystals": 820,
-          "warmth": 196,
+          "warmth": 6,
           "enhanceStones": 160,
           "arcaneDust": 320,
           "accessoryShards": {
@@ -15355,7 +15365,7 @@
           "gold": 46000,
           "food": 27500,
           "crystals": 1150,
-          "warmth": 235,
+          "warmth": 12,
           "enhanceStones": 195,
           "arcaneDust": 390,
           "accessoryShards": {
@@ -15450,7 +15460,7 @@
           "gold": 40000,
           "food": 24000,
           "crystals": 860,
-          "warmth": 200,
+          "warmth": 6,
           "enhanceStones": 165,
           "arcaneDust": 330,
           "accessoryShards": {
@@ -15540,7 +15550,7 @@
           "gold": 41000,
           "food": 24600,
           "crystals": 880,
-          "warmth": 204,
+          "warmth": 6,
           "enhanceStones": 168,
           "arcaneDust": 336,
           "accessoryShards": {
@@ -15630,7 +15640,7 @@
           "gold": 42000,
           "food": 25200,
           "crystals": 900,
-          "warmth": 208,
+          "warmth": 6,
           "enhanceStones": 172,
           "arcaneDust": 344,
           "accessoryShards": {
@@ -15720,7 +15730,7 @@
           "gold": 43000,
           "food": 25800,
           "crystals": 920,
-          "warmth": 212,
+          "warmth": 6,
           "enhanceStones": 176,
           "arcaneDust": 352,
           "accessoryShards": {
@@ -15831,7 +15841,7 @@
           "gold": 46000,
           "food": 27500,
           "crystals": 1020,
-          "warmth": 220,
+          "warmth": 10,
           "enhanceStones": 185,
           "arcaneDust": 370,
           "blueprints": {
@@ -15924,7 +15934,7 @@
           "gold": 44500,
           "food": 26800,
           "crystals": 960,
-          "warmth": 218,
+          "warmth": 6,
           "enhanceStones": 182,
           "arcaneDust": 364,
           "accessoryShards": {
@@ -16014,7 +16024,7 @@
           "gold": 45500,
           "food": 27400,
           "crystals": 980,
-          "warmth": 222,
+          "warmth": 6,
           "enhanceStones": 186,
           "arcaneDust": 372,
           "accessoryShards": {
@@ -16104,7 +16114,7 @@
           "gold": 47000,
           "food": 28200,
           "crystals": 1020,
-          "warmth": 226,
+          "warmth": 6,
           "enhanceStones": 192,
           "arcaneDust": 384,
           "accessoryShards": {
@@ -16200,7 +16210,7 @@
           "gold": 50000,
           "food": 30000,
           "crystals": 1150,
-          "warmth": 235,
+          "warmth": 6,
           "enhanceStones": 205,
           "arcaneDust": 410,
           "blueprints": {
@@ -16262,7 +16272,7 @@
           "gold": 80000,
           "food": 48000,
           "crystals": 2000,
-          "warmth": 300,
+          "warmth": 15,
           "enhanceStones": 300,
           "arcaneDust": 600,
           "egg": "mythic",

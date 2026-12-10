@@ -6417,34 +6417,39 @@ body.is-mobile-landscape .sb-tile-icon {
   flex-shrink: 0;
 }
 
-/* Equipment Slot Detail Modal (Compact Actions & Clean Info) */
+/* Equipment Slot Detail Modal (Full-Viewport Compact Layout + Pinned Action Bar) */
 .equip-slot-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 9850;
-  background: rgba(15, 10, 6, 0.7);
+  background: rgba(15, 10, 6, 0.72);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 6px;
 }
 
 .equip-slot-modal-dialog {
-  width: min(460px, 95vw);
-  max-height: 90dvh;
-  overflow-y: auto;
+  width: min(820px, 98vw);
+  max-height: 96dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .equip-slot-modal-card {
   background: #fffdf8;
   border: 2px solid #d7b889;
-  border-radius: 16px;
-  padding: 10px 12px;
+  border-radius: 14px;
+  padding: 8px 10px;
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  max-height: 96dvh;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .equip-slot-modal-top-bar {
@@ -6452,14 +6457,18 @@ body.is-mobile-landscape .sb-tile-icon {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 6px;
+  padding-bottom: 5px;
   border-bottom: 1px dashed #e2cbb0;
+  flex-shrink: 0;
 }
 
 .equip-slot-modal-title {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 800;
   color: #3d281e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .equip-slot-modal-close {
@@ -6471,35 +6480,331 @@ body.is-mobile-landscape .sb-tile-icon {
   color: #5c4033;
   font-weight: 800;
   cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equip-slot-modal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .equip-slot-modal-body .equip-inspector-card {
-  padding: 8px 10px;
-  gap: 7px;
-  border-radius: 12px;
+  padding: 7px 9px;
+  gap: 6px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
+.equip-slot-modal-body .equip-inspector-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 0 4px;
+  margin: 0;
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+
+.equip-slot-modal-body .equip-status-pill {
+  padding: 1px 8px;
+  font-size: 0.68rem;
+}
+
+.equip-slot-modal-body .equip-inspector-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.equip-slot-modal-body .equip-inspector-icon-wrap {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 10px;
+}
+
+.equip-slot-modal-body .equip-inspector-icon img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.equip-slot-modal-body .equip-inspector-enh-badge {
+  font-size: 0.64rem;
+  padding: 1px 5px;
+  top: -5px;
+  right: -5px;
+}
+
+.equip-slot-modal-body .equip-inspector-title-block {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.equip-slot-modal-body .equip-inspector-name {
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+
+.equip-slot-modal-body .equip-inspector-badges {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.equip-slot-modal-body .rarity-badge,
+.equip-slot-modal-body .equip-meta-tag,
+.equip-slot-modal-body .equip-set-tag {
+  font-size: 0.66rem;
+  padding: 1px 7px;
+}
+
+.equip-slot-modal-body .equip-inspector-desc {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.28;
+  color: #6b5344;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.equip-slot-modal-body .equip-inspector-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  padding-right: 2px;
+}
+
+.equip-slot-modal-body .equip-inspector-card.is-empty .equip-inspector-body {
+  grid-template-columns: 1fr;
+}
+
+.equip-slot-modal-body .equip-inspector-section {
+  padding: 6px 8px;
+  margin: 0;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.equip-slot-modal-body .equip-inspector-section.is-set-box {
+  grid-column: 1 / -1;
+}
+
+.equip-slot-modal-body .equip-section-header {
+  font-size: 0.72rem;
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+}
+
+.equip-slot-modal-body .equip-section-chip {
+  font-size: 0.65rem;
+  padding: 1px 6px;
+}
+
+.equip-slot-modal-body .equip-inspector-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.equip-slot-modal-body .equip-stat-row {
+  padding: 4px 7px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+}
+
+.equip-slot-modal-body .equip-inspector-enchants {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.equip-slot-modal-body .equip-enchant-item {
+  padding: 4px 7px;
+  border-radius: 7px;
+  gap: 2px;
+}
+
+.equip-slot-modal-body .enchant-name {
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.equip-slot-modal-body .enchant-desc {
+  font-size: 0.68rem;
+  line-height: 1.25;
+}
+
+.equip-slot-modal-body .equip-empty-line {
+  font-size: 0.7rem;
+  padding: 4px 2px;
+}
+
+.equip-slot-modal-body .equip-set-mini-tiers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+}
+
+.equip-slot-modal-body .equip-set-mini-tiers .mini-tier {
+  font-size: 0.68rem;
+  line-height: 1.25;
+  padding: 3px 6px;
+}
+
+/* Pinned Bottom Action Bar: Always visible without scrolling */
 .equip-slot-modal-body .equip-inspector-actions-box {
+  flex-shrink: 0;
+  margin-top: auto;
   padding-top: 6px;
-  gap: 5px;
+  border-top: 1px dashed #e2cbb0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
 }
 
 .equip-slot-modal-body .equip-actions-title {
   font-size: 0.7rem;
+  font-weight: 800;
+  color: #6b5344;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .equip-slot-modal-body .equip-inspector-actions-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  flex-wrap: nowrap;
+  gap: 6px;
+  flex: 1 1 auto;
+  justify-content: flex-end;
 }
 
 .equip-slot-modal-body .btn-slot-action {
-  padding: 5px 10px;
-  font-size: 0.72rem;
+  padding: 6px 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
   border-radius: 8px;
   width: auto;
   flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+/* Mobile Portrait fallback: single column body, full-width compact buttons */
+@media (max-width: 539px) {
+  .equip-slot-modal-dialog {
+    width: 97vw;
+    max-height: 94dvh;
+  }
+
+  .equip-slot-modal-body .equip-inspector-body {
+    grid-template-columns: 1fr;
+  }
+
+  .equip-slot-modal-body .equip-set-mini-tiers {
+    grid-template-columns: 1fr;
+  }
+
+  .equip-slot-modal-body .equip-inspector-actions-box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .equip-slot-modal-body .equip-actions-title {
+    display: none;
+  }
+
+  .equip-slot-modal-body .equip-inspector-actions-row {
+    justify-content: stretch;
+  }
+
+  .equip-slot-modal-body .btn-slot-action {
+    flex: 1 1 0;
+    padding: 7px 6px;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+}
+
+/* Short Landscape Mobile (e.g. iPhone SE 667x375): maximize vertical fit */
+@media (max-height: 440px) {
+  .equip-slot-modal-backdrop {
+    padding: 4px;
+  }
+
+  .equip-slot-modal-dialog {
+    width: 98vw;
+    height: 96dvh;
+    max-height: 96dvh;
+  }
+
+  .equip-slot-modal-card {
+    height: 100%;
+    padding: 6px 8px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+
+  .equip-slot-modal-top-bar {
+    padding-bottom: 3px;
+  }
+
+  .equip-slot-modal-body .equip-inspector-card {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+
+  .equip-slot-modal-body .equip-inspector-context-bar {
+    display: none;
+  }
+
+  .equip-slot-modal-body .equip-inspector-icon-wrap {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+
+  .equip-slot-modal-body .equip-inspector-icon img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .equip-slot-modal-body .equip-inspector-actions-box {
+    padding-top: 4px;
+  }
+
+  .equip-slot-modal-body .btn-slot-action {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+  }
 }
 
 /* ============================================================================

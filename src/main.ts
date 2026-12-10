@@ -141,6 +141,8 @@ import {
   getDuplicateLoginState,
   clearDuplicateLoginState,
   onDuplicateLogin,
+  onCloudSavePulled,
+  runWithSuppressedCloudAutoSync,
   claimActiveTabSession,
 } from './engine/cloud_save_service';
 import {
@@ -347,18 +349,14 @@ function initActiveAccountOnBoot(): 'splash' | 'core_loop' {
   initCloudAutoSync();
   const activeAcc = authManager.getCurrentAccount();
   if (activeAcc) {
-    saveManager.switchAccountSave(activeAcc.accountId, {
-      isNewAccount: false,
-      playerName: activeAcc.displayName,
+    runWithSuppressedCloudAutoSync(() => {
+      saveManager.switchAccountSave(activeAcc.accountId, {
+        isNewAccount: false,
+        playerName: activeAcc.displayName,
+      });
     });
     if (activeAcc.type === 'email' && activeAcc.cloudSessionToken) {
       void syncCloudOnStartupOrSwitch({
-        onPulled: ({ message }) => {
-          showToast(message, 'success');
-          if (state.screen !== 'battle') {
-            renderApp();
-          }
-        },
         onSessionExpired: (message) => {
           showToast(message, 'info');
         },
@@ -6659,17 +6657,14 @@ function syncDuplicateLoginOverlayInDom(): void {
     const acc = authManager.getCurrentAccount();
     claimActiveTabSession(acc?.accountId);
     if (acc) {
-      saveManager.switchAccountSave(acc.accountId, {
-        isNewAccount: false,
-        playerName: acc.displayName,
+      runWithSuppressedCloudAutoSync(() => {
+        saveManager.switchAccountSave(acc.accountId, {
+          isNewAccount: false,
+          playerName: acc.displayName,
+        });
       });
       if (acc.type === 'email' && acc.cloudSessionToken) {
-        void syncCloudOnStartupOrSwitch({
-          onPulled: ({ message }) => {
-            showToast(message, 'success');
-            if (state.screen !== 'battle') renderApp();
-          },
-        });
+        void syncCloudOnStartupOrSwitch();
       }
     }
     overlay?.remove();
@@ -6773,6 +6768,12 @@ if (typeof window !== 'undefined') {
 
 onDuplicateLogin(() => {
   syncDuplicateLoginOverlayInDom();
+});
+onCloudSavePulled(({ message }) => {
+  showToast(message, 'success');
+  if (state.screen !== 'battle') {
+    renderApp();
+  }
 });
 
 renderApp();

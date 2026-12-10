@@ -147,7 +147,7 @@ function buildChapterStarChestTable(): Map<string, ChapterStarChestDef> {
 
     // Normal 10⭐
     const rN10: ChapterStarChestRewards = { gold: g10, food: f10 };
-    if (ch <= 3) rN10.warmth = 10;
+    if (ch <= 3) rN10.warmth = 5;
     else if (ch <= 6) rN10.expeditionCompasses = 1;
     else if (ch <= 9) rN10.researchMagnifiers = 1;
     else {

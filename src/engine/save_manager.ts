@@ -715,6 +715,22 @@ export function getHeroMaxLevel(rebirthCount = 0): number {
   return Math.min(MAX_HERO_LEVEL_REBIRTH_5, MAX_HERO_LEVEL + rb * HERO_REBIRTH_LEVEL_STEP);
 }
 
+export const INSTANT_HATCH_CRYSTALS_PER_10_MIN = 5;
+export const INSTANT_HATCH_MIN_CRYSTALS = 5;
+
+/**
+ * คำนวณค่าเพชร (Crystals) สำหรับเร่งฟักไข่ทันทีตามระยะเวลาคงเหลือ
+ * สูตร: 5 💎 ต่อ 10 นาที (ปัดขึ้น, ขั้นต่ำ 5 💎) — สอดคล้องกับพลังอบอุ่น 1 แต้ม = 10 นาที
+ * - ไข่ธรรมดา (10 นาที) = 5 💎
+ * - ไข่ทองคำ (4 ชม.) = 120 💎
+ * - ไข่มายา (12 ชม.) = 360 💎
+ */
+export function getInstantHatchCrystalCost(remainingMs: number): number {
+  if (!Number.isFinite(remainingMs) || remainingMs <= 0) return 0;
+  const blocksOf10Min = Math.ceil(remainingMs / (10 * 60 * 1000));
+  return Math.max(INSTANT_HATCH_MIN_CRYSTALS, blocksOf10Min * INSTANT_HATCH_CRYSTALS_PER_10_MIN);
+}
+
 // อัตราดรอปและระยะเวลาฟักไข่ (อิงตาม 08_hatching_system.md)
 export const EGG_CONFIG: Record<EggType, { durationMs: number; rates: Record<Rarity, number>; costCrystals: number }> = {
   normal: {
@@ -1069,7 +1085,7 @@ export class SaveManager {
     }
 
     this.data = this.load();
-    if (options?.playerName) {
+    if (options?.playerName && this.data.playerName !== options.playerName) {
       this.data.playerName = options.playerName;
       this.save();
     }
@@ -2595,7 +2611,42 @@ export class SaveManager {
   }
 
   /**
-   * เร่งฟักทันที (โหมดทดสอบ Graybox / Fast Hatch)
+   * คำนวณค่าเพชรสำหรับเร่งฟักไข่ในสล็อตเป้าหมายตามเวลาคงเหลือจริง
+   */
+  public getSlotInstantHatchCrystalCost(slotIndex: number): number {
+    const remainingMs = this.getRemainingTimeMs(slotIndex);
+    return getInstantHatchCrystalCost(remainingMs);
+  }
+
+  /**
+   * ใช้เพชร (Crystals) เร่งฟักไข่ทันทีตามระยะเวลาคงเหลือจริง
+   */
+  public instantHatchSlotWithCrystals(slotIndex: number): {
+    success: boolean;
+    crystalsSpent?: number;
+    error?: string;
+  } {
+    const slot = this.data.incubatorSlots[slotIndex];
+    if (!slot) return { success: false, error: 'ไม่มีไข่ในช่องนี้' };
+    const remainingMs = this.getRemainingTimeMs(slotIndex);
+    if (remainingMs <= 0) {
+      return { success: false, error: 'ไข่พร้อมกะเทาะอยู่แล้ว ไม่จำเป็นต้องใช้เพชร' };
+    }
+    const cost = getInstantHatchCrystalCost(remainingMs);
+    if (this.data.inventory.crystals < cost) {
+      return {
+        success: false,
+        error: `เพชรไม่เพียงพอ (ต้องการ ${cost.toLocaleString()} 💎 แต่มี ${this.data.inventory.crystals.toLocaleString()} 💎)`,
+      };
+    }
+    this.data.inventory.crystals -= cost;
+    slot.startTime = Date.now() - slot.durationMs;
+    this.save();
+    return { success: true, crystalsSpent: cost };
+  }
+
+  /**
+   * เร่งฟักทันที (โหมดทดสอบ Graybox / QA / Unit Test)
    */
   public instantHatchSlot(slotIndex: number): boolean {
     const slot = this.data.incubatorSlots[slotIndex];
