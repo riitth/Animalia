@@ -574,51 +574,49 @@ function renderCraftWorkbenchCardHtml(
   }
 
   return `
-    <div class="craft-workbench-card ${isModalPopup ? 'ws-compact-workbench' : ''} rarity-${activeRecipe.baseRarity.toLowerCase()}">
-      <!-- Recipe Header -->
+    <div class="craft-workbench-card ws-craft-compact-card ${isModalPopup ? 'ws-compact-workbench' : ''} rarity-${activeRecipe.baseRarity.toLowerCase()}">
+      <!-- Recipe Header (Single Compact Bar) -->
       <div class="workbench-header">
         <div class="wb-title-row">
-          <h4 class="wb-recipe-title">${activeRecipe.name}</h4>
-          <span class="wb-rarity-pill rarity-${activeRecipe.baseRarity.toLowerCase()}">ระดับ ${activeRecipe.baseRarity}</span>
+          <h4 class="wb-recipe-title">${activeRecipe.name.split(' (')[0]}</h4>
+          <span class="wb-rarity-pill rarity-${activeRecipe.baseRarity.toLowerCase()}">Rank ${activeRecipe.baseRarity}</span>
+          <div class="wb-badges-row">
+            <span class="craft-badge fair-play" title="เครื่องประดับใหม่เริ่มที่ +0 และปลดล็อกช่องสลักมนตราทุกๆ +3">+0 • มนตราทุก +3</span>
+            <span class="craft-badge refund-chance" title="โอกาสคืนใบคราฟท์ 20% เมื่อหลอมสำเร็จ">🍀 คืนใบ 20%</span>
+          </div>
           ${isModalPopup ? `<button type="button" class="ws-modal-close-x" id="btn-close-ws-action-modal" title="ปิดหน้าต่าง">✕</button>` : ''}
-        </div>
-        <div class="wb-badges-row">
-          <span class="craft-badge fair-play" title="เครื่องประดับที่หลอมสร้างใหม่ทุกชิ้นจะเริ่มต้นที่ +0 ออฟว่าง">
-            🌱 เริ่มต้นที่ +0 ออฟว่าง (Enchant ทุกๆ +3)
-          </span>
-          <span class="craft-badge refund-chance" title="โอกาสคืนใบคราฟท์ไม่ให้สูญสลายเมื่อหลอมสร้างสำเร็จ">
-            🍀 โอกาสคืนใบคราฟท์ 20%
-          </span>
         </div>
       </div>
 
-      <div class="${isModalPopup ? 'ws-modal-scroll-body' : ''}">
+      <div class="ws-craft-scroll-body ${isModalPopup ? 'ws-modal-scroll-body' : ''}">
         <!-- Possible Outcomes Preview -->
         <div class="craft-outcomes-section">
-          <h5 class="wb-subtitle">📦 ผลลัพธ์ที่เป็นไปได้ (Possible Outcomes):</h5>
-          ${(() => {
-            const recipeSetIds = Array.from(
-              new Set(
-                activeRecipe.possibleOutcomeDefs
-                  .map(defId => ACCESSORY_TEMPLATES[defId]?.setId)
-                  .filter((sid): sid is string => Boolean(sid && ACCESSORY_SETS[sid]))
-              )
-            );
-            if (recipeSetIds.length < 2) return '';
-            const activeFocus = state.focusSetId && recipeSetIds.includes(state.focusSetId) ? state.focusSetId : null;
-            return `
-              <div class="craft-focus-set-bar">
-                <span class="craft-focus-label">🎯 เน้นเซตเป้าหมาย (โอกาสออก 60% ฟรี):</span>
-                <div class="craft-focus-pills">
-                  <button type="button" class="craft-focus-pill ${!activeFocus ? 'active' : ''}" data-focus-set="">สุ่มเท่ากัน</button>
-                  ${recipeSetIds.map(sid => {
-                    const sName = ACCESSORY_SETS[sid].name.split(' (')[0].replace(/^เซ็ต/, '');
-                    return `<button type="button" class="craft-focus-pill ${activeFocus === sid ? 'active' : ''}" data-focus-set="${sid}">${sName}</button>`;
-                  }).join('')}
+          <div class="craft-outcomes-head-row">
+            <h5 class="wb-subtitle">📦 ผลลัพธ์ที่เป็นไปได้</h5>
+            ${(() => {
+              const recipeSetIds = Array.from(
+                new Set(
+                  activeRecipe.possibleOutcomeDefs
+                    .map(defId => ACCESSORY_TEMPLATES[defId]?.setId)
+                    .filter((sid): sid is string => Boolean(sid && ACCESSORY_SETS[sid]))
+                )
+              );
+              if (recipeSetIds.length < 2) return '';
+              const activeFocus = state.focusSetId && recipeSetIds.includes(state.focusSetId) ? state.focusSetId : null;
+              return `
+                <div class="craft-focus-set-bar">
+                  <span class="craft-focus-label">🎯 เน้นเซต (60%):</span>
+                  <div class="craft-focus-pills">
+                    <button type="button" class="craft-focus-pill ${!activeFocus ? 'active' : ''}" data-focus-set="">สุ่มเท่ากัน</button>
+                    ${recipeSetIds.map(sid => {
+                      const sName = ACCESSORY_SETS[sid].name.split(' (')[0].replace(/^เซ็ต/, '');
+                      return `<button type="button" class="craft-focus-pill ${activeFocus === sid ? 'active' : ''}" data-focus-set="${sid}">${sName}</button>`;
+                    }).join('')}
+                  </div>
                 </div>
-              </div>
-            `;
-          })()}
+              `;
+            })()}
+          </div>
           <div class="craft-outcomes-grid">
             ${activeRecipe.possibleOutcomeDefs.map(defId => {
               const tpl = ACCESSORY_TEMPLATES[defId];
@@ -631,35 +629,36 @@ function renderCraftWorkbenchCardHtml(
                 <div class="craft-outcome-mini-card rarity-${tpl.rarity.toLowerCase()} ${isFocused ? 'is-set-focused' : ''}">
                   <div class="mini-card-head">
                     <span class="mini-card-icon">${renderAccessoryIconHtml(tpl.defId, tpl.icon || '💍')}</span>
-                    <strong class="mini-card-name">${tpl.name}</strong>
+                    <div class="mini-card-head-text">
+                      <strong class="mini-card-name">${tpl.name}</strong>
+                      ${setCfg ? `<span class="mini-card-set">${isFocused ? '🎯' : '✨'} ${setCfg.name.split(' (')[0].replace(/^เซ็ต/, '')}</span>` : ''}
+                    </div>
                   </div>
-                  ${setCfg ? `<div class="mini-card-set">${isFocused ? '🎯 ' : '✨ '}${setCfg.name.split(' (')[0]}</div>` : ''}
-                  <div class="mini-card-stats">${statSnippets.join(', ')}</div>
+                  <div class="mini-card-stats">${statSnippets.join(' • ')}</div>
                 </div>
               `;
             }).join('')}
           </div>
         </div>
 
-        <!-- Gem Luck Upgrade Section (ถ้ามีตัวเลือกเสริมโชค) -->
+        <!-- Gem Luck Upgrade Section (Compact 1-Line Bar) -->
         ${activeRecipe.gemUpgradeCost ? `
           <div class="craft-gem-upgrade-box ${state.useGemUpgrade ? 'active' : ''}">
             <div class="gem-upgrade-header">
               <label class="gem-upgrade-checkbox-label">
                 <input type="checkbox" id="chk-use-gems" ${state.useGemUpgrade ? 'checked' : ''} />
                 <span class="gem-checkbox-custom"></span>
-                <strong class="gem-upgrade-title">💎 เสริมโชคด้วย ${activeRecipe.gemUpgradeCost} คริสตัล</strong>
+                <strong class="gem-upgrade-title">💎 เสริมโชค ${activeRecipe.gemUpgradeCost} 💎</strong>
               </label>
-              <span class="gem-chance-pill">โอกาส ${Math.round((activeRecipe.gemUpgradeChance || 0) * 100)}% เลื่อนขั้นเป็น ${nextRank}</span>
-            </div>
-            <div class="gem-balance-status ${inv.crystals >= activeRecipe.gemUpgradeCost ? 'can-afford' : 'lacking'}">
-              คริสตัลที่มี: <strong>${inv.crystals.toLocaleString()}</strong> Crystals
-              ${inv.crystals < activeRecipe.gemUpgradeCost ? ' (คริสตัลไม่พอสำหรับเสริมโชค)' : ''}
+              <span class="gem-chance-pill">โอกาส ${Math.round((activeRecipe.gemUpgradeChance || 0) * 100)}% → ${nextRank}</span>
+              <span class="gem-balance-status ${inv.crystals >= activeRecipe.gemUpgradeCost ? 'can-afford' : 'lacking'}">
+                มี <strong>${inv.crystals.toLocaleString()}</strong> 💎${inv.crystals < activeRecipe.gemUpgradeCost ? ' (ไม่พอ)' : ''}
+              </span>
             </div>
             ${state.useGemUpgrade ? `
               <div class="gem-upgraded-outcomes-preview">
-                <span class="preview-title">✨ หากติดโชคพิเศษ จะได้รับไอเทมระดับสูงขึ้นทันที:</span>
-                <div class="craft-outcomes-grid">
+                <span class="preview-title">✨ ผลลัพธ์หากเลื่อนขั้น ${nextRank}:</span>
+                <div class="craft-outcomes-grid is-upgrade-preview">
                   ${(activeRecipe.upgradedOutcomeDefs || []).map(defId => {
                     const tpl = ACCESSORY_TEMPLATES[defId];
                     if (!tpl) return '';
@@ -680,20 +679,25 @@ function renderCraftWorkbenchCardHtml(
         ` : `
           <div class="craft-gem-max-tier-note">
             <span class="gem-icon">👑</span>
-            <span>สูตรระดับ Rank SS คือเครื่องประดับระดับมายาสูงสุดในตำนานแล้ว!</span>
+            <span>Rank SS ระดับสูงสุดแล้ว</span>
           </div>
         `}
 
-        <!-- Required Materials Checklist -->
+        <!-- Required Materials Checklist (Compact Grid) -->
         <div class="craft-materials-box">
-          <h5 class="wb-subtitle">🎒 วัตถุดิบและทรัพยากรที่ต้องใช้:</h5>
+          <div class="craft-materials-head">
+            <h5 class="wb-subtitle">🎒 วัตถุดิบที่ต้องใช้</h5>
+            <span class="craft-cap-pill ${availability.hasCapacity ? 'afford' : 'lacking'}">
+              📦 คลัง ${Object.keys(inv.accessories || {}).length}/${inv.maxAccessorySlots || 60}
+            </span>
+          </div>
           <div class="craft-materials-grid">
             <div class="craft-mat-chip ${availability.canAffordBlueprint ? 'afford' : 'lacking'}">
               <div class="mat-chip-main">
                 <span class="mat-chip-icon">${renderResourceIconHtml(activeRecipe.blueprintId, '📜')}</span>
                 <div class="mat-chip-info">
                   <span class="mat-chip-name" title="${bpDef ? bpDef.name : 'ใบคราฟท์'}">${bpDef ? bpDef.name : 'ใบคราฟท์'}</span>
-                  <span class="mat-chip-count">ใช้ ${activeRecipe.blueprintCount} ใบ (มี ${availability.currentBlueprints})</span>
+                  <span class="mat-chip-count">${availability.currentBlueprints} / ${activeRecipe.blueprintCount} ใบ</span>
                 </div>
               </div>
               ${renderCraftMatSourcesHtml(storageManager.getMaterialSources(activeRecipe.blueprintId))}
@@ -704,7 +708,7 @@ function renderCraftWorkbenchCardHtml(
                 <span class="mat-chip-icon">${renderResourceIconHtml(activeRecipe.shardId, shardDef ? shardDef.icon : '💎')}</span>
                 <div class="mat-chip-info">
                   <span class="mat-chip-name" title="${shardDef ? shardDef.name : 'เศษวัตถุดิบ'}">${shardDef ? shardDef.name : 'เศษวัตถุดิบ'}</span>
-                  <span class="mat-chip-count">ใช้ ${activeRecipe.shardCount} ชิ้น (มี ${availability.currentShards})</span>
+                  <span class="mat-chip-count">${availability.currentShards} / ${activeRecipe.shardCount} ชิ้น</span>
                 </div>
               </div>
               ${renderCraftMatSourcesHtml(storageManager.getMaterialSources(activeRecipe.shardId))}
@@ -715,7 +719,7 @@ function renderCraftWorkbenchCardHtml(
                 <span class="mat-chip-icon">${renderResourceIconHtml('gold', '🪙')}</span>
                 <div class="mat-chip-info">
                   <span class="mat-chip-name">เหรียญทอง</span>
-                  <span class="mat-chip-count">ใช้ ${activeRecipe.goldCost.toLocaleString()} Gold (มี ${availability.currentGold.toLocaleString()})</span>
+                  <span class="mat-chip-count">${availability.currentGold.toLocaleString()} / ${activeRecipe.goldCost.toLocaleString()}</span>
                 </div>
               </div>
               ${renderCraftMatSourcesHtml(storageManager.getConsumableSources('gold'))}
@@ -727,27 +731,17 @@ function renderCraftWorkbenchCardHtml(
                   <span class="mat-chip-icon">${renderResourceIconHtml('crystals', '💎')}</span>
                   <div class="mat-chip-info">
                     <span class="mat-chip-name">คริสตัลเสริมโชค</span>
-                    <span class="mat-chip-count">ใช้ ${activeRecipe.gemUpgradeCost} Crystals (มี ${availability.currentGems})</span>
+                    <span class="mat-chip-count">${availability.currentGems.toLocaleString()} / ${activeRecipe.gemUpgradeCost.toLocaleString()}</span>
                   </div>
                 </div>
                 ${renderCraftMatSourcesHtml(storageManager.getConsumableSources('crystals'))}
               </div>
             ` : ''}
-
-            <div class="craft-mat-chip ${availability.hasCapacity ? 'afford' : 'lacking'}">
-              <div class="mat-chip-main">
-                <span class="mat-chip-icon">📦</span>
-                <div class="mat-chip-info">
-                  <span class="mat-chip-name">พื้นที่คลังเครื่องประดับ</span>
-                  <span class="mat-chip-count">${Object.keys(inv.accessories || {}).length}/${inv.maxAccessorySlots || 60} ช่อง</span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
 
-      <!-- Action Button Row -->
+      <!-- Pinned Action Button Row (Always visible immediately) -->
       <div class="craft-action-row ${isModalPopup ? 'ws-modal-footer-row' : ''}">
         <button
           class="btn btn-craft-submit ${availability.available ? 'ready' : 'disabled'}"
@@ -755,7 +749,7 @@ function renderCraftWorkbenchCardHtml(
           ${!availability.available ? 'disabled' : ''}
         >
           ${availability.available
-            ? `⚒️ เริ่มการหลอมสร้าง (${activeRecipe.name.split(' (')[0]})`
+            ? `⚒️ หลอมสร้าง ${activeRecipe.name.split(' (')[0]}`
             : `🔒 ${availability.reason || 'ทรัพยากรไม่เพียงพอ'}`
           }
         </button>
@@ -2709,8 +2703,8 @@ export function renderWorkshopPageHtml(activeTab?: WorkshopTab): string {
   const tabMeta: Record<WorkshopTab, { icon: string; title: string; subtitle: string }> = {
     craft: {
       icon: '🔥',
-      title: 'หลอมสร้างอุปกรณ์ (Craft)',
-      subtitle: 'เลือกสูตรจากตารางด้านล่าง เพื่อเปิดหน้าต่างดูรายละเอียดวัตถุดิบและเริ่มหลอมสร้าง',
+      title: 'หลอมสร้างอุปกรณ์',
+      subtitle: 'เลือกสูตรฝั่งซ้าย ตรวจสอบวัตถุดิบ แล้วกดหลอมสร้างได้ทันที',
     },
     enhance: {
       icon: '🔨',
