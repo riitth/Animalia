@@ -414,6 +414,38 @@ export type SpecialImpactStyle =
   | 'orangutan_world_great_tree'
   | 'cone_snail_harpoon_charge'
   | 'cone_snail_death_harpoon'
+  | 'vampire_squid_ink_charge'
+  | 'vampire_squid_ink_tempest'
+  | 'electric_eel_860v_charge'
+  | 'electric_eel_860v_judgment'
+  | 'white_lion_solar_roar_charge'
+  | 'white_lion_solar_judgment_roar'
+  | 'shoebill_iron_beak_charge'
+  | 'shoebill_stilling_iron_beak'
+  | 'sun_stag_dawn_charge'
+  | 'sun_stag_dawn_rebirth'
+  | 'dolphin_sonic_charge'
+  | 'dolphin_miraculous_sonic'
+  | 'quetzal_wind_blessing_charge'
+  | 'quetzal_wind_god_blessing'
+  | 'giraffe_earth_blessing_charge'
+  | 'giraffe_earth_guardian_blessing'
+  | 'hornbill_forest_blessing_charge'
+  | 'hornbill_forest_life_blessing'
+  | 'horseshoe_crab_bastion_charge'
+  | 'horseshoe_crab_crimson_bastion'
+  | 'reindeer_aurora_crown_charge'
+  | 'reindeer_northern_crown_blessing'
+  | 'axolotl_shadow_miracle_charge'
+  | 'axolotl_shadow_soul_miracle'
+  | 'white_elephant_grace_charge'
+  | 'white_elephant_supreme_grace'
+  | 'okapi_lightning_pulse_charge'
+  | 'okapi_mystic_lightning_pulse'
+  | 'blue_whale_mind_sonar_charge'
+  | 'blue_whale_oceanic_mind_sonar'
+  | 'albatross_silver_wing_charge'
+  | 'albatross_monsoon_dispel_wave'
   | 'divine_healing_palm'
   | 'lotus_rebirth_bloom'
   | 'jade_elixir_rain'
@@ -646,6 +678,38 @@ export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'orangutan_world_great_tree',
   'cone_snail_harpoon_charge',
   'cone_snail_death_harpoon',
+  'vampire_squid_ink_charge',
+  'vampire_squid_ink_tempest',
+  'electric_eel_860v_charge',
+  'electric_eel_860v_judgment',
+  'white_lion_solar_roar_charge',
+  'white_lion_solar_judgment_roar',
+  'shoebill_iron_beak_charge',
+  'shoebill_stilling_iron_beak',
+  'sun_stag_dawn_charge',
+  'sun_stag_dawn_rebirth',
+  'dolphin_sonic_charge',
+  'dolphin_miraculous_sonic',
+  'quetzal_wind_blessing_charge',
+  'quetzal_wind_god_blessing',
+  'giraffe_earth_blessing_charge',
+  'giraffe_earth_guardian_blessing',
+  'hornbill_forest_blessing_charge',
+  'hornbill_forest_life_blessing',
+  'horseshoe_crab_bastion_charge',
+  'horseshoe_crab_crimson_bastion',
+  'reindeer_aurora_crown_charge',
+  'reindeer_northern_crown_blessing',
+  'axolotl_shadow_miracle_charge',
+  'axolotl_shadow_soul_miracle',
+  'white_elephant_grace_charge',
+  'white_elephant_supreme_grace',
+  'okapi_lightning_pulse_charge',
+  'okapi_mystic_lightning_pulse',
+  'blue_whale_mind_sonar_charge',
+  'blue_whale_oceanic_mind_sonar',
+  'albatross_silver_wing_charge',
+  'albatross_monsoon_dispel_wave',
   'divine_healing_palm',
   'lotus_rebirth_bloom',
   'jade_elixir_rain',
@@ -23924,6 +23988,2283 @@ export class ArenaCanvasController {
             ctx.beginPath();
             ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 18, (3.0 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
             ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'vampire_squid_ink_charge': {
+        // 🦑🌑 มหาพายุหมึกรัตติกาลล้างบัฟ (ฝั่งผู้ใช้): พายุหมึกม่วงออบซิเดียน-ม่วงแวมไพร์-ไวน์แดง-ฟ้าหมึกเรืองแสงหมุนวนพร้อมหยดหมึก
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(18, 10, 32, ${0.9 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(126, 34, 206, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(159, 18, 57, ${0.48 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let r = 0; r < 3; r++) {
+          const ang = progress * Math.PI * 4.2 * dir + r * 2.1;
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#22d3ee' : r === 1 ? '#9f1239' : '#7e22ce';
+          ctx.lineWidth = (3.6 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.94 - r * 0.16), ang, ang + Math.PI * 0.9);
+          ctx.stroke();
+        }
+
+        for (let d = 0; d < 10; d++) {
+          const dp = (progress * 1.3 + d * 0.12) % 1;
+          const dx = se.x + ((d - 4.5) * baseR * 0.25);
+          const dy = se.y + baseR * 0.52 - dp * baseR * 1.45;
+          ctx.globalAlpha = (1 - dp) * envelope * 0.92;
+          ctx.fillStyle = d % 3 === 0 ? '#22d3ee' : d % 2 === 0 ? '#9f1239' : '#1e1b4b';
+          ctx.beginPath();
+          ctx.arc(dx, dy, 3.0 + (d % 2) * 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'vampire_squid_ink_tempest': {
+        // 🦑🌑 มหาพายุหมึกรัตติกาลล้างบัฟ (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): พายุหมึกรัตติกาลหมุนซัดกระแทกเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): วังวนหมึกล้างบัฟฟาดเฉือนพร้อมแฟลชและเศษแสงบัฟแตกกระจาย (Dispel cue)
+        // Hit 3 (0.44-0.70): ผนึกใบ้และคำสาปมรณะพร้อมวงแหวนตราผนึกและดวงวิญญาณคำสาป (Silence & Doom Curse cue)
+        // Hit 4 (0.70-1.00): ระเบิดมหาพายุหมึกรัตติกาลพร้อมคลื่นหมึกซ้อนชั้น แส้หมึก และละอองคำสาปกระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Nocturnal ink-swirl strike
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          for (let i = 0; i < 3; i++) {
+            const ang = p1 * Math.PI * 4 * dir + i * 2.1;
+            ctx.globalAlpha = f1 * 0.94;
+            ctx.strokeStyle = i === 0 ? '#22d3ee' : i === 1 ? '#7e22ce' : '#1e1b4b';
+            ctx.lineWidth = (5.4 - i * 1.1) * f1;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (0.42 + p1 * 0.62 + i * 0.14), ang, ang + Math.PI * 0.95);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 2 (0.20 - 0.44): Purging ink-vortex slash + flash & shattering buff-light fragments (Dispel cue)
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.95 + p2 * 0.4));
+          flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * f2})`);
+          flGrad.addColorStop(0.4, `rgba(34, 211, 238, ${0.78 * f2})`);
+          flGrad.addColorStop(0.76, `rgba(126, 34, 206, ${0.52 * f2})`);
+          flGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = flGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.95 + p2 * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let sh = 0; sh < 8; sh++) {
+            const a = (Math.PI * 2 * sh) / 8 + p2 * 0.7;
+            const d = baseR * (0.3 + p2 * 1.1);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.fillStyle = sh % 2 === 0 ? '#67e8f9' : '#f43f5e';
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d - 5);
+            ctx.lineTo(se.x + Math.cos(a) * d + 5, se.y + Math.sin(a) * d);
+            ctx.lineTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d + 5);
+            ctx.lineTo(se.x + Math.cos(a) * d - 5, se.y + Math.sin(a) * d);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Silence & Doom-Curse bind with dark seal rings & ominous cursed wisps
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // วงแหวนตราผนึกใบ้สีไวน์แดง-ม่วงเข้ม
+          ctx.globalAlpha = f3 * 0.96;
+          ctx.strokeStyle = '#9f1239';
+          ctx.lineWidth = 4.6 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 0.84, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // กากบาทปิดผนึกใบ้
+          ctx.strokeStyle = '#e9d5ff';
+          ctx.lineWidth = 3.2 * f3;
+          ctx.beginPath();
+          ctx.moveTo(se.x - baseR * 0.56, se.y - baseR * 0.56);
+          ctx.lineTo(se.x + baseR * 0.56, se.y + baseR * 0.56);
+          ctx.moveTo(se.x + baseR * 0.56, se.y - baseR * 0.56);
+          ctx.lineTo(se.x - baseR * 0.56, se.y + baseR * 0.56);
+          ctx.stroke();
+
+          // ดวงวิญญาณคำสาปมรณะหมุนรอบตราผนึก
+          for (let w = 0; w < 6; w++) {
+            const a = (Math.PI * 2 * w) / 6 + p3 * 4.5 * dir;
+            ctx.fillStyle = w % 2 === 0 ? '#f43f5e' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * baseR * 0.86, se.y + Math.sin(a) * baseR * 0.86, 4.0 * f3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Nocturnal ink-tempest finisher burst + layered ink shockwaves & cursed particles
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(18, 10, 32, ${0.96 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(126, 34, 206, ${0.88 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(159, 18, 57, ${0.68 * f4})`);
+          nGrad.addColorStop(0.86, `rgba(34, 211, 238, ${0.42 * f4})`);
+          nGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#22d3ee' : r === 1 ? '#9f1239' : '#7e22ce';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.55 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 4 === 0 ? '#22d3ee' : s % 3 === 0 ? '#f43f5e' : s % 2 === 0 ? '#a855f7' : '#1e1b4b';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 18, (3.2 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'electric_eel_860v_charge': {
+        // ⚡🐍 มหาทัณฑ์อัสนี 860 โวลต์ถล่มสมรภูมิ (ฝั่งผู้ใช้): ประจุไฟฟ้าแรงดันสูงสีทอง-น้ำเงินไฟฟ้า-ขาวจ้าวิ่งพล่านรอบตัว
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.94 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(250, 204, 21, ${0.76 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(56, 189, 248, ${0.5 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(29, 78, 216, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // เส้นสายฟ้าแรงดันสูง 5 เส้นแตกแขนงรอบตัว
+        for (let b = 0; b < 5; b++) {
+          const ang = (Math.PI * 2 * b) / 5 + progress * 6;
+          const len = baseR * 0.96;
+          ctx.globalAlpha = envelope * 0.96;
+          ctx.strokeStyle = b % 2 === 0 ? '#facc15' : '#38bdf8';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y);
+          ctx.lineTo(se.x + Math.cos(ang + 0.2) * len * 0.5, se.y + Math.sin(ang + 0.2) * len * 0.5);
+          ctx.lineTo(se.x + Math.cos(ang) * len, se.y + Math.sin(ang) * len);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'electric_eel_860v_judgment': {
+        // ⚡🐍 มหาทัณฑ์อัสนี 860 โวลต์ถล่มสมรภูมิ (4 Hits หมู่ศัตรูทุกคน: 18% / 24% / 26% / 32%):
+        // Hit 1 (0.00-0.22): เส้นสายฟ้าแรงดันสูงซัดกวาดทั่วศัตรู
+        // Hit 2 (0.22-0.46): กระแสไฟฟ้าล้างบัฟพร้อมแฟลชและเศษแสงบัฟแตกกระจาย (Dispel cue)
+        // Hit 3 (0.46-0.72): ช็อตอัสนี 860V ตรึงสตันทั่วสนามพร้อมสายฟ้าแตกแขนง (Stun all cue)
+        // Hit 4 (0.72-1.00): ระเบิดมหาทัณฑ์อัสนีทั่วสมรภูมิพร้อมวงแหวนไฟฟ้า สายฟ้าฟาด 6 ทิศ และประกายช็อตกระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.22): High-voltage lightning streak sweep
+        if (progress < 0.28) {
+          const p1 = Math.min(1, progress / 0.22);
+          const f1 = progress < 0.22 ? 1 : Math.max(0, 1 - (progress - 0.22) / 0.06);
+          const sx = se.x - dir * baseR * 1.4;
+          const ex = se.x + dir * baseR * 1.1;
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 10 * f1;
+          ctx.beginPath();
+          ctx.moveTo(sx, se.y - 12);
+          ctx.lineTo(se.x - dir * 24, se.y + 14);
+          ctx.lineTo(se.x + dir * 20, se.y - 16);
+          ctx.lineTo(ex, se.y + 8);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 5 * f1;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.22 - 0.46): Purging lightning surge + flash & shattering buff-light fragments (Dispel cue)
+        if (progress >= 0.20 && progress < 0.52) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.22) / 0.24));
+          const f2 = progress < 0.46 ? Math.min(1, (progress - 0.20) / 0.03) : Math.max(0, 1 - (progress - 0.46) / 0.06);
+
+          const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.95 + p2 * 0.42));
+          flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f2})`);
+          flGrad.addColorStop(0.42, `rgba(250, 204, 21, ${0.8 * f2})`);
+          flGrad.addColorStop(0.76, `rgba(56, 189, 248, ${0.5 * f2})`);
+          flGrad.addColorStop(1, 'rgba(29, 78, 216, 0)');
+          ctx.fillStyle = flGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.95 + p2 * 0.42), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let sh = 0; sh < 8; sh++) {
+            const a = (Math.PI * 2 * sh) / 8 + p2 * 0.7;
+            const d = baseR * (0.3 + p2 * 1.1);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.fillStyle = sh % 2 === 0 ? '#ffffff' : '#fef08a';
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d - 5);
+            ctx.lineTo(se.x + Math.cos(a) * d + 5, se.y + Math.sin(a) * d);
+            ctx.lineTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d + 5);
+            ctx.lineTo(se.x + Math.cos(a) * d - 5, se.y + Math.sin(a) * d);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.46 - 0.72): 860V shock-stun vertical strike + intense electric arcs (Stun all cue)
+        if (progress >= 0.44 && progress < 0.78) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.46) / 0.26));
+          const f3 = progress < 0.72 ? Math.min(1, (progress - 0.44) / 0.04) : Math.max(0, 1 - (progress - 0.72) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.98;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 13 * f3;
+          ctx.beginPath();
+          ctx.moveTo(se.x - 14, se.y - baseR * 2.4);
+          ctx.lineTo(se.x + 18, se.y - baseR * 1.4);
+          ctx.lineTo(se.x - 14, se.y - baseR * 0.6);
+          ctx.lineTo(se.x, groundY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 7 * f3;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3 * f3;
+          ctx.stroke();
+        }
+
+        // Hit 4 (0.72 - 1.00): Battlefield thunderbolt judgment burst + shock rings, branching bolts & sparks
+        if (progress >= 0.70) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.72) / 0.28));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.88 + p4 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(250, 204, 21, ${0.88 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(56, 189, 248, ${0.64 * f4})`);
+          nGrad.addColorStop(1, 'rgba(29, 78, 216, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let b = 0; b < 6; b++) {
+            const ang = (Math.PI * 2 * b) / 6 + p4 * 0.45 * dir;
+            const len = baseR * (0.72 + p4 * 1.45);
+            ctx.globalAlpha = f4 * 0.96;
+            ctx.strokeStyle = b % 2 === 0 ? '#facc15' : '#38bdf8';
+            ctx.lineWidth = 4.2 * f4;
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.lineTo(se.x + Math.cos(ang + 0.14) * len * 0.52, se.y + Math.sin(ang + 0.14) * len * 0.44);
+            ctx.lineTo(se.x + Math.cos(ang) * len, se.y + Math.sin(ang) * len * 0.82);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6 * f4;
+            ctx.stroke();
+          }
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#facc15' : '#38bdf8';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 14; s++) {
+            const a = (Math.PI * 2 * s) / 14 + p4 * 0.55;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#fde047' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78, (2.8 + (s % 3) * 1.2) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'white_lion_solar_roar_charge': {
+        // 🦁☀️ คำรามสุริยะพิพากษา (ฝั่งผู้ใช้): ออร่าสุริยะสีทอง-ขาวจ้า-ส้มตะวันรวมตัวรอบตัวสิงโตขาวพร้อมละอองทองก่อนคำราม
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.26 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(251, 191, 36, ${0.78 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(249, 115, 22, ${0.48 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // คลื่นเสียงคำรามสุริยะแผ่ออกจากปากสิงโตขาว
+        for (let r = 0; r < 3; r++) {
+          const rp = (progress * 1.4 + r * 0.33) % 1;
+          ctx.globalAlpha = (1 - rp) * envelope * 0.94;
+          ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#f97316';
+          ctx.lineWidth = (3.6 - r * 0.7);
+          ctx.beginPath();
+          ctx.arc(se.x + dir * baseR * 0.25, se.y - baseR * 0.08, baseR * (0.28 + rp * 0.95), dir > 0 ? -Math.PI * 0.52 : Math.PI * 0.48, dir > 0 ? Math.PI * 0.52 : Math.PI * 1.52);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'white_lion_solar_judgment_roar': {
+        // 🦁☀️ คำรามสุริยะพิพากษา (4 Hits หมู่ทั้งสนาม: 18% / 24% / 26% / 32%):
+        // Hit 1 (0.00-0.22): คลื่นเสียงแสงสุริยะคำรามซัดกวาดศัตรูทุกคน
+        // Hit 2 (0.22-0.46): ชีพจรลำแสงพิพากษาพร้อมแฟลชและแสงทองปะทุ (ATK -20% cue)
+        // Hit 3 (0.46-0.72): แสงสุริยะพร่าตาและคลื่นตัดเกจซัดทั่วสนาม (Blind all & -10 Gauge cue)
+        // Hit 4 (0.72-1.00): ระเบิดคำรามสุริยะพิพากษาทั้งสนามพร้อมคลื่นเสียงแสง แฉกสุริยะ และละอองทองกระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.22): Roaring solar sound-light waves
+        if (progress < 0.28) {
+          const p1 = Math.min(1, progress / 0.22);
+          const f1 = progress < 0.22 ? 1 : Math.max(0, 1 - (progress - 0.22) / 0.06);
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p1 * 1.25 - r * 0.14));
+            if (rp <= 0) continue;
+            const cx = se.x - dir * baseR * (0.9 - rp * 1.1);
+            ctx.globalAlpha = f1 * (1 - rp * 0.35) * 0.96;
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#f97316';
+            ctx.lineWidth = (5.8 - r * 1.4) * f1;
+            ctx.beginPath();
+            ctx.ellipse(cx, se.y, baseR * (0.22 + rp * 0.34), baseR * (0.58 + rp * 0.6), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 2 (0.22 - 0.46): Judgment beam pulse + flash & golden light bursts (ATK -20% cue)
+        if (progress >= 0.20 && progress < 0.52) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.22) / 0.24));
+          const f2 = progress < 0.46 ? Math.min(1, (progress - 0.20) / 0.03) : Math.max(0, 1 - (progress - 0.46) / 0.06);
+
+          const beamW = baseR * (0.65 - p2 * 0.2);
+          const bGrad = ctx.createLinearGradient(se.x - beamW, se.y, se.x + beamW, se.y);
+          bGrad.addColorStop(0, 'rgba(249, 115, 22, 0)');
+          bGrad.addColorStop(0.35, `rgba(251, 191, 36, ${0.85 * f2})`);
+          bGrad.addColorStop(0.5, `rgba(255, 255, 255, ${0.98 * f2})`);
+          bGrad.addColorStop(0.65, `rgba(251, 191, 36, ${0.85 * f2})`);
+          bGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(se.x - beamW, se.y - baseR * 2.4, beamW * 2, baseR * 3.0);
+        }
+
+        // Hit 3 (0.46 - 0.72): Blinding solar glare & gauge-cutting wave (Blind all & -10 Gauge cue)
+        if (progress >= 0.44 && progress < 0.78) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.46) / 0.26));
+          const f3 = progress < 0.72 ? Math.min(1, (progress - 0.44) / 0.04) : Math.max(0, 1 - (progress - 0.72) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.98;
+          ctx.fillStyle = '#ffffff';
+          const rayLen = baseR * (0.85 + p3 * 0.85);
+          for (let k = 0; k < 4; k++) {
+            ctx.save();
+            ctx.translate(se.x, se.y);
+            ctx.rotate(k * Math.PI * 0.5 + p3 * 0.35);
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.lineTo(rayLen, 0);
+            ctx.lineTo(0, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.globalAlpha = f3 * 0.9;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 4.2 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.42 + p3 * 0.92), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Hit 4 (0.72 - 1.00): Full-field solar-judgment roar burst + shockwaves, solar beams & golden particles
+        if (progress >= 0.70) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.72) / 0.28));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.88 + p4 * 2.0);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(254, 240, 138, ${0.92 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(249, 115, 22, ${0.68 * f4})`);
+          nGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#f97316';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#fde047' : '#f97316';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 18, (3.0 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'shoebill_iron_beak_charge': {
+        // 🐦⚙️ จะงอยเหล็กสยบนิ่ง (ฝั่งผู้ใช้): พลังโลหะเหล็กเงิน-เทาเหล็กกล้า-ทองแดง-ขาวคมชาร์จรอบจะงอยปากขนาดมหึมาพร้อมประกายโลหะ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        const bx = se.x + dir * baseR * 0.36;
+        const by = se.y - baseR * 0.14;
+        ctx.save();
+
+        const auraR = baseR * (1.18 - progress * 0.28);
+        const aGrad = ctx.createRadialGradient(bx, by, 3, bx, by, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.94 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(226, 232, 240, ${0.74 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(217, 119, 6, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(100, 116, 139, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(bx, by, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // รูปจะงอยเหล็กขนาดยักษ์เรืองแสงด้านหน้า
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(dir, 1);
+        ctx.globalAlpha = envelope * 0.96;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-baseR * 0.18, -baseR * 0.24);
+        ctx.quadraticCurveTo(baseR * 0.38, -baseR * 0.22, baseR * 0.56, baseR * 0.08);
+        ctx.lineTo(-baseR * 0.18, baseR * 0.18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // ประกายโลหะลอยขึ้น
+        for (let sp = 0; sp < 8; sp++) {
+          const spp = (progress * 1.35 + sp * 0.13) % 1;
+          const sx = bx + ((sp - 3.5) * 14) + dir * spp * 10;
+          const sy = by + baseR * 0.35 - spp * baseR * 1.1;
+          ctx.globalAlpha = (1 - spp) * envelope * 0.94;
+          ctx.fillStyle = sp % 2 === 0 ? '#ffffff' : '#fbbf24';
+          ctx.fillRect(sx - 2.2, sy - 2.2, 4.4, 4.4);
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'shoebill_stilling_iron_beak': {
+        // 🐦⚙️ จะงอยเหล็กสยบนิ่ง (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): จะงอยเหล็กจิกกระแทกนำร่องความเร็วสูง
+        // Hit 2 (0.20-0.44): ฟาดสับจะงอยเหล็กกล้าพร้อมแฟลชและประกายโลหะ
+        // Hit 3 (0.44-0.70): แรงกดสยบนิ่งกระแทกลงพร้อมวงแหวนช็อกเหล็กกล้าหนักหน่วง
+        // Hit 4 (0.70-1.00): ระเบิดจะงอยเหล็กสยบนิ่งปิดฉากพร้อมช็อกเวฟ ประกายโลหะ และเส้นแรงกระแทกคมกริบ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Iron-beak vanguard peck
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          ctx.scale(dir, 1);
+          const pkGrad = ctx.createLinearGradient(-baseR * 1.25, 0, baseR * 0.95, 0);
+          pkGrad.addColorStop(0, 'rgba(100, 116, 139, 0)');
+          pkGrad.addColorStop(0.5, `rgba(203, 213, 225, ${0.92 * f1})`);
+          pkGrad.addColorStop(1, `rgba(255, 255, 255, ${0.98 * f1})`);
+          ctx.fillStyle = pkGrad;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 1.2, 0);
+          ctx.lineTo(baseR * (0.4 + p1 * 0.6), -baseR * 0.22);
+          ctx.lineTo(baseR * (0.75 + p1 * 0.45), 0);
+          ctx.lineTo(baseR * (0.4 + p1 * 0.6), baseR * 0.22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Hit 2 (0.20 - 0.44): Steel-beak cleave + impact flash & flying metallic sparks
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          ctx.globalAlpha = f2 * 0.96;
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 11 * f2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * baseR * 0.6, se.y - baseR * 1.05);
+          ctx.quadraticCurveTo(se.x + dir * 24, se.y, se.x + dir * baseR * 0.3, groundY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.2 * f2;
+          ctx.stroke();
+
+          for (let sp = 0; sp < 8; sp++) {
+            const a = (Math.PI * 2 * sp) / 8 + p2 * 0.9;
+            const d = baseR * (0.25 + p2 * 1.0);
+            ctx.globalAlpha = f2 * 0.95;
+            ctx.strokeStyle = sp % 2 === 0 ? '#fbbf24' : '#ffffff';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.8);
+            ctx.lineTo(se.x + Math.cos(a) * (d + 14), se.y + Math.sin(a) * (d + 14) * 0.8);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Stilling pressure slam with heavy steel shock ring
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.28 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = f3 * (1 - rp * 0.35) * 0.95;
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#d97706' : '#64748b';
+            ctx.lineWidth = (5.6 - r * 1.3) * f3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.45 + rp * (1.45 + r * 0.2)), baseR * (0.16 + rp * 0.42), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Stilling iron-beak finisher burst + shockwave rings, metallic sparks & impact streaks
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(226, 232, 240, ${0.88 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(217, 119, 6, ${0.66 * f4})`);
+          nGrad.addColorStop(1, 'rgba(71, 85, 105, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#94a3b8';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#fbbf24' : '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78, (2.8 + (s % 3) * 1.2) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'sun_stag_dawn_charge': {
+        // 🦌🌅 แสงอรุณแห่งการเกิดใหม่ (ฝั่งผู้ใช้): แสงอรุณทอง-ส้มตะวัน-เหลืองสุริยะ-มรกตชีวิตพร้อมประกายดาวลอยขึ้น
+        const baseR = span * 0.66;
+        ctx.save();
+
+        const auraR = baseR * (1.28 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.92 * envelope})`);
+        aGrad.addColorStop(0.35, `rgba(254, 240, 138, ${0.78 * envelope})`);
+        aGrad.addColorStop(0.68, `rgba(249, 115, 22, ${0.48 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ลำแสงอรุณแผ่ขึ้นเหนือเขากวาง
+        for (let r = -2; r <= 2; r++) {
+          const ang = -Math.PI * 0.5 + r * 0.34;
+          const len = baseR * (1.15 + Math.sin(progress * Math.PI) * 0.35);
+          ctx.globalAlpha = envelope * 0.72;
+          ctx.strokeStyle = r === 0 ? '#fef08a' : r % 2 === 0 ? '#fbbf24' : '#34d399';
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y - baseR * 0.15);
+          ctx.lineTo(se.x + Math.cos(ang) * len, se.y - baseR * 0.15 + Math.sin(ang) * len);
+          ctx.stroke();
+        }
+
+        // ละอองดาวแสงอรุณลอยขึ้น
+        for (let m = 0; m < 10; m++) {
+          const mp = (progress * 1.25 + m * 0.12) % 1;
+          const mx = se.x + ((m - 4.5) * baseR * 0.26);
+          const my = se.y + baseR * 0.52 - mp * baseR * 1.45;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.94;
+          ctx.fillStyle = m % 3 === 0 ? '#34d399' : m % 2 === 0 ? '#fef08a' : '#fb923c';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8 + (m % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'sun_stag_dawn_rebirth': {
+        // 🦌🌅 แสงอรุณแห่งการเกิดใหม่ (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): ลำแสงอรุณอบอุ่นอาบลงมาทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): ออร่าฟื้นฟูชีวิตสีมรกต-ทองอ่อนพร้อมประกายฮีล (Heal 25% Max HP cue)
+        // Pulse 3 (0.42-0.68): สายธารพลังงานสีทอง-เหลืองพุ่งเติมพลังเข้าสู่พันธมิตร (+25 SP cue)
+        // Pulse 4 (0.68-1.00): บุปผาแสงอรุณผลิบานพร้อมวงแหวนทอง-ส้มและออร่าเสริมพลัง ATK (+25% ATK cue)
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Warm dawn-light rays wash over allies
+        if (progress < 0.26) {
+          const f1 = progress < 0.18 ? Math.min(1, progress / 0.06) : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          const beamW = baseR * 0.72;
+          const bGrad = ctx.createLinearGradient(se.x, se.y - baseR * 2.1, se.x, groundY);
+          bGrad.addColorStop(0, 'rgba(254, 240, 138, 0)');
+          bGrad.addColorStop(0.45, `rgba(251, 191, 36, ${0.52 * f1})`);
+          bGrad.addColorStop(1, `rgba(249, 115, 22, ${0.18 * f1})`);
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(se.x - beamW, se.y - baseR * 2.1, beamW * 2, baseR * 2.7);
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft vitality-healing emerald-gold glow (25% Max HP heal cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(236, 253, 245, ${0.84 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(52, 211, 153, ${0.62 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(251, 191, 36, ${0.34 * f2})`);
+          hGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let h = 0; h < 8; h++) {
+            const hx = se.x + ((h - 3.5) * baseR * 0.26);
+            const hy = groundY - p2 * baseR * 1.45 - (h % 3) * 14;
+            ctx.globalAlpha = f2 * 0.94;
+            ctx.fillStyle = h % 2 === 0 ? '#6ee7b7' : '#fef08a';
+            ctx.beginPath();
+            ctx.arc(hx, hy, 3.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 3 (0.42 - 0.68): Bright gold-yellow energy streams pulsing into allies (+25 SP cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.3 - r * 0.18));
+            ctx.globalAlpha = f3 * (1 - rp * 0.4) * 0.95;
+            ctx.strokeStyle = r === 0 ? '#fef08a' : '#fbbf24';
+            ctx.lineWidth = (4.2 - r * 1.2) * f3;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (1.15 - rp * 0.72), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Full dawn-of-rebirth light bloom + golden-orange rings & empowering ATK aura
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          const bloomR = baseR * (0.82 + p4 * 1.35);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, bloomR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.88 * f4})`);
+          nGrad.addColorStop(0.35, `rgba(254, 240, 138, ${0.72 * f4})`);
+          nGrad.addColorStop(0.68, `rgba(249, 115, 22, ${0.42 * f4})`);
+          nGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, bloomR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.3 - r * 0.18));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * 0.92;
+            ctx.strokeStyle = r === 0 ? '#fef08a' : '#f97316';
+            ctx.lineWidth = (4.2 - r * 1.4) * (1 - rp * 0.4);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * 1.45), baseR * (0.18 + rp * 0.4), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 10; s++) {
+            const a = (Math.PI * 2 * s) / 10 + p4 * 0.35;
+            const dist = baseR * (0.35 + p4 * 1.25);
+            ctx.globalAlpha = f4 * 0.94;
+            ctx.fillStyle = s % 3 === 0 ? '#6ee7b7' : s % 2 === 0 ? '#fef08a' : '#fb923c';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.72 - p4 * 26, 2.8 * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'dolphin_sonic_charge': {
+        // 🐬🎵 คลื่นเสียงแห่งปาฏิหาริย์ (ฝั่งผู้ใช้): คลื่นเสียงสีฟ้าสมุทร-ลากูน-ฟองขาว-ทองแผ่รอบโลมาพร้อมฟองอากาศลอยขึ้น
+        const baseR = span * 0.64;
+        ctx.save();
+
+        for (let r = 0; r < 3; r++) {
+          const rp = (progress * 1.4 + r * 0.33) % 1;
+          ctx.globalAlpha = (1 - rp) * envelope * 0.94;
+          ctx.strokeStyle = r === 0 ? '#f0f9ff' : r === 1 ? '#22d3ee' : '#fde047';
+          ctx.lineWidth = (3.6 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.28 + rp * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        for (let b = 0; b < 10; b++) {
+          const bp = (progress * 1.3 + b * 0.12) % 1;
+          const bx = se.x + ((b - 4.5) * baseR * 0.24) + Math.sin(bp * 8 + b) * 6;
+          const by = se.y + baseR * 0.52 - bp * baseR * 1.45;
+          ctx.globalAlpha = (1 - bp) * envelope * 0.92;
+          ctx.fillStyle = b % 3 === 0 ? '#fde047' : b % 2 === 0 ? '#e0f2fe' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(bx, by, 2.8 + (b % 2) * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'dolphin_miraculous_sonic': {
+        // 🐬🎵 คลื่นเสียงแห่งปาฏิหาริย์ (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): วงแหวนเสียงโซนาร์ประสานเสียงอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): คลื่นพลังชีวิตสีฟ้าขาวอ่อนพร้อมประกายฮีล (Heal 25% Max HP cue)
+        // Pulse 3 (0.42-0.68): วงแหวนเสียงชำระล้างสลายมลทินดีบัฟ (Cleanse all debuffs cue)
+        // Pulse 4 (0.68-1.00): คลื่นเสียงปาฏิหาริย์เบ่งบานพร้อมเส้นความเร็วและฟองแสงทอง (SPD +20% cue)
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Harmonic sonar rings
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p1 * 1.25 - r * 0.18));
+            ctx.globalAlpha = f1 * (1 - rp * 0.35) * 0.92;
+            ctx.strokeStyle = r === 0 ? '#22d3ee' : '#f0f9ff';
+            ctx.lineWidth = (4.2 - r * 1.2) * f1;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (0.35 + rp * 0.9), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft aqua-white vitality wave + healing sparkles (Heal 25% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(240, 249, 255, ${0.86 * f2})`);
+          hGrad.addColorStop(0.48, `rgba(34, 211, 238, ${0.58 * f2})`);
+          hGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let h = 0; h < 8; h++) {
+            const hx = se.x + ((h - 3.5) * baseR * 0.25);
+            const hy = groundY - p2 * baseR * 1.4 - (h % 3) * 14;
+            ctx.globalAlpha = f2 * 0.94;
+            ctx.fillStyle = h % 2 === 0 ? '#ffffff' : '#67e8f9';
+            ctx.beginPath();
+            ctx.arc(hx, hy, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 3 (0.42 - 0.68): Clear purifying sonic ring dispersing dark debuff wisps (Cleanse cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.95;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.0 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p3 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          // ละอองดีบัฟสีเข้มแตกสลายกลายเป็นละอองแสงขาว
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p3 * 0.8;
+            const dist = baseR * (0.45 + p3 * 0.9);
+            ctx.globalAlpha = f3 * (1 - p3) * 0.85;
+            ctx.fillStyle = p3 < 0.5 ? '#64748b' : '#e0f2fe';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Miraculous sonic bloom + layered wave rings, swift-motion streaks & bubble motes (SPD +20% cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.3 - r * 0.18));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * 0.94;
+            ctx.strokeStyle = r === 0 ? '#fde047' : '#22d3ee';
+            ctx.lineWidth = (4.2 - r * 1.4) * (1 - rp * 0.4);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * 1.45), baseR * (0.18 + rp * 0.4), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // เส้นเร่งความเร็วพุ่งขึ้นด้านบน (SPD +20% cue)
+          for (let l = -2; l <= 2; l++) {
+            const lx = se.x + l * 14;
+            const ly = groundY - p4 * baseR * 1.5 - Math.abs(l) * 10;
+            ctx.globalAlpha = f4 * 0.9;
+            ctx.strokeStyle = l % 2 === 0 ? '#fde047' : '#67e8f9';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx, ly + 18);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'quetzal_wind_blessing_charge': {
+        // 🦜🌪️ มหาพรแห่งเทพเจ้าสายลม (ฝั่งผู้ใช้): ลมศักดิ์สิทธิ์สีเขียวมรกต-ฟ้าลม-ทองเทพ-ขาวหมุนวนพร้อมขนนกเรืองแสง
+        const baseR = span * 0.66;
+        ctx.save();
+
+        for (let r = 0; r < 3; r++) {
+          const ang = progress * Math.PI * 3.8 + r * 2.1;
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#10b981' : r === 1 ? '#22d3ee' : '#fbbf24';
+          ctx.lineWidth = (3.6 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.98 - r * 0.16), ang, ang + Math.PI * 0.95);
+          ctx.stroke();
+        }
+
+        for (let f = 0; f < 10; f++) {
+          const fp = (progress * 1.25 + f * 0.12) % 1;
+          const fx = se.x + Math.cos(f * 0.9 + progress * 3) * baseR * 0.86;
+          const fy = se.y + baseR * 0.52 - fp * baseR * 1.45;
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.rotate(fp * 3.5 + f);
+          ctx.globalAlpha = (1 - fp) * envelope * 0.94;
+          ctx.fillStyle = f % 3 === 0 ? '#fde047' : f % 2 === 0 ? '#34d399' : '#67e8f9';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 7, 2.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'quetzal_wind_god_blessing': {
+        // 🦜🌪️ มหาพรแห่งเทพเจ้าสายลม (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): กระแสลมศักดิ์สิทธิ์พัดโอบพันธมิตรทุกคน
+        // Pulse 2 (0.18-0.42): สายลมฟื้นฟูสีมรกต-ทองพร้อมประกายฮีล (Heal 25% Max HP cue)
+        // Pulse 3 (0.42-0.68): พายุชำระล้างพัดสลายดีบัฟสีเข้ม (Cleanse all debuffs cue)
+        // Pulse 4 (0.68-1.00): พรเทพเจ้าสายลมเบ่งบานพร้อมวงแหวนลม เส้นพริ้วหลบหลีก และขนนกมรกต (SPD +25% & FLEE +15 cue)
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Sacred wind currents sweep
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          for (let i = 0; i < 2; i++) {
+            const ang = p1 * Math.PI * 3.5 + i * Math.PI;
+            ctx.globalAlpha = f1 * 0.92;
+            ctx.strokeStyle = i === 0 ? '#10b981' : '#22d3ee';
+            ctx.lineWidth = 4.0 * f1;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + (i - 0.5) * 20, baseR * 0.92, baseR * 0.24, 0, ang, ang + Math.PI * 1.2);
+            ctx.stroke();
+          }
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft emerald-gold vitality breeze + healing sparkles (Heal 25% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(236, 253, 245, ${0.86 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(16, 185, 129, ${0.6 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(251, 191, 36, ${0.34 * f2})`);
+          hGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let h = 0; h < 8; h++) {
+            const hx = se.x + ((h - 3.5) * baseR * 0.25);
+            const hy = groundY - p2 * baseR * 1.4 - (h % 3) * 14;
+            ctx.globalAlpha = f2 * 0.94;
+            ctx.fillStyle = h % 2 === 0 ? '#6ee7b7' : '#fde047';
+            ctx.beginPath();
+            ctx.arc(hx, hy, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 3 (0.42 - 0.68): Purifying gale dispersing dark debuff wisps (Cleanse cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.94;
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 3.8 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p3 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p3 * 1.0;
+            const dist = baseR * (0.45 + p3 * 0.9);
+            ctx.globalAlpha = f3 * (1 - p3) * 0.85;
+            ctx.fillStyle = p3 < 0.5 ? '#64748b' : '#a7f3d0';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Wind-god blessing bloom + wind rings, swift evasion streaks & glowing feathers (SPD +25% & FLEE +15 cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.3 - r * 0.18));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * 0.94;
+            ctx.strokeStyle = r === 0 ? '#34d399' : '#fde047';
+            ctx.lineWidth = (4.2 - r * 1.4) * (1 - rp * 0.4);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * 1.45), baseR * (0.18 + rp * 0.4), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let f = 0; f < 8; f++) {
+            const a = (Math.PI * 2 * f) / 8 + p4 * 0.5;
+            const dist = baseR * (0.35 + p4 * 1.25);
+            const fx = se.x + Math.cos(a) * dist;
+            const fy = se.y + Math.sin(a) * dist * 0.72 - p4 * 24;
+            ctx.save();
+            ctx.translate(fx, fy);
+            ctx.rotate(a + p4 * 2.5);
+            ctx.globalAlpha = f4 * 0.94;
+            ctx.fillStyle = f % 3 === 0 ? '#fde047' : f % 2 === 0 ? '#34d399' : '#67e8f9';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 6.5 * f4, 2.2 * f4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'giraffe_earth_blessing_charge': {
+        // 🦒🪨 พรมิ่งขวัญแห่งผืนดิน (ฝั่งผู้ใช้): แสงอำพันทอง-มรกตพงไพร-น้ำตาลเปลือกไม้แผ่รัศมีพร้อมละอองมิ่งขวัญลอยขึ้น
+        const baseR = span * 0.66;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        const auraR = baseR * (1.26 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(254, 243, 199, ${0.92 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(245, 158, 11, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.72, `rgba(16, 185, 129, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(146, 64, 14, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = envelope * 0.9;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.ellipse(se.x, groundY, baseR * 0.96, baseR * 0.28, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let m = 0; m < 10; m++) {
+          const mp = (progress * 1.25 + m * 0.12) % 1;
+          const mx = se.x + ((m - 4.5) * baseR * 0.26);
+          const my = groundY - mp * baseR * 1.48;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.94;
+          ctx.fillStyle = m % 3 === 0 ? '#34d399' : m % 2 === 0 ? '#fde047' : '#d97706';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8 + (m % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'giraffe_earth_guardian_blessing': {
+        // 🦒🪨 พรมิ่งขวัญแห่งผืนดิน (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): คลื่นแสงมิ่งขวัญผืนดินอบอุ่นอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): ออร่าฟื้นฟูมรกต-ทองอ่อนพร้อมประกายฮีล (Heal 25% Max HP cue)
+        // Pulse 3 (0.42-0.68): วงแหวนชำระล้างสลายดีบัฟสีเข้ม (Cleanse all debuffs cue)
+        // Pulse 4 (0.68-1.00): ปราการพรผืนดินเบ่งบานพร้อมวงแหวนปกป้องและโล่หกเหลี่ยมทอง (DEF +25% cue)
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Warm earth-blessing light waves
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          ctx.globalAlpha = f1 * 0.92;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 4.4 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + p1 * 1.05), baseR * (0.16 + p1 * 0.28), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft emerald-gold vitality glow + healing sparkles (Heal 25% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(254, 243, 199, ${0.86 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(16, 185, 129, ${0.6 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(245, 158, 11, ${0.36 * f2})`);
+          hGrad.addColorStop(1, 'rgba(146, 64, 14, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let h = 0; h < 8; h++) {
+            const hx = se.x + ((h - 3.5) * baseR * 0.25);
+            const hy = groundY - p2 * baseR * 1.4 - (h % 3) * 14;
+            ctx.globalAlpha = f2 * 0.94;
+            ctx.fillStyle = h % 2 === 0 ? '#6ee7b7' : '#fde047';
+            ctx.beginPath();
+            ctx.arc(hx, hy, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 3 (0.42 - 0.68): Purifying aura ring dispersing dark debuff wisps (Cleanse cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.94;
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = 3.8 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p3 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p3 * 0.8;
+            const dist = baseR * (0.45 + p3 * 0.9);
+            ctx.globalAlpha = f3 * (1 - p3) * 0.85;
+            ctx.fillStyle = p3 < 0.5 ? '#64748b' : '#fde68a';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Earth-blessing bastion bloom + sturdy hexagonal defense aura (DEF +25% cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          // กรอบหกเหลี่ยมปราการผืนดินสีทอง-อำพันรอบพันธมิตร
+          ctx.globalAlpha = f4 * 0.94;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i - Math.PI / 6;
+            const px = se.x + Math.cos(a) * baseR * (0.82 + p4 * 0.25);
+            const py = se.y + Math.sin(a) * baseR * (0.82 + p4 * 0.25);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.3 - r * 0.18));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * 0.92;
+            ctx.strokeStyle = r === 0 ? '#fde047' : '#92400e';
+            ctx.lineWidth = (4.0 - r * 1.4) * (1 - rp * 0.4);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * 1.42), baseR * (0.18 + rp * 0.4), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'hornbill_forest_blessing_charge': {
+        // 🐦🌿 พรมหาวนาลัยพิทักษ์ชีพ (ฝั่งผู้ใช้): แสงมรกตป่าโบราณ-ทองศักดิ์สิทธิ์-ส้มอำพัน-ขาวบริสุทธิ์พร้อมใบไม้ลอยขึ้น
+        const baseR = span * 0.66;
+        ctx.save();
+
+        const auraR = baseR * (1.26 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.92 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(16, 185, 129, ${0.74 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(251, 191, 36, ${0.5 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let lf = 0; lf < 10; lf++) {
+          const lp = (progress * 1.25 + lf * 0.12) % 1;
+          const lx = se.x + Math.cos(lf * 0.8 + progress * 3) * baseR * 0.86;
+          const ly = se.y + baseR * 0.52 - lp * baseR * 1.45;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(lp * 4 + lf);
+          ctx.globalAlpha = (1 - lp) * envelope * 0.94;
+          ctx.fillStyle = lf % 3 === 0 ? '#fb923c' : lf % 2 === 0 ? '#34d399' : '#fde047';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 6.0, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'hornbill_forest_life_blessing': {
+        // 🐦🌿 พรมหาวนาลัยพิทักษ์ชีพ (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): วงแหวนพรมหาวนาลัยอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): ออร่าฟื้นฟูมรกต-ทองพร้อมประกายฮีล (Heal 25% Max HP cue)
+        // Pulse 3 (0.42-0.68): วงแหวนชำระล้างสลายดีบัฟสีเข้ม (Cleanse all debuffs cue)
+        // Pulse 4 (0.68-1.00): ปราการพฤกษาพิทักษ์ชีพพร้อมละอองรีเจนต่อเนื่องและเกราะ DEF +25%
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Great-forest blessing rings
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 4.4 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + p1 * 1.05), baseR * (0.16 + p1 * 0.28), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft emerald-gold vitality glow (Heal 25% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(255, 255, 255, ${0.86 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(16, 185, 129, ${0.62 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(251, 191, 36, ${0.36 * f2})`);
+          hGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let h = 0; h < 8; h++) {
+            const hx = se.x + ((h - 3.5) * baseR * 0.25);
+            const hy = groundY - p2 * baseR * 1.4 - (h % 3) * 14;
+            ctx.globalAlpha = f2 * 0.94;
+            ctx.fillStyle = h % 2 === 0 ? '#6ee7b7' : '#fde047';
+            ctx.beginPath();
+            ctx.arc(hx, hy, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 3 (0.42 - 0.68): Purifying aura ring dispersing dark debuff wisps (Cleanse cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.95;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.8 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p3 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p3 * 0.8;
+            const dist = baseR * (0.45 + p3 * 0.9);
+            ctx.globalAlpha = f3 * (1 - p3) * 0.85;
+            ctx.fillStyle = p3 < 0.5 ? '#64748b' : '#a7f3d0';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Life-preserving forest bloom + defensive dome & lingering regen motes (Regen 6% & DEF +25% cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          ctx.globalAlpha = f4 * 0.94;
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.82 + p4 * 0.24), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalAlpha = f4 * 0.86;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.52 + p4 * 1.38), baseR * (0.18 + p4 * 0.38), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let m = 0; m < 8; m++) {
+            const a = (Math.PI * 2 * m) / 8 + p4 * 0.45;
+            const dist = baseR * (0.35 + p4 * 1.15);
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = m % 3 === 0 ? '#fb923c' : m % 2 === 0 ? '#6ee7b7' : '#fde047';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.72 - p4 * 24, 3.0 * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'horseshoe_crab_bastion_charge': {
+        // 🦀🛡️ มหาปราการโลหิตครามล้างกัลป์ (ฝั่งผู้ใช้): พลังปราการสีครามเข้ม-โลหิตไวน์แดง-ฟ้าสมุทร-ทองหมุนรอบกระดองโบราณ
+        const baseR = span * 0.66;
+        ctx.save();
+
+        const auraR = baseR * (1.26 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(224, 242, 254, ${0.9 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(34, 211, 238, ${0.7 * envelope})`);
+        aGrad.addColorStop(0.68, `rgba(159, 18, 57, ${0.52 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(49, 46, 129, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let r = 0; r < 3; r++) {
+          const ang = progress * Math.PI * 3.6 + r * 2.1;
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#fbbf24' : r === 1 ? '#22d3ee' : '#9f1239';
+          ctx.lineWidth = (3.6 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.96 - r * 0.16), ang, ang + Math.PI * 0.9);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'horseshoe_crab_crimson_bastion': {
+        // 🦀🛡️ มหาปราการโลหิตครามล้างกัลป์ (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): วงแหวนปราการโลหิตครามอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): ออร่าฟื้นฟูโลหิตคราม-ฟ้าสมุทรพร้อมประกายฮีล (Heal 25% Max HP cue)
+        // Pulse 3 (0.42-0.68): วงแหวนล้างกัลป์ชำระสลายดีบัฟทั้งหมด (Cleanse all debuffs cue)
+        // Pulse 4 (0.68-1.00): โดมมหาปราการโลหิตคราม-ทองปกป้องทั้งทีม (Team Shield 15% & DEF +25% cue)
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Crimson-indigo bastion light rings
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#9f1239';
+          ctx.lineWidth = 4.6 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + p1 * 1.05), baseR * (0.16 + p1 * 0.28), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft crimson-aqua vitality glow (Heal 25% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(224, 242, 254, ${0.86 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(34, 211, 238, ${0.62 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(159, 18, 57, ${0.42 * f2})`);
+          hGrad.addColorStop(1, 'rgba(49, 46, 129, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pulse 3 (0.42 - 0.68): Eon-purge light ring dispersing dark debuff wisps (Cleanse cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.95;
+          ctx.strokeStyle = '#67e8f9';
+          ctx.lineWidth = 4.0 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p3 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p3 * 0.8;
+            const dist = baseR * (0.45 + p3 * 0.9);
+            ctx.globalAlpha = f3 * (1 - p3) * 0.85;
+            ctx.fillStyle = p3 < 0.5 ? '#475569' : '#67e8f9';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Grand bastion shield dome + layered indigo-crimson-gold rings (Team Shield 15% & DEF +25% cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+          const domeR = baseR * (0.86 + p4 * 0.2);
+
+          const dGrad = ctx.createRadialGradient(se.x, se.y, domeR * 0.24, se.x, se.y, domeR);
+          dGrad.addColorStop(0, 'rgba(34, 211, 238, 0.05)');
+          dGrad.addColorStop(0.65, `rgba(49, 46, 129, ${0.28 * f4})`);
+          dGrad.addColorStop(0.88, `rgba(159, 18, 57, ${0.46 * f4})`);
+          dGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = dGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, domeR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = f4 * 0.95;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, domeR * 0.92, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalAlpha = f4 * 0.86;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.52 + p4 * 1.38), baseR * (0.18 + p4 * 0.38), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'reindeer_aurora_crown_charge': {
+        // 🦌🌌 มหาพรมงกุฎแสงเหนือชุบวิญญาณ (ฝั่งผู้ใช้): แสงเหนือมรกต-ฟ้าขั้วโลก-ม่วงออโรรา-ทองวิญญาณแผ่เป็นมงกุฎเหนือเขากวาง
+        const baseR = span * 0.66;
+        ctx.save();
+
+        // ริบบิ้นแสงเหนือ 3 สายพลิ้วไหวด้านบนเขากวาง
+        for (let a = -1; a <= 1; a++) {
+          ctx.globalAlpha = envelope * 0.86;
+          ctx.strokeStyle = a === -1 ? '#10b981' : a === 0 ? '#22d3ee' : '#a855f7';
+          ctx.lineWidth = 5.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(se.x - baseR * 0.9, se.y - baseR * (0.45 + a * 0.14));
+          ctx.bezierCurveTo(
+            se.x - baseR * 0.3,
+            se.y - baseR * (0.9 + Math.sin(progress * 8 + a) * 0.18),
+            se.x + baseR * 0.3,
+            se.y - baseR * (0.4 - Math.cos(progress * 8 + a) * 0.18),
+            se.x + baseR * 0.9,
+            se.y - baseR * (0.72 + a * 0.12)
+          );
+          ctx.stroke();
+        }
+
+        // มงกุฎแสงเหนือสีทองวิญญาณเหนือศีรษะ
+        ctx.globalAlpha = envelope * 0.94;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.ellipse(se.x, se.y - baseR * 0.56, baseR * 0.58, baseR * 0.16, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+        break;
+      }
+      case 'reindeer_northern_crown_blessing': {
+        // 🦌🌌 มหาพรมงกุฎแสงเหนือชุบวิญญาณ (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): คลื่นแสงมงกุฎออโรราอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): ออร่าฟื้นฟูมรกต-ทองอ่อนพร้อมประกายฮีล (Heal 25% Max HP cue)
+        // Pulse 3 (0.42-0.68): วงแหวนออโรราชำระล้างสลายดีบัฟ (Cleanse all debuffs cue)
+        // Pulse 4 (0.68-1.00): มงกุฎแสงเหนือชุบวิญญาณเบ่งบานพร้อมละอองรีเจน 6% และเกราะ DEF +25%
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Aurora-crown light waves
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 4.4 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y - baseR * 0.52, baseR * (0.4 + p1 * 0.55), baseR * 0.16, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft emerald-gold vitality glow (Heal 25% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(236, 253, 245, ${0.86 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(16, 185, 129, ${0.62 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(253, 224, 71, ${0.36 * f2})`);
+          hGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pulse 3 (0.42 - 0.68): Purifying aurora ring dispersing dark debuff wisps (Cleanse cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.95;
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 4.0 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p3 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p3 * 0.8;
+            const dist = baseR * (0.45 + p3 * 0.9);
+            ctx.globalAlpha = f3 * (1 - p3) * 0.85;
+            ctx.fillStyle = p3 < 0.5 ? '#64748b' : '#6ee7b7';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Soul-reviving northern-crown bloom + protective rings & regen motes (Regen 6% & DEF +25% cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          ctx.globalAlpha = f4 * 0.94;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.84 + p4 * 0.22), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalAlpha = f4 * 0.9;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.52 + p4 * 1.38), baseR * (0.18 + p4 * 0.38), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let m = 0; m < 8; m++) {
+            const a = (Math.PI * 2 * m) / 8 + p4 * 0.45;
+            const dist = baseR * (0.35 + p4 * 1.15);
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = m % 4 === 0 ? '#fde047' : m % 3 === 0 ? '#c084fc' : m % 2 === 0 ? '#34d399' : '#67e8f9';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.72 - p4 * 24, 3.0 * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'axolotl_shadow_miracle_charge': {
+        // 🦎🌑 มหาปาฏิหาริย์ชุบวิญญาณแห่งเงามืด (ฝั่งผู้ใช้): พลังม่วงเงาลึกลับ-ดำออบซิเดียน-มาเจนต้า-ทองวิญญาณแผ่รอบแผงเหงือกพร้อมดวงวิญญาณ
+        const baseR = span * 0.66;
+        ctx.save();
+
+        const auraR = baseR * (1.26 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(254, 240, 138, ${0.88 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(217, 70, 239, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(147, 51, 234, ${0.52 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let w = 0; w < 10; w++) {
+          const wp = (progress * 1.25 + w * 0.12) % 1;
+          const wx = se.x + Math.cos(w * 0.9 + progress * 3) * baseR * 0.84;
+          const wy = se.y + baseR * 0.5 - wp * baseR * 1.45;
+          ctx.globalAlpha = (1 - wp) * envelope * 0.94;
+          ctx.fillStyle = w % 3 === 0 ? '#fde047' : w % 2 === 0 ? '#f0abfc' : '#a855f7';
+          ctx.beginPath();
+          ctx.arc(wx, wy, 3.0 + (w % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'axolotl_shadow_soul_miracle': {
+        // 🦎🌑 มหาปาฏิหาริย์ชุบวิญญาณแห่งเงามืด (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): วงแหวนแสงปาฏิหาริย์เงามืดอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): ออร่าวิญญาณสีมาเจนต้า-ทองอ่อนฟื้นฟูชีวิต (Heal 25% Max HP cue)
+        // Pulse 3 (0.42-0.68): วงแหวนชำระล้างเงามืดสลายดีบัฟ (Cleanse all debuffs cue)
+        // Pulse 4 (0.68-1.00): ปาฏิหาริย์ชุบวิญญาณเบ่งบานพร้อมละอองรีเจน 6% และเกราะ DEF +25%
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Shadow-miracle light rings
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#d946ef';
+          ctx.lineWidth = 4.4 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + p1 * 1.05), baseR * (0.16 + p1 * 0.28), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft magenta-gold soul vitality glow (Heal 25% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(254, 249, 195, ${0.86 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(217, 70, 239, ${0.62 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(147, 51, 234, ${0.38 * f2})`);
+          hGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pulse 3 (0.42 - 0.68): Purifying shadow-aura ring dispersing dark debuff wisps (Cleanse cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.95;
+          ctx.strokeStyle = '#f5d0fe';
+          ctx.lineWidth = 4.0 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p3 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p3 * 0.8;
+            const dist = baseR * (0.45 + p3 * 0.9);
+            ctx.globalAlpha = f3 * (1 - p3) * 0.85;
+            ctx.fillStyle = p3 < 0.5 ? '#27272a' : '#fde047';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Soul-reviving miracle bloom + protective rings & regen motes (Regen 6% & DEF +25% cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          ctx.globalAlpha = f4 * 0.94;
+          ctx.strokeStyle = '#d946ef';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.84 + p4 * 0.22), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalAlpha = f4 * 0.9;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.52 + p4 * 1.38), baseR * (0.18 + p4 * 0.38), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let m = 0; m < 8; m++) {
+            const a = (Math.PI * 2 * m) / 8 + p4 * 0.45;
+            const dist = baseR * (0.35 + p4 * 1.15);
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = m % 3 === 0 ? '#fde047' : m % 2 === 0 ? '#f0abfc' : '#9333ea';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.72 - p4 * 24, 3.0 * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'white_elephant_grace_charge': {
+        // 🐘✨ มหาบารมีคชสารเผือกแสงทิพย์คุ้มเกล้า (ฝั่งผู้ใช้): แสงขาวมุก-ทองหลวง-ทองสุริยะ-ฟ้าทิพย์แผ่รัศมีรอบคชสารและงาคู่
+        const baseR = span * 0.68;
+        ctx.save();
+
+        const auraR = baseR * (1.28 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(253, 224, 71, ${0.76 * envelope})`);
+        aGrad.addColorStop(0.72, `rgba(125, 211, 252, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // วงแหวนแสงทิพย์มงคล 2 ชั้นเหนือศีรษะคชสารเผือก
+        for (let r = 0; r < 2; r++) {
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#fde047' : '#7dd3fc';
+          ctx.lineWidth = (3.2 - r * 1.0);
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y - baseR * 0.54, baseR * (0.56 + r * 0.16), baseR * (0.16 + r * 0.04), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        for (let m = 0; m < 10; m++) {
+          const mp = (progress * 1.25 + m * 0.12) % 1;
+          const mx = se.x + ((m - 4.5) * baseR * 0.26);
+          const my = se.y + baseR * 0.52 - mp * baseR * 1.48;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.94;
+          ctx.fillStyle = m % 3 === 0 ? '#ffffff' : m % 2 === 0 ? '#fde047' : '#7dd3fc';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8 + (m % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'white_elephant_supreme_grace': {
+        // 🐘✨ มหาบารมีคชสารเผือกแสงทิพย์คุ้มเกล้า (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): วงแหวนแสงทิพย์ขาว-ทองอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): ออร่าขาวมุก-ทองอ่อนฟื้นฟูชีวิต (Heal 26% Max HP cue)
+        // Pulse 3 (0.42-0.68): วงแหวนแสงทิพย์ชำระล้างสลายดีบัฟ (Cleanse all debuffs cue)
+        // Pulse 4 (0.68-1.00): โดมแสงทิพย์คุ้มเกล้าพร้อมประกายมงคลและเกราะ DEF +25%
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Celestial white-gold light rings
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          ctx.globalAlpha = f1 * 0.95;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 4.4 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + p1 * 1.05), baseR * (0.16 + p1 * 0.28), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft pearl-gold vitality glow (Heal 26% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(253, 224, 71, ${0.64 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(125, 211, 252, ${0.36 * f2})`);
+          hGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pulse 3 (0.42 - 0.68): Purifying celestial ring dispersing dark debuff wisps (Cleanse cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.96;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.0 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p3 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p3 * 0.8;
+            const dist = baseR * (0.45 + p3 * 0.9);
+            ctx.globalAlpha = f3 * (1 - p3) * 0.85;
+            ctx.fillStyle = p3 < 0.5 ? '#64748b' : '#ffffff';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Supreme grace bloom + layered defensive pearl-gold rings (DEF +25% cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          ctx.globalAlpha = f4 * 0.95;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.84 + p4 * 0.22), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalAlpha = f4 * 0.9;
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.52 + p4 * 1.38), baseR * (0.18 + p4 * 0.38), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let m = 0; m < 8; m++) {
+            const a = (Math.PI * 2 * m) / 8 + p4 * 0.45;
+            const dist = baseR * (0.35 + p4 * 1.15);
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = m % 3 === 0 ? '#ffffff' : m % 2 === 0 ? '#fde047' : '#7dd3fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.72 - p4 * 24, 3.0 * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'okapi_lightning_pulse_charge': {
+        // 🦓⚡ มหากระตุ้นชีพจรสายฟ้าพงไพรลึกลับ (ฝั่งผู้ใช้): พลังมรกตพงไพร-ม่วงลึกลับ-สายฟ้าฟ้า-ทองชีพจรพร้อมใบไม้และประกายฟ้า
+        const baseR = span * 0.66;
+        ctx.save();
+
+        const auraR = baseR * (1.26 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(254, 240, 138, ${0.9 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(34, 211, 238, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.68, `rgba(16, 185, 129, ${0.52 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let b = 0; b < 4; b++) {
+          const ang = (Math.PI * 2 * b) / 4 + progress * 5.2;
+          const len = baseR * 0.92;
+          ctx.globalAlpha = envelope * 0.94;
+          ctx.strokeStyle = b % 2 === 0 ? '#22d3ee' : '#fbbf24';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y);
+          ctx.lineTo(se.x + Math.cos(ang + 0.18) * len * 0.5, se.y + Math.sin(ang + 0.18) * len * 0.5);
+          ctx.lineTo(se.x + Math.cos(ang) * len, se.y + Math.sin(ang) * len);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'okapi_mystic_lightning_pulse': {
+        // 🦓⚡ มหากระตุ้นชีพจรสายฟ้าพงไพรลึกลับ (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): วงแหวนชีพจรพงไพรลึกลับอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): ออร่าฟื้นฟูมรกต-ทองอ่อน (Heal 26% Max HP cue)
+        // Pulse 3 (0.42-0.68): วงแหวนสายฟ้าม่วง-ฟ้าชำระล้างสลายดีบัฟ (Cleanse all debuffs cue)
+        // Pulse 4 (0.68-1.00): ชีพจรสายฟ้ากระตุ้นพลังพร้อมเส้นสายฟ้าและประกายเสริม ATK +20% & SPD +20%
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Mystic forest-pulse rings
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 4.4 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + p1 * 1.05), baseR * (0.16 + p1 * 0.28), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft emerald-gold vitality glow (Heal 26% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(236, 253, 245, ${0.86 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(16, 185, 129, ${0.62 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(251, 191, 36, ${0.36 * f2})`);
+          hGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pulse 3 (0.42 - 0.68): Purifying violet-cyan lightning ring dispersing dark debuff wisps (Cleanse cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          ctx.globalAlpha = f3 * 0.95;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 4.0 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p3 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p3 * 0.9;
+            const dist = baseR * (0.45 + p3 * 0.9);
+            ctx.globalAlpha = f3 * (1 - p3) * 0.85;
+            ctx.fillStyle = p3 < 0.5 ? '#64748b' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Lightning-pulse awakening bloom + swift lightning streaks (ATK +20% & SPD +20% cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.3 - r * 0.18));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * 0.94;
+            ctx.strokeStyle = r === 0 ? '#fbbf24' : '#22d3ee';
+            ctx.lineWidth = (4.0 - r * 1.4) * (1 - rp * 0.4);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * 1.42), baseR * (0.18 + rp * 0.4), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let l = -2; l <= 2; l++) {
+            const lx = se.x + l * 14;
+            const ly = groundY - p4 * baseR * 1.5 - Math.abs(l) * 10;
+            ctx.globalAlpha = f4 * 0.94;
+            ctx.strokeStyle = l % 2 === 0 ? '#fde047' : '#22d3ee';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx + 4, ly + 9);
+            ctx.lineTo(lx - 2, ly + 18);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'blue_whale_mind_sonar_charge': {
+        // 🐋🔮 คลื่นโซนาร์จิตมหาสมุทร (ฝั่งผู้ใช้): คลื่นโซนาร์สีน้ำเงินสมุทร-ฟ้าโซนาร์-ทองจิตใจแผ่ขยายรอบวาฬสีน้ำเงิน
+        const baseR = span * 0.68;
+        ctx.save();
+
+        for (let r = 0; r < 3; r++) {
+          const rp = (progress * 1.4 + r * 0.33) % 1;
+          ctx.globalAlpha = (1 - rp) * envelope * 0.94;
+          ctx.strokeStyle = r === 0 ? '#fde047' : r === 1 ? '#22d3ee' : '#1d4ed8';
+          ctx.lineWidth = (3.8 - r * 0.7);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.3 + rp * 1.1), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        for (let m = 0; m < 10; m++) {
+          const mp = (progress * 1.25 + m * 0.12) % 1;
+          const mx = se.x + ((m - 4.5) * baseR * 0.26);
+          const my = se.y + baseR * 0.52 - mp * baseR * 1.45;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.92;
+          ctx.fillStyle = m % 3 === 0 ? '#fde047' : m % 2 === 0 ? '#67e8f9' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8 + (m % 2) * 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'blue_whale_oceanic_mind_sonar': {
+        // 🐋🔮 คลื่นโซนาร์จิตมหาสมุทร (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): วงแหวนโซนาร์มหาสมุทรอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): ออร่าฟื้นฟูสีฟ้า-ทองอ่อน (Heal 25% Max HP cue)
+        // Pulse 3 (0.42-0.68): กระแสคลื่นจิตสีฟ้า-ทองพุ่งเติมพลัง (+20 SP cue)
+        // Pulse 4 (0.68-1.00): วงแหวนล็อกเป้าหมายโซนาร์และเส้นเล็งแม่นยำ (HIT +15 cue)
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Deep-ocean sonar rings
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 4.4 * f1;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p1 * 0.95), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Pulse 2 (0.18 - 0.42): Soft aqua-gold vitality glow (Heal 25% cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.35));
+          hGrad.addColorStop(0, `rgba(224, 242, 254, ${0.88 * f2})`);
+          hGrad.addColorStop(0.45, `rgba(34, 211, 238, ${0.62 * f2})`);
+          hGrad.addColorStop(0.8, `rgba(253, 224, 71, ${0.36 * f2})`);
+          hGrad.addColorStop(1, 'rgba(29, 78, 216, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pulse 3 (0.42 - 0.68): Shimmering cyan-gold mind-wave streams pulsing into allies (+20 SP cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.3 - r * 0.18));
+            ctx.globalAlpha = f3 * (1 - rp * 0.4) * 0.95;
+            ctx.strokeStyle = r === 0 ? '#fde047' : '#22d3ee';
+            ctx.lineWidth = (4.0 - r * 1.2) * f3;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (1.15 - rp * 0.72), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Pulse 4 (0.68 - 1.00): Sonar-lock precision bloom with target-lock crosshair rings (HIT +15 cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+          const lockR = baseR * (0.76 + p4 * 0.24);
+
+          ctx.globalAlpha = f4 * 0.95;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, lockR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // ขีดเล็งโซนาร์แม่นยำ 4 ทิศ (HIT +15 cue)
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2.6;
+          for (let k = 0; k < 4; k++) {
+            const a = k * Math.PI * 0.5 + p4 * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * (lockR - 8), se.y + Math.sin(a) * (lockR - 8));
+            ctx.lineTo(se.x + Math.cos(a) * (lockR + 10), se.y + Math.sin(a) * (lockR + 10));
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = f4 * 0.84;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.52 + p4 * 1.35), baseR * (0.18 + p4 * 0.36), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'albatross_silver_wing_charge': {
+        // 🕊️⚙️ ปีกเงินปัดเป่ามรสุม (ฝั่งผู้ใช้): พลังลมสีเงินขาว-ฟ้ามหาสมุทร-เมฆขาว-ทองอ่อนสยายทั่วปีกกว้างพร้อมประกายเงิน
+        const baseR = span * 0.68;
+        ctx.save();
+
+        // ปีกเงินสยายโค้ง 2 ข้างเรืองแสง
+        for (let w = -1; w <= 1; w += 2) {
+          ctx.globalAlpha = envelope * 0.94;
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 5.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y - baseR * 0.05);
+          ctx.quadraticCurveTo(se.x + w * baseR * 0.65, se.y - baseR * 0.62, se.x + w * baseR * 1.24, se.y - baseR * 0.22);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+
+        for (let m = 0; m < 10; m++) {
+          const mp = (progress * 1.25 + m * 0.12) % 1;
+          const mx = se.x + ((m - 4.5) * baseR * 0.28);
+          const my = se.y + baseR * 0.5 - mp * baseR * 1.45;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.94;
+          ctx.fillStyle = m % 3 === 0 ? '#fef08a' : m % 2 === 0 ? '#ffffff' : '#7dd3fc';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8 + (m % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'albatross_monsoon_dispel_wave': {
+        // 🕊️⚙️ ปีกเงินปัดเป่ามรสุม (4 Pulses พันธมิตรทุกคน: 18% / 24% / 26% / 32%):
+        // Pulse 1 (0.00-0.18): กระแสลมปีกเงินอาบทั่วพันธมิตร
+        // Pulse 2 (0.18-0.42): สายลมพัดเป่าเมฆมรสุมสลายดีบัฟสีเข้มทั้งหมด (Cleanse all debuffs cue)
+        // Pulse 3 (0.42-0.68): วงแหวนฟื้นฟูสีเงิน-ฟ้า-ทองอ่อนพร้อมประกายฮีล (Heal 25% Max HP cue)
+        // Pulse 4 (0.68-1.00): ฟ้าเปิดปีกเงินเบ่งบานพร้อมโดมเกราะเงิน 18% และเส้นสายลมเร่งความเร็ว (Shield 18% & SPD +20% cue)
+        const baseR = span * 0.64;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Pulse 1 (0.00 - 0.18): Silver-wing wind currents wash over allies
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.08);
+          for (let i = 0; i < 2; i++) {
+            const ang = p1 * Math.PI * 3.6 + i * Math.PI;
+            ctx.globalAlpha = f1 * 0.94;
+            ctx.strokeStyle = i === 0 ? '#ffffff' : '#38bdf8';
+            ctx.lineWidth = 4.0 * f1;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + (i - 0.5) * 20, baseR * 0.94, baseR * 0.24, 0, ang, ang + Math.PI * 1.2);
+            ctx.stroke();
+          }
+        }
+
+        // Pulse 2 (0.18 - 0.42): Monsoon-dispelling gust clearing dark storm wisps (Cleanse all debuffs cue)
+        if (progress >= 0.16 && progress < 0.48) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.24));
+          const f2 = progress < 0.42 ? Math.min(1, (progress - 0.16) / 0.04) : Math.max(0, 1 - (progress - 0.42) / 0.06);
+
+          ctx.globalAlpha = f2 * 0.96;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.2 * f2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p2 * 1.05), 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 6; d++) {
+            const a = (Math.PI * 2 * d) / 6 + p2 * 1.0;
+            const dist = baseR * (0.45 + p2 * 0.95);
+            ctx.globalAlpha = f2 * (1 - p2) * 0.86;
+            ctx.fillStyle = p2 < 0.5 ? '#475569' : '#e0f2fe';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Pulse 3 (0.42 - 0.68): Soft silver-cyan-gold restorative ring + healing sparkles (Heal 25% cue)
+        if (progress >= 0.40 && progress < 0.74) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.42) / 0.26));
+          const f3 = progress < 0.68 ? Math.min(1, (progress - 0.40) / 0.04) : Math.max(0, 1 - (progress - 0.68) / 0.06);
+
+          const hGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p3 * 0.35));
+          hGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * f3})`);
+          hGrad.addColorStop(0.45, `rgba(125, 211, 252, ${0.62 * f3})`);
+          hGrad.addColorStop(0.8, `rgba(254, 240, 138, ${0.38 * f3})`);
+          hGrad.addColorStop(1, 'rgba(226, 232, 240, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p3 * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pulse 4 (0.68 - 1.00): Clear-skies silver-wing bloom + silver shield dome & swift streaks (Shield 18% & SPD +20% cue)
+        if (progress >= 0.66) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.68) / 0.32));
+          const f4 = Math.max(0, 1 - p4 * 0.88);
+
+          ctx.globalAlpha = f4 * 0.95;
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.84 + p4 * 0.22), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalAlpha = f4 * 0.9;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.52 + p4 * 1.38), baseR * (0.18 + p4 * 0.38), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let l = -2; l <= 2; l++) {
+            const lx = se.x + l * 14;
+            const ly = groundY - p4 * baseR * 1.5 - Math.abs(l) * 10;
+            ctx.globalAlpha = f4 * 0.92;
+            ctx.strokeStyle = l % 2 === 0 ? '#ffffff' : '#fde047';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx, ly + 18);
+            ctx.stroke();
           }
         }
 

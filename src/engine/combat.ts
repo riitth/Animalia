@@ -5225,6 +5225,16 @@ export class BattleSession {
         applyEffectToTarget(att, { type: 'buff_def', value: 0.25, duration: 2 }, this.options.enableAbilities);
         appliedEffects.push(`มหาปราการโลหิตครามล้างกัลป์: ฮีล +${Math.round(h)} HP, ล้างดีบัฟ${cl ? ` (${cl})` : ''}, เกราะ 15% & บัฟ DEF+25%`);
       }
+      if (actionType === 'signature' && att.id === 'albatross') {
+        const h = att.baseStats.maxHp * 0.25;
+        att.hp = Math.min(att.baseStats.maxHp, att.hp + h);
+        healed += h;
+        const cl = applyEffectToTarget(att, { type: 'cleanse', count: 99 }, this.options.enableAbilities);
+        applyEffectToTarget(att, { type: 'shield', value: 0.18, duration: 2 }, this.options.enableAbilities);
+        shieldGained += att.shield;
+        applyEffectToTarget(att, { type: 'buff_spd', value: 0.20, duration: 2 }, this.options.enableAbilities);
+        appliedEffects.push(`ปีกเงินปัดเป่ามรสุม: ฮีล +${Math.round(h)} HP, ล้างดีบัฟ${cl ? ` (${cl})` : ''}, เกราะ 18% & บัฟ SPD+20%`);
+      }
       if (actionType === 'signature' && att.id === 'krill') {
         const h = att.baseStats.maxHp * 0.15;
         att.hp = Math.min(att.baseStats.maxHp, att.hp + h);

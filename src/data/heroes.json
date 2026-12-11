@@ -8673,9 +8673,9 @@
       "signatureEffect": {
         "type": "team_heal_shield_cleanse",
         "target": "all_allies",
-        "healPercent": 0.18,
+        "healPercent": 0.25,
         "shield": 0.18,
-        "cleanse": 2,
+        "cleanse": 99,
         "duration": 2
       },
       "ability": {

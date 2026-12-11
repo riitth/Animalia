@@ -3989,6 +3989,15 @@ export class TeamBattleSession {
         applyEffectToTarget(ally, { type: 'buff_def', value: 0.25, duration: 2 });
       }
       appliedEffects.push('มหาปราการโลหิตครามล้างกัลป์: ฮีลเพื่อนทุกคน 25%, ล้างดีบัฟทั้งหมด, เกราะทีม 15% Max HP และบัฟ DEF +25% (2 เทิร์น)');
+    } else if (att.id === 'albatross') {
+      for (const ally of friendlyLiving) {
+        const healAmt = Math.round(ally.baseStats.maxHp * 0.25);
+        ally.hp = Math.min(ally.baseStats.maxHp, ally.hp + healAmt);
+        applyEffectToTarget(ally, { type: 'cleanse', count: 99 });
+        applyEffectToTarget(ally, { type: 'shield', value: 0.18, duration: 2 });
+        applyEffectToTarget(ally, { type: 'buff_spd', value: 0.20, duration: 2 });
+      }
+      appliedEffects.push('ปีกเงินปัดเป่ามรสุม: ฮีลเพื่อนทุกคน 25%, ล้างดีบัฟทั้งหมด, เกราะทีม 18% Max HP และบัฟ SPD +20% (2 เทิร์น)');
     } else if (att.id === 'krill') {
       for (const ally of friendlyLiving) {
         const healAmt = Math.round(ally.baseStats.maxHp * 0.15);
