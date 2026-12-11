@@ -8341,7 +8341,24 @@ body.is-mobile-landscape .dres-actions .btn {
   border-top: 1px dashed rgba(140, 108, 82, 0.25);
 }
 
-/* Mobile Landscape (e.g. iPhone SE 667x375) */
+/* Mobile / Tablet with Bottom Nav Dock (<= 900px) */
+@media (max-width: 900px) {
+  body:not(.is-mobile-landscape) #ws-page-root[data-active-workshop-tab="craft"] {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body:not(.is-mobile-landscape) .ws-craft-master-detail {
+    height: calc(100dvh - 196px - env(safe-area-inset-bottom, 0px));
+    min-height: 240px;
+  }
+}
+
+/* Mobile Landscape (e.g. iPhone SE 667x375, Android 844x390) */
+body.is-mobile-landscape #ws-page-root[data-active-workshop-tab="craft"] {
+  gap: 4px !important;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
 body.is-mobile-landscape #ws-page-root[data-active-workshop-tab="craft"] .workshop-page-header {
   padding: 3px 8px !important;
 }
@@ -8351,19 +8368,27 @@ body.is-mobile-landscape #ws-page-root[data-active-workshop-tab="craft"] .ws-res
 }
 
 body.is-mobile-landscape .ws-craft-master-detail {
-  height: calc(100dvh - 102px);
-  min-height: 210px;
+  height: calc(100dvh - 156px - env(safe-area-inset-bottom, 0px));
+  min-height: 185px;
   grid-template-columns: 162px minmax(0, 1fr) !important;
   gap: 6px !important;
 }
 
 body.is-mobile-landscape .ws-craft-compact-card {
-  padding: 6px 8px !important;
+  padding: 5px 8px !important;
   gap: 4px !important;
+}
+
+body.is-mobile-landscape .ws-craft-compact-card .workbench-header {
+  padding: 0 0 3px !important;
 }
 
 body.is-mobile-landscape .ws-craft-compact-card .wb-badges-row {
   display: none !important;
+}
+
+body.is-mobile-landscape .ws-craft-compact-card .craft-action-row {
+  padding: 4px 0 0 !important;
 }
 
 body.is-mobile-landscape .ws-craft-compact-card .btn-craft-submit {
@@ -8379,8 +8404,8 @@ body.is-mobile-landscape .ws-craft-compact-card .btn-craft-submit {
   }
 
   body:not(.is-mobile-landscape) .ws-craft-master-detail {
-    height: calc(100dvh - 148px);
-    min-height: 360px;
+    height: calc(100dvh - 224px - env(safe-area-inset-bottom, 0px));
+    min-height: 300px;
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: auto minmax(0, 1fr);
   }
