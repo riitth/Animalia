@@ -3,8 +3,8 @@
  * ระบบจัดการเสียงหลักของเกม Animalia: Wild Heroes
  * - รองรับทั้ง Web Audio API Synthesizer ในตัว (ไม่ต้องพึ่งไฟล์ภายนอก โหลดไว 0ms)
  * - รองรับการ Override ด้วยไฟล์เสียงภายนอก (.mp3 / .ogg / .wav) ใน public/assets/audio/
- * - จัดการ BGM แยกตามหน้าหลัก, บทที่ 1-3, ด่านบอส, โหมด Sandbox พร้อม Crossfade & Audio Ducking
- * - จัดการ SFX ครบทั้งการโจมตีปกติ, คริติคอล, หลบหลีก, สกิล 9 ธาตุ + 4 สายไร้ธาตุ, ท่าไม้ตาย, ชนะ/แพ้ และ UI
+ * - จัดการ BGM แยกตามหน้าหลัก, บทที่ 1–20, ฉากต่อสู้ประจำบทที่ 1–20, ด่านบอส, โหมด PvP/Sandbox และไม้กายสิทธิ์ พร้อม Crossfade & Audio Ducking
+ * - จัดการ SFX ครบทั้งการโจมตีปกติ, คริติคอล, หลบหลีก, สกิล 12 ธาตุ + 4 สายไร้ธาตุ, ท่าไม้ตาย, ชนะ/แพ้, เวิร์กช็อป และ UI
  */
 
 import audioManifest from './audio_manifest.json';
@@ -21,6 +21,16 @@ export type BgmTrackId =
   | 'bgm_chapter_8'
   | 'bgm_chapter_9'
   | 'bgm_chapter_10'
+  | 'bgm_chapter_11'
+  | 'bgm_chapter_12'
+  | 'bgm_chapter_13'
+  | 'bgm_chapter_14'
+  | 'bgm_chapter_15'
+  | 'bgm_chapter_16'
+  | 'bgm_chapter_17'
+  | 'bgm_chapter_18'
+  | 'bgm_chapter_19'
+  | 'bgm_chapter_20'
   | 'bgm_battle_ch1_forest'
   | 'bgm_battle_ch2_ocean'
   | 'bgm_battle_ch3_volcano'
@@ -31,6 +41,16 @@ export type BgmTrackId =
   | 'bgm_battle_ch8_frost'
   | 'bgm_battle_ch9_void'
   | 'bgm_battle_ch10_nexus'
+  | 'bgm_battle_ch11_rainforest'
+  | 'bgm_battle_ch12_sunken'
+  | 'bgm_battle_ch13_magma'
+  | 'bgm_battle_ch14_foundry'
+  | 'bgm_battle_ch15_powerplant'
+  | 'bgm_battle_ch16_biolab'
+  | 'bgm_battle_ch17_arctic'
+  | 'bgm_battle_ch18_crystal'
+  | 'bgm_battle_ch19_memories'
+  | 'bgm_battle_ch20_throne'
   | 'bgm_battle_boss'
   | 'bgm_battle_final_boss'
   | 'bgm_battle_sandbox'
@@ -226,6 +246,66 @@ export const BGM_TRACK_METADATA: Readonly<Record<BgmTrackId, BgmTrackMeta>> = {
     subtitle: 'ออร์เคสตราประสานเสียงอลังการแห่งบทสรุปใจกลาง Void',
     bpm: 116,
   },
+  bgm_chapter_11: {
+    id: 'bgm_chapter_11',
+    title: 'ดนตรีประจำบทที่ 11: ป่าฝนหมอกสุญญากาศ',
+    subtitle: 'ป่าฝนฝันร้ายใต้หมอกสีม่วงอเมทิสต์ ขลุ่ยไม้ มาริมบา และซินธ์สุญญากาศ',
+    bpm: 98,
+  },
+  bgm_chapter_12: {
+    id: 'bgm_chapter_12',
+    title: 'ดนตรีประจำบทที่ 12: นครต้องสาปใต้ห้วงสมุทร',
+    subtitle: 'วิหารแอตแลนติสจมน้ำ เยือกเย็น ลึกลับ กังวานด้วยพิณแก้วและเชลโล่ห้วงลึก',
+    bpm: 88,
+  },
+  bgm_chapter_13: {
+    id: 'bgm_chapter_13',
+    title: 'ดนตรีประจำบทที่ 13: ดินแดนแม็กม่าปะทุนิรันดร์',
+    subtitle: 'ปล่องภูเขาไฟแกนโลก เสียงทั่งเหล็กหลอม กลองศึก และแรงสั่นสะเทือนแผ่นดินไหว',
+    bpm: 92,
+  },
+  bgm_chapter_14: {
+    id: 'bgm_chapter_14',
+    title: 'ดนตรีประจำบทที่ 14: โรงงานอุตสาหกรรมประหลาดใต้พิภพ',
+    subtitle: 'จังหวะฟันเฟืองนาฬิกา สตีมพังก์อาร์เคน ไอน้ำ และฮาร์ปซิคอร์ดลึกลับ',
+    bpm: 106,
+  },
+  bgm_chapter_15: {
+    id: 'bgm_chapter_15',
+    title: 'ดนตรีประจำบทที่ 15: โรงไฟฟ้าพายุอัสนีสุญญากาศ',
+    subtitle: 'ประจุไฟฟ้าแรงสูง ขดลวดเทสลา กังหันลมยักษ์กลางพายุ และซินธ์สายฟ้า',
+    bpm: 112,
+  },
+  bgm_chapter_16: {
+    id: 'bgm_chapter_16',
+    title: 'ดนตรีประจำบทที่ 16: โรงงานทดลองเพาะเชื้อดัดแปลงพันธุกรรม',
+    subtitle: 'ห้องแล็บชีวภาพเถื่อน เย็นยะเยือก เปียโนหม่น จังหวะชีพจร และซินธ์กลายพันธุ์',
+    bpm: 96,
+  },
+  bgm_chapter_17: {
+    id: 'bgm_chapter_17',
+    title: 'ดนตรีประจำบทที่ 17: สุสานแช่แข็งแห่งอาร์กเตติกส์',
+    subtitle: 'ธารน้ำแข็งโลงแก้วไครโอเจนิค กล่องดนตรีน้ำแข็ง และกลิ่นอายนอร์สใต้แสงออโรร่า',
+    bpm: 86,
+  },
+  bgm_chapter_18: {
+    id: 'bgm_chapter_18',
+    title: 'ดนตรีประจำบทที่ 18: ดินแดนผลึก 12 ธาตุอโคจร',
+    subtitle: 'แดนมหัศจรรย์ผลึกปริซึม 12 ธาตุ ระฆังแก้ว พิณ และซินธ์สีรุ้งลึกลับ',
+    bpm: 108,
+  },
+  bgm_chapter_19: {
+    id: 'bgm_chapter_19',
+    title: 'ดนตรีประจำบทที่ 19: ห้วงมิติแห่งความทรงจำ',
+    subtitle: 'ความว่างเปล่าเหนือกาลเวลา เปียโนเดี่ยว เครื่องสายหวนรำลึก และหมอกสีเงิน',
+    bpm: 80,
+  },
+  bgm_chapter_20: {
+    id: 'bgm_chapter_20',
+    title: 'ดนตรีประจำบทที่ 20: บัลลังก์ความว่างเปล่า (ศึกตัดสินสุดท้าย)',
+    subtitle: 'ออร์แกนโบสถ์มืด ออร์เคสตราอวกาศ และระฆังแห่งโชคชะตาหน้าบัลลังก์ต้องสาป',
+    bpm: 90,
+  },
   bgm_battle_ch1_forest: {
     id: 'bgm_battle_ch1_forest',
     title: 'พงไพรต้นกำเนิดวิญญาณ (บทที่ 1)',
@@ -283,19 +363,79 @@ export const BGM_TRACK_METADATA: Readonly<Record<BgmTrackId, BgmTrackMeta>> = {
   bgm_battle_ch10_nexus: {
     id: 'bgm_battle_ch10_nexus',
     title: 'ศึกแกนกลางสุญญากาศ (บทที่ 10)',
-    subtitle: 'เพลงต่อสู้มหาสงครามบทสุดท้ายหน้าบัลลังก์แห่ง Void',
+    subtitle: 'เพลงต่อสู้มหาสงครามหน้าบัลลังก์ใจกลาง Void (บทที่ 10)',
+    bpm: 156,
+  },
+  bgm_battle_ch11_rainforest: {
+    id: 'bgm_battle_ch11_rainforest',
+    title: 'ศึกป่าฝนหมอกสุญญากาศ (บทที่ 11)',
+    subtitle: 'กลองชนเผ่า ไวโอลินสับเร็ว และซินธ์หมอกสุญญากาศในป่าฝนฝันร้าย',
+    bpm: 144,
+  },
+  bgm_battle_ch12_sunken: {
+    id: 'bgm_battle_ch12_sunken',
+    title: 'ศึกนครต้องสาปใต้ห้วงสมุทร (บทที่ 12)',
+    subtitle: 'กลองบาดาลแรงดันน้ำลึก ฮาร์ปซิคอร์ด และเครื่องสายโถมกระหน่ำใต้สมุทร',
+    bpm: 140,
+  },
+  bgm_battle_ch13_magma: {
+    id: 'bgm_battle_ch13_magma',
+    title: 'ศึกดินแดนแม็กม่าปะทุนิรันดร์ (บทที่ 13)',
+    subtitle: 'ซิมโฟนิกร็อกภูเขาไฟ เสียงทั่งเหล็กหลอม และกลองศึกเดือดพล่าน',
+    bpm: 148,
+  },
+  bgm_battle_ch14_foundry: {
+    id: 'bgm_battle_ch14_foundry',
+    title: 'ศึกโรงงานอุตสาหกรรมใต้พิภพ (บทที่ 14)',
+    subtitle: 'อิเล็กโทร-สตีมพังก์ จังหวะจักรกลเหล็กกล้า และไวโอลินเฉียบคมกลางสายพาน',
+    bpm: 146,
+  },
+  bgm_battle_ch15_powerplant: {
+    id: 'bgm_battle_ch15_powerplant',
+    title: 'ศึกโรงไฟฟ้าพายุอัสนีสุญญากาศ (บทที่ 15)',
+    subtitle: 'อิเล็กโทรร็อกสายฟ้าแรงสูง กีตาร์ไฟฟ้า และจังหวะพายุอัสนีความเร็วสูง',
+    bpm: 154,
+  },
+  bgm_battle_ch16_biolab: {
+    id: 'bgm_battle_ch16_biolab',
+    title: 'ศึกห้องทดลองชีวภาพแห่งความมืดมิด (บทที่ 16)',
+    subtitle: 'ไซเบอร์-กอธิคห้องแล็บเถื่อน เบรกบีต ซินธ์กรด และไวโอลินฝูงแมลงอเวจี',
+    bpm: 150,
+  },
+  bgm_battle_ch17_arctic: {
+    id: 'bgm_battle_ch17_arctic',
+    title: 'ศึกสุสานแช่แข็งแห่งอาร์กเตติกส์ (บทที่ 17)',
+    subtitle: 'กลองศึกนอร์ส เครื่องสายพายุหิมะ และซินธ์ผลึกน้ำแข็งอันคมกริบ',
+    bpm: 150,
+  },
+  bgm_battle_ch18_crystal: {
+    id: 'bgm_battle_ch18_crystal',
+    title: 'ศึกดินแดนผลึก 12 ธาตุอโคจร (บทที่ 18)',
+    subtitle: 'บททดสอบฝูง Mini-Void 12 ธาตุ ซินธ์ผลึกปริซึม และจังหวะเร้าใจหลากสีสัน',
+    bpm: 152,
+  },
+  bgm_battle_ch19_memories: {
+    id: 'bgm_battle_ch19_memories',
+    title: 'ศึกห้วงมิติแห่งความทรงจำ (บทที่ 19)',
+    subtitle: 'ศึกย้อนรอยบอสความทรงจำ เปียโนบรรเลงรัวประสานเครื่องสายอลังการซาบซึ้ง',
+    bpm: 150,
+  },
+  bgm_battle_ch20_throne: {
+    id: 'bgm_battle_ch20_throne',
+    title: 'ศึกแนวป้องกันบัลลังก์ความว่างเปล่า (บทที่ 20)',
+    subtitle: 'เพลงกรีฑาทัพฝ่ากองทัพ Void สุดท้ายก่อนศึกตัดสิน 4 รุม 1',
     bpm: 156,
   },
   bgm_battle_boss: {
     id: 'bgm_battle_boss',
     title: 'ศึกตัดสินราชันอสูรบรรพกาล (Boss Battle)',
-    subtitle: 'เพลงประจำด่านมินิบอสและบอสใหญ่ประจำบท',
+    subtitle: 'เพลงประจำด่านมินิบอสและบอสใหญ่ประจำบท (บทที่ 1–20)',
     bpm: 160,
   },
   bgm_battle_final_boss: {
     id: 'bgm_battle_final_boss',
-    title: 'ศึกตัดสินราชาแห่งสุญญากาศ (บอสสุดท้าย 10-10)',
-    subtitle: 'เพลงต่อสู้มหากาพย์ประจำด่าน 10-10 บัลลังก์ใจกลางสุญญากาศ (Final Boss)',
+    title: 'ศึกตัดสินราชาแห่งสุญญากาศ (บอสสุดท้าย 10-10 & 20-10)',
+    subtitle: 'เพลงต่อสู้มหากาพย์ประจำด่าน 10-10 และศึกตัดสินสุดท้าย 20-10 บัลลังก์ความว่างเปล่า',
     bpm: 168,
   },
   bgm_battle_sandbox: {
@@ -485,6 +625,106 @@ const BGM_SYNTH_PATTERNS: Record<BgmTrackId, SynthStepPattern> = {
     bassWave: 'sawtooth',
     percussionEverySteps: 2,
   },
+  // Ch.11 — ป่าฝนหมอกสุญญากาศ (D Dorian Dark Mist)
+  bgm_chapter_11: {
+    lead: [62, null, 65, 69, 71, null, 69, 65, 64, null, 62, 65, 60, null, 62, null],
+    arp: [50, 53, 57, 62, 48, 52, 55, 60, 46, 50, 53, 58, 45, 48, 52, 57],
+    bass: [38, null, null, 38, 36, null, null, 36, 34, null, null, 34, 33, null, 38, null],
+    leadWave: 'triangle',
+    arpWave: 'sine',
+    bassWave: 'triangle',
+    percussionEverySteps: 4,
+  },
+  // Ch.12 — นครต้องสาปใต้ห้วงสมุทร (C Minor Abyssal)
+  bgm_chapter_12: {
+    lead: [60, null, 63, 67, 68, null, 67, 62, 60, null, 58, 62, 55, null, 60, null],
+    arp: [48, 51, 55, 60, 44, 48, 51, 56, 46, 50, 53, 58, 43, 47, 50, 55],
+    bass: [36, null, null, null, 32, null, null, null, 34, null, null, null, 31, null, 36, null],
+    leadWave: 'sine',
+    arpWave: 'sine',
+    bassWave: 'triangle',
+    percussionEverySteps: 8,
+  },
+  // Ch.13 — ดินแดนแม็กม่าปะทุนิรันดร์ (E Phrygian Molten)
+  bgm_chapter_13: {
+    lead: [64, null, 65, 68, 71, null, 68, 65, 64, null, 62, 64, 65, null, 64, null],
+    arp: [52, 56, 59, 64, 53, 56, 60, 65, 50, 53, 57, 62, 52, 56, 59, 64],
+    bass: [40, null, 40, null, 41, null, 41, null, 38, null, 38, null, 40, null, 40, null],
+    leadWave: 'sawtooth',
+    arpWave: 'triangle',
+    bassWave: 'sawtooth',
+    percussionEverySteps: 4,
+  },
+  // Ch.14 — โรงงานอุตสาหกรรมประหลาดใต้พิภพ (A Minor Clockwork)
+  bgm_chapter_14: {
+    lead: [69, 72, null, 76, 75, 72, 71, 69, 68, null, 71, 74, 72, 71, 69, null],
+    arp: [57, 60, 64, 60, 56, 59, 62, 59, 53, 57, 60, 57, 52, 56, 59, 56],
+    bass: [45, null, 52, null, 44, null, 50, null, 41, null, 48, null, 40, null, 47, null],
+    leadWave: 'square',
+    arpWave: 'triangle',
+    bassWave: 'triangle',
+    percussionEverySteps: 2,
+  },
+  // Ch.15 — โรงไฟฟ้าพายุอัสนีสุญญากาศ (G Minor High-Voltage)
+  bgm_chapter_15: {
+    lead: [67, null, 70, 74, 77, null, 74, 70, 72, null, 75, 74, 70, null, 67, null],
+    arp: [55, 58, 62, 67, 53, 57, 60, 65, 51, 55, 58, 63, 50, 54, 57, 62],
+    bass: [43, null, 43, 55, 41, null, 41, 53, 39, null, 39, 51, 38, null, 50, null],
+    leadWave: 'sawtooth',
+    arpWave: 'square',
+    bassWave: 'triangle',
+    percussionEverySteps: 2,
+  },
+  // Ch.16 — โรงงานทดลองเพาะเชื้อดัดแปลงพันธุกรรม (F# Minor Bio-Lab)
+  bgm_chapter_16: {
+    lead: [66, null, 67, 70, 73, null, 70, 67, 66, null, 64, 66, 61, null, 66, null],
+    arp: [54, 57, 61, 66, 52, 55, 59, 64, 50, 54, 57, 62, 49, 53, 56, 61],
+    bass: [42, null, null, 42, 40, null, null, 40, 38, null, null, 38, 37, null, 42, null],
+    leadWave: 'sine',
+    arpWave: 'triangle',
+    bassWave: 'sine',
+    percussionEverySteps: 4,
+  },
+  // Ch.17 — สุสานแช่แข็งแห่งอาร์กเตติกส์ (C# Minor Arctic)
+  bgm_chapter_17: {
+    lead: [73, null, 76, 80, 78, null, 76, 75, 73, null, 71, 75, 73, null, 68, null],
+    arp: [61, 64, 68, 73, 59, 63, 66, 71, 57, 61, 64, 69, 56, 60, 63, 68],
+    bass: [37, null, null, null, 35, null, null, null, 33, null, null, null, 32, null, 37, null],
+    leadWave: 'sine',
+    arpWave: 'sine',
+    bassWave: 'triangle',
+    percussionEverySteps: 8,
+  },
+  // Ch.18 — ดินแดนผลึก 12 ธาตุอโคจร (B Lydian Crystalline)
+  bgm_chapter_18: {
+    lead: [71, 75, 78, null, 82, 78, 75, 73, 71, 75, 77, null, 80, 78, 75, null],
+    arp: [59, 63, 66, 71, 58, 61, 65, 70, 56, 59, 63, 68, 54, 58, 61, 66],
+    bass: [47, null, 54, null, 46, null, 53, null, 44, null, 51, null, 42, null, 49, null],
+    leadWave: 'triangle',
+    arpWave: 'sine',
+    bassWave: 'triangle',
+    percussionEverySteps: 4,
+  },
+  // Ch.19 — ห้วงมิติแห่งความทรงจำ (Eb Major / C Minor Nostalgic)
+  bgm_chapter_19: {
+    lead: [75, null, 74, 72, 70, null, 67, null, 68, null, 70, 72, 74, null, 72, null],
+    arp: [51, 55, 58, 63, 48, 51, 55, 60, 44, 48, 51, 56, 46, 50, 53, 58],
+    bass: [39, null, null, null, 36, null, null, null, 32, null, null, null, 34, null, null, null],
+    leadWave: 'sine',
+    arpWave: 'sine',
+    bassWave: 'triangle',
+    percussionEverySteps: 8,
+  },
+  // Ch.20 — บัลลังก์ความว่างเปล่า (D Harmonic Minor Apocalyptic)
+  bgm_chapter_20: {
+    lead: [62, null, 65, 69, 70, null, 69, 65, 64, null, 61, 64, 62, null, 69, 74],
+    arp: [50, 53, 57, 62, 46, 50, 53, 58, 45, 49, 52, 57, 50, 53, 57, 62],
+    bass: [38, null, 38, null, 34, null, 34, null, 33, null, 33, null, 38, null, 45, null],
+    leadWave: 'sawtooth',
+    arpWave: 'triangle',
+    bassWave: 'sawtooth',
+    percussionEverySteps: 4,
+  },
   // A Dorian — ป่าฝนชนเผ่า สดใส ตื่นเต้น
   bgm_battle_ch1_forest: {
     lead: [69, null, 72, 74, 76, null, 74, 72, 71, null, 67, 71, 69, null, 64, 67],
@@ -580,6 +820,106 @@ const BGM_SYNTH_PATTERNS: Record<BgmTrackId, SynthStepPattern> = {
     lead: [76, 76, 79, 76, 75, null, 71, 75, 72, 71, 69, 67, 71, null, 75, 79],
     arp: [52, 55, 59, 64, 51, 54, 59, 63, 48, 52, 55, 60, 47, 51, 54, 59],
     bass: [40, 40, 52, 40, 39, 39, 51, 39, 36, 36, 48, 36, 35, 35, 47, 40],
+    leadWave: 'sawtooth',
+    arpWave: 'square',
+    bassWave: 'sawtooth',
+    percussionEverySteps: 1,
+  },
+  // Ch.11 Battle — ป่าฝนหมอกสุญญากาศ (D Minor Tribal Void)
+  bgm_battle_ch11_rainforest: {
+    lead: [69, null, 72, 74, 77, 74, 72, 69, 67, 69, 70, null, 74, 72, 69, null],
+    arp: [50, 53, 57, 62, 48, 52, 55, 60, 46, 50, 53, 58, 45, 49, 52, 57],
+    bass: [38, 38, null, 38, 36, 36, null, 36, 34, 34, null, 34, 33, null, 38, null],
+    leadWave: 'triangle',
+    arpWave: 'triangle',
+    bassWave: 'sawtooth',
+    percussionEverySteps: 2,
+  },
+  // Ch.12 Battle — นครต้องสาปใต้ห้วงสมุทร (C Minor Deep Pressure)
+  bgm_battle_ch12_sunken: {
+    lead: [72, null, 75, 79, 80, 79, 75, 74, 72, null, 70, 74, 75, 74, 72, null],
+    arp: [48, 51, 55, 60, 44, 48, 51, 56, 46, 50, 53, 58, 43, 47, 50, 55],
+    bass: [36, null, 48, 36, 32, null, 44, 32, 34, null, 46, 34, 31, null, 43, 36],
+    leadWave: 'sine',
+    arpWave: 'triangle',
+    bassWave: 'triangle',
+    percussionEverySteps: 2,
+  },
+  // Ch.13 Battle — ดินแดนแม็กม่าปะทุนิรันดร์ (E Phrygian Dominant Volcanic)
+  bgm_battle_ch13_magma: {
+    lead: [64, 65, 68, 71, 76, 71, 68, 65, 64, 65, 68, null, 71, 68, 65, 64],
+    arp: [52, 56, 59, 64, 53, 57, 60, 65, 50, 53, 57, 62, 52, 56, 59, 64],
+    bass: [40, 40, 52, 40, 41, 41, 53, 41, 38, 38, 50, 38, 40, 40, 44, 40],
+    leadWave: 'sawtooth',
+    arpWave: 'square',
+    bassWave: 'sawtooth',
+    percussionEverySteps: 1,
+  },
+  // Ch.14 Battle — โรงงานอุตสาหกรรมใต้พิภพ (A Minor Industrial Steampunk)
+  bgm_battle_ch14_foundry: {
+    lead: [69, 72, 76, 75, 76, 79, 76, 72, 71, 74, 77, 74, 72, 71, 69, null],
+    arp: [57, 60, 64, 69, 56, 59, 62, 68, 53, 57, 60, 65, 52, 56, 59, 64],
+    bass: [45, 45, 57, 45, 44, 44, 56, 44, 41, 41, 53, 41, 40, 40, 52, 45],
+    leadWave: 'square',
+    arpWave: 'triangle',
+    bassWave: 'sawtooth',
+    percussionEverySteps: 2,
+  },
+  // Ch.15 Battle — โรงไฟฟ้าพายุอัสนีสุญญากาศ (G Minor High-Voltage Rock)
+  bgm_battle_ch15_powerplant: {
+    lead: [79, 79, 82, 79, 77, 74, 77, 79, 75, 74, 72, 70, 74, null, 77, 79],
+    arp: [55, 58, 62, 67, 53, 57, 60, 65, 51, 55, 58, 63, 50, 54, 57, 62],
+    bass: [43, 43, 55, 43, 41, 41, 53, 41, 39, 39, 51, 39, 38, 38, 50, 43],
+    leadWave: 'sawtooth',
+    arpWave: 'square',
+    bassWave: 'sawtooth',
+    percussionEverySteps: 1,
+  },
+  // Ch.16 Battle — ห้องทดลองชีวภาพแห่งความมืดมิด (F# Minor Cyber-Gothic)
+  bgm_battle_ch16_biolab: {
+    lead: [78, 79, 82, 78, 76, 74, 73, 71, 73, 74, 78, 76, 73, 71, 70, 73],
+    arp: [54, 57, 61, 66, 52, 55, 59, 64, 50, 54, 57, 62, 49, 53, 56, 61],
+    bass: [42, 42, null, 42, 40, 40, null, 40, 38, 38, null, 38, 37, 37, 42, null],
+    leadWave: 'square',
+    arpWave: 'sawtooth',
+    bassWave: 'sawtooth',
+    percussionEverySteps: 1,
+  },
+  // Ch.17 Battle — สุสานแช่แข็งแห่งอาร์กเตติกส์ (C# Minor Nordic Blizzard)
+  bgm_battle_ch17_arctic: {
+    lead: [73, 76, 80, null, 85, 83, 80, 76, 78, 80, 81, 80, 76, 75, 73, null],
+    arp: [61, 64, 68, 73, 59, 63, 66, 71, 57, 61, 64, 69, 56, 60, 63, 68],
+    bass: [37, 37, 49, 37, 35, 35, 47, 35, 33, 33, 45, 33, 32, 32, 44, 37],
+    leadWave: 'sawtooth',
+    arpWave: 'sine',
+    bassWave: 'triangle',
+    percussionEverySteps: 1,
+  },
+  // Ch.18 Battle — ดินแดนผลึก 12 ธาตุอโคจร (B Minor / Lydian Gauntlet)
+  bgm_battle_ch18_crystal: {
+    lead: [71, 74, 78, 81, 83, 81, 78, 74, 76, 78, 81, 83, 86, 83, 81, 78],
+    arp: [59, 62, 66, 71, 57, 61, 64, 69, 55, 59, 62, 67, 54, 58, 61, 66],
+    bass: [47, null, 54, 47, 45, null, 52, 45, 43, null, 50, 43, 42, null, 49, 47],
+    leadWave: 'triangle',
+    arpWave: 'sine',
+    bassWave: 'triangle',
+    percussionEverySteps: 2,
+  },
+  // Ch.19 Battle — ห้วงมิติแห่งความทรงจำ (C Minor Heroic Nostalgia)
+  bgm_battle_ch19_memories: {
+    lead: [72, 74, 75, 79, 84, 82, 79, 75, 74, 75, 79, 82, 80, 79, 75, 74],
+    arp: [48, 55, 60, 63, 46, 53, 58, 62, 44, 51, 56, 60, 43, 50, 55, 59],
+    bass: [36, null, 48, 36, 34, null, 46, 34, 32, null, 44, 32, 31, null, 43, 35],
+    leadWave: 'triangle',
+    arpWave: 'triangle',
+    bassWave: 'triangle',
+    percussionEverySteps: 2,
+  },
+  // Ch.20 Battle — แนวป้องกันบัลลังก์ความว่างเปล่า (D Harmonic Minor Final March)
+  bgm_battle_ch20_throne: {
+    lead: [74, 74, 77, 81, 82, 81, 77, 76, 74, 77, 81, 85, 86, 81, 77, 76],
+    arp: [50, 53, 57, 62, 46, 50, 53, 58, 45, 49, 52, 57, 50, 53, 57, 62],
+    bass: [38, 38, 50, 38, 34, 34, 46, 34, 33, 33, 45, 33, 38, 38, 50, 45],
     leadWave: 'sawtooth',
     arpWave: 'square',
     bassWave: 'sawtooth',
@@ -703,10 +1043,10 @@ export function getWandBgmTrackId(wandId?: string | null): BgmTrackId | null {
 }
 
 /**
- * แปลงหมายเลขบท (1–10) เป็นรหัสแทร็กดนตรีประจำบท
+ * แปลงหมายเลขบท (1–20) เป็นรหัสแทร็กดนตรีประจำบท
  */
 export function getChapterThemeTrackId(chapter: number): BgmTrackId {
-  const clamped = Math.max(1, Math.min(10, Math.floor(chapter || 1)));
+  const clamped = Math.max(1, Math.min(20, Math.floor(chapter || 1)));
   return `bgm_chapter_${clamped}` as BgmTrackId;
 }
 
@@ -737,10 +1077,20 @@ const CHAPTER_BATTLE_TRACKS: readonly BgmTrackId[] = [
   'bgm_battle_ch8_frost',
   'bgm_battle_ch9_void',
   'bgm_battle_ch10_nexus',
+  'bgm_battle_ch11_rainforest',
+  'bgm_battle_ch12_sunken',
+  'bgm_battle_ch13_magma',
+  'bgm_battle_ch14_foundry',
+  'bgm_battle_ch15_powerplant',
+  'bgm_battle_ch16_biolab',
+  'bgm_battle_ch17_arctic',
+  'bgm_battle_ch18_crystal',
+  'bgm_battle_ch19_memories',
+  'bgm_battle_ch20_throne',
 ];
 
 /**
- * แปลงหมายเลขบท (1–10) เป็นรหัสแทร็กดนตรีฉากต่อสู้ประจำบทนั้น
+ * แปลงหมายเลขบท (1–20) เป็นรหัสแทร็กดนตรีฉากต่อสู้ประจำบทนั้น
  */
 export function getChapterBattleTrackId(chapter: number): BgmTrackId {
   const idx = Math.max(0, Math.min(CHAPTER_BATTLE_TRACKS.length - 1, Math.floor(chapter || 1) - 1));
@@ -759,21 +1109,27 @@ export function resolveStageBgmTrack(context: StageBgmContext = {}): BgmTrackId 
   }
   const stageId = context.stageId || '';
   const normalizedStageId = stageId.toLowerCase();
-  const isFinalBoss10_10 =
+  const isFinalBossStage =
     normalizedStageId === 'stage_10_10' ||
     normalizedStageId === 'ch10-10' ||
     normalizedStageId === '10-10' ||
-    (context.chapter === 10 &&
+    normalizedStageId === 'stage_20_10' ||
+    normalizedStageId === 'ch20-10' ||
+    normalizedStageId === '20-10' ||
+    ((context.chapter === 10 || context.chapter === 20) &&
       (normalizedStageId.endsWith('_10') || normalizedStageId.endsWith('-10')));
-  if (isFinalBoss10_10) {
+  if (isFinalBossStage) {
     return 'bgm_battle_final_boss';
   }
+  // บทที่ 18 (12 ธาตุอโคจร ไม่มีบอส) และบทที่ 19 (ห้วงมิติแห่งความทรงจำ) ใช้เพลงประจำบทเฉพาะเว้นแต่ระบุ isBoss
+  const isSpecialGauntletChapter = context.chapter === 18 || context.chapter === 19;
   const isBossStage =
     Boolean(context.isBoss) ||
-    stageId.endsWith('_5') ||
-    stageId.endsWith('_10') ||
-    stageId.endsWith('-5') ||
-    stageId.endsWith('-10');
+    (!isSpecialGauntletChapter &&
+      (stageId.endsWith('_5') ||
+        stageId.endsWith('_10') ||
+        stageId.endsWith('-5') ||
+        stageId.endsWith('-10')));
   if (isBossStage) {
     return 'bgm_battle_boss';
   }
@@ -869,12 +1225,12 @@ export interface AudioSlotInfo {
 }
 
 export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
-  // BGM: ดนตรีประจำบท (10 บท — เล่นอัตโนมัติตามบทล่าสุดของผู้เล่น)
+  // BGM: ดนตรีประจำบท (20 บท — เล่นอัตโนมัติตามบทล่าสุดของผู้เล่น)
   {
     id: 'bgm_chapter_1',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 1: ป่าฝนต้นกำเนิดวิญญาณ',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 1 (The Primordial Rainforest)',
     keywords: ['bgm_chapter_1', 'chapter_1', 'ch1_theme', 'rainforest_theme'],
@@ -883,7 +1239,7 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     id: 'bgm_chapter_2',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 2: ห้วงสมุทรครามไร้ก้นบึ้ง',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 2 (The Abyssal Ocean)',
     keywords: ['bgm_chapter_2', 'chapter_2', 'ch2_theme', 'ocean_theme'],
@@ -892,7 +1248,7 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     id: 'bgm_chapter_3',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 3: หุบเขาภูเขาไฟอัคนีพิโรธ',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 3 (The Emberforge Caldera)',
     keywords: ['bgm_chapter_3', 'chapter_3', 'ch3_theme', 'volcano_theme', 'caldera'],
@@ -901,7 +1257,7 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     id: 'bgm_chapter_4',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 4: ขุมนรกใต้พิภพทาร์ทารัส',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 4 (Abyss of Tartarus)',
     keywords: ['bgm_chapter_4', 'chapter_4', 'ch4', 'tartarus', 'underworld'],
@@ -910,7 +1266,7 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     id: 'bgm_chapter_5',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 5: เหมืองคริสตัลแดงบรรพกาล',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 5 (Crimson Crystal Mines)',
     keywords: ['bgm_chapter_5', 'chapter_5', 'ch5', 'crimson', 'mines', 'quarry'],
@@ -919,7 +1275,7 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     id: 'bgm_chapter_6',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 6: ทะเลทรายสุริยคราสทมิฬ',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 6 (Sunscorched Void Dunes)',
     keywords: ['bgm_chapter_6', 'chapter_6', 'ch6', 'desert', 'dunes', 'pyramid'],
@@ -928,7 +1284,7 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     id: 'bgm_chapter_7',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 7: ดินแดนลอยฟ้าพายุอัสนี Void',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 7 (Floating Storm Citadel)',
     keywords: ['bgm_chapter_7', 'chapter_7', 'ch7', 'floating', 'citadel', 'storm', 'sky'],
@@ -937,7 +1293,7 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     id: 'bgm_chapter_8',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 8: นครเยือกแข็งแห่งความว่างเปล่า',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 8 (Frostbound Void City)',
     keywords: ['bgm_chapter_8', 'chapter_8', 'ch8', 'frost', 'frostbound', 'snow', 'winter'],
@@ -946,7 +1302,7 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     id: 'bgm_chapter_9',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 9: ระเบียงกระจกเงาแห่งสุญญากาศ',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 9 (Shattered Void Corridor)',
     keywords: ['bgm_chapter_9', 'chapter_9', 'ch9', 'mirror', 'corridor', 'shattered'],
@@ -955,10 +1311,100 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     id: 'bgm_chapter_10',
     kind: 'bgm',
     group: 'bgm_chapters',
-    groupLabel: 'ดนตรีประจำบท (บทที่ 1–10)',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
     title: 'Chapter 10: บัลลังก์ใจกลางสุญญากาศ',
     description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 10 (The Hollow Nexus)',
     keywords: ['bgm_chapter_10', 'chapter_10', 'ch10', 'hollow', 'nexus', 'void_king'],
+  },
+  {
+    id: 'bgm_chapter_11',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 11: ป่าฝนหมอกสุญญากาศ',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 11 (The Void-Misted Rainforest)',
+    keywords: ['bgm_chapter_11', 'chapter_11', 'ch11', 'void_rainforest', 'misted_rainforest'],
+  },
+  {
+    id: 'bgm_chapter_12',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 12: นครต้องสาปใต้ห้วงสมุทร',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 12 (The Sunken Cursed Abyssal City)',
+    keywords: ['bgm_chapter_12', 'chapter_12', 'ch12', 'sunken_city', 'atlantis', 'abyssal_city'],
+  },
+  {
+    id: 'bgm_chapter_13',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 13: ดินแดนแม็กม่าปะทุนิรันดร์',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 13 (The Eternal Erupting Magma Caldera)',
+    keywords: ['bgm_chapter_13', 'chapter_13', 'ch13', 'magma_caldera', 'eternal_magma'],
+  },
+  {
+    id: 'bgm_chapter_14',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 14: โรงงานอุตสาหกรรมประหลาดใต้พิภพ',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 14 (The Subterranean Arcane Foundry)',
+    keywords: ['bgm_chapter_14', 'chapter_14', 'ch14', 'foundry', 'factory', 'steampunk'],
+  },
+  {
+    id: 'bgm_chapter_15',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 15: โรงไฟฟ้าพายุอัสนีสุญญากาศ',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 15 (The Void-Storm Power Plant)',
+    keywords: ['bgm_chapter_15', 'chapter_15', 'ch15', 'powerplant', 'tesla', 'turbine'],
+  },
+  {
+    id: 'bgm_chapter_16',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 16: โรงงานทดลองเพาะเชื้อดัดแปลงพันธุกรรม',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 16 (The Abyssal Bio-Genetics Laboratory)',
+    keywords: ['bgm_chapter_16', 'chapter_16', 'ch16', 'biolab', 'genetics', 'laboratory'],
+  },
+  {
+    id: 'bgm_chapter_17',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 17: สุสานแช่แข็งแห่งอาร์กเตติกส์',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 17 (The Cryogenic Arctic Necropolis)',
+    keywords: ['bgm_chapter_17', 'chapter_17', 'ch17', 'arctic', 'cryogenic', 'necropolis'],
+  },
+  {
+    id: 'bgm_chapter_18',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 18: ดินแดนผลึก 12 ธาตุอโคจร',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 18 (The 12-Elemental Cursed Crystal Convergence)',
+    keywords: ['bgm_chapter_18', 'chapter_18', 'ch18', '12elements', 'crystal_convergence'],
+  },
+  {
+    id: 'bgm_chapter_19',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 19: ห้วงมิติแห่งความทรงจำ',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 19 (The Ethereal Rift of Memories)',
+    keywords: ['bgm_chapter_19', 'chapter_19', 'ch19', 'memory_rift', 'memories'],
+  },
+  {
+    id: 'bgm_chapter_20',
+    kind: 'bgm',
+    group: 'bgm_chapters',
+    groupLabel: 'ดนตรีประจำบท (บทที่ 1–20)',
+    title: 'Chapter 20: บัลลังก์ความว่างเปล่า (ศึกตัดสินสุดท้าย)',
+    description: 'ดนตรีพื้นหลังเมื่ออยู่ในบทที่ 20 (The Throne of Emptiness: Final Reckoning)',
+    keywords: ['bgm_chapter_20', 'chapter_20', 'ch20', 'throne_of_emptiness', 'final_reckoning'],
   },
 
   // BGM: ฉากหลัก & ฉากต่อสู้ (13)
@@ -1062,12 +1508,102 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     keywords: ['bgm_battle_ch10', 'battle_ch10', 'ch10_battle', 'nexus_battle', 'hollow_battle'],
   },
   {
+    id: 'bgm_battle_ch11_rainforest',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 11 Void-Misted Rainforest',
+    description: 'เพลงต่อสู้ด่านป่าฝนหมอกสุญญากาศ (Chapter 11)',
+    keywords: ['bgm_battle_ch11', 'battle_ch11', 'ch11_battle', 'rainforest_battle', 'misted_battle'],
+  },
+  {
+    id: 'bgm_battle_ch12_sunken',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 12 Sunken Abyssal City',
+    description: 'เพลงต่อสู้ด่านนครต้องสาปใต้ห้วงสมุทร (Chapter 12)',
+    keywords: ['bgm_battle_ch12', 'battle_ch12', 'ch12_battle', 'sunken_battle', 'abyssal_battle'],
+  },
+  {
+    id: 'bgm_battle_ch13_magma',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 13 Eternal Magma Caldera',
+    description: 'เพลงต่อสู้ด่านดินแดนแม็กม่าปะทุนิรันดร์ (Chapter 13)',
+    keywords: ['bgm_battle_ch13', 'battle_ch13', 'ch13_battle', 'magma_battle', 'caldera_battle'],
+  },
+  {
+    id: 'bgm_battle_ch14_foundry',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 14 Subterranean Foundry',
+    description: 'เพลงต่อสู้ด่านโรงงานอุตสาหกรรมใต้พิภพ (Chapter 14)',
+    keywords: ['bgm_battle_ch14', 'battle_ch14', 'ch14_battle', 'foundry_battle', 'factory_battle'],
+  },
+  {
+    id: 'bgm_battle_ch15_powerplant',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 15 Void-Storm Power Plant',
+    description: 'เพลงต่อสู้ด่านโรงไฟฟ้าพายุอัสนีสุญญากาศ (Chapter 15)',
+    keywords: ['bgm_battle_ch15', 'battle_ch15', 'ch15_battle', 'powerplant_battle', 'tesla_battle'],
+  },
+  {
+    id: 'bgm_battle_ch16_biolab',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 16 Abyssal Bio-Lab',
+    description: 'เพลงต่อสู้ด่านโรงงานทดลองเพาะเชื้อดัดแปลงพันธุกรรม (Chapter 16)',
+    keywords: ['bgm_battle_ch16', 'battle_ch16', 'ch16_battle', 'biolab_battle', 'genetics_battle'],
+  },
+  {
+    id: 'bgm_battle_ch17_arctic',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 17 Cryogenic Arctic Necropolis',
+    description: 'เพลงต่อสู้ด่านสุสานแช่แข็งแห่งอาร์กเตติกส์ (Chapter 17)',
+    keywords: ['bgm_battle_ch17', 'battle_ch17', 'ch17_battle', 'arctic_battle', 'cryo_battle'],
+  },
+  {
+    id: 'bgm_battle_ch18_crystal',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 18 12-Elemental Crystal Realm',
+    description: 'เพลงต่อสู้ด่านดินแดนผลึก 12 ธาตุอโคจร (Chapter 18)',
+    keywords: ['bgm_battle_ch18', 'battle_ch18', 'ch18_battle', 'crystal_battle', '12elements_battle'],
+  },
+  {
+    id: 'bgm_battle_ch19_memories',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 19 Ethereal Rift of Memories',
+    description: 'เพลงต่อสู้ด่านห้วงมิติแห่งความทรงจำ (Chapter 19)',
+    keywords: ['bgm_battle_ch19', 'battle_ch19', 'ch19_battle', 'memories_battle', 'memory_rift_battle'],
+  },
+  {
+    id: 'bgm_battle_ch20_throne',
+    kind: 'bgm',
+    group: 'bgm_stages',
+    groupLabel: 'เพลงประกอบฉาก (BGM)',
+    title: 'Battle: Chapter 20 Throne of Emptiness',
+    description: 'เพลงต่อสู้ด่านแนวป้องกันบัลลังก์ความว่างเปล่า (Chapter 20)',
+    keywords: ['bgm_battle_ch20', 'battle_ch20', 'ch20_battle', 'throne_battle', 'emptiness_battle'],
+  },
+  {
     id: 'bgm_battle_boss',
     kind: 'bgm',
     group: 'bgm_stages',
     groupLabel: 'เพลงประกอบฉาก (BGM)',
     title: 'Battle: Guardian Boss',
-    description: 'เพลงต่อสู้ศึกบอสประจำบทและด่านท้าทายระดับสูง',
+    description: 'เพลงต่อสู้ศึกบอสประจำบท (บทที่ 1–20) และด่านท้าทายระดับสูง',
     keywords: ['boss', 'guardian', 'elite'],
   },
   {
@@ -1075,9 +1611,9 @@ export const ALL_AUDIO_SLOTS: AudioSlotInfo[] = [
     kind: 'bgm',
     group: 'bgm_stages',
     groupLabel: 'เพลงประกอบฉาก (BGM)',
-    title: 'Battle: Final Boss (Stage 10-10)',
-    description: 'เพลงต่อสู้ศึกบอสสุดท้าย ด่าน 10-10 บัลลังก์ใจกลางสุญญากาศ (ราชา Void)',
-    keywords: ['bgm_battle_final_boss', 'final_boss', 'stage_10_10', '10_10', 'void_king', 'sovereign', 'final'],
+    title: 'Battle: Final Boss (Stage 10-10 & 20-10)',
+    description: 'เพลงต่อสู้ศึกบอสสุดท้าย ด่าน 10-10 และ 20-10 บัลลังก์ความว่างเปล่า (ราชา Void)',
+    keywords: ['bgm_battle_final_boss', 'final_boss', 'stage_10_10', '10_10', 'stage_20_10', '20_10', 'void_king', 'sovereign', 'final'],
   },
   {
     id: 'bgm_battle_sandbox',

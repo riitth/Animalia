@@ -160,7 +160,7 @@ export function renderAudioSettingsModalHtml(): string {
               step="1"
               value="${bgmPct}"
             />
-            <div class="slider-hint">ควบคุมความดังของดนตรีหน้าเมนูหลัก เพลงประจำบทที่ 1–3 และเพลงบอส</div>
+            <div class="slider-hint">ควบคุมความดังของดนตรีหน้าเมนูหลัก เพลงประจำบทที่ 1–20 และเพลงบอส</div>
           </div>
 
           <!-- SFX Volume Slider -->

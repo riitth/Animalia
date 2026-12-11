@@ -33,6 +33,16 @@ const EXHAUSTIVE_TRACK_CHECK: Record<BgmTrackId | SfxId, true> = {
   bgm_chapter_8: true,
   bgm_chapter_9: true,
   bgm_chapter_10: true,
+  bgm_chapter_11: true,
+  bgm_chapter_12: true,
+  bgm_chapter_13: true,
+  bgm_chapter_14: true,
+  bgm_chapter_15: true,
+  bgm_chapter_16: true,
+  bgm_chapter_17: true,
+  bgm_chapter_18: true,
+  bgm_chapter_19: true,
+  bgm_chapter_20: true,
   bgm_battle_ch1_forest: true,
   bgm_battle_ch2_ocean: true,
   bgm_battle_ch3_volcano: true,
@@ -43,6 +53,16 @@ const EXHAUSTIVE_TRACK_CHECK: Record<BgmTrackId | SfxId, true> = {
   bgm_battle_ch8_frost: true,
   bgm_battle_ch9_void: true,
   bgm_battle_ch10_nexus: true,
+  bgm_battle_ch11_rainforest: true,
+  bgm_battle_ch12_sunken: true,
+  bgm_battle_ch13_magma: true,
+  bgm_battle_ch14_foundry: true,
+  bgm_battle_ch15_powerplant: true,
+  bgm_battle_ch16_biolab: true,
+  bgm_battle_ch17_arctic: true,
+  bgm_battle_ch18_crystal: true,
+  bgm_battle_ch19_memories: true,
+  bgm_battle_ch20_throne: true,
   bgm_battle_boss: true,
   bgm_battle_final_boss: true,
   bgm_battle_sandbox: true,
@@ -116,7 +136,7 @@ const EXHAUSTIVE_TRACK_CHECK: Record<BgmTrackId | SfxId, true> = {
 
 async function runAudioSystemTests(): Promise<void> {
   const allExpectedIds = Object.keys(EXHAUSTIVE_TRACK_CHECK) as Array<BgmTrackId | SfxId>;
-  assert.equal(allExpectedIds.length, 90, 'Expected 31 BGM + 59 SFX = 90 total audio track IDs');
+  assert.equal(allExpectedIds.length, 110, 'Expected 51 BGM + 59 SFX = 110 total audio track IDs');
   assert.equal(ALL_AUDIO_SLOTS.length, allExpectedIds.length, 'ALL_AUDIO_SLOTS must match all expected audio tracks');
 
   const seen = new Set<string>();
@@ -156,6 +176,17 @@ async function runAudioSystemTests(): Promise<void> {
   assert.equal(resolveStageBgmTrack({ chapter: 9, stageId: 'stage_9_1' }), 'bgm_battle_ch9_void');
   assert.equal(resolveStageBgmTrack({ chapter: 10, stageId: 'stage_10_1' }), 'bgm_battle_ch10_nexus');
   assert.equal(resolveStageBgmTrack({ chapter: 10, stageId: 'stage_10_10', isBoss: true }), 'bgm_battle_final_boss');
+  assert.equal(resolveStageBgmTrack({ chapter: 11, stageId: 'stage_11_1' }), 'bgm_battle_ch11_rainforest');
+  assert.equal(resolveStageBgmTrack({ chapter: 12, stageId: 'stage_12_1' }), 'bgm_battle_ch12_sunken');
+  assert.equal(resolveStageBgmTrack({ chapter: 13, stageId: 'stage_13_1' }), 'bgm_battle_ch13_magma');
+  assert.equal(resolveStageBgmTrack({ chapter: 14, stageId: 'stage_14_1' }), 'bgm_battle_ch14_foundry');
+  assert.equal(resolveStageBgmTrack({ chapter: 15, stageId: 'stage_15_1' }), 'bgm_battle_ch15_powerplant');
+  assert.equal(resolveStageBgmTrack({ chapter: 16, stageId: 'stage_16_1' }), 'bgm_battle_ch16_biolab');
+  assert.equal(resolveStageBgmTrack({ chapter: 17, stageId: 'stage_17_1' }), 'bgm_battle_ch17_arctic');
+  assert.equal(resolveStageBgmTrack({ chapter: 18, stageId: 'stage_18_5' }), 'bgm_battle_ch18_crystal');
+  assert.equal(resolveStageBgmTrack({ chapter: 19, stageId: 'stage_19_10' }), 'bgm_battle_ch19_memories');
+  assert.equal(resolveStageBgmTrack({ chapter: 20, stageId: 'stage_20_1' }), 'bgm_battle_ch20_throne');
+  assert.equal(resolveStageBgmTrack({ chapter: 20, stageId: 'stage_20_10', isBoss: true }), 'bgm_battle_final_boss');
 
   // Element & neutral branch SFX resolver checks (11 elements + 4 branches)
   assert.equal(resolveElementSkillSfx('fire'), 'sfx_skill_fire');
