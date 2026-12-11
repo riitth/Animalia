@@ -254,7 +254,7 @@ export interface TurnEvent {
   skillId?: string;
   skillElement?: string;
   skillTier?: string;
-  targetScope?: 'single_enemy' | 'front_enemies' | 'all_enemies' | 'all_allies' | 'self';
+  targetScope?: 'single_enemy' | 'front_enemies' | 'front_mid_enemies' | 'all_enemies' | 'all_allies' | 'self';
   targetHits?: Array<{
     targetName: string;
     damage: number;

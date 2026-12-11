@@ -322,6 +322,98 @@ export type SpecialImpactStyle =
   | 'stymphalian_bronze_rain'
   | 'kamaitachi_soul_scythes'
   | 'khalkotauroi_flame_combo'
+  | 'lion_king_rally_aura'
+  | 'lion_king_rally_roar'
+  | 'fox_nine_illusion_dance'
+  | 'fox_nine_illusion_fireballs'
+  | 'grizzly_cliff_paw_crush'
+  | 'mantis_lightning_charge'
+  | 'mantis_thunder_scythe_song'
+  | 'hornet_stinger_charge'
+  | 'hornet_lethal_stinger_hive_buster'
+  | 'panther_shadow_fang_gather'
+  | 'panther_dark_fang_soul_bite'
+  | 'shark_ocean_vortex_charge'
+  | 'shark_great_white_jaws'
+  | 'cassowary_wind_talon_charge'
+  | 'cassowary_wind_rend_talon'
+  | 'polar_bear_glacial_charge'
+  | 'polar_bear_arctic_paw_smash'
+  | 'akhal_teke_solar_hoof_charge'
+  | 'akhal_teke_celestial_solar_hoof'
+  | 'harpy_psychic_talon_charge'
+  | 'harpy_mind_shattering_talons'
+  | 'sawfish_hydro_saw_charge'
+  | 'sawfish_ocean_rending_sawblade'
+  | 'rhino_stone_bastion_charge'
+  | 'rhino_crumbling_stone_bastion'
+  | 'wild_boar_blazing_tusk_charge'
+  | 'wild_boar_vanguard_charge'
+  | 'hippo_earth_surge_charge'
+  | 'hippo_earth_surging_breakthrough'
+  | 'ostrich_gale_leg_charge'
+  | 'ostrich_frenzied_gale_kick'
+  | 'walrus_frost_tusk_charge'
+  | 'walrus_glacier_frost_tusks'
+  | 'african_buffalo_bone_thunder_charge'
+  | 'african_buffalo_thunder_horn_charge'
+  | 'manatee_psyche_tide_charge'
+  | 'manatee_psyche_tide_wave'
+  | 'manatee_ally_ward_aura'
+  | 'panda_bamboo_coil_charge'
+  | 'panda_bamboo_coil_strike'
+  | 'stonefish_obsidian_charge'
+  | 'stonefish_obsidian_soul_rend'
+  | 'sperm_whale_abyssal_sonar_charge'
+  | 'sperm_whale_abyssal_shockwave'
+  | 'sperm_whale_team_shield_aura'
+  | 'white_bison_sacred_charge'
+  | 'white_bison_sacred_aegis'
+  | 'white_bison_team_aegis_aura'
+  | 'snapping_turtle_iron_jaw_charge'
+  | 'snapping_turtle_earth_iron_jaws'
+  | 'snapping_turtle_party_iron_aura'
+  | 'eagle_thunder_dive_charge'
+  | 'eagle_aerial_thunderbolt_dive'
+  | 'falcon_gale_dive_charge'
+  | 'falcon_peregrine_gale_dive'
+  | 'bullet_ant_venom_bullet_charge'
+  | 'bullet_ant_incendiary_execution'
+  | 'orca_fang_surge_charge'
+  | 'orca_ocean_rending_fangs'
+  | 'perentie_sand_fang_charge'
+  | 'perentie_earth_fang_execution'
+  | 'clouded_leopard_canopy_charge'
+  | 'clouded_leopard_canopy_pounce'
+  | 'deathstalker_reaper_tail_charge'
+  | 'deathstalker_reaper_soul_pierce'
+  | 'snow_leopard_crag_charge'
+  | 'snow_leopard_frozen_crag_maul'
+  | 'jaguar_shadow_fang_charge'
+  | 'jaguar_skull_crushing_execution'
+  | 'gyrfalcon_solar_arrow_charge'
+  | 'gyrfalcon_solar_arrow_dive'
+  | 'anaconda_psyche_coil_charge'
+  | 'anaconda_soul_devouring_coil'
+  | 'secretary_bird_iron_leg_charge'
+  | 'secretary_bird_iron_talon_kick'
+  | 'peacock_radiant_fan_charge'
+  | 'peacock_hypnotizing_fan'
+  | 'sea_lion_ice_tsunami_charge'
+  | 'sea_lion_ice_tsunami_crush'
+  | 'sea_lion_crystal_shield_aura'
+  | 'komodo_magma_jaw_charge'
+  | 'komodo_magma_devour'
+  | 'jellyfish_tendril_charge'
+  | 'jellyfish_tentacle_maelstrom'
+  | 'condor_cyclone_charge'
+  | 'condor_cataclysmic_cyclone'
+  | 'elephant_seismic_stomp_charge'
+  | 'elephant_mega_earthquake'
+  | 'orangutan_great_tree_charge'
+  | 'orangutan_world_great_tree'
+  | 'cone_snail_harpoon_charge'
+  | 'cone_snail_death_harpoon'
   | 'divine_healing_palm'
   | 'lotus_rebirth_bloom'
   | 'jade_elixir_rain'
@@ -462,6 +554,98 @@ export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'stymphalian_bronze_rain',
   'kamaitachi_soul_scythes',
   'khalkotauroi_flame_combo',
+  'lion_king_rally_aura',
+  'lion_king_rally_roar',
+  'fox_nine_illusion_dance',
+  'fox_nine_illusion_fireballs',
+  'grizzly_cliff_paw_crush',
+  'mantis_lightning_charge',
+  'mantis_thunder_scythe_song',
+  'hornet_stinger_charge',
+  'hornet_lethal_stinger_hive_buster',
+  'panther_shadow_fang_gather',
+  'panther_dark_fang_soul_bite',
+  'shark_ocean_vortex_charge',
+  'shark_great_white_jaws',
+  'cassowary_wind_talon_charge',
+  'cassowary_wind_rend_talon',
+  'polar_bear_glacial_charge',
+  'polar_bear_arctic_paw_smash',
+  'akhal_teke_solar_hoof_charge',
+  'akhal_teke_celestial_solar_hoof',
+  'harpy_psychic_talon_charge',
+  'harpy_mind_shattering_talons',
+  'sawfish_hydro_saw_charge',
+  'sawfish_ocean_rending_sawblade',
+  'rhino_stone_bastion_charge',
+  'rhino_crumbling_stone_bastion',
+  'wild_boar_blazing_tusk_charge',
+  'wild_boar_vanguard_charge',
+  'hippo_earth_surge_charge',
+  'hippo_earth_surging_breakthrough',
+  'ostrich_gale_leg_charge',
+  'ostrich_frenzied_gale_kick',
+  'walrus_frost_tusk_charge',
+  'walrus_glacier_frost_tusks',
+  'african_buffalo_bone_thunder_charge',
+  'african_buffalo_thunder_horn_charge',
+  'manatee_psyche_tide_charge',
+  'manatee_psyche_tide_wave',
+  'manatee_ally_ward_aura',
+  'panda_bamboo_coil_charge',
+  'panda_bamboo_coil_strike',
+  'stonefish_obsidian_charge',
+  'stonefish_obsidian_soul_rend',
+  'sperm_whale_abyssal_sonar_charge',
+  'sperm_whale_abyssal_shockwave',
+  'sperm_whale_team_shield_aura',
+  'white_bison_sacred_charge',
+  'white_bison_sacred_aegis',
+  'white_bison_team_aegis_aura',
+  'snapping_turtle_iron_jaw_charge',
+  'snapping_turtle_earth_iron_jaws',
+  'snapping_turtle_party_iron_aura',
+  'eagle_thunder_dive_charge',
+  'eagle_aerial_thunderbolt_dive',
+  'falcon_gale_dive_charge',
+  'falcon_peregrine_gale_dive',
+  'bullet_ant_venom_bullet_charge',
+  'bullet_ant_incendiary_execution',
+  'orca_fang_surge_charge',
+  'orca_ocean_rending_fangs',
+  'perentie_sand_fang_charge',
+  'perentie_earth_fang_execution',
+  'clouded_leopard_canopy_charge',
+  'clouded_leopard_canopy_pounce',
+  'deathstalker_reaper_tail_charge',
+  'deathstalker_reaper_soul_pierce',
+  'snow_leopard_crag_charge',
+  'snow_leopard_frozen_crag_maul',
+  'jaguar_shadow_fang_charge',
+  'jaguar_skull_crushing_execution',
+  'gyrfalcon_solar_arrow_charge',
+  'gyrfalcon_solar_arrow_dive',
+  'anaconda_psyche_coil_charge',
+  'anaconda_soul_devouring_coil',
+  'secretary_bird_iron_leg_charge',
+  'secretary_bird_iron_talon_kick',
+  'peacock_radiant_fan_charge',
+  'peacock_hypnotizing_fan',
+  'sea_lion_ice_tsunami_charge',
+  'sea_lion_ice_tsunami_crush',
+  'sea_lion_crystal_shield_aura',
+  'komodo_magma_jaw_charge',
+  'komodo_magma_devour',
+  'jellyfish_tendril_charge',
+  'jellyfish_tentacle_maelstrom',
+  'condor_cyclone_charge',
+  'condor_cataclysmic_cyclone',
+  'elephant_seismic_stomp_charge',
+  'elephant_mega_earthquake',
+  'orangutan_great_tree_charge',
+  'orangutan_world_great_tree',
+  'cone_snail_harpoon_charge',
+  'cone_snail_death_harpoon',
   'divine_healing_palm',
   'lotus_rebirth_bloom',
   'jade_elixir_rain',
@@ -14026,6 +14210,9720 @@ export class ArenaCanvasController {
               ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.72 - ep * 18, (4.5 + (s % 3) * 1.8) * ef, 0, Math.PI * 2);
               ctx.fill();
             }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'lion_king_rally_aura': {
+        // 🦁👑 คำรามราชันย์ปลุกขวัญ (ฝั่งผู้ใช้): รวมแสงออร่าสีทองเข้มตัดแดง-ม่วง -> แผ่ออร่าปลุกขวัญสีทอง -> สลายเป็นละอองแสง
+        ctx.save();
+        const baseR = Math.max(46, span * 0.62);
+        const groundY = se.y + span * 0.34;
+
+        // ช่วงที่ 1 (0.00..0.34): รวมแสงออร่าสีทองเข้มตัดประกายแดง-ม่วงเข้าสู่ตัวละคร
+        if (progress < 0.38) {
+          const gp = Math.min(1, progress / 0.34);
+          const inv = 1 - gp;
+
+          // แกนออร่าทองเข้ม-แดงม่วงรอบตัวผู้ใช้
+          const coreR = baseR * (0.35 + gp * 0.65);
+          const gCore = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, coreR);
+          gCore.addColorStop(0, `rgba(255, 251, 235, ${0.85 * gp})`);
+          gCore.addColorStop(0.35, `rgba(217, 119, 6, ${0.78 * gp})`);
+          gCore.addColorStop(0.7, `rgba(239, 68, 68, ${0.46 * gp})`);
+          gCore.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          ctx.fillStyle = gCore;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, coreR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // เส้นพลังงาน 14 เส้นพุ่งดูดรวมเข้าสู่ศูนย์กลางตัวละคร
+          for (let i = 0; i < 14; i++) {
+            const ang = (Math.PI * 2 * i) / 14 + gp * 0.9;
+            const rOuter = baseR * (1.85 - gp * 1.15);
+            const rInner = Math.max(8, rOuter - baseR * 0.55);
+            ctx.globalAlpha = Math.sin(gp * Math.PI) * 0.95;
+            ctx.strokeStyle = i % 3 === 0 ? '#f59e0b' : i % 3 === 1 ? '#ef4444' : '#a855f7';
+            ctx.lineWidth = i % 3 === 0 ? 3.2 : 2.2;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * rOuter, se.y + Math.sin(ang) * rOuter * 0.78);
+            ctx.lineTo(se.x + Math.cos(ang) * rInner, se.y + Math.sin(ang) * rInner * 0.78);
+            ctx.stroke();
+          }
+
+          // วงแหวนรวมพลังหดเข้า
+          ctx.globalAlpha = 0.88 * Math.sin(gp * Math.PI);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.42 + inv * 1.15), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // ช่วงที่ 2 (0.48..1.00): แผ่ออร่าสีทองปลุกขวัญรอบตัวผู้ใช้ + ละอองแสงค่อย ๆ ลอยสลาย
+        if (progress >= 0.48) {
+          const rp = (progress - 0.48) / 0.52;
+          const rf = 1 - rp;
+
+          // ม่านแสงออร่าสีทองเข้ม-ทองสว่างแผ่รอบตัว
+          const auraR = baseR * (0.68 + rp * 1.18);
+          const aGrad = ctx.createRadialGradient(se.x, se.y, 6, se.x, se.y, auraR);
+          aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.75 * rf})`);
+          aGrad.addColorStop(0.32, `rgba(251, 191, 36, ${0.72 * rf})`);
+          aGrad.addColorStop(0.68, `rgba(217, 119, 6, ${0.42 * rf})`);
+          aGrad.addColorStop(1, 'rgba(180, 83, 9, 0)');
+          ctx.fillStyle = aGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // วงแหวนปลุกขวัญขยายออกที่พื้น 2 ชั้น
+          for (let r = 0; r < 2; r++) {
+            const wp = Math.max(0, Math.min(1, rp * 1.35 - r * 0.18));
+            if (wp <= 0) continue;
+            ctx.globalAlpha = (1 - wp) * 0.92;
+            ctx.strokeStyle = r === 0 ? '#fef08a' : '#f59e0b';
+            ctx.lineWidth = (r === 0 ? 4.2 : 2.6) * (1 - wp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.55 + wp * 1.55), baseR * (0.2 + wp * 0.5), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ละอองแสงสีทองค่อย ๆ ลอยขึ้นสลาย
+          for (let p = 0; p < 16; p++) {
+            const ang = (Math.PI * 2 * p) / 16 + rp * 0.6;
+            const spread = baseR * (0.35 + ((p * 19) % 10) * 0.12 + rp * 0.55);
+            const px = se.x + Math.cos(ang) * spread;
+            const py = se.y + Math.sin(ang) * spread * 0.45 - rp * baseR * 1.35;
+            ctx.globalAlpha = rf * 0.92;
+            ctx.fillStyle = p % 4 === 0 ? '#ffffff' : p % 4 === 3 ? '#f43f5e' : '#fde047';
+            ctx.beginPath();
+            ctx.arc(px, py, (2.2 + (p % 3) * 1.2) * (0.45 + rf * 0.55), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'lion_king_rally_roar': {
+        // 🦁👑 คำรามราชันย์ปลุกขวัญ (3 ระลอกพุ่งกระแทก):
+        // Wave 1 (0.00..0.33): คลื่นเสียงทองเข้ม-แดงม่วงพุ่งกระแทก
+        // Wave 2 (0.30..0.64): แรงสั่นสะเทือนซ้อน + เศษฝุ่น & เส้นแรงกระแทก
+        // Wave 3 (0.60..1.00): ระเบิดพลังเต็มแรง + แสงวาบเจิดจ้า + ละอองแสงทองสลาย
+        ctx.save();
+        const baseR = Math.max(46, span * 0.64);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawSonicCrescent = (cx: number, cy: number, radius: number, alpha: number, colorMain: string, colorEdge: string, thickness: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (dir < 0) ctx.scale(-1, 1);
+          // ขอบนอกสีแดง-ม่วงคมชัด
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.strokeStyle = colorEdge;
+          ctx.lineWidth = thickness + 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, -Math.PI * 0.42, Math.PI * 0.42);
+          ctx.stroke();
+          // แกนกลางสีทองเข้ม-ขาวสว่าง
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = colorMain;
+          ctx.lineWidth = thickness;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, -Math.PI * 0.39, Math.PI * 0.39);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // === WAVE 1 (0.00..0.34): คลื่นเสียงพุ่งกระแทก ===
+        if (progress < 0.36) {
+          const wp = Math.min(1, progress / 0.34);
+          const wf = 1 - wp * 0.75;
+          const travelX = se.x - dir * baseR * 1.45 * (1 - wp);
+
+          drawSonicCrescent(travelX, se.y, baseR * (0.48 + wp * 0.68), wf * 0.96, '#fef08a', '#d97706', 6.5 * (1 - wp * 0.35));
+          drawSonicCrescent(travelX - dir * 16, se.y, baseR * (0.36 + wp * 0.56), wf * 0.82, '#fb923c', '#9333ea', 4.2);
+
+          // วงแหวนเสียงสะท้อนจุดปะทะ
+          if (wp >= 0.42) {
+            const hp = (wp - 0.42) / 0.58;
+            ctx.globalAlpha = (1 - hp) * 0.9;
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3.5 * (1 - hp * 0.5);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (0.28 + hp * 0.95), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // === WAVE 2 (0.28..0.66): แรงสั่นสะเทือนซ้อน + เศษฝุ่น & เส้นแรงกระแทก ===
+        if (progress >= 0.28 && progress < 0.68) {
+          const wp = (progress - 0.28) / 0.4;
+          const wf = 1 - wp * 0.7;
+          const shakeX = Math.sin(progress * 145) * 6.5 * wf;
+          const shakeY = Math.cos(progress * 130) * 4.5 * wf;
+          const travelX = se.x - dir * baseR * 1.25 * (1 - Math.min(1, wp * 1.4)) + shakeX;
+
+          // คลื่นเสียงซ้อน 2 ชั้น
+          drawSonicCrescent(travelX, se.y + shakeY, baseR * (0.62 + wp * 0.85), wf * 0.96, '#fde047', '#ef4444', 7.5 * (1 - wp * 0.35));
+          drawSonicCrescent(travelX - dir * 22, se.y + shakeY, baseR * (0.48 + wp * 0.72), wf * 0.86, '#f59e0b', '#9333ea', 5.0);
+
+          // เส้นแรงกระแทก (Impact Speed Lines) คมชัดพุ่งตัดด้านข้าง
+          for (let l = 0; l < 10; l++) {
+            const ly = se.y + ((l - 4.5) * baseR * 0.22) + shakeY;
+            const lxStart = se.x - dir * baseR * (1.25 - wp * 0.85) + (l % 3) * 10 * dir;
+            const lxLen = baseR * (0.7 + (l % 3) * 0.28);
+            ctx.globalAlpha = wf * 0.9;
+            ctx.strokeStyle = l % 3 === 0 ? '#ffffff' : l % 3 === 1 ? '#f59e0b' : '#ef4444';
+            ctx.lineWidth = l % 3 === 0 ? 2.6 : 1.8;
+            ctx.beginPath();
+            ctx.moveTo(lxStart, ly);
+            ctx.lineTo(lxStart + dir * lxLen, ly);
+            ctx.stroke();
+          }
+
+          // เศษฝุ่นและหินพุ่งกระจายตามพื้น
+          for (let d = 0; d < 12; d++) {
+            const ang = -Math.PI * 0.15 - ((d * 0.24) % 1.4);
+            const dist = baseR * (0.25 + wp * (1.25 + (d % 3) * 0.28));
+            const dx = se.x + dir * Math.cos(ang) * dist + shakeX;
+            const dy = groundY + Math.sin(ang) * dist * 0.55 - wp * 12;
+            const sz = (3.4 + (d % 3) * 1.8) * (1 - wp * 0.45);
+            ctx.globalAlpha = wf * 0.92;
+            ctx.fillStyle = d % 3 === 0 ? '#d97706' : d % 3 === 1 ? '#78350f' : '#fef08a';
+            ctx.fillRect(dx - sz * 0.5, dy - sz * 0.5, sz, sz * 0.8);
+          }
+        }
+
+        // === WAVE 3 (0.58..1.00): ระเบิดพลังเต็มแรง + แสงวาบเจิดจ้า + ละอองแสงทองสลาย ===
+        if (progress >= 0.58) {
+          const wp = (progress - 0.58) / 0.42;
+          const wf = 1 - wp;
+          const shakeX = wp < 0.55 ? Math.sin(progress * 170) * 9 * (1 - wp / 0.55) : 0;
+          const shakeY = wp < 0.55 ? Math.cos(progress * 155) * 6 * (1 - wp / 0.55) : 0;
+
+          // แสงวาบระเบิดพลังสีทอง-ขาว-แดงม่วง
+          const novaR = baseR * (0.72 + wp * 1.95);
+          const nGrad = ctx.createRadialGradient(se.x + shakeX, se.y + shakeY, 4, se.x + shakeX, se.y + shakeY, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * wf})`);
+          nGrad.addColorStop(0.26, `rgba(254, 240, 138, ${0.92 * wf})`);
+          nGrad.addColorStop(0.52, `rgba(217, 119, 6, ${0.74 * wf})`);
+          nGrad.addColorStop(0.78, `rgba(239, 68, 68, ${0.46 * wf})`);
+          nGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x + shakeX, se.y + shakeY, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // คลื่นเสียงปิดฉากขนาดยักษ์ + วงแหวนช็อกเวฟ 3 ชั้น
+          drawSonicCrescent(se.x + shakeX, se.y + shakeY, baseR * (0.78 + wp * 1.35), wf * 0.98, '#ffffff', '#ef4444', 9.0 * (1 - wp * 0.5));
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, wp * 1.35 - r * 0.14));
+            if (rp <= 0) continue;
+            const rx = baseR * (0.52 + rp * (2.15 + r * 0.32));
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#a855f7';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x + shakeX, groundY + shakeY, rx, rx * 0.34, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // รัศมีแสงวาบ 8 แฉกคมชัด
+          if (wp < 0.45) {
+            const fp = 1 - wp / 0.45;
+            ctx.globalAlpha = fp * 0.95;
+            ctx.strokeStyle = '#fef9c3';
+            ctx.lineWidth = 3.2 * fp;
+            for (let k = 0; k < 8; k++) {
+              const a = (Math.PI * 2 * k) / 8 + 0.2;
+              const len = baseR * (0.95 + wp * 1.6) * (k % 2 === 0 ? 1.2 : 0.8);
+              ctx.beginPath();
+              ctx.moveTo(se.x + shakeX + Math.cos(a) * 10, se.y + shakeY + Math.sin(a) * 10);
+              ctx.lineTo(se.x + shakeX + Math.cos(a) * len, se.y + shakeY + Math.sin(a) * len * 0.78);
+              ctx.stroke();
+            }
+          }
+
+          // ละอองแสงสีทอง-แดงม่วงค่อย ๆ สลายลอยฟุ้ง
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + wp * 0.4;
+            const dist = baseR * (0.32 + wp * (1.72 + (s % 3) * 0.24));
+            ctx.globalAlpha = wf * 0.95;
+            ctx.fillStyle = s % 4 === 0 ? '#ffffff' : s % 4 === 1 ? '#fde047' : s % 4 === 2 ? '#ef4444' : '#a855f7';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.74 - wp * 26, (3.2 + (s % 3) * 1.5) * wf, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'fox_nine_illusion_dance': {
+        // 🦊🔥 ระบำลูกไฟเก้ามายา (ฝั่งผู้ใช้): ลูกไฟ 9 ดวงสีส้ม-ทองประกายม่วงอมชมพู ลอยหมุนวนเป็นวงระบำรอบตัวผู้ใช้แล้วทยอยพุ่งออก
+        ctx.save();
+        const baseR = Math.max(44, span * 0.62);
+        const fade = Math.min(1, progress / 0.12) * Math.min(1, (1 - progress) / 0.18);
+
+        // วงออร่ามายาสีม่วงอมชมพู-ทองอ่อนใต้เท้าผู้ใช้
+        ctx.globalAlpha = fade * 0.68;
+        ctx.strokeStyle = '#e879f9';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(se.x, se.y + span * 0.28, baseR * 1.05, baseR * 0.36, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // ลูกไฟ 9 ดวงหมุนวนรอบตัวเป็นวงระบำ แล้วทยอยพุ่งหลุดวงไปข้างหน้า
+        for (let i = 0; i < 9; i++) {
+          const launchT = 0.26 + i * 0.068;
+          const orbAlpha = progress > launchT + 0.14 ? 0 : fade;
+          if (orbAlpha <= 0.01) continue;
+
+          const orbitAng = (Math.PI * 2 * i) / 9 + progress * 7.2;
+          const launchBoost = progress > launchT ? (progress - launchT) / 0.14 : 0;
+          const rx = baseR * (0.98 + launchBoost * 0.85);
+          const ry = baseR * 0.48;
+          const ox = se.x + Math.cos(orbitAng) * rx;
+          const oy = se.y - span * 0.06 + Math.sin(orbitAng) * ry - launchBoost * 18;
+
+          // หางไฟโค้งตามวงระบำ
+          ctx.globalAlpha = orbAlpha * (1 - launchBoost * 0.7) * 0.75;
+          ctx.strokeStyle = i % 2 === 0 ? '#f97316' : '#e879f9';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          const prevAng = orbitAng - 0.55;
+          ctx.moveTo(se.x + Math.cos(prevAng) * rx, se.y - span * 0.06 + Math.sin(prevAng) * ry);
+          ctx.lineTo(ox, oy);
+          ctx.stroke();
+
+          // ลูกไฟแกนส้ม-ทอง + รัศมีม่วงอมชมพูมายา
+          const orbR = (i === 8 ? 9.5 : 7.0) * (1 - launchBoost * 0.35);
+          const grad = ctx.createRadialGradient(ox, oy, 1, ox, oy, orbR * 2.1);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * orbAlpha})`);
+          grad.addColorStop(0.32, `rgba(253, 224, 71, ${0.95 * orbAlpha})`);
+          grad.addColorStop(0.62, `rgba(249, 115, 22, ${0.85 * orbAlpha})`);
+          grad.addColorStop(0.86, `rgba(232, 121, 249, ${0.58 * orbAlpha})`);
+          grad.addColorStop(1, 'rgba(192, 38, 211, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(ox, oy, orbR * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'fox_nine_illusion_fireballs': {
+        // 🦊🔥 ระบำลูกไฟเก้ามายา (ฝั่งเป้าหมาย):
+        // ลูกไฟ 8 ดวงแรกทยอยพุ่งโฉบโค้งสวยทิ้งหางไฟส้ม-ทองประกายม่วงอมชมพู -> ดวงที่ 9 พุ่งกระแทกระเบิดเปลวไฟวงใหญ่ + สะเก็ดไฟ & ควันมายา
+        ctx.save();
+        const baseR = Math.max(46, span * 0.64);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawIllusionOrb = (x: number, y: number, r: number, alpha: number) => {
+          const g = ctx.createRadialGradient(x, y, 1, x, y, r * 2.3);
+          g.addColorStop(0, `rgba(255, 255, 255, ${0.98 * alpha})`);
+          g.addColorStop(0.28, `rgba(254, 240, 138, ${0.95 * alpha})`);
+          g.addColorStop(0.58, `rgba(249, 115, 22, ${0.86 * alpha})`);
+          g.addColorStop(0.84, `rgba(232, 121, 249, ${0.62 * alpha})`);
+          g.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        };
+
+        // === ลูกไฟ 8 ดวงแรก (0.00..0.64): พุ่งโฉบโค้งต่อเนื่อง ===
+        for (let i = 0; i < 8; i++) {
+          const t0 = i * 0.068;
+          const dur = 0.16;
+          if (progress < t0 || progress > t0 + dur + 0.08) continue;
+          const lp = Math.min(1, (progress - t0) / dur);
+          const sign = i % 2 === 0 ? -1 : 1;
+
+          // จุดเริ่มต้น (ด้านหน้าฝั่งผู้ใช้) -> จุดควบคุมโค้งพลิ้ว -> เป้าหมาย
+          const sx = se.x - dir * baseR * (1.85 + (i % 3) * 0.25);
+          const sy = se.y + sign * baseR * (0.55 + (i % 3) * 0.22);
+          const cx = se.x - dir * baseR * 0.65;
+          const cy = se.y - sign * baseR * (0.95 + (i % 2) * 0.3);
+          const ex = se.x + ((i % 3) - 1) * 14;
+          const ey = se.y + ((i % 2) - 0.5) * 18;
+
+          const qBez = (t: number) => {
+            const mt = 1 - t;
+            return {
+              x: mt * mt * sx + 2 * mt * t * cx + t * t * ex,
+              y: mt * mt * sy + 2 * mt * t * cy + t * t * ey,
+            };
+          };
+
+          if (progress <= t0 + dur) {
+            const head = qBez(lp);
+            // หางไฟโค้งสวย 2 ชั้น (ม่วงอมชมพู + ส้มทอง)
+            const trailSteps = 6;
+            const tStart = Math.max(0, lp - 0.42);
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = 0.72 * (1 - lp * 0.25);
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 8.5;
+            ctx.beginPath();
+            for (let s = 0; s <= trailSteps; s++) {
+              const pt = qBez(tStart + ((lp - tStart) * s) / trailSteps);
+              if (s === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+
+            ctx.globalAlpha = 0.94;
+            ctx.strokeStyle = '#fb923c';
+            ctx.lineWidth = 4.2;
+            ctx.stroke();
+
+            drawIllusionOrb(head.x, head.y, 7.5, 0.96);
+          }
+
+          // แสงปะทะเล็กเมื่อลูกไฟกระทบเป้า
+          if (lp >= 0.8) {
+            const hp = Math.min(1, (progress - (t0 + dur * 0.8)) / 0.11);
+            const hf = 1 - hp;
+            ctx.globalAlpha = hf * 0.9;
+            ctx.strokeStyle = i % 2 === 0 ? '#fde047' : '#f0abfc';
+            ctx.lineWidth = 2.8 * hf;
+            ctx.beginPath();
+            ctx.arc(ex, ey, baseR * (0.2 + hp * 0.52), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // === ลูกไฟดวงที่ 9 (0.56..1.00): พุ่งกระแทกระเบิดเปลวไฟวงใหญ่ + สะเก็ดไฟ & ควันมายา ===
+        if (progress >= 0.56) {
+          const fp = (progress - 0.56) / 0.44;
+          const flyEnd = 0.28;
+
+          if (fp <= flyEnd) {
+            const tp = fp / flyEnd;
+            const sx = se.x - dir * baseR * 2.05;
+            const sy = se.y - baseR * 1.1;
+            const cx = se.x - dir * baseR * 0.7;
+            const cy = se.y - baseR * 1.35;
+            const mt = 1 - tp;
+            const hx = mt * mt * sx + 2 * mt * tp * cx + tp * tp * se.x;
+            const hy = mt * mt * sy + 2 * mt * tp * cy + tp * tp * se.y;
+
+            // หางไฟดวงที่ 9 หนาและยาวกว่าเดิม
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = 0.85;
+            ctx.strokeStyle = '#d946ef';
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.moveTo(sx + (hx - sx) * 0.35, sy + (hy - sy) * 0.35);
+            ctx.quadraticCurveTo(cx, cy, hx, hy);
+            ctx.stroke();
+
+            ctx.globalAlpha = 0.98;
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 6.5;
+            ctx.stroke();
+
+            drawIllusionOrb(hx, hy, 13.5, 1);
+          }
+
+          if (fp >= flyEnd * 0.85) {
+            const ep = Math.min(1, (fp - flyEnd * 0.85) / (1 - flyEnd * 0.85));
+            const ef = 1 - ep;
+
+            // ควันมายาสีม่วงอมชมพูฟุ้งกระจายรอบนอก
+            for (let m = 0; m < 8; m++) {
+              const ang = (Math.PI * 2 * m) / 8 + ep * 0.45;
+              const dist = baseR * (0.45 + ep * (1.28 + (m % 2) * 0.28));
+              const mx = se.x + Math.cos(ang) * dist;
+              const my = se.y + Math.sin(ang) * dist * 0.68 - ep * 20;
+              const mr = baseR * (0.28 + ep * 0.38);
+              const mGrad = ctx.createRadialGradient(mx, my, 2, mx, my, mr);
+              mGrad.addColorStop(0, `rgba(217, 70, 239, ${0.42 * ef})`);
+              mGrad.addColorStop(0.55, `rgba(147, 51, 234, ${0.24 * ef})`);
+              mGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+              ctx.fillStyle = mGrad;
+              ctx.beginPath();
+              ctx.arc(mx, my, mr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // ระเบิดเปลวไฟวงใหญ่สีส้ม-ทอง-ม่วงอมชมพู
+            const blastR = baseR * (0.65 + ep * 1.9);
+            const bGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, blastR);
+            bGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * ef})`);
+            bGrad.addColorStop(0.25, `rgba(254, 240, 138, ${0.94 * ef})`);
+            bGrad.addColorStop(0.55, `rgba(249, 115, 22, ${0.78 * ef})`);
+            bGrad.addColorStop(0.8, `rgba(232, 121, 249, ${0.46 * ef})`);
+            bGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+            ctx.fillStyle = bGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, blastR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // วงแหวนไฟ + มายา 2 ชั้น
+            for (let r = 0; r < 2; r++) {
+              const rp = Math.max(0, Math.min(1, ep * 1.3 - r * 0.16));
+              if (rp <= 0) continue;
+              ctx.globalAlpha = (1 - rp) * 0.94;
+              ctx.strokeStyle = r === 0 ? '#fde047' : '#e879f9';
+              ctx.lineWidth = (r === 0 ? 5.2 : 3.2) * (1 - rp * 0.5);
+              ctx.beginPath();
+              ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.05 + r * 0.3)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            // สะเก็ดไฟสีทองส้มและประกายมายาค่อย ๆ ลอยมอดดับ
+            for (let s = 0; s < 18; s++) {
+              const a = (Math.PI * 2 * s) / 18 + ep * 0.35;
+              const dist = baseR * (0.3 + ep * (1.75 + (s % 3) * 0.25));
+              ctx.globalAlpha = ef * 0.95;
+              ctx.fillStyle = s % 3 === 0 ? '#fef08a' : s % 3 === 1 ? '#f97316' : '#f0abfc';
+              ctx.beginPath();
+              ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.72 - ep * 28, (3.2 + (s % 3) * 1.5) * ef, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'grizzly_cliff_paw_crush': {
+        // 🐻🪨 อุ้งตีนกริสลี่ถล่มผา:
+        // Phase 1 (0.00..0.38): อุ้งตีนหมีพลังงานยักษ์ + รอยกรงเล็บสีน้ำตาลทอง-ส้มอำพันตวัดฟาดลงมาจากด้านบน
+        // Phase 2 (0.34..0.72): กระแทกพื้นรุนแรง + วงคลื่นอัดกระแทก + พื้นแตกร้าวเป็นทางยาว + หินผาปะทุพุ่งขึ้น
+        // Phase 3 (0.62..1.00): หินผาตกลงมากระแทกซ้ำท่ามกลางฝุ่นควันและเศษหินแตกกระจายแล้วค่อย ๆ จางลง
+        ctx.save();
+        const baseR = Math.max(48, span * 0.68);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawBoulder = (bx: number, by: number, rad: number, rot: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#573b26';
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-rad * 0.85, -rad * 0.25);
+          ctx.lineTo(-rad * 0.3, -rad * 0.92);
+          ctx.lineTo(rad * 0.65, -rad * 0.68);
+          ctx.lineTo(rad * 0.92, rad * 0.12);
+          ctx.lineTo(rad * 0.42, rad * 0.85);
+          ctx.lineTo(-rad * 0.58, rad * 0.72);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // ไฮไลต์เหลี่ยมหินด้านบน
+          ctx.fillStyle = '#92623c';
+          ctx.beginPath();
+          ctx.moveTo(-rad * 0.3, -rad * 0.92);
+          ctx.lineTo(rad * 0.65, -rad * 0.68);
+          ctx.lineTo(rad * 0.15, -rad * 0.08);
+          ctx.lineTo(-rad * 0.52, -rad * 0.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // === PHASE 1 (0.00..0.42): อุ้งตีนหมีพลังงานยักษ์ & 4 รอยกรงเล็บตวัดฟาดลงมาจากด้านบน ===
+        if (progress < 0.44) {
+          const pp = Math.min(1, progress / 0.36);
+          const slamEase = pp * pp * pp;
+          const pawAlpha = progress <= 0.36 ? Math.min(1, pp * 3) : Math.max(0, 1 - (progress - 0.36) / 0.08);
+          const pawX = se.x - dir * baseR * 0.55 * (1 - slamEase);
+          const pawY = se.y - baseR * 1.95 * (1 - slamEase) + span * 0.08 * slamEase;
+
+          // ออร่าพลังงานรูปอุ้งตีนหมีขนาดยักษ์
+          ctx.save();
+          ctx.translate(pawX, pawY);
+          ctx.rotate(dir * (-0.38 + slamEase * 0.52));
+          ctx.globalAlpha = pawAlpha * 0.94;
+          const pGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, baseR * 0.95);
+          pGrad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+          pGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.85)');
+          pGrad.addColorStop(1, 'rgba(146, 64, 14, 0.15)');
+          ctx.fillStyle = pGrad;
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 3.2;
+          // ฝ่าอุ้งตีน
+          ctx.beginPath();
+          ctx.ellipse(0, 6, baseR * 0.44, baseR * 0.34, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // นิ้วทั้ง 4 + กรงเล็บโค้งคม
+          const toes = [
+            { x: -baseR * 0.36, y: -baseR * 0.22 },
+            { x: -baseR * 0.13, y: -baseR * 0.36 },
+            { x: baseR * 0.13, y: -baseR * 0.36 },
+            { x: baseR * 0.36, y: -baseR * 0.22 },
+          ];
+          for (const t of toes) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.ellipse(t.x, t.y, baseR * 0.11, baseR * 0.14, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // กรงเล็บแหลมสีขาวทอง
+            ctx.fillStyle = '#fffbeb';
+            ctx.beginPath();
+            ctx.moveTo(t.x - 4, t.y - baseR * 0.1);
+            ctx.lineTo(t.x + 2, t.y - baseR * 0.38);
+            ctx.lineTo(t.x + 7, t.y - baseR * 0.08);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // รอยกรงเล็บ 4 เส้นสีน้ำตาลทอง-ส้มอำพันตวัดฟาดลงมา
+          if (pp >= 0.35) {
+            const cp = Math.min(1, (pp - 0.35) / 0.65);
+            for (let c = 0; c < 4; c++) {
+              const off = (c - 1.5) * 16;
+              const sx = se.x - dir * baseR * 0.65 + off;
+              const sy = se.y - baseR * 1.25 + Math.abs(c - 1.5) * 8;
+              const ex = se.x + dir * baseR * 0.42 + off;
+              const ey = groundY - 6;
+              const cx = sx + (ex - sx) * cp;
+              const cy = sy + (ey - sy) * cp;
+
+              ctx.globalAlpha = pawAlpha * 0.85;
+              ctx.strokeStyle = '#d97706';
+              ctx.lineWidth = 8.5 * (1 - cp * 0.2);
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(cx, cy);
+              ctx.stroke();
+
+              ctx.globalAlpha = pawAlpha;
+              ctx.strokeStyle = '#fef08a';
+              ctx.lineWidth = 3.6;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // === PHASE 2 & 3 (0.34..1.00): กระแทกพื้น + คลื่นอัดกระแทก + พื้นแตกร้าวเป็นทางยาว + หินผาปะทุและตกลงกระแทกซ้ำ ===
+        if (progress >= 0.34) {
+          const ep = (progress - 0.34) / 0.66;
+          const ef = 1 - ep;
+          const shakeX = ep < 0.35 ? Math.sin(progress * 165) * 8.5 * (1 - ep / 0.35) : 0;
+          const shakeY = ep < 0.35 ? Math.cos(progress * 150) * 6 * (1 - ep / 0.35) : 0;
+
+          // แสงวาบจุดกระแทกพื้น (Impact 1)
+          if (ep < 0.38) {
+            const fp = 1 - ep / 0.38;
+            const flashR = baseR * (0.55 + (ep / 0.38) * 1.3);
+            const fGrad = ctx.createRadialGradient(se.x + shakeX, groundY + shakeY, 4, se.x + shakeX, groundY + shakeY, flashR);
+            fGrad.addColorStop(0, `rgba(255, 251, 235, ${0.95 * fp})`);
+            fGrad.addColorStop(0.4, `rgba(245, 158, 11, ${0.72 * fp})`);
+            fGrad.addColorStop(1, 'rgba(146, 64, 14, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x + shakeX, groundY + shakeY, flashR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // วงคลื่นอัดกระแทกที่พื้น 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, ep * 1.55 - r * 0.14));
+            if (rp <= 0 || rp >= 1) continue;
+            const rx = baseR * (0.42 + rp * (2.25 + r * 0.3));
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.75);
+            ctx.strokeStyle = r === 0 ? '#fef08a' : r === 1 ? '#f59e0b' : '#92400e';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x + shakeX, groundY + shakeY, rx, rx * 0.3, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // พื้นดินแตกร้าวเป็นทางยาวไปข้างหน้าพร้อมแสงสีอำพัน
+          const crackLen = baseR * 2.15 * Math.min(1, ep * 2.6);
+          ctx.globalAlpha = ef * 0.92;
+          ctx.strokeStyle = '#3b1f0e';
+          ctx.lineWidth = 5.5;
+          ctx.lineJoin = 'miter';
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * baseR * 0.45, groundY + 2);
+          for (let k = 1; k <= 6; k++) {
+            const t = k / 6;
+            const cx = se.x - dir * baseR * 0.45 + dir * crackLen * t;
+            const cy = groundY + (k % 2 === 0 ? 6 : -5);
+            ctx.lineTo(cx, cy);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          // ก้อนหินผาขนาดใหญ่ 5 ก้อน ปะทุพุ่งขึ้น (ep 0.0..0.52) แล้วตกลงมากระแทกซ้ำ (ep 0.52..0.85)
+          const boulders = [
+            { ox: -0.55, rad: 15, peak: 1.55, phase: 0.0 },
+            { ox: -0.15, rad: 19, peak: 1.9, phase: 0.04 },
+            { ox: 0.25, rad: 17, peak: 1.75, phase: 0.08 },
+            { ox: 0.65, rad: 14, peak: 1.45, phase: 0.12 },
+            { ox: 1.0, rad: 12, peak: 1.25, phase: 0.16 },
+          ];
+          for (let b = 0; b < boulders.length; b++) {
+            const cfg = boulders[b];
+            const bp = Math.max(0, Math.min(1, (ep - cfg.phase) / 0.72));
+            if (bp <= 0) continue;
+            // วิถีพาราโบลาพุ่งขึ้นแล้วตกลงมากระแทกพื้นซ้ำ
+            const arcH = Math.sin(bp * Math.PI) * baseR * cfg.peak;
+            const bx = se.x + dir * cfg.ox * baseR + dir * bp * 16 + shakeX;
+            const by = groundY - arcH - cfg.rad * 0.35;
+            const bAlpha = bp > 0.85 ? Math.max(0, (1 - bp) / 0.15) : ef * 1.25;
+            drawBoulder(bx, by, cfg.rad, bp * (b % 2 === 0 ? 3.8 : -3.4), Math.min(1, bAlpha));
+          }
+
+          // คลื่นกระแทกรอบสองเมื่อก้อนหินตกลงมากระแทกซ้ำ (ep >= 0.52)
+          if (ep >= 0.52) {
+            const sp = (ep - 0.52) / 0.48;
+            const sf = 1 - sp;
+            ctx.globalAlpha = sf * 0.88;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4.4 * sf;
+            ctx.beginPath();
+            ctx.ellipse(se.x + dir * 18, groundY, baseR * (0.45 + sp * 1.75), baseR * (0.16 + sp * 0.52), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // กลุ่มฝุ่นควันและเศษหินแตกกระจายแล้วค่อย ๆ จางลง
+          for (let d = 0; d < 10; d++) {
+            const dx = se.x + ((d - 4.5) * baseR * 0.34) + dir * ep * 22;
+            const dy = groundY - ep * (20 + (d % 3) * 14);
+            const dr = baseR * (0.22 + ep * 0.32);
+            const dGrad = ctx.createRadialGradient(dx, dy, 2, dx, dy, dr);
+            dGrad.addColorStop(0, `rgba(180, 145, 110, ${0.36 * ef})`);
+            dGrad.addColorStop(1, 'rgba(120, 90, 65, 0)');
+            ctx.fillStyle = dGrad;
+            ctx.beginPath();
+            ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          for (let s = 0; s < 14; s++) {
+            const ang = -Math.PI * 0.1 - ((s * 0.22) % 2.8);
+            const dist = baseR * (0.25 + ep * (1.7 + (s % 3) * 0.25));
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = groundY + Math.sin(ang) * dist * 0.72;
+            const sz = (3.5 + (s % 3) * 1.6) * ef;
+            ctx.globalAlpha = ef * 0.94;
+            ctx.fillStyle = s % 3 === 0 ? '#fef08a' : s % 3 === 1 ? '#b45309' : '#573b26';
+            ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'mantis_lightning_charge': {
+        // 🦗⚡ เพลงเคียวอัสนีสังหาร (ฝั่งผู้ใช้): กระแสไฟฟ้าสีฟ้าขาวตัดม่วงวิ่งรวมที่คมเคียวคู่
+        ctx.save();
+        const baseR = Math.max(42, span * 0.58);
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.25);
+
+        // เคียวคู่พลังงานไฟฟ้า 2 ข้างเรืองแสงฟ้าขาว-ม่วง
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(se.x + side * baseR * 0.36, se.y - baseR * 0.08);
+          ctx.scale(side, 1);
+          ctx.rotate(-0.35 + progress * 0.55);
+
+          ctx.globalAlpha = fade * 0.85;
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 7.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.58, -Math.PI * 0.65, Math.PI * 0.18);
+          ctx.stroke();
+
+          ctx.globalAlpha = fade * 0.96;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4.2;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // กระแสไฟฟ้าวิ่งรวมเข้าสู่คมเคียว 10 เส้น
+        for (let i = 0; i < 10; i++) {
+          const ang = (Math.PI * 2 * i) / 10 + progress * 3.5;
+          const rOut = baseR * (1.45 - progress * 0.72);
+          const rMid = rOut * 0.62;
+          const jitter = Math.sin(progress * 60 + i * 2.1) * 10;
+          ctx.globalAlpha = fade * 0.92;
+          ctx.strokeStyle = i % 2 === 0 ? '#38bdf8' : '#c084fc';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x + Math.cos(ang) * rOut, se.y + Math.sin(ang) * rOut * 0.78);
+          ctx.lineTo(se.x + Math.cos(ang) * rMid + jitter, se.y + Math.sin(ang) * rMid * 0.78 - jitter * 0.5);
+          ctx.lineTo(se.x + Math.cos(ang) * baseR * 0.25, se.y + Math.sin(ang) * baseR * 0.2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'mantis_thunder_scythe_song': {
+        // 🦗⚡ เพลงเคียวอัสนีสังหาร (ฝั่งเป้าหมาย):
+        // Phase 1 (0.00..0.36): ตวัดฟันสลับทิศความเร็วสูง รอยเสี้ยวฟันสายฟ้าฟ้าขาวตัดม่วง + ประกายไฟช็อต
+        // Phase 2 (0.30..0.64): พุ่งฟันความเร็วสูงทิ้งเส้นสายฟ้าแตกแขนง
+        // Phase 3 (0.58..1.00): ฟันสังหารครั้งใหญ่ + แสงแฟลชสายฟ้าวาบ + ประกายไฟฟ้ากระจาย
+        ctx.save();
+        const baseR = Math.max(46, span * 0.65);
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawElectricCrescent = (cx: number, cy: number, r: number, rot: number, sweep: number, alpha: number, width: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.lineCap = 'round';
+          // ขอบนอกสีม่วงไฟฟ้า
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = width + 6;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, -sweep * 0.5, sweep * 0.5);
+          ctx.stroke();
+          // ชั้นกลางสีฟ้าสว่าง
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = width + 2;
+          ctx.stroke();
+          // แกนคมกริบสีขาว
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(2, width * 0.55);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const drawBoltBranch = (x1: number, y1: number, x2: number, y2: number, alpha: number, color: string, lw: number, seed: number) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          ctx.lineJoin = 'miter';
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          const segs = 4;
+          for (let s = 1; s < segs; s++) {
+            const t = s / segs;
+            const jx = Math.sin(seed * 13.7 + s * 5.3) * 14;
+            const jy = Math.cos(seed * 9.1 + s * 4.7) * 14;
+            ctx.lineTo(x1 + (x2 - x1) * t + jx, y1 + (y2 - y1) * t + jy);
+          }
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // === PHASE 1 (0.00..0.38): ตวัดฟันสลับทิศ 2 รอยเสี้ยวฟันสายฟ้า + ประกายช็อต ===
+        const slashes = [
+          { t0: 0.0, dur: 0.22, rot: -0.55 * dir, ox: -10, oy: -12 },
+          { t0: 0.14, dur: 0.22, rot: Math.PI + 0.55 * dir, ox: 10, oy: 8 },
+        ];
+        for (let i = 0; i < slashes.length; i++) {
+          const sl = slashes[i];
+          if (progress < sl.t0 || progress > sl.t0 + sl.dur) continue;
+          const lp = (progress - sl.t0) / sl.dur;
+          const lf = 1 - lp;
+          drawElectricCrescent(se.x + sl.ox, se.y + sl.oy, baseR * (0.72 + lp * 0.45), sl.rot + lp * 0.45 * (i === 0 ? 1 : -1), Math.PI * 0.82, lf * 0.98, 6.2 * (1 - lp * 0.35));
+
+          // ประกายไฟช็อตเปรี๊ยะ
+          for (let k = 0; k < 4; k++) {
+            const a = (Math.PI * 2 * k) / 4 + i + lp * 2;
+            drawBoltBranch(
+              se.x + sl.ox,
+              se.y + sl.oy,
+              se.x + sl.ox + Math.cos(a) * baseR * 0.95,
+              se.y + sl.oy + Math.sin(a) * baseR * 0.78,
+              lf * 0.9,
+              k % 2 === 0 ? '#7dd3fc' : '#c084fc',
+              2.2,
+              i * 10 + k
+            );
+          }
+        }
+
+        // === PHASE 2 (0.30..0.64): พุ่งฟันความเร็วสูงทิ้งเส้นสายฟ้าแตกแขนง ===
+        if (progress >= 0.3 && progress < 0.66) {
+          const dp = (progress - 0.3) / 0.36;
+          const df = 1 - dp * 0.85;
+          const dashProg = Math.min(1, dp / 0.38);
+
+          const sx = se.x - dir * baseR * 1.65;
+          const sy = se.y + baseR * 0.42;
+          const ex = se.x + dir * baseR * 1.65;
+          const ey = se.y - baseR * 0.52;
+          const cx = sx + (ex - sx) * dashProg;
+          const cy = sy + (ey - sy) * dashProg;
+
+          // เส้นพุ่งฟันความเร็วแสงหลัก
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = df * 0.82;
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 14 * df;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+
+          ctx.globalAlpha = df * 0.96;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 7.5 * df;
+          ctx.stroke();
+
+          ctx.globalAlpha = df;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.2 * df;
+          ctx.stroke();
+
+          // เส้นสายฟ้าแตกแขนง 6 แฉกออกจากแนวพุ่งฟัน
+          for (let b = 0; b < 6; b++) {
+            const t = 0.2 + b * 0.14;
+            if (t > dashProg) continue;
+            const bx = sx + (ex - sx) * t;
+            const by = sy + (ey - sy) * t;
+            const side = b % 2 === 0 ? -1 : 1;
+            drawBoltBranch(
+              bx,
+              by,
+              bx + dir * 24 + (b - 2.5) * 8,
+              by + side * baseR * (0.65 + (b % 3) * 0.18),
+              df * 0.94,
+              b % 2 === 0 ? '#ffffff' : '#c084fc',
+              2.4,
+              b + 20
+            );
+          }
+        }
+
+        // === PHASE 3 (0.58..1.00): ฟันสังหารครั้งใหญ่ + แสงแฟลชสายฟ้าวาบ + ประกายไฟฟ้ากระจาย ===
+        if (progress >= 0.58) {
+          const ep = (progress - 0.58) / 0.42;
+          const ef = 1 - ep;
+
+          // แสงแฟลชสายฟ้าวาบเจิดจ้า
+          if (ep < 0.48) {
+            const fp = 1 - ep / 0.48;
+            const fR = baseR * (0.85 + ep * 2.1);
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, fR);
+            fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * fp})`);
+            fGrad.addColorStop(0.32, `rgba(125, 211, 252, ${0.88 * fp})`);
+            fGrad.addColorStop(0.68, `rgba(168, 85, 247, ${0.52 * fp})`);
+            fGrad.addColorStop(1, 'rgba(126, 34, 206, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, fR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // รอยฟันสังหารกากบาทขนาดมหึมา (X-Execution Scythe Cut)
+          const cutLen = baseR * (1.28 + ep * 0.58);
+          for (const ang of [-Math.PI * 0.24, Math.PI * 0.24]) {
+            const x1 = se.x - Math.cos(ang) * cutLen;
+            const y1 = se.y - Math.sin(ang) * cutLen;
+            const x2 = se.x + Math.cos(ang) * cutLen;
+            const y2 = se.y + Math.sin(ang) * cutLen;
+
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = ef * 0.85;
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = 14 * ef;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.globalAlpha = ef * 0.96;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 7.5 * ef;
+            ctx.stroke();
+
+            ctx.globalAlpha = ef;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.5 * ef;
+            ctx.stroke();
+          }
+
+          // สายฟ้าแตกกระจาย 8 ทิศ + ประกายไฟฟ้าลอยจาง
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI * 2 * k) / 8 + 0.18;
+            const dist = baseR * (0.55 + ep * 1.45);
+            drawBoltBranch(
+              se.x,
+              se.y,
+              se.x + Math.cos(a) * dist,
+              se.y + Math.sin(a) * dist * 0.82,
+              ef * 0.92,
+              k % 2 === 0 ? '#e0f2fe' : '#c084fc',
+              2.4 * ef,
+              k + 40
+            );
+          }
+
+          for (let s = 0; s < 14; s++) {
+            const a = (Math.PI * 2 * s) / 14 + ep * 0.45;
+            const dist = baseR * (0.35 + ep * (1.75 + (s % 3) * 0.2));
+            ctx.globalAlpha = ef * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#38bdf8' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78, (2.6 + (s % 3) * 1.3) * ef, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'hornet_stinger_charge': {
+        // 🐝☠️ เหล็กในมรณะสังหารรัง (ฝั่งผู้ใช้): รวมพลังงานสีเหลืองอำพันตัดสีม่วงมรณะที่ปลายเหล็กใน
+        ctx.save();
+        const baseR = Math.max(40, span * 0.56);
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+        const tipX = se.x + dir * baseR * 0.55;
+        const tipY = se.y;
+
+        // วงแหวนพลังงานหดรวมที่ปลายเหล็กใน
+        for (let r = 0; r < 2; r++) {
+          const rp = (progress * 1.4 + r * 0.35) % 1;
+          ctx.globalAlpha = fade * (1 - rp) * 0.9;
+          ctx.strokeStyle = r === 0 ? '#fde047' : '#a855f7';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(tipX, tipY, baseR * (0.18 + (1 - rp) * 0.72), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // ปลายเหล็กในพลังงานเรืองแสงอำพัน-ม่วงมรณะ
+        ctx.globalAlpha = fade * 0.96;
+        ctx.fillStyle = '#a855f7';
+        ctx.beginPath();
+        ctx.moveTo(tipX - dir * baseR * 0.42, tipY - 9);
+        ctx.lineTo(tipX + dir * baseR * 0.52, tipY);
+        ctx.lineTo(tipX - dir * baseR * 0.42, tipY + 9);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(tipX - dir * baseR * 0.32, tipY - 4.5);
+        ctx.lineTo(tipX + dir * baseR * 0.45, tipY);
+        ctx.lineTo(tipX - dir * baseR * 0.32, tipY + 4.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // แกนแสงขาวจ้าตรงปลาย
+        const g = ctx.createRadialGradient(tipX + dir * baseR * 0.2, tipY, 1, tipX + dir * baseR * 0.2, tipY, baseR * 0.42);
+        g.addColorStop(0, `rgba(255, 255, 255, ${0.98 * fade})`);
+        g.addColorStop(0.45, `rgba(245, 158, 11, ${0.75 * fade})`);
+        g.addColorStop(1, 'rgba(147, 51, 234, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(tipX + dir * baseR * 0.2, tipY, baseR * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        break;
+      }
+      case 'hornet_lethal_stinger_hive_buster': {
+        // 🐝☠️ เหล็กในมรณะสังหารรัง (ฝั่งเป้าหมาย):
+        // Phase 1 (0.00..0.38): พุ่งแทงสลับจังหวะ 3 ครั้ง เกิดเส้นแทงแหลมคมและประกายพิษ
+        // Phase 2 (0.35..0.66): แทงทะลุเต็มแรงพร้อมคลื่นกระแทกรูปกรวย (Mach Cone)
+        // Phase 3 (0.62..1.00): แรงระเบิดสังหารรัง กระจายคลื่นกระแทก ประกายพลังงาน และละอองพิษฟุ้งกระจาย
+        ctx.save();
+        const baseR = Math.max(46, span * 0.65);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawStingerThrust = (sx: number, sy: number, ex: number, ey: number, width: number, alpha: number) => {
+          const ang = Math.atan2(ey - sy, ex - sx);
+          const len = Math.hypot(ex - sx, ey - sy);
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(ang);
+          // ขอบม่วงมรณะ
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.fillStyle = '#9333ea';
+          ctx.beginPath();
+          ctx.moveTo(0, -width * 0.55);
+          ctx.lineTo(len, 0);
+          ctx.lineTo(0, width * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          // ชั้นกลางเหลืองอำพัน
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.moveTo(len * 0.08, -width * 0.32);
+          ctx.lineTo(len, 0);
+          ctx.lineTo(len * 0.08, width * 0.32);
+          ctx.closePath();
+          ctx.fill();
+          // แกนคมขาวจ้า
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(len * 0.2, -width * 0.14);
+          ctx.lineTo(len, 0);
+          ctx.lineTo(len * 0.2, width * 0.14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // === PHASE 1 (0.00..0.40): พุ่งแทงสลับจังหวะ 3 ครั้ง + ประกายพิษ ===
+        const thrusts = [
+          { t0: 0.0, dur: 0.16, syOff: -0.55, eyOff: -0.18 },
+          { t0: 0.11, dur: 0.16, syOff: 0.48, eyOff: 0.16 },
+          { t0: 0.22, dur: 0.16, syOff: -0.12, eyOff: 0.02 },
+        ];
+        for (let i = 0; i < thrusts.length; i++) {
+          const th = thrusts[i];
+          if (progress < th.t0 || progress > th.t0 + th.dur + 0.06) continue;
+          const lp = Math.min(1, (progress - th.t0) / th.dur);
+          const lf = 1 - Math.max(0, (progress - th.t0) / (th.dur + 0.06));
+          const sx = se.x - dir * baseR * 1.65;
+          const sy = se.y + baseR * th.syOff;
+          const ex = se.x + dir * baseR * (0.55 + lp * 0.55);
+          const ey = se.y + baseR * th.eyOff;
+          drawStingerThrust(sx, sy, ex, ey, 14 * (0.7 + lf * 0.4), lf * 0.96);
+
+          // ประกายพิษสีม่วง-เหลืองตรงจุดปะทะ
+          for (let s = 0; s < 6; s++) {
+            const a = (Math.PI * 2 * s) / 6 + i * 0.8;
+            const d = baseR * (0.18 + lp * 0.68);
+            ctx.globalAlpha = lf * 0.92;
+            ctx.fillStyle = s % 2 === 0 ? '#fde047' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * d, se.y + baseR * th.eyOff + Math.sin(a) * d * 0.72, 3.2 * lf, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // === PHASE 2 (0.35..0.68): แทงทะลุเต็มแรงพร้อมคลื่นกระแทกรูปกรวย ===
+        if (progress >= 0.35 && progress < 0.7) {
+          const pp = (progress - 0.35) / 0.35;
+          const pf = 1 - pp * 0.75;
+          const pierce = Math.min(1, pp / 0.36);
+
+          const sx = se.x - dir * baseR * 1.95;
+          const ex = se.x + dir * baseR * (1.85 * pierce);
+          drawStingerThrust(sx, se.y, ex, se.y, 24 * pf, pf);
+
+          // คลื่นกระแทกรูปกรวย (Conical Shockwave) พุ่งทะลุออกด้านหลังเป้าหมาย
+          ctx.save();
+          ctx.translate(se.x + dir * baseR * 0.15, se.y);
+          if (dir < 0) ctx.scale(-1, 1);
+          const coneLen = baseR * (0.95 + pp * 1.35);
+          const coneSpread = baseR * (0.55 + pp * 0.65);
+
+          ctx.globalAlpha = pf * 0.85;
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 5.5 * pf;
+          ctx.beginPath();
+          ctx.moveTo(coneLen, 0);
+          ctx.lineTo(-coneLen * 0.18, -coneSpread);
+          ctx.moveTo(coneLen, 0);
+          ctx.lineTo(-coneLen * 0.18, coneSpread);
+          ctx.stroke();
+
+          ctx.globalAlpha = pf * 0.96;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.8 * pf;
+          ctx.stroke();
+
+          // วงแหวนแรงอัดรอบกรวย 3 วง
+          for (let c = 0; c < 3; c++) {
+            const cx = (c - 0.3) * coneLen * 0.32;
+            const ry = coneSpread * (0.78 - c * 0.22);
+            ctx.globalAlpha = pf * (0.88 - c * 0.15);
+            ctx.strokeStyle = c === 1 ? '#ffffff' : c === 0 ? '#c084fc' : '#fbbf24';
+            ctx.lineWidth = 3.0 * pf;
+            ctx.beginPath();
+            ctx.ellipse(cx, 0, ry * 0.28, ry, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // === PHASE 3 (0.60..1.00): แรงระเบิดสังหารรัง กระจายคลื่นกระแทก ประกายพลังงาน และละอองฟุ้งกระจาย ===
+        if (progress >= 0.6) {
+          const ep = (progress - 0.6) / 0.4;
+          const ef = 1 - ep;
+
+          // แกนระเบิดอำพัน-ม่วงมรณะ
+          const novaR = baseR * (0.72 + ep * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * ef})`);
+          nGrad.addColorStop(0.28, `rgba(253, 224, 71, ${0.92 * ef})`);
+          nGrad.addColorStop(0.56, `rgba(245, 158, 11, ${0.74 * ef})`);
+          nGrad.addColorStop(0.8, `rgba(147, 51, 234, ${0.52 * ef})`);
+          nGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // คลื่นกระแทก 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, ep * 1.35 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fde047' : '#a855f7';
+            ctx.lineWidth = (r === 0 ? 5.5 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.48 + rp * (2.15 + r * 0.3)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // เศษรังผึ้งหกเหลี่ยมแตกกระจาย (Hive Buster Hex Shards)
+          for (let h = 0; h < 8; h++) {
+            const a = (Math.PI * 2 * h) / 8 + ep * 0.35;
+            const dist = baseR * (0.35 + ep * (1.6 + (h % 3) * 0.22));
+            const hx = se.x + Math.cos(a) * dist;
+            const hy = se.y + Math.sin(a) * dist * 0.78;
+            const hr = (6.5 + (h % 2) * 3) * ef;
+            ctx.save();
+            ctx.translate(hx, hy);
+            ctx.rotate(ep * 4 + h);
+            ctx.globalAlpha = ef * 0.92;
+            ctx.strokeStyle = h % 2 === 0 ? '#fde047' : '#c084fc';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const ka = (Math.PI * 2 * k) / 6;
+              if (k === 0) ctx.moveTo(Math.cos(ka) * hr, Math.sin(ka) * hr);
+              else ctx.lineTo(Math.cos(ka) * hr, Math.sin(ka) * hr);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // ละอองพิษและประกายพลังงานฟุ้งกระจายแล้วค่อย ๆ จางลง
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + ep * 0.5;
+            const dist = baseR * (0.28 + ep * (1.82 + (s % 3) * 0.2));
+            ctx.globalAlpha = ef * 0.94;
+            ctx.fillStyle = s % 3 === 0 ? '#fef08a' : s % 3 === 1 ? '#a855f7' : '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.75 - ep * 22, (2.8 + (s % 3) * 1.4) * ef, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'panther_shadow_fang_gather': {
+        // 🐆🌑 เขี้ยวทมิฬขย้ำวิญญาณ (ฝั่งผู้ใช้): ควันเงาสีดำสนิท & ประกายวิญญาณม่วงเข้มรวมตัวรอบผู้ใช้ + แสงวาบคมเขี้ยว
+        ctx.save();
+        const baseR = Math.max(42, span * 0.58);
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+
+        // ควันเงาดำสนิทหมุนรวมรอบตัวผู้ใช้
+        for (let i = 0; i < 8; i++) {
+          const ang = (Math.PI * 2 * i) / 8 + progress * 4.5;
+          const dist = baseR * (1.25 - progress * 0.65);
+          const sx = se.x + Math.cos(ang) * dist;
+          const sy = se.y + Math.sin(ang) * dist * 0.72;
+          const sr = baseR * 0.34;
+          const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, sr);
+          g.addColorStop(0, `rgba(12, 4, 24, ${0.72 * fade})`);
+          g.addColorStop(0.55, `rgba(107, 33, 168, ${0.42 * fade})`);
+          g.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // ประกายวิญญาณสีม่วงเข้มวิ่งเข้าศูนย์กลาง
+        for (let p = 0; p < 10; p++) {
+          const a = (Math.PI * 2 * p) / 10 - progress * 3.8;
+          const r = baseR * (1.45 - progress * 1.05);
+          ctx.globalAlpha = fade * 0.94;
+          ctx.fillStyle = p % 2 === 0 ? '#c084fc' : '#f5d0fe';
+          ctx.beginPath();
+          ctx.arc(se.x + Math.cos(a) * r, se.y + Math.sin(a) * r * 0.75, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // แสงวาบคมเขี้ยวสว่างวาบ 4 แฉก
+        if (progress >= 0.32 && progress <= 0.85) {
+          const fp = Math.sin(((progress - 0.32) / 0.53) * Math.PI);
+          const fx = se.x;
+          const fy = se.y - baseR * 0.12;
+          ctx.globalAlpha = fp * 0.98;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2.4;
+          // แสงดาวแฉกคมเขี้ยว
+          ctx.beginPath();
+          ctx.moveTo(fx, fy - baseR * 0.55 * fp);
+          ctx.lineTo(fx + 5, fy - 5);
+          ctx.lineTo(fx + baseR * 0.65 * fp, fy);
+          ctx.lineTo(fx + 5, fy + 5);
+          ctx.lineTo(fx, fy + baseR * 0.55 * fp);
+          ctx.lineTo(fx - 5, fy + 5);
+          ctx.lineTo(fx - baseR * 0.65 * fp, fy);
+          ctx.lineTo(fx - 5, fy - 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'panther_dark_fang_soul_bite': {
+        // 🐆🌑 เขี้ยวทมิฬขย้ำวิญญาณ (ฝั่งเป้าหมาย):
+        // Phase 1 (0.00..0.38): พุ่งขย้ำเขี้ยวทมิฬ + ตวัดฟันเงาคมกริบ 3 เส้น & เส้นความเร็ว
+        // Phase 2 (0.34..0.68): แรงกระชากพลังงานวิญญาณหมุนวนรอบจุดปะทะ
+        // Phase 3 (0.60..1.00): ระเบิดพลังงานทมิฬวงใหญ่ + เศษเงาและละอองวิญญาณกระจาย
+        ctx.save();
+        const baseR = Math.max(46, span * 0.65);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        // === PHASE 1 (0.00..0.40): เขี้ยวทมิฬงับขย้ำ + รอยฟันเงา & เส้นความเร็ว ===
+        if (progress < 0.42) {
+          const bp = Math.min(1, progress / 0.36);
+          const bf = 1 - Math.max(0, (progress - 0.24) / 0.18);
+          const clamp = Math.min(1, bp / 0.45);
+          const jawGap = baseR * (0.95 - clamp * 0.72);
+
+          // คมเขี้ยวเงาทมิฬบน-ล่างพุ่งงับขย้ำ
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(se.x, se.y + side * jawGap);
+            ctx.globalAlpha = bf * 0.96;
+            for (let f = -1; f <= 1; f++) {
+              const fx = f * baseR * 0.36;
+              const fh = (f === 0 ? baseR * 0.34 : baseR * 0.52) * -side;
+              ctx.fillStyle = '#09040f';
+              ctx.strokeStyle = '#c084fc';
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.moveTo(fx - 10, 0);
+              ctx.lineTo(fx, fh);
+              ctx.lineTo(fx + 10, 0);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // รอยฟันเงาคมกริบ 3 เส้น + เส้นความเร็ว
+          for (let s = 0; s < 3; s++) {
+            const sp = Math.max(0, Math.min(1, (bp - s * 0.12) / 0.55));
+            if (sp <= 0) continue;
+            const off = (s - 1) * 18;
+            const x1 = se.x - dir * baseR * 1.25 + off * 0.4;
+            const y1 = se.y - baseR * 0.75 + off;
+            const x2 = x1 + dir * baseR * 2.35 * sp;
+            const y2 = y1 + baseR * 1.45 * sp;
+
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = bf * 0.9;
+            ctx.strokeStyle = '#09040f';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#9333ea';
+            ctx.lineWidth = 5.5;
+            ctx.stroke();
+
+            ctx.strokeStyle = '#f5d0fe';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+        }
+
+        // === PHASE 2 (0.34..0.68): แรงกระชากพลังงานวิญญาณหมุนวนจุดปะทะ ===
+        if (progress >= 0.34 && progress < 0.7) {
+          const vp = (progress - 0.34) / 0.36;
+          const vf = Math.sin(vp * Math.PI);
+
+          // เกลียวพลังงานวิญญาณสีม่วงเข้ม-ดำ 4 เส้นหมุนกระชาก
+          for (let arm = 0; arm < 4; arm++) {
+            const baseAng = (Math.PI * 2 * arm) / 4 + vp * 7.5;
+            ctx.globalAlpha = vf * 0.92;
+            ctx.strokeStyle = arm % 2 === 0 ? '#9333ea' : '#09040f';
+            ctx.lineWidth = arm % 2 === 0 ? 5.2 : 6.8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let t = 0; t <= 12; t++) {
+              const u = t / 12;
+              const r = baseR * (0.18 + u * 1.25);
+              const a = baseAng + u * 2.1;
+              const px = se.x + Math.cos(a) * r;
+              const py = se.y + Math.sin(a) * r * 0.76;
+              if (t === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+
+          // แกนดูดกระชากวิญญาณตรงกลาง
+          const cGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 0.9);
+          cGrad.addColorStop(0, `rgba(12, 4, 24, ${0.92 * vf})`);
+          cGrad.addColorStop(0.55, `rgba(147, 51, 234, ${0.65 * vf})`);
+          cGrad.addColorStop(1, 'rgba(192, 132, 252, 0)');
+          ctx.fillStyle = cGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // === PHASE 3 (0.60..1.00): ระเบิดพลังงานทมิฬวงใหญ่ + เศษเงาและละอองวิญญาณกระจาย ===
+        if (progress >= 0.6) {
+          const ep = (progress - 0.6) / 0.4;
+          const ef = 1 - ep;
+
+          // ระเบิดแกนเงาทมิฬตัดขอบม่วงสว่าง
+          const novaR = baseR * (0.75 + ep * 1.95);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(15, 5, 28, ${0.96 * ef})`);
+          nGrad.addColorStop(0.32, `rgba(126, 34, 206, ${0.88 * ef})`);
+          nGrad.addColorStop(0.62, `rgba(192, 132, 252, ${0.62 * ef})`);
+          nGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // วงแหวนช็อกเวฟทมิฬ 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, ep * 1.35 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#f5d0fe' : r === 1 ? '#9333ea' : '#09040f';
+            ctx.lineWidth = (r === 0 ? 5.2 : 3.6) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.1 + r * 0.3)), baseR * (0.18 + rp * 0.66), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // เศษเงาสีดำคม 10 ชิ้นพุ่งกระจาย
+          for (let k = 0; k < 10; k++) {
+            const a = (Math.PI * 2 * k) / 10 + ep * 0.3;
+            const dist = baseR * (0.35 + ep * (1.65 + (k % 3) * 0.22));
+            const sx = se.x + Math.cos(a) * dist;
+            const sy = se.y + Math.sin(a) * dist * 0.78;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(a);
+            ctx.globalAlpha = ef * 0.94;
+            ctx.fillStyle = '#09040f';
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-8 * ef, -3 * ef);
+            ctx.lineTo(10 * ef, 0);
+            ctx.lineTo(-8 * ef, 3 * ef);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // ละอองวิญญาณสีม่วง-ขาวลอยฟุ้งค่อย ๆ จางลง
+          for (let s = 0; s < 14; s++) {
+            const a = (Math.PI * 2 * s) / 14 + ep * 0.5;
+            const dist = baseR * (0.28 + ep * (1.78 + (s % 3) * 0.22));
+            ctx.globalAlpha = ef * 0.94;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#c084fc' : '#7e22ce';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.75 - ep * 24, (2.8 + (s % 3) * 1.4) * ef, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'shark_ocean_vortex_charge': {
+        // 🦈🌊 ขากรรไกรฉลามขาวขย้ำสมุทร (ฝั่งผู้ใช้): กระแสน้ำวนสีฟ้าครามตัดฟองคลื่นสีขาวหมุนรวมพลัง
+        ctx.save();
+        const baseR = Math.max(42, span * 0.58);
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+
+        // เกลียวน้ำวนสีฟ้าคราม 4 สายหมุนรวมพลัง
+        for (let arm = 0; arm < 4; arm++) {
+          const baseA = (Math.PI * 2 * arm) / 4 + progress * 6.4;
+          ctx.globalAlpha = fade * (arm % 2 === 0 ? 0.92 : 0.78);
+          ctx.strokeStyle = arm % 2 === 0 ? '#0284c7' : '#ffffff';
+          ctx.lineWidth = arm % 2 === 0 ? 5.2 : 2.8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let t = 0; t <= 10; t++) {
+            const u = t / 10;
+            const r = baseR * (1.35 - progress * 0.45) * (1 - u * 0.65);
+            const a = baseA + u * 1.9;
+            const px = se.x + Math.cos(a) * r;
+            const py = se.y + Math.sin(a) * r * 0.55;
+            if (t === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // ฟองคลื่นสีขาวลอยหมุนรอบตัว
+        for (let f = 0; f < 10; f++) {
+          const a = (Math.PI * 2 * f) / 10 + progress * 5.2;
+          const r = baseR * (1.15 - progress * 0.55);
+          ctx.globalAlpha = fade * 0.9;
+          ctx.fillStyle = f % 2 === 0 ? '#ffffff' : '#bae6fd';
+          ctx.beginPath();
+          ctx.arc(se.x + Math.cos(a) * r, se.y + Math.sin(a) * r * 0.52, 2.8 + (f % 3), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'shark_great_white_jaws': {
+        // 🦈🌊 ขากรรไกรฉลามขาวขย้ำสมุทร (4 Hits: 15% / 30% / 20% / 35%):
+        // Hit 1 (0.00..0.25): คลื่นน้ำเชี่ยวพุ่งเข้าซัดเป้าหมาย
+        // Hit 2 (0.22..0.50): ขากรรไกรพลังงานฉลามขาวขนาดยักษ์งับปิดอย่างรุนแรง + แสงแฟลชวาบ
+        // Hit 3 (0.46..0.72): แรงขย้ำบดขยี้ + เกลียวคลื่นหมุนซ้ำจุดปะทะ
+        // Hit 4 (0.68..1.00): แรงดันสมุทรระเบิดกระจายเป็นเสาน้ำ ฟองคลื่น และวงคลื่นกระแทก
+        ctx.save();
+        const baseR = Math.max(48, span * 0.68);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawSharkJaw = (cx: number, cy: number, gap: number, scale: number, alpha: number) => {
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(cx, cy + side * gap);
+            ctx.scale(scale, scale);
+            ctx.globalAlpha = alpha;
+            // โครงโค้งขากรรไกรพลังงานสีฟ้าคราม
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 7.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(0, side * 12, baseR * 0.72, side < 0 ? Math.PI * 1.12 : Math.PI * 0.12, side < 0 ? Math.PI * 1.88 : Math.PI * 0.88);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+
+            // แถวฟันฉลามขาวสามเหลี่ยมคมกริบ 7 ซี่
+            for (let t = -3; t <= 3; t++) {
+              const tx = t * baseR * 0.19;
+              const curveY = side * (Math.abs(t) * 5.5);
+              const toothH = (baseR * 0.36 - Math.abs(t) * 3.5) * -side;
+              const halfW = 7.5 - Math.abs(t) * 0.7;
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = '#0ea5e9';
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(tx - halfW, curveY);
+              ctx.lineTo(tx, curveY + toothH);
+              ctx.lineTo(tx + halfW, curveY);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        };
+
+        // === HIT 1 (15%, 0.00..0.26): คลื่นน้ำเชี่ยวพุ่งเข้าซัดเป้าหมาย ===
+        if (progress < 0.27) {
+          const p1 = Math.min(1, progress / 0.24);
+          const f1 = 1 - p1 * 0.65;
+          const waveX = se.x - dir * baseR * 1.45 * (1 - p1);
+
+          ctx.save();
+          ctx.translate(waveX, se.y);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 14 * (1 - p1 * 0.3);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * (0.55 + p1 * 0.65), -Math.PI * 0.45, Math.PI * 0.45);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 5.5 * (1 - p1 * 0.3);
+          ctx.stroke();
+          ctx.restore();
+
+          // ฟองคลื่นแตกกระเซ็นจุดปะทะ
+          for (let s = 0; s < 8; s++) {
+            const a = (Math.PI * 2 * s) / 8;
+            const d = baseR * (0.2 + p1 * 0.85);
+            ctx.globalAlpha = f1 * 0.9;
+            ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.72, 3.2 * f1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // === HIT 2 (30%, 0.22..0.50): ขากรรไกรฉลามขาวขนาดยักษ์งับปิดอย่างรุนแรง + แสงแฟลชวาบ ===
+        if (progress >= 0.22 && progress < 0.52) {
+          const p2 = (progress - 0.22) / 0.3;
+          const snap = Math.min(1, p2 / 0.42);
+          const easeSnap = snap * snap * snap;
+          const gap = baseR * (0.98 - easeSnap * 0.86);
+          const f2 = p2 > 0.72 ? Math.max(0, (1 - p2) / 0.28) : 1;
+
+          drawSharkJaw(se.x, se.y, gap, 1.08, f2 * 0.98);
+
+          // แสงแฟลชวาบตอนงับปิดสนิท
+          if (p2 >= 0.38) {
+            const fp = (p2 - 0.38) / 0.62;
+            const ff = 1 - fp;
+            const fR = baseR * (0.65 + fp * 1.45);
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, fR);
+            fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * ff})`);
+            fGrad.addColorStop(0.38, `rgba(125, 211, 252, ${0.82 * ff})`);
+            fGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, fR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // === HIT 3 (20%, 0.46..0.72): แรงขย้ำบดขยี้ + เกลียวคลื่นหมุนซ้ำจุดปะทะ ===
+        if (progress >= 0.46 && progress < 0.74) {
+          const p3 = (progress - 0.46) / 0.28;
+          const f3 = Math.sin(p3 * Math.PI);
+          const shakeX = Math.sin(progress * 180) * 7.5 * f3;
+          const shakeY = Math.cos(progress * 160) * 5.5 * f3;
+
+          // ขากรรไกรขย้ำบดขยี้สั่นสะเทือน
+          drawSharkJaw(se.x + shakeX, se.y + shakeY, baseR * 0.14, 0.98, f3 * 0.88);
+
+          // เกลียวคลื่นน้ำหมุนซ้ำรอบจุดปะทะ 3 สาย
+          for (let arm = 0; arm < 3; arm++) {
+            const baseA = (Math.PI * 2 * arm) / 3 + p3 * 8.2;
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = arm === 0 ? '#ffffff' : '#38bdf8';
+            ctx.lineWidth = arm === 0 ? 4.5 : 6.0;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let t = 0; t <= 10; t++) {
+              const u = t / 10;
+              const r = baseR * (0.28 + u * 1.15);
+              const a = baseA + u * 2.0;
+              const px = se.x + shakeX + Math.cos(a) * r;
+              const py = se.y + shakeY + Math.sin(a) * r * 0.72;
+              if (t === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 4 (35%, 0.68..1.00): แรงดันสมุทรระเบิดเป็นเสาน้ำ ฟองคลื่น และวงคลื่นกระแทก ===
+        if (progress >= 0.68) {
+          const p4 = (progress - 0.68) / 0.32;
+          const f4 = 1 - p4;
+
+          // เสาน้ำยักษ์พุ่งทะยานขึ้นสู่ฟ้า
+          const colW = baseR * (0.72 + p4 * 0.35) * (0.55 + f4 * 0.45);
+          const colH = baseR * (1.6 + Math.min(1, p4 * 2.2) * 1.75);
+          const colGrad = ctx.createLinearGradient(se.x - colW, groundY, se.x + colW, groundY);
+          colGrad.addColorStop(0, 'rgba(2, 132, 199, 0)');
+          colGrad.addColorStop(0.25, `rgba(14, 165, 233, ${0.78 * f4})`);
+          colGrad.addColorStop(0.5, `rgba(255, 255, 255, ${0.96 * f4})`);
+          colGrad.addColorStop(0.75, `rgba(14, 165, 233, ${0.78 * f4})`);
+          colGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+          ctx.fillStyle = colGrad;
+          ctx.fillRect(se.x - colW, groundY - colH, colW * 2, colH);
+
+          // วงคลื่นกระแทกที่พื้น 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#7dd3fc' : '#0284c7';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.2 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ฟองคลื่นและหยดน้ำพุ่งกระจายแล้วค่อย ๆ สลายลง
+          for (let s = 0; s < 16; s++) {
+            const a = -Math.PI * 0.08 - ((s * 0.19) % 2.95);
+            const dist = baseR * (0.3 + p4 * (1.85 + (s % 3) * 0.25));
+            ctx.globalAlpha = f4 * 0.94;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#bae6fd' : '#0284c7';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, groundY + Math.sin(a) * dist * 0.95 - p4 * 26, (3.2 + (s % 3) * 1.6) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'cassowary_wind_talon_charge': {
+        // 🦤🌪️ กรงเล็บสังหารสะบั้นลม (ฝั่งผู้ใช้): กระแสลมสีเขียวมรกต-ฟ้าลม-ขาวหมุนรวมพลังที่กรงเล็บก่อนพุ่งกระโจน
+        ctx.save();
+        const baseR = Math.max(40, span * 0.56);
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+        const footY = se.y + span * 0.16;
+
+        // เกลียวลมเขียวมรกต-ฟ้าลม-ขาว 3 สายหมุนรวมที่กรงเล็บ
+        for (let arm = 0; arm < 3; arm++) {
+          const baseA = (Math.PI * 2 * arm) / 3 + progress * 7.2;
+          ctx.globalAlpha = fade * 0.92;
+          ctx.strokeStyle = arm === 0 ? '#10b981' : arm === 1 ? '#38bdf8' : '#ffffff';
+          ctx.lineWidth = arm === 2 ? 2.6 : 4.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let t = 0; t <= 9; t++) {
+            const u = t / 9;
+            const r = baseR * (1.28 - progress * 0.52) * (1 - u * 0.65);
+            const a = baseA + u * 1.8;
+            const px = se.x + Math.cos(a) * r;
+            const py = footY + Math.sin(a) * r * 0.48;
+            if (t === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // แสงวาบคมกรงเล็บ 3 แฉกพร้อมพุ่งกระโจน
+        const g = ctx.createRadialGradient(se.x, footY, 2, se.x, footY, baseR * 0.55);
+        g.addColorStop(0, `rgba(255, 255, 255, ${0.95 * fade})`);
+        g.addColorStop(0.45, `rgba(16, 185, 129, ${0.72 * fade})`);
+        g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(se.x, footY, baseR * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        break;
+      }
+      case 'cassowary_wind_rend_talon': {
+        // 🦤🌪️ กรงเล็บสังหารสะบั้นลม (5 Hits: 16% / 20% / 14% / 14% / 36%):
+        // Hit 1 (0.00..0.21): พุ่งฟันด้วยกรงเล็บ 3 รอยคมกริบ
+        // Hit 2 (0.18..0.39): ตวัดถีบกรงเล็บผ่ากลางพร้อมแสงวาบ
+        // Hit 3 (0.36..0.55) & Hit 4 (0.50..0.69): ใบมีดลมคมกริบ 2 ระลอกพุ่งตัดไปข้างหน้า
+        // Hit 5 (0.66..1.00): แรงระเบิดคลื่นลมกรรโชกสะบั้นเต็มแรง + ละอองลมและเศษใบไม้ฟุ้งกระจาย
+        ctx.save();
+        const baseR = Math.max(46, span * 0.65);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawWindBlade = (cx: number, cy: number, r: number, alpha: number, thickness: number, tilt: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.rotate(tilt);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = thickness + 6;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, -Math.PI * 0.44, Math.PI * 0.44);
+          ctx.stroke();
+
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = thickness + 2;
+          ctx.stroke();
+
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(2, thickness * 0.55);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // === HIT 1 (16%, 0.00..0.22): พุ่งฟันกรงเล็บ 3 รอยเฉียงคมกริบ ===
+        if (progress < 0.23) {
+          const p1 = Math.min(1, progress / 0.2);
+          const f1 = 1 - p1 * 0.65;
+          for (let c = 0; c < 3; c++) {
+            const off = (c - 1) * 16;
+            const x1 = se.x - dir * baseR * 1.15 + off * 0.35;
+            const y1 = se.y - baseR * 0.72 + off;
+            const x2 = x1 + dir * baseR * 2.25 * p1;
+            const y2 = y1 + baseR * 1.38 * p1;
+
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = f1 * 0.85;
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 9.5;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.globalAlpha = f1 * 0.98;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 2 (20%, 0.18..0.40): ตวัดถีบกรงเล็บผ่ากลางพร้อมแสงวาบ ===
+        if (progress >= 0.18 && progress < 0.42) {
+          const p2 = (progress - 0.18) / 0.24;
+          const f2 = 1 - p2 * 0.72;
+          const cutH = baseR * (1.2 + p2 * 0.55);
+
+          // แสงวาบผ่ากลาง
+          const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.65 + p2 * 0.95));
+          fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f2})`);
+          fGrad.addColorStop(0.38, `rgba(110, 231, 183, ${0.82 * f2})`);
+          fGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.65 + p2 * 0.95), 0, Math.PI * 2);
+          ctx.fill();
+
+          // รอยตวัดถีบผ่ากลางเฉียงตั้ง
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = f2 * 0.9;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 14 * f2;
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * baseR * 0.35, se.y - cutH);
+          ctx.lineTo(se.x + dir * baseR * 0.35, se.y + cutH);
+          ctx.stroke();
+
+          ctx.globalAlpha = f2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 5.0 * f2;
+          ctx.stroke();
+        }
+
+        // === HIT 3 (14%, 0.36..0.56) & HIT 4 (14%, 0.48..0.69): ใบมีดลมคมกริบ 2 ระลอกพุ่งตัดไปข้างหน้า ===
+        const waves = [
+          { t0: 0.36, dur: 0.2, yOff: -14, tilt: -0.18 },
+          { t0: 0.48, dur: 0.2, yOff: 12, tilt: 0.16 },
+        ];
+        for (const w of waves) {
+          if (progress < w.t0 || progress > w.t0 + w.dur) continue;
+          const wp = (progress - w.t0) / w.dur;
+          const wf = 1 - wp * 0.72;
+          const wx = se.x - dir * baseR * 1.45 + dir * baseR * 2.55 * wp;
+          drawWindBlade(wx, se.y + w.yOff, baseR * (0.68 + wp * 0.45), wf * 0.98, 6.2 * (1 - wp * 0.3), w.tilt);
+        }
+
+        // === HIT 5 (36%, 0.65..1.00): แรงระเบิดคลื่นลมกรรโชกสะบั้นเต็มแรง + ละอองลมและเศษใบไม้ฟุ้งกระจาย ===
+        if (progress >= 0.65) {
+          const p5 = (progress - 0.65) / 0.35;
+          const f5 = 1 - p5;
+
+          // ระเบิดคลื่นลมเขียวมรกต-ฟ้าขาว
+          const blastR = baseR * (0.72 + p5 * 1.98);
+          const bGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, blastR);
+          bGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f5})`);
+          bGrad.addColorStop(0.28, `rgba(167, 243, 208, ${0.9 * f5})`);
+          bGrad.addColorStop(0.58, `rgba(16, 185, 129, ${0.72 * f5})`);
+          bGrad.addColorStop(0.84, `rgba(56, 189, 248, ${0.42 * f5})`);
+          bGrad.addColorStop(1, 'rgba(6, 95, 70, 0)');
+          ctx.fillStyle = bGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, blastR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // ใบมีดลมปิดฉากขนาดยักษ์ + วงคลื่นลมกรรโชก 3 ชั้น
+          drawWindBlade(se.x + dir * p5 * 35, se.y, baseR * (0.85 + p5 * 1.25), f5 * 0.98, 8.5 * f5, 0);
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p5 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#34d399' : '#38bdf8';
+            ctx.lineWidth = (r === 0 ? 5.2 : 3.0) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.2 + r * 0.3)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // เศษใบไม้สีเขียวมรกต & ละอองลมพัดฟุ้งกระจายแล้วค่อย ๆ จางลง
+          for (let lf = 0; lf < 14; lf++) {
+            const a = (Math.PI * 2 * lf) / 14 + p5 * 1.2;
+            const dist = baseR * (0.32 + p5 * (1.85 + (lf % 3) * 0.24));
+            const lx = se.x + Math.cos(a) * dist;
+            const ly = se.y + Math.sin(a) * dist * 0.74 - p5 * 22;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(a + p5 * 5);
+            ctx.globalAlpha = f5 * 0.95;
+            if (lf % 2 === 0) {
+              // ใบไม้สีเขียวมรกต
+              ctx.fillStyle = lf % 4 === 0 ? '#34d399' : '#059669';
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 6.2 * f5, 2.6 * f5, 0, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // ละอองลมสีฟ้าขาว
+              ctx.fillStyle = lf % 3 === 0 ? '#ffffff' : '#7dd3fc';
+              ctx.beginPath();
+              ctx.arc(0, 0, 2.6 * f5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'polar_bear_glacial_charge': {
+        // 🐻‍❄️❄️ มหาอุ้งตีนถล่มขั้วโลก (ฝั่งผู้ใช้): พลังฟ้าคริสตัล ขาวหิมะ น้ำเงินขั้วโลกหมุนรวมพร้อมเกล็ดหิมะ
+        ctx.save();
+        const baseR = Math.max(42, span * 0.58);
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+
+        // เกลียวลมหนาวฟ้าคริสตัล-น้ำเงินขั้วโลก 3 สายหมุนรวม
+        for (let arm = 0; arm < 3; arm++) {
+          const baseA = (Math.PI * 2 * arm) / 3 + progress * 6.0;
+          ctx.globalAlpha = fade * 0.9;
+          ctx.strokeStyle = arm === 0 ? '#38bdf8' : arm === 1 ? '#1d4ed8' : '#ffffff';
+          ctx.lineWidth = arm === 2 ? 2.6 : 4.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let t = 0; t <= 10; t++) {
+            const u = t / 10;
+            const r = baseR * (1.3 - progress * 0.48) * (1 - u * 0.65);
+            const a = baseA + u * 1.9;
+            const px = se.x + Math.cos(a) * r;
+            const py = se.y + Math.sin(a) * r * 0.62;
+            if (t === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // เกล็ดหิมะและประกายคริสตัลลอยหมุนรอบตัว
+        for (let s = 0; s < 10; s++) {
+          const a = (Math.PI * 2 * s) / 10 - progress * 4.2;
+          const r = baseR * (1.22 - progress * 0.6);
+          ctx.globalAlpha = fade * 0.94;
+          ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#bae6fd';
+          ctx.beginPath();
+          ctx.arc(se.x + Math.cos(a) * r, se.y + Math.sin(a) * r * 0.65, 2.6 + (s % 3), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'polar_bear_arctic_paw_smash': {
+        // 🐻‍❄️❄️ มหาอุ้งตีนถล่มขั้วโลก (4 Hits: 18% / 32% / 22% / 28%):
+        // Hit 1 (0.00..0.24): ฟาดกรงเล็บน้ำแข็ง 3 รอยคมกริบลงมา
+        // Hit 2 (0.22..0.48): มหาอุ้งตีนหมีขั้วโลกทุบกระแทกพื้นเต็มแรง + คลื่นกระแทก & รอยร้าวผลึกน้ำแข็ง
+        // Hit 3 (0.45..0.72): แท่งน้ำแข็งและผลึกคริสตัล 5 แท่งปะทุพุ่งไปข้างหน้า
+        // Hit 4 (0.68..1.00): แรงระเบิดพายุหิมะถล่มขั้วโลก + เศษน้ำแข็งและคลื่นกระแทกกระจาย
+        ctx.save();
+        const baseR = Math.max(48, span * 0.68);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawIceSpike = (bx: number, by: number, h: number, w: number, tilt: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(tilt);
+          ctx.globalAlpha = alpha;
+          const g = ctx.createLinearGradient(0, 0, 0, -h);
+          g.addColorStop(0, '#1d4ed8');
+          g.addColorStop(0.55, '#38bdf8');
+          g.addColorStop(1, '#ffffff');
+          ctx.fillStyle = g;
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.5, 0);
+          ctx.lineTo(-w * 0.22, -h * 0.72);
+          ctx.lineTo(0, -h);
+          ctx.lineTo(w * 0.28, -h * 0.68);
+          ctx.lineTo(w * 0.5, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // === HIT 1 (18%, 0.00..0.25): ฟาดกรงเล็บน้ำแข็ง 3 รอยลงมา ===
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.22);
+          const f1 = 1 - p1 * 0.65;
+          for (let c = 0; c < 3; c++) {
+            const off = (c - 1) * 18;
+            const x1 = se.x - dir * baseR * 0.85 + off;
+            const y1 = se.y - baseR * 1.1 + Math.abs(c - 1) * 8;
+            const x2 = x1 + dir * baseR * 1.45 * p1;
+            const y2 = y1 + baseR * 1.68 * p1;
+
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = f1 * 0.85;
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 5.5;
+            ctx.stroke();
+
+            ctx.globalAlpha = f1;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 2 (32%, 0.22..0.50): มหาอุ้งตีนหมีขั้วโลกทุบกระแทกพื้นเต็มแรง + คลื่นกระแทก & รอยร้าวผลึกน้ำแข็ง ===
+        if (progress >= 0.22 && progress < 0.54) {
+          const p2 = (progress - 0.22) / 0.32;
+          const slam = Math.min(1, p2 / 0.38);
+          const easeSlam = slam * slam * slam;
+          const f2 = p2 > 0.7 ? Math.max(0, (1 - p2) / 0.3) : 1;
+          const pawY = se.y - baseR * 1.65 * (1 - easeSlam) + span * 0.06 * easeSlam;
+
+          // มหาอุ้งตีนหมีขั้วโลกสีฟ้าคริสตัล-ขาวหิมะ
+          ctx.save();
+          ctx.translate(se.x, pawY);
+          ctx.globalAlpha = f2 * 0.96;
+          const pGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, baseR * 0.95);
+          pGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          pGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.88)');
+          pGrad.addColorStop(1, 'rgba(29, 78, 216, 0.22)');
+          ctx.fillStyle = pGrad;
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.ellipse(0, 6, baseR * 0.48, baseR * 0.36, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          const toes = [
+            { x: -baseR * 0.38, y: -baseR * 0.22 },
+            { x: -baseR * 0.13, y: -baseR * 0.38 },
+            { x: baseR * 0.13, y: -baseR * 0.38 },
+            { x: baseR * 0.38, y: -baseR * 0.22 },
+          ];
+          for (const t of toes) {
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.ellipse(t.x, t.y, baseR * 0.11, baseR * 0.15, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(t.x - 4, t.y - baseR * 0.12);
+            ctx.lineTo(t.x, t.y - baseR * 0.42);
+            ctx.lineTo(t.x + 4, t.y - baseR * 0.12);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // คลื่นกระแทก & รอยร้าวผลึกน้ำแข็งเมื่อกระแทกพื้น
+          if (p2 >= 0.36) {
+            const ip = (p2 - 0.36) / 0.64;
+            const ifr = 1 - ip;
+            ctx.globalAlpha = ifr * 0.96;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 5.0 * ifr;
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.45 + ip * 1.9), baseR * (0.16 + ip * 0.56), 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // รอยร้าวผลึกน้ำแข็งแผ่ออกด้านหน้า
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(se.x - dir * baseR * 0.35, groundY);
+            for (let k = 1; k <= 5; k++) {
+              ctx.lineTo(se.x - dir * baseR * 0.35 + dir * baseR * 0.42 * k * Math.min(1, ip * 2), groundY + (k % 2 === 0 ? 6 : -5));
+            }
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 3 (22%, 0.45..0.74): แท่งน้ำแข็งและผลึกคริสตัล 5 แท่งปะทุพุ่งไปข้างหน้า ===
+        if (progress >= 0.45 && progress < 0.78) {
+          const p3 = (progress - 0.45) / 0.33;
+          const f3 = p3 > 0.72 ? Math.max(0, (1 - p3) / 0.28) : 1;
+          for (let i = 0; i < 5; i++) {
+            const sp = Math.max(0, Math.min(1, (p3 - i * 0.08) / 0.35));
+            if (sp <= 0) continue;
+            const bx = se.x + dir * (i - 1.5) * baseR * 0.38;
+            const h = baseR * (0.85 + (i % 3) * 0.28) * sp;
+            drawIceSpike(bx, groundY + 4, h, 18 + (i % 2) * 6, dir * (0.18 + i * 0.05), f3 * 0.96);
+          }
+        }
+
+        // === HIT 4 (28%, 0.68..1.00): แรงระเบิดพายุหิมะถล่มขั้วโลก + เศษน้ำแข็งและคลื่นกระแทกกระจาย ===
+        if (progress >= 0.68) {
+          const p4 = (progress - 0.68) / 0.32;
+          const f4 = 1 - p4;
+
+          const novaR = baseR * (0.75 + p4 * 2.0);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.28, `rgba(186, 230, 253, ${0.92 * f4})`);
+          nGrad.addColorStop(0.58, `rgba(56, 189, 248, ${0.72 * f4})`);
+          nGrad.addColorStop(0.84, `rgba(29, 78, 216, ${0.46 * f4})`);
+          nGrad.addColorStop(1, 'rgba(30, 58, 138, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // คลื่นกระแทกพายุหิมะ 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#7dd3fc' : '#1d4ed8';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.2 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // เศษผลึกน้ำแข็งและเกล็ดหิมะปลิวกระจายแล้วค่อย ๆ จางลง
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45;
+            const dist = baseR * (0.3 + p4 * (1.85 + (s % 3) * 0.22));
+            const sx = se.x + Math.cos(a) * dist;
+            const sy = se.y + Math.sin(a) * dist * 0.78 - p4 * 20;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(a + p4 * 4);
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              // เศษผลึกน้ำแข็งทรงข้าวหลามตัด
+              ctx.fillStyle = s % 4 === 0 ? '#ffffff' : '#38bdf8';
+              ctx.beginPath();
+              ctx.moveTo(0, -6.5 * f4);
+              ctx.lineTo(3.8 * f4, 0);
+              ctx.lineTo(0, 6.5 * f4);
+              ctx.lineTo(-3.8 * f4, 0);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              ctx.fillStyle = '#e0f2fe';
+              ctx.beginPath();
+              ctx.arc(0, 0, 2.8 * f4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'akhal_teke_solar_hoof_charge': {
+        // 🐎✨ บาทาสวรรค์สะท้านสุริยะทองคำ (ฝั่งผู้ใช้): แสงสีทองเมทัลลิก ทองอำพันสุริยะ และขาวสว่างรวมตัวรอบกีบเท้าพร้อมละอองแสง
+        ctx.save();
+        const baseR = Math.max(40, span * 0.56);
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+        const hoofY = se.y + span * 0.18;
+
+        // วงแหวนแสงสุริยะหดรวมรอบกีบเท้า 2 ชั้น
+        for (let r = 0; r < 2; r++) {
+          const rp = (progress * 1.45 + r * 0.35) % 1;
+          ctx.globalAlpha = fade * (1 - rp) * 0.94;
+          ctx.strokeStyle = r === 0 ? '#ffffff' : '#f59e0b';
+          ctx.lineWidth = r === 0 ? 3.2 : 2.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, hoofY, baseR * (0.28 + (1 - rp) * 0.92), baseR * (0.12 + (1 - rp) * 0.35), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // แกนแสงทองเมทัลลิก-ขาวสว่างที่กีบเท้า
+        const g = ctx.createRadialGradient(se.x, hoofY, 2, se.x, hoofY, baseR * 0.65);
+        g.addColorStop(0, `rgba(255, 255, 255, ${0.98 * fade})`);
+        g.addColorStop(0.4, `rgba(253, 224, 71, ${0.84 * fade})`);
+        g.addColorStop(0.78, `rgba(217, 119, 6, ${0.46 * fade})`);
+        g.addColorStop(1, 'rgba(180, 83, 9, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(se.x, hoofY, baseR * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ละอองแสงสีทองลอยพุ่งขึ้น
+        for (let s = 0; s < 10; s++) {
+          const a = (Math.PI * 2 * s) / 10 + progress * 3.2;
+          const dist = baseR * (0.95 - progress * 0.45);
+          ctx.globalAlpha = fade * 0.92;
+          ctx.fillStyle = s % 2 === 0 ? '#fef08a' : '#ffffff';
+          ctx.beginPath();
+          ctx.arc(se.x + Math.cos(a) * dist, hoofY + Math.sin(a) * dist * 0.45 - progress * 22, 2.4 + (s % 2), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'akhal_teke_celestial_solar_hoof': {
+        // 🐎✨ บาทาสวรรค์สะท้านสุริยะทองคำ (5 Hits: 15% / 20% / 15% / 15% / 35%):
+        // Hit 1 (0.00..0.21): พุ่งดีดกีบเท้าแสงอรุณ
+        // Hit 2 (0.18..0.39): โจมตีกีบเท้าสวรรค์ซ้ำพร้อมวงแหวนแสง
+        // Hit 3 (0.36..0.55) & Hit 4 (0.48..0.69): คลื่นพลังงานสุริยะพุ่งไปข้างหน้า + แรงกระเพื่อมแสงอาทิตย์ซ้ำ
+        // Hit 5 (0.65..1.00): ระเบิดคลื่นสุริยะทองคำเต็มแรง + แสงแฟลช วงแหวนแสง และละอองแสงสีทองกระจาย
+        ctx.save();
+        const baseR = Math.max(46, span * 0.66);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawHoofStrike = (cx: number, cy: number, p: number, scale: number) => {
+          const f = 1 - p * 0.72;
+          const r = baseR * (0.48 + p * 0.68) * scale;
+          // วงเกือกม้าสุริยะทองคำ
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.globalAlpha = f * 0.94;
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 10 * scale;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.52, -Math.PI * 0.65, Math.PI * 0.65);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 4.6 * scale;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.0 * scale;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // === HIT 1 (15%, 0.00..0.22): พุ่งดีดกีบเท้าแสงอรุณ ===
+        if (progress < 0.23) {
+          const p1 = Math.min(1, progress / 0.2);
+          const f1 = 1 - p1 * 0.68;
+          const hx = se.x - dir * baseR * 0.95 * (1 - p1);
+          drawHoofStrike(hx, se.y - 10, p1, 0.95);
+          ctx.globalAlpha = f1 * 0.92;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3.2 * f1;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - 10, baseR * (0.25 + p1 * 0.72), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // === HIT 2 (20%, 0.18..0.40): โจมตีกีบเท้าสวรรค์ซ้ำพร้อมวงแหวนแสง 2 ชั้น ===
+        if (progress >= 0.18 && progress < 0.42) {
+          const p2 = (progress - 0.18) / 0.24;
+          const f2 = 1 - p2 * 0.7;
+          drawHoofStrike(se.x + dir * 10, se.y + 6, p2, 1.18);
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p2 * 1.25 - r * 0.18));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * 0.95;
+            ctx.strokeStyle = r === 0 ? '#ffffff' : '#f59e0b';
+            ctx.lineWidth = (r === 0 ? 4.8 : 2.8) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (0.35 + rp * (1.15 + r * 0.28)), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          // แสงแฟลชกลางกีบ
+          const g = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, baseR * 0.78);
+          g.addColorStop(0, `rgba(255, 255, 255, ${0.95 * f2})`);
+          g.addColorStop(0.5, `rgba(253, 224, 71, ${0.68 * f2})`);
+          g.addColorStop(1, 'rgba(217, 119, 6, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // === HIT 3 (15%, 0.36..0.56) & HIT 4 (15%, 0.48..0.69): คลื่นพลังงานสุริยะพุ่งไปข้างหน้า + แรงกระเพื่อมแสงอาทิตย์ซ้ำ ===
+        const waves = [
+          { t0: 0.36, dur: 0.2, col1: '#f59e0b', col2: '#ffffff', scale: 1.0 },
+          { t0: 0.48, dur: 0.2, col1: '#eab308', col2: '#fef08a', scale: 1.18 },
+        ];
+        for (const w of waves) {
+          if (progress < w.t0 || progress > w.t0 + w.dur) continue;
+          const wp = (progress - w.t0) / w.dur;
+          const wf = 1 - wp * 0.72;
+          const wx = se.x - dir * baseR * 1.35 + dir * baseR * 2.35 * wp;
+
+          ctx.save();
+          ctx.translate(wx, se.y);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = wf * 0.86;
+          ctx.strokeStyle = w.col1;
+          ctx.lineWidth = 12 * w.scale * (1 - wp * 0.3);
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * (0.6 + wp * 0.55) * w.scale, -Math.PI * 0.44, Math.PI * 0.44);
+          ctx.stroke();
+
+          ctx.globalAlpha = wf;
+          ctx.strokeStyle = w.col2;
+          ctx.lineWidth = 4.6 * w.scale * (1 - wp * 0.3);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // === HIT 5 (35%, 0.65..1.00): ระเบิดคลื่นสุริยะทองคำเต็มแรง + แสงแฟลช วงแหวนแสง และละอองแสงสีทองกระจาย ===
+        if (progress >= 0.65) {
+          const p5 = (progress - 0.65) / 0.35;
+          const f5 = 1 - p5;
+
+          const novaR = baseR * (0.78 + p5 * 2.05);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f5})`);
+          nGrad.addColorStop(0.28, `rgba(254, 240, 138, ${0.94 * f5})`);
+          nGrad.addColorStop(0.56, `rgba(245, 158, 11, ${0.76 * f5})`);
+          nGrad.addColorStop(0.84, `rgba(217, 119, 6, ${0.42 * f5})`);
+          nGrad.addColorStop(1, 'rgba(180, 83, 9, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // รัศมีแสงแฟลชสุริยะ 8 แฉก
+          if (p5 < 0.55) {
+            const fp = 1 - p5 / 0.55;
+            ctx.globalAlpha = fp * 0.96;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.2 * fp;
+            for (let k = 0; k < 8; k++) {
+              const a = (Math.PI * 2 * k) / 8 + 0.12;
+              const len = baseR * (0.95 + p5 * 1.75) * (k % 2 === 0 ? 1.25 : 0.8);
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(a) * 10, se.y + Math.sin(a) * 10);
+              ctx.lineTo(se.x + Math.cos(a) * len, se.y + Math.sin(a) * len * 0.8);
+              ctx.stroke();
+            }
+          }
+
+          // วงแหวนแสงสุริยะ 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p5 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fde047' : '#d97706';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.3)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ละอองแสงสีทองเมทัลลิกกระจายแล้วค่อย ๆ จางลง
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p5 * 0.4;
+            const dist = baseR * (0.32 + p5 * (1.88 + (s % 3) * 0.22));
+            ctx.globalAlpha = f5 * 0.96;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#fef08a' : '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.74 - p5 * 24, (3.0 + (s % 3) * 1.4) * f5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'harpy_psychic_talon_charge': {
+        // 🦅🔮 กรงเล็บจิตระเบิดประสาท (ฝั่งผู้ใช้): พลังจิตสีม่วงสด มาเจนต้า-ชมพู ฟ้าไซโอนิกกระเพื่อมรอบกรงเล็บ + คลื่นประสาทลอยวน
+        ctx.save();
+        const baseR = Math.max(42, span * 0.58);
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+        const talonY = se.y + span * 0.12;
+
+        // วงกระเพื่อมพลังจิต 3 ชั้นรอบกรงเล็บ
+        for (let r = 0; r < 3; r++) {
+          const rp = (progress * 1.5 + r * 0.33) % 1;
+          ctx.globalAlpha = fade * (1 - rp) * 0.92;
+          ctx.strokeStyle = r === 0 ? '#8b5cf6' : r === 1 ? '#ec4899' : '#22d3ee';
+          ctx.lineWidth = r === 2 ? 2.4 : 3.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, talonY, baseR * (0.3 + rp * 1.05), baseR * (0.14 + rp * 0.42), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // คลื่นประสาท (Floating Neural Waves) 2 เส้นคลื่นไซน์เรืองแสง
+        for (let w = 0; w < 2; w++) {
+          ctx.globalAlpha = fade * 0.9;
+          ctx.strokeStyle = w === 0 ? '#ec4899' : '#22d3ee';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 14; i++) {
+            const u = i / 14;
+            const wx = se.x + (u - 0.5) * baseR * 2.1;
+            const wy = se.y - baseR * 0.25 + w * 18 + Math.sin(u * Math.PI * 4 + progress * 14 + w * 2) * 8;
+            if (i === 0) ctx.moveTo(wx, wy);
+            else ctx.lineTo(wx, wy);
+          }
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'harpy_mind_shattering_talons': {
+        // 🦅🔮 กรงเล็บจิตระเบิดประสาท (5 Hits: 16% / 20% / 14% / 14% / 36%):
+        // Hit 1 (0.00..0.21): พุ่งโฉบฟันกรงเล็บพลังจิต
+        // Hit 2 (0.18..0.39): ฟันกรงเล็บสวนคมกริบ + แสงแฟลชปะทะ & เส้นพลังจิตแตกแขนง
+        // Hits 3–4 (0.36..0.55 & 0.48..0.69): คลื่นกระแทกประสาทเต้นเป็นจังหวะ 2 ระลอก
+        // Hit 5 (0.65..1.00): ระเบิดพลังจิตสะเทือนประสาทขนาดมหึมา + วงแหวนคลื่นกระแทก ประกายสายประสาท & ละอองจิต
+        ctx.save();
+        const baseR = Math.max(46, span * 0.66);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawPsychicArc = (x1: number, y1: number, x2: number, y2: number, alpha: number, color: string, seed: number) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          for (let s = 1; s < 4; s++) {
+            const t = s / 4;
+            const jx = Math.sin(seed * 11.3 + s * 4.7) * 12;
+            const jy = Math.cos(seed * 8.9 + s * 5.1) * 12;
+            ctx.lineTo(x1 + (x2 - x1) * t + jx, y1 + (y2 - y1) * t + jy);
+          }
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // === HIT 1 (16%, 0.00..0.22): พุ่งโฉบฟันกรงเล็บพลังจิต 3 รอย ===
+        if (progress < 0.23) {
+          const p1 = Math.min(1, progress / 0.2);
+          const f1 = 1 - p1 * 0.65;
+          for (let c = 0; c < 3; c++) {
+            const off = (c - 1) * 16;
+            const x1 = se.x - dir * baseR * 1.15 + off * 0.35;
+            const y1 = se.y - baseR * 0.85 + off;
+            const x2 = x1 + dir * baseR * 2.25 * p1;
+            const y2 = y1 + baseR * 1.48 * p1;
+
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = f1 * 0.86;
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.lineWidth = 9.5;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ec4899';
+            ctx.lineWidth = 5.2;
+            ctx.stroke();
+
+            ctx.globalAlpha = f1;
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 2 (20%, 0.18..0.40): ฟันกรงเล็บสวนคมกริบ + แสงแฟลชปะทะ & เส้นพลังจิตแตกแขนง ===
+        if (progress >= 0.18 && progress < 0.42) {
+          const p2 = (progress - 0.18) / 0.24;
+          const f2 = 1 - p2 * 0.7;
+
+          // แสงแฟลชปะทะ
+          const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.65 + p2 * 0.95));
+          fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f2})`);
+          fGrad.addColorStop(0.35, `rgba(34, 211, 238, ${0.84 * f2})`);
+          fGrad.addColorStop(0.7, `rgba(236, 72, 153, ${0.52 * f2})`);
+          fGrad.addColorStop(1, 'rgba(139, 92, 246, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.65 + p2 * 0.95), 0, Math.PI * 2);
+          ctx.fill();
+
+          // รอยฟันสวน 3 เส้น
+          for (let c = 0; c < 3; c++) {
+            const off = (c - 1) * 16;
+            const x1 = se.x + dir * baseR * 1.15 - off * 0.35;
+            const y1 = se.y - baseR * 0.78 + off;
+            const x2 = x1 - dir * baseR * 2.25 * Math.min(1, p2 * 1.4);
+            const y2 = y1 + baseR * 1.42 * Math.min(1, p2 * 1.4);
+
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = f2 * 0.9;
+            ctx.strokeStyle = '#ec4899';
+            ctx.lineWidth = 9.0;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.0;
+            ctx.stroke();
+          }
+
+          // เส้นสายพลังจิตแตกแขนง 6 แฉก
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI * 2 * k) / 6 + 0.25;
+            const d = baseR * (0.55 + p2 * 0.95);
+            drawPsychicArc(se.x, se.y, se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.8, f2 * 0.94, k % 2 === 0 ? '#22d3ee' : '#ec4899', k + 5);
+          }
+        }
+
+        // === HIT 3 (14%, 0.36..0.56) & HIT 4 (14%, 0.48..0.69): คลื่นกระแทกประสาทเต้นเป็นจังหวะ 2 ระลอก ===
+        const pulses = [
+          { t0: 0.36, dur: 0.2, col1: '#8b5cf6', col2: '#22d3ee' },
+          { t0: 0.48, dur: 0.2, col1: '#ec4899', col2: '#ffffff' },
+        ];
+        for (const pl of pulses) {
+          if (progress < pl.t0 || progress > pl.t0 + pl.dur) continue;
+          const pp = (progress - pl.t0) / pl.dur;
+          const pf = 1 - pp;
+          const r1 = baseR * (0.32 + pp * 1.35);
+
+          ctx.globalAlpha = pf * 0.94;
+          ctx.strokeStyle = pl.col1;
+          ctx.lineWidth = 6.5 * pf;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, r1, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalAlpha = pf;
+          ctx.strokeStyle = pl.col2;
+          ctx.lineWidth = 2.8 * pf;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, r1 * 0.82, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // === HIT 5 (36%, 0.65..1.00): ระเบิดพลังจิตสะเทือนประสาทขนาดมหึมา + วงแหวนคลื่นกระแทก ประกายสายประสาท & ละอองจิต ===
+        if (progress >= 0.65) {
+          const p5 = (progress - 0.65) / 0.35;
+          const f5 = 1 - p5;
+
+          const novaR = baseR * (0.78 + p5 * 2.05);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f5})`);
+          nGrad.addColorStop(0.26, `rgba(34, 211, 238, ${0.92 * f5})`);
+          nGrad.addColorStop(0.55, `rgba(236, 72, 153, ${0.76 * f5})`);
+          nGrad.addColorStop(0.82, `rgba(139, 92, 246, ${0.52 * f5})`);
+          nGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // วงแหวนคลื่นกระแทกพลังจิต 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p5 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#22d3ee' : r === 1 ? '#ec4899' : '#8b5cf6';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.3)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ประกายสายประสาทแตกแขนง 8 ทิศ
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI * 2 * k) / 8 + 0.14;
+            const d = baseR * (0.55 + p5 * 1.55);
+            drawPsychicArc(se.x, se.y, se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.82, f5 * 0.94, k % 2 === 0 ? '#22d3ee' : '#f472b6', k + 30);
+          }
+
+          // ละอองจิตเรืองแสงลอยฟุ้งแล้วค่อย ๆ สลาย
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p5 * 0.45;
+            const dist = baseR * (0.3 + p5 * (1.88 + (s % 3) * 0.22));
+            ctx.globalAlpha = f5 * 0.96;
+            ctx.fillStyle = s % 3 === 0 ? '#22d3ee' : s % 3 === 1 ? '#ec4899' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.76 - p5 * 24, (2.8 + (s % 3) * 1.4) * f5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'sawfish_hydro_saw_charge': {
+        // 🐟⚙️ ใบเลื่อยฉีกสมุทร (ฝั่งผู้ใช้): กระแสน้ำสมุทรฟ้าสด เงินเมทัลลิก และฟองคลื่นขาวหมุนชาร์จรอบใบเลื่อย
+        ctx.save();
+        const baseR = Math.max(42, span * 0.58);
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+        const bladeX = se.x + dir * baseR * 0.45;
+
+        // กระแสน้ำหมุนวนรอบใบเลื่อย
+        for (let arm = 0; arm < 3; arm++) {
+          const baseA = (Math.PI * 2 * arm) / 3 + progress * 7.2;
+          ctx.globalAlpha = fade * 0.9;
+          ctx.strokeStyle = arm === 0 ? '#0284c7' : arm === 1 ? '#22d3ee' : '#ffffff';
+          ctx.lineWidth = arm === 2 ? 2.4 : 4.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let t = 0; t <= 9; t++) {
+            const u = t / 9;
+            const r = baseR * (1.2 - progress * 0.45) * (1 - u * 0.65);
+            const a = baseA + u * 1.9;
+            const px = bladeX + Math.cos(a) * r * 0.72;
+            const py = se.y + Math.sin(a) * r * 0.55;
+            if (t === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // ใบเลื่อยโลหะเงินเรืองแสงฟันเลื่อยคม
+        ctx.globalAlpha = fade * 0.96;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(bladeX - dir * baseR * 0.35, se.y - 5);
+        for (let k = 0; k < 5; k++) {
+          const x = bladeX - dir * baseR * 0.25 + dir * (k * 10);
+          ctx.lineTo(x + dir * 5, se.y - 11);
+          ctx.lineTo(x + dir * 10, se.y - 5);
+        }
+        ctx.lineTo(bladeX + dir * baseR * 0.75, se.y);
+        for (let k = 4; k >= 0; k--) {
+          const x = bladeX - dir * baseR * 0.25 + dir * (k * 10);
+          ctx.lineTo(x + dir * 10, se.y + 5);
+          ctx.lineTo(x + dir * 5, se.y + 11);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+        break;
+      }
+      case 'sawfish_ocean_rending_sawblade': {
+        // 🐟⚙️ ใบเลื่อยฉีกสมุทร (6 Hits: 11% / 11% / 12% / 12% / 20% / 34%):
+        // Hits 1–2 (0.00..0.32): พุ่งฟันใบเลื่อย 2 จังหวะ รอยฟันเลื่อยน้ำคม + ละอองน้ำ
+        // Hits 3–4 (0.28..0.58): จักรใบเลื่อยหมุนบดเฉือนเป้าหมาย 2 จังหวะ + หยดน้ำและประกายไฟโลหะ
+        // Hit 5 (0.54..0.76): วังวนใบเลื่อยกระแสน้ำเชี่ยวปั่นจุดปะทะ
+        // Hit 6 (0.72..1.00): ระเบิดใบเลื่อยฉีกสมุทรขนาดมหึมา + แสงแฟลช น้ำพุ่งสูง ฟองคลื่น และคลื่นกระแทก
+        ctx.save();
+        const baseR = Math.max(48, span * 0.66);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawSawArc = (cx: number, cy: number, r: number, rot: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+          // โครงฟันเลื่อยน้ำสีเงิน-ฟ้าสมุทร
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, r, -Math.PI * 0.42, Math.PI * 0.42);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 4.6;
+          ctx.stroke();
+
+          // ฟันเลื่อยแหลม 7 ซี่ตามแนวโค้ง
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 1.4;
+          for (let t = -3; t <= 3; t++) {
+            const a = t * 0.2;
+            const rIn = r - 2;
+            const rOut = r + 13;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a - 0.06) * rIn, Math.sin(a - 0.06) * rIn);
+            ctx.lineTo(Math.cos(a + 0.02) * rOut, Math.sin(a + 0.02) * rOut);
+            ctx.lineTo(Math.cos(a + 0.08) * rIn, Math.sin(a + 0.08) * rIn);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        const drawSpinSaw = (cx: number, cy: number, r: number, spin: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(spin);
+          ctx.globalAlpha = alpha;
+          const teeth = 12;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.strokeStyle = '#0ea5e9';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i < teeth; i++) {
+            const a1 = (Math.PI * 2 * i) / teeth;
+            const a2 = a1 + Math.PI / teeth;
+            const x1 = Math.cos(a1) * r;
+            const y1 = Math.sin(a1) * r;
+            const x2 = Math.cos(a2) * (r * 0.72);
+            const y2 = Math.sin(a2) * (r * 0.72);
+            if (i === 0) ctx.moveTo(x1, y1);
+            else ctx.lineTo(x1, y1);
+            ctx.lineTo(x2, y2);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // แกนกลางฟ้าสว่าง
+          ctx.fillStyle = '#22d3ee';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // === HITS 1–2 (0.00..0.34): พุ่งฟันใบเลื่อย 2 จังหวะ + ละอองน้ำ ===
+        const lunges = [
+          { t0: 0.0, dur: 0.18, rot: -0.35 * dir, oy: -10 },
+          { t0: 0.14, dur: 0.18, rot: Math.PI + 0.35 * dir, oy: 10 },
+        ];
+        for (let i = 0; i < lunges.length; i++) {
+          const lg = lunges[i];
+          if (progress < lg.t0 || progress > lg.t0 + lg.dur) continue;
+          const lp = (progress - lg.t0) / lg.dur;
+          const lf = 1 - lp * 0.7;
+          drawSawArc(se.x, se.y + lg.oy, baseR * (0.68 + lp * 0.45), lg.rot + lp * 0.3 * (i === 0 ? 1 : -1), lf * 0.96);
+          for (let s = 0; s < 6; s++) {
+            const a = (Math.PI * 2 * s) / 6 + i;
+            const d = baseR * (0.25 + lp * 0.82);
+            ctx.globalAlpha = lf * 0.9;
+            ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * d, se.y + lg.oy + Math.sin(a) * d * 0.75, 2.8 * lf, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // === HITS 3–4 (0.28..0.58): จักรใบเลื่อยหมุนบดเฉือน 2 จังหวะ + หยดน้ำและประกายไฟโลหะ ===
+        if (progress >= 0.28 && progress < 0.6) {
+          const sp = (progress - 0.28) / 0.32;
+          const sf = Math.sin(sp * Math.PI);
+          const shakeX = Math.sin(progress * 185) * 6 * sf;
+          drawSpinSaw(se.x + shakeX, se.y, baseR * (0.62 + sf * 0.22), progress * 26 * dir, sf * 0.96);
+
+          // ประกายไฟโลหะสีส้มขาว + หยดน้ำพุ่งแตกกระจาย
+          for (let k = 0; k < 10; k++) {
+            const a = (Math.PI * 2 * k) / 10 + sp * 4;
+            const d = baseR * (0.45 + (sp * 1.4 % 1) * 0.95);
+            ctx.globalAlpha = sf * 0.95;
+            ctx.fillStyle = k % 3 === 0 ? '#fef08a' : k % 3 === 1 ? '#ffffff' : '#22d3ee';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.78, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // === HIT 5 (20%, 0.54..0.78): วังวนใบเลื่อยกระแสน้ำเชี่ยวปั่นจุดปะทะ ===
+        if (progress >= 0.54 && progress < 0.8) {
+          const vp = (progress - 0.54) / 0.26;
+          const vf = Math.sin(vp * Math.PI);
+          drawSpinSaw(se.x, se.y, baseR * (0.78 + vp * 0.28), -progress * 32 * dir, vf * 0.92);
+
+          for (let arm = 0; arm < 4; arm++) {
+            const baseA = (Math.PI * 2 * arm) / 4 + vp * 9.0;
+            ctx.globalAlpha = vf * 0.94;
+            ctx.strokeStyle = arm % 2 === 0 ? '#0284c7' : '#ffffff';
+            ctx.lineWidth = arm % 2 === 0 ? 6.0 : 3.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let t = 0; t <= 10; t++) {
+              const u = t / 10;
+              const r = baseR * (0.28 + u * 1.25);
+              const a = baseA + u * 2.1;
+              const px = se.x + Math.cos(a) * r;
+              const py = se.y + Math.sin(a) * r * 0.72;
+              if (t === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 6 (34%, 0.72..1.00): ระเบิดใบเลื่อยฉีกสมุทรขนาดมหึมา + แสงแฟลช น้ำพุ่งสูง ฟองคลื่น และคลื่นกระแทก ===
+        if (progress >= 0.72) {
+          const p6 = (progress - 0.72) / 0.28;
+          const f6 = 1 - p6;
+
+          // แสงแฟลชระเบิดฉีกสมุทร
+          const novaR = baseR * (0.8 + p6 * 2.05);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f6})`);
+          nGrad.addColorStop(0.28, `rgba(34, 211, 238, ${0.92 * f6})`);
+          nGrad.addColorStop(0.56, `rgba(2, 132, 199, ${0.76 * f6})`);
+          nGrad.addColorStop(0.84, `rgba(203, 213, 225, ${0.46 * f6})`);
+          nGrad.addColorStop(1, 'rgba(12, 74, 110, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // เสาน้ำพุ่งสูง (Towering Water Splashes) 2 ข้างฉีกออก
+          for (const side of [-1, 1]) {
+            const sx = se.x + side * baseR * (0.32 + p6 * 0.65);
+            const colH = baseR * (1.45 + Math.min(1, p6 * 2) * 1.55);
+            const colW = baseR * 0.36 * (0.5 + f6 * 0.5);
+            const cGrad = ctx.createLinearGradient(sx - colW, groundY, sx + colW, groundY);
+            cGrad.addColorStop(0, 'rgba(2, 132, 199, 0)');
+            cGrad.addColorStop(0.5, `rgba(224, 242, 254, ${0.92 * f6})`);
+            cGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+            ctx.fillStyle = cGrad;
+            ctx.fillRect(sx - colW, groundY - colH, colW * 2, colH);
+          }
+
+          // รอยผ่าใบเลื่อยยักษ์ปิดฉาก + วงคลื่นกระแทก 3 ชั้น
+          drawSawArc(se.x + dir * p6 * 28, se.y, baseR * (0.95 + p6 * 1.15), 0, f6 * 0.98);
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p6 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#cbd5e1';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ฟองคลื่นและสะเก็ดโลหะกระจายแล้วค่อย ๆ สลายลง
+          for (let s = 0; s < 16; s++) {
+            const a = -Math.PI * 0.08 - ((s * 0.19) % 2.95);
+            const dist = baseR * (0.3 + p6 * (1.88 + (s % 3) * 0.24));
+            ctx.globalAlpha = f6 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#22d3ee' : '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, groundY + Math.sin(a) * dist * 0.92 - p6 * 26, (3.0 + (s % 3) * 1.5) * f6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'rhino_stone_bastion_charge': {
+        // 🦏🪨 ปราการหินถล่มทลาย (ฝั่งผู้ใช้): พลังปฐพีน้ำตาล-อำพันทอง-ดินเผารวมรอบตัวและเขา -> จบด้วยออร่าเกราะหินปกป้อง
+        ctx.save();
+        const baseR = Math.max(44, span * 0.6);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+
+        // ช่วงแรก (0.00..0.46): รวมพลังปฐพีรอบตัวและปลายเขาพร้อมแรงสั่นพื้นดิน
+        if (progress < 0.48) {
+          const cp = Math.min(1, progress / 0.44);
+          const cf = Math.sin(cp * Math.PI);
+          const hornX = se.x + dir * baseR * 0.48;
+          const hornY = se.y - baseR * 0.1;
+
+          // แสงรวมที่ปลายเขาแรด
+          const hGrad = ctx.createRadialGradient(hornX, hornY, 2, hornX, hornY, baseR * 0.55);
+          hGrad.addColorStop(0, `rgba(255, 251, 235, ${0.95 * cf})`);
+          hGrad.addColorStop(0.45, `rgba(245, 158, 11, ${0.78 * cf})`);
+          hGrad.addColorStop(1, 'rgba(180, 83, 9, 0)');
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(hornX, hornY, baseR * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+
+          // วงสั่นสะเทือนปฐพีที่พื้น + เศษหินลอยขึ้น
+          ctx.globalAlpha = cf * 0.9;
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.55 + cp * 0.8), baseR * (0.2 + cp * 0.25), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI * 2 * i) / 8 + cp * 2.5;
+            const r = baseR * (1.25 - cp * 0.55);
+            ctx.fillStyle = i % 2 === 0 ? '#92400e' : '#f59e0b';
+            ctx.fillRect(se.x + Math.cos(a) * r - 3, groundY - cp * 36 + Math.sin(a) * 10, 6, 5);
+          }
+        }
+
+        // ช่วงท้าย (0.62..1.00): ค่อย ๆ ปิดท้ายด้วยออร่าเกราะหินสีอำพัน-เทาอ่อนปกป้องผู้ใช้
+        if (progress >= 0.62) {
+          const sp = (progress - 0.62) / 0.38;
+          const sf = Math.sin(sp * Math.PI);
+          ctx.globalAlpha = sf * 0.55;
+          ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI * 2 * k) / 6 - Math.PI / 2;
+            const x = se.x + Math.cos(a) * baseR * 0.92;
+            const y = se.y + Math.sin(a) * baseR * 0.85;
+            if (k === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'rhino_crumbling_stone_bastion': {
+        // 🦏🪨 ปราการหินถล่มทลาย (4 Hits: 18% / 32% / 22% / 28%):
+        // Hit 1 (0.00..0.25): กำแพงปราการหินซ้อนชั้นขนาดมหึมาปะทุพุ่งขึ้นจากพื้น
+        // Hit 2 (0.22..0.50): พุ่งชนกระแทกกำแพงหิน + รอยร้าวเรืองแสงอำพันทอง & แสงแฟลชคลื่นกระแทก
+        // Hit 3 (0.45..0.74): ปราการหินแตกระเบิดพุ่งไปข้างหน้าเป็นก้อนหินยักษ์
+        // Hit 4 (0.68..1.00): หินถล่มและคลื่นแผ่นดินไหวพร้อมกลุ่มฝุ่นควันฟุ้งกระจาย
+        ctx.save();
+        const baseR = Math.max(48, span * 0.68);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawStoneSlab = (cx: number, by: number, w: number, h: number, cracked: number, alpha: number) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#57463b';
+          ctx.strokeStyle = '#a8a29e';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(cx - w * 0.52, by);
+          ctx.lineTo(cx - w * 0.42, by - h * 0.92);
+          ctx.lineTo(cx, by - h);
+          ctx.lineTo(cx + w * 0.45, by - h * 0.88);
+          ctx.lineTo(cx + w * 0.52, by);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // รอยร้าวเรืองแสงสีอำพันทองเมื่อโดนพุ่งชน
+          if (cracked > 0) {
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3.0 * cracked;
+            ctx.beginPath();
+            ctx.moveTo(cx - w * 0.25, by - h * 0.2);
+            ctx.lineTo(cx, by - h * 0.52);
+            ctx.lineTo(cx + w * 0.28, by - h * 0.78);
+            ctx.moveTo(cx, by - h * 0.52);
+            ctx.lineTo(cx - w * 0.22, by - h * 0.82);
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        // === HIT 1 (18%, 0.00..0.28): กำแพงปราการหินซ้อนชั้น 3 แผ่นปะทุขึ้นจากพื้น ===
+        if (progress < 0.5) {
+          const rise = Math.min(1, progress / 0.22);
+          const crackAmt = progress >= 0.22 ? Math.min(1, (progress - 0.22) / 0.14) : 0;
+          const slabFade = progress > 0.42 ? Math.max(0, (0.5 - progress) / 0.08) : 1;
+          const shakeX = crackAmt > 0 ? Math.sin(progress * 170) * 6 * crackAmt : 0;
+
+          drawStoneSlab(se.x - dir * baseR * 0.42 + shakeX, groundY + 4, baseR * 0.65, baseR * 1.15 * rise, crackAmt, slabFade * 0.92);
+          drawStoneSlab(se.x + shakeX, groundY + 4, baseR * 0.82, baseR * 1.48 * rise, crackAmt, slabFade * 0.98);
+          drawStoneSlab(se.x + dir * baseR * 0.44 + shakeX, groundY + 4, baseR * 0.62, baseR * 1.05 * rise, crackAmt, slabFade * 0.9);
+        }
+
+        // === HIT 2 (32%, 0.22..0.52): พุ่งชนกระแทกกำแพงหิน + แสงแฟลชคลื่นกระแทกอำพันทอง ===
+        if (progress >= 0.22 && progress < 0.54) {
+          const p2 = (progress - 0.22) / 0.32;
+          const f2 = 1 - p2;
+          const fR = baseR * (0.68 + p2 * 1.6);
+          const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, fR);
+          fGrad.addColorStop(0, `rgba(255, 251, 235, ${0.98 * f2})`);
+          fGrad.addColorStop(0.35, `rgba(245, 158, 11, ${0.86 * f2})`);
+          fGrad.addColorStop(0.75, `rgba(180, 83, 9, ${0.46 * f2})`);
+          fGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, fR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = f2 * 0.96;
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 5.5 * f2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.5 + p2 * 1.95), baseR * (0.18 + p2 * 0.58), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // === HIT 3 (22%, 0.45..0.75): ปราการหินแตกระเบิดพุ่งไปข้างหน้าเป็นก้อนหินยักษ์ 6 ก้อน ===
+        if (progress >= 0.45 && progress < 0.78) {
+          const p3 = (progress - 0.45) / 0.33;
+          const f3 = p3 > 0.75 ? Math.max(0, (1 - p3) / 0.25) : 1;
+          for (let i = 0; i < 6; i++) {
+            const bx = se.x - dir * baseR * 0.55 + dir * baseR * (1.2 + (i % 3) * 0.45) * p3;
+            const by = se.y + ((i % 3) - 1) * baseR * 0.35 - Math.sin(p3 * Math.PI) * baseR * (0.55 + (i % 2) * 0.25);
+            const r = 13 + (i % 3) * 4;
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(p3 * (i % 2 === 0 ? 5 : -4.5) + i);
+            ctx.globalAlpha = f3 * 0.96;
+            ctx.fillStyle = i % 2 === 0 ? '#57463b' : '#78350f';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.8, -r * 0.3);
+            ctx.lineTo(0, -r * 0.9);
+            ctx.lineTo(r * 0.85, -r * 0.2);
+            ctx.lineTo(r * 0.5, r * 0.8);
+            ctx.lineTo(-r * 0.65, r * 0.65);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // === HIT 4 (28%, 0.68..1.00): หินถล่มและคลื่นแผ่นดินไหว 3 ชั้น + กลุ่มฝุ่นควันฟุ้งกระจาย ===
+        if (progress >= 0.68) {
+          const p4 = (progress - 0.68) / 0.32;
+          const f4 = 1 - p4;
+          const shakeX = p4 < 0.5 ? Math.sin(progress * 175) * 8 * (1 - p4 / 0.5) : 0;
+
+          // คลื่นแผ่นดินไหว 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#fef08a' : r === 1 ? '#f59e0b' : '#78350f';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x + shakeX, groundY, baseR * (0.5 + rp * (2.25 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // กลุ่มฝุ่นควันฟุ้งกระจาย
+          for (let d = 0; d < 9; d++) {
+            const dx = se.x + ((d - 4) * baseR * 0.36) + dir * p4 * 24;
+            const dy = groundY - p4 * (24 + (d % 3) * 14);
+            const dr = baseR * (0.26 + p4 * 0.36);
+            const dGrad = ctx.createRadialGradient(dx, dy, 2, dx, dy, dr);
+            dGrad.addColorStop(0, `rgba(180, 150, 120, ${0.42 * f4})`);
+            dGrad.addColorStop(1, 'rgba(120, 95, 72, 0)');
+            ctx.fillStyle = dGrad;
+            ctx.beginPath();
+            ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // เศษหินกระเด็นกระจาย
+          for (let s = 0; s < 14; s++) {
+            const a = -Math.PI * 0.1 - ((s * 0.21) % 2.85);
+            const dist = baseR * (0.28 + p4 * (1.82 + (s % 3) * 0.22));
+            const sz = (3.8 + (s % 3) * 1.8) * f4;
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#fde68a' : s % 3 === 1 ? '#78350f' : '#a8a29e';
+            ctx.fillRect(se.x + Math.cos(a) * dist - sz * 0.5, groundY + Math.sin(a) * dist * 0.78 - sz * 0.5, sz, sz);
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'wild_boar_blazing_tusk_charge': {
+        // 🐗🔥 หมูป่าเพลิงทะลวงทัพ (ฝั่งผู้ใช้): เปลวไฟส้มแดง-ทองอำพัน-สะเก็ดไฟร้อนหุ้มตัวและเขี้ยว -> จบด้วยออร่าอบอุ่น
+        ctx.save();
+        const baseR = Math.max(44, span * 0.6);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+
+        if (progress < 0.48) {
+          const cp = Math.min(1, progress / 0.44);
+          const cf = Math.sin(cp * Math.PI);
+
+          // ออร่าเพลิงส้มแดง-ทองอำพันลุกโชนรอบตัว
+          const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.15);
+          fGrad.addColorStop(0, `rgba(255, 251, 235, ${0.86 * cf})`);
+          fGrad.addColorStop(0.4, `rgba(249, 115, 22, ${0.72 * cf})`);
+          fGrad.addColorStop(0.75, `rgba(239, 68, 68, ${0.42 * cf})`);
+          fGrad.addColorStop(1, 'rgba(153, 27, 27, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          // คมเขี้ยวเพลิงคู่เรืองแสงด้านหน้า
+          const tx = se.x + dir * baseR * 0.48;
+          ctx.globalAlpha = cf * 0.96;
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tx - dir * 10, se.y + 10);
+          ctx.quadraticCurveTo(tx + dir * 20, se.y + 4, tx + dir * 14, se.y - 20);
+          ctx.stroke();
+
+          // สะเก็ดไฟลอยขึ้นจากพื้น
+          for (let i = 0; i < 10; i++) {
+            const ex = se.x + ((i - 4.5) * baseR * 0.28);
+            const ey = groundY - cp * baseR * (0.85 + (i % 3) * 0.35);
+            ctx.globalAlpha = cf * 0.94;
+            ctx.fillStyle = i % 2 === 0 ? '#fef08a' : '#f97316';
+            ctx.beginPath();
+            ctx.arc(ex, ey, 2.5 + (i % 2) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // จังหวะท้าย (0.64..1.00): ค่อย ๆ สงบเป็นออร่าอบอุ่นสีอำพัน
+        if (progress >= 0.64) {
+          const wp = (progress - 0.64) / 0.36;
+          const wf = Math.sin(wp * Math.PI);
+          const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 0.95);
+          aGrad.addColorStop(0, `rgba(254, 240, 138, ${0.42 * wf})`);
+          aGrad.addColorStop(0.6, `rgba(245, 158, 11, ${0.28 * wf})`);
+          aGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+          ctx.fillStyle = aGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 0.95, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'wild_boar_vanguard_charge': {
+        // 🐗🔥 หมูป่าเพลิงทะลวงทัพ (5 Hits: 16% / 20% / 14% / 14% / 36%):
+        // Hit 1 (0.00..0.21): พุ่งเสียบเขี้ยวเพลิงความเร็วสูง
+        // Hit 2 (0.18..0.39): งัดเขี้ยวเพลิงเสยขึ้นอย่างหนักหน่วง + แสงแฟลชและสะเก็ดไฟ
+        // Hits 3–4 (0.36..0.55 & 0.48..0.69): คลื่นกระแทกทะลวงทัพ 2 ระลอกพร้อมลูกไฟระเบิดและหางเปลวเพลิง
+        // Hit 5 (0.65..1.00): ระเบิดทะลวงทัพเพลิงขนาดมหึมา + แสงแฟลช วงแหวนกระแทก สะเก็ดไฟ และควันไฟ
+        ctx.save();
+        const baseR = Math.max(48, span * 0.68);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        // === HIT 1 (16%, 0.00..0.22): พุ่งเสียบเขี้ยวเพลิงความเร็วสูง ===
+        if (progress < 0.23) {
+          const p1 = Math.min(1, progress / 0.2);
+          const f1 = 1 - p1 * 0.65;
+          const sx = se.x - dir * baseR * 1.75;
+          const ex = se.x + dir * baseR * (0.4 + p1 * 0.75);
+
+          // เส้นพุ่งทะลวงเพลิงส้มแดง-เหลืองขาว
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = f1 * 0.85;
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 18 * f1;
+          ctx.beginPath();
+          ctx.moveTo(sx, se.y + 4);
+          ctx.lineTo(ex, se.y + 4);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 10 * f1;
+          ctx.stroke();
+
+          ctx.globalAlpha = f1;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.0 * f1;
+          ctx.stroke();
+        }
+
+        // === HIT 2 (20%, 0.18..0.40): งัดเขี้ยวเพลิงเสยขึ้นอย่างหนักหน่วง + แสงแฟลชและสะเก็ดไฟ ===
+        if (progress >= 0.18 && progress < 0.42) {
+          const p2 = (progress - 0.18) / 0.24;
+          const f2 = 1 - p2 * 0.7;
+
+          // โค้งงัดเขี้ยวเสยขึ้น
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = f2 * 0.9;
+          ctx.strokeStyle = '#ea580c';
+          ctx.lineWidth = 14 * f2;
+          ctx.beginPath();
+          ctx.arc(-baseR * 0.25, baseR * 0.1, baseR * (0.72 + p2 * 0.35), Math.PI * 0.3, -Math.PI * 0.55, true);
+          ctx.stroke();
+
+          ctx.globalAlpha = f2;
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 5.2 * f2;
+          ctx.stroke();
+          ctx.restore();
+
+          // แสงแฟลชปะทะ + สะเก็ดไฟ
+          const fGrad = ctx.createRadialGradient(se.x, se.y - 10, 4, se.x, se.y - 10, baseR * (0.65 + p2 * 0.9));
+          fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f2})`);
+          fGrad.addColorStop(0.4, `rgba(253, 224, 71, ${0.8 * f2})`);
+          fGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - 10, baseR * (0.65 + p2 * 0.9), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // === HITS 3–4 (14% + 14%, 0.36..0.56 & 0.48..0.69): คลื่นกระแทกทะลวงทัพ 2 ระลอกพร้อมลูกไฟและหางเปลวเพลิง ===
+        const rams = [
+          { t0: 0.36, dur: 0.2, yOff: -12 },
+          { t0: 0.48, dur: 0.2, yOff: 10 },
+        ];
+        for (const rm of rams) {
+          if (progress < rm.t0 || progress > rm.t0 + rm.dur) continue;
+          const rp = (progress - rm.t0) / rm.dur;
+          const rf = 1 - rp * 0.72;
+          const rx = se.x - dir * baseR * 1.4 + dir * baseR * 2.45 * rp;
+
+          // คลื่นกระแทกเพลิงพุ่งทะลวง
+          ctx.save();
+          ctx.translate(rx, se.y + rm.yOff);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = rf * 0.88;
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 14 * (1 - rp * 0.3);
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * (0.62 + rp * 0.55), -Math.PI * 0.45, Math.PI * 0.45);
+          ctx.stroke();
+
+          ctx.globalAlpha = rf;
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 5.5 * (1 - rp * 0.3);
+          ctx.stroke();
+          ctx.restore();
+
+          // ลูกไฟระเบิดตามแนวพุ่ง
+          const fbGrad = ctx.createRadialGradient(rx - dir * 16, se.y + rm.yOff, 2, rx - dir * 16, se.y + rm.yOff, baseR * 0.42);
+          fbGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * rf})`);
+          fbGrad.addColorStop(0.45, `rgba(249, 115, 22, ${0.82 * rf})`);
+          fbGrad.addColorStop(1, 'rgba(185, 28, 28, 0)');
+          ctx.fillStyle = fbGrad;
+          ctx.beginPath();
+          ctx.arc(rx - dir * 16, se.y + rm.yOff, baseR * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // === HIT 5 (36%, 0.65..1.00): ระเบิดทะลวงทัพเพลิงขนาดมหึมา + แสงแฟลช วงแหวนกระแทก สะเก็ดไฟ และควันไฟ ===
+        if (progress >= 0.65) {
+          const p5 = (progress - 0.65) / 0.35;
+          const f5 = 1 - p5;
+          const shakeX = p5 < 0.5 ? Math.sin(progress * 175) * 8.5 * (1 - p5 / 0.5) : 0;
+
+          // กลุ่มควันไฟสีเข้มฟุ้งรอบนอก
+          for (let m = 0; m < 7; m++) {
+            const a = (Math.PI * 2 * m) / 7 + p5 * 0.35;
+            const d = baseR * (0.45 + p5 * 1.45);
+            const mx = se.x + Math.cos(a) * d;
+            const my = se.y + Math.sin(a) * d * 0.68 - p5 * 22;
+            const mr = baseR * (0.28 + p5 * 0.36);
+            const mGrad = ctx.createRadialGradient(mx, my, 2, mx, my, mr);
+            mGrad.addColorStop(0, `rgba(68, 32, 22, ${0.44 * f5})`);
+            mGrad.addColorStop(1, 'rgba(28, 12, 8, 0)');
+            ctx.fillStyle = mGrad;
+            ctx.beginPath();
+            ctx.arc(mx, my, mr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // แกนระเบิดเพลิงส้มแดง-ทองอำพัน-ขาวสว่าง
+          const novaR = baseR * (0.78 + p5 * 2.05);
+          const nGrad = ctx.createRadialGradient(se.x + shakeX, se.y, 4, se.x + shakeX, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f5})`);
+          nGrad.addColorStop(0.28, `rgba(254, 240, 138, ${0.94 * f5})`);
+          nGrad.addColorStop(0.56, `rgba(249, 115, 22, ${0.78 * f5})`);
+          nGrad.addColorStop(0.84, `rgba(220, 38, 38, ${0.48 * f5})`);
+          nGrad.addColorStop(1, 'rgba(127, 29, 29, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x + shakeX, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // วงแหวนคลื่นกระแทก 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p5 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#ef4444';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x + shakeX, groundY, baseR * (0.5 + rp * (2.25 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // สะเก็ดไฟพุ่งกระจายแล้วค่อย ๆ จางลง
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p5 * 0.4;
+            const dist = baseR * (0.3 + p5 * (1.88 + (s % 3) * 0.24));
+            ctx.globalAlpha = f5 * 0.96;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#fef08a' : '#f97316';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.74 - p5 * 26, (3.0 + (s % 3) * 1.5) * f5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'hippo_earth_surge_charge': {
+        // 🦛🪨 ฮิปโปคลื่นพสุธาทะลวง (ฝั่งผู้ใช้): พลังปฐพีน้ำตาล-ส้มดินเผา-ทองอำพันห่อหุ้มรอบตัว + กรวดฝุ่นสั่นลอยขึ้น
+        ctx.save();
+        const baseR = Math.max(44, span * 0.62);
+        const groundY = se.y + span * 0.34;
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+
+        const g = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.15);
+        g.addColorStop(0, `rgba(254, 240, 138, ${0.72 * fade})`);
+        g.addColorStop(0.45, `rgba(217, 119, 6, ${0.58 * fade})`);
+        g.addColorStop(0.8, `rgba(120, 53, 15, ${0.38 * fade})`);
+        g.addColorStop(1, 'rgba(87, 59, 38, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // วงสั่นสะเทือนใต้เท้า & ก้อนกรวดฝุ่นดินลอยขึ้น
+        ctx.globalAlpha = fade * 0.92;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.ellipse(se.x, groundY, baseR * (0.58 + progress * 0.72), baseR * (0.2 + progress * 0.24), 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let i = 0; i < 10; i++) {
+          const px = se.x + ((i - 4.5) * baseR * 0.28);
+          const py = groundY - progress * baseR * (0.75 + (i % 3) * 0.3);
+          ctx.fillStyle = i % 3 === 0 ? '#fde68a' : i % 3 === 1 ? '#c2410c' : '#78716c';
+          ctx.fillRect(px - 3, py - 3, 6, 5);
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'hippo_earth_surging_breakthrough': {
+        // 🦛🪨 ฮิปโปคลื่นพสุธาทะลวง (4 Hits: 18% / 30% / 22% / 30%):
+        // Hit 1 (0.00..0.24): กระทืบพื้นเกิดวงคลื่นสั่นสะเทือน & รอยร้าวปฐพีเรืองแสง
+        // Hit 2 (0.22..0.48): พุ่งกระแทกเต็มแรง (Body-Slam Breakthrough) พร้อมแสงแฟลชปะทะ
+        // Hit 3 (0.45..0.72): คลื่นแผ่นดินถล่มและก้อนหินไถลกวาดพื้นไปข้างหน้า
+        // Hit 4 (0.68..1.00): ปฐพีปะทุระเบิดพุ่งขึ้นเป็นเสาหินแหลม 5 เสา + วงแหวนช็อกเวฟ & กลุ่มฝุ่นควัน
+        ctx.save();
+        const baseR = Math.max(48, span * 0.68);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        // === HIT 1 (18%, 0.00..0.26): กระทืบพื้นเกิดวงคลื่นสั่นสะเทือน + รอยร้าวปฐพีเรืองแสง ===
+        if (progress < 0.28) {
+          const p1 = Math.min(1, progress / 0.24);
+          const f1 = 1 - p1 * 0.65;
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 4.8 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.42 + p1 * 1.65), baseR * (0.14 + p1 * 0.48), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#c2410c';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * baseR * 0.5, groundY);
+          for (let k = 1; k <= 5; k++) {
+            ctx.lineTo(se.x - dir * baseR * 0.5 + dir * baseR * 0.42 * k * p1, groundY + (k % 2 === 0 ? 6 : -5));
+          }
+          ctx.stroke();
+        }
+
+        // === HIT 2 (30%, 0.22..0.50): พุ่งกระแทกเต็มแรงพร้อมแสงแฟลชปะทะ ===
+        if (progress >= 0.22 && progress < 0.52) {
+          const p2 = (progress - 0.22) / 0.3;
+          const f2 = 1 - p2 * 0.72;
+          const slamX = se.x - dir * baseR * 1.45 * (1 - Math.min(1, p2 * 1.7));
+
+          // แนวคลื่นกระแทกตัวพุ่งชนหนาหนัก
+          ctx.save();
+          ctx.translate(slamX, se.y);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = f2 * 0.92;
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 18 * f2;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * (0.68 + p2 * 0.52), -Math.PI * 0.46, Math.PI * 0.46);
+          ctx.stroke();
+
+          ctx.globalAlpha = f2;
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 6.2 * f2;
+          ctx.stroke();
+          ctx.restore();
+
+          // แสงแฟลชปะทะ
+          const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.72 + p2 * 1.25));
+          fGrad.addColorStop(0, `rgba(255, 251, 235, ${0.98 * f2})`);
+          fGrad.addColorStop(0.38, `rgba(245, 158, 11, ${0.84 * f2})`);
+          fGrad.addColorStop(1, 'rgba(146, 64, 14, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.72 + p2 * 1.25), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // === HIT 3 (22%, 0.45..0.74): คลื่นแผ่นดินถล่มและก้อนหินไถลกวาดพื้นไปข้างหน้า ===
+        if (progress >= 0.45 && progress < 0.76) {
+          const p3 = (progress - 0.45) / 0.31;
+          const f3 = p3 > 0.72 ? Math.max(0, (1 - p3) / 0.28) : 1;
+          for (let i = 0; i < 5; i++) {
+            const wx = se.x - dir * baseR * 0.95 + dir * (p3 * baseR * 2.15 + i * baseR * 0.28);
+            const h = baseR * (0.52 + (i % 3) * 0.22);
+            ctx.globalAlpha = f3 * 0.95;
+            ctx.fillStyle = i % 2 === 0 ? '#57463b' : '#78350f';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(wx - 16, groundY + 4);
+            ctx.lineTo(wx - 4, groundY - h);
+            ctx.lineTo(wx + 16, groundY - h * 0.65);
+            ctx.lineTo(wx + 20, groundY + 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 4 (30%, 0.68..1.00): ปฐพีปะทุระเบิดพุ่งขึ้นเป็นเสาหินแหลม 5 เสา + ช็อกเวฟ 3 ชั้น & กลุ่มฝุ่นควัน ===
+        if (progress >= 0.68) {
+          const p4 = (progress - 0.68) / 0.32;
+          const f4 = 1 - p4;
+          const rise = Math.min(1, p4 / 0.32);
+
+          // เสาหินแหลม 5 เสาปะทุพุ่งขึ้นจากพื้น
+          for (let i = 0; i < 5; i++) {
+            const bx = se.x + (i - 2) * baseR * 0.38;
+            const h = baseR * (1.05 + (2 - Math.abs(i - 2)) * 0.35) * rise;
+            const w = 18 + (i === 2 ? 8 : 0);
+            ctx.save();
+            ctx.translate(bx, groundY + 4);
+            ctx.rotate((i - 2) * 0.08);
+            ctx.globalAlpha = f4 * 0.96;
+            ctx.fillStyle = i % 2 === 0 ? '#57463b' : '#78716c';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.55, 0);
+            ctx.lineTo(-w * 0.28, -h * 0.76);
+            ctx.lineTo(0, -h);
+            ctx.lineTo(w * 0.32, -h * 0.72);
+            ctx.lineTo(w * 0.55, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // วงแหวนช็อกเวฟ 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#fef08a' : r === 1 ? '#f59e0b' : '#78350f';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // กลุ่มฝุ่นควันฟุ้งกระจาย
+          for (let d = 0; d < 9; d++) {
+            const dx = se.x + ((d - 4) * baseR * 0.36);
+            const dy = groundY - p4 * (24 + (d % 3) * 14);
+            const dr = baseR * (0.28 + p4 * 0.36);
+            const dGrad = ctx.createRadialGradient(dx, dy, 2, dx, dy, dr);
+            dGrad.addColorStop(0, `rgba(180, 148, 118, ${0.42 * f4})`);
+            dGrad.addColorStop(1, 'rgba(120, 95, 72, 0)');
+            ctx.fillStyle = dGrad;
+            ctx.beginPath();
+            ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'ostrich_gale_leg_charge': {
+        // 🦩🌪️ เตะสกัดพายุคลั่ง (ฝั่งผู้ใช้): ลมเขียวอ่อน-ฟ้าลม-ขาวหมุนรวมรอบขา + เส้นความเร็ว
+        ctx.save();
+        const baseR = Math.max(40, span * 0.56);
+        const legY = se.y + span * 0.16;
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+
+        for (let arm = 0; arm < 3; arm++) {
+          const baseA = (Math.PI * 2 * arm) / 3 + progress * 7.6;
+          ctx.globalAlpha = fade * 0.92;
+          ctx.strokeStyle = arm === 0 ? '#34d399' : arm === 1 ? '#38bdf8' : '#ffffff';
+          ctx.lineWidth = arm === 2 ? 2.4 : 4.0;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let t = 0; t <= 9; t++) {
+            const u = t / 9;
+            const r = baseR * (1.2 - progress * 0.45) * (1 - u * 0.65);
+            const a = baseA + u * 1.9;
+            const px = se.x + Math.cos(a) * r;
+            const py = legY + Math.sin(a) * r * 0.45;
+            if (t === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // เส้นความเร็วพุ่งไปข้างหน้า
+        for (let l = 0; l < 5; l++) {
+          const ly = se.y + (l - 2) * 14;
+          ctx.globalAlpha = fade * 0.85;
+          ctx.strokeStyle = l % 2 === 0 ? '#ffffff' : '#6ee7b7';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * baseR * 0.95, ly);
+          ctx.lineTo(se.x + dir * baseR * 0.45, ly);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'ostrich_frenzied_gale_kick': {
+        // 🦩🌪️ เตะสกัดพายุคลั่ง (5 Hits: 15% / 20% / 15% / 15% / 35%):
+        // Hit 1 (0.00..0.21): เตะสกัดพายุความเร็วสูง
+        // Hit 2 (0.18..0.39): เตะตวัดซ้ำรวดเร็ว + แสงแฟลชและวงแหวนลม
+        // Hits 3–4 (0.36..0.69): พายุไซโคลนคลั่งหมุนปั่นกระหน่ำเป้าหมาย 2 จังหวะพร้อมเส้นลม ฝุ่น และใบไม้
+        // Hit 5 (0.65..1.00): ระเบิดพายุเทมเพสต์เต็มแรง + แสงแฟลช คลื่นพายุกว้าง และละอองลมกระจาย
+        ctx.save();
+        const baseR = Math.max(46, span * 0.65);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawKickArc = (cx: number, cy: number, r: number, rot: number, alpha: number, thickness: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = alpha * 0.86;
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = thickness + 6;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, -Math.PI * 0.42, Math.PI * 0.42);
+          ctx.stroke();
+
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = thickness + 2;
+          ctx.stroke();
+
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(2, thickness * 0.52);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // === HIT 1 (15%, 0.00..0.22): เตะสกัดพายุความเร็วสูง ===
+        if (progress < 0.23) {
+          const p1 = Math.min(1, progress / 0.2);
+          const f1 = 1 - p1 * 0.65;
+          drawKickArc(se.x - dir * 10, se.y - 6, baseR * (0.68 + p1 * 0.45), -0.35 * dir + p1 * 0.4 * dir, f1 * 0.98, 6.2);
+        }
+
+        // === HIT 2 (20%, 0.18..0.40): เตะตวัดซ้ำรวดเร็ว + แสงแฟลชและวงแหวนลม ===
+        if (progress >= 0.18 && progress < 0.42) {
+          const p2 = (progress - 0.18) / 0.24;
+          const f2 = 1 - p2 * 0.7;
+          drawKickArc(se.x + dir * 10, se.y + 4, baseR * (0.72 + p2 * 0.48), Math.PI + 0.35 * dir - p2 * 0.4 * dir, f2 * 0.98, 7.0);
+
+          const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.58 + p2 * 0.85));
+          fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f2})`);
+          fGrad.addColorStop(0.42, `rgba(110, 231, 183, ${0.8 * f2})`);
+          fGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.58 + p2 * 0.85), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = f2 * 0.92;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.2 * f2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p2 * 0.95), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // === HITS 3–4 (15% + 15%, 0.36..0.70): พายุไซโคลนคลั่งหมุนปั่น 2 จังหวะพร้อมเส้นลม ฝุ่น และใบไม้ ===
+        if (progress >= 0.36 && progress < 0.72) {
+          const cp = (progress - 0.36) / 0.36;
+          const cf = Math.sin(cp * Math.PI);
+          const pulse = 1 + Math.sin(cp * Math.PI * 4) * 0.14;
+
+          // กรวยพายุไซโคลนหมุนปั่น 5 ชั้น
+          for (let ring = 0; ring < 5; ring++) {
+            const ry = groundY - ring * baseR * 0.34;
+            const rx = baseR * (0.45 + ring * 0.18) * pulse;
+            ctx.globalAlpha = cf * (0.94 - ring * 0.08);
+            ctx.strokeStyle = ring % 3 === 0 ? '#ffffff' : ring % 3 === 1 ? '#34d399' : '#38bdf8';
+            ctx.lineWidth = 4.2 - ring * 0.35;
+            ctx.beginPath();
+            ctx.ellipse(se.x + Math.sin(progress * 40 + ring) * 6, ry, rx, rx * 0.32, 0, cp * 8 + ring, cp * 8 + ring + Math.PI * 1.45);
+            ctx.stroke();
+          }
+
+          // ใบไม้และฝุ่นปลิววนรอบพายุ
+          for (let lf = 0; lf < 8; lf++) {
+            const a = (Math.PI * 2 * lf) / 8 + cp * 9.5;
+            const r = baseR * (0.55 + (lf % 3) * 0.25);
+            const lx = se.x + Math.cos(a) * r;
+            const ly = groundY - (lf / 8) * baseR * 1.45;
+            ctx.globalAlpha = cf * 0.92;
+            ctx.fillStyle = lf % 2 === 0 ? '#34d399' : '#e0f2fe';
+            ctx.beginPath();
+            ctx.ellipse(lx, ly, 4.8, 2.2, a, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // === HIT 5 (35%, 0.65..1.00): ระเบิดพายุเทมเพสต์เต็มแรง + แสงแฟลช คลื่นพายุกว้าง และละอองลม ===
+        if (progress >= 0.65) {
+          const p5 = (progress - 0.65) / 0.35;
+          const f5 = 1 - p5;
+
+          const novaR = baseR * (0.76 + p5 * 2.02);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f5})`);
+          nGrad.addColorStop(0.28, `rgba(167, 243, 208, ${0.9 * f5})`);
+          nGrad.addColorStop(0.58, `rgba(52, 211, 153, ${0.72 * f5})`);
+          nGrad.addColorStop(0.84, `rgba(56, 189, 248, ${0.44 * f5})`);
+          nGrad.addColorStop(1, 'rgba(6, 95, 70, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p5 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#34d399' : '#38bdf8';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p5 * 0.6;
+            const dist = baseR * (0.3 + p5 * (1.88 + (s % 3) * 0.22));
+            ctx.globalAlpha = f5 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#6ee7b7' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.74 - p5 * 22, (2.8 + (s % 3) * 1.4) * f5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'walrus_frost_tusk_charge': {
+        // 🦭❄️ งาเหมันต์ทลายธารน้ำแข็ง (ฝั่งผู้ใช้): พลังฟ้าคริสตัล ขาวหิมะ น้ำเงินน้ำแข็งเข้มรวมรอบงาคู่และร่างพร้อมเกล็ดหิมะ & หมอกเย็น
+        ctx.save();
+        const baseR = Math.max(44, span * 0.6);
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+
+        // หมอกเย็นและออร่าน้ำแข็งรอบตัว
+        const g = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.15);
+        g.addColorStop(0, `rgba(255, 255, 255, ${0.8 * fade})`);
+        g.addColorStop(0.45, `rgba(34, 211, 238, ${0.62 * fade})`);
+        g.addColorStop(0.82, `rgba(29, 78, 216, ${0.38 * fade})`);
+        g.addColorStop(1, 'rgba(30, 58, 138, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // งาคู่เหมันต์เรืองแสงสีขาว-ฟ้าคริสตัล
+        const tx = se.x + dir * baseR * 0.48;
+        ctx.globalAlpha = fade * 0.96;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.2;
+        for (const off of [-6, 6]) {
+          ctx.beginPath();
+          ctx.moveTo(tx + off - 4, se.y - 6);
+          ctx.lineTo(tx + off + dir * 6, se.y + baseR * 0.42);
+          ctx.lineTo(tx + off + 4, se.y - 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // เกล็ดหิมะลอยวน
+        for (let s = 0; s < 10; s++) {
+          const a = (Math.PI * 2 * s) / 10 + progress * 4.5;
+          const r = baseR * (1.2 - progress * 0.5);
+          ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#bae6fd';
+          ctx.beginPath();
+          ctx.arc(se.x + Math.cos(a) * r, se.y + Math.sin(a) * r * 0.65, 2.5 + (s % 2), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'walrus_glacier_frost_tusks': {
+        // 🦭❄️ งาเหมันต์ทลายธารน้ำแข็ง (4 Hits: 18% / 28% / 22% / 32%):
+        // Hit 1 (0.00..0.24): พุ่งเสียบงาเหมันต์ไปข้างหน้าพร้อมผลึกน้ำแข็งกระเด็น
+        // Hit 2 (0.22..0.48): งัดงาคู่เสยขึ้นอย่างหนักหน่วง + แสงแฟลชสั้น ๆ & วงแหวนน้ำแข็ง
+        // Hit 3 (0.45..0.72): รอยแยกธารน้ำแข็งพุ่งแนวนอนพร้อมแท่งน้ำแข็งและผลึกคริสตัลปะทุขึ้น
+        // Hit 4 (0.68..1.00): ระเบิดทลายธารน้ำแข็งกระจายเศษน้ำแข็งแหลม หิมะหมุนวน และวงแหวนช็อกเวฟ
+        ctx.save();
+        const baseR = Math.max(48, span * 0.68);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        // === HIT 1 (18%, 0.00..0.26): พุ่งเสียบงาเหมันต์ไปข้างหน้า + ผลึกน้ำแข็งกระเด็น ===
+        if (progress < 0.27) {
+          const p1 = Math.min(1, progress / 0.23);
+          const f1 = 1 - p1 * 0.65;
+          const sx = se.x - dir * baseR * 1.65;
+          const ex = se.x + dir * baseR * (0.45 + p1 * 0.72);
+
+          for (const dy of [-10, 10]) {
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = f1 * 0.88;
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.lineWidth = 11 * f1;
+            ctx.beginPath();
+            ctx.moveTo(sx, se.y + dy);
+            ctx.lineTo(ex, se.y + dy);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 6.0 * f1;
+            ctx.stroke();
+
+            ctx.globalAlpha = f1;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.6 * f1;
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 2 (28%, 0.22..0.50): งัดงาคู่เสยขึ้นอย่างหนักหน่วง + แสงแฟลชและวงแหวนน้ำแข็ง ===
+        if (progress >= 0.22 && progress < 0.52) {
+          const p2 = (progress - 0.22) / 0.3;
+          const f2 = 1 - p2 * 0.72;
+
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = f2 * 0.92;
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 14 * f2;
+          ctx.beginPath();
+          ctx.arc(-baseR * 0.22, baseR * 0.08, baseR * (0.74 + p2 * 0.38), Math.PI * 0.32, -Math.PI * 0.56, true);
+          ctx.stroke();
+
+          ctx.globalAlpha = f2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 5.2 * f2;
+          ctx.stroke();
+          ctx.restore();
+
+          const fGrad = ctx.createRadialGradient(se.x, se.y - 8, 4, se.x, se.y - 8, baseR * (0.65 + p2 * 0.95));
+          fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f2})`);
+          fGrad.addColorStop(0.4, `rgba(34, 211, 238, ${0.84 * f2})`);
+          fGrad.addColorStop(1, 'rgba(29, 78, 216, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - 8, baseR * (0.65 + p2 * 0.95), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = f2 * 0.94;
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 3.6 * f2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.38 + p2 * 1.1), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // === HIT 3 (22%, 0.45..0.74): รอยแยกธารน้ำแข็งพุ่งแนวนอนพร้อมแท่งน้ำแข็งและผลึกคริสตัลปะทุขึ้น ===
+        if (progress >= 0.45 && progress < 0.78) {
+          const p3 = (progress - 0.45) / 0.33;
+          const f3 = p3 > 0.72 ? Math.max(0, (1 - p3) / 0.28) : 1;
+
+          // รอยแยกธารน้ำแข็งแนวนอน
+          ctx.globalAlpha = f3 * 0.92;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 4.0;
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * baseR * 0.65, groundY);
+          ctx.lineTo(se.x + dir * baseR * (1.35 * Math.min(1, p3 * 1.8)), groundY);
+          ctx.stroke();
+
+          // แท่งน้ำแข็ง 5 แท่งปะทุขึ้นตามรอยแยก
+          for (let i = 0; i < 5; i++) {
+            const sp = Math.max(0, Math.min(1, (p3 - i * 0.08) / 0.35));
+            if (sp <= 0) continue;
+            const bx = se.x + dir * (i - 1.5) * baseR * 0.38;
+            const h = baseR * (0.9 + (i % 3) * 0.28) * sp;
+            const w = 16 + (i % 2) * 6;
+            ctx.save();
+            ctx.translate(bx, groundY + 4);
+            ctx.rotate(dir * (0.14 + i * 0.04));
+            ctx.globalAlpha = f3 * 0.96;
+            const sg = ctx.createLinearGradient(0, 0, 0, -h);
+            sg.addColorStop(0, '#1d4ed8');
+            sg.addColorStop(0.55, '#22d3ee');
+            sg.addColorStop(1, '#ffffff');
+            ctx.fillStyle = sg;
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.5, 0);
+            ctx.lineTo(-w * 0.22, -h * 0.72);
+            ctx.lineTo(0, -h);
+            ctx.lineTo(w * 0.26, -h * 0.68);
+            ctx.lineTo(w * 0.5, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // === HIT 4 (32%, 0.68..1.00): ระเบิดทลายธารน้ำแข็งกระจายเศษน้ำแข็งแหลม หิมะหมุนวน และช็อกเวฟ 3 ชั้น ===
+        if (progress >= 0.68) {
+          const p4 = (progress - 0.68) / 0.32;
+          const f4 = 1 - p4;
+
+          const novaR = baseR * (0.76 + p4 * 2.02);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.28, `rgba(165, 243, 252, ${0.92 * f4})`);
+          nGrad.addColorStop(0.58, `rgba(34, 211, 238, ${0.74 * f4})`);
+          nGrad.addColorStop(0.84, `rgba(29, 78, 216, ${0.46 * f4})`);
+          nGrad.addColorStop(1, 'rgba(30, 58, 138, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#1d4ed8';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.5;
+            const dist = baseR * (0.3 + p4 * (1.88 + (s % 3) * 0.22));
+            const sx = se.x + Math.cos(a) * dist;
+            const sy = se.y + Math.sin(a) * dist * 0.78 - p4 * 20;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(a + p4 * 4.5);
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              ctx.fillStyle = s % 4 === 0 ? '#ffffff' : '#22d3ee';
+              ctx.beginPath();
+              ctx.moveTo(0, -7 * f4);
+              ctx.lineTo(4 * f4, 0);
+              ctx.lineTo(0, 7 * f4);
+              ctx.lineTo(-4 * f4, 0);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              ctx.fillStyle = '#e0f2fe';
+              ctx.beginPath();
+              ctx.arc(0, 0, 2.8 * f4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'african_buffalo_bone_thunder_charge': {
+        // 🐃⚡ มหาเกราะกระดูกเขาอัสนีบาตพุ่งชน (ฝั่งผู้ใช้): สายฟ้าทอง-ฟ้าไฟฟ้า-ขาวชาร์จบนเกราะกระดูกและเขาโค้ง -> จบด้วยออร่าเกราะปกป้อง
+        ctx.save();
+        const baseR = Math.max(44, span * 0.6);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+
+        if (progress < 0.48) {
+          const cp = Math.min(1, progress / 0.44);
+          const cf = Math.sin(cp * Math.PI);
+
+          // โครงเกราะกระดูกงาช้างเรืองแสง + เขาโค้งคู่
+          ctx.globalAlpha = cf * 0.94;
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = 4.2;
+          ctx.lineCap = 'round';
+          const hx = se.x + dir * baseR * 0.38;
+          ctx.beginPath();
+          ctx.arc(hx, se.y - baseR * 0.16, baseR * 0.36, -Math.PI * 0.85, -Math.PI * 0.15);
+          ctx.stroke();
+
+          // สายฟ้าทอง-ฟ้าไฟฟ้าวิ่งเปรี๊ยะรอบเกราะกระดูก
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI * 2 * i) / 8 + cp * 5.2;
+            const r = baseR * (1.2 - cp * 0.45);
+            const jx = Math.sin(progress * 80 + i * 3) * 8;
+            ctx.strokeStyle = i % 2 === 0 ? '#fde047' : '#38bdf8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * r, se.y + Math.sin(a) * r * 0.72);
+            ctx.lineTo(se.x + Math.cos(a) * r * 0.55 + jx, se.y + Math.sin(a) * r * 0.4);
+            ctx.lineTo(se.x, se.y);
+            ctx.stroke();
+          }
+
+          // ฝุ่นและสะเก็ดไฟลอยขึ้นจากพื้น
+          for (let s = 0; s < 8; s++) {
+            ctx.fillStyle = s % 2 === 0 ? '#fef08a' : '#7dd3fc';
+            ctx.beginPath();
+            ctx.arc(se.x + (s - 3.5) * 14, groundY - cp * 34, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // จังหวะท้าย (0.64..1.00): ออร่าเกราะกระดูกอัสนีปกป้องผู้ใช้
+        if (progress >= 0.64) {
+          const sp = (progress - 0.64) / 0.36;
+          const sf = Math.sin(sp * Math.PI);
+          ctx.globalAlpha = sf * 0.62;
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.18)';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 0.94, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'african_buffalo_thunder_horn_charge': {
+        // 🐃⚡ มหาเกราะกระดูกเขาอัสนีบาตพุ่งชน (4 Hits: 18% / 28% / 22% / 32%):
+        // Hit 1 (0.00..0.24): พุ่งชนด้วยเขาเกราะกระดูกเต็มแรง
+        // Hit 2 (0.22..0.48): กระแทกอัสนีบาตหนักหน่วง + แสงแฟลชและวงแหวนไฟฟ้า
+        // Hit 3 (0.45..0.72): สายฟ้าแตกแขนงพุ่งแลบกระหน่ำเป้าหมายพร้อมประกายไฟช็อต
+        // Hit 4 (0.68..1.00): ระเบิดเกราะกระดูกอัสนีบาต + ช็อกเวฟ 3 ชั้น สายฟ้าสว่าง และละอองพลังงานกระจาย
+        ctx.save();
+        const baseR = Math.max(48, span * 0.68);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawThunderArc = (x1: number, y1: number, x2: number, y2: number, alpha: number, col: string, lw: number, seed: number) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          for (let s = 1; s < 5; s++) {
+            const t = s / 5;
+            const jx = Math.sin(seed * 12.7 + s * 5.3) * 14;
+            const jy = Math.cos(seed * 9.3 + s * 4.1) * 14;
+            ctx.lineTo(x1 + (x2 - x1) * t + jx, y1 + (y2 - y1) * t + jy);
+          }
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // === HIT 1 (18%, 0.00..0.26): พุ่งชนด้วยเขาเกราะกระดูกเต็มแรง ===
+        if (progress < 0.27) {
+          const p1 = Math.min(1, progress / 0.23);
+          const f1 = 1 - p1 * 0.65;
+          const cx = se.x - dir * baseR * 1.45 * (1 - p1);
+
+          ctx.save();
+          ctx.translate(cx, se.y);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = f1 * 0.9;
+          ctx.strokeStyle = '#eab308';
+          ctx.lineWidth = 16 * f1;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * (0.62 + p1 * 0.45), -Math.PI * 0.44, Math.PI * 0.44);
+          ctx.stroke();
+
+          ctx.globalAlpha = f1;
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = 6.2 * f1;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // === HIT 2 (28%, 0.22..0.50): กระแทกอัสนีบาตหนักหน่วง + แสงแฟลชและวงแหวนไฟฟ้า ===
+        if (progress >= 0.22 && progress < 0.52) {
+          const p2 = (progress - 0.22) / 0.3;
+          const f2 = 1 - p2 * 0.72;
+
+          // สายฟ้าฟาดลงจุดปะทะ
+          drawThunderArc(se.x, se.y - baseR * 2.2, se.x, se.y + 8, f2 * 0.92, '#38bdf8', 9.0 * f2, 2);
+          drawThunderArc(se.x, se.y - baseR * 2.2, se.x, se.y + 8, f2, '#ffffff', 3.6 * f2, 2);
+
+          const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.72 + p2 * 1.25));
+          fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f2})`);
+          fGrad.addColorStop(0.36, `rgba(253, 224, 71, ${0.86 * f2})`);
+          fGrad.addColorStop(0.72, `rgba(56, 189, 248, ${0.52 * f2})`);
+          fGrad.addColorStop(1, 'rgba(30, 64, 175, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.72 + p2 * 1.25), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = f2 * 0.94;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 4.2 * f2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.48 + p2 * 1.85), baseR * (0.16 + p2 * 0.54), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // === HIT 3 (22%, 0.45..0.74): สายฟ้าแตกแขนงพุ่งแลบกระหน่ำเป้าหมายพร้อมประกายไฟช็อต ===
+        if (progress >= 0.45 && progress < 0.76) {
+          const p3 = (progress - 0.45) / 0.31;
+          const f3 = Math.sin(p3 * Math.PI);
+          for (let k = 0; k < 7; k++) {
+            const a = (Math.PI * 2 * k) / 7 + p3 * 1.5;
+            const d = baseR * (0.85 + (k % 3) * 0.28);
+            drawThunderArc(se.x, se.y, se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.78, f3 * 0.95, k % 2 === 0 ? '#fde047' : '#38bdf8', 3.4, k + 15);
+            drawThunderArc(se.x, se.y, se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.78, f3, '#ffffff', 1.4, k + 15);
+          }
+        }
+
+        // === HIT 4 (32%, 0.68..1.00): ระเบิดเกราะกระดูกอัสนีบาต + ช็อกเวฟ 3 ชั้น สายฟ้าสว่าง และละอองพลังงาน ===
+        if (progress >= 0.68) {
+          const p4 = (progress - 0.68) / 0.32;
+          const f4 = 1 - p4;
+
+          const novaR = baseR * (0.78 + p4 * 2.05);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.28, `rgba(254, 240, 138, ${0.92 * f4})`);
+          nGrad.addColorStop(0.56, `rgba(56, 189, 248, ${0.74 * f4})`);
+          nGrad.addColorStop(0.84, `rgba(234, 179, 8, ${0.42 * f4})`);
+          nGrad.addColorStop(1, 'rgba(30, 58, 138, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fde047' : '#38bdf8';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI * 2 * k) / 6 + 0.2;
+            const d = baseR * (0.6 + p4 * 1.55);
+            drawThunderArc(se.x, se.y, se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.8, f4 * 0.92, k % 2 === 0 ? '#fef08a' : '#7dd3fc', 2.6 * f4, k + 40);
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45;
+            const dist = baseR * (0.3 + p4 * (1.88 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.96;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#fde047' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.76 - p4 * 22, (2.8 + (s % 3) * 1.4) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'manatee_psyche_tide_charge': {
+        // 🐋🔮 มหาคลื่นจิตธาราคุ้มภัย (ฝั่งผู้ใช้): กระแสน้ำอควา-มรกต และคลื่นจิตลาเวนเดอร์หมุนรวมพร้อมฟองไข่มุกขาว
+        ctx.save();
+        const baseR = Math.max(44, span * 0.6);
+        const fade = Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.24);
+
+        for (let r = 0; r < 3; r++) {
+          const rp = (progress * 1.4 + r * 0.33) % 1;
+          ctx.globalAlpha = fade * (1 - rp) * 0.9;
+          ctx.strokeStyle = r === 0 ? '#22d3ee' : r === 1 ? '#34d399' : '#c084fc';
+          ctx.lineWidth = r === 2 ? 2.6 : 3.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y + span * 0.12, baseR * (0.35 + rp * 1.05), baseR * (0.16 + rp * 0.44), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // ฟองอากาศไข่มุกลอยขึ้น
+        for (let b = 0; b < 10; b++) {
+          const bx = se.x + Math.sin(b * 2.1 + progress * 4) * baseR * 0.78;
+          const by = se.y + span * 0.26 - progress * baseR * (0.8 + (b % 3) * 0.3);
+          const br = 3 + (b % 3) * 1.4;
+          ctx.globalAlpha = fade * 0.92;
+          ctx.fillStyle = b % 2 === 0 ? 'rgba(255,255,255,0.88)' : 'rgba(165,243,252,0.78)';
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'manatee_psyche_tide_wave': {
+        // 🐋🔮 มหาคลื่นจิตธาราคุ้มภัย (4 Hits: 18% / 26% / 22% / 34%):
+        // Hit 1 (0.00..0.24): วงแหวนช็อกพลังจิตสีลาเวนเดอร์-อควาพุ่งขัดจังหวะศัตรู
+        // Hit 2 (0.22..0.48): คลื่นน้ำใสบริสุทธิ์สีอควา-มรกต-ไข่มุกซัดผลักศัตรู
+        // Hit 3 (0.45..0.72): วังวนน้ำ-พลังจิตหมุนวนพร้อมฟองอากาศเรืองแสงและวงแหวนจิต
+        // Hit 4 (0.68..1.00): ระเบิดมหาคลื่นจิตธาราคุ้มภัย + คลื่นน้ำใส ฟองคลื่นไข่มุก และช็อกเวฟลาเวนเดอร์-อควา 3 ชั้น
+        ctx.save();
+        const baseR = Math.max(48, span * 0.66);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        // === HIT 1 (18%, 0.00..0.26): วงแหวนช็อกพลังจิตพุ่งไปข้างหน้า ===
+        if (progress < 0.27) {
+          const p1 = Math.min(1, progress / 0.24);
+          const f1 = 1 - p1 * 0.65;
+          const rx = se.x - dir * baseR * 1.25 * (1 - p1);
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 6.0 * f1;
+          ctx.beginPath();
+          ctx.ellipse(rx, se.y, baseR * 0.34, baseR * (0.65 + p1 * 0.42), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2.6 * f1;
+          ctx.beginPath();
+          ctx.ellipse(rx + dir * 10, se.y, baseR * 0.26, baseR * (0.52 + p1 * 0.35), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // === HIT 2 (26%, 0.22..0.50): คลื่นน้ำใสบริสุทธิ์สีอควา-มรกตซัดผลักศัตรู ===
+        if (progress >= 0.22 && progress < 0.52) {
+          const p2 = (progress - 0.22) / 0.3;
+          const f2 = 1 - p2 * 0.7;
+          const wx = se.x - dir * baseR * 1.35 + dir * baseR * 2.15 * p2;
+
+          ctx.save();
+          ctx.translate(wx, se.y);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = f2 * 0.88;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 16 * (1 - p2 * 0.3);
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * (0.65 + p2 * 0.52), -Math.PI * 0.45, Math.PI * 0.45);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 8.5 * (1 - p2 * 0.3);
+          ctx.stroke();
+
+          ctx.globalAlpha = f2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.6 * (1 - p2 * 0.3);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // === HIT 3 (22%, 0.45..0.74): วังวนน้ำ-พลังจิตหมุนวนพร้อมฟองอากาศเรืองแสงและวงแหวนจิต ===
+        if (progress >= 0.45 && progress < 0.76) {
+          const p3 = (progress - 0.45) / 0.31;
+          const f3 = Math.sin(p3 * Math.PI);
+
+          for (let arm = 0; arm < 4; arm++) {
+            const baseA = (Math.PI * 2 * arm) / 4 + p3 * 7.8;
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = arm % 2 === 0 ? '#22d3ee' : '#c084fc';
+            ctx.lineWidth = arm % 2 === 0 ? 5.2 : 3.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let t = 0; t <= 10; t++) {
+              const u = t / 10;
+              const r = baseR * (0.24 + u * 1.18);
+              const a = baseA + u * 2.0;
+              const px = se.x + Math.cos(a) * r;
+              const py = se.y + Math.sin(a) * r * 0.72;
+              if (t === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+
+          for (let b = 0; b < 8; b++) {
+            const a = (Math.PI * 2 * b) / 8 + p3 * 6;
+            const d = baseR * (0.45 + (b % 3) * 0.25);
+            ctx.globalAlpha = f3 * 0.92;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.72, 4.0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 4 (34%, 0.68..1.00): ระเบิดมหาคลื่นจิตธาราคุ้มภัย + คลื่นน้ำใส ฟองไข่มุก และช็อกเวฟลาเวนเดอร์-อควา ===
+        if (progress >= 0.68) {
+          const p4 = (progress - 0.68) / 0.32;
+          const f4 = 1 - p4;
+
+          const novaR = baseR * (0.78 + p4 * 2.05);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.28, `rgba(165, 243, 252, ${0.92 * f4})`);
+          nGrad.addColorStop(0.56, `rgba(52, 211, 153, ${0.72 * f4})`);
+          nGrad.addColorStop(0.84, `rgba(192, 132, 252, ${0.48 * f4})`);
+          nGrad.addColorStop(1, 'rgba(139, 92, 246, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#c084fc';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45;
+            const dist = baseR * (0.3 + p4 * (1.88 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#34d399' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.76 - p4 * 22, (3.0 + (s % 3) * 1.4) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'manatee_ally_ward_aura': {
+        // 🐋🛡️ ม่านจิตธาราคุ้มภัย (ฝั่งพันธมิตรทุกคน): โดมเกราะอควา-มรกต-ลาเวนเดอร์ + วงแหวนจิต + ฟองไข่มุกเรืองแสง
+        ctx.save();
+        const baseR = Math.max(44, span * 0.62);
+        const groundY = se.y + span * 0.34;
+        const fade = Math.sin(progress * Math.PI);
+
+        // โดมม่านพลังพิทักษ์โปร่งแสง
+        const dGrad = ctx.createRadialGradient(se.x, se.y - 4, 4, se.x, se.y - 4, baseR * 1.05);
+        dGrad.addColorStop(0, `rgba(255, 255, 255, ${0.22 * fade})`);
+        dGrad.addColorStop(0.65, `rgba(34, 211, 238, ${0.28 * fade})`);
+        dGrad.addColorStop(0.92, `rgba(192, 132, 252, ${0.42 * fade})`);
+        dGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+        ctx.fillStyle = dGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y - 4, baseR * 1.05, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = fade * 0.92;
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y - 4, baseR * (0.86 + progress * 0.14), 0, Math.PI * 2);
+        ctx.stroke();
+
+        // วงแหวนบัฟพื้น 2 ชั้น (อควา & ลาเวนเดอร์)
+        for (let r = 0; r < 2; r++) {
+          ctx.globalAlpha = fade * (r === 0 ? 0.92 : 0.76);
+          ctx.strokeStyle = r === 0 ? '#34d399' : '#c084fc';
+          ctx.lineWidth = r === 0 ? 3.2 : 2.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.72 + progress * 0.42 + r * 0.16), baseR * (0.24 + progress * 0.12), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // ฟองไข่มุกลอยขึ้นรอบพันธมิตร
+        for (let b = 0; b < 8; b++) {
+          const bx = se.x + Math.cos(b * 1.4 + progress * 3) * baseR * 0.72;
+          const by = groundY - progress * baseR * (0.9 + (b % 3) * 0.25);
+          ctx.globalAlpha = fade * 0.94;
+          ctx.fillStyle = b % 2 === 0 ? '#ffffff' : '#a5f3fc';
+          ctx.beginPath();
+          ctx.arc(bx, by, 2.8 + (b % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'panda_bamboo_coil_charge': {
+        // 🐼🎋 มหาพสุธาไผ่พันลำ (ฝั่งผู้ใช้): พลังหยกไผ่-น้ำตาลดิน-ทองหมุนวนพร้อมใบไผ่และลำไผ่พันรอบตัว -> จบด้วยออร่าบัพเกราะไผ่หยกให้ตนเอง
+        ctx.save();
+        const baseR = Math.max(44, span * 0.6);
+        const groundY = se.y + span * 0.34;
+
+        // ช่วงแรก (0.00..0.48): ลำไผ่วิญญาณ & ใบไผ่พันรอบตัวแพนด้า
+        if (progress < 0.5) {
+          const cp = Math.min(1, progress / 0.44);
+          const cf = Math.sin(cp * Math.PI);
+
+          for (let arm = 0; arm < 3; arm++) {
+            const baseA = (Math.PI * 2 * arm) / 3 + cp * 6.5;
+            ctx.globalAlpha = cf * 0.94;
+            ctx.strokeStyle = arm === 0 ? '#16a34a' : arm === 1 ? '#f59e0b' : '#86efac';
+            ctx.lineWidth = arm === 0 ? 5.2 : 3.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let t = 0; t <= 10; t++) {
+              const u = t / 10;
+              const r = baseR * (1.22 - cp * 0.42) * (1 - u * 0.55);
+              const a = baseA + u * 2.1;
+              const px = se.x + Math.cos(a) * r;
+              const py = se.y + Math.sin(a) * r * 0.52;
+              if (t === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+
+          // ใบไผ่ลอยหมุนรอบตัว
+          for (let lf = 0; lf < 8; lf++) {
+            const a = (Math.PI * 2 * lf) / 8 + cp * 5.2;
+            const r = baseR * (1.15 - cp * 0.4);
+            ctx.globalAlpha = cf * 0.94;
+            ctx.fillStyle = lf % 2 === 0 ? '#22c55e' : '#fef08a';
+            ctx.beginPath();
+            ctx.ellipse(se.x + Math.cos(a) * r, se.y + Math.sin(a) * r * 0.62 - cp * 18, 5.5, 2.2, a, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // ช่วงท้าย (0.58..1.00): เอฟเฟกต์บัพเกราะไผ่หยก-ทองห่อหุ้มตัวเอง
+        if (progress >= 0.58) {
+          const bp = (progress - 0.58) / 0.42;
+          const bf = Math.sin(bp * Math.PI);
+
+          const sGrad = ctx.createRadialGradient(se.x, se.y - 4, 4, se.x, se.y - 4, baseR * 1.05);
+          sGrad.addColorStop(0, `rgba(254, 240, 138, ${0.28 * bf})`);
+          sGrad.addColorStop(0.65, `rgba(34, 197, 94, ${0.34 * bf})`);
+          sGrad.addColorStop(1, 'rgba(22, 163, 74, 0)');
+          ctx.fillStyle = sGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - 4, baseR * 1.05, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = bf * 0.94;
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - 4, baseR * (0.86 + bp * 0.16), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.72 + bp * 0.45), baseR * (0.24 + bp * 0.14), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'panda_bamboo_coil_strike': {
+        // 🐼🎋 มหาพสุธาไผ่พันลำ (5 Hits: 14% / 14% / 18% / 22% / 32%):
+        // Hits 1–2 (0.00..0.34): ฟาดลำไผ่พันเกลียวและแส้ไผ่โค้ง 2 จังหวะพร้อมใบไผ่ปลิว
+        // Hit 3 (0.30..0.54): วังวนไผ่พันลำบีบรัดเป้าหมายแน่น
+        // Hit 4 (0.50..0.72): กระแทกปฐพีสั่นสะเทือน + รอยร้าวเรืองแสงทองและเศษดิน
+        // Hit 5 (0.68..1.00): ระเบิดไผ่ทลายปฐพี + แสงแฟลช ลำไผ่ปะทุขึ้น เศษหิน ช็อกเวฟ 3 ชั้น และใบไผ่หมุนวน
+        ctx.save();
+        const baseR = Math.max(48, span * 0.66);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        const drawBambooShoot = (bx: number, by: number, h: number, w: number, tilt: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(tilt);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#16a34a';
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.5, 0);
+          ctx.lineTo(-w * 0.38, -h * 0.82);
+          ctx.lineTo(0, -h);
+          ctx.lineTo(w * 0.38, -h * 0.82);
+          ctx.lineTo(w * 0.5, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // ข้อปล้องไผ่สีทอง
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.0;
+          for (let k = 1; k <= 3; k++) {
+            const ny = -h * (k * 0.24);
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.44, ny);
+            ctx.lineTo(w * 0.44, ny);
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        // === HITS 1–2 (14% + 14%, 0.00..0.34): ฟาดลำไผ่พันเกลียวและแส้ไผ่โค้ง 2 จังหวะพร้อมใบไผ่ ===
+        const whips = [
+          { t0: 0.0, dur: 0.18, rot: -0.4 * dir, oy: -8 },
+          { t0: 0.14, dur: 0.18, rot: Math.PI + 0.4 * dir, oy: 8 },
+        ];
+        for (let i = 0; i < whips.length; i++) {
+          const wh = whips[i];
+          if (progress < wh.t0 || progress > wh.t0 + wh.dur) continue;
+          const lp = (progress - wh.t0) / wh.dur;
+          const lf = 1 - lp * 0.7;
+
+          ctx.save();
+          ctx.translate(se.x, se.y + wh.oy);
+          ctx.rotate(wh.rot + lp * 0.35 * (i === 0 ? 1 : -1));
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = lf * 0.9;
+          ctx.strokeStyle = '#15803d';
+          ctx.lineWidth = 11 * (1 - lp * 0.3);
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * (0.7 + lp * 0.42), -Math.PI * 0.44, Math.PI * 0.44);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#86efac';
+          ctx.lineWidth = 4.2 * (1 - lp * 0.3);
+          ctx.stroke();
+          ctx.restore();
+
+          for (let lfIdx = 0; lfIdx < 5; lfIdx++) {
+            const a = (Math.PI * 2 * lfIdx) / 5 + i;
+            const d = baseR * (0.28 + lp * 0.82);
+            ctx.globalAlpha = lf * 0.92;
+            ctx.fillStyle = lfIdx % 2 === 0 ? '#22c55e' : '#fde047';
+            ctx.beginPath();
+            ctx.ellipse(se.x + Math.cos(a) * d, se.y + wh.oy + Math.sin(a) * d * 0.72, 5.2, 2.2, a, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // === HIT 3 (18%, 0.30..0.54): วังวนไผ่พันลำบีบรัดเป้าหมายแน่น ===
+        if (progress >= 0.3 && progress < 0.56) {
+          const p3 = (progress - 0.3) / 0.26;
+          const f3 = Math.sin(p3 * Math.PI);
+          for (let ring = 0; ring < 4; ring++) {
+            const ry = groundY - ring * baseR * 0.32;
+            const rx = baseR * (0.78 - p3 * 0.22);
+            ctx.globalAlpha = f3 * 0.95;
+            ctx.strokeStyle = ring % 2 === 0 ? '#16a34a' : '#f59e0b';
+            ctx.lineWidth = 5.0;
+            ctx.beginPath();
+            ctx.ellipse(se.x, ry, rx, rx * 0.34, 0, p3 * 6 + ring, p3 * 6 + ring + Math.PI * 1.65);
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 4 (22%, 0.50..0.72): กระแทกปฐพีสั่นสะเทือน + รอยร้าวเรืองแสงทองและเศษดิน ===
+        if (progress >= 0.5 && progress < 0.74) {
+          const p4 = (progress - 0.5) / 0.24;
+          const f4 = 1 - p4 * 0.7;
+          ctx.globalAlpha = f4 * 0.96;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 5.2 * f4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + p4 * 1.85), baseR * (0.16 + p4 * 0.54), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(se.x - baseR * 0.85, groundY);
+          ctx.lineTo(se.x - baseR * 0.2, groundY + 5);
+          ctx.lineTo(se.x + baseR * 0.3, groundY - 5);
+          ctx.lineTo(se.x + baseR * 0.95, groundY + 3);
+          ctx.stroke();
+        }
+
+        // === HIT 5 (32%, 0.68..1.00): ระเบิดไผ่ทลายปฐพี + แสงแฟลช ลำไผ่ปะทุขึ้น เศษหิน ช็อกเวฟ 3 ชั้น & ใบไผ่ ===
+        if (progress >= 0.68) {
+          const p5 = (progress - 0.68) / 0.32;
+          const f5 = 1 - p5;
+          const rise = Math.min(1, p5 / 0.32);
+
+          const novaR = baseR * (0.76 + p5 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f5})`);
+          nGrad.addColorStop(0.28, `rgba(254, 240, 138, ${0.9 * f5})`);
+          nGrad.addColorStop(0.58, `rgba(34, 197, 94, ${0.72 * f5})`);
+          nGrad.addColorStop(0.85, `rgba(146, 64, 14, ${0.42 * f5})`);
+          nGrad.addColorStop(1, 'rgba(20, 83, 45, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // ลำไผ่หยก 5 ลำปะทุพุ่งขึ้นจากพื้น
+          for (let i = 0; i < 5; i++) {
+            const bx = se.x + (i - 2) * baseR * 0.36;
+            const h = baseR * (1.1 + (2 - Math.abs(i - 2)) * 0.32) * rise;
+            drawBambooShoot(bx, groundY + 4, h, 14 + (i === 2 ? 4 : 0), (i - 2) * 0.1, f5 * 0.96);
+          }
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p5 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#fef08a' : r === 1 ? '#22c55e' : '#92400e';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.32)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 14; s++) {
+            const a = (Math.PI * 2 * s) / 14 + p5 * 0.8;
+            const dist = baseR * (0.3 + p5 * (1.88 + (s % 3) * 0.22));
+            ctx.globalAlpha = f5 * 0.95;
+            if (s % 2 === 0) {
+              ctx.fillStyle = s % 4 === 0 ? '#4ade80' : '#16a34a';
+              ctx.beginPath();
+              ctx.ellipse(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.76 - p5 * 22, 5.8 * f5, 2.4 * f5, a + p5 * 4, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = s % 3 === 0 ? '#fde047' : '#78350f';
+              ctx.fillRect(se.x + Math.cos(a) * dist - 3, se.y + Math.sin(a) * dist * 0.76 - 3, 5.5 * f5, 5.5 * f5);
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'stonefish_obsidian_charge': {
+        // 🐡🌑 ปราการหินทมิฬขย้ำวิญญาณ (ฝั่งผู้ใช้): พลังออบซิเดียนดำ-เทา-ม่วงเข้มรวมตัวพร้อมกรวดดำลอยขึ้น -> จบด้วยม่านเกราะหินทมิฬให้ตนเอง
+        ctx.save();
+        const baseR = Math.max(44, span * 0.6);
+        const groundY = se.y + span * 0.34;
+
+        if (progress < 0.5) {
+          const cp = Math.min(1, progress / 0.44);
+          const cf = Math.sin(cp * Math.PI);
+
+          const g = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.15);
+          g.addColorStop(0, `rgba(15, 8, 28, ${0.85 * cf})`);
+          g.addColorStop(0.5, `rgba(126, 34, 206, ${0.55 * cf})`);
+          g.addColorStop(1, 'rgba(30, 27, 46, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          // ก้อนกรวดออบซิเดียนสีดำลอยขึ้นจากพื้น
+          for (let i = 0; i < 10; i++) {
+            const px = se.x + ((i - 4.5) * baseR * 0.28);
+            const py = groundY - cp * baseR * (0.8 + (i % 3) * 0.32);
+            ctx.globalAlpha = cf * 0.94;
+            ctx.fillStyle = i % 3 === 0 ? '#a855f7' : i % 3 === 1 ? '#1e1b2e' : '#52525b';
+            ctx.fillRect(px - 3.5, py - 3.5, 7, 6);
+          }
+        }
+
+        // ช่วงท้าย (0.58..1.00): เอฟเฟกต์บัพม่านเกราะหินทมิฬ-ม่วงเข้มห่อหุ้มตนเอง
+        if (progress >= 0.58) {
+          const bp = (progress - 0.58) / 0.42;
+          const bf = Math.sin(bp * Math.PI);
+
+          ctx.globalAlpha = bf * 0.72;
+          ctx.fillStyle = 'rgba(30, 15, 48, 0.38)';
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI * 2 * k) / 6 - Math.PI / 2;
+            const x = se.x + Math.cos(a) * baseR * (0.88 + bp * 0.14);
+            const y = se.y + Math.sin(a) * baseR * (0.84 + bp * 0.14);
+            if (k === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = '#d8b4fe';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.72 + bp * 0.44), baseR * (0.24 + bp * 0.14), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'stonefish_obsidian_soul_rend': {
+        // 🐡🌑 ปราการหินทมิฬขย้ำวิญญาณ (4 Hits: 18% / 26% / 22% / 34%):
+        // Hit 1 (0.00..0.24): แผ่นปราการหินออบซิเดียนแหลมปะทุขึ้นจากพื้น
+        // Hit 2 (0.22..0.48): พุ่งงับขย้ำขากรรไกรเงาทมิฬ + แสงแฟลชและรอยฉีกสีม่วงเข้ม
+        // Hit 3 (0.45..0.72): วังวนขย้ำวิญญาณหมุนบดจุดปะทะ
+        // Hit 4 (0.68..1.00): ระเบิดปราการอเวจีกระจายเศษหินออบซิเดียน ดวงวิญญาณม่วงเรืองแสง และช็อกเวฟ 3 ชั้น
+        ctx.save();
+        const baseR = Math.max(48, span * 0.68);
+        const groundY = se.y + span * 0.34;
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x >= viewW * 0.5 ? 1 : -1;
+
+        // === HIT 1 (18%, 0.00..0.30): แผ่นปราการหินออบซิเดียนแหลม 3 แผ่นปะทุขึ้นจากพื้น ===
+        if (progress < 0.34) {
+          const rise = Math.min(1, progress / 0.2);
+          const f1 = progress > 0.24 ? Math.max(0, (0.34 - progress) / 0.1) : 1;
+          for (let i = -1; i <= 1; i++) {
+            const sx = se.x + i * baseR * 0.42;
+            const h = baseR * (i === 0 ? 1.42 : 1.05) * rise;
+            const w = i === 0 ? 30 : 22;
+            ctx.globalAlpha = f1 * 0.96;
+            ctx.fillStyle = '#18181b';
+            ctx.strokeStyle = '#9333ea';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(sx - w * 0.52, groundY + 4);
+            ctx.lineTo(sx - w * 0.32, groundY - h * 0.78);
+            ctx.lineTo(sx, groundY - h);
+            ctx.lineTo(sx + w * 0.35, groundY - h * 0.74);
+            ctx.lineTo(sx + w * 0.52, groundY + 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 2 (26%, 0.22..0.50): พุ่งงับขย้ำขากรรไกรเงาทมิฬ + แสงแฟลชและรอยฉีกสีม่วงเข้ม ===
+        if (progress >= 0.22 && progress < 0.52) {
+          const p2 = (progress - 0.22) / 0.3;
+          const snap = Math.min(1, p2 / 0.42);
+          const f2 = p2 > 0.7 ? Math.max(0, (1 - p2) / 0.3) : 1;
+          const gap = baseR * (0.9 - snap * snap * 0.76);
+
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(se.x, se.y + side * gap);
+            ctx.globalAlpha = f2 * 0.96;
+            for (let t = -2; t <= 2; t++) {
+              const tx = t * baseR * 0.24;
+              const th = (baseR * 0.38 - Math.abs(t) * 4) * -side;
+              ctx.fillStyle = '#09090b';
+              ctx.strokeStyle = '#c084fc';
+              ctx.lineWidth = 2.0;
+              ctx.beginPath();
+              ctx.moveTo(tx - 8, 0);
+              ctx.lineTo(tx, th);
+              ctx.lineTo(tx + 8, 0);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          if (p2 >= 0.38) {
+            const fp = (p2 - 0.38) / 0.62;
+            const ff = 1 - fp;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.65 + fp * 1.15));
+            fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * ff})`);
+            fGrad.addColorStop(0.38, `rgba(168, 85, 247, ${0.8 * ff})`);
+            fGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (0.65 + fp * 1.15), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // === HIT 3 (22%, 0.45..0.74): วังวนขย้ำวิญญาณหมุนบดจุดปะทะ ===
+        if (progress >= 0.45 && progress < 0.76) {
+          const p3 = (progress - 0.45) / 0.31;
+          const f3 = Math.sin(p3 * Math.PI);
+          for (let arm = 0; arm < 4; arm++) {
+            const baseA = (Math.PI * 2 * arm) / 4 + p3 * 8.2;
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = arm % 2 === 0 ? '#9333ea' : '#18181b';
+            ctx.lineWidth = arm % 2 === 0 ? 5.0 : 7.0;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let t = 0; t <= 10; t++) {
+              const u = t / 10;
+              const r = baseR * (0.22 + u * 1.2);
+              const a = baseA + u * 2.1;
+              const px = se.x + Math.cos(a) * r;
+              const py = se.y + Math.sin(a) * r * 0.74;
+              if (t === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // === HIT 4 (34%, 0.68..1.00): ระเบิดปราการอเวจีกระจายเศษหินออบซิเดียน ดวงวิญญาณม่วงเรืองแสง และช็อกเวฟ ===
+        if (progress >= 0.68) {
+          const p4 = (progress - 0.68) / 0.32;
+          const f4 = 1 - p4;
+
+          const novaR = baseR * (0.78 + p4 * 2.02);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(18, 10, 32, ${0.96 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(126, 34, 206, ${0.86 * f4})`);
+          nGrad.addColorStop(0.62, `rgba(192, 132, 252, ${0.62 * f4})`);
+          nGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#e9d5ff' : r === 1 ? '#9333ea' : '#27272a';
+            ctx.lineWidth = (r === 0 ? 5.4 : 3.4) * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.3)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45 * dir;
+            const dist = baseR * (0.3 + p4 * (1.88 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              // เศษหินออบซิเดียนสีดำ-เทา
+              ctx.fillStyle = s % 4 === 0 ? '#18181b' : '#52525b';
+              ctx.strokeStyle = '#a855f7';
+              ctx.lineWidth = 1.2;
+              const sz = (5.5 + (s % 3) * 2) * f4;
+              ctx.fillRect(se.x + Math.cos(a) * dist - sz * 0.5, se.y + Math.sin(a) * dist * 0.76 - sz * 0.5, sz, sz);
+              ctx.strokeRect(se.x + Math.cos(a) * dist - sz * 0.5, se.y + Math.sin(a) * dist * 0.76 - sz * 0.5, sz, sz);
+            } else {
+              // ดวงวิญญาณสีม่วงเรืองแสง
+              ctx.fillStyle = s % 3 === 0 ? '#f5d0fe' : '#a855f7';
+              ctx.beginPath();
+              ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.76 - p4 * 24, (3.2 + (s % 2) * 1.4) * f4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'sperm_whale_abyssal_sonar_charge': {
+        // 🐋🌊 มหาคลื่นกระแทกอเวจีใต้สมุทร (ฝั่งผู้ใช้): พลังน้ำลึกสีน้ำเงินคราม-ฟ้าโซนาร์รวมรอบหัววาฬพร้อมฟองแรงดันสูง
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        const headX = se.x + dir * baseR * 0.24;
+        const headY = se.y - baseR * 0.08;
+        ctx.save();
+
+        // ออร่าน้ำลึกสีคราม-น้ำเงินเข้มรวมพลัง
+        const auraR = baseR * (1.28 - progress * 0.26);
+        const aGrad = ctx.createRadialGradient(headX, headY, 4, headX, headY, auraR);
+        aGrad.addColorStop(0, `rgba(224, 242, 254, ${0.82 * envelope})`);
+        aGrad.addColorStop(0.32, `rgba(34, 211, 238, ${0.68 * envelope})`);
+        aGrad.addColorStop(0.66, `rgba(29, 78, 216, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(headX, headY, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // วงแหวนโซนาร์เรืองแสง 3 ชั้นบีบอัดและแผ่รอบหัววาฬ
+        for (let r = 0; r < 3; r++) {
+          const rp = (progress * 1.45 + r * 0.33) % 1;
+          ctx.globalAlpha = (1 - rp) * envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#e0f2fe' : r === 1 ? '#22d3ee' : '#3b82f6';
+          ctx.lineWidth = (3.4 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(headX, headY, baseR * (0.28 + rp * 0.92), dir > 0 ? -Math.PI * 0.58 : Math.PI * 0.42, dir > 0 ? Math.PI * 0.58 : Math.PI * 1.58);
+          ctx.stroke();
+        }
+
+        // ฟองอากาศแรงดันสูงลอยขึ้นจากใต้สมุทร
+        for (let b = 0; b < 12; b++) {
+          const bp = (progress * 1.3 + b * 0.11) % 1;
+          const bx = se.x + ((b - 5.5) * baseR * 0.24) + Math.sin(bp * Math.PI * 3 + b) * 7;
+          const by = se.y + baseR * 0.62 - bp * baseR * 1.55;
+          const br = (2.6 + (b % 3) * 1.6) * (1 - bp * 0.35);
+          ctx.globalAlpha = (1 - bp) * envelope * 0.9;
+          ctx.fillStyle = b % 2 === 0 ? 'rgba(186, 230, 253, 0.55)' : 'rgba(34, 211, 238, 0.45)';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'sperm_whale_abyssal_shockwave': {
+        // 🐋🌊 มหาคลื่นกระแทกอเวจีใต้สมุทร (4 Hits: 18% / 26% / 22% / 34%):
+        // Hit 1 (0.00-0.22): คลื่นวงแหวนโซนาร์เรืองแสงพุ่งกระแทกไปข้างหน้า
+        // Hit 2 (0.22-0.46): พุ่งโหม่งด้วยหัววาฬยักษ์ห่อหุ้มกระแสน้ำเชี่ยวอเวจีพร้อมแฟลชปะทะ
+        // Hit 3 (0.46-0.70): วังวนแรงดันน้ำลึกเฮดัลบีบอัดยุบตัวจุดปะทะ
+        // Hit 4 (0.70-1.00): ระเบิดมหาคลื่นกระแทกอเวจีพร้อมคลื่นยักษ์สีน้ำเงินเข้ม ฟองคลื่นขาว และวงแหวนช็อกเวฟซ้อนชั้น
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.22): Forward-projecting luminous sonar shock-ring blast
+        if (progress < 0.28) {
+          const p1 = Math.min(1, progress / 0.22);
+          const f1 = progress < 0.22 ? 1 : Math.max(0, 1 - (progress - 0.22) / 0.06);
+
+          // เส้นคลื่นโซนาร์พุ่งกระแทก 3 วงซ้อน
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p1 * 1.25 - r * 0.14));
+            if (rp <= 0) continue;
+            const cx = se.x - dir * baseR * (0.95 - rp * 1.15);
+            ctx.globalAlpha = f1 * (1 - rp * 0.35) * (r === 0 ? 0.96 : 0.78);
+            ctx.strokeStyle = r === 0 ? '#e0f2fe' : r === 1 ? '#22d3ee' : '#1d4ed8';
+            ctx.lineWidth = (6.2 - r * 1.5) * f1;
+            ctx.beginPath();
+            ctx.ellipse(cx, se.y, baseR * (0.24 + rp * 0.36), baseR * (0.58 + rp * 0.62), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // แกนแฟลชโซนาร์ปะทะ
+          const sGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, baseR * (0.55 + p1 * 0.45));
+          sGrad.addColorStop(0, `rgba(224, 242, 254, ${0.85 * f1})`);
+          sGrad.addColorStop(0.5, `rgba(34, 211, 238, ${0.52 * f1})`);
+          sGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = sGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.55 + p1 * 0.45), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Hit 2 (0.22 - 0.46): Colossal head-ram charge wrapped in churning abyssal currents + flash
+        if (progress >= 0.20 && progress < 0.52) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.22) / 0.24));
+          const f2 = progress < 0.46 ? Math.min(1, (progress - 0.20) / 0.04) : Math.max(0, 1 - (progress - 0.46) / 0.06);
+          const ramX = se.x - dir * baseR * (1.25 - Math.min(1, p2 * 1.35) * 1.35);
+
+          // ลิ่มกระแสน้ำลึกอเวจีพุ่งชนขนาดมหึมา
+          ctx.save();
+          ctx.translate(ramX, se.y);
+          ctx.scale(dir, 1);
+          const ramGrad = ctx.createLinearGradient(-baseR * 1.35, 0, baseR * 0.72, 0);
+          ramGrad.addColorStop(0, 'rgba(30, 27, 75, 0)');
+          ramGrad.addColorStop(0.45, `rgba(29, 78, 216, ${0.88 * f2})`);
+          ramGrad.addColorStop(0.82, `rgba(34, 211, 238, ${0.95 * f2})`);
+          ramGrad.addColorStop(1, `rgba(255, 255, 255, ${0.98 * f2})`);
+          ctx.fillStyle = ramGrad;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.74, 0);
+          ctx.quadraticCurveTo(baseR * 0.42, -baseR * 0.76, -baseR * 1.25, -baseR * 0.48);
+          ctx.lineTo(-baseR * 0.92, 0);
+          ctx.lineTo(-baseR * 1.25, baseR * 0.48);
+          ctx.quadraticCurveTo(baseR * 0.42, baseR * 0.76, baseR * 0.74, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // ขอบฟองคลื่นสีขาวคมชัด
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.9 * f2})`;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.72, 0);
+          ctx.quadraticCurveTo(baseR * 0.3, -baseR * 0.62, -baseR * 0.85, -baseR * 0.36);
+          ctx.moveTo(baseR * 0.72, 0);
+          ctx.quadraticCurveTo(baseR * 0.3, baseR * 0.62, -baseR * 0.85, baseR * 0.36);
+          ctx.stroke();
+          ctx.restore();
+
+          // แฟลชปะทะตอนชนเต็มแรง
+          if (p2 > 0.38) {
+            const flash = Math.max(0, 1 - (p2 - 0.38) / 0.42);
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.32);
+            fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * flash})`);
+            fGrad.addColorStop(0.45, `rgba(34, 211, 238, ${0.72 * flash})`);
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.32, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.46 - 0.70): Crushing hadal water-pressure vortex imploding at target
+        if (progress >= 0.44 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.46) / 0.24));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.44) / 0.05) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // แกนแรงดันน้ำลึกสีครามเข้มยุบตัวเข้าหาจุดศูนย์กลาง
+          const implR = baseR * (1.35 - p3 * 0.68);
+          const vGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, implR);
+          vGrad.addColorStop(0, `rgba(15, 23, 42, ${0.96 * f3})`);
+          vGrad.addColorStop(0.42, `rgba(30, 27, 75, ${0.86 * f3})`);
+          vGrad.addColorStop(0.75, `rgba(29, 78, 216, ${0.62 * f3})`);
+          vGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = vGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, implR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // เกลียวแรงดันน้ำหมุนบีบอัด 4 เส้น
+          for (let v = 0; v < 4; v++) {
+            const startA = v * (Math.PI * 0.5) + p3 * Math.PI * 3.8 * dir;
+            const vr = baseR * (1.28 - p3 * 0.74 - v * 0.06);
+            if (vr <= 6) continue;
+            ctx.globalAlpha = f3 * 0.92;
+            ctx.strokeStyle = v % 2 === 0 ? '#22d3ee' : '#e0f2fe';
+            ctx.lineWidth = (4.4 - v * 0.6) * f3;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, vr, startA, startA + Math.PI * 0.85);
+            ctx.stroke();
+          }
+
+          // ฟองแรงดันถูกดูดเข้าแกนกลาง
+          for (let b = 0; b < 8; b++) {
+            const a = (Math.PI * 2 * b) / 8 + p3 * 2.4;
+            const dist = baseR * (1.32 - p3 * 0.98);
+            ctx.globalAlpha = f3 * 0.88;
+            ctx.fillStyle = b % 2 === 0 ? '#e0f2fe' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.8, 3.2 * f3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Colossal abyssal mega-shockwave detonation with towering waves, seafoam & concentric rings
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.92);
+
+          // แฟลชจุดระเบิดแรงดันสมุทร
+          if (p4 < 0.34) {
+            const flash = 1 - p4 / 0.34;
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 2.15);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * flash})`);
+            flGrad.addColorStop(0.38, `rgba(34, 211, 238, ${0.84 * flash})`);
+            flGrad.addColorStop(0.74, `rgba(29, 78, 216, ${0.52 * flash})`);
+            flGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 2.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // เสาน้ำและคลื่นยักษ์สีน้ำเงินครามพุ่งทะยานสูงพร้อมยอดฟองขาว 3 ยอด
+          for (let w = -1; w <= 1; w++) {
+            const wx = se.x + w * baseR * (0.46 + p4 * 0.35);
+            const wh = baseR * (w === 0 ? 1.85 : 1.35) * Math.sin(Math.min(1, p4 * 1.25) * Math.PI * 0.78);
+            const ww = baseR * (w === 0 ? 0.52 : 0.36) * (1 - p4 * 0.25);
+            const wGrad = ctx.createLinearGradient(wx, groundY, wx, groundY - wh);
+            wGrad.addColorStop(0, `rgba(30, 27, 75, ${0.92 * f4})`);
+            wGrad.addColorStop(0.55, `rgba(29, 78, 216, ${0.86 * f4})`);
+            wGrad.addColorStop(0.88, `rgba(34, 211, 238, ${0.9 * f4})`);
+            wGrad.addColorStop(1, `rgba(255, 255, 255, ${0.96 * f4})`);
+            ctx.fillStyle = wGrad;
+            ctx.beginPath();
+            ctx.moveTo(wx - ww, groundY);
+            ctx.quadraticCurveTo(wx - ww * 0.6, groundY - wh * 0.85, wx + w * ww * 0.35, groundY - wh);
+            ctx.quadraticCurveTo(wx + ww * 0.65, groundY - wh * 0.8, wx + ww, groundY);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // วงแหวนช็อกเวฟโซนาร์ซ้อนกัน 4 ชั้นแผ่ขยาย
+          for (let r = 0; r < 4; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.12));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : r === 2 ? '#3b82f6' : '#312e81';
+            ctx.lineWidth = (r === 0 ? 6.0 : 3.8) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.52 + rp * (2.35 + r * 0.26)), baseR * (0.2 + rp * 0.72), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // หยดน้ำและฟองคลื่นสีขาว-ฟ้าสาดกระจาย
+          for (let d = 0; d < 16; d++) {
+            const a = (Math.PI * 2 * d) / 16 + p4 * 0.35 * dir;
+            const dist = baseR * (0.35 + p4 * (2.05 + (d % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.94;
+            ctx.fillStyle = d % 3 === 0 ? '#ffffff' : d % 2 === 0 ? '#22d3ee' : '#60a5fa';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 20, (3.0 + (d % 3) * 1.4) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'sperm_whale_team_shield_aura': {
+        // 🛡️🐋 เกราะแรงดันสมุทรอเวจี (ฝั่งพันธมิตรทุกคน): โดมเกราะคราม-ฟ้าโซนาร์พร้อมวงแหวนและฟองอากาศปกป้องทีม
+        const baseR = span * 0.68;
+        ctx.save();
+
+        // โดมเกราะน้ำลึกโปร่งแสง
+        const domeR = baseR * (0.88 + Math.sin(progress * Math.PI) * 0.14);
+        const dGrad = ctx.createRadialGradient(se.x, se.y, domeR * 0.25, se.x, se.y, domeR);
+        dGrad.addColorStop(0, 'rgba(34, 211, 238, 0.04)');
+        dGrad.addColorStop(0.65, `rgba(29, 78, 216, ${0.24 * envelope})`);
+        dGrad.addColorStop(0.88, `rgba(34, 211, 238, ${0.56 * envelope})`);
+        dGrad.addColorStop(1, 'rgba(224, 242, 254, 0)');
+        ctx.fillStyle = dGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, domeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ขอบเกราะโซนาร์ 2 ชั้น
+        ctx.globalAlpha = envelope * 0.94;
+        ctx.strokeStyle = '#67e8f9';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, domeR * 0.92, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = envelope * 0.75;
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, domeR * 0.82, -Math.PI * 0.75 + progress * 2.2, -Math.PI * 0.15 + progress * 2.2);
+        ctx.stroke();
+
+        // วงแหวนเกราะที่พื้นและฟองปกป้องลอยขึ้น
+        ctx.globalAlpha = envelope * 0.82;
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(se.x, se.y + baseR * 0.56, baseR * 0.84, baseR * 0.24, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let b = 0; b < 6; b++) {
+          const bp = (progress * 1.2 + b * 0.17) % 1;
+          const bx = se.x + Math.cos(b * 1.1 + progress * 2.5) * baseR * 0.62;
+          const by = se.y + baseR * 0.45 - bp * baseR * 1.1;
+          ctx.globalAlpha = (1 - bp) * envelope * 0.88;
+          ctx.fillStyle = b % 2 === 0 ? '#ffffff' : '#67e8f9';
+          ctx.beginPath();
+          ctx.arc(bx, by, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'white_bison_sacred_charge': {
+        // 🐃✨ เกราะแสงศักดิ์สิทธิ์ไบซันเทวะ (ฝั่งผู้ใช้): แสงทองศักดิ์สิทธิ์-ขาวบริสุทธิ์-ฟ้าสวรรค์รวมรอบตัวและเขาพร้อมละอองแสงลอยขึ้น
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        // ออร่าแสงศักดิ์สิทธิ์สีทอง-ขาว-ฟ้าอ่อนรวมพลัง
+        const auraR = baseR * (1.28 - progress * 0.24);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.92 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(251, 191, 36, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.68, `rgba(125, 211, 252, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ประกายเขาสุริยะคู่เรืองแสงด้านหน้า
+        for (let h = -1; h <= 1; h += 2) {
+          ctx.globalAlpha = envelope * 0.96;
+          ctx.strokeStyle = '#ffffff';
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x + dir * baseR * 0.14, se.y - baseR * 0.16);
+          ctx.quadraticCurveTo(
+            se.x + dir * baseR * 0.52,
+            se.y - baseR * (0.28 + h * 0.18),
+            se.x + dir * baseR * 0.72,
+            se.y - baseR * (0.56 + h * 0.12)
+          );
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+
+        // วงแหวนอักขระศักดิ์สิทธิ์หมุนใต้เท้าและละอองแสงลอยขึ้น
+        ctx.globalAlpha = envelope * 0.86;
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(se.x, se.y + baseR * 0.56, baseR * 0.86, baseR * 0.24, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let m = 0; m < 12; m++) {
+          const mp = (progress * 1.25 + m * 0.11) % 1;
+          const mx = se.x + ((m - 5.5) * baseR * 0.24) + Math.sin(mp * Math.PI * 2 + m) * 6;
+          const my = se.y + baseR * 0.56 - mp * baseR * 1.5;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.94;
+          ctx.fillStyle = m % 3 === 0 ? '#ffffff' : m % 2 === 0 ? '#fde047' : '#7dd3fc';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8 + (m % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'white_bison_sacred_aegis': {
+        // 🐃✨ เกราะแสงศักดิ์สิทธิ์ไบซันเทวะ (4 Hits: 18% / 28% / 20% / 34%):
+        // Hit 1 (0.00-0.22): โล่ม่านแสงศักดิ์สิทธิ์พุ่งกระแทกแนวหน้า
+        // Hit 2 (0.22-0.48): พุ่งชนไบซันเทวะห่อหุ้มแสงศักดิ์สิทธิ์พร้อมแฟลชปะทะ
+        // Hit 3 (0.48-0.70): วงแหวนรังสีสวรรค์แผ่ขยายจุดปะทะ
+        // Hit 4 (0.70-1.00): โนวาเกราะแสงศักดิ์สิทธิ์ระเบิดพร้อมคลื่นแสง ประกายดาว 8 แฉก และออร่าคุ้มครองอ่อน ๆ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.22): Glowing sacred barrier shield surges forward into frontline
+        if (progress < 0.28) {
+          const p1 = Math.min(1, progress / 0.22);
+          const f1 = progress < 0.22 ? 1 : Math.max(0, 1 - (progress - 0.22) / 0.06);
+          const shieldX = se.x - dir * baseR * (1.0 - p1 * 1.05);
+
+          ctx.save();
+          ctx.translate(shieldX, se.y);
+          ctx.scale(dir, 1);
+
+          // โล่โค้งแสงทอง-ขาว-ฟ้าสวรรค์พุ่งดันไปข้างหน้า
+          const shGrad = ctx.createLinearGradient(-baseR * 0.35, 0, baseR * 0.45, 0);
+          shGrad.addColorStop(0, 'rgba(125, 211, 252, 0)');
+          shGrad.addColorStop(0.5, `rgba(251, 191, 36, ${0.78 * f1})`);
+          shGrad.addColorStop(0.85, `rgba(255, 255, 255, ${0.96 * f1})`);
+          shGrad.addColorStop(1, `rgba(186, 230, 253, ${0.9 * f1})`);
+          ctx.fillStyle = shGrad;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 0.12, -baseR * 0.92);
+          ctx.quadraticCurveTo(baseR * 0.52, 0, -baseR * 0.12, baseR * 0.92);
+          ctx.quadraticCurveTo(baseR * 0.16, 0, -baseR * 0.12, -baseR * 0.92);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * f1})`;
+          ctx.lineWidth = 3.6;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 0.08, -baseR * 0.9);
+          ctx.quadraticCurveTo(baseR * 0.54, 0, -baseR * 0.08, baseR * 0.9);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Hit 2 (0.22 - 0.48): Majestic divine bison charge ram wrapped in sacred light + impact flash
+        if (progress >= 0.20 && progress < 0.54) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.22) / 0.26));
+          const f2 = progress < 0.48 ? Math.min(1, (progress - 0.20) / 0.04) : Math.max(0, 1 - (progress - 0.48) / 0.06);
+          const ramX = se.x - dir * baseR * (1.28 - Math.min(1, p2 * 1.35) * 1.36);
+
+          ctx.save();
+          ctx.translate(ramX, se.y);
+          ctx.scale(dir, 1);
+          const rGrad = ctx.createLinearGradient(-baseR * 1.3, 0, baseR * 0.72, 0);
+          rGrad.addColorStop(0, 'rgba(125, 211, 252, 0)');
+          rGrad.addColorStop(0.42, `rgba(251, 191, 36, ${0.86 * f2})`);
+          rGrad.addColorStop(0.8, `rgba(254, 249, 195, ${0.96 * f2})`);
+          rGrad.addColorStop(1, `rgba(255, 255, 255, ${0.98 * f2})`);
+          ctx.fillStyle = rGrad;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.74, 0);
+          ctx.quadraticCurveTo(baseR * 0.35, -baseR * 0.72, -baseR * 1.22, -baseR * 0.42);
+          ctx.lineTo(-baseR * 0.88, 0);
+          ctx.lineTo(-baseR * 1.22, baseR * 0.42);
+          ctx.quadraticCurveTo(baseR * 0.35, baseR * 0.72, baseR * 0.74, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // เส้นแสงฟ้าสวรรค์ตัดขอบลิ่มพุ่งชน
+          ctx.strokeStyle = `rgba(125, 211, 252, ${0.92 * f2})`;
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.72, 0);
+          ctx.quadraticCurveTo(baseR * 0.28, -baseR * 0.56, -baseR * 0.82, -baseR * 0.3);
+          ctx.moveTo(baseR * 0.72, 0);
+          ctx.quadraticCurveTo(baseR * 0.28, baseR * 0.56, -baseR * 0.82, baseR * 0.3);
+          ctx.stroke();
+          ctx.restore();
+
+          // แฟลชปะทะสีขาว-ทอง
+          if (p2 > 0.36) {
+            const flash = Math.max(0, 1 - (p2 - 0.36) / 0.44);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.38);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * flash})`);
+            flGrad.addColorStop(0.45, `rgba(251, 191, 36, ${0.76 * flash})`);
+            flGrad.addColorStop(0.78, `rgba(125, 211, 252, ${0.42 * flash})`);
+            flGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.38, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.48 - 0.70): Expanding celestial radiance shock ring at target
+        if (progress >= 0.46 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.48) / 0.22));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.46) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.28 - r * 0.15));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = f3 * (1 - rp * 0.4) * (r === 0 ? 0.96 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#7dd3fc';
+            ctx.lineWidth = (5.4 - r * 1.3) * f3;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (0.32 + rp * (1.25 + r * 0.18)), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // กางเขนแสงสวรรค์ 4 แฉกกลางจุดปะทะ
+          ctx.globalAlpha = f3 * 0.92;
+          ctx.fillStyle = '#ffffff';
+          const rayLen = baseR * (0.65 + p3 * 0.75);
+          for (let k = 0; k < 4; k++) {
+            const a = k * Math.PI * 0.5;
+            ctx.save();
+            ctx.translate(se.x, se.y);
+            ctx.rotate(a);
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.lineTo(rayLen, 0);
+            ctx.lineTo(0, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Sacred aegis nova detonation + concentric light shockwaves & white-gold flares
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          // โนวาแสงศักดิ์สิทธิ์เจิดจ้า
+          const novaR = baseR * (0.85 + p4 * 1.95);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(254, 240, 138, ${0.88 * f4})`);
+          nGrad.addColorStop(0.62, `rgba(251, 191, 36, ${0.58 * f4})`);
+          nGrad.addColorStop(0.84, `rgba(125, 211, 252, ${0.36 * f4})`);
+          nGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // รัศมีแฉกดาวศักดิ์สิทธิ์ 8 แฉก
+          if (p4 < 0.7) {
+            const flareA = (1 - p4 / 0.7) * 0.94;
+            ctx.globalAlpha = flareA;
+            ctx.fillStyle = '#ffffff';
+            for (let k = 0; k < 8; k++) {
+              const a = (Math.PI * k) / 4 + p4 * 0.35;
+              const len = baseR * (k % 2 === 0 ? 1.85 : 1.2) * (0.65 + p4 * 0.6);
+              ctx.save();
+              ctx.translate(se.x, se.y);
+              ctx.rotate(a);
+              ctx.beginPath();
+              ctx.moveTo(0, -5.5);
+              ctx.lineTo(len, 0);
+              ctx.lineTo(0, 5.5);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          // วงแหวนช็อกเวฟแสงซ้อนกัน 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#7dd3fc';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.3 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ละอองแสงศักดิ์สิทธิ์ลอยกระจาย
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.3;
+            const dist = baseR * (0.35 + p4 * (1.95 + (s % 3) * 0.2));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#fde047' : '#7dd3fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 22, (2.8 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'white_bison_team_aegis_aura': {
+        // 🛡️✨ ม่านเกราะแสงศักดิ์สิทธิ์ไบซันเทวะ (ฝั่งพันธมิตรทุกคน): โดมเกราะทอง-ขาว-ฟ้าสวรรค์พร้อมละอองแสงชำระล้าง
+        const baseR = span * 0.68;
+        ctx.save();
+
+        const domeR = baseR * (0.9 + Math.sin(progress * Math.PI) * 0.14);
+        const dGrad = ctx.createRadialGradient(se.x, se.y, domeR * 0.22, se.x, se.y, domeR);
+        dGrad.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
+        dGrad.addColorStop(0.62, `rgba(251, 191, 36, ${0.22 * envelope})`);
+        dGrad.addColorStop(0.86, `rgba(125, 211, 252, ${0.46 * envelope})`);
+        dGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = dGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, domeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ขอบโดมเกราะทอง-ขาวศักดิ์สิทธิ์
+        ctx.globalAlpha = envelope * 0.96;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, domeR * 0.92, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = envelope * 0.85;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, domeR * 0.82, -Math.PI * 0.7 + progress * 2.4, -Math.PI * 0.1 + progress * 2.4);
+        ctx.stroke();
+
+        // วงแหวนศักดิ์สิทธิ์ที่พื้น + ละอองแสงชำระล้างลอยขึ้น
+        ctx.globalAlpha = envelope * 0.86;
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(se.x, se.y + baseR * 0.56, baseR * 0.84, baseR * 0.24, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let m = 0; m < 8; m++) {
+          const mp = (progress * 1.2 + m * 0.14) % 1;
+          const mx = se.x + Math.cos(m * 0.9 + progress * 2.4) * baseR * 0.62;
+          const my = se.y + baseR * 0.45 - mp * baseR * 1.15;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.94;
+          ctx.fillStyle = m % 3 === 0 ? '#ffffff' : m % 2 === 0 ? '#fde047' : '#7dd3fc';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'snapping_turtle_iron_jaw_charge': {
+        // 🐢⚙️ กรามเหล็กสะบั้นปฐพี (ฝั่งผู้ใช้): พลังเหล็กเงิน-ทองแดง-ดินเผาชาร์จบนกระดองหนามและกรามเหล็กพร้อมประกายโลหะและกรวดลอย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        // ออร่าโลหะ-ทองแดง-ปฐพีรวมพลังรอบกระดองหนาม
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(241, 245, 249, ${0.84 * envelope})`);
+        aGrad.addColorStop(0.35, `rgba(217, 119, 6, ${0.68 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(148, 163, 184, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // โค้งหนามกระดองเหล็กเรืองแสง 5 แหลมด้านบน
+        ctx.globalAlpha = envelope * 0.92;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+        ctx.lineWidth = 2.2;
+        for (let sp = -2; sp <= 2; sp++) {
+          const ang = -Math.PI * 0.5 + sp * 0.36;
+          const bx = se.x + Math.cos(ang) * baseR * 0.66;
+          const by = se.y + Math.sin(ang) * baseR * 0.56;
+          const tx = se.x + Math.cos(ang) * baseR * (0.98 + Math.sin(progress * Math.PI) * 0.14);
+          const ty = se.y + Math.sin(ang) * baseR * (0.88 + Math.sin(progress * Math.PI) * 0.14);
+          ctx.beginPath();
+          ctx.moveTo(bx - 6, by);
+          ctx.lineTo(tx, ty);
+          ctx.lineTo(bx + 6, by);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // ประกายไฟโลหะ & เศษกรวดลอยขึ้น
+        for (let k = 0; k < 10; k++) {
+          const kp = (progress * 1.3 + k * 0.12) % 1;
+          const kx = se.x + ((k - 4.5) * baseR * 0.28) + dir * kp * 10;
+          const ky = se.y + baseR * 0.56 - kp * baseR * 1.35;
+          ctx.globalAlpha = (1 - kp) * envelope * 0.92;
+          ctx.fillStyle = k % 2 === 0 ? '#fbbf24' : '#cbd5e1';
+          ctx.fillRect(kx - 2.4, ky - 2.4, 4.8, 4.8);
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'snapping_turtle_earth_iron_jaws': {
+        // 🐢⚙️ กรามเหล็กสะบั้นปฐพี (4 Hits: 18% / 30% / 20% / 32%):
+        // Hit 1 (0.00-0.22): พุ่งกระแทกด้วยกระดองหนามเหล็ก
+        // Hit 2 (0.22-0.48): กรามเหล็กกล้างับปิดเต็มแรงพร้อมแฟลชปะทะและประกายโลหะแตกกระจาย
+        // Hit 3 (0.48-0.70): กดขย้ำทุ่มลงพื้นสะบั้นปฐพีเกิดรอยร้าวเรืองแสง
+        // Hit 4 (0.70-1.00): ระเบิดคลื่นกระแทกสะบั้นปฐพีพร้อมเศษหิน ฝุ่นควัน และคลื่นเกราะทองโลหะแผ่กลับไปหาทีม
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.22): Spiked-shell forward lunge impact
+        if (progress < 0.28) {
+          const p1 = Math.min(1, progress / 0.22);
+          const f1 = progress < 0.22 ? 1 : Math.max(0, 1 - (progress - 0.22) / 0.06);
+          const ramX = se.x - dir * baseR * (1.12 - p1 * 1.18);
+
+          ctx.save();
+          ctx.translate(ramX, se.y);
+          ctx.scale(dir, 1);
+          const shGrad = ctx.createLinearGradient(-baseR * 0.85, 0, baseR * 0.58, 0);
+          shGrad.addColorStop(0, 'rgba(120, 53, 15, 0)');
+          shGrad.addColorStop(0.45, `rgba(100, 116, 139, ${0.9 * f1})`);
+          shGrad.addColorStop(0.82, `rgba(226, 232, 240, ${0.96 * f1})`);
+          shGrad.addColorStop(1, `rgba(251, 191, 36, ${0.98 * f1})`);
+          ctx.fillStyle = shGrad;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.58, 0);
+          ctx.lineTo(baseR * 0.2, -baseR * 0.58);
+          ctx.lineTo(-baseR * 0.25, -baseR * 0.42);
+          ctx.lineTo(-baseR * 0.82, -baseR * 0.22);
+          ctx.lineTo(-baseR * 0.82, baseR * 0.22);
+          ctx.lineTo(-baseR * 0.25, baseR * 0.42);
+          ctx.lineTo(baseR * 0.2, baseR * 0.58);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = `rgba(254, 243, 199, ${0.92 * f1})`;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Hit 2 (0.22 - 0.48): Heavy iron-steel jaws clamp shut + bright impact flash & metallic sparks
+        if (progress >= 0.20 && progress < 0.54) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.22) / 0.26));
+          const f2 = progress < 0.48 ? Math.min(1, (progress - 0.20) / 0.04) : Math.max(0, 1 - (progress - 0.48) / 0.06);
+          const jawGap = baseR * 0.78 * Math.max(0, 1 - p2 * 1.55);
+
+          // กรามเหล็กบน-ล่างงับปิดอย่างดุดัน
+          for (let j = -1; j <= 1; j += 2) {
+            const jy = se.y + j * (jawGap + 5);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.fillStyle = '#64748b';
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(se.x - baseR * 0.84, jy - j * 16);
+            ctx.quadraticCurveTo(se.x, jy + j * 12, se.x + baseR * 0.84, jy - j * 16);
+            ctx.lineTo(se.x + baseR * 0.66, jy - j * 38);
+            ctx.quadraticCurveTo(se.x, jy - j * 18, se.x - baseR * 0.66, jy - j * 38);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // เขี้ยวเหล็กแหลมคม 5 ซี่
+            ctx.fillStyle = '#fbbf24';
+            for (let t = -2; t <= 2; t++) {
+              const tx = se.x + t * baseR * 0.28;
+              ctx.beginPath();
+              ctx.moveTo(tx - 6, jy - j * 10);
+              ctx.lineTo(tx, jy + j * 14);
+              ctx.lineTo(tx + 6, jy - j * 10);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+
+          // แฟลชปะทะและประกายโลหะแตกกระจายเมื่อกรามงับสนิท
+          if (p2 > 0.46) {
+            const flash = Math.max(0, 1 - (p2 - 0.46) / 0.45);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.4);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * flash})`);
+            flGrad.addColorStop(0.42, `rgba(251, 191, 36, ${0.82 * flash})`);
+            flGrad.addColorStop(0.76, `rgba(148, 163, 184, ${0.46 * flash})`);
+            flGrad.addColorStop(1, 'rgba(100, 116, 139, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let sp = 0; sp < 10; sp++) {
+              const a = (Math.PI * 2 * sp) / 10 + 0.2;
+              const d0 = baseR * (0.3 + (1 - flash) * 1.05);
+              const d1 = d0 + 18 * flash;
+              ctx.globalAlpha = flash * 0.96;
+              ctx.strokeStyle = sp % 2 === 0 ? '#fef08a' : '#f8fafc';
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(a) * d0, se.y + Math.sin(a) * d0 * 0.8);
+              ctx.lineTo(se.x + Math.cos(a) * d1, se.y + Math.sin(a) * d1 * 0.8);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Hit 3 (0.48 - 0.70): Downward earth-rending jaw crush with glowing ground cracks
+        if (progress >= 0.46 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.48) / 0.22));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.46) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // รอยแตกร้าวปฐพีเรืองแสงทองแดง-อำพัน
+          for (let c = 0; c < 6; c++) {
+            const ang = ((c - 2.5) / 2.5) * 1.15;
+            const len = baseR * (0.65 + p3 * 1.15);
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = c % 2 === 0 ? '#f59e0b' : '#fef3c7';
+            ctx.lineWidth = (4.0 - (c % 2) * 1.2) * f3;
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY);
+            ctx.lineTo(se.x + Math.sin(ang) * len * 0.55, groundY - 6 + Math.cos(ang) * 10);
+            ctx.lineTo(se.x + Math.sin(ang) * len, groundY + 4);
+            ctx.stroke();
+          }
+
+          // วงคลื่นกระแทกแนวนอนตอนทุ่มลงพื้น
+          ctx.globalAlpha = f3 * 0.88;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 4.2 * f3;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + p3 * 1.25), baseR * (0.16 + p3 * 0.34), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Hit 4 (0.70 - 1.00): Earth-severing shockwave burst with flying rock shards, dust & metallic-gold pulse
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.82 + p4 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(251, 191, 36, ${0.84 * f4})`);
+          nGrad.addColorStop(0.62, `rgba(180, 83, 9, ${0.62 * f4})`);
+          nGrad.addColorStop(1, 'rgba(100, 116, 139, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // วงแหวนช็อกเวฟสะบั้นปฐพี 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#fef3c7' : r === 1 ? '#d97706' : '#94a3b8';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.5) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.3 + r * 0.28)), baseR * (0.2 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // เศษหินผา & ประกายโลหะกระเด็นกระจาย
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.4 * dir;
+            const dist = baseR * (0.32 + p4 * (1.92 + (s % 3) * 0.2));
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              ctx.fillStyle = s % 4 === 0 ? '#78350f' : '#94a3b8';
+              ctx.strokeStyle = '#fbbf24';
+              ctx.lineWidth = 1.2;
+              const sz = (5.4 + (s % 3) * 2) * f4;
+              ctx.fillRect(se.x + Math.cos(a) * dist - sz * 0.5, se.y + Math.sin(a) * dist * 0.75 - sz * 0.5, sz, sz);
+              ctx.strokeRect(se.x + Math.cos(a) * dist - sz * 0.5, se.y + Math.sin(a) * dist * 0.75 - sz * 0.5, sz, sz);
+            } else {
+              ctx.fillStyle = s % 3 === 0 ? '#fef08a' : '#e2e8f0';
+              ctx.beginPath();
+              ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.76 - p4 * 18, (2.8 + (s % 2) * 1.4) * f4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'snapping_turtle_party_iron_aura': {
+        // 🛡️⚙️ คลื่นเกราะเหล็ก-ทองแดง (ฝั่งพันธมิตรทุกคน): โล่หกเหลี่ยมโลหะเงิน-ทองแดงเสริม DEF +22% ให้ทั้งทีม
+        const baseR = span * 0.66;
+        ctx.save();
+
+        const domeR = baseR * (0.86 + Math.sin(progress * Math.PI) * 0.14);
+        const dGrad = ctx.createRadialGradient(se.x, se.y, domeR * 0.25, se.x, se.y, domeR);
+        dGrad.addColorStop(0, 'rgba(241, 245, 249, 0.05)');
+        dGrad.addColorStop(0.65, `rgba(148, 163, 184, ${0.26 * envelope})`);
+        dGrad.addColorStop(0.88, `rgba(217, 119, 6, ${0.52 * envelope})`);
+        dGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = dGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, domeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // กรอบหกเหลี่ยมเกราะเหล็ก-ทองแดงรอบพันธมิตร
+        ctx.globalAlpha = envelope * 0.94;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI / 3) * i - Math.PI / 6;
+          const px = se.x + Math.cos(a) * domeR * 0.9;
+          const py = se.y + Math.sin(a) * domeR * 0.9;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.globalAlpha = envelope * 0.85;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(se.x, se.y + baseR * 0.56, baseR * 0.84, baseR * 0.24, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+        break;
+      }
+      case 'eagle_thunder_dive_charge': {
+        // 🦅⚡ สายฟ้าโฉบเวหา (ฝั่งผู้ใช้): สายฟ้าทอง-ฟ้าไฟฟ้า-ขาวสว่างชาร์จทั่วปีกและกรงเล็บก่อนโฉบดิ่งความเร็วสูง
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        // ออร่าสายฟ้าสีทอง-ฟ้าไฟฟ้า
+        const auraR = baseR * (1.22 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * envelope})`);
+        aGrad.addColorStop(0.35, `rgba(250, 204, 21, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(34, 211, 238, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ปีกสายฟ้าสยาย 2 ข้างพร้อมเส้นฟ้าแลบแตกแขนง
+        for (let w = -1; w <= 1; w += 2) {
+          ctx.globalAlpha = envelope * 0.94;
+          ctx.strokeStyle = w === -1 ? '#facc15' : '#22d3ee';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y - baseR * 0.08);
+          ctx.lineTo(se.x + w * baseR * 0.48, se.y - baseR * 0.42);
+          ctx.lineTo(se.x + w * baseR * 0.84, se.y - baseR * 0.28);
+          ctx.lineTo(se.x + w * baseR * 1.05, se.y - baseR * 0.58);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        // ประกายไฟฟ้าช็อตและเส้นความเร็วพุ่งทะยานขึ้นฟ้า
+        for (let s = 0; s < 10; s++) {
+          const sp = (progress * 1.4 + s * 0.11) % 1;
+          const sx = se.x + ((s - 4.5) * baseR * 0.24) + dir * sp * 12;
+          const sy = se.y + baseR * 0.45 - sp * baseR * 1.5;
+          ctx.globalAlpha = (1 - sp) * envelope * 0.94;
+          ctx.strokeStyle = s % 2 === 0 ? '#fef08a' : '#67e8f9';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + dir * 10, sy - 14);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'eagle_aerial_thunderbolt_dive': {
+        // 🦅⚡ สายฟ้าโฉบเวหา (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): เส้นสายฟ้าโฉบดิ่งความเร็วสูงพุ่งกระแทกเป้าหมาย
+        // Hit 2 (0.20-0.44): กรงเล็บสายฟ้าฟันเฉือนคมกริบ 3 รอยพร้อมประกายไฟฟ้า
+        // Hit 3 (0.44-0.70): อัสนีบาตโฉบทุ่มจากฟ้าพร้อมแฟลชปะทะและสายฟ้าผ่าดิ่งตรง (สตัน 70%)
+        // Hit 4 (0.70-1.00): ระเบิดอัสนีสังหารแรงดันสูงพร้อมสายฟ้าแตกแขนง วงแหวนไฟฟ้า และประกายช็อตกระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Fast diving lightning streak hitting single target
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const startX = se.x - dir * baseR * 1.65;
+          const startY = se.y - baseR * 1.55;
+          const curX = startX + (se.x - startX) * Math.min(1, p1 * 1.25);
+          const curY = startY + (se.y - startY) * Math.min(1, p1 * 1.25);
+
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 11 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.lineTo((startX + curX) * 0.5 + dir * 12, (startY + curY) * 0.5 - 10);
+          ctx.lineTo(curX, curY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 6 * f1;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.6 * f1;
+          ctx.stroke();
+
+          if (p1 > 0.55) {
+            const spA = (1 - (p1 - 0.55) / 0.45) * f1;
+            const g1 = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, baseR * 0.85);
+            g1.addColorStop(0, `rgba(255, 255, 255, ${0.95 * spA})`);
+            g1.addColorStop(0.5, `rgba(250, 204, 21, ${0.7 * spA})`);
+            g1.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            ctx.fillStyle = g1;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 2 (0.20 - 0.44): Razor-sharp lightning talon slash (3 claws) + electric sparks
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.04) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          for (let c = -1; c <= 1; c++) {
+            const off = c * 15;
+            const x0 = se.x - dir * baseR * 0.88 + off * 0.5;
+            const y0 = se.y - baseR * 0.72 + off;
+            const x1 = se.x + dir * baseR * 0.92 + off * 0.5;
+            const y1 = se.y + baseR * 0.68 + off;
+            const ex = x0 + (x1 - x0) * Math.min(1, p2 * 1.4);
+            const ey = y0 + (y1 - y0) * Math.min(1, p2 * 1.4);
+
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = c === 0 ? '#facc15' : '#22d3ee';
+            ctx.lineWidth = (c === 0 ? 7.0 : 4.8) * f2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(se.x + off, se.y - 12 + off, ex, ey);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (c === 0 ? 3.0 : 1.8) * f2;
+            ctx.stroke();
+          }
+
+          // ประกายไฟฟ้าช็อตแตกจากรอยกรงเล็บ
+          for (let sp = 0; sp < 8; sp++) {
+            const a = (Math.PI * 2 * sp) / 8 + p2 * 1.5;
+            const d = baseR * (0.25 + p2 * 0.95);
+            ctx.globalAlpha = f2 * 0.92;
+            ctx.strokeStyle = sp % 2 === 0 ? '#fef08a' : '#67e8f9';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.8);
+            ctx.lineTo(se.x + Math.cos(a) * (d + 12), se.y + Math.sin(a) * (d + 12) * 0.8);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Heavy aerial thunderbolt slam + bright flash & vertical lightning strike (stun cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // สายฟ้าฟาดดิ่งจากฟากฟ้าลงกลางเป้าหมาย
+          const topY = se.y - baseR * 2.55;
+          ctx.globalAlpha = f3 * 0.98;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 14 * f3;
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * 18, topY);
+          ctx.lineTo(se.x + dir * 20, se.y - baseR * 1.65);
+          ctx.lineTo(se.x - dir * 16, se.y - baseR * 0.85);
+          ctx.lineTo(se.x + dir * 10, se.y - baseR * 0.25);
+          ctx.lineTo(se.x, groundY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 7.5 * f3;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.2 * f3;
+          ctx.stroke();
+
+          // แฟลชปะทะและวงแหวนไฟฟ้าแรงสูง
+          const flash = Math.max(0, 1 - p3 * 0.85);
+          const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (1.25 + p3 * 0.4));
+          flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * flash})`);
+          flGrad.addColorStop(0.42, `rgba(250, 204, 21, ${0.8 * flash})`);
+          flGrad.addColorStop(0.75, `rgba(34, 211, 238, ${0.46 * flash})`);
+          flGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = flGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (1.25 + p3 * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Hit 4 (0.70 - 1.00): High-voltage thunder execution burst + branching lightning bolts & electric shock rings
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          // โนวาอัสนีสังหารแรงดันสูง
+          const novaR = baseR * (0.88 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(250, 204, 21, ${0.88 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(34, 211, 238, ${0.62 * f4})`);
+          nGrad.addColorStop(1, 'rgba(14, 116, 144, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // สายฟ้าแตกแขนงพุ่งกระจาย 6 ทิศ
+          for (let b = 0; b < 6; b++) {
+            const ang = (Math.PI * 2 * b) / 6 + p4 * 0.45 * dir;
+            const len = baseR * (0.75 + p4 * 1.45);
+            const mx = se.x + Math.cos(ang + 0.14) * len * 0.52;
+            const my = se.y + Math.sin(ang + 0.14) * len * 0.44;
+            const ex = se.x + Math.cos(ang) * len;
+            const ey = se.y + Math.sin(ang) * len * 0.82;
+            ctx.globalAlpha = f4 * 0.96;
+            ctx.strokeStyle = b % 2 === 0 ? '#facc15' : '#22d3ee';
+            ctx.lineWidth = 4.4 * f4;
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.lineTo(mx, my);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8 * f4;
+            ctx.stroke();
+          }
+
+          // วงแหวนไฟฟ้าแรงสูง 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#facc15' : '#22d3ee';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.5) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.48 + rp * (2.25 + r * 0.28)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ประกายไฟฟ้ากระจายรอบเป้าหมาย
+          for (let s = 0; s < 14; s++) {
+            const a = (Math.PI * 2 * s) / 14 + p4 * 0.55;
+            const dist = baseR * (0.35 + p4 * (1.98 + (s % 3) * 0.2));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#fde047' : '#67e8f9';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78, (2.6 + (s % 3) * 1.2) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'falcon_gale_dive_charge': {
+        // 🦅🌪️ พายุโฉบเพเรกรินผ่าเวหา (ฝั่งผู้ใช้): กระแสลมความเร็วสูงสีฟ้าลม-เขียวมรกต-ขาวหมุนวนรอบปีกและกรงเล็บก่อนโฉบดิ่ง
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.22 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.88 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(34, 211, 238, ${0.68 * envelope})`);
+        aGrad.addColorStop(0.72, `rgba(16, 185, 129, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // กระแสลมหมุนวนความเร็วสูง 3 วงรอบตัวเหยี่ยว
+        for (let r = 0; r < 3; r++) {
+          const ang = progress * Math.PI * 4.2 * dir + r * 2.1;
+          const rx = baseR * (0.98 - r * 0.18);
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#10b981';
+          ctx.lineWidth = (3.4 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, rx, ang, ang + Math.PI * 0.92);
+          ctx.stroke();
+        }
+
+        // เส้นลมพุ่งเฉียงเตรียมโฉบดิ่ง
+        for (let l = 0; l < 6; l++) {
+          const lp = (progress * 1.4 + l * 0.16) % 1;
+          const lx = se.x - dir * baseR * 0.6 + dir * lp * baseR * 1.3;
+          const ly = se.y - baseR * 0.6 + (l - 2.5) * 14 + lp * 24;
+          ctx.globalAlpha = (1 - lp) * envelope * 0.9;
+          ctx.strokeStyle = l % 2 === 0 ? '#ffffff' : '#67e8f9';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx - dir * 24, ly - 10);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'falcon_peregrine_gale_dive': {
+        // 🦅🌪️ พายุโฉบเพเรกรินผ่าเวหา (5 Hits เป้าหมายเดี่ยว: 15% / 15% / 15% / 20% / 35%):
+        // Hit 1 (0.00-0.18): พุ่งโฉบทะลุลมความเร็วสูงเข้าหาเป้าหมาย
+        // Hit 2 (0.18-0.36): คมกรงเล็บสายลมฟันเฉียงครั้งที่ 1 พร้อมหางลมหมุนวน
+        // Hit 3 (0.36-0.54): คมกรงเล็บสายลมฟันสวนเฉียงครั้งที่ 2 พร้อมหางลมคมกริบ
+        // Hit 4 (0.54-0.74): ไซโคลนความเร็วสูงปั่นกระแทกเป้าหมาย (จังหวะบัพ SPD+20% / CRI+15%)
+        // Hit 5 (0.74-1.00): ระเบิดพายุผ่าเวหาปิดฉากพร้อมแฟลชสว่าง วงแหวนลมคมกริบ และละอองลมกระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.18): Fast wind-piercing dive strike
+        if (progress < 0.24) {
+          const p1 = Math.min(1, progress / 0.18);
+          const f1 = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.06);
+          const sx = se.x - dir * baseR * 1.7;
+          const sy = se.y - baseR * 1.45;
+          const cx = sx + (se.x - sx) * Math.min(1, p1 * 1.25);
+          const cy = sy + (se.y - sy) * Math.min(1, p1 * 1.25);
+
+          // กรวยลมทะลุอากาศความเร็วสูง
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 12 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 6.5 * f1;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.6 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.18 - 0.36): Razor-wind talon cut #1
+        if (progress >= 0.16 && progress < 0.42) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.18) / 0.18));
+          const f2 = progress < 0.36 ? Math.min(1, (progress - 0.16) / 0.03) : Math.max(0, 1 - (progress - 0.36) / 0.06);
+          for (let c = -1; c <= 1; c++) {
+            const off = c * 13;
+            const x0 = se.x - dir * baseR * 0.92 + off * 0.4;
+            const y0 = se.y - baseR * 0.72 + off;
+            const x1 = se.x + dir * baseR * 0.92 + off * 0.4;
+            const y1 = se.y + baseR * 0.62 + off;
+            const ex = x0 + (x1 - x0) * Math.min(1, p2 * 1.4);
+            const ey = y0 + (y1 - y0) * Math.min(1, p2 * 1.4);
+            ctx.globalAlpha = f2 * 0.95;
+            ctx.strokeStyle = c === 0 ? '#22d3ee' : '#10b981';
+            ctx.lineWidth = (c === 0 ? 6.6 : 4.2) * f2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(se.x + off, se.y - 16 + off, ex, ey);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (c === 0 ? 2.6 : 1.5) * f2;
+            ctx.stroke();
+          }
+        }
+
+        // Hit 3 (0.36 - 0.54): Razor-wind talon cut #2 (reverse slash)
+        if (progress >= 0.34 && progress < 0.60) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.36) / 0.18));
+          const f3 = progress < 0.54 ? Math.min(1, (progress - 0.34) / 0.03) : Math.max(0, 1 - (progress - 0.54) / 0.06);
+          for (let c = -1; c <= 1; c++) {
+            const off = c * 13;
+            const x0 = se.x + dir * baseR * 0.92 + off * 0.4;
+            const y0 = se.y - baseR * 0.72 + off;
+            const x1 = se.x - dir * baseR * 0.92 + off * 0.4;
+            const y1 = se.y + baseR * 0.62 + off;
+            const ex = x0 + (x1 - x0) * Math.min(1, p3 * 1.4);
+            const ey = y0 + (y1 - y0) * Math.min(1, p3 * 1.4);
+            ctx.globalAlpha = f3 * 0.95;
+            ctx.strokeStyle = c === 0 ? '#10b981' : '#22d3ee';
+            ctx.lineWidth = (c === 0 ? 6.6 : 4.2) * f3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(se.x - off, se.y - 16 + off, ex, ey);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (c === 0 ? 2.6 : 1.5) * f3;
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.54 - 0.74): High-speed cyclone strike at target
+        if (progress >= 0.52 && progress < 0.80) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.54) / 0.20));
+          const f4 = progress < 0.74 ? Math.min(1, (progress - 0.52) / 0.04) : Math.max(0, 1 - (progress - 0.74) / 0.06);
+
+          for (let i = 0; i < 4; i++) {
+            const yOff = (i - 1.5) * 20;
+            const rx = baseR * (0.45 + (3 - i) * 0.16 + p4 * 0.48);
+            const ry = baseR * (0.14 + p4 * 0.12);
+            const startA = p4 * Math.PI * 5 * dir + i * 1.2;
+            ctx.globalAlpha = f4 * 0.92;
+            ctx.strokeStyle = i % 2 === 0 ? '#22d3ee' : '#10b981';
+            ctx.lineWidth = (4.6 - i * 0.6) * f4;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + yOff, rx, ry, 0, startA, startA + Math.PI * 1.25);
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = f4 * 0.88;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.6 * f4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y, baseR * (0.62 + p4 * 0.55), baseR * (0.2 + p4 * 0.16), -0.18 * dir, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Hit 5 (0.74 - 1.00): Sky-cleaving gale finisher burst + bright flash, sharp wind shock rings & air particles
+        if (progress >= 0.72) {
+          const p5 = Math.max(0, Math.min(1, (progress - 0.74) / 0.26));
+          const f5 = Math.max(0, 1 - p5 * 0.9);
+
+          const novaR = baseR * (0.85 + p5 * 1.92);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f5})`);
+          nGrad.addColorStop(0.32, `rgba(34, 211, 238, ${0.86 * f5})`);
+          nGrad.addColorStop(0.64, `rgba(16, 185, 129, ${0.58 * f5})`);
+          nGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // รอยผ่าอากาศกากบาทขนาดยักษ์ผ่าเวหา
+          if (p5 < 0.72) {
+            const xA = (1 - p5 / 0.72) * 0.96;
+            for (let k = -1; k <= 1; k += 2) {
+              ctx.globalAlpha = xA;
+              ctx.strokeStyle = k === -1 ? '#22d3ee' : '#10b981';
+              ctx.lineWidth = 8.5 * xA;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(se.x - baseR * 1.35, se.y + k * baseR * 0.95);
+              ctx.lineTo(se.x + baseR * 1.35, se.y - k * baseR * 0.95);
+              ctx.stroke();
+
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 3.2 * xA;
+              ctx.stroke();
+            }
+          }
+
+          // วงแหวนพายุลมคมกริบ 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p5 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#10b981';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.4) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.48 + rp * (2.25 + r * 0.28)), baseR * (0.18 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ละอองลมและเส้นอากาศสาดกระจาย
+          for (let s = 0; s < 14; s++) {
+            const a = (Math.PI * 2 * s) / 14 + p5 * 0.45 * dir;
+            const dist = baseR * (0.35 + p5 * (1.98 + (s % 3) * 0.2));
+            ctx.globalAlpha = f5 * 0.94;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#67e8f9' : '#34d399';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78, (2.6 + (s % 3) * 1.2) * f5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'bullet_ant_venom_bullet_charge': {
+        // 🐜🔥 พิษกระสุนเพลิงปลิดชีพ (ฝั่งผู้ใช้): พลังเพลิงส้ม-พิษม่วง-ทองสว่างบีบอัดเป็นกระสุนมรณะก่อนยิงออก
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const bx = se.x + dir * baseR * 0.36;
+        const by = se.y - baseR * 0.04;
+        ctx.save();
+
+        // วงอัดพลังเพลิง-พิษบีบเข้าสู่แกนกระสุน
+        const compR = baseR * (1.18 - progress * 0.62);
+        const cGrad = ctx.createRadialGradient(bx, by, 2, bx, by, compR);
+        cGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * envelope})`);
+        cGrad.addColorStop(0.32, `rgba(253, 224, 71, ${0.84 * envelope})`);
+        cGrad.addColorStop(0.62, `rgba(249, 115, 22, ${0.65 * envelope})`);
+        cGrad.addColorStop(0.86, `rgba(168, 85, 247, ${0.44 * envelope})`);
+        cGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.fillStyle = cGrad;
+        ctx.beginPath();
+        ctx.arc(bx, by, compR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // หัวกระสุนเพลิงพิษแหลมคมกำลังรวมตัว
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(dir, 1);
+        ctx.globalAlpha = envelope * 0.96;
+        ctx.fillStyle = '#fde047';
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(baseR * 0.44, 0);
+        ctx.quadraticCurveTo(baseR * 0.12, -baseR * 0.2, -baseR * 0.26, -baseR * 0.14);
+        ctx.lineTo(-baseR * 0.16, 0);
+        ctx.lineTo(-baseR * 0.26, baseR * 0.14);
+        ctx.quadraticCurveTo(baseR * 0.12, baseR * 0.2, baseR * 0.44, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // วงแหวนบีบอัดพลังงานเข้าด้านใน
+        for (let r = 0; r < 2; r++) {
+          const rp = (progress * 1.5 + r * 0.5) % 1;
+          ctx.globalAlpha = (1 - rp) * envelope * 0.88;
+          ctx.strokeStyle = r === 0 ? '#f97316' : '#c084fc';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(bx, by, baseR * (1.05 - rp * 0.78), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'bullet_ant_incendiary_execution': {
+        // 🐜🔥 พิษกระสุนเพลิงปลิดชีพ (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): เส้นกระสุนเพลิงพิษพุ่งทะลวงความเร็วสูงเข้าหาเป้าหมาย
+        // Hit 2 (0.20-0.44): แรงเจาะทะลวงจุดตายพร้อมแฟลชสว่างและสะเก็ดไฟแตกกระจาย
+        // Hit 3 (0.44-0.70): เปลวเพลิงพิษส้ม-ม่วงปะทุลุกโชนรอบเป้าหมาย (จังหวะ Burn 70%)
+        // Hit 4 (0.70-1.00): ระเบิดกระสุนเพลิงมรณะพร้อมวงแหวนไฟ สะเก็ดเพลิง ควันร้อน และละอองพิษเพลิงกระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Fast incendiary-venom bullet streak hitting target
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const sx = se.x - dir * baseR * 2.1;
+          const cx = sx + (se.x - sx) * Math.min(1, p1 * 1.25);
+
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 12 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, se.y);
+          ctx.lineTo(cx, se.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = 6.8 * f1;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.8 * f1;
+          ctx.stroke();
+
+          // หัวกระสุนเรืองแสงที่ปลายเส้น
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(cx, se.y, 12 * f1, 5.5 * f1, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Hit 2 (0.20 - 0.44): Sharp lethal pierce impact + brief flash & fiery sparks
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          // กรวยเจาะทะลวงพุ่งทะลุหลังเป้าหมาย
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          ctx.scale(dir, 1);
+          const pGrad = ctx.createLinearGradient(-baseR * 0.3, 0, baseR * 1.45, 0);
+          pGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f2})`);
+          pGrad.addColorStop(0.35, `rgba(253, 224, 71, ${0.9 * f2})`);
+          pGrad.addColorStop(0.7, `rgba(249, 115, 22, ${0.72 * f2})`);
+          pGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 0.22, 0);
+          ctx.lineTo(baseR * (0.65 + p2 * 0.9), -baseR * (0.28 + p2 * 0.18));
+          ctx.lineTo(baseR * (0.45 + p2 * 0.72), 0);
+          ctx.lineTo(baseR * (0.65 + p2 * 0.9), baseR * (0.28 + p2 * 0.18));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // สะเก็ดไฟเจาะทะลวงกระจาย
+          for (let sp = 0; sp < 10; sp++) {
+            const a = (Math.PI * 2 * sp) / 10 + p2 * 0.8;
+            const d = baseR * (0.22 + p2 * 1.05);
+            ctx.globalAlpha = f2 * 0.95;
+            ctx.strokeStyle = sp % 2 === 0 ? '#fde047' : '#f97316';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.8);
+            ctx.lineTo(se.x + Math.cos(a) * (d + 14), se.y + Math.sin(a) * (d + 14) * 0.8);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Scorching venom-flame ignition flare around single target (Burn cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // เปลวเพลิงพิษส้ม-ม่วง 5 ลิ้นพวยพุ่งลุกโชนรอบเป้าหมาย
+          for (let f = -2; f <= 2; f++) {
+            const fx = se.x + f * baseR * 0.26;
+            const fh = baseR * (1.28 - Math.abs(f) * 0.18) * (0.65 + p3 * 0.55);
+            const fw = baseR * 0.24;
+            const flGrad = ctx.createLinearGradient(fx, groundY, fx, groundY - fh);
+            flGrad.addColorStop(0, `rgba(168, 85, 247, ${0.88 * f3})`);
+            flGrad.addColorStop(0.45, `rgba(249, 115, 22, ${0.9 * f3})`);
+            flGrad.addColorStop(0.82, `rgba(253, 224, 71, ${0.94 * f3})`);
+            flGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.moveTo(fx - fw, groundY);
+            ctx.quadraticCurveTo(fx - fw * 0.5, groundY - fh * 0.6, fx + Math.sin(p3 * 8 + f) * 8, groundY - fh);
+            ctx.quadraticCurveTo(fx + fw * 0.5, groundY - fh * 0.6, fx + fw, groundY);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // วงแหวนเพลิงพิษเผาไหม้ที่พื้น
+          ctx.globalAlpha = f3 * 0.9;
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 3.8 * f3;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.6 + p3 * 0.68), baseR * (0.2 + p3 * 0.22), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Hit 4 (0.70 - 1.00): Lethal inferno bullet detonation + fiery shock rings, embers, hot smoke & toxic-flame particles
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.88 + p4 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.28, `rgba(253, 224, 71, ${0.92 * f4})`);
+          nGrad.addColorStop(0.56, `rgba(249, 115, 22, ${0.78 * f4})`);
+          nGrad.addColorStop(0.82, `rgba(168, 85, 247, ${0.52 * f4})`);
+          nGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // วงแหวนระเบิดเพลิง-พิษ 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#fef08a' : r === 1 ? '#f97316' : '#a855f7';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // สะเก็ดเพลิง ควันร้อน และละอองพิษส้ม-ม่วงกระจาย
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.4 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 4 === 0 ? '#fde047' : s % 3 === 0 ? '#c084fc' : s % 2 === 0 ? '#f97316' : 'rgba(71, 85, 105, 0.72)';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 20, (3.0 + (s % 3) * 1.4) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'orca_fang_surge_charge': {
+        // 🐋🌊 เขี้ยวออร์กาฉีกสมุทร (ฝั่งผู้ใช้): พลังครามออร์กา-ฟ้าไฮโดร-ฟองขาวรวมรอบหัวและคมเขี้ยวพร้อมหยดน้ำและเส้นความเร็ว
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * envelope})`);
+        aGrad.addColorStop(0.35, `rgba(34, 211, 238, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(30, 27, 75, ${0.52 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // เส้นความเร็วพุ่งและหยดน้ำลอยรอบตัว
+        for (let l = 0; l < 7; l++) {
+          const lp = (progress * 1.45 + l * 0.14) % 1;
+          const lx = se.x - dir * baseR * 0.55 + dir * lp * baseR * 1.35;
+          const ly = se.y + (l - 3) * 14;
+          ctx.globalAlpha = (1 - lp) * envelope * 0.92;
+          ctx.strokeStyle = l % 2 === 0 ? '#ffffff' : '#22d3ee';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx - dir * 24, ly);
+          ctx.stroke();
+        }
+
+        // ประกายคมเขี้ยวสีเงินขาววาววับด้านหน้า
+        ctx.globalAlpha = envelope * 0.96;
+        ctx.fillStyle = '#ffffff';
+        for (let f = -1; f <= 1; f += 2) {
+          const fx = se.x + dir * baseR * 0.48;
+          const fy = se.y + f * baseR * 0.18;
+          ctx.beginPath();
+          ctx.moveTo(fx - 5, fy);
+          ctx.lineTo(fx + dir * 16, fy - f * 10);
+          ctx.lineTo(fx + 5, fy);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'orca_ocean_rending_fangs': {
+        // 🐋🌊 เขี้ยวออร์กาฉีกสมุทร (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): พุ่งทะยานกระแสน้ำเชี่ยวกระแทกเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): คมเขี้ยวเจาะเกราะงับขย้ำพร้อมแฟลชปะทะและรอยเขี้ยวหยัก
+        // Hit 3 (0.44-0.70): วังวนน้ำฉีกกระชากพร้อมเส้นรอยร้าวทำลายเกราะ (DEF -30% cue)
+        // Hit 4 (0.70-1.00): ระเบิดเขี้ยวฉีกสมุทรปิดฉากพร้อมวงแหวนช็อกเวฟ ฟองคลื่นขาว น้ำสาด และเส้นฉีกพลัง
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Fast surging hydro lunge strike
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const lungeX = se.x - dir * baseR * (1.3 - Math.min(1, p1 * 1.3) * 1.38);
+
+          ctx.save();
+          ctx.translate(lungeX, se.y);
+          ctx.scale(dir, 1);
+          const lGrad = ctx.createLinearGradient(-baseR * 1.15, 0, baseR * 0.65, 0);
+          lGrad.addColorStop(0, 'rgba(30, 27, 75, 0)');
+          lGrad.addColorStop(0.45, `rgba(30, 27, 75, ${0.9 * f1})`);
+          lGrad.addColorStop(0.8, `rgba(34, 211, 238, ${0.95 * f1})`);
+          lGrad.addColorStop(1, `rgba(255, 255, 255, ${0.98 * f1})`);
+          ctx.fillStyle = lGrad;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.68, 0);
+          ctx.quadraticCurveTo(baseR * 0.28, -baseR * 0.52, -baseR * 1.1, -baseR * 0.28);
+          ctx.lineTo(-baseR * 0.78, 0);
+          ctx.lineTo(-baseR * 1.1, baseR * 0.28);
+          ctx.quadraticCurveTo(baseR * 0.28, baseR * 0.52, baseR * 0.68, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Hit 2 (0.20 - 0.44): Sharp armor-piercing fang bite + brief impact flash & jagged fang arcs
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+          const jawGap = baseR * 0.74 * Math.max(0, 1 - p2 * 1.5);
+
+          for (let j = -1; j <= 1; j += 2) {
+            const jy = se.y + j * (jawGap + 6);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 4.6 * f2;
+            ctx.beginPath();
+            ctx.arc(se.x, jy - j * baseR * 0.4, baseR * 0.78, j > 0 ? Math.PI * 1.18 : Math.PI * 0.18, j > 0 ? Math.PI * 1.82 : Math.PI * 0.82);
+            ctx.stroke();
+
+            // เขี้ยวออร์กาสีขาวเงินคมกริบ 5 ซี่
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#1e1b4b';
+            ctx.lineWidth = 1.6;
+            for (let t = -2; t <= 2; t++) {
+              const tx = se.x + t * baseR * 0.24;
+              ctx.beginPath();
+              ctx.moveTo(tx - 5.5, jy - j * 8);
+              ctx.lineTo(tx, jy + j * 16);
+              ctx.lineTo(tx + 5.5, jy - j * 8);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+
+          if (p2 > 0.45) {
+            const flash = Math.max(0, 1 - (p2 - 0.45) / 0.45);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.25);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * flash})`);
+            flGrad.addColorStop(0.45, `rgba(34, 211, 238, ${0.78 * flash})`);
+            flGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.25, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Rending hydro-vortex tear + glowing armor-crack lines (DEF -30% cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // วังวนน้ำสีคราม-ฟ้าหมุนฉีกกระชาก
+          for (let v = 0; v < 4; v++) {
+            const startA = v * (Math.PI * 0.5) + p3 * Math.PI * 4.2 * dir;
+            const vr = baseR * (0.48 + p3 * 0.65 - v * 0.06);
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = v % 2 === 0 ? '#22d3ee' : '#ffffff';
+            ctx.lineWidth = (4.6 - v * 0.6) * f3;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, vr, startA, startA + Math.PI * 0.85);
+            ctx.stroke();
+          }
+
+          // เส้นรอยร้าวทำลายเกราะเรืองแสงกลางเป้าหมาย
+          for (let c = 0; c < 5; c++) {
+            const ang = (Math.PI * 2 * c) / 5 + 0.3;
+            const len = baseR * (0.4 + p3 * 0.85);
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = c % 2 === 0 ? '#e0f2fe' : '#38bdf8';
+            ctx.lineWidth = 2.8 * f3;
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.lineTo(se.x + Math.cos(ang + 0.16) * len * 0.5, se.y + Math.sin(ang + 0.16) * len * 0.5);
+            ctx.lineTo(se.x + Math.cos(ang) * len, se.y + Math.sin(ang) * len);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Ocean-cleaving fang finisher burst + shockwave rings, seafoam, splashes & rending streaks
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(34, 211, 238, ${0.86 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(30, 27, 75, ${0.68 * f4})`);
+          nGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // รอยฉีกสมุทรไขว้คมกริบ
+          if (p4 < 0.7) {
+            const xA = (1 - p4 / 0.7) * 0.96;
+            for (let k = -1; k <= 1; k += 2) {
+              ctx.globalAlpha = xA;
+              ctx.strokeStyle = k === -1 ? '#1e1b4b' : '#22d3ee';
+              ctx.lineWidth = 9.0 * xA;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(se.x - baseR * 1.32, se.y + k * baseR * 0.88);
+              ctx.lineTo(se.x + baseR * 1.32, se.y - k * baseR * 0.88);
+              ctx.stroke();
+
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 3.2 * xA;
+              ctx.stroke();
+            }
+          }
+
+          // วงแหวนช็อกเวฟมหาสมุทร 3 ชั้น
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#312e81';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ฟองคลื่นขาวและหยดน้ำสาดกระจาย
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.4 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.2));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#22d3ee' : '#6366f1';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 18, (2.8 + (s % 3) * 1.4) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'perentie_sand_fang_charge': {
+        // 🦎🪨 คมเขี้ยวพสุธาปลิดชีพ (ฝั่งผู้ใช้): ทรายทอง-ดินเผา-อำพันอุ่นรวมรอบคมเขี้ยวพร้อมเม็ดทรายและกรวดลอยก่อนพุ่งซุ่มโจมตี
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.22 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(254, 243, 199, ${0.88 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(245, 158, 11, ${0.7 * envelope})`);
+        aGrad.addColorStop(0.72, `rgba(194, 65, 12, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ประกายเขี้ยวอำพันคู่ด้านหน้า
+        ctx.globalAlpha = envelope * 0.96;
+        ctx.fillStyle = '#fde68a';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 1.6;
+        for (let f = -1; f <= 1; f += 2) {
+          const fx = se.x + dir * baseR * 0.46;
+          const fy = se.y + f * baseR * 0.16;
+          ctx.beginPath();
+          ctx.moveTo(fx - 5, fy);
+          ctx.lineTo(fx + dir * 16, fy - f * 9);
+          ctx.lineTo(fx + 5, fy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // เม็ดทรายและเศษกรวดลอยขึ้นจากพื้น
+        for (let g = 0; g < 12; g++) {
+          const gp = (progress * 1.35 + g * 0.1) % 1;
+          const gx = se.x + ((g - 5.5) * baseR * 0.24) + dir * gp * 12;
+          const gy = se.y + baseR * 0.56 - gp * baseR * 1.4;
+          ctx.globalAlpha = (1 - gp) * envelope * 0.9;
+          ctx.fillStyle = g % 3 === 0 ? '#fde68a' : g % 2 === 0 ? '#d97706' : '#78350f';
+          ctx.fillRect(gx - 2.4, gy - 2.4, 4.8, 4.8);
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'perentie_earth_fang_execution': {
+        // 🦎🪨 คมเขี้ยวพสุธาปลิดชีพ (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): พุ่งเขี้ยวทรายซุ่มโจมตีความเร็วสูงเข้าหาเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): คมเขี้ยวฉีกเกราะงับกระชากพร้อมแฟลชและเส้นรอยร้าวเรืองแสง
+        // Hit 3 (0.44-0.70): วังวนทรายและกรวดบดขยี้พันธนาการเป้าหมาย (DEF -30% & Slow cue)
+        // Hit 4 (0.70-1.00): ระเบิดคมเขี้ยวพสุธาปลิดชีพพร้อมช็อกเวฟ เศษหินผา ทรายฟุ้ง และฝุ่นควัน
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Fast sand-fang ambush lunge
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const lx = se.x - dir * baseR * (1.3 - Math.min(1, p1 * 1.32) * 1.38);
+
+          ctx.save();
+          ctx.translate(lx, se.y);
+          ctx.scale(dir, 1);
+          const lGrad = ctx.createLinearGradient(-baseR * 1.15, 0, baseR * 0.65, 0);
+          lGrad.addColorStop(0, 'rgba(120, 53, 15, 0)');
+          lGrad.addColorStop(0.45, `rgba(180, 83, 9, ${0.9 * f1})`);
+          lGrad.addColorStop(0.82, `rgba(251, 191, 36, ${0.95 * f1})`);
+          lGrad.addColorStop(1, `rgba(254, 243, 199, ${0.98 * f1})`);
+          ctx.fillStyle = lGrad;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.66, 0);
+          ctx.quadraticCurveTo(baseR * 0.26, -baseR * 0.48, -baseR * 1.08, -baseR * 0.26);
+          ctx.lineTo(-baseR * 0.78, 0);
+          ctx.lineTo(-baseR * 1.08, baseR * 0.26);
+          ctx.quadraticCurveTo(baseR * 0.26, baseR * 0.48, baseR * 0.66, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Hit 2 (0.20 - 0.44): Sharp armor-rending fang strike + impact flash & glowing crack lines
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+          const jawGap = baseR * 0.72 * Math.max(0, 1 - p2 * 1.5);
+
+          for (let j = -1; j <= 1; j += 2) {
+            const jy = se.y + j * (jawGap + 6);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4.4 * f2;
+            ctx.beginPath();
+            ctx.arc(se.x, jy - j * baseR * 0.38, baseR * 0.74, j > 0 ? Math.PI * 1.18 : Math.PI * 0.18, j > 0 ? Math.PI * 1.82 : Math.PI * 0.82);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef3c7';
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 1.5;
+            for (let t = -2; t <= 2; t++) {
+              const tx = se.x + t * baseR * 0.23;
+              ctx.beginPath();
+              ctx.moveTo(tx - 5, jy - j * 7);
+              ctx.lineTo(tx, jy + j * 15);
+              ctx.lineTo(tx + 5, jy - j * 7);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+
+          if (p2 > 0.44) {
+            const flash = Math.max(0, 1 - (p2 - 0.44) / 0.46);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.24);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * flash})`);
+            flGrad.addColorStop(0.45, `rgba(251, 191, 36, ${0.78 * flash})`);
+            flGrad.addColorStop(1, 'rgba(180, 83, 9, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.24, 0, Math.PI * 2);
+            ctx.fill();
+
+            // รอยร้าวทำลายเกราะเรืองแสงอำพัน
+            for (let c = 0; c < 4; c++) {
+              const ang = (Math.PI * 2 * c) / 4 + 0.4;
+              const len = baseR * (0.4 + (1 - flash) * 0.7);
+              ctx.globalAlpha = flash * 0.95;
+              ctx.strokeStyle = '#fde68a';
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.moveTo(se.x, se.y);
+              ctx.lineTo(se.x + Math.cos(ang) * len, se.y + Math.sin(ang) * len);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Grinding sand-and-gravel shock vortex snaring target (DEF -30% & Slow cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let i = 0; i < 4; i++) {
+            const yOff = (i - 1.5) * 18;
+            const rx = baseR * (0.5 + (3 - i) * 0.14 + p3 * 0.42);
+            const ry = baseR * (0.16 + p3 * 0.1);
+            const startA = p3 * Math.PI * 4.5 * dir + i * 1.1;
+            ctx.globalAlpha = f3 * 0.92;
+            ctx.strokeStyle = i % 2 === 0 ? '#fbbf24' : '#b45309';
+            ctx.lineWidth = (4.6 - i * 0.6) * f3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + yOff, rx, ry, 0, startA, startA + Math.PI * 1.25);
+            ctx.stroke();
+          }
+
+          // กรวดหินหมุนพันธนาการรอบตัว
+          for (let g = 0; g < 8; g++) {
+            const a = (Math.PI * 2 * g) / 8 + p3 * 5.2 * dir;
+            const gx = se.x + Math.cos(a) * baseR * 0.78;
+            const gy = se.y + Math.sin(a) * baseR * 0.34;
+            ctx.globalAlpha = f3 * 0.92;
+            ctx.fillStyle = g % 2 === 0 ? '#78350f' : '#d97706';
+            ctx.fillRect(gx - 3.5, gy - 3.5, 7, 7);
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Earth-fang execution burst + shockwave rings, rock shards, sand spray & dust
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * f4})`);
+          nGrad.addColorStop(0.3, `rgba(251, 191, 36, ${0.88 * f4})`);
+          nGrad.addColorStop(0.62, `rgba(180, 83, 9, ${0.68 * f4})`);
+          nGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#fef3c7' : r === 1 ? '#f59e0b' : '#92400e';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.42 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              ctx.fillStyle = s % 4 === 0 ? '#78350f' : '#b45309';
+              ctx.strokeStyle = '#fde68a';
+              ctx.lineWidth = 1.2;
+              const sz = (5.4 + (s % 3) * 2) * f4;
+              ctx.fillRect(se.x + Math.cos(a) * dist - sz * 0.5, se.y + Math.sin(a) * dist * 0.76 - sz * 0.5, sz, sz);
+              ctx.strokeRect(se.x + Math.cos(a) * dist - sz * 0.5, se.y + Math.sin(a) * dist * 0.76 - sz * 0.5, sz, sz);
+            } else {
+              ctx.fillStyle = s % 3 === 0 ? '#fde68a' : '#f59e0b';
+              ctx.beginPath();
+              ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 18, (3.0 + (s % 2) * 1.4) * f4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'clouded_leopard_canopy_charge': {
+        // 🐆🌿 โฉบสังหารยอดเรือนไพร (ฝั่งผู้ใช้): พลังเขียวมรกต-ทองอำพัน-หมอกเมฆขาวหมุนวนรอบตัวและกรงเล็บพร้อมใบไม้ลอยก่อนโฉบตะปบ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(248, 250, 252, ${0.86 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(16, 185, 129, ${0.68 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(245, 158, 11, ${0.42 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // หมอกเมฆขาวและเกลียวมรกตหมุนรอบตัว
+        for (let r = 0; r < 3; r++) {
+          const ang = progress * Math.PI * 3.8 * dir + r * 2.1;
+          ctx.globalAlpha = envelope * 0.9;
+          ctx.strokeStyle = r === 0 ? '#f8fafc' : r === 1 ? '#10b981' : '#fbbf24';
+          ctx.lineWidth = (3.4 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.92 - r * 0.16), ang, ang + Math.PI * 0.88);
+          ctx.stroke();
+        }
+
+        // ใบไม้ป่าลอยวนขึ้นรอบตัว
+        for (let lf = 0; lf < 8; lf++) {
+          const lp = (progress * 1.25 + lf * 0.14) % 1;
+          const lx = se.x + Math.cos(lf * 0.8 + progress * 3.2 * dir) * baseR * 0.82;
+          const ly = se.y + baseR * 0.5 - lp * baseR * 1.35;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(lp * 4 + lf);
+          ctx.globalAlpha = (1 - lp) * envelope * 0.92;
+          ctx.fillStyle = lf % 2 === 0 ? '#34d399' : '#fbbf24';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5.5, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'clouded_leopard_canopy_pounce': {
+        // 🐆🌿 โฉบสังหารยอดเรือนไพร (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): โฉบกระโจนจากยอดเรือนไพรความเร็วสูงเข้าหาเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): ตะปบกรงเล็บฉีกเกราะ 3 รอยพร้อมแฟลชปะทะและรอยกรงเล็บเรืองแสง
+        // Hit 3 (0.44-0.70): จู่โจมเงาหมอกพร้อมแสงจ้าพร่ามัวรอบเป้าหมาย (DEF -30% & Blind cue)
+        // Hit 4 (0.70-1.00): ระเบิดปลิดชีพยอดเรือนไพรพร้อมช็อกเวฟ ใบไม้ปลิว หมอกขาว และรอยฉีกคมกริบ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Swift canopy-dive pounce
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const sx = se.x - dir * baseR * 1.65;
+          const sy = se.y - baseR * 1.45;
+          const cx = sx + (se.x - sx) * Math.min(1, p1 * 1.25);
+          const cy = sy + (se.y - sy) * Math.min(1, p1 * 1.25);
+
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 12 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 6 * f1;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.4 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.20 - 0.44): Sharp armor-rending claw slash (3 glowing claws) + brief impact flash
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          for (let c = -1; c <= 1; c++) {
+            const off = c * 15;
+            const x0 = se.x - dir * baseR * 0.92 + off * 0.4;
+            const y0 = se.y - baseR * 0.72 + off;
+            const x1 = se.x + dir * baseR * 0.94 + off * 0.4;
+            const y1 = se.y + baseR * 0.68 + off;
+            const ex = x0 + (x1 - x0) * Math.min(1, p2 * 1.4);
+            const ey = y0 + (y1 - y0) * Math.min(1, p2 * 1.4);
+
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = c === 0 ? '#fbbf24' : '#10b981';
+            ctx.lineWidth = (c === 0 ? 7.2 : 4.8) * f2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(se.x + off, se.y - 16 + off, ex, ey);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (c === 0 ? 2.8 : 1.6) * f2;
+            ctx.stroke();
+          }
+
+          if (p2 > 0.45) {
+            const flash = Math.max(0, 1 - (p2 - 0.45) / 0.45);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.2);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * flash})`);
+            flGrad.addColorStop(0.5, `rgba(16, 185, 129, ${0.72 * flash})`);
+            flGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Shadowy ambush strike with swirling mist-glare flashes (DEF -30% & Blind cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // หมอกขาวมรกตหมุนพร่ามัวรอบเป้าหมาย
+          for (let m = 0; m < 4; m++) {
+            const ang = p3 * Math.PI * 3.6 * dir + m * (Math.PI * 0.5);
+            const mx = se.x + Math.cos(ang) * baseR * 0.52;
+            const my = se.y + Math.sin(ang) * baseR * 0.36;
+            const mGrad = ctx.createRadialGradient(mx, my, 2, mx, my, baseR * 0.62);
+            mGrad.addColorStop(0, `rgba(248, 250, 252, ${0.72 * f3})`);
+            mGrad.addColorStop(0.55, `rgba(16, 185, 129, ${0.44 * f3})`);
+            mGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+            ctx.fillStyle = mGrad;
+            ctx.beginPath();
+            ctx.arc(mx, my, baseR * 0.62, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // แสงจ้าพร่าตา (Blind cue) กางเขน 4 แฉกสีทอง-ขาว
+          ctx.globalAlpha = f3 * 0.94;
+          ctx.fillStyle = '#fef9c3';
+          const rayLen = baseR * (0.7 + p3 * 0.65);
+          for (let k = 0; k < 4; k++) {
+            ctx.save();
+            ctx.translate(se.x, se.y);
+            ctx.rotate(k * Math.PI * 0.5 + p3 * 0.4);
+            ctx.beginPath();
+            ctx.moveTo(0, -5);
+            ctx.lineTo(rayLen, 0);
+            ctx.lineTo(0, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Canopy-rending execution burst + shockwave rings, flying leaves, mist wisps & rending streaks
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.94);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.3, `rgba(251, 191, 36, ${0.86 * f4})`);
+          nGrad.addColorStop(0.62, `rgba(16, 185, 129, ${0.66 * f4})`);
+          nGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // รอยฉีกกากบาทมรกต-ทองปิดฉาก
+          if (p4 < 0.7) {
+            const xA = (1 - p4 / 0.7) * 0.96;
+            for (let k = -1; k <= 1; k += 2) {
+              ctx.globalAlpha = xA;
+              ctx.strokeStyle = k === -1 ? '#10b981' : '#f59e0b';
+              ctx.lineWidth = 8.6 * xA;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(se.x - baseR * 1.3, se.y + k * baseR * 0.88);
+              ctx.lineTo(se.x + baseR * 1.3, se.y - k * baseR * 0.88);
+              ctx.stroke();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 3.0 * xA;
+              ctx.stroke();
+            }
+          }
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#10b981' : '#fbbf24';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.5) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.28)), baseR * (0.19 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ใบไม้ปลิวและละอองหมอกขาวกระจาย
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            const sx = se.x + Math.cos(a) * dist;
+            const sy = se.y + Math.sin(a) * dist * 0.78 - p4 * 16;
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(a + p4 * 3);
+              ctx.fillStyle = s % 4 === 0 ? '#34d399' : '#fbbf24';
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 6.2 * f4, 2.8 * f4, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            } else {
+              ctx.fillStyle = '#f8fafc';
+              ctx.beginPath();
+              ctx.arc(sx, sy, (3.2 + (s % 2) * 1.4) * f4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'deathstalker_reaper_tail_charge': {
+        // 🦂☠️ หางมัจจุราชแทงวิญญาณ (ฝั่งผู้ใช้): พลังม่วงมัจจุราช-เงาดำ-พิษเขียวมรกตพันรอบหางเหล็กในพร้อมหมอกพิษลอยขึ้น
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        const tipX = se.x + dir * baseR * 0.36;
+        const tipY = se.y - baseR * 0.42;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(24, 24, 27, ${0.82 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(147, 51, 234, ${0.68 * envelope})`);
+        aGrad.addColorStop(0.72, `rgba(34, 197, 94, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // โค้งหางมัจจุราชสีม่วงดำ-เขียวมรกตชูขึ้นด้านบน
+        ctx.globalAlpha = envelope * 0.96;
+        ctx.strokeStyle = '#9333ea';
+        ctx.lineWidth = 6.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(se.x - dir * baseR * 0.45, se.y + baseR * 0.25);
+        ctx.quadraticCurveTo(se.x - dir * baseR * 0.35, se.y - baseR * 0.72, tipX, tipY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // แสงปลายเหล็กในสีเขียวมรกต-ม่วงวิญญาณ
+        const tGrad = ctx.createRadialGradient(tipX, tipY, 2, tipX, tipY, baseR * 0.45);
+        tGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * envelope})`);
+        tGrad.addColorStop(0.45, `rgba(34, 197, 94, ${0.82 * envelope})`);
+        tGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+        ctx.fillStyle = tGrad;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, baseR * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // หมอกพิษลอยขึ้นรอบตัว
+        for (let m = 0; m < 10; m++) {
+          const mp = (progress * 1.3 + m * 0.12) % 1;
+          const mx = se.x + ((m - 4.5) * baseR * 0.24);
+          const my = se.y + baseR * 0.56 - mp * baseR * 1.45;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.88;
+          ctx.fillStyle = m % 2 === 0 ? '#4ade80' : '#c084fc';
+          ctx.beginPath();
+          ctx.arc(mx, my, 3.0 + (m % 2) * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'deathstalker_reaper_soul_pierce': {
+        // 🦂☠️ หางมัจจุราชแทงวิญญาณ (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): ตวัดหางมัจจุราชฟาดเฉือนความเร็วสูงเข้าหาเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): แทงเหล็กในทะลวงวิญญาณพร้อมแฟลชปะทะและเส้นพลังวิญญาณโค้ง
+        // Hit 3 (0.44-0.70): หมอกพิษคู่ปะทุพร้อมแสงเงาพร่าตา (Poison x2 & Blind cue)
+        // Hit 4 (0.70-1.00): ระเบิดมัจจุราชฉีกวิญญาณพร้อมวงแหวนช็อกเวฟ ดวงวิญญาณ และละอองพิษหมุนวน
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Swift reaper-tail slash
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const x0 = se.x - dir * baseR * 1.1;
+          const y0 = se.y - baseR * 0.92;
+          const x1 = se.x + dir * baseR * 0.95;
+          const y1 = se.y + baseR * 0.72;
+          const ex = x0 + (x1 - x0) * Math.min(1, p1 * 1.35);
+          const ey = y0 + (y1 - y0) * Math.min(1, p1 * 1.35);
+
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#9333ea';
+          ctx.lineWidth = 10 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo(se.x + dir * 24, se.y - 26, ex, ey);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 4.6 * f1;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#f5d0fe';
+          ctx.lineWidth = 2.0 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.20 - 0.44): Sharp soul-piercing stinger thrust + impact flash & soul-energy arc
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          ctx.scale(dir, 1);
+          const stGrad = ctx.createLinearGradient(-baseR * 1.35, 0, baseR * 1.25, 0);
+          stGrad.addColorStop(0, 'rgba(24, 24, 27, 0)');
+          stGrad.addColorStop(0.35, `rgba(147, 51, 234, ${0.92 * f2})`);
+          stGrad.addColorStop(0.75, `rgba(34, 197, 94, ${0.96 * f2})`);
+          stGrad.addColorStop(1, `rgba(255, 255, 255, ${0.98 * f2})`);
+          ctx.fillStyle = stGrad;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 1.25, 0);
+          ctx.lineTo(baseR * (0.55 + p2 * 0.8), -baseR * 0.2);
+          ctx.lineTo(baseR * (0.95 + p2 * 0.45), 0);
+          ctx.lineTo(baseR * (0.55 + p2 * 0.8), baseR * 0.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          if (p2 > 0.35) {
+            const flash = Math.max(0, 1 - (p2 - 0.35) / 0.5);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.24);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * flash})`);
+            flGrad.addColorStop(0.42, `rgba(34, 197, 94, ${0.78 * flash})`);
+            flGrad.addColorStop(0.76, `rgba(147, 51, 234, ${0.52 * flash})`);
+            flGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.24, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Twin-venom mist burst with shadow-glare flashes (Poison x2 & Blind cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // วงหมอกพิษคู่ (2 stacks) หมุนวนสีเขียวมรกต-ม่วงเข้ม
+          for (let v = 0; v < 2; v++) {
+            const ang = p3 * Math.PI * 4.2 * (v === 0 ? 1 : -1) + v * Math.PI;
+            const mx = se.x + Math.cos(ang) * baseR * 0.46;
+            const my = se.y + Math.sin(ang) * baseR * 0.34;
+            const mGrad = ctx.createRadialGradient(mx, my, 2, mx, my, baseR * 0.68);
+            mGrad.addColorStop(0, `rgba(74, 222, 128, ${0.84 * f3})`);
+            mGrad.addColorStop(0.5, `rgba(147, 51, 234, ${0.56 * f3})`);
+            mGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+            ctx.fillStyle = mGrad;
+            ctx.beginPath();
+            ctx.arc(mx, my, baseR * 0.68, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // แสงเงาพร่าตา (Blind cue)
+          ctx.globalAlpha = f3 * 0.92;
+          ctx.strokeStyle = '#e9d5ff';
+          ctx.lineWidth = 3.2 * f3;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.42 + p3 * 0.65), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Hit 4 (0.70 - 1.00): Soul-rending reaper finisher burst + shockwave rings, soul wisps & swirling venom particles
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(24, 24, 27, ${0.95 * f4})`);
+          nGrad.addColorStop(0.3, `rgba(147, 51, 234, ${0.88 * f4})`);
+          nGrad.addColorStop(0.62, `rgba(34, 197, 94, ${0.68 * f4})`);
+          nGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#e9d5ff' : r === 1 ? '#22c55e' : '#9333ea';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ดวงวิญญาณและละอองพิษหมุนวนกระจาย
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.7 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#f5d0fe' : s % 2 === 0 ? '#4ade80' : '#a855f7';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 22, (3.0 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'snow_leopard_crag_charge': {
+        // 🐆❄️ โผนขย้ำจากยอดผาเยือกแข็ง (ฝั่งผู้ใช้): พลังฟ้าคริสตัล-ขาวหิมะ-น้ำเงินน้ำแข็งหมุนวนรอบตัวและกรงเล็บพร้อมเกล็ดหิมะและหมอกเย็น
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(34, 211, 238, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.72, `rgba(29, 78, 216, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(30, 58, 138, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // กระแสลมหิมะหมุนวน 3 วงรอบตัว
+        for (let r = 0; r < 3; r++) {
+          const ang = progress * Math.PI * 4.0 * dir + r * 2.1;
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#3b82f6';
+          ctx.lineWidth = (3.4 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.94 - r * 0.16), ang, ang + Math.PI * 0.9);
+          ctx.stroke();
+        }
+
+        // เกล็ดหิมะและผลึกน้ำแข็งลอยขึ้น
+        for (let f = 0; f < 10; f++) {
+          const fp = (progress * 1.3 + f * 0.12) % 1;
+          const fx = se.x + Math.cos(f * 0.9 + progress * 3 * dir) * baseR * 0.84;
+          const fy = se.y + baseR * 0.52 - fp * baseR * 1.4;
+          ctx.globalAlpha = (1 - fp) * envelope * 0.94;
+          ctx.fillStyle = f % 2 === 0 ? '#ffffff' : '#67e8f9';
+          ctx.beginPath();
+          ctx.arc(fx, fy, 2.8 + (f % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'snow_leopard_frozen_crag_maul': {
+        // 🐆❄️ โผนขย้ำจากยอดผาเยือกแข็ง (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): โผนดิ่งจากยอดผาน้ำแข็งความเร็วสูงเข้าหาเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): กรงเล็บเหมันต์ฉีกเกราะ 3 รอยพร้อมแฟลชปะทะและรอยโค้งน้ำแข็งเรืองแสง
+        // Hit 3 (0.44-0.70): คมเขี้ยวธารน้ำแข็งขย้ำพร้อมผลึกน้ำแข็งห่อหุ้มจุดปะทะ (DEF -30% & Freeze cue)
+        // Hit 4 (0.70-1.00): ระเบิดขย้ำเยือกแข็งปิดฉากพร้อมช็อกเวฟ เศษน้ำแข็งแหลม หิมะหมุนวน และหมอกเย็น
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Swift frozen-crag leap strike
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const sx = se.x - dir * baseR * 1.68;
+          const sy = se.y - baseR * 1.5;
+          const cx = sx + (se.x - sx) * Math.min(1, p1 * 1.25);
+          const cy = sy + (se.y - sy) * Math.min(1, p1 * 1.25);
+
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#1d4ed8';
+          ctx.lineWidth = 12 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 6.2 * f1;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.6 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.20 - 0.44): Sharp armor-rending frost-claw slash (3 claws) + impact flash
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          for (let c = -1; c <= 1; c++) {
+            const off = c * 15;
+            const x0 = se.x - dir * baseR * 0.92 + off * 0.4;
+            const y0 = se.y - baseR * 0.72 + off;
+            const x1 = se.x + dir * baseR * 0.94 + off * 0.4;
+            const y1 = se.y + baseR * 0.68 + off;
+            const ex = x0 + (x1 - x0) * Math.min(1, p2 * 1.4);
+            const ey = y0 + (y1 - y0) * Math.min(1, p2 * 1.4);
+
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = c === 0 ? '#22d3ee' : '#3b82f6';
+            ctx.lineWidth = (c === 0 ? 7.2 : 4.8) * f2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(se.x + off, se.y - 16 + off, ex, ey);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (c === 0 ? 2.8 : 1.6) * f2;
+            ctx.stroke();
+          }
+
+          if (p2 > 0.44) {
+            const flash = Math.max(0, 1 - (p2 - 0.44) / 0.46);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.22);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * flash})`);
+            flGrad.addColorStop(0.45, `rgba(34, 211, 238, ${0.78 * flash})`);
+            flGrad.addColorStop(1, 'rgba(29, 78, 216, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.22, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Glacial-fang maul + freezing frost crystals encasing impact point (DEF -30% & Freeze cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // ผลึกน้ำแข็งแหลม 5 แท่งผุดห่อหุ้มเป้าหมาย
+          for (let ic = -2; ic <= 2; ic++) {
+            const ix = se.x + ic * baseR * 0.24;
+            const ih = baseR * (1.22 - Math.abs(ic) * 0.16) * Math.min(1, p3 * 1.45);
+            const iw = baseR * 0.17;
+            ctx.globalAlpha = f3 * 0.92;
+            const iGrad = ctx.createLinearGradient(ix, groundY, ix, groundY - ih);
+            iGrad.addColorStop(0, 'rgba(29, 78, 216, 0.88)');
+            iGrad.addColorStop(0.55, 'rgba(34, 211, 238, 0.86)');
+            iGrad.addColorStop(1, 'rgba(255, 255, 255, 0.96)');
+            ctx.fillStyle = iGrad;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(ix - iw, groundY);
+            ctx.lineTo(ix + ic * 4, groundY - ih);
+            ctx.lineTo(ix + iw, groundY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Cryo-maul execution burst + shockwave rings, flying ice shards, swirling snow & frost mist
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(34, 211, 238, ${0.88 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(29, 78, 216, ${0.64 * f4})`);
+          nGrad.addColorStop(1, 'rgba(30, 58, 138, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#3b82f6';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // เศษน้ำแข็งแหลมและเกล็ดหิมะหมุนวนกระจาย
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.48 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            const sx = se.x + Math.cos(a) * dist;
+            const sy = se.y + Math.sin(a) * dist * 0.78 - p4 * 16;
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(a);
+              ctx.fillStyle = s % 4 === 0 ? '#ffffff' : '#67e8f9';
+              ctx.beginPath();
+              ctx.moveTo(8 * f4, 0);
+              ctx.lineTo(-4 * f4, -3.5 * f4);
+              ctx.lineTo(-4 * f4, 3.5 * f4);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            } else {
+              ctx.fillStyle = '#e0f2fe';
+              ctx.beginPath();
+              ctx.arc(sx, sy, (2.8 + (s % 2) * 1.4) * f4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'jaguar_shadow_fang_charge': {
+        // 🐆🌑 เงาพยัคฆ์ขย้ำกะโหลกปลิดชีพ (ฝั่งผู้ใช้): พลังอำพันทองจากัวร์-เงาม่วงเข้ม-ดำสนิทหมุนวนรอบกรงเล็บและเขี้ยวพร้อมกลุ่มควันเงาลอยขึ้น
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(18, 10, 32, ${0.88 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(126, 34, 206, ${0.7 * envelope})`);
+        aGrad.addColorStop(0.72, `rgba(245, 158, 11, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(18, 10, 32, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // เกลียวเงาดำ-ทองอำพันหมุนรอบตัว
+        for (let r = 0; r < 3; r++) {
+          const ang = progress * Math.PI * 4.2 * dir + r * 2.1;
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#fbbf24' : r === 1 ? '#9333ea' : '#18181b';
+          ctx.lineWidth = (3.6 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.94 - r * 0.16), ang, ang + Math.PI * 0.88);
+          ctx.stroke();
+        }
+
+        // แสงวาบดวงตาสีอำพันทองของนักล่าเงา
+        ctx.globalAlpha = envelope * 0.98;
+        ctx.fillStyle = '#fde047';
+        for (let e = -1; e <= 1; e += 2) {
+          ctx.beginPath();
+          ctx.ellipse(se.x + dir * baseR * 0.32 + e * 7, se.y - baseR * 0.18, 5, 2.2, e * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'jaguar_skull_crushing_execution': {
+        // 🐆🌑 เงาพยัคฆ์ขย้ำกะโหลกปลิดชีพ (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): พุ่งเงามายาลอบจู่โจมความเร็วสูงเข้าหาเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): คมเขี้ยวเงาเจาะเกราะงับขย้ำกะโหลกพร้อมแฟลชและรอยเขี้ยวเรืองแสง
+        // Hit 3 (0.44-0.70): จู่โจมแสงเงาพร่าตาม่วงเข้ม-ทองหมุนวน (Blind 2 เทิร์น & DEF -30% cue)
+        // Hit 4 (0.70-1.00): ระเบิดขย้ำกะโหลกปลิดชีพพร้อมช็อกเวฟ เส้นเงาฉีกกระชาก และละอองอำพันเงากระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Swift shadow-phantom lunge
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const lx = se.x - dir * baseR * (1.35 - Math.min(1, p1 * 1.32) * 1.42);
+
+          ctx.save();
+          ctx.translate(lx, se.y);
+          ctx.scale(dir, 1);
+          const lGrad = ctx.createLinearGradient(-baseR * 1.2, 0, baseR * 0.65, 0);
+          lGrad.addColorStop(0, 'rgba(18, 10, 32, 0)');
+          lGrad.addColorStop(0.42, `rgba(24, 24, 27, ${0.92 * f1})`);
+          lGrad.addColorStop(0.76, `rgba(126, 34, 206, ${0.94 * f1})`);
+          lGrad.addColorStop(1, `rgba(251, 191, 36, ${0.98 * f1})`);
+          ctx.fillStyle = lGrad;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.68, 0);
+          ctx.quadraticCurveTo(baseR * 0.26, -baseR * 0.48, -baseR * 1.12, -baseR * 0.24);
+          ctx.lineTo(-baseR * 0.78, 0);
+          ctx.lineTo(-baseR * 1.12, baseR * 0.24);
+          ctx.quadraticCurveTo(baseR * 0.26, baseR * 0.48, baseR * 0.68, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Hit 2 (0.20 - 0.44): Sharp armor-piercing shadow-fang bite + brief impact flash
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+          const jawGap = baseR * 0.74 * Math.max(0, 1 - p2 * 1.52);
+
+          for (let j = -1; j <= 1; j += 2) {
+            const jy = se.y + j * (jawGap + 6);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = '#9333ea';
+            ctx.lineWidth = 4.6 * f2;
+            ctx.beginPath();
+            ctx.arc(se.x, jy - j * baseR * 0.38, baseR * 0.76, j > 0 ? Math.PI * 1.18 : Math.PI * 0.18, j > 0 ? Math.PI * 1.82 : Math.PI * 0.82);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde047';
+            ctx.strokeStyle = '#18181b';
+            ctx.lineWidth = 1.6;
+            for (let t = -2; t <= 2; t++) {
+              const tx = se.x + t * baseR * 0.24;
+              ctx.beginPath();
+              ctx.moveTo(tx - 5.2, jy - j * 7);
+              ctx.lineTo(tx, jy + j * 16);
+              ctx.lineTo(tx + 5.2, jy - j * 7);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+
+          if (p2 > 0.44) {
+            const flash = Math.max(0, 1 - (p2 - 0.44) / 0.46);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.24);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * flash})`);
+            flGrad.addColorStop(0.42, `rgba(251, 191, 36, ${0.8 * flash})`);
+            flGrad.addColorStop(0.76, `rgba(126, 34, 206, ${0.52 * flash})`);
+            flGrad.addColorStop(1, 'rgba(18, 10, 32, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.24, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Shadow-glare strike with swirling dark-violet & gold blinding flashes (Blind & DEF -30% cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let v = 0; v < 4; v++) {
+            const startA = v * (Math.PI * 0.5) + p3 * Math.PI * 4.2 * dir;
+            const vr = baseR * (0.45 + p3 * 0.65 - v * 0.06);
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = v % 2 === 0 ? '#7e22ce' : '#fbbf24';
+            ctx.lineWidth = (4.6 - v * 0.6) * f3;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, vr, startA, startA + Math.PI * 0.85);
+            ctx.stroke();
+          }
+
+          // แสงพร่าตา 4 แฉกสีทองอำพันตัดเงาดำ
+          ctx.globalAlpha = f3 * 0.96;
+          ctx.fillStyle = '#fef08a';
+          const rayLen = baseR * (0.72 + p3 * 0.65);
+          for (let k = 0; k < 4; k++) {
+            ctx.save();
+            ctx.translate(se.x, se.y);
+            ctx.rotate(k * Math.PI * 0.5 + p3 * 0.5);
+            ctx.beginPath();
+            ctx.moveTo(0, -5);
+            ctx.lineTo(rayLen, 0);
+            ctx.lineTo(0, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Skull-crushing execution burst + shockwave rings, rending shadow streaks & amber-shadow particles
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(18, 10, 32, ${0.96 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(126, 34, 206, ${0.88 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(245, 158, 11, ${0.72 * f4})`);
+          nGrad.addColorStop(1, 'rgba(18, 10, 32, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (p4 < 0.7) {
+            const xA = (1 - p4 / 0.7) * 0.96;
+            for (let k = -1; k <= 1; k += 2) {
+              ctx.globalAlpha = xA;
+              ctx.strokeStyle = k === -1 ? '#18181b' : '#9333ea';
+              ctx.lineWidth = 9.0 * xA;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(se.x - baseR * 1.32, se.y + k * baseR * 0.88);
+              ctx.lineTo(se.x + baseR * 1.32, se.y - k * baseR * 0.88);
+              ctx.stroke();
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = 3.2 * xA;
+              ctx.stroke();
+            }
+          }
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#fde047' : r === 1 ? '#9333ea' : '#27272a';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.5 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#fde047' : s % 2 === 0 ? '#a855f7' : '#27272a';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 18, (3.0 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'gyrfalcon_solar_arrow_charge': {
+        // 🦅☀️ ศรสุริยันดิ่งพิฆาตไจร์ฟอลคอน (ฝั่งผู้ใช้): พลังทองสุริยะ-ขาวหิมะ-ส้มตะวันรวมเป็นออร่าศรสุริยันแหลมคมพร้อมขนนกเรืองแสง
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.94 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(251, 191, 36, ${0.76 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(249, 115, 22, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ออร่ารูปหัวศรสุริยันห่อหุ้มตัวเหยี่ยวขาว
+        ctx.save();
+        ctx.translate(se.x, se.y);
+        ctx.scale(dir, 1);
+        ctx.globalAlpha = envelope * 0.94;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.moveTo(baseR * 0.95, 0);
+        ctx.lineTo(-baseR * 0.25, -baseR * 0.56);
+        ctx.lineTo(-baseR * 0.05, 0);
+        ctx.lineTo(-baseR * 0.25, baseR * 0.56);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+
+        // ขนนกสีขาว-ทองสุริยะเรืองแสงลอยวน
+        for (let f = 0; f < 8; f++) {
+          const fp = (progress * 1.25 + f * 0.14) % 1;
+          const fx = se.x + Math.cos(f * 0.9 + progress * 3 * dir) * baseR * 0.85;
+          const fy = se.y + baseR * 0.45 - fp * baseR * 1.35;
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.rotate(fp * 3.5 + f);
+          ctx.globalAlpha = (1 - fp) * envelope * 0.94;
+          ctx.fillStyle = f % 2 === 0 ? '#ffffff' : '#fde047';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 7, 2.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'gyrfalcon_solar_arrow_dive': {
+        // 🦅☀️ ศรสุริยันดิ่งพิฆาตไจร์ฟอลคอน (4 Hits เป้าหมายเดี่ยวทะลวงหลัง: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): ศรสุริยันโฉบดิ่งพุ่งกระแทกเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): พุ่งทะลุผ่านไปยังด้านหลังพร้อมแฟลชปะทะและคมแสงผ่าหลัง
+        // Hit 3 (0.44-0.70): หอกแสงสุริยันแทงทำลายเกราะจากด้านหลังพร้อมประกายทำลายเกราะ (DEF -35% cue)
+        // Hit 4 (0.70-1.00): ระเบิดศรสุริยันพิฆาตพร้อมช็อกเวฟ แฉกสุริยะเจิดจ้า และขนนกแสงโปรยปราย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Diving solar-arrow impact
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const sx = se.x - dir * baseR * 1.7;
+          const sy = se.y - baseR * 1.5;
+          const cx = sx + (se.x - sx) * Math.min(1, p1 * 1.25);
+          const cy = sy + (se.y - sy) * Math.min(1, p1 * 1.25);
+
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = 12 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 6.5 * f1;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.8 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.20 - 0.44): Rush through to the back + impact flash & back-piercing light slash
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          // เส้นแสงพุ่งทะลุผ่านตัวเป้าหมายไปด้านหลัง
+          ctx.globalAlpha = f2 * 0.96;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 11 * f2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * baseR * 1.2, se.y - baseR * 0.28);
+          ctx.lineTo(se.x + dir * baseR * (0.6 + p2 * 0.95), se.y + baseR * 0.16);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.2 * f2;
+          ctx.stroke();
+
+          if (p2 > 0.35) {
+            const flash = Math.max(0, 1 - (p2 - 0.35) / 0.5);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.24);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * flash})`);
+            flGrad.addColorStop(0.45, `rgba(251, 191, 36, ${0.8 * flash})`);
+            flGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.24, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Armor-sundering solar lance strike from behind + armor-break sparks (DEF -35% cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // หอกแสงสุริยันแทงสวนจากด้านหลังทะลุเกราะ
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          ctx.scale(-dir, 1);
+          const lGrad = ctx.createLinearGradient(-baseR * 1.35, 0, baseR * 1.2, 0);
+          lGrad.addColorStop(0, 'rgba(249, 115, 22, 0)');
+          lGrad.addColorStop(0.35, `rgba(249, 115, 22, ${0.88 * f3})`);
+          lGrad.addColorStop(0.75, `rgba(251, 191, 36, ${0.96 * f3})`);
+          lGrad.addColorStop(1, `rgba(255, 255, 255, ${0.98 * f3})`);
+          ctx.fillStyle = lGrad;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 1.3, 0);
+          ctx.lineTo(baseR * (0.52 + p3 * 0.76), -baseR * 0.22);
+          ctx.lineTo(baseR * (0.95 + p3 * 0.4), 0);
+          ctx.lineTo(baseR * (0.52 + p3 * 0.76), baseR * 0.22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // ประกายทำลายเกราะ 6 แฉก
+          for (let sp = 0; sp < 6; sp++) {
+            const a = (Math.PI * 2 * sp) / 6 + p3 * 0.6;
+            const d = baseR * (0.28 + p3 * 0.95);
+            ctx.globalAlpha = f3 * 0.95;
+            ctx.strokeStyle = sp % 2 === 0 ? '#ffffff' : '#fde047';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.8);
+            ctx.lineTo(se.x + Math.cos(a) * (d + 14), se.y + Math.sin(a) * (d + 14) * 0.8);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Gyrfalcon solar-pierce finisher burst + shockwave rings, solar flares & light feathers
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.88 + p4 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(254, 240, 138, ${0.9 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(249, 115, 22, ${0.64 * f4})`);
+          nGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // แฉกสุริยะ 8 แฉกเจิดจ้า
+          if (p4 < 0.7) {
+            const flA = (1 - p4 / 0.7) * 0.96;
+            ctx.globalAlpha = flA;
+            ctx.fillStyle = '#ffffff';
+            for (let k = 0; k < 8; k++) {
+              const a = (Math.PI * k) / 4 + p4 * 0.3;
+              const len = baseR * (k % 2 === 0 ? 1.85 : 1.15) * (0.65 + p4 * 0.55);
+              ctx.save();
+              ctx.translate(se.x, se.y);
+              ctx.rotate(a);
+              ctx.beginPath();
+              ctx.moveTo(0, -5);
+              ctx.lineTo(len, 0);
+              ctx.lineTo(0, 5);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#f97316';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ขนนกแสงสีขาว-ทองกระจาย
+          for (let s = 0; s < 14; s++) {
+            const a = (Math.PI * 2 * s) / 14 + p4 * 0.4 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            const sx = se.x + Math.cos(a) * dist;
+            const sy = se.y + Math.sin(a) * dist * 0.78 - p4 * 18;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(a + p4 * 2.5);
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#fde047';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 7.2 * f4, 2.4 * f4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'anaconda_psyche_coil_charge': {
+        // 🐍🔮 รัดรึงคลื่นจิตกลืนวิญญาณ (ฝั่งผู้ใช้): เกลียวพลังจิตสีม่วงเข้ม-คราม-เขียวมรกตมืดพันรอบตัวพร้อมดวงวิญญาณลอยขึ้น
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(233, 213, 255, ${0.84 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(147, 51, 234, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(16, 185, 129, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(49, 46, 129, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // เกลียวคลื่นจิตพันวนรอบร่างอนาคอนดา 3 ชั้น
+        for (let r = 0; r < 3; r++) {
+          const yOff = (r - 1) * 20;
+          const startA = progress * Math.PI * 3.8 * dir + r * 1.4;
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#e9d5ff' : r === 1 ? '#9333ea' : '#10b981';
+          ctx.lineWidth = (3.6 - r * 0.5);
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y + yOff, baseR * 0.88, baseR * 0.28, 0, startA, startA + Math.PI * 1.35);
+          ctx.stroke();
+        }
+
+        // ดวงวิญญาณลอยวนขึ้น
+        for (let w = 0; w < 8; w++) {
+          const wp = (progress * 1.25 + w * 0.14) % 1;
+          const wx = se.x + Math.cos(w * 0.9 + progress * 3 * dir) * baseR * 0.78;
+          const wy = se.y + baseR * 0.5 - wp * baseR * 1.4;
+          ctx.globalAlpha = (1 - wp) * envelope * 0.92;
+          ctx.fillStyle = w % 2 === 0 ? '#e9d5ff' : '#34d399';
+          ctx.beginPath();
+          ctx.arc(wx, wy, 3.0 + (w % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'anaconda_soul_devouring_coil': {
+        // 🐍🔮 รัดรึงคลื่นจิตกลืนวิญญาณ (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): เกลียวคลื่นจิตพุ่งพันธนาการรัดรอบเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): คลื่นบีบรัดพลังจิตหดรัดแน่นขึ้นพร้อมแฟลชปะทะ
+        // Hit 3 (0.44-0.70): พลังรัดดูดกลืนวิญญาณพร้อมดวงวิญญาณสีม่วง-มรกตหมุนวน (ATK -20% cue)
+        // Hit 4 (0.70-1.00): ระเบิดเกลียวกลืนวิญญาณพร้อมช็อกเวฟ ดวงวิญญาณเรืองแสง และระลอกคลื่นจิตกระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Coiling psyche-wave bind wrapping target
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+
+          for (let i = 0; i < 4; i++) {
+            const yOff = (i - 1.5) * 20;
+            const rx = baseR * (1.15 - p1 * 0.28);
+            const ry = baseR * 0.24;
+            const endA = Math.PI * 2 * Math.min(1, p1 * 1.35 - i * 0.1);
+            if (endA <= 0) continue;
+            ctx.globalAlpha = f1 * 0.94;
+            ctx.strokeStyle = i % 2 === 0 ? '#9333ea' : '#10b981';
+            ctx.lineWidth = 4.6 * f1;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + yOff, rx, ry, 0, 0, endA);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 2 (0.20 - 0.44): Constricting psychic pulse + brief flash & tightening energy rings
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          for (let i = 0; i < 4; i++) {
+            const yOff = (i - 1.5) * 18;
+            const rx = baseR * (0.92 - p2 * 0.44);
+            const ry = baseR * (0.24 - p2 * 0.08);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = i % 2 === 0 ? '#e9d5ff' : '#9333ea';
+            ctx.lineWidth = (5.4 - i * 0.5) * f2;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + yOff, Math.max(8, rx), Math.max(4, ry), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          if (p2 > 0.42) {
+            const flash = Math.max(0, 1 - (p2 - 0.42) / 0.46);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.18);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * flash})`);
+            flGrad.addColorStop(0.42, `rgba(192, 132, 252, ${0.78 * flash})`);
+            flGrad.addColorStop(1, 'rgba(49, 46, 129, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.18, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Soul-draining psyche grip + swirling violet-emerald soul wisps (ATK -20% cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          const vGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.12);
+          vGrad.addColorStop(0, `rgba(49, 46, 129, ${0.92 * f3})`);
+          vGrad.addColorStop(0.5, `rgba(147, 51, 234, ${0.72 * f3})`);
+          vGrad.addColorStop(0.82, `rgba(16, 185, 129, ${0.46 * f3})`);
+          vGrad.addColorStop(1, 'rgba(49, 46, 129, 0)');
+          ctx.fillStyle = vGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 1.12, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let w = 0; w < 10; w++) {
+            const ang = (Math.PI * 2 * w) / 10 + p3 * Math.PI * 3.8 * dir;
+            const dist = baseR * (1.12 - p3 * 0.72);
+            ctx.globalAlpha = f3 * 0.95;
+            ctx.fillStyle = w % 3 === 0 ? '#f5d0fe' : w % 2 === 0 ? '#34d399' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(ang) * dist, se.y + Math.sin(ang) * dist * 0.76, 3.6 * f3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Soul-devouring coil burst + shockwave rings, glowing soul particles & psychic ripples
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.94);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(245, 208, 254, ${0.96 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(147, 51, 234, ${0.88 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(16, 185, 129, ${0.62 * f4})`);
+          nGrad.addColorStop(1, 'rgba(49, 46, 129, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#f5d0fe' : r === 1 ? '#9333ea' : '#10b981';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.28)), baseR * (0.19 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.55 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#f5d0fe' : s % 2 === 0 ? '#34d399' : '#a855f7';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 22, (3.0 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'secretary_bird_iron_leg_charge': {
+        // 🦅⚙️ ลูกเตะกรงเล็บเหล็ก (ฝั่งผู้ใช้): พลังโลหะเหล็กเงิน-เทาเหล็กกล้า-ทองแดงชาร์จรอบขายาวและกรงเล็บพร้อมประกายโลหะ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.22 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y + baseR * 0.12, 4, se.x, se.y + baseR * 0.12, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(226, 232, 240, ${0.74 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(217, 119, 6, ${0.46 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(100, 116, 139, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y + baseR * 0.12, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // วงแหวนโลหะหมุนรอบข้อเท้าและกรงเล็บเหล็ก
+        for (let r = 0; r < 2; r++) {
+          const ang = progress * Math.PI * 4.5 * dir + r * Math.PI;
+          ctx.globalAlpha = envelope * 0.94;
+          ctx.strokeStyle = r === 0 ? '#f8fafc' : '#f59e0b';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y + baseR * (0.28 + r * 0.16), baseR * 0.72, baseR * 0.22, 0, ang, ang + Math.PI * 1.1);
+          ctx.stroke();
+        }
+
+        // ประกายไฟโลหะกระเด็นรอบขา
+        for (let sp = 0; sp < 10; sp++) {
+          const spp = (progress * 1.4 + sp * 0.11) % 1;
+          const sx = se.x + ((sp - 4.5) * baseR * 0.24) + dir * spp * 12;
+          const sy = se.y + baseR * 0.56 - spp * baseR * 1.25;
+          ctx.globalAlpha = (1 - spp) * envelope * 0.95;
+          ctx.strokeStyle = sp % 2 === 0 ? '#ffffff' : '#fbbf24';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + dir * 10, sy - 10);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'secretary_bird_iron_talon_kick': {
+        // 🦅⚙️ ลูกเตะกรงเล็บเหล็ก (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): ลูกเตะก้าวเหล็กความเร็วสูงฟาดเข้าเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): กรงเล็บเหล็กฟันเฉือนคมกริบ 3 รอยพร้อมแฟลชและประกายโลหะ
+        // Hit 3 (0.44-0.70): ลูกเตะจุดตายหนักหน่วงพร้อมวงแหวนช็อกเหล็กกล้า
+        // Hit 4 (0.70-1.00): ระเบิดลูกเตะกรงเล็บเหล็กปลิดชีพพร้อมช็อกเวฟ ประกายโลหะ และรอยกรงเล็บไขว้คมกริบ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Swift iron-stride kick arc
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 11 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(se.x - dir * baseR * 0.25, se.y, baseR * 0.96, dir > 0 ? -Math.PI * 0.65 : Math.PI * 0.35, dir > 0 ? -Math.PI * 0.65 + Math.PI * 1.15 * p1 : Math.PI * 0.35 + Math.PI * 1.15 * p1);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.2 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.20 - 0.44): Sharp iron-talon slash (3 claws) + impact flash & metallic sparks
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          for (let c = -1; c <= 1; c++) {
+            const off = c * 15;
+            const x0 = se.x - dir * baseR * 0.92 + off * 0.4;
+            const y0 = se.y - baseR * 0.72 + off;
+            const x1 = se.x + dir * baseR * 0.94 + off * 0.4;
+            const y1 = se.y + baseR * 0.68 + off;
+            const ex = x0 + (x1 - x0) * Math.min(1, p2 * 1.4);
+            const ey = y0 + (y1 - y0) * Math.min(1, p2 * 1.4);
+
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = c === 0 ? '#f59e0b' : '#cbd5e1';
+            ctx.lineWidth = (c === 0 ? 7.2 : 4.8) * f2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(se.x + off, se.y - 16 + off, ex, ey);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (c === 0 ? 2.8 : 1.6) * f2;
+            ctx.stroke();
+          }
+
+          if (p2 > 0.42) {
+            const flash = Math.max(0, 1 - (p2 - 0.42) / 0.46);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.2);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * flash})`);
+            flGrad.addColorStop(0.45, `rgba(251, 191, 36, ${0.76 * flash})`);
+            flGrad.addColorStop(1, 'rgba(100, 116, 139, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Heavy vital-point kick with steel shock ring
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          // วงแหวนช็อกเหล็กกล้ากระแทกจุดตาย
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.28 - r * 0.16));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = f3 * (1 - rp * 0.35) * 0.96;
+            ctx.strokeStyle = r === 0 ? '#ffffff' : '#d97706';
+            ctx.lineWidth = (5.8 - r * 2.0) * f3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y, baseR * (0.28 + rp * 0.42), baseR * (0.58 + rp * 0.76), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ประกายโลหะกระเด็นจากจุดปะทะ
+          for (let sp = 0; sp < 8; sp++) {
+            const a = (Math.PI * 2 * sp) / 8 + p3 * 0.8;
+            const d = baseR * (0.28 + p3 * 1.05);
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = sp % 2 === 0 ? '#fef08a' : '#f8fafc';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.8);
+            ctx.lineTo(se.x + Math.cos(a) * (d + 14), se.y + Math.sin(a) * (d + 14) * 0.8);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Iron-talon execution kick burst + shockwave rings, metallic sparks & sharp talon streaks
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(226, 232, 240, ${0.88 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(217, 119, 6, ${0.66 * f4})`);
+          nGrad.addColorStop(1, 'rgba(71, 85, 105, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (p4 < 0.72) {
+            const xA = (1 - p4 / 0.72) * 0.96;
+            for (let k = -1; k <= 1; k += 2) {
+              ctx.globalAlpha = xA;
+              ctx.strokeStyle = k === -1 ? '#64748b' : '#d97706';
+              ctx.lineWidth = 9.0 * xA;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(se.x - baseR * 1.35, se.y + k * baseR * 0.9);
+              ctx.lineTo(se.x + baseR * 1.35, se.y - k * baseR * 0.9);
+              ctx.stroke();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 3.2 * xA;
+              ctx.stroke();
+            }
+          }
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#94a3b8';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#fbbf24' : '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78, (2.8 + (s % 3) * 1.2) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'peacock_radiant_fan_charge': {
+        // 🦚🔮 รำแพนแสงสะกดสมรภูมิ (ฝั่งผู้ใช้): แสงเขียวนกยูง-ทองเจิดจ้า-ม่วงสะกดจิต-โรสโกลด์แผ่รำแพนแววหาง 7 แฉกพร้อมละอองแสง
+        const baseR = span * 0.68;
+        ctx.save();
+
+        // แผ่รำแพนแสง 7 ก้านด้านหลังนกยูง
+        const fanSpread = Math.min(1, progress * 1.45);
+        for (let i = -3; i <= 3; i++) {
+          const ang = -Math.PI * 0.5 + i * 0.36 * fanSpread;
+          const len = baseR * (1.28 - Math.abs(i) * 0.06) * fanSpread;
+          const ex = se.x + Math.cos(ang) * len;
+          const ey = se.y + Math.sin(ang) * len;
+
+          ctx.globalAlpha = envelope * 0.88;
+          ctx.strokeStyle = i % 2 === 0 ? '#14b8a6' : '#fbbf24';
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y + baseR * 0.1);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+
+          // แววหางสะกดจิตที่ปลายก้าน
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(ex, ey, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath();
+          ctx.arc(ex, ey, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // ละอองแสงระยิบระยับลอยขึ้น
+        for (let m = 0; m < 10; m++) {
+          const mp = (progress * 1.3 + m * 0.12) % 1;
+          const mx = se.x + ((m - 4.5) * baseR * 0.28);
+          const my = se.y + baseR * 0.45 - mp * baseR * 1.45;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.94;
+          ctx.fillStyle = m % 3 === 0 ? '#fb7185' : m % 2 === 0 ? '#fde047' : '#2dd4bf';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8 + (m % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'peacock_hypnotizing_fan': {
+        // 🦚🔮 รำแพนแสงสะกดสมรภูมิ (4 Hits หมู่ศัตรูทุกคน: 18% / 24% / 26% / 32%):
+        // Hit 1 (0.00-0.22): วงแหวนแสงรำแพนสะกดจิตซัดกวาดศัตรู
+        // Hit 2 (0.22-0.46): ชีพจรแสงแววหางพร้อมแฟลชและวงแหวนสะกดจิต
+        // Hit 3 (0.46-0.72): คลื่นสับสนหมุนวนพร้อมวงแหวนสะกดจิตเหนือหัวเป้าหมาย (ATK -20% & Confusion cue)
+        // Hit 4 (0.72-1.00): ระเบิดรำแพนแสงมหึมาพร้อมคลื่นแสงซ้อนชั้น ประกายแววหาง และละอองระยิบระยับ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.22): Hypnotic fan light-rings wash over enemy
+        if (progress < 0.28) {
+          const p1 = Math.min(1, progress / 0.22);
+          const f1 = progress < 0.22 ? 1 : Math.max(0, 1 - (progress - 0.22) / 0.06);
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p1 * 1.25 - r * 0.15));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = f1 * (1 - rp * 0.35) * 0.94;
+            ctx.strokeStyle = r === 0 ? '#fbbf24' : r === 1 ? '#14b8a6' : '#a855f7';
+            ctx.lineWidth = (5.4 - r * 1.2) * f1;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (0.3 + rp * (1.2 + r * 0.16)), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 2 (0.22 - 0.46): Mesmerizing plume-light pulse + brief flash & hypnotic rings
+        if (progress >= 0.20 && progress < 0.52) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.22) / 0.24));
+          const f2 = progress < 0.46 ? Math.min(1, (progress - 0.20) / 0.04) : Math.max(0, 1 - (progress - 0.46) / 0.06);
+
+          const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.9 + p2 * 0.5));
+          flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * f2})`);
+          flGrad.addColorStop(0.36, `rgba(251, 191, 36, ${0.8 * f2})`);
+          flGrad.addColorStop(0.7, `rgba(20, 184, 166, ${0.52 * f2})`);
+          flGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = flGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.9 + p2 * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+
+          // วงแหวนสะกดจิตสลับสีโรสโกลด์-ม่วง
+          ctx.globalAlpha = f2 * 0.92;
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 3.8 * f2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.45 + p2 * 0.72), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Hit 3 (0.46 - 0.72): Swirling battlefield confusion wave + spinning hypnotic rings over target (ATK -20% & Confusion cue)
+        if (progress >= 0.44 && progress < 0.78) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.46) / 0.26));
+          const f3 = progress < 0.72 ? Math.min(1, (progress - 0.44) / 0.04) : Math.max(0, 1 - (progress - 0.72) / 0.06);
+
+          // วงแหวนสะกดจิตหมุนวนเหนือศีรษะเป้าหมาย
+          const haloY = se.y - baseR * 0.65;
+          for (let h = 0; h < 3; h++) {
+            const ang = p3 * Math.PI * 4.8 * (h % 2 === 0 ? 1 : -1) + h * 1.4;
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = h === 0 ? '#a855f7' : h === 1 ? '#fbbf24' : '#2dd4bf';
+            ctx.lineWidth = 3.2 * f3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, haloY, baseR * (0.52 + h * 0.16), baseR * (0.16 + h * 0.05), 0, ang, ang + Math.PI * 1.25);
+            ctx.stroke();
+          }
+
+          // เกลียวสับสนรอบตัวเป้าหมาย
+          for (let v = 0; v < 3; v++) {
+            const ang = v * 2.1 + p3 * Math.PI * 3.8 * dir;
+            ctx.globalAlpha = f3 * 0.88;
+            ctx.strokeStyle = v === 0 ? '#fb7185' : v === 1 ? '#a855f7' : '#14b8a6';
+            ctx.lineWidth = 3.6 * f3;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (0.58 + v * 0.16), ang, ang + Math.PI * 0.9);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.72 - 1.00): Grand hypnotic fan burst + layered light shockwaves, glowing feather sparkles & shimmering particles
+        if (progress >= 0.70) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.72) / 0.28));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.94);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.28, `rgba(251, 191, 36, ${0.88 * f4})`);
+          nGrad.addColorStop(0.56, `rgba(20, 184, 166, ${0.72 * f4})`);
+          nGrad.addColorStop(0.82, `rgba(168, 85, 247, ${0.52 * f4})`);
+          nGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#fde047' : r === 1 ? '#14b8a6' : '#a855f7';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.25 + r * 0.28)), baseR * (0.19 + rp * 0.68), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ประกายแววหางนกยูงและละอองระยิบระยับกระจาย
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            const sx = se.x + Math.cos(a) * dist;
+            const sy = se.y + Math.sin(a) * dist * 0.78 - p4 * 18;
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 4 === 0 ? '#fde047' : s % 3 === 0 ? '#fb7185' : s % 2 === 0 ? '#2dd4bf' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(sx, sy, (3.2 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'sea_lion_ice_tsunami_charge': {
+        // 🦭❄️ สึนามิน้ำแข็งถล่มสมรภูมิ (ฝั่งผู้ใช้): พลังฟ้าคริสตัล-น้ำเงินน้ำแข็ง-ขาวหิมะก่อคลื่นสึนามิน้ำแข็งสูงตระหง่านพร้อมเกล็ดหิมะ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.66;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // ยอดคลื่นสึนามิน้ำแข็งม้วนตัวขึ้นด้านหลังและด้านหน้าผู้ใช้
+        const swellH = baseR * (0.85 + Math.sin(progress * Math.PI * 0.85) * 0.85);
+        ctx.save();
+        ctx.translate(se.x, groundY);
+        ctx.scale(dir, 1);
+        const wGrad = ctx.createLinearGradient(0, 0, 0, -swellH);
+        wGrad.addColorStop(0, `rgba(29, 78, 216, ${0.86 * envelope})`);
+        wGrad.addColorStop(0.55, `rgba(34, 211, 238, ${0.82 * envelope})`);
+        wGrad.addColorStop(1, `rgba(255, 255, 255, ${0.95 * envelope})`);
+        ctx.fillStyle = wGrad;
+        ctx.beginPath();
+        ctx.moveTo(-baseR * 0.9, 0);
+        ctx.quadraticCurveTo(-baseR * 0.35, -swellH * 1.08, baseR * 0.72, -swellH * 0.92);
+        ctx.quadraticCurveTo(baseR * 0.25, -swellH * 0.52, baseR * 0.88, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // เกล็ดหิมะและหมอกเย็นลอยวน
+        for (let f = 0; f < 10; f++) {
+          const fp = (progress * 1.3 + f * 0.12) % 1;
+          const fx = se.x + ((f - 4.5) * baseR * 0.28) + dir * fp * 16;
+          const fy = groundY - fp * baseR * 1.5;
+          ctx.globalAlpha = (1 - fp) * envelope * 0.92;
+          ctx.fillStyle = f % 2 === 0 ? '#ffffff' : '#67e8f9';
+          ctx.beginPath();
+          ctx.arc(fx, fy, 2.8 + (f % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'sea_lion_ice_tsunami_crush': {
+        // 🦭❄️ สึนามิน้ำแข็งถล่มสมรภูมิ (4 Hits หมู่ศัตรูทุกคน: 18% / 24% / 26% / 32%):
+        // Hit 1 (0.00-0.22): คลื่นเหมันต์ระลอกแรกซัดกวาดศัตรู (Slow cue)
+        // Hit 2 (0.22-0.46): คลื่นสึนามิน้ำแข็งยักษ์ซัดถล่มพร้อมแฟลชและละอองน้ำแข็ง
+        // Hit 3 (0.46-0.72): ผลึกน้ำแข็งแหลมผุดตรึงเป้าหมายพร้อมวงแหวนเยือกแข็ง (Freeze 40% cue)
+        // Hit 4 (0.72-1.00): ระเบิดสึนามิน้ำแข็งทั่วสมรภูมิพร้อมช็อกเวฟ เศษน้ำแข็ง และหมอกหิมะ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.22): Initial frost-wave surge wash (Slow cue)
+        if (progress < 0.28) {
+          const p1 = Math.min(1, progress / 0.22);
+          const f1 = progress < 0.22 ? 1 : Math.max(0, 1 - (progress - 0.22) / 0.06);
+          ctx.globalAlpha = f1 * 0.92;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 6.5 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + p1 * 1.15), baseR * (0.16 + p1 * 0.3), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.6 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.22 - 0.46): Massive ice-tsunami crash + brief flash & foaming ice spray
+        if (progress >= 0.20 && progress < 0.52) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.22) / 0.24));
+          const f2 = progress < 0.46 ? Math.min(1, (progress - 0.20) / 0.04) : Math.max(0, 1 - (progress - 0.46) / 0.06);
+          const waveX = se.x - dir * baseR * (1.25 - Math.min(1, p2 * 1.3) * 1.35);
+
+          ctx.save();
+          ctx.translate(waveX, groundY);
+          ctx.scale(dir, 1);
+          const wGrad = ctx.createLinearGradient(-baseR, 0, baseR * 0.65, -baseR * 1.45);
+          wGrad.addColorStop(0, 'rgba(29, 78, 216, 0)');
+          wGrad.addColorStop(0.42, `rgba(29, 78, 216, ${0.88 * f2})`);
+          wGrad.addColorStop(0.78, `rgba(34, 211, 238, ${0.94 * f2})`);
+          wGrad.addColorStop(1, `rgba(255, 255, 255, ${0.98 * f2})`);
+          ctx.fillStyle = wGrad;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 1.15, 0);
+          ctx.quadraticCurveTo(-baseR * 0.2, -baseR * 1.55, baseR * 0.72, -baseR * 1.2);
+          ctx.quadraticCurveTo(baseR * 0.22, -baseR * 0.6, baseR * 0.82, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          if (p2 > 0.4) {
+            const flash = Math.max(0, 1 - (p2 - 0.4) / 0.48);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.28);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * flash})`);
+            flGrad.addColorStop(0.45, `rgba(34, 211, 238, ${0.76 * flash})`);
+            flGrad.addColorStop(1, 'rgba(29, 78, 216, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.46 - 0.72): Freezing ice crystals locking onto targets + frost rings (Freeze 40% cue)
+        if (progress >= 0.44 && progress < 0.78) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.46) / 0.26));
+          const f3 = progress < 0.72 ? Math.min(1, (progress - 0.44) / 0.04) : Math.max(0, 1 - (progress - 0.72) / 0.06);
+
+          for (let ic = -2; ic <= 2; ic++) {
+            const ix = se.x + ic * baseR * 0.25;
+            const ih = baseR * (1.28 - Math.abs(ic) * 0.16) * Math.min(1, p3 * 1.45);
+            const iw = baseR * 0.18;
+            ctx.globalAlpha = f3 * 0.92;
+            const iGrad = ctx.createLinearGradient(ix, groundY, ix, groundY - ih);
+            iGrad.addColorStop(0, 'rgba(29, 78, 216, 0.88)');
+            iGrad.addColorStop(0.55, 'rgba(34, 211, 238, 0.86)');
+            iGrad.addColorStop(1, 'rgba(255, 255, 255, 0.96)');
+            ctx.fillStyle = iGrad;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(ix - iw, groundY);
+            ctx.lineTo(ix + ic * 4, groundY - ih);
+            ctx.lineTo(ix + iw, groundY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.72 - 1.00): Battlefield-wide ice-tsunami burst + shockwave rings, flying ice shards & snow mist
+        if (progress >= 0.70) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.72) / 0.28));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(34, 211, 238, ${0.88 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(29, 78, 216, ${0.64 * f4})`);
+          nGrad.addColorStop(1, 'rgba(30, 58, 138, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#3b82f6';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            const sx = se.x + Math.cos(a) * dist;
+            const sy = se.y + Math.sin(a) * dist * 0.78 - p4 * 18;
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(a);
+              ctx.fillStyle = s % 4 === 0 ? '#ffffff' : '#67e8f9';
+              ctx.beginPath();
+              ctx.moveTo(8 * f4, 0);
+              ctx.lineTo(-4 * f4, -3.5 * f4);
+              ctx.lineTo(-4 * f4, 3.5 * f4);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            } else {
+              ctx.fillStyle = '#e0f2fe';
+              ctx.beginPath();
+              ctx.arc(sx, sy, (2.8 + (s % 2) * 1.4) * f4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'sea_lion_crystal_shield_aura': {
+        // 🛡️❄️ เกราะผลึกคริสตัลน้ำแข็ง (ฝั่งพันธมิตรทุกคน): โดมเกราะฟ้าคริสตัล-ขาวหิมะมอบเกราะทีม 12%
+        const baseR = span * 0.66;
+        ctx.save();
+
+        const domeR = baseR * (0.86 + Math.sin(progress * Math.PI) * 0.14);
+        const dGrad = ctx.createRadialGradient(se.x, se.y, domeR * 0.24, se.x, se.y, domeR);
+        dGrad.addColorStop(0, 'rgba(255, 255, 255, 0.05)');
+        dGrad.addColorStop(0.64, `rgba(34, 211, 238, ${0.26 * envelope})`);
+        dGrad.addColorStop(0.88, `rgba(186, 230, 253, ${0.52 * envelope})`);
+        dGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = dGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, domeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = envelope * 0.94;
+        ctx.strokeStyle = '#67e8f9';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, domeR * 0.9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = envelope * 0.82;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(se.x, se.y + baseR * 0.56, baseR * 0.84, baseR * 0.24, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+        break;
+      }
+      case 'komodo_magma_jaw_charge': {
+        // 🦎🔥 เพลิงลาวากลืนสังหาร (ฝั่งผู้ใช้): พลังเพลิงแดงเข้ม-ลาวาส้มหลอมเหลว-เหลืองร้อนแรงหมุนรอบกรามพร้อมสะเก็ดไฟและหยดแมกมา
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(254, 240, 138, ${0.92 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(249, 115, 22, ${0.76 * envelope})`);
+        aGrad.addColorStop(0.7, `rgba(220, 38, 38, ${0.52 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(69, 10, 10, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // สะเก็ดไฟและหยดแมกมาลอยขึ้น
+        for (let m = 0; m < 12; m++) {
+          const mp = (progress * 1.35 + m * 0.1) % 1;
+          const mx = se.x + ((m - 5.5) * baseR * 0.24) + dir * mp * 10;
+          const my = se.y + baseR * 0.56 - mp * baseR * 1.5;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.94;
+          ctx.fillStyle = m % 3 === 0 ? '#fef08a' : m % 2 === 0 ? '#f97316' : '#dc2626';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8 + (m % 3) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'komodo_magma_devour': {
+        // 🦎🔥 เพลิงลาวากลืนสังหาร (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): พุ่งทะยานคลื่นแมกมาความเร็วสูงเข้าหาเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): คมเขี้ยวลาวาหลอมเหลวงับขย้ำพร้อมแฟลชและรอยกัดเพลิงเรืองแสง
+        // Hit 3 (0.44-0.70): เปลวแมกมากลืนขยี้โหมลุกโชนรอบเป้าหมาย (Stun 70% cue)
+        // Hit 4 (0.70-1.00): ระเบิดเพลิงลาวากลืนสังหารพร้อมวงแหวนไฟ หยดลาวา สะเก็ดเพลิง และคลื่นความร้อน
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Fast magma-surge lunge
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const lx = se.x - dir * baseR * (1.32 - Math.min(1, p1 * 1.3) * 1.4);
+
+          ctx.save();
+          ctx.translate(lx, se.y);
+          ctx.scale(dir, 1);
+          const lGrad = ctx.createLinearGradient(-baseR * 1.15, 0, baseR * 0.65, 0);
+          lGrad.addColorStop(0, 'rgba(69, 10, 10, 0)');
+          lGrad.addColorStop(0.42, `rgba(220, 38, 38, ${0.9 * f1})`);
+          lGrad.addColorStop(0.78, `rgba(249, 115, 22, ${0.95 * f1})`);
+          lGrad.addColorStop(1, `rgba(254, 240, 138, ${0.98 * f1})`);
+          ctx.fillStyle = lGrad;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.68, 0);
+          ctx.quadraticCurveTo(baseR * 0.26, -baseR * 0.5, -baseR * 1.1, -baseR * 0.26);
+          ctx.lineTo(-baseR * 0.78, 0);
+          ctx.lineTo(-baseR * 1.1, baseR * 0.26);
+          ctx.quadraticCurveTo(baseR * 0.26, baseR * 0.5, baseR * 0.68, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Hit 2 (0.20 - 0.44): Molten-fang bite + brief impact flash & glowing fiery bite marks
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+          const jawGap = baseR * 0.74 * Math.max(0, 1 - p2 * 1.52);
+
+          for (let j = -1; j <= 1; j += 2) {
+            const jy = se.y + j * (jawGap + 6);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 4.6 * f2;
+            ctx.beginPath();
+            ctx.arc(se.x, jy - j * baseR * 0.38, baseR * 0.76, j > 0 ? Math.PI * 1.18 : Math.PI * 0.18, j > 0 ? Math.PI * 1.82 : Math.PI * 0.82);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.strokeStyle = '#991b1b';
+            ctx.lineWidth = 1.6;
+            for (let t = -2; t <= 2; t++) {
+              const tx = se.x + t * baseR * 0.24;
+              ctx.beginPath();
+              ctx.moveTo(tx - 5.2, jy - j * 7);
+              ctx.lineTo(tx, jy + j * 16);
+              ctx.lineTo(tx + 5.2, jy - j * 7);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+
+          if (p2 > 0.44) {
+            const flash = Math.max(0, 1 - (p2 - 0.44) / 0.46);
+            const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * 1.24);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * flash})`);
+            flGrad.addColorStop(0.42, `rgba(249, 115, 22, ${0.82 * flash})`);
+            flGrad.addColorStop(1, 'rgba(153, 27, 27, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * 1.24, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Devouring magma-crush flare engulfing target (Stun 70% cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let f = -2; f <= 2; f++) {
+            const fx = se.x + f * baseR * 0.25;
+            const fh = baseR * (1.35 - Math.abs(f) * 0.16) * (0.65 + p3 * 0.55);
+            const fw = baseR * 0.24;
+            const flGrad = ctx.createLinearGradient(fx, groundY, fx, groundY - fh);
+            flGrad.addColorStop(0, `rgba(153, 27, 27, ${0.9 * f3})`);
+            flGrad.addColorStop(0.45, `rgba(249, 115, 22, ${0.92 * f3})`);
+            flGrad.addColorStop(0.84, `rgba(254, 240, 138, ${0.95 * f3})`);
+            flGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.moveTo(fx - fw, groundY);
+            ctx.quadraticCurveTo(fx - fw * 0.5, groundY - fh * 0.6, fx + Math.sin(p3 * 8 + f) * 8, groundY - fh);
+            ctx.quadraticCurveTo(fx + fw * 0.5, groundY - fh * 0.6, fx + fw, groundY);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Magma-flame devouring finisher burst + shockwave rings, flying lava globs & embers
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.88 + p4 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.28, `rgba(254, 240, 138, ${0.92 * f4})`);
+          nGrad.addColorStop(0.56, `rgba(249, 115, 22, ${0.8 * f4})`);
+          nGrad.addColorStop(0.84, `rgba(185, 28, 28, ${0.56 * f4})`);
+          nGrad.addColorStop(1, 'rgba(69, 10, 10, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#fef08a' : r === 1 ? '#f97316' : '#dc2626';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.42 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 4 === 0 ? '#fef08a' : s % 3 === 0 ? '#dc2626' : s % 2 === 0 ? '#f97316' : '#27272a';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 20, (3.2 + (s % 3) * 1.4) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'jellyfish_tendril_charge': {
+        // 🪼⚡ มรสุมสายใยมรณะ (ฝั่งผู้ใช้): พลังนีออนม่วง-ฟ้าชีวไฟฟ้า-ชมพูมาเจนต้าเรืองแสงตามหนวดสายใยพร้อมละอองเรืองแสง
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.2);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(255, 255, 255, ${0.88 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(34, 211, 238, ${0.7 * envelope})`);
+        aGrad.addColorStop(0.68, `rgba(168, 85, 247, ${0.52 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(236, 72, 153, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // หนวดสายใยเรืองแสง 5 เส้นพลิ้วไหวรอบตัว
+        for (let t = -2; t <= 2; t++) {
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = t % 2 === 0 ? '#22d3ee' : '#ec4899';
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.moveTo(se.x + t * 12, se.y - baseR * 0.1);
+          ctx.bezierCurveTo(
+            se.x + t * 22 + Math.sin(progress * 10 + t) * 12,
+            se.y + baseR * 0.25,
+            se.x + t * 16 - Math.cos(progress * 10 + t) * 12,
+            se.y + baseR * 0.58,
+            se.x + t * 26,
+            se.y + baseR * 0.84
+          );
+          ctx.stroke();
+        }
+
+        // ละอองเรืองแสงชีวภาพลอยขึ้น
+        for (let m = 0; m < 10; m++) {
+          const mp = (progress * 1.3 + m * 0.12) % 1;
+          const mx = se.x + ((m - 4.5) * baseR * 0.25);
+          const my = se.y + baseR * 0.52 - mp * baseR * 1.45;
+          ctx.globalAlpha = (1 - mp) * envelope * 0.94;
+          ctx.fillStyle = m % 3 === 0 ? '#f472b6' : m % 2 === 0 ? '#67e8f9' : '#c084fc';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.8 + (m % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'jellyfish_tentacle_maelstrom': {
+        // 🪼⚡ มรสุมสายใยมรณะ (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): สายใยหนวดเรืองแสงฟาดพันรัดเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): ช็อตพิษชีวไฟฟ้าพร้อมแฟลชปะทะและเส้นไฟฟ้าแตกแขนง
+        // Hit 3 (0.44-0.70): วังวนมรสุมสายใยพันธนาการเป้าหมาย (Stun 70% & SPD -25% cue)
+        // Hit 4 (0.70-1.00): ระเบิดมรสุมสายใยมรณะพร้อมช็อกเวฟ เส้นหนวดฟาดกระจาย และละอองเรืองแสงชีวภาพ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Swift tentacle-lash wrap
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          for (let t = -1; t <= 1; t++) {
+            const y0 = se.y + t * 20;
+            const sx = se.x - dir * baseR * 1.35;
+            const ex = sx + (se.x + dir * baseR * 0.65 - sx) * Math.min(1, p1 * 1.35);
+            ctx.globalAlpha = f1 * 0.94;
+            ctx.strokeStyle = t === 0 ? '#22d3ee' : t === -1 ? '#a855f7' : '#ec4899';
+            ctx.lineWidth = (t === 0 ? 5.6 : 3.8) * f1;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(sx, y0);
+            ctx.quadraticCurveTo(se.x - dir * 18, y0 + Math.sin(p1 * 12 + t) * 24, ex, y0 - t * 10);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 2 (0.20 - 0.44): Bio-electric sting + impact flash & crackling shock arcs
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.95 + p2 * 0.45));
+          flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f2})`);
+          flGrad.addColorStop(0.4, `rgba(34, 211, 238, ${0.82 * f2})`);
+          flGrad.addColorStop(0.75, `rgba(236, 72, 153, ${0.48 * f2})`);
+          flGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = flGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.95 + p2 * 0.45), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let b = 0; b < 5; b++) {
+            const ang = (Math.PI * 2 * b) / 5 + p2 * 1.4;
+            const len = baseR * (0.55 + p2 * 0.72);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.strokeStyle = b % 2 === 0 ? '#67e8f9' : '#f472b6';
+            ctx.lineWidth = 3.2 * f2;
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.lineTo(se.x + Math.cos(ang + 0.18) * len * 0.5, se.y + Math.sin(ang + 0.18) * len * 0.5);
+            ctx.lineTo(se.x + Math.cos(ang) * len, se.y + Math.sin(ang) * len);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Swirling maelstrom snare around target (Stun & SPD -25% cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let i = 0; i < 4; i++) {
+            const yOff = (i - 1.5) * 18;
+            const rx = baseR * (0.55 + (3 - i) * 0.14 + p3 * 0.35);
+            const ry = baseR * 0.2;
+            const startA = p3 * Math.PI * 4.6 * dir + i * 1.3;
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = i % 3 === 0 ? '#22d3ee' : i % 2 === 0 ? '#a855f7' : '#ec4899';
+            ctx.lineWidth = (4.6 - i * 0.6) * f3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + yOff, rx, ry, 0, startA, startA + Math.PI * 1.3);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Lethal tentacle-maelstrom burst + shockwave rings, whipping tendril trails & bioluminescent particles
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * f4})`);
+          nGrad.addColorStop(0.3, `rgba(34, 211, 238, ${0.88 * f4})`);
+          nGrad.addColorStop(0.6, `rgba(168, 85, 247, ${0.72 * f4})`);
+          nGrad.addColorStop(0.86, `rgba(236, 72, 153, ${0.46 * f4})`);
+          nGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#ec4899';
+            ctx.lineWidth = (r === 0 ? 5.6 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.55 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 4 === 0 ? '#ffffff' : s % 3 === 0 ? '#f472b6' : s % 2 === 0 ? '#67e8f9' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 18, (3.0 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'condor_cyclone_charge': {
+        // 🦅🌪️ ไซโคลนมหาวาตภัย (ฝั่งผู้ใช้): พลังพายุเขียวมรกต-ฟ้าลม-เทาพายุ-ขาวก่อเกลียวไซโคลนพร้อมเศษฝุ่นลอยขึ้น
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        for (let i = 0; i < 4; i++) {
+          const yOff = (i - 1.5) * 18;
+          const rx = baseR * (0.55 + (3 - i) * 0.16);
+          const ry = baseR * 0.2;
+          const startA = progress * Math.PI * 4.8 * dir + i * 1.3;
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = i === 0 ? '#f8fafc' : i === 1 ? '#22d3ee' : i === 2 ? '#10b981' : '#64748b';
+          ctx.lineWidth = (4.2 - i * 0.5);
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y + yOff, rx, ry, 0, startA, startA + Math.PI * 1.3);
+          ctx.stroke();
+        }
+
+        for (let d = 0; d < 10; d++) {
+          const dp = (progress * 1.35 + d * 0.11) % 1;
+          const dx = se.x + Math.cos(d * 0.9 + progress * 4 * dir) * baseR * 0.82;
+          const dy = se.y + baseR * 0.55 - dp * baseR * 1.45;
+          ctx.globalAlpha = (1 - dp) * envelope * 0.92;
+          ctx.fillStyle = d % 2 === 0 ? '#cbd5e1' : '#34d399';
+          ctx.fillRect(dx - 2.4, dy - 2.4, 4.8, 4.8);
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'condor_cataclysmic_cyclone': {
+        // 🦅🌪️ ไซโคลนมหาวาตภัย (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): พายุไซโคลนกวาดกระแทกเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): วังวนลมสลายบัฟพร้อมแฟลชและเศษแสงแตกกระจาย (Dispel all buffs cue)
+        // Hit 3 (0.44-0.70): พายุตรึงร่างหมุนบดขยี้พร้อมวงแหวนไซโคลน (SPD -25% & Stun cue)
+        // Hit 4 (0.70-1.00): ระเบิดไซโคลนมหาวาตภัยพร้อมคลื่นลมซ้อนชั้น คมลม และละอองพายุกระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Gale-cyclone sweep
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          for (let i = 0; i < 3; i++) {
+            const sx = se.x - dir * baseR * (1.2 - p1 * 1.3);
+            ctx.globalAlpha = f1 * 0.94;
+            ctx.strokeStyle = i === 0 ? '#f8fafc' : i === 1 ? '#22d3ee' : '#10b981';
+            ctx.lineWidth = (5.4 - i * 1.2) * f1;
+            ctx.beginPath();
+            ctx.arc(sx, se.y, baseR * (0.55 + i * 0.18), -Math.PI * 0.45, Math.PI * 0.45);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 2 (0.20 - 0.44): Buff-shattering wind vortex + flash & shattering light fragments (Dispel cue)
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.95 + p2 * 0.42));
+          flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * f2})`);
+          flGrad.addColorStop(0.42, `rgba(34, 211, 238, ${0.78 * f2})`);
+          flGrad.addColorStop(0.76, `rgba(16, 185, 129, ${0.46 * f2})`);
+          flGrad.addColorStop(1, 'rgba(71, 85, 105, 0)');
+          ctx.fillStyle = flGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.95 + p2 * 0.42), 0, Math.PI * 2);
+          ctx.fill();
+
+          // เศษแสงบัฟแตกสลายปลิวออกรอบเป้าหมาย
+          for (let sh = 0; sh < 8; sh++) {
+            const a = (Math.PI * 2 * sh) / 8 + p2 * 0.7;
+            const d = baseR * (0.3 + p2 * 1.1);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.fillStyle = sh % 2 === 0 ? '#ffffff' : '#67e8f9';
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d - 5);
+            ctx.lineTo(se.x + Math.cos(a) * d + 5, se.y + Math.sin(a) * d);
+            ctx.lineTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d + 5);
+            ctx.lineTo(se.x + Math.cos(a) * d - 5, se.y + Math.sin(a) * d);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Heavy tempest-snare strike with spinning cyclone rings (SPD -25% & Stun cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let i = 0; i < 5; i++) {
+            const yOff = (i - 2) * 16;
+            const rx = baseR * (0.45 + (4 - i) * 0.14 + p3 * 0.36);
+            const ry = baseR * 0.18;
+            const startA = p3 * Math.PI * 5.2 * dir + i * 1.1;
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = i % 3 === 0 ? '#f8fafc' : i % 2 === 0 ? '#10b981' : '#22d3ee';
+            ctx.lineWidth = (4.8 - i * 0.5) * f3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + yOff, rx, ry, 0, startA, startA + Math.PI * 1.35);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): Cataclysmic cyclone burst + layered wind shockwaves, sharp gale arcs & wind particles
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * f4})`);
+          nGrad.addColorStop(0.32, `rgba(34, 211, 238, ${0.86 * f4})`);
+          nGrad.addColorStop(0.64, `rgba(16, 185, 129, ${0.68 * f4})`);
+          nGrad.addColorStop(1, 'rgba(71, 85, 105, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#22d3ee' : '#10b981';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.6 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 4 === 0 ? '#ffffff' : s % 3 === 0 ? '#67e8f9' : s % 2 === 0 ? '#34d399' : '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 18, (2.8 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'elephant_seismic_stomp_charge': {
+        // 🐘🪨 มหาแผ่นดินไหวสะท้านภพ (ฝั่งผู้ใช้): พลังแผ่นดินไหวสีทรายทอง-ดินเผา-อำพันชาร์จรอบขาหน้าและงาช้างพร้อมฝุ่นและกรวดลอย
+        const baseR = span * 0.66;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        const auraR = baseR * (1.26 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(254, 243, 199, ${0.88 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(251, 191, 36, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.72, `rgba(194, 65, 12, ${0.48 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // วงแหวนแรงสั่นสะเทือนใต้เท้า
+        for (let r = 0; r < 2; r++) {
+          const rp = (progress * 1.4 + r * 0.5) % 1;
+          ctx.globalAlpha = (1 - rp) * envelope * 0.9;
+          ctx.strokeStyle = r === 0 ? '#fbbf24' : '#c2410c';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.45 + rp * 0.9), baseR * (0.14 + rp * 0.24), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // ก้อนกรวดและฝุ่นทรายลอยขึ้นจากพื้น
+        for (let g = 0; g < 12; g++) {
+          const gp = (progress * 1.3 + g * 0.1) % 1;
+          const gx = se.x + ((g - 5.5) * baseR * 0.26);
+          const gy = groundY - gp * baseR * 1.35;
+          ctx.globalAlpha = (1 - gp) * envelope * 0.92;
+          ctx.fillStyle = g % 3 === 0 ? '#fde68a' : g % 2 === 0 ? '#b45309' : '#78350f';
+          ctx.fillRect(gx - 3, gy - 3, 6, 6);
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'elephant_mega_earthquake': {
+        // 🐘🪨 มหาแผ่นดินไหวสะท้านภพ (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): คลื่นกระทืบปฐพีพุ่งกระแทกเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): รอยแยกแผ่นดินไหวปะทุพร้อมแฟลชและก้อนหินดินพุ่งกระเด็น
+        // Hit 3 (0.44-0.70): แรงบดขยี้แผ่นดินไหวพร้อมวงแหวนช็อกซ้อนชั้น (Stun, Slow, -15 Gauge cue)
+        // Hit 4 (0.70-1.00): ระเบิดมหาแผ่นดินไหวสะท้านภพพร้อมช็อกเวฟหนักหน่วง ก้อนหินยักษ์ เศษหิน และฝุ่นควันคละคลุ้ง
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Earth-stomp shockwave
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 6.5 * f1;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.42 + p1 * 1.2), baseR * (0.15 + p1 * 0.34), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#c2410c';
+          ctx.lineWidth = 3.2 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.20 - 0.44): Rift-quake surge + flash & flying earth-rock chunks
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          // รอยแยกแผ่นดินเรืองแสงสีทองอำพัน
+          for (let c = 0; c < 6; c++) {
+            const ang = ((c - 2.5) / 2.5) * 1.1;
+            const len = baseR * (0.65 + p2 * 1.15);
+            ctx.globalAlpha = f2 * 0.95;
+            ctx.strokeStyle = c % 2 === 0 ? '#fbbf24' : '#fef3c7';
+            ctx.lineWidth = 3.8 * f2;
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY);
+            ctx.lineTo(se.x + Math.sin(ang) * len * 0.52, groundY - 8);
+            ctx.lineTo(se.x + Math.sin(ang) * len, groundY + 4);
+            ctx.stroke();
+          }
+
+          // ก้อนหินพุ่งขึ้นจากรอยแยก
+          for (let rk = -2; rk <= 2; rk++) {
+            const rx = se.x + rk * baseR * 0.26;
+            const ry = groundY - Math.sin(p2 * Math.PI) * baseR * (0.95 - Math.abs(rk) * 0.14);
+            ctx.globalAlpha = f2 * 0.95;
+            ctx.fillStyle = rk % 2 === 0 ? '#78350f' : '#b45309';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.4;
+            ctx.fillRect(rx - 7, ry - 7, 14, 14);
+            ctx.strokeRect(rx - 7, ry - 7, 14, 14);
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Seismic-crush impact with layered shock rings (Stun, Slow & -15 Gauge cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.28 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = f3 * (1 - rp * 0.35) * 0.94;
+            ctx.strokeStyle = r === 0 ? '#fef3c7' : r === 1 ? '#fbbf24' : '#c2410c';
+            ctx.lineWidth = (5.6 - r * 1.3) * f3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.45 + rp * (1.5 + r * 0.2)), baseR * (0.16 + rp * 0.45), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): World-shaking quake finisher burst + heavy shockwave rings, boulders & billowing dust
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.88 + p4 * 2.02);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * f4})`);
+          nGrad.addColorStop(0.3, `rgba(251, 191, 36, ${0.88 * f4})`);
+          nGrad.addColorStop(0.62, `rgba(194, 65, 12, ${0.68 * f4})`);
+          nGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 4; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.12));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#fef3c7' : r === 1 ? '#fbbf24' : r === 2 ? '#c2410c' : '#78350f';
+            ctx.lineWidth = (r === 0 ? 6.0 : 3.8) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.52 + rp * (2.35 + r * 0.26)), baseR * (0.2 + rp * 0.72), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.4 * dir;
+            const dist = baseR * (0.34 + p4 * (2.05 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              ctx.fillStyle = s % 4 === 0 ? '#78350f' : '#b45309';
+              ctx.strokeStyle = '#fde68a';
+              ctx.lineWidth = 1.2;
+              const sz = (6.2 + (s % 3) * 2.2) * f4;
+              ctx.fillRect(se.x + Math.cos(a) * dist - sz * 0.5, se.y + Math.sin(a) * dist * 0.76 - sz * 0.5, sz, sz);
+              ctx.strokeRect(se.x + Math.cos(a) * dist - sz * 0.5, se.y + Math.sin(a) * dist * 0.76 - sz * 0.5, sz, sz);
+            } else {
+              ctx.fillStyle = s % 3 === 0 ? '#fde68a' : 'rgba(180, 140, 100, 0.72)';
+              ctx.beginPath();
+              ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 20, (3.4 + (s % 3) * 1.4) * f4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'orangutan_great_tree_charge': {
+        // 🦧🌿 มหาพฤกษาทลายภพ (ฝั่งผู้ใช้): พลังพฤกษาโบราณสีเขียวมรกต-ทองอำพัน-เปลือกไม้พันรอบแขนพร้อมใบไม้และละอองแสงลอยขึ้น
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        ctx.save();
+
+        const auraR = baseR * (1.24 - progress * 0.22);
+        const aGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(254, 243, 199, ${0.86 * envelope})`);
+        aGrad.addColorStop(0.38, `rgba(16, 185, 129, ${0.72 * envelope})`);
+        aGrad.addColorStop(0.72, `rgba(146, 64, 14, ${0.48 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // รากไม้และเถาวัลย์เรืองแสงพันวนรอบตัว
+        for (let r = 0; r < 3; r++) {
+          const ang = progress * Math.PI * 3.6 * dir + r * 2.1;
+          ctx.globalAlpha = envelope * 0.92;
+          ctx.strokeStyle = r === 0 ? '#fbbf24' : r === 1 ? '#10b981' : '#92400e';
+          ctx.lineWidth = (4.0 - r * 0.6);
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.94 - r * 0.16), ang, ang + Math.PI * 0.9);
+          ctx.stroke();
+        }
+
+        // ใบไม้และละอองแสงลอยขึ้น
+        for (let lf = 0; lf < 10; lf++) {
+          const lp = (progress * 1.25 + lf * 0.12) % 1;
+          const lx = se.x + Math.cos(lf * 0.8 + progress * 3 * dir) * baseR * 0.84;
+          const ly = se.y + baseR * 0.52 - lp * baseR * 1.45;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(lp * 4 + lf);
+          ctx.globalAlpha = (1 - lp) * envelope * 0.94;
+          ctx.fillStyle = lf % 3 === 0 ? '#fde047' : '#34d399';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5.8, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'orangutan_world_great_tree': {
+        // 🦧🌿 มหาพฤกษาทลายภพ (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): รากพฤกษาโบราณกวาดฟาดเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): ทุบมหาพฤกษาหนักหน่วงพร้อมแฟลชและสะเก็ดใบไม้-เศษไม้
+        // Hit 3 (0.44-0.70): รากเถาวัลย์พันธนาการบีบรัดรอบเป้าหมาย (Stun, Slow & -15 Gauge cue)
+        // Hit 4 (0.70-1.00): ระเบิดมหาพฤกษาทลายภพพร้อมช็อกเวฟ เศษรากไม้ ใบไม้เรืองแสง และละอองธรรมชาติ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Ancient-root sweep
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const sx = se.x - dir * baseR * 1.3;
+          const ex = sx + (se.x + dir * baseR * 0.85 - sx) * Math.min(1, p1 * 1.3);
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 11 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, groundY);
+          ctx.quadraticCurveTo(se.x - dir * 12, se.y - baseR * 0.45, ex, se.y + 8);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 4.6 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.20 - 0.44): Heavy timber-smash impact + flash & leaf/wood sparks
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.95 + p2 * 0.45));
+          flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * f2})`);
+          flGrad.addColorStop(0.4, `rgba(251, 191, 36, ${0.8 * f2})`);
+          flGrad.addColorStop(0.75, `rgba(16, 185, 129, ${0.52 * f2})`);
+          flGrad.addColorStop(1, 'rgba(146, 64, 14, 0)');
+          ctx.fillStyle = flGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.95 + p2 * 0.45), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let sp = 0; sp < 8; sp++) {
+            const a = (Math.PI * 2 * sp) / 8 + p2 * 0.7;
+            const d = baseR * (0.28 + p2 * 1.0);
+            ctx.globalAlpha = f2 * 0.94;
+            ctx.fillStyle = sp % 2 === 0 ? '#34d399' : '#92400e';
+            ctx.fillRect(se.x + Math.cos(a) * d - 3.5, se.y + Math.sin(a) * d * 0.8 - 3.5, 7, 7);
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Root-snare crush with binding vine-root rings (Stun, Slow & -15 Gauge cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let i = 0; i < 4; i++) {
+            const yOff = (i - 1.5) * 18;
+            const rx = baseR * (0.96 - p3 * 0.34);
+            const ry = baseR * 0.22;
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = i % 2 === 0 ? '#92400e' : '#10b981';
+            ctx.lineWidth = (5.2 - i * 0.5) * f3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + yOff, Math.max(10, rx), ry, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Hit 4 (0.70 - 1.00): World-shattering great-tree burst + shockwave rings, root shards, glowing leaves & nature particles
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.88 + p4 * 1.98);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * f4})`);
+          nGrad.addColorStop(0.3, `rgba(251, 191, 36, ${0.86 * f4})`);
+          nGrad.addColorStop(0.62, `rgba(16, 185, 129, ${0.7 * f4})`);
+          nGrad.addColorStop(1, 'rgba(146, 64, 14, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#fde047' : r === 1 ? '#10b981' : '#92400e';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.45 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            const sx = se.x + Math.cos(a) * dist;
+            const sy = se.y + Math.sin(a) * dist * 0.78 - p4 * 18;
+            ctx.globalAlpha = f4 * 0.95;
+            if (s % 2 === 0) {
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(a + p4 * 3);
+              ctx.fillStyle = s % 4 === 0 ? '#34d399' : '#fbbf24';
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 6.4 * f4, 2.8 * f4, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            } else {
+              ctx.fillStyle = '#92400e';
+              const sz = 5.4 * f4;
+              ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+            }
+          }
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'cone_snail_harpoon_charge': {
+        // 🐚☠️ มหาฉมวกมรณะดับประสาท (ฝั่งผู้ใช้): พลังพิษม่วงเข้ม-ฟ้าสมุทร-เขียวมรกตพิษรวมเป็นฉมวกแหลมพร้อมหยดพิษและฟองอากาศ
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x < viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.64;
+        const hx = se.x + dir * baseR * 0.34;
+        ctx.save();
+
+        const auraR = baseR * (1.2 - progress * 0.45);
+        const aGrad = ctx.createRadialGradient(hx, se.y, 2, hx, se.y, auraR);
+        aGrad.addColorStop(0, `rgba(224, 242, 254, ${0.92 * envelope})`);
+        aGrad.addColorStop(0.36, `rgba(34, 197, 94, ${0.74 * envelope})`);
+        aGrad.addColorStop(0.68, `rgba(147, 51, 234, ${0.56 * envelope})`);
+        aGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath();
+        ctx.arc(hx, se.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // หัวฉมวกพิษแหลมคมเรืองแสงด้านหน้า
+        ctx.save();
+        ctx.translate(hx, se.y);
+        ctx.scale(dir, 1);
+        ctx.globalAlpha = envelope * 0.96;
+        ctx.fillStyle = '#4ade80';
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(baseR * 0.56, 0);
+        ctx.lineTo(baseR * 0.14, -baseR * 0.18);
+        ctx.lineTo(baseR * 0.24, 0);
+        ctx.lineTo(baseR * 0.14, baseR * 0.18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // หยดพิษและฟองอากาศลอยขึ้น
+        for (let b = 0; b < 10; b++) {
+          const bp = (progress * 1.3 + b * 0.12) % 1;
+          const bx = se.x + ((b - 4.5) * baseR * 0.24);
+          const by = se.y + baseR * 0.52 - bp * baseR * 1.4;
+          ctx.globalAlpha = (1 - bp) * envelope * 0.9;
+          ctx.fillStyle = b % 3 === 0 ? '#67e8f9' : b % 2 === 0 ? '#4ade80' : '#c084fc';
+          ctx.beginPath();
+          ctx.arc(bx, by, 2.8 + (b % 2) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'cone_snail_death_harpoon': {
+        // 🐚☠️ มหาฉมวกมรณะดับประสาท (4 Hits เป้าหมายเดี่ยว: 15% / 20% / 25% / 40%):
+        // Hit 1 (0.00-0.20): ฉมวกพิษพุ่งเสียบความเร็วสูงเข้าหาเป้าหมายเดี่ยว
+        // Hit 2 (0.20-0.44): ทะลวงสลายบัฟพร้อมแฟลชและเศษแสงบัฟแตกกระจาย (Dispel cue)
+        // Hit 3 (0.44-0.70): บ่วงพิษตรึงประสาทพันธนาการเป้าหมายพร้อมวงแหวนรากพิษเรืองแสง (Stun & Root cue)
+        // Hit 4 (0.70-1.00): ระเบิดมหาฉมวกมรณะดับประสาทพร้อมช็อกเวฟ คมพิษ และละอองพิษกระจาย
+        const viewW = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const dir = se.x > viewW * 0.5 ? 1 : -1;
+        const baseR = span * 0.62;
+        const groundY = se.y + baseR * 0.58;
+        ctx.save();
+
+        // Hit 1 (0.00 - 0.20): Fast venom-harpoon strike
+        if (progress < 0.26) {
+          const p1 = Math.min(1, progress / 0.20);
+          const f1 = progress < 0.20 ? 1 : Math.max(0, 1 - (progress - 0.20) / 0.06);
+          const sx = se.x - dir * baseR * 2.1;
+          const cx = sx + (se.x - sx) * Math.min(1, p1 * 1.25);
+
+          ctx.globalAlpha = f1 * 0.96;
+          ctx.strokeStyle = '#9333ea';
+          ctx.lineWidth = 11 * f1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, se.y);
+          ctx.lineTo(cx, se.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 5.6 * f1;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 2.4 * f1;
+          ctx.stroke();
+        }
+
+        // Hit 2 (0.20 - 0.44): Buff-shattering harpoon pierce + flash & shattering light shards (Dispel cue)
+        if (progress >= 0.18 && progress < 0.50) {
+          const p2 = Math.max(0, Math.min(1, (progress - 0.20) / 0.24));
+          const f2 = progress < 0.44 ? Math.min(1, (progress - 0.18) / 0.03) : Math.max(0, 1 - (progress - 0.44) / 0.06);
+
+          const flGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.95 + p2 * 0.4));
+          flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * f2})`);
+          flGrad.addColorStop(0.42, `rgba(34, 197, 94, ${0.8 * f2})`);
+          flGrad.addColorStop(0.76, `rgba(147, 51, 234, ${0.5 * f2})`);
+          flGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+          ctx.fillStyle = flGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.95 + p2 * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let sh = 0; sh < 8; sh++) {
+            const a = (Math.PI * 2 * sh) / 8 + p2 * 0.7;
+            const d = baseR * (0.3 + p2 * 1.1);
+            ctx.globalAlpha = f2 * 0.96;
+            ctx.fillStyle = sh % 2 === 0 ? '#e0f2fe' : '#4ade80';
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d - 5);
+            ctx.lineTo(se.x + Math.cos(a) * d + 5, se.y + Math.sin(a) * d);
+            ctx.lineTo(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d + 5);
+            ctx.lineTo(se.x + Math.cos(a) * d - 5, se.y + Math.sin(a) * d);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Hit 3 (0.44 - 0.70): Nerve-locking venom-root snare binding target with glowing root-rings (Stun & Root cue)
+        if (progress >= 0.42 && progress < 0.76) {
+          const p3 = Math.max(0, Math.min(1, (progress - 0.44) / 0.26));
+          const f3 = progress < 0.70 ? Math.min(1, (progress - 0.42) / 0.04) : Math.max(0, 1 - (progress - 0.70) / 0.06);
+
+          for (let i = 0; i < 3; i++) {
+            const yOff = (i - 1) * 22;
+            const rx = baseR * (0.96 - p3 * 0.28);
+            ctx.globalAlpha = f3 * 0.94;
+            ctx.strokeStyle = i === 1 ? '#22c55e' : '#9333ea';
+            ctx.lineWidth = 4.6 * f3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y + yOff, Math.max(10, rx), baseR * 0.22, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // วงแหวนตรึงร่าง (Root) เรืองแสงที่พื้น
+          ctx.globalAlpha = f3 * 0.95;
+          ctx.strokeStyle = '#67e8f9';
+          ctx.lineWidth = 3.8 * f3;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 0.96, baseR * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Hit 4 (0.70 - 1.00): Nerve-severing death harpoon burst + shockwave rings, venom arcs & toxic particles
+        if (progress >= 0.68) {
+          const p4 = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+          const f4 = Math.max(0, 1 - p4 * 0.9);
+
+          const novaR = baseR * (0.86 + p4 * 1.96);
+          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
+          nGrad.addColorStop(0, `rgba(224, 242, 254, ${0.98 * f4})`);
+          nGrad.addColorStop(0.3, `rgba(34, 197, 94, ${0.88 * f4})`);
+          nGrad.addColorStop(0.62, `rgba(147, 51, 234, ${0.72 * f4})`);
+          nGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rp = Math.max(0, Math.min(1, p4 * 1.38 - r * 0.14));
+            if (rp <= 0) continue;
+            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.8);
+            ctx.strokeStyle = r === 0 ? '#67e8f9' : r === 1 ? '#22c55e' : '#9333ea';
+            ctx.lineWidth = (r === 0 ? 5.8 : 3.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.5 + rp * (2.28 + r * 0.28)), baseR * (0.19 + rp * 0.7), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (let s = 0; s < 16; s++) {
+            const a = (Math.PI * 2 * s) / 16 + p4 * 0.5 * dir;
+            const dist = baseR * (0.34 + p4 * (2.0 + (s % 3) * 0.22));
+            ctx.globalAlpha = f4 * 0.95;
+            ctx.fillStyle = s % 4 === 0 ? '#e0f2fe' : s % 3 === 0 ? '#4ade80' : s % 2 === 0 ? '#a855f7' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * dist, se.y + Math.sin(a) * dist * 0.78 - p4 * 18, (3.0 + (s % 3) * 1.3) * f4, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
 

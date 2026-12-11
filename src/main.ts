@@ -5213,10 +5213,13 @@ async function animateTurnEvent(ev: TurnEvent) {
           });
         }
 
+        const hitWeights = vfxProfile.hitWeights;
         for (let hitIdx = 0; hitIdx < totalHits; hitIdx++) {
           const isFinal = hitIdx === totalHits - 1;
           const chunkDmg = isFinal
             ? remainingDmg
+            : hitWeights && hitWeights[hitIdx] !== undefined
+            ? Math.max(1, Math.round(ev.damage * hitWeights[hitIdx]))
             : isShadowTrinity
             ? Math.max(1, Math.round(ev.damage * (1.0 / 4.3)))
             : Math.max(1, Math.floor(ev.damage / totalHits));

@@ -1354,6 +1354,11 @@ export class TeamBattleSession {
       return livingEnemies.filter(f => f.pos.row === frontRow);
     }
 
+    if (targetScope === 'front_mid_enemies') {
+      const frontMid = livingEnemies.filter(f => f.pos.row === 'front' || f.pos.row === 'mid');
+      return frontMid.length > 0 ? frontMid : livingEnemies;
+    }
+
     // 0. Single Target: ตรวจสอบสถานะยั่วยุ (Taunt) ก่อนเสมอ
     const tauntEff = attacker.effects.find(e => e.type === 'taunt');
     if (tauntEff) {
@@ -4341,6 +4346,7 @@ export class TeamBattleSession {
       const randomHitCount = isRandomMultiTarget ? Math.max(1, Number(sigEffectMeta?.count) || 3) : 0;
       const scope =
         effectTarget === 'all_enemies' ? 'all_enemies' :
+        effectTarget === 'front_mid_enemies' ? 'front_mid_enemies' :
         effectTarget === 'front_enemies' ? 'front_enemies' : 'single_enemy';
 
       const targets = isRandomMultiTarget
@@ -4887,8 +4893,11 @@ export class TeamBattleSession {
           applyEffectToTarget(def, { type: 'debuff_atk', value: 0.20, duration: 2 });
           appliedEffects.push('กรามเหล็กขย้ำกระดูกทลายทัพ: สตัน 1 เทิร์น & ลด ATK 20%');
         } else if (att.id === 'sperm_whale') {
-          applyEffectToTarget(att, { type: 'shield', value: 0.15, duration: 2 });
-          appliedEffects.push('มหาคลื่นกระแทกอเวจีใต้สมุทร: สตัน 1 เทิร์น & เกราะ 15% Max HP');
+          const allySquad = this.getLivingSquad(att.side);
+          for (const ally of this.getLivingFighters(allySquad)) {
+            applyEffectToTarget(ally, { type: 'shield', value: 0.15, duration: 2 });
+          }
+          appliedEffects.push('มหาคลื่นกระแทกอเวจีใต้สมุทร: สตัน 1 เทิร์น & เกราะทีม 15% Max HP');
         } else if (att.id === 'tasmanian_devil') {
           applyEffectToTarget(def, { type: 'debuff_def', value: 0.20, duration: 2 });
           appliedEffects.push('เขี้ยวปีศาจขย้ำแหลก: ลด DEF 20%');
@@ -4923,10 +4932,10 @@ export class TeamBattleSession {
           appliedEffects.push('ปราการโหนกสุริยะแห่งทะเลทราย: บัฟ DEF +20% (2 เทิร์น) ให้ทีม');
         } else if (att.id === 'white_bison') {
           for (const ally of friendlyLiving) {
-            applyEffectToTarget(ally, { type: 'shield', value: 0.20, duration: 2 });
+            applyEffectToTarget(ally, { type: 'shield', value: 0.22, duration: 2 });
             applyEffectToTarget(ally, { type: 'cleanse', count: 1 });
           }
-          appliedEffects.push('เกราะแสงศักดิ์สิทธิ์ไบซันเทวะ: เกราะทีม 20% Max HP & ล้าง 1 ดีบัฟ');
+          appliedEffects.push('เกราะแสงศักดิ์สิทธิ์ไบซันเทวะ: เกราะทีม 22% Max HP & ล้าง 1 ดีบัฟ');
         } else if (att.id === 'sand_cat') {
           applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 2 });
           appliedEffects.push('กรงเล็บสุริยันฉีกผืนทราย: เลือดไหล 2 เทิร์น');
