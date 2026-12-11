@@ -4798,7 +4798,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   // === 🌿 Plant (6) ===
   plant_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'vine_drain', projectileCount: 1, renderProjectileStyle: 'vine_drain', renderBeamKind: 'siphon_tether', specialImpact: 'blood_vine_triple_drain', colorOverride: { primary: '#10b981', secondary: '#e11d48', glow: '#fb7185' } },
   plant_s2: { archetype: 'heavy_impact', specialImpact: 'sprout_dew_bloom', colorOverride: { primary: '#43a047', secondary: '#b9f6ca', glow: '#fff59d' } },
-  plant_m1: { archetype: 'beam_wave', beamKind: 'vine_snare', renderBeamKind: 'vine_snare' },
+  plant_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'vine_snare', renderBeamKind: 'vine_snare', specialImpact: 'thorn_bind_triple_prison', colorOverride: { primary: '#10b981', secondary: '#a3e635', glow: '#fef08a' } },
   plant_m2: { archetype: 'projectile', projectileStyle: 'leaf_petal', projectileCount: 2, renderProjectileStyle: 'leaf_petal' },
   plant_l: { archetype: 'beam_wave', beamKind: 'vine_snare', renderBeamKind: 'vine_snare' },
   plant_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'pollen_bloom', colorOverride: { primary: '#558b2f', secondary: '#aed581', glow: '#fff59d' } },
@@ -4806,7 +4806,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   // === ☠️ Poison (6) ===
   poison_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'poison_needle', projectileCount: 1, renderProjectileStyle: 'poison_needle', specialImpact: 'poison_needle_triple_sting', colorOverride: { primary: '#9333ea', secondary: '#a3e635', glow: '#f0fdf4' } },
   poison_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'acid_corrode_splash', colorOverride: { primary: '#8e24aa', secondary: '#69f0ae', glow: '#e1bee7' } },
-  poison_m1: { archetype: 'beam_wave', beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud' },
+  poison_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud', specialImpact: 'weakening_mist_triple_corrode', colorOverride: { primary: '#7e22ce', secondary: '#a3e635', glow: '#ecfdf5' } },
   poison_m2: { archetype: 'multi_strike', hitCount: 2, specialImpact: 'fang_bite', colorOverride: { primary: '#8e24aa', secondary: '#69f0ae', glow: '#f3e5f5' } },
   poison_l: { archetype: 'beam_wave', beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud' },
   poison_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'toxic_cloud' },
@@ -4814,7 +4814,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   // === 🌑 Dark (6) ===
   dark_s: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'shadow_eclipse_claw', colorOverride: { primary: '#5b21b6', secondary: '#e879f9', glow: '#ffffff' } },
   dark_s2: { archetype: 'melee_rush', specialImpact: 'shadow_mana_vortex', colorOverride: { primary: '#311b92', secondary: '#ce93d8', glow: '#40c4ff' } },
-  dark_m1: { archetype: 'beam_wave', beamKind: 'toxic_cloud', colorOverride: { primary: '#311b92', secondary: '#7e57c2', glow: '#e1bee7' } },
+  dark_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'toxic_cloud', specialImpact: 'dark_blind_veil_triple_shroud', colorOverride: { primary: '#5b21b6', secondary: '#e879f9', glow: '#e1bee7' } },
   dark_m2: { archetype: 'multi_strike', hitCount: 2, renderBeamKind: 'siphon_tether' },
   dark_l: { archetype: 'beam_wave', beamKind: 'void_hole', renderBeamKind: 'void_hole' },
   dark_aoe: { archetype: 'beam_wave', beamKind: 'void_hole', renderBeamKind: 'void_hole' },
@@ -4822,7 +4822,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   // === ✨ Light (6) ===
   light_s: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'beam', specialImpact: 'solar_halo_burst', colorOverride: { primary: '#f59e0b', secondary: '#38bdf8', glow: '#ffffff' } },
   light_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'sacred_star_purify', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
-  light_m1: { archetype: 'beam_wave', beamKind: 'holy_judgement', renderBeamKind: 'holy_judgement' },
+  light_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'holy_judgement', renderBeamKind: 'holy_judgement', specialImpact: 'judgment_light_triple_seal', colorOverride: { primary: '#f59e0b', secondary: '#38bdf8', glow: '#ffffff' } },
   light_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
   light_l: { archetype: 'beam_wave', beamKind: 'beam', renderBeamKind: 'holy_judgement' },
   light_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'holy_judgement', specialImpact: 'solar_halo_burst', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
@@ -4830,7 +4830,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   // === 🔮 Psychic (6 — แยกคลื่นพลังจิตไม่ซ้ำกัน) ===
   psychic_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'spirit_pulse', projectileCount: 1, renderProjectileStyle: 'spirit_pulse', specialImpact: 'mind_wave_triple_pulse', colorOverride: { primary: '#d946ef', secondary: '#22d3ee', glow: '#f8fafc' } },
   psychic_s2: { archetype: 'beam_wave', beamKind: 'psychic_shockwave', specialImpact: 'mind_eye_ward', colorOverride: { primary: '#d500f9', secondary: '#ea80fc', glow: '#ffffff' } },
-  psychic_m1: { archetype: 'beam_wave', beamKind: 'helix_beam', renderBeamKind: 'helix_beam' },
+  psychic_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'helix_beam', renderBeamKind: 'helix_beam', specialImpact: 'death_gaze_beam_triple_shatter', colorOverride: { primary: '#c026d3', secondary: '#e11d48', glow: '#ffffff' } },
   psychic_m2: { archetype: 'beam_wave', beamKind: 'psychic_shockwave', renderBeamKind: 'psychic_shockwave' },
   psychic_l: { archetype: 'beam_wave', beamKind: 'helix_beam', renderBeamKind: 'helix_beam', specialImpact: 'palm_shockwave', colorOverride: { primary: '#d500f9', secondary: '#ea80fc', glow: '#ffffff' } },
   psychic_aoe: { archetype: 'beam_wave', beamKind: 'psychic_maelstrom', renderBeamKind: 'psychic_maelstrom' },
@@ -4838,7 +4838,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   // === ⚙️ Metal (6) ===
   metal_s: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'steel_blade_triple_slash', colorOverride: { primary: '#94a3b8', secondary: '#fbbf24', glow: '#f8fafc' } },
   metal_s2: { archetype: 'projectile', projectileStyle: 'steel_spear', projectileCount: 1, renderProjectileStyle: 'steel_spear', specialImpact: 'rivet_pierce_bolt', colorOverride: { primary: '#546e7a', secondary: '#e2e8f0', glow: '#fbbf24' } },
-  metal_m1: { archetype: 'heavy_impact', beamKind: 'anvil_crush', renderBeamKind: 'anvil_crush', colorOverride: { primary: '#546e7a', secondary: '#e2e8f0', glow: '#fbbf24' } },
+  metal_m1: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'anvil_crush', renderBeamKind: 'anvil_crush', specialImpact: 'armor_hammer_triple_shatter', colorOverride: { primary: '#94a3b8', secondary: '#fbbf24', glow: '#f8fafc' } },
   metal_m2: { archetype: 'heavy_impact', specialImpact: 'shield_bash', colorOverride: { primary: '#78909c', secondary: '#e2e8f0', glow: '#fbbf24' } },
   metal_l: { archetype: 'projectile', projectileStyle: 'steel_spear', projectileCount: 2, renderProjectileStyle: 'steel_spear', renderBeamKind: 'anvil_crush', colorOverride: { primary: '#455a64', secondary: '#f1f5f9', glow: '#fbbf24' } },
   metal_aoe: { archetype: 'projectile', projectileStyle: 'saw_gear', projectileCount: 3, renderProjectileStyle: 'saw_gear', renderBeamKind: 'blade_tempest', colorOverride: { primary: '#607d8b', secondary: '#e2e8f0', glow: '#fbbf24' } },

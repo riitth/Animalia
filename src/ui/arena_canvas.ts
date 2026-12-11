@@ -506,7 +506,13 @@ export type SpecialImpactStyle =
   | 'gale_claw_triple_rend'
   | 'earth_swallow_triple_crush'
   | 'lightning_chain_triple_bind'
-  | 'ice_lance_triple_thrust';
+  | 'ice_lance_triple_thrust'
+  | 'thorn_bind_triple_prison'
+  | 'weakening_mist_triple_corrode'
+  | 'dark_blind_veil_triple_shroud'
+  | 'judgment_light_triple_seal'
+  | 'death_gaze_beam_triple_shatter'
+  | 'armor_hammer_triple_shatter';
 
 export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'fang_bite',
@@ -784,6 +790,12 @@ export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'earth_swallow_triple_crush',
   'lightning_chain_triple_bind',
   'ice_lance_triple_thrust',
+  'thorn_bind_triple_prison',
+  'weakening_mist_triple_corrode',
+  'dark_blind_veil_triple_shroud',
+  'judgment_light_triple_seal',
+  'death_gaze_beam_triple_shatter',
+  'armor_hammer_triple_shatter',
 ] as const;
 
 export interface SpecialEffectData {
@@ -30730,6 +30742,1163 @@ export class ArenaCanvasController {
             ctx.lineWidth = 1.1;
             ctx.beginPath();
             ctx.arc(sx, sy, 2.0 + (i % 3) * 1.0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'thorn_bind_triple_prison': {
+        // 🌿 หนามพันธนาการ (plant_m1): 3-Hit Single-Target Thorn Bind (25% + 30% + 45%)
+        // Crisp 2D cel-shaded VFX with clean dark outlines, nature-emerald, forest-green, lime-green, bark-brown
+        const baseR = Math.max(28, span * 0.58);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+        const outlineCol = '#14291a';
+        const emerald = se.color || '#10b981';
+        const forestGreen = '#15803d';
+        const limeGreen = se.secondaryColor || '#a3e635';
+        const barkBrown = '#78350f';
+        const pollenGold = se.coreColor || '#fef08a';
+
+        const drawThornSpike = (cx: number, cy: number, len: number, ang: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang);
+          ctx.fillStyle = col;
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(len, 0);
+          ctx.lineTo(-len * 0.45, -len * 0.38);
+          ctx.lineTo(-len * 0.25, 0);
+          ctx.lineTo(-len * 0.45, len * 0.38);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Nature-emerald aura halo
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.32;
+        const plantGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.1, se.x, se.y, baseR * (1.24 + progress * 0.46));
+        plantGrad.addColorStop(0, limeGreen);
+        plantGrad.addColorStop(0.45, emerald);
+        plantGrad.addColorStop(0.8, 'rgba(21,128,61,0.28)');
+        plantGrad.addColorStop(1, 'rgba(20,41,26,0)');
+        ctx.fillStyle = plantGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * (1.24 + progress * 0.46), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // === HIT 1 (0.00 - 0.34, 25%): Thorny vines burst upward from ground and coil tightly around target ===
+        if (progress < 0.46) {
+          const p1 = Math.min(1, progress / 0.34);
+          const fade1 = progress < 0.32 ? 1 : Math.max(0, 1 - (progress - 0.32) / 0.14);
+          const riseH = baseR * 1.45 * p1;
+
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+          for (let v = 0; v < 3; v++) {
+            const phase = v * ((Math.PI * 2) / 3);
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 8.4;
+            ctx.beginPath();
+            for (let s = 0; s <= 14; s++) {
+              const t = s / 14;
+              const ang = phase + t * Math.PI * 2.2;
+              const vx = se.x + Math.cos(ang) * baseR * (0.68 - t * 0.12);
+              const vy = footY - t * riseH;
+              if (s === 0) ctx.moveTo(vx, vy);
+              else ctx.lineTo(vx, vy);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = v === 0 ? emerald : v === 1 ? forestGreen : barkBrown;
+            ctx.lineWidth = 4.6;
+            ctx.stroke();
+
+            // Sharp lime-green thorns along rising vine
+            for (let k = 1; k <= 3; k++) {
+              const t = k / 3.5;
+              const ang = phase + t * Math.PI * 2.2;
+              const vx = se.x + Math.cos(ang) * baseR * 0.62;
+              const vy = footY - t * riseH;
+              drawThornSpike(vx, vy, 7.5, ang, limeGreen);
+            }
+          }
+          ctx.restore();
+        }
+
+        // === HIT 2 (0.28 - 0.68, 30%): Constraining-thorn pierce strike + emerald flash + flying thorns & leaves ===
+        if (progress >= 0.28 && progress < 0.72) {
+          const p2 = Math.min(1, (progress - 0.28) / 0.34);
+          const fade2 = progress < 0.58 ? 1 : Math.max(0, 1 - (progress - 0.58) / 0.14);
+          const cageR = baseR * (0.74 - Math.sin(p2 * Math.PI) * 0.2);
+
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.96;
+
+          // Brief glowing emerald-lime 6-point impact flash
+          if (p2 < 0.52) {
+            const fp = 1 - p2 / 0.52;
+            ctx.fillStyle = limeGreen;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            for (let i = 0; i < 12; i++) {
+              const ang = (i / 12) * Math.PI * 2 + 0.18;
+              const rad = i % 2 === 0 ? baseR * (0.96 + fp * 0.42) : baseR * 0.26;
+              const px = se.x + Math.cos(ang) * rad;
+              const py = se.y + Math.sin(ang) * rad;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Constraining thorny vine bands
+          for (const tilt of [-0.35, 0.35]) {
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 7.4;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y, cageR, cageR * 0.48, tilt, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = tilt < 0 ? emerald : barkBrown;
+            ctx.lineWidth = 4.0;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y, cageR, cageR * 0.48, tilt, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Flying thorns & leaves
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2 + 0.2 + p2 * 0.75;
+            const dist = baseR * (0.38 + p2 * (0.9 + (i % 3) * 0.26));
+            const tx = se.x + Math.cos(ang) * dist;
+            const ty = se.y + Math.sin(ang) * dist - p2 * 10;
+            drawThornSpike(tx, ty, 6.5 + (i % 2) * 2.5, ang, i % 3 === 0 ? limeGreen : i % 2 === 0 ? emerald : barkBrown);
+          }
+          ctx.restore();
+        }
+
+        // === HIT 3 (0.56 - 1.00, 45%): Focused thorn-prison burst finisher + shockwave rings + shattering thorns + leaves & pollen ===
+        if (progress >= 0.56) {
+          const p3 = Math.min(1, (progress - 0.56) / 0.44);
+          const fade3 = Math.max(0, 1 - Math.pow(p3, 1.55));
+          const burstR = baseR * (0.48 + p3 * 1.32);
+
+          ctx.save();
+
+          // Plant shockwave rings (2 crisp cel-shaded rings)
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.15 - r * 0.16));
+            const rr = baseR * (0.46 + rp * (1.38 + r * 0.28));
+            ctx.globalAlpha = fade3 * (0.92 - r * 0.22);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = (r === 0 ? 7.2 : 4.8) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = r === 0 ? limeGreen : emerald;
+            ctx.lineWidth = (r === 0 ? 3.8 : 2.5) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Shattering thorn spikes flying outward
+          ctx.globalAlpha = fade3 * 0.96;
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2 + 0.15;
+            const dist = burstR * (0.7 + (i % 3) * 0.24);
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist + p3 * p3 * 14 - p3 * 10;
+            drawThornSpike(sx, sy, 8.5 + (i % 2) * 2.5, ang + p3 * 1.6, i % 3 === 0 ? barkBrown : i % 2 === 0 ? emerald : limeGreen);
+          }
+
+          // Glowing pollen motes
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2 + p3 * 0.6;
+            const dist = burstR * (0.82 + (i % 3) * 0.24);
+            const px = se.x + Math.cos(ang) * dist;
+            const py = se.y + Math.sin(ang) * dist - p3 * 16;
+            ctx.fillStyle = i % 3 === 0 ? pollenGold : i % 2 === 0 ? limeGreen : emerald;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.2 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'weakening_mist_triple_corrode': {
+        // ☠️ หมอกพิษอ่อนแรง (poison_m1): 3-Hit Single-Target Weakening Poison Mist (25% + 30% + 45%)
+        // Crisp 2D cel-shaded VFX with clean dark outlines, toxic-emerald, muted venom-violet, acid-lime, hazy mist-white
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(30, span * 0.58);
+        const outlineCol = '#2e1065';
+        const venomViolet = se.color || '#7e22ce';
+        const acidLime = se.secondaryColor || '#a3e635';
+        const toxicEmerald = '#10b981';
+        const mistWhite = se.coreColor || '#ecfdf5';
+
+        // Dense toxic haze glow
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.36;
+        const mistGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.12, se.x, se.y, baseR * (1.3 + progress * 0.48));
+        mistGrad.addColorStop(0, acidLime);
+        mistGrad.addColorStop(0.45, toxicEmerald);
+        mistGrad.addColorStop(0.8, 'rgba(126,34,206,0.34)');
+        mistGrad.addColorStop(1, 'rgba(46,16,101,0)');
+        ctx.fillStyle = mistGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * (1.3 + progress * 0.48), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // === HIT 1 (0.00 - 0.34, 25%): Swirling poison mist cloud drifts in and envelops target ===
+        if (progress < 0.46) {
+          const p1 = Math.min(1, progress / 0.34);
+          const fade1 = progress < 0.32 ? 1 : Math.max(0, 1 - (progress - 0.32) / 0.14);
+          const cx = se.x - dir * baseR * 0.7 * (1 - p1);
+
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.88;
+          for (let c = 0; c < 6; c++) {
+            const ang = (c / 6) * Math.PI * 2 + p1 * 2.2;
+            const px = cx + Math.cos(ang) * baseR * 0.42;
+            const py = se.y + Math.sin(ang) * baseR * 0.34;
+            const pr = baseR * (0.28 + (c % 2) * 0.1);
+            ctx.fillStyle = c % 2 === 0 ? venomViolet : toxicEmerald;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.arc(px, py, pr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // === HIT 2 (0.28 - 0.68, 30%): Weakening-fume corrosion strike + muted-green flash + flying poison bubbles ===
+        if (progress >= 0.28 && progress < 0.72) {
+          const p2 = Math.min(1, (progress - 0.28) / 0.34);
+          const fade2 = progress < 0.58 ? 1 : Math.max(0, 1 - (progress - 0.58) / 0.14);
+          const fumeR = baseR * (0.68 + p2 * 0.34);
+
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.96;
+
+          // Brief muted acid-lime 6-point flash
+          if (p2 < 0.52) {
+            const fp = 1 - p2 / 0.52;
+            ctx.fillStyle = acidLime;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            for (let i = 0; i < 12; i++) {
+              const ang = (i / 12) * Math.PI * 2 + 0.18;
+              const rad = i % 2 === 0 ? baseR * (0.94 + fp * 0.4) : baseR * 0.26;
+              const px = se.x + Math.cos(ang) * rad;
+              const py = se.y + Math.sin(ang) * rad;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Swirling corrosive fume bands
+          for (let i = 0; i < 3; i++) {
+            const a0 = i * ((Math.PI * 2) / 3) - p2 * 3.8;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 7.6;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, fumeR * (0.6 + i * 0.14), a0, a0 + Math.PI * 0.76);
+            ctx.stroke();
+
+            ctx.strokeStyle = i === 0 ? toxicEmerald : i === 1 ? venomViolet : acidLime;
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, fumeR * (0.6 + i * 0.14), a0, a0 + Math.PI * 0.76);
+            ctx.stroke();
+          }
+
+          // Flying poison bubbles
+          for (let i = 0; i < 8; i++) {
+            const ang = (i / 8) * Math.PI * 2 + 0.2 + p2 * 0.7;
+            const dist = baseR * (0.4 + p2 * (0.85 + (i % 3) * 0.25));
+            const bx = se.x + Math.cos(ang) * dist;
+            const by = se.y + Math.sin(ang) * dist - p2 * 14;
+            const br = 4.2 + (i % 3) * 1.8;
+            ctx.fillStyle = i % 2 === 0 ? acidLime : venomViolet;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = mistWhite;
+            ctx.beginPath();
+            ctx.arc(bx - br * 0.28, by - br * 0.28, br * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // === HIT 3 (0.56 - 1.00, 45%): Focused weakening-mist burst finisher + shockwave rings + popping bubbles + haze ===
+        if (progress >= 0.56) {
+          const p3 = Math.min(1, (progress - 0.56) / 0.44);
+          const fade3 = Math.max(0, 1 - Math.pow(p3, 1.55));
+          const burstR = baseR * (0.48 + p3 * 1.32);
+
+          ctx.save();
+
+          // Scattering toxic haze clouds
+          for (let i = 0; i < 7; i++) {
+            const ang = (i / 7) * Math.PI * 2 + 0.35;
+            const dist = burstR * (0.7 + (i % 2) * 0.22);
+            const mx = se.x + Math.cos(ang) * dist;
+            const my = se.y + Math.sin(ang) * dist - p3 * 18;
+            const mr = baseR * (0.18 + p3 * 0.2);
+            ctx.globalAlpha = fade3 * 0.5;
+            ctx.fillStyle = i % 3 === 0 ? mistWhite : i % 2 === 0 ? venomViolet : toxicEmerald;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(mx, my, mr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Toxic mist shockwave rings (2 crisp cel-shaded rings)
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.15 - r * 0.16));
+            const rr = baseR * (0.46 + rp * (1.38 + r * 0.28));
+            ctx.globalAlpha = fade3 * (0.92 - r * 0.22);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = (r === 0 ? 7.2 : 4.8) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = r === 0 ? acidLime : toxicEmerald;
+            ctx.lineWidth = (r === 0 ? 3.8 : 2.5) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Popping poison bubbles
+          ctx.globalAlpha = fade3 * 0.96;
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2 + 0.25 + p3 * 0.4;
+            const dist = burstR * (0.68 + (i % 3) * 0.24);
+            const bx = se.x + Math.cos(ang) * dist;
+            const by = se.y + Math.sin(ang) * dist - p3 * 20;
+            const br = 4.2 + (i % 3) * 2.0;
+            ctx.fillStyle = i % 3 === 0 ? acidLime : i % 2 === 0 ? venomViolet : toxicEmerald;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = mistWhite;
+            ctx.beginPath();
+            ctx.arc(bx - br * 0.28, by - br * 0.28, br * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'dark_blind_veil_triple_shroud': {
+        // 🌑 ม่านมืดบอด (dark_m1): 3-Hit Single-Target Dark Blind Veil (25% + 30% + 45%)
+        // Crisp 2D cel-shaded VFX with clean dark outlines, shadow-violet, obsidian-black, magenta-violet, shadow-haze
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(30, span * 0.58);
+        const obsidian = '#0f0720';
+        const shadowViolet = se.color || '#5b21b6';
+        const magentaViolet = se.secondaryColor || '#e879f9';
+        const shadowHaze = '#312e81';
+
+        // Dark shrouding aura
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.38;
+        const veilGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.1, se.x, se.y, baseR * (1.28 + progress * 0.48));
+        veilGrad.addColorStop(0, magentaViolet);
+        veilGrad.addColorStop(0.45, shadowViolet);
+        veilGrad.addColorStop(0.8, 'rgba(15,7,32,0.48)');
+        veilGrad.addColorStop(1, 'rgba(15,7,32,0)');
+        ctx.fillStyle = veilGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * (1.28 + progress * 0.48), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // === HIT 1 (0.00 - 0.34, 25%): Swirling shadow veil ribbons envelop target ===
+        if (progress < 0.46) {
+          const p1 = Math.min(1, progress / 0.34);
+          const fade1 = progress < 0.32 ? 1 : Math.max(0, 1 - (progress - 0.32) / 0.14);
+
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.94;
+          for (let v = 0; v < 3; v++) {
+            const a0 = v * ((Math.PI * 2) / 3) + p1 * 3.2 * dir;
+            const vr = baseR * (0.82 - p1 * 0.18 + v * 0.08);
+            ctx.strokeStyle = obsidian;
+            ctx.lineWidth = 9.0;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, vr, a0, a0 + Math.PI * 0.95);
+            ctx.stroke();
+
+            ctx.strokeStyle = v === 0 ? shadowViolet : v === 1 ? shadowHaze : magentaViolet;
+            ctx.lineWidth = 4.6;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, vr, a0, a0 + Math.PI * 0.95);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // === HIT 2 (0.28 - 0.68, 30%): Shadow-blind strike + brief dark-violet flash + blinding eclipse + flying wisps ===
+        if (progress >= 0.28 && progress < 0.72) {
+          const p2 = Math.min(1, (progress - 0.28) / 0.34);
+          const fade2 = progress < 0.58 ? 1 : Math.max(0, 1 - (progress - 0.58) / 0.14);
+
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.96;
+
+          // Brief dark-violet & magenta 6-point glare flash
+          if (p2 < 0.52) {
+            const fp = 1 - p2 / 0.52;
+            ctx.fillStyle = magentaViolet;
+            ctx.strokeStyle = obsidian;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            for (let i = 0; i < 12; i++) {
+              const ang = (i / 12) * Math.PI * 2 + 0.18;
+              const rad = i % 2 === 0 ? baseR * (0.96 + fp * 0.42) : baseR * 0.26;
+              const px = se.x + Math.cos(ang) * rad;
+              const py = se.y + Math.sin(ang) * rad;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Blinding eclipse eye veil slash
+          ctx.fillStyle = obsidian;
+          ctx.strokeStyle = magentaViolet;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y, baseR * 0.68, baseR * (0.34 * (1 - p2 * 0.5)), 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Flying shadow wisps
+          for (let i = 0; i < 9; i++) {
+            const ang = (i / 9) * Math.PI * 2 + 0.25 + p2 * 0.85;
+            const dist = baseR * (0.38 + p2 * (0.9 + (i % 3) * 0.26));
+            const wx = se.x + Math.cos(ang) * dist;
+            const wy = se.y + Math.sin(ang) * dist - p2 * 10;
+            ctx.fillStyle = i % 3 === 0 ? magentaViolet : i % 2 === 0 ? shadowViolet : obsidian;
+            ctx.strokeStyle = obsidian;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(wx, wy, 3.4 + (i % 3) * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // === HIT 3 (0.56 - 1.00, 45%): Focused dark-blind burst finisher + dark shockwave rings + veil haze + motes ===
+        if (progress >= 0.56) {
+          const p3 = Math.min(1, (progress - 0.56) / 0.44);
+          const fade3 = Math.max(0, 1 - Math.pow(p3, 1.55));
+          const burstR = baseR * (0.48 + p3 * 1.32);
+
+          ctx.save();
+
+          // Swirling shadow-veil haze puffs
+          for (let i = 0; i < 7; i++) {
+            const ang = (i / 7) * Math.PI * 2 + 0.35 + p3 * 0.5;
+            const dist = burstR * (0.7 + (i % 2) * 0.22);
+            const hx = se.x + Math.cos(ang) * dist;
+            const hy = se.y + Math.sin(ang) * dist - p3 * 14;
+            const hr = baseR * (0.18 + p3 * 0.2);
+            ctx.globalAlpha = fade3 * 0.56;
+            ctx.fillStyle = i % 2 === 0 ? obsidian : shadowHaze;
+            ctx.strokeStyle = shadowViolet;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Dark shockwave rings (2 crisp cel-shaded rings)
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.15 - r * 0.16));
+            const rr = baseR * (0.46 + rp * (1.38 + r * 0.28));
+            ctx.globalAlpha = fade3 * (0.92 - r * 0.22);
+            ctx.strokeStyle = obsidian;
+            ctx.lineWidth = (r === 0 ? 7.6 : 5.0) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = r === 0 ? magentaViolet : shadowViolet;
+            ctx.lineWidth = (r === 0 ? 4.0 : 2.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Scattering dark motes
+          ctx.globalAlpha = fade3 * 0.96;
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2 + p3 * 0.7;
+            const dist = burstR * (0.82 + (i % 3) * 0.25);
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist - p3 * 12;
+            ctx.fillStyle = i % 3 === 0 ? magentaViolet : i % 2 === 0 ? shadowViolet : obsidian;
+            ctx.strokeStyle = obsidian;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.2 + (i % 3) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'judgment_light_triple_seal': {
+        // ✨ แสงพิพากษา (light_m1): 3-Hit Single-Target Judgment Light (25% + 30% + 45%)
+        // Crisp 2D cel-shaded VFX with clean dark outlines, royal-gold, radiant-white, sun-gold, celestial sky-cyan
+        const baseR = Math.max(30, span * 0.58);
+        const outlineCol = '#451a03';
+        const royalGold = se.color || '#f59e0b';
+        const sunGold = '#fde047';
+        const celestialCyan = se.secondaryColor || '#38bdf8';
+        const radiantWhite = se.coreColor || '#ffffff';
+
+        // Sacred judgment halo
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.36;
+        const jGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.1, se.x, se.y, baseR * (1.28 + progress * 0.5));
+        jGrad.addColorStop(0, radiantWhite);
+        jGrad.addColorStop(0.45, sunGold);
+        jGrad.addColorStop(0.8, 'rgba(56,189,248,0.28)');
+        jGrad.addColorStop(1, 'rgba(245,158,11,0)');
+        ctx.fillStyle = jGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * (1.28 + progress * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // === HIT 1 (0.00 - 0.34, 25%): Sacred judgment seal overhead + descending vertical judgment beam ===
+        if (progress < 0.46) {
+          const p1 = Math.min(1, progress / 0.34);
+          const fade1 = progress < 0.32 ? 1 : Math.max(0, 1 - (progress - 0.32) / 0.14);
+          const sealY = se.y - baseR * 1.35;
+          const beamBotY = sealY + (se.y + baseR * 0.55 - sealY) * p1;
+
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+
+          // Overhead golden judgment halo seal
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, sealY, baseR * 0.78, baseR * 0.24, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = sunGold;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, sealY, baseR * 0.78, baseR * 0.24, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Descending cel-shaded judgment light pillar
+          const bw = baseR * 0.34;
+          ctx.fillStyle = royalGold;
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.rect(se.x - bw, sealY, bw * 2, beamBotY - sealY);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = radiantWhite;
+          ctx.fillRect(se.x - bw * 0.5, sealY, bw, beamBotY - sealY);
+          ctx.restore();
+        }
+
+        // === HIT 2 (0.28 - 0.68, 30%): Sacred-judgment impact + bright gold flash + rotating seal + starlight sparks ===
+        if (progress >= 0.28 && progress < 0.72) {
+          const p2 = Math.min(1, (progress - 0.28) / 0.34);
+          const fade2 = progress < 0.58 ? 1 : Math.max(0, 1 - (progress - 0.58) / 0.14);
+          const sealR = baseR * (0.72 + p2 * 0.28);
+
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Brief bright gold 8-point flash
+          if (p2 < 0.54) {
+            const fp = 1 - p2 / 0.54;
+            ctx.fillStyle = sunGold;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            for (let i = 0; i < 16; i++) {
+              const ang = (i / 16) * Math.PI * 2;
+              const rad = i % 2 === 0 ? baseR * (1.02 + fp * 0.44) : baseR * 0.26;
+              const px = se.x + Math.cos(ang) * rad;
+              const py = se.y + Math.sin(ang) * rad;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Rotating geometric sacred diamond seal
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          ctx.rotate(p2 * 2.2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.0;
+          ctx.strokeRect(-sealR * 0.65, -sealR * 0.65, sealR * 1.3, sealR * 1.3);
+          ctx.strokeStyle = celestialCyan;
+          ctx.lineWidth = 3.0;
+          ctx.strokeRect(-sealR * 0.65, -sealR * 0.65, sealR * 1.3, sealR * 1.3);
+          ctx.restore();
+
+          // Flying 4-point starlight sparks
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2 + 0.15 + p2 * 0.7;
+            const dist = baseR * (0.4 + p2 * (0.9 + (i % 3) * 0.26));
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist;
+            ctx.fillStyle = i % 3 === 0 ? radiantWhite : i % 2 === 0 ? sunGold : celestialCyan;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            for (let k = 0; k < 8; k++) {
+              const ka = (k / 8) * Math.PI * 2;
+              const kr = k % 2 === 0 ? 6.4 : 2.2;
+              const kx = sx + Math.cos(ka) * kr;
+              const ky = sy + Math.sin(ka) * kr;
+              if (k === 0) ctx.moveTo(kx, ky);
+              else ctx.lineTo(kx, ky);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // === HIT 3 (0.56 - 1.00, 45%): Focused judgment-light burst finisher + sacred rings + 8 radiating rays + golden motes ===
+        if (progress >= 0.56) {
+          const p3 = Math.min(1, (progress - 0.56) / 0.44);
+          const fade3 = Math.max(0, 1 - Math.pow(p3, 1.55));
+          const burstR = baseR * (0.5 + p3 * 1.34);
+
+          ctx.save();
+
+          // 8 bold cel-shaded radiating judgment rays
+          ctx.globalAlpha = fade3 * 0.96;
+          ctx.fillStyle = royalGold;
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i < 16; i++) {
+            const ang = (i / 16) * Math.PI * 2 + p3 * 0.35;
+            const rad = i % 2 === 0 ? burstR * (1.06 + (i % 4 === 0 ? 0.18 : 0)) : burstR * 0.32;
+            const px = se.x + Math.cos(ang) * rad;
+            const py = se.y + Math.sin(ang) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Pure white core flash
+          if (p3 < 0.65) {
+            const cf = 1 - p3 / 0.65;
+            ctx.fillStyle = radiantWhite;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * 0.42 * cf, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Sacred light shockwave rings (2 crisp cel-shaded rings)
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.15 - r * 0.16));
+            const rr = baseR * (0.48 + rp * (1.38 + r * 0.28));
+            ctx.globalAlpha = fade3 * (0.92 - r * 0.22);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = (r === 0 ? 7.4 : 4.8) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = r === 0 ? radiantWhite : celestialCyan;
+            ctx.lineWidth = (r === 0 ? 4.0 : 2.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Scattering golden motes
+          ctx.globalAlpha = fade3 * 0.96;
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2 + p3 * 0.6;
+            const dist = burstR * (0.84 + (i % 3) * 0.25);
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist - p3 * 16;
+            ctx.fillStyle = i % 3 === 0 ? radiantWhite : i % 2 === 0 ? sunGold : celestialCyan;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.2 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'death_gaze_beam_triple_shatter': {
+        // 🔮 ลำแสงจิตสังหาร (psychic_m1): 3-Hit Single-Target Mental Death-Gaze Beam (25% + 30% + 45%)
+        // Crisp 2D cel-shaded VFX with clean dark outlines, sinister deep magenta, dark violet, blood-red, core-white
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(30, span * 0.58);
+        const outlineCol = '#1e052b';
+        const deepMagenta = se.color || '#c026d3';
+        const darkViolet = '#581c87';
+        const bloodRed = se.secondaryColor || '#e11d48';
+        const coreWhite = se.coreColor || '#ffffff';
+
+        // Sinister killing-intent halo
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.36;
+        const dgGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.1, se.x, se.y, baseR * (1.28 + progress * 0.48));
+        dgGrad.addColorStop(0, coreWhite);
+        dgGrad.addColorStop(0.42, bloodRed);
+        dgGrad.addColorStop(0.78, 'rgba(192,38,211,0.34)');
+        dgGrad.addColorStop(1, 'rgba(30,5,43,0)');
+        ctx.fillStyle = dgGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * (1.28 + progress * 0.48), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // === HIT 1 (0.00 - 0.34, 25%): Piercing laser-like deadly psychic beam streaks into target ===
+        if (progress < 0.44) {
+          const p1 = Math.min(1, progress / 0.34);
+          const fade1 = progress < 0.30 ? 1 : Math.max(0, 1 - (progress - 0.30) / 0.14);
+          const bx = se.x - dir * baseR * 0.65 * (1 - p1);
+
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+
+          // Razor-sharp cel-shaded magenta-crimson laser beam
+          ctx.fillStyle = bloodRed;
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(bx + dir * baseR * 0.78, se.y);
+          ctx.lineTo(bx - dir * baseR * 2.3, se.y - baseR * 0.22);
+          ctx.lineTo(bx - dir * baseR * 2.0, se.y);
+          ctx.lineTo(bx - dir * baseR * 2.3, se.y + baseR * 0.22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = coreWhite;
+          ctx.beginPath();
+          ctx.moveTo(bx + dir * baseR * 0.68, se.y);
+          ctx.lineTo(bx - dir * baseR * 1.95, se.y - baseR * 0.08);
+          ctx.lineTo(bx - dir * baseR * 1.95, se.y + baseR * 0.08);
+          ctx.closePath();
+          ctx.fill();
+
+          // Sinister eye-slit impact mark
+          if (p1 > 0.48) {
+            ctx.fillStyle = darkViolet;
+            ctx.strokeStyle = bloodRed;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y, baseR * 0.42, baseR * 0.22, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = coreWhite;
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y, baseR * 0.08, baseR * 0.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // === HIT 2 (0.28 - 0.68, 30%): Synaptic killing-intent blast + dark-violet/crimson flash + mental cracks ===
+        if (progress >= 0.28 && progress < 0.72) {
+          const p2 = Math.min(1, (progress - 0.28) / 0.34);
+          const fade2 = progress < 0.58 ? 1 : Math.max(0, 1 - (progress - 0.58) / 0.14);
+
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.96;
+
+          // Brief crimson & violet 6-point flash
+          if (p2 < 0.52) {
+            const fp = 1 - p2 / 0.52;
+            ctx.fillStyle = bloodRed;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            for (let i = 0; i < 12; i++) {
+              const ang = (i / 12) * Math.PI * 2 + 0.16;
+              const rad = i % 2 === 0 ? baseR * (0.98 + fp * 0.44) : baseR * 0.26;
+              const px = se.x + Math.cos(ang) * rad;
+              const py = se.y + Math.sin(ang) * rad;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Jagged mental shock cracks radiating from target
+          for (let i = 0; i < 6; i++) {
+            const ang = (i / 6) * Math.PI * 2 + 0.25;
+            const len = baseR * (0.55 + p2 * 0.68);
+            const mx = se.x + Math.cos(ang + 0.18) * len * 0.52;
+            const my = se.y + Math.sin(ang + 0.18) * len * 0.52;
+            const ex = se.x + Math.cos(ang) * len;
+            const ey = se.y + Math.sin(ang) * len;
+
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.lineTo(mx, my);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+
+            ctx.strokeStyle = i % 2 === 0 ? deepMagenta : bloodRed;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+
+          // Scattering psychic embers
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2 + 0.2 + p2 * 0.8;
+            const dist = baseR * (0.38 + p2 * (0.92 + (i % 3) * 0.26));
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist;
+            ctx.fillStyle = i % 3 === 0 ? coreWhite : i % 2 === 0 ? bloodRed : deepMagenta;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // === HIT 3 (0.56 - 1.00, 45%): Focused mental death-burst finisher + shockwave rings + jagged ripples + particles ===
+        if (progress >= 0.56) {
+          const p3 = Math.min(1, (progress - 0.56) / 0.44);
+          const fade3 = Math.max(0, 1 - Math.pow(p3, 1.55));
+          const burstR = baseR * (0.5 + p3 * 1.34);
+
+          ctx.save();
+
+          // Jagged telepathic shock polygon ripple
+          ctx.globalAlpha = fade3 * 0.94;
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 7.2 * (1 - p3 * 0.4);
+          ctx.beginPath();
+          for (let i = 0; i <= 16; i++) {
+            const ang = (i / 16) * Math.PI * 2 + p3 * 0.5;
+            const rr = burstR * (i % 2 === 0 ? 0.94 : 0.68);
+            const px = se.x + Math.cos(ang) * rr;
+            const py = se.y + Math.sin(ang) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+
+          ctx.strokeStyle = bloodRed;
+          ctx.lineWidth = 3.6 * (1 - p3 * 0.4);
+          ctx.stroke();
+
+          // Layered psychic shockwave rings (2 crisp cel-shaded rings)
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.15 - r * 0.16));
+            const rr = baseR * (0.48 + rp * (1.38 + r * 0.28));
+            ctx.globalAlpha = fade3 * (0.92 - r * 0.22);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = (r === 0 ? 7.4 : 4.8) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = r === 0 ? deepMagenta : bloodRed;
+            ctx.lineWidth = (r === 0 ? 4.0 : 2.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Scattering dark magenta-crimson particles
+          ctx.globalAlpha = fade3 * 0.96;
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2 + p3 * 0.7;
+            const dist = burstR * (0.84 + (i % 3) * 0.25);
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist - p3 * 12;
+            ctx.fillStyle = i % 3 === 0 ? coreWhite : i % 2 === 0 ? bloodRed : deepMagenta;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.2 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'armor_hammer_triple_shatter': {
+        // ⚙️ ค้อนทลายเกราะ (metal_m1): 3-Hit Single-Target Armor-Shattering Hammer (25% + 30% + 45%)
+        // Crisp 2D cel-shaded VFX with clean dark outlines, steel-silver, gunmetal-gray, metallic-white, spark-gold
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(30, span * 0.58);
+        const outlineCol = '#0f172a';
+        const gunmetal = '#475569';
+        const steelSilver = se.color || '#cbd5e1';
+        const sparkGold = se.secondaryColor || '#fbbf24';
+        const metallicWhite = se.coreColor || '#f8fafc';
+
+        // Metallic glint halo
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.32;
+        const hamGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.1, se.x, se.y, baseR * (1.26 + progress * 0.48));
+        hamGrad.addColorStop(0, metallicWhite);
+        hamGrad.addColorStop(0.45, sparkGold);
+        hamGrad.addColorStop(0.8, 'rgba(71,85,105,0.3)');
+        hamGrad.addColorStop(1, 'rgba(15,23,42,0)');
+        ctx.fillStyle = hamGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * (1.26 + progress * 0.48), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // === HIT 1 (0.00 - 0.34, 25%): Heavy steel warhammer swings down with sweeping arc trail ===
+        if (progress < 0.44) {
+          const p1 = Math.min(1, progress / 0.34);
+          const fade1 = progress < 0.30 ? 1 : Math.max(0, 1 - (progress - 0.30) / 0.14);
+          const swingAng = (-1.65 + p1 * 1.75) * dir;
+
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+
+          // Heavy metallic swing trail arc
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 11.0;
+          ctx.beginPath();
+          ctx.arc(se.x - dir * baseR * 0.45, se.y, baseR * 1.05, -Math.PI * 0.72, -Math.PI * 0.72 + p1 * Math.PI * 0.75);
+          ctx.stroke();
+
+          ctx.strokeStyle = sparkGold;
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+
+          // Cel-shaded steel warhammer head slamming down
+          ctx.translate(se.x, se.y);
+          ctx.rotate(swingAng);
+          // Handle
+          ctx.fillStyle = gunmetal;
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.2;
+          ctx.fillRect(-4, -baseR * 0.85, 8, baseR * 0.85);
+          ctx.strokeRect(-4, -baseR * 0.85, 8, baseR * 0.85);
+          // Hammer head
+          ctx.fillStyle = steelSilver;
+          ctx.fillRect(-baseR * 0.48, -baseR * 0.28, baseR * 0.96, baseR * 0.56);
+          ctx.strokeRect(-baseR * 0.48, -baseR * 0.28, baseR * 0.96, baseR * 0.56);
+          // Bright metallic highlight band
+          ctx.fillStyle = metallicWhite;
+          ctx.fillRect(-baseR * 0.42, -baseR * 0.22, baseR * 0.84, baseR * 0.14);
+          ctx.restore();
+        }
+
+        // === HIT 2 (0.28 - 0.68, 30%): Armor-crush impact + brief flash + armor-fracture cracks + steel sparks ===
+        if (progress >= 0.28 && progress < 0.72) {
+          const p2 = Math.min(1, (progress - 0.28) / 0.34);
+          const fade2 = progress < 0.58 ? 1 : Math.max(0, 1 - (progress - 0.58) / 0.14);
+
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Brief sharp 6-point white-gold impact flash
+          if (p2 < 0.52) {
+            const fp = 1 - p2 / 0.52;
+            ctx.fillStyle = metallicWhite;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            for (let i = 0; i < 12; i++) {
+              const ang = (i / 12) * Math.PI * 2 + 0.15;
+              const rad = i % 2 === 0 ? baseR * (0.98 + fp * 0.44) : baseR * 0.26;
+              const px = se.x + Math.cos(ang) * rad;
+              const py = se.y + Math.sin(ang) * rad;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Glowing armor-fracture crack lines
+          for (let i = 0; i < 6; i++) {
+            const ang = (i / 6) * Math.PI * 2 + 0.3;
+            const len = baseR * (0.52 + p2 * 0.65);
+            const mx = se.x + Math.cos(ang + 0.18) * len * 0.5;
+            const my = se.y + Math.sin(ang + 0.18) * len * 0.5;
+            const ex = se.x + Math.cos(ang) * len;
+            const ey = se.y + Math.sin(ang) * len;
+
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.lineTo(mx, my);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+
+            ctx.strokeStyle = i % 2 === 0 ? sparkGold : metallicWhite;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+
+          // Flying hot steel sparks
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2 + 0.2 + p2 * 0.8;
+            const dist = baseR * (0.38 + p2 * (0.94 + (i % 3) * 0.26));
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist;
+            ctx.fillStyle = i % 3 === 0 ? metallicWhite : i % 2 === 0 ? sparkGold : steelSilver;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(sx + Math.cos(ang) * 7.5, sy + Math.sin(ang) * 7.5);
+            ctx.lineTo(sx + Math.cos(ang + 2.3) * 2.8, sy + Math.sin(ang + 2.3) * 2.8);
+            ctx.lineTo(sx - Math.cos(ang) * 5.2, sy - Math.sin(ang) * 5.2);
+            ctx.lineTo(sx + Math.cos(ang - 2.3) * 2.8, sy + Math.sin(ang - 2.3) * 2.8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // === HIT 3 (0.56 - 1.00, 45%): Focused armor-shatter burst finisher + metallic rings + shattering metal fragments + sparks ===
+        if (progress >= 0.56) {
+          const p3 = Math.min(1, (progress - 0.56) / 0.44);
+          const fade3 = Math.max(0, 1 - Math.pow(p3, 1.55));
+          const burstR = baseR * (0.5 + p3 * 1.34);
+
+          ctx.save();
+
+          // Metallic shockwave rings (2 crisp cel-shaded rings)
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, p3 * 1.15 - r * 0.16));
+            const rr = baseR * (0.48 + rp * (1.38 + r * 0.28));
+            ctx.globalAlpha = fade3 * (0.92 - r * 0.22);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = (r === 0 ? 7.6 : 5.0) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = r === 0 ? sparkGold : metallicWhite;
+            ctx.lineWidth = (r === 0 ? 4.0 : 2.6) * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Shattering angular metal armor fragments flying outward
+          ctx.globalAlpha = fade3 * 0.96;
+          for (let i = 0; i < 8; i++) {
+            const ang = (i / 8) * Math.PI * 2 + 0.22;
+            const dist = burstR * (0.7 + (i % 2) * 0.24);
+            const fx = se.x + Math.cos(ang) * dist;
+            const fy = se.y + Math.sin(ang) * dist + p3 * p3 * 18 - p3 * 10;
+            ctx.save();
+            ctx.translate(fx, fy);
+            ctx.rotate(ang + p3 * 2.6);
+            ctx.fillStyle = i % 2 === 0 ? steelSilver : gunmetal;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-7, -5);
+            ctx.lineTo(8, -3);
+            ctx.lineTo(5, 6);
+            ctx.lineTo(-6, 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Scattering iron-gold sparks
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2 + p3 * 0.65;
+            const dist = burstR * (0.84 + (i % 3) * 0.25);
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist + p3 * p3 * 10 - p3 * 6;
+            ctx.fillStyle = i % 3 === 0 ? metallicWhite : i % 2 === 0 ? sparkGold : steelSilver;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.2 + (i % 3) * 1.1, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
           }
