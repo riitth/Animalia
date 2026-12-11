@@ -1027,11 +1027,25 @@ export function applyOnBlockAbilities(
   const K = heroesData.statFormula.defConstantK;
   if (def.abilityId === 'xuanwu_bastion' && Math.random() < 0.60) {
     const pRes = hooks.applyEffect(att, { type: 'stone_curse', duration: 1 }, true);
-    if (pRes) appliedEffects.push(`${def.name} [${def.abilityName}] (60%) บล็อกสำเร็จสาป ${att.name} กลายเป็นหิน 1 เทิร์น!`);
+    if (pRes) {
+      const resisted = pRes.includes('ต้านทาน') || pRes.includes('ภูมิคุ้มกัน') || pRes.includes('ป้องกัน');
+      appliedEffects.push(
+        resisted
+          ? `${def.name} [${def.abilityName}] สาปหิน → ${att.name} ${pRes}`
+          : `${def.name} [${def.abilityName}] (60%) บล็อกสำเร็จสาป ${att.name} กลายเป็นหิน 1 เทิร์น!`
+      );
+    }
   }
   if (def.abilityId === 'abominable_resilience' && Math.random() < 0.50) {
     const fRes = hooks.applyEffect(att, { type: 'freeze', duration: 1 }, true);
-    if (fRes) appliedEffects.push(`${def.name} [${def.abilityName}] (50%) บล็อกสำเร็จปลดปล่อยไอเย็นแช่แข็ง ${att.name} 1 เทิร์น!`);
+    if (fRes) {
+      const resisted = fRes.includes('ต้านทาน') || fRes.includes('ภูมิคุ้มกัน') || fRes.includes('ป้องกัน');
+      appliedEffects.push(
+        resisted
+          ? `${def.name} [${def.abilityName}] ไอเย็นแช่แข็ง → ${att.name} ${fRes}`
+          : `${def.name} [${def.abilityName}] (50%) บล็อกสำเร็จปลดปล่อยไอเย็นแช่แข็ง ${att.name} 1 เทิร์น!`
+      );
+    }
   }
   if (def.abilityId === 'toxic_carapace_spikes') {
     const poiRes = hooks.applyEffect(att, { type: 'poison', stacks: 1, duration: 3 }, true);
@@ -2588,7 +2602,14 @@ export function applyPostHitStatusReactions(
     if (hasStatus(def, 'ice_skin') && Math.random() < 0.40) {
       if (!hasStatus(att, 'freeze')) {
         const fRes = options.applyEffect(att, { type: 'freeze', duration: 1 }, true);
-        if (fRes) appliedEffects.push(`${def.name} ผิวกายเหมันต์ 🧊 (40%) สะท้อนแช่แข็งใส่ ${att.name}`);
+        if (fRes) {
+          const resisted = fRes.includes('ต้านทาน') || fRes.includes('ภูมิคุ้มกัน') || fRes.includes('ป้องกัน');
+          appliedEffects.push(
+            resisted
+              ? `${def.name} ผิวกายเหมันต์ 🧊 → ${att.name} ${fRes}`
+              : `${def.name} ผิวกายเหมันต์ 🧊 (40%) สะท้อนแช่แข็งใส่ ${att.name}`
+          );
+        }
       }
     }
   }
@@ -2599,26 +2620,47 @@ export function cloneCleanEffects(effects: ActiveEffect[]): ActiveEffect[] {
   return effects.map(({ skipNextTurnTick: _skip, ...rest }) => rest);
 }
 
-/** รันแอ็กชันของตัวละครพร้อมปกป้องบัพที่เพิ่งมอบ/รีเฟรชให้ตนเองในเทิร์นเดียวกันไม่ให้ถูกหัก duration ทันที */
+/** สัดส่วนการลดเกจ ATB เมื่อเป้าหมายถูกโจมตี/สกิลแล้วติดสถานะ CC (50% = ครึ่งหลอด = 500 หน่วย) */
+export const CC_ATB_PUSHBACK_RATIO = 0.5;
+export const CC_ATB_PUSHBACK_TYPES = new Set<string>([
+  'stun',
+  'freeze',
+  'sleep',
+  'stone_curse',
+  'confusion',
+  'paralysis',
+  'silence',
+  'root',
+  'taunt',
+  'blind',
+]);
+
+let activeCcAtbPushbackTargets: Set<FighterState> | null = null;
+
+/**
+ * รันแอ็กชันของตัวละครพร้อมปกป้องสถานะที่เพิ่งถูกแปะ/รีเฟรชบนเจ้าของเทิร์นระหว่างเทิร์นเดียวกัน
+ * (ครอบคลุมทั้งบัพตนเอง และสถานะตอบโต้จากฝั่งป้องกัน เช่น แช่แข็งจากเกราะเหมันต์ / สาปหิน / เผาไหม้สะท้อน)
+ * ไม่ให้ถูกหัก duration ทันทีท้ายเทิร์นเดียวกันจนหลุดก่อนครบเทิร์น
+ */
 export function runWithSelfBuffProtection(
   actor: FighterState,
   setActiveActor: (a: FighterState | null) => void,
   actionFn: () => void
 ): void {
-  const beforeBuffDurations = new Map<ActiveEffect, number>();
+  const beforeEffectDurations = new Map<ActiveEffect, number>();
   for (const ef of actor.effects) {
-    if (isSelfBuffStatusType(ef.type)) {
-      beforeBuffDurations.set(ef, ef.duration);
-    }
+    beforeEffectDurations.set(ef, ef.duration);
   }
+  const prevPushbackTargets = activeCcAtbPushbackTargets;
+  activeCcAtbPushbackTargets = new Set<FighterState>();
   setActiveActor(actor);
   try {
     actionFn();
   } finally {
     setActiveActor(null);
+    activeCcAtbPushbackTargets = prevPushbackTargets;
     for (const ef of actor.effects) {
-      if (!isSelfBuffStatusType(ef.type)) continue;
-      const prevDur = beforeBuffDurations.get(ef);
+      const prevDur = beforeEffectDurations.get(ef);
       if (prevDur === undefined || ef.duration > prevDur) {
         ef.skipNextTurnTick = true;
       }
@@ -2626,7 +2668,7 @@ export function runWithSelfBuffProtection(
   }
 }
 
-/** ห่อหุ้มการแปะสถานะเพื่อมาร์ก skipNextTurnTick แม้เป็นการร่ายทับบัพเดิมที่มี duration เท่ากัน */
+/** ห่อหุ้มการแปะสถานะเพื่อมาร์ก skipNextTurnTick บนเจ้าของเทิร์น และลดเกจ ATB 50% เมื่อเป้าหมายติดสถานะ CC */
 export function applyEffectWithSelfBuffTracking(
   target: FighterState,
   type: string,
@@ -2634,17 +2676,28 @@ export function applyEffectWithSelfBuffTracking(
   applyInner: () => string | null
 ): string | null {
   const result = applyInner();
-  if (
-    target === currentActor &&
-    isSelfBuffStatusType(type) &&
-    !result?.includes('ไม่สามารถ') &&
-    !result?.includes('ป้องกัน')
-  ) {
-    for (let i = target.effects.length - 1; i >= 0; i--) {
-      if (target.effects[i].type === type) {
-        target.effects[i].skipNextTurnTick = true;
-        break;
+  const isAppliedSuccessfully = Boolean(
+    result &&
+    !result.includes('ไม่สามารถ') &&
+    !result.includes('ป้องกัน') &&
+    !result.includes('ต้านทาน') &&
+    !result.includes('ภูมิคุ้มกัน')
+  );
+  if (isAppliedSuccessfully) {
+    if (target === currentActor) {
+      for (let i = target.effects.length - 1; i >= 0; i--) {
+        if (target.effects[i].type === type) {
+          target.effects[i].skipNextTurnTick = true;
+          break;
+        }
       }
+    } else if (
+      CC_ATB_PUSHBACK_TYPES.has(type) &&
+      (!activeCcAtbPushbackTargets || !activeCcAtbPushbackTargets.has(target))
+    ) {
+      const prevAtb = Math.max(0, target.atb ?? 0);
+      target.atb = Math.max(0, prevAtb - ATB_MAX * CC_ATB_PUSHBACK_RATIO);
+      activeCcAtbPushbackTargets?.add(target);
     }
   }
   return result;
@@ -7821,7 +7874,14 @@ export class BattleSession {
     if (this.options.enableSkillEffects && hasStatus(def, 'ice_skin') && Math.random() < 0.40) {
       if (!hasStatus(att, 'freeze')) {
         const fRes = applyEffectToTarget(att, { type: 'freeze', duration: 1 }, true);
-        if (fRes) appliedEffects.push(`${def.name} ผิวกายเหมันต์ 🧊 (40%) สะท้อนแช่แข็งใส่ ${att.name}`);
+        if (fRes) {
+          const resisted = fRes.includes('ต้านทาน') || fRes.includes('ภูมิคุ้มกัน') || fRes.includes('ป้องกัน');
+          appliedEffects.push(
+            resisted
+              ? `${def.name} ผิวกายเหมันต์ 🧊 → ${att.name} ${fRes}`
+              : `${def.name} ผิวกายเหมันต์ 🧊 (40%) สะท้อนแช่แข็งใส่ ${att.name}`
+          );
+        }
       }
     }
     if (this.options.enableAbilities && def.abilityId === 'grizzly_berserk' && def.hp > 0 && def.hp < def.baseStats.maxHp * 0.65 && !hasStatus(def, 'berserk') && Math.random() < 0.65) {
