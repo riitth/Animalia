@@ -651,7 +651,7 @@ export function renderAdminViewHtml(): string {
           class="admin-subnav-btn${activeAdminTab === 'vfx_tester' ? ' active' : ''}"
           data-admin-tab="vfx_tester"
         >
-          <span>🎬 ทดสอบท่าไม้ตาย</span>
+          <span>🎬 ทดสอบ VFX</span>
         </button>
         <button
           type="button"

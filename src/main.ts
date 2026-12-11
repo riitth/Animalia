@@ -4808,6 +4808,7 @@ async function animateTurnEvent(ev: TurnEvent) {
 
       if (vfxProfile.archetype === 'projectile') {
         const flyMs = (vfxProfile.isBasic ? 145 : 190) / speedDiv;
+        const projMultiHits = !ev.isMiss && ev.damage > 0 && vfxProfile.hitCount > 1 ? vfxProfile.hitCount : 1;
         if (attBox && defBoxes.length > 0) {
           arenaCanvas.spawnProjectile(attBox, defBoxes, {
             element: actionElem,
@@ -4831,17 +4832,65 @@ async function animateTurnEvent(ev: TurnEvent) {
             });
           }
           if (attBox && defBox && vfxProfile.specialImpact) {
+            const impactDurMs = projMultiHits > 1 ? 540 : vfxProfile.isBasic ? 260 : 380;
             arenaCanvas.spawnSpecialImpact(attBox, defBox, {
               style: vfxProfile.specialImpact,
               element: actionElem,
-              durationMs: (vfxProfile.isBasic ? 260 : 380) / speedDiv,
+              durationMs: impactDurMs / speedDiv,
               colorOverride: vfxProfile.colorOverride,
             });
           }
         }
-        dispatchAllTargetImpacts(true);
+        if (projMultiHits > 1 && (!ev.targetHits || ev.targetHits.length <= 1)) {
+          const hitWeights = vfxProfile.hitWeights;
+          let remainingDmg = ev.damage;
+          const hitGapMs = Math.round(145 / speedDiv);
+          for (let hitIdx = 0; hitIdx < projMultiHits; hitIdx++) {
+            const isFinal = hitIdx === projMultiHits - 1;
+            const chunkDmg = isFinal
+              ? remainingDmg
+              : hitWeights && hitWeights[hitIdx] !== undefined
+              ? Math.max(1, Math.round(ev.damage * hitWeights[hitIdx]))
+              : Math.max(1, Math.floor(ev.damage / projMultiHits));
+            remainingDmg = Math.max(0, remainingDmg - chunkDmg);
+            if (isFinal) {
+              triggerStageShake();
+              triggerHitFeedbackOnTarget(
+                defBox,
+                chunkDmg,
+                ev.isCrit,
+                false,
+                ev.elementMult,
+                lungeOffset.recoilX,
+                lungeOffset.recoilRot,
+                true,
+                true,
+                hitIdx,
+                projMultiHits,
+              );
+            } else {
+              audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: 0.72 });
+              if (defBox) {
+                triggerHitImpactSpark(defBox, 'normal', 200 / speedDiv, actionElem);
+              }
+              spawnFloatingCombatNumber(defBox, {
+                side: defSide,
+                value: chunkDmg,
+                kind: 'damage',
+                element: actionElem,
+                elemMult: ev.elementMult,
+                hitIndex: hitIdx,
+                totalHits: projMultiHits,
+              });
+              await delay(hitGapMs);
+            }
+          }
+        } else {
+          dispatchAllTargetImpacts(true);
+        }
       } else if (vfxProfile.archetype === 'beam_wave') {
-        const beamMs = (vfxProfile.isBasic ? 210 : isSpecialAction ? 380 : 300) / speedDiv;
+        const beamMultiHits = !ev.isMiss && ev.damage > 0 && vfxProfile.hitCount > 1 ? vfxProfile.hitCount : 1;
+        const beamMs = (vfxProfile.isBasic ? 210 : isSpecialAction ? 380 : beamMultiHits > 1 ? 420 : 300) / speedDiv;
         if (attBox && defBoxes.length > 0) {
           arenaCanvas.spawnBeamWave(attBox, defBoxes, {
             element: actionElem,
@@ -4869,6 +4918,8 @@ async function animateTurnEvent(ev: TurnEvent) {
                 ? 820
                 : vfxProfile.specialImpact === 'leviathan_mega_tsunami'
                 ? 780
+                : beamMultiHits > 1
+                ? 540
                 : vfxProfile.isBasic
                 ? 250
                 : 400;
@@ -4883,10 +4934,56 @@ async function animateTurnEvent(ev: TurnEvent) {
           }
         }
         await delay((vfxProfile.isBasic ? 105 : 135) / speedDiv);
-        if (!ev.isMiss) {
-          triggerStageShake();
+        if (beamMultiHits > 1 && (!ev.targetHits || ev.targetHits.length <= 1)) {
+          const hitWeights = vfxProfile.hitWeights;
+          let remainingDmg = ev.damage;
+          const hitGapMs = Math.round(145 / speedDiv);
+          for (let hitIdx = 0; hitIdx < beamMultiHits; hitIdx++) {
+            const isFinal = hitIdx === beamMultiHits - 1;
+            const chunkDmg = isFinal
+              ? remainingDmg
+              : hitWeights && hitWeights[hitIdx] !== undefined
+              ? Math.max(1, Math.round(ev.damage * hitWeights[hitIdx]))
+              : Math.max(1, Math.floor(ev.damage / beamMultiHits));
+            remainingDmg = Math.max(0, remainingDmg - chunkDmg);
+            if (isFinal) {
+              triggerStageShake();
+              triggerHitFeedbackOnTarget(
+                defBox,
+                chunkDmg,
+                ev.isCrit,
+                false,
+                ev.elementMult,
+                lungeOffset.recoilX,
+                lungeOffset.recoilRot,
+                true,
+                true,
+                hitIdx,
+                beamMultiHits,
+              );
+            } else {
+              audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: 0.72 });
+              if (defBox) {
+                triggerHitImpactSpark(defBox, 'normal', 200 / speedDiv, actionElem);
+              }
+              spawnFloatingCombatNumber(defBox, {
+                side: defSide,
+                value: chunkDmg,
+                kind: 'damage',
+                element: actionElem,
+                elemMult: ev.elementMult,
+                hitIndex: hitIdx,
+                totalHits: beamMultiHits,
+              });
+              await delay(hitGapMs);
+            }
+          }
+        } else {
+          if (!ev.isMiss) {
+            triggerStageShake();
+          }
+          dispatchAllTargetImpacts(true);
         }
-        dispatchAllTargetImpacts(true);
       } else if (vfxProfile.archetype === 'multi_strike' && !ev.isMiss && ev.damage > 0) {
         await delay((vfxProfile.isBasic ? 90 : 115) / speedDiv);
         const isBlackHellfire = vfxProfile.specialImpact === 'cerberus_black_hellfire';
