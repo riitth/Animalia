@@ -970,7 +970,10 @@ export function renderCampaignViewHtml(): string {
         <div class="campaign-main-content">
           <div class="campaign-chapter-hero ${chapterHeroClass}${isHardView ? ' is-hard-mode' : ''}">
             <div class="chapter-hero-top-row">
-              <div class="chapter-badge">${isHardView ? '🔥 โหมดยาก (HARD) • ' : ''}บทที่ ${currentChapterDef.chapter} • ${chapterModeLabel} • ภาพรวม ${totalAllCleared}/${totalAllStages} ด่าน (${totalAllStars}/${maxAllStars} ${isHardView ? '🔥' : '⭐'})</div>
+              <div class="chapter-hero-heading">
+                <h2 class="chapter-title">${isHardView ? '🔥 ' : ''}${currentChapterDef.chapterName}${isHardView ? ' — โหมดยาก' : ''}</h2>
+                <div class="chapter-badge" title="${isHardView ? 'โหมดยาก (HARD) • ' : ''}บทที่ ${currentChapterDef.chapter} • ${chapterModeLabel} • ภาพรวม ${totalAllCleared}/${totalAllStages} ด่าน (${totalAllStars}/${maxAllStars} ${isHardView ? '🔥' : '⭐'})">${isHardView ? '🔥 HARD • ' : ''}บทที่ ${currentChapterDef.chapter} • ${chapterModeLabel} • ${totalAllCleared}/${totalAllStages} (${totalAllStars}/${maxAllStars} ${isHardView ? '🔥' : '⭐'})</div>
+              </div>
               <div class="chapter-hero-top-controls">
                 <div class="campaign-diff-toggle" role="group" aria-label="เลือกระดับความยาก">
                   <button type="button" class="cdt-btn btn-campaign-difficulty ${!isHardView ? 'active' : ''}" data-difficulty="normal">🟢 ปกติ${normalStarClaimableTotal > 0 ? '<span class="cdt-alert-dot" title="มีหีบดาวโหมดปกติพร้อมรับ"></span>' : ''}</button>
@@ -997,8 +1000,7 @@ export function renderCampaignViewHtml(): string {
                 ` : ''}
               </div>
             </div>
-            <h2 class="chapter-title">${isHardView ? '🔥 ' : ''}${currentChapterDef.chapterName}${isHardView ? ' — โหมดยาก' : ''}</h2>
-            <div class="chapter-subtitle">${isHardView ? 'ศัตรูแข็งแกร่งขึ้น (HP ×1.65–2.0 • ATK ×1.3–1.4 • สกิล Lv.2–5 • คลั่งเทิร์น 25) • รางวัลหินตีบวก ผงมนตรา เศษบริสุทธิ์ และโอกาสดรอปเสริม 30%!' : `${currentChapterDef.chapterNameEn} • ${currentChapterDef.chapterDescription}`}</div>
+            <div class="chapter-subtitle" title="${isHardView ? 'ศัตรูแข็งแกร่งขึ้น (HP ×1.65–2.0 • ATK ×1.3–1.4 • สกิล Lv.2–5 • คลั่งเทิร์น 25) • รางวัลหินตีบวก ผงมนตรา เศษบริสุทธิ์ และโอกาสดรอปเสริม 30%!' : `${currentChapterDef.chapterNameEn} • ${currentChapterDef.chapterDescription}`}">${isHardView ? 'ศัตรูแข็งแกร่งขึ้น (HP ×1.65–2.0 • ATK ×1.3–1.4 • สกิล Lv.2–5 • คลั่งเทิร์น 25) • รางวัลหินตีบวก ผงมนตรา เศษบริสุทธิ์ และโอกาสดรอปเสริม 30%!' : `${currentChapterDef.chapterNameEn} • ${currentChapterDef.chapterDescription}`}</div>
             <div class="chapter-progress-row">
               <div class="chapter-progress-bar-wrap">
                 <div class="chapter-progress-bar-fill" style="width: ${(chapterStars / Math.max(1, maxChapterStars)) * 100}%;"></div>

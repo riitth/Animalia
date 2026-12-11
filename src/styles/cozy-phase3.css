@@ -6222,8 +6222,8 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
 /* Master-Detail Workshop Layout (Craft, Enhance, Enchant, Salvage) */
 .ws-master-detail-layout {
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 194px minmax(0, 1fr);
+  gap: 8px;
   align-items: start;
 }
 
@@ -6233,9 +6233,9 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
   max-height: calc(100dvh - 150px);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 7px;
-  border-radius: 12px;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 10px;
   background: rgba(255, 250, 242, 0.9);
   border: 1.5px solid #e4d1b9;
 }
@@ -6243,25 +6243,30 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
 .ws-sidebar-filters {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
 }
 
 .ws-sidebar-filter-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-wrap: nowrap;
+  gap: 3px;
 }
 
 .ws-sidebar-filter-row .craft-filter-slot,
 .ws-sidebar-filter-row .craft-filter-rarity,
 .ws-sidebar-filter-row .ws-item-filter-slot {
-  padding: 3px 7px;
-  font-size: 0.7rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 4px;
+  font-size: 0.65rem;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
   border-radius: 999px;
 }
 
 .ws-sidebar-list-head {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 800;
   color: #6b5244;
   padding: 2px 2px 0;
@@ -6271,19 +6276,22 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
 .ws-sidebar-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   overflow-y: auto;
-  max-height: calc(100dvh - 250px);
+  max-height: calc(100dvh - 240px);
   padding-right: 2px;
 }
 
-.ws-sidebar-item {
+.ws-sidebar-item,
+.craft-recipe-card.ws-sidebar-item {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 6px;
   width: 100%;
-  padding: 6px 7px;
-  border-radius: 10px;
+  padding: 4px 6px;
+  border-radius: 8px;
   border: 1.5px solid #e8d8c4;
   background: #fffdf8;
   color: #3d281e;
@@ -6292,23 +6300,26 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
   transition: border-color 0.14s ease, background 0.14s ease;
 }
 
-.ws-sidebar-item:hover {
+.ws-sidebar-item:hover,
+.craft-recipe-card.ws-sidebar-item:hover {
   border-color: #d97706;
   background: #fff8eb;
+  transform: none;
 }
 
-.ws-sidebar-item.active {
+.ws-sidebar-item.active,
+.craft-recipe-card.ws-sidebar-item.active {
   border-color: #d97706;
   background: linear-gradient(180deg, #fff6db 0%, #fde7b0 100%);
-  box-shadow: 0 2px 0 #d99b38;
+  box-shadow: 0 1px 0 #d99b38;
 }
 
 .ws-sidebar-thumb {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
-  border-radius: 8px;
+  border-radius: 7px;
   border: 1.5px solid #d6c2a8;
   background: #fdf6ea;
   display: flex;
@@ -6322,16 +6333,17 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
 .ws-sidebar-thumb.rarity-ss { border-color: #f59e0b; background: #fffbeb; }
 
 .ws-sidebar-emoji {
-  font-size: 1.05rem;
+  font-size: 0.92rem;
 }
 
 .ws-sidebar-rank {
   position: absolute;
   top: -4px;
   left: -4px;
-  font-size: 0.56rem;
+  font-size: 0.5rem;
   font-weight: 800;
-  padding: 0 4px;
+  line-height: 1.1;
+  padding: 0 3px;
   border-radius: 4px;
   background: #3d281e;
   color: #fff;
@@ -6346,9 +6358,9 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
   position: absolute;
   bottom: -4px;
   right: -4px;
-  font-size: 0.6rem;
+  font-size: 0.56rem;
   font-weight: 800;
-  padding: 0 4px;
+  padding: 0 3px;
   border-radius: 4px;
   background: #16a34a;
   color: #fff;
@@ -6362,17 +6374,17 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
   position: absolute;
   top: -4px;
   right: -4px;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
 }
 
 .ws-sidebar-dot {
   position: absolute;
-  bottom: -4px;
-  right: -4px;
-  width: 14px;
-  height: 14px;
+  bottom: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  font-size: 0.58rem;
+  font-size: 0.52rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -6395,12 +6407,13 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0;
 }
 
 .ws-sidebar-name {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 800;
+  line-height: 1.2;
   color: #3d281e;
   white-space: nowrap;
   overflow: hidden;
@@ -6408,7 +6421,8 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
 }
 
 .ws-sidebar-sub {
-  font-size: 0.66rem;
+  font-size: 0.62rem;
+  line-height: 1.15;
   color: #7c5c46;
   white-space: nowrap;
   overflow: hidden;
@@ -6431,28 +6445,29 @@ body.is-mobile-landscape .pets-detail-pane .pet-preview-level-stars {
 }
 
 body.is-mobile-landscape .ws-master-detail-layout {
-  grid-template-columns: 168px minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: 162px minmax(0, 1fr);
+  gap: 6px;
 }
 
 body.is-mobile-landscape .ws-sidebar-pane {
   max-height: calc(100dvh - 110px);
-  padding: 5px;
+  padding: 4px;
 }
 
 body.is-mobile-landscape .ws-sidebar-list {
-  max-height: calc(100dvh - 190px);
+  max-height: calc(100dvh - 185px);
 }
 
-body.is-mobile-landscape .ws-sidebar-item {
-  padding: 5px 6px;
-  gap: 6px;
+body.is-mobile-landscape .ws-sidebar-item,
+body.is-mobile-landscape .craft-recipe-card.ws-sidebar-item {
+  padding: 3px 5px;
+  gap: 5px;
 }
 
 @media (max-width: 680px) {
   body:not(.is-mobile-landscape) .ws-master-detail-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: 6px;
   }
 
   body:not(.is-mobile-landscape) .ws-sidebar-pane {
@@ -6468,9 +6483,10 @@ body.is-mobile-landscape .ws-sidebar-item {
     padding-bottom: 4px;
   }
 
-  body:not(.is-mobile-landscape) .ws-sidebar-item {
+  body:not(.is-mobile-landscape) .ws-sidebar-item,
+  body:not(.is-mobile-landscape) .craft-recipe-card.ws-sidebar-item {
     width: auto;
-    min-width: 132px;
+    min-width: 118px;
     flex-shrink: 0;
   }
 }

@@ -7786,7 +7786,7 @@ body.is-mobile-landscape .tower-floor-card {
 .showcase-icon .acc-item-icon-img { width: 54px; height: 54px; }
 .sel-icon .acc-item-icon-img { width: 40px; height: 40px; }
 .ws-summary-emoji .acc-item-icon-img { width: 46px; height: 46px; }
-.ws-sidebar-emoji .acc-item-icon-img { width: 36px; height: 36px; }
+.ws-sidebar-emoji .acc-item-icon-img { width: 24px; height: 24px; }
 
 /* ============================================================================
  * CUSTOM RESOURCE & MATERIAL RPG PNG ICONS
@@ -14816,6 +14816,121 @@ body.is-mobile-landscape .quest-view-container.is-side-scope .quest-side-embed {
   color: #78350f;
   box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 3px 10px rgba(217, 119, 6, 0.32);
   animation: csmPulse 1.6s ease-in-out infinite;
+}
+
+/* ============================================================================
+   Compact Campaign Chapter Hero Header (ลดพื้นที่แนวตั้ง เพิ่มพื้นที่แผนที่)
+   ============================================================================ */
+.campaign-chapter-hero {
+  padding: 8px 12px !important;
+  margin-bottom: 8px !important;
+  border-radius: 12px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campaign-chapter-hero .chapter-hero-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 8px;
+  margin-bottom: 0;
+}
+
+.campaign-chapter-hero .chapter-hero-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.campaign-chapter-hero .chapter-title {
+  font-size: 0.96rem !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+}
+
+.campaign-chapter-hero .chapter-badge {
+  font-size: 0.67rem !important;
+  line-height: 1.2;
+  padding: 2px 7px !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+.campaign-chapter-hero .chapter-hero-top-controls {
+  gap: 5px;
+}
+
+.campaign-chapter-hero .cdt-btn {
+  padding: 2px 8px;
+  font-size: 0.69rem;
+}
+
+.campaign-chapter-hero .csweep-hero-pill {
+  padding: 2px 8px;
+  font-size: 0.69rem;
+}
+
+.campaign-chapter-hero .sq-campaign-trigger {
+  padding: 2px 8px;
+  font-size: 0.69rem;
+  gap: 4px;
+}
+
+.campaign-chapter-hero .sq-trigger-badge {
+  min-width: 15px;
+  height: 15px;
+  font-size: 0.62rem;
+  padding: 0 4px;
+}
+
+.campaign-chapter-hero .campaign-view-toggle .cvt-btn {
+  padding: 2px 8px;
+  font-size: 0.69rem;
+}
+
+.campaign-chapter-hero .chapter-subtitle {
+  font-size: 0.72rem !important;
+  line-height: 1.28;
+  margin: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.campaign-chapter-hero .chapter-progress-row {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 1px;
+}
+
+.campaign-chapter-hero .chapter-progress-bar-wrap {
+  max-width: 210px;
+  min-width: 90px;
+  height: 6px;
+}
+
+.campaign-chapter-hero .chapter-progress-text {
+  font-size: 0.72rem !important;
+  white-space: nowrap;
+}
+
+.campaign-chapter-hero .chapter-star-milestones {
+  gap: 4px;
+  padding: 2px 6px;
+}
+
+.campaign-chapter-hero .csm-prefix {
+  font-size: 0.68rem;
+}
+
+.campaign-chapter-hero .csm-chest-btn {
+  padding: 1px 6px;
+  font-size: 0.68rem;
 }
 
 .csm-chest-btn.is-claimable.is-hard {
