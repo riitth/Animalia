@@ -4801,6 +4801,43 @@ async function animateTurnEvent(ev: TurnEvent) {
         });
       };
 
+      const primarySingleTargetHit =
+        ev.targetHits && ev.targetHits.length > 0 && !ev.targetHits[0].isMiss ? ev.targetHits[0] : null;
+      const splashExtraHits =
+        ev.targetHits && ev.targetHits.length > 1
+          ? ev.targetHits.slice(1).filter(h => Boolean(h.isSplash || h.isTankCover))
+          : [];
+      const canRunSingleTargetMultiHit =
+        !ev.targetHits ||
+        ev.targetHits.length <= 1 ||
+        ev.targetHits.slice(1).every(h => Boolean(h.isSplash || h.isTankCover));
+      const primaryMultiHitDamage = primarySingleTargetHit ? primarySingleTargetHit.damage : ev.damage;
+      const dispatchSplashExtraImpacts = () => {
+        if (!splashExtraHits.length) return;
+        splashExtraHits.forEach((h, idx) => {
+          const targetBox = getArenaFighterBox(defSide, h.targetName, ev.snapshot) ?? defBoxes[idx + 1] ?? defBox;
+          triggerHitFeedbackOnTarget(
+            targetBox,
+            h.damage,
+            h.isCrit,
+            h.isMiss,
+            h.elementMult ?? ev.elementMult,
+            Math.round(lungeOffset.recoilX * 0.8),
+            lungeOffset.recoilRot,
+            true,
+            true,
+            undefined,
+            undefined,
+            h.isBlocked ?? false,
+            h.isArmorBreak ?? false,
+            false,
+          );
+          if (h.isTankCover && h.damage > 0 && targetBox) {
+            spawnFloatingText(defSide, '🛡️ รับแทน!', 'float-shield', targetBox);
+          }
+        });
+      };
+
       const projStyle = vfxProfile.renderProjectileStyle ?? vfxProfile.projectileStyle;
       const beamKind = vfxProfile.renderBeamKind ?? vfxProfile.beamKind;
       const isSsSig = activeSigProfile?.rarity === 'SS';
@@ -4809,8 +4846,9 @@ async function animateTurnEvent(ev: TurnEvent) {
       if (vfxProfile.archetype === 'projectile') {
         const flyMs = (vfxProfile.isBasic ? 145 : 190) / speedDiv;
         const projMultiHits = !ev.isMiss && ev.damage > 0 && vfxProfile.hitCount > 1 ? vfxProfile.hitCount : 1;
-        if (attBox && defBoxes.length > 0) {
-          arenaCanvas.spawnProjectile(attBox, defBoxes, {
+        const projTargetBoxes = canRunSingleTargetMultiHit && defBox ? [defBox] : defBoxes;
+        if (attBox && projTargetBoxes.length > 0) {
+          arenaCanvas.spawnProjectile(attBox, projTargetBoxes, {
             element: actionElem,
             style: projStyle,
             durationMs: flyMs,
@@ -4841,17 +4879,17 @@ async function animateTurnEvent(ev: TurnEvent) {
             });
           }
         }
-        if (projMultiHits > 1 && (!ev.targetHits || ev.targetHits.length <= 1)) {
+        if (projMultiHits > 1 && canRunSingleTargetMultiHit) {
           const hitWeights = vfxProfile.hitWeights;
-          let remainingDmg = ev.damage;
+          let remainingDmg = primaryMultiHitDamage;
           const hitGapMs = Math.round(145 / speedDiv);
           for (let hitIdx = 0; hitIdx < projMultiHits; hitIdx++) {
             const isFinal = hitIdx === projMultiHits - 1;
             const chunkDmg = isFinal
               ? remainingDmg
               : hitWeights && hitWeights[hitIdx] !== undefined
-              ? Math.max(1, Math.round(ev.damage * hitWeights[hitIdx]))
-              : Math.max(1, Math.floor(ev.damage / projMultiHits));
+              ? Math.max(1, Math.round(primaryMultiHitDamage * hitWeights[hitIdx]))
+              : Math.max(1, Math.floor(primaryMultiHitDamage / projMultiHits));
             remainingDmg = Math.max(0, remainingDmg - chunkDmg);
             if (isFinal) {
               triggerStageShake();
@@ -4868,6 +4906,7 @@ async function animateTurnEvent(ev: TurnEvent) {
                 hitIdx,
                 projMultiHits,
               );
+              dispatchSplashExtraImpacts();
             } else {
               audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: 0.72 });
               if (defBox) {
@@ -4891,8 +4930,9 @@ async function animateTurnEvent(ev: TurnEvent) {
       } else if (vfxProfile.archetype === 'beam_wave') {
         const beamMultiHits = !ev.isMiss && ev.damage > 0 && vfxProfile.hitCount > 1 ? vfxProfile.hitCount : 1;
         const beamMs = (vfxProfile.isBasic ? 210 : isSpecialAction ? 380 : beamMultiHits > 1 ? 420 : 300) / speedDiv;
-        if (attBox && defBoxes.length > 0) {
-          arenaCanvas.spawnBeamWave(attBox, defBoxes, {
+        const beamTargetBoxes = canRunSingleTargetMultiHit && defBox ? [defBox] : defBoxes;
+        if (attBox && beamTargetBoxes.length > 0) {
+          arenaCanvas.spawnBeamWave(attBox, beamTargetBoxes, {
             element: actionElem,
             kind: beamKind,
             durationMs: beamMs,
@@ -4934,17 +4974,17 @@ async function animateTurnEvent(ev: TurnEvent) {
           }
         }
         await delay((vfxProfile.isBasic ? 105 : 135) / speedDiv);
-        if (beamMultiHits > 1 && (!ev.targetHits || ev.targetHits.length <= 1)) {
+        if (beamMultiHits > 1 && canRunSingleTargetMultiHit) {
           const hitWeights = vfxProfile.hitWeights;
-          let remainingDmg = ev.damage;
+          let remainingDmg = primaryMultiHitDamage;
           const hitGapMs = Math.round(145 / speedDiv);
           for (let hitIdx = 0; hitIdx < beamMultiHits; hitIdx++) {
             const isFinal = hitIdx === beamMultiHits - 1;
             const chunkDmg = isFinal
               ? remainingDmg
               : hitWeights && hitWeights[hitIdx] !== undefined
-              ? Math.max(1, Math.round(ev.damage * hitWeights[hitIdx]))
-              : Math.max(1, Math.floor(ev.damage / beamMultiHits));
+              ? Math.max(1, Math.round(primaryMultiHitDamage * hitWeights[hitIdx]))
+              : Math.max(1, Math.floor(primaryMultiHitDamage / beamMultiHits));
             remainingDmg = Math.max(0, remainingDmg - chunkDmg);
             if (isFinal) {
               triggerStageShake();
@@ -4961,6 +5001,7 @@ async function animateTurnEvent(ev: TurnEvent) {
                 hitIdx,
                 beamMultiHits,
               );
+              dispatchSplashExtraImpacts();
             } else {
               audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: 0.72 });
               if (defBox) {
@@ -5425,6 +5466,7 @@ async function animateTurnEvent(ev: TurnEvent) {
         }
       } else {
         // melee_rush / heavy_impact (or miss fallback)
+        const meleeMultiHits = !ev.isMiss && ev.damage > 0 && vfxProfile.hitCount > 1 ? vfxProfile.hitCount : 1;
         if (ev.isMiss && defBox) {
           triggerDodgeEvade(defBox, lungeOffset.recoilX, 340 / speedDiv);
           arenaCanvas.spawnDodgeTrail(defBox, lungeOffset.dirX);
@@ -5439,7 +5481,7 @@ async function animateTurnEvent(ev: TurnEvent) {
               arenaCanvas.spawnBeamWave(attBox, defBoxes, {
                 element: actionElem,
                 kind: beamKind,
-                durationMs: (vfxProfile.isBasic ? 240 : 360) / speedDiv,
+                durationMs: (vfxProfile.isBasic ? 240 : meleeMultiHits > 1 ? 440 : 360) / speedDiv,
                 width: vfxProfile.isBasic ? 14 : ev.skillTier === 'L' ? 28 : 20,
                 colorOverride: vfxProfile.colorOverride,
               });
@@ -5455,6 +5497,8 @@ async function animateTurnEvent(ev: TurnEvent) {
                     ? 760
                     : vfxProfile.specialImpact === 'xuanwu_earth_wall'
                     ? 640
+                    : meleeMultiHits > 1
+                    ? 560
                     : vfxProfile.isBasic
                     ? 270
                     : 380;
@@ -5476,7 +5520,54 @@ async function animateTurnEvent(ev: TurnEvent) {
           }
         }
 
-        dispatchAllTargetImpacts(true);
+        if (meleeMultiHits > 1 && canRunSingleTargetMultiHit) {
+          const hitWeights = vfxProfile.hitWeights;
+          let remainingDmg = primaryMultiHitDamage;
+          const hitGapMs = Math.round(145 / speedDiv);
+          for (let hitIdx = 0; hitIdx < meleeMultiHits; hitIdx++) {
+            const isFinal = hitIdx === meleeMultiHits - 1;
+            const chunkDmg = isFinal
+              ? remainingDmg
+              : hitWeights && hitWeights[hitIdx] !== undefined
+              ? Math.max(1, Math.round(primaryMultiHitDamage * hitWeights[hitIdx]))
+              : Math.max(1, Math.floor(primaryMultiHitDamage / meleeMultiHits));
+            remainingDmg = Math.max(0, remainingDmg - chunkDmg);
+            if (isFinal) {
+              triggerStageShake();
+              triggerHitFeedbackOnTarget(
+                defBox,
+                chunkDmg,
+                ev.isCrit,
+                false,
+                ev.elementMult,
+                vfxProfile.archetype === 'heavy_impact' ? Math.round(lungeOffset.recoilX * 1.25) : lungeOffset.recoilX,
+                lungeOffset.recoilRot,
+                true,
+                true,
+                hitIdx,
+                meleeMultiHits,
+              );
+              dispatchSplashExtraImpacts();
+            } else {
+              audioManager.playSfx('sfx_hit_normal', { speedRate: speedDiv, volumeScale: 0.72 });
+              if (defBox) {
+                triggerHitImpactSpark(defBox, 'normal', 200 / speedDiv, actionElem);
+              }
+              spawnFloatingCombatNumber(defBox, {
+                side: defSide,
+                value: chunkDmg,
+                kind: 'damage',
+                element: actionElem,
+                elemMult: ev.elementMult,
+                hitIndex: hitIdx,
+                totalHits: meleeMultiHits,
+              });
+              await delay(hitGapMs);
+            }
+          }
+        } else {
+          dispatchAllTargetImpacts(true);
+        }
       }
 
       if (!ev.isMiss) {

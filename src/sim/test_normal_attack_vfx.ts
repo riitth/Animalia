@@ -123,7 +123,7 @@ const pL = classifyActionVfxProfile({ actionType: 'skill', skillId: 'psychic_l',
 const pAoe = classifyActionVfxProfile({ actionType: 'skill', skillId: 'psychic_aoe', skillElement: 'psychic', damage: 160 });
 assert(pM1.renderBeamKind === 'helix_beam', 'psychic_m1 -> helix_beam');
 assert(pM2.renderBeamKind === 'psychic_shockwave', 'psychic_m2 -> psychic_shockwave');
-assert(pL.renderBeamKind === 'helix_beam' && pL.specialImpact === 'palm_shockwave', 'psychic_l -> helix_beam + palm_shockwave');
+assert(pL.renderBeamKind === 'helix_beam' && pL.specialImpact === 'world_shatter_psychic_triple_wave', 'psychic_l -> helix_beam + world_shatter_psychic_triple_wave');
 assert(pAoe.renderBeamKind === 'psychic_maelstrom', 'psychic_aoe -> psychic_maelstrom');
 
 const darkS = classifyActionVfxProfile({ actionType: 'skill', skillId: 'dark_s', skillElement: 'dark', damage: 160 });

@@ -264,6 +264,7 @@ export interface TurnEvent {
     isArmorBreak?: boolean;
     elementMult?: number;
     isTankCover?: boolean;
+    isSplash?: boolean;
   }>;
   damage: number;
   healed: number;

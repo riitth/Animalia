@@ -1351,11 +1351,12 @@ async function runSkillPreviewSequence(stage: HTMLElement, playBtn: HTMLButtonEl
       await delay(420 / speedDiv);
     } else {
       // heavy_impact or melee_rush
+      const meleeMultiHits = vfxProfile.hitCount > 1 ? vfxProfile.hitCount : 1;
       if (attBox && defBoxes.length > 0 && beamKind) {
         arenaCanvas.spawnBeamWave(attBox, defBoxes, {
           element: canvasElem,
           kind: beamKind,
-          durationMs: 420 / speedDiv,
+          durationMs: (meleeMultiHits > 1 ? 460 : 420) / speedDiv,
           width: 26,
           colorOverride: vfxProfile.colorOverride,
         });
@@ -1365,7 +1366,7 @@ async function runSkillPreviewSequence(stage: HTMLElement, playBtn: HTMLButtonEl
           arenaCanvas.spawnSpecialImpact(attBox, primaryDefBox, {
             style: vfxProfile.specialImpact,
             element: canvasElem,
-            durationMs: 440 / speedDiv,
+            durationMs: (meleeMultiHits > 1 ? 560 : 440) / speedDiv,
             colorOverride: vfxProfile.colorOverride,
           });
         } else {
@@ -1377,11 +1378,31 @@ async function runSkillPreviewSequence(stage: HTMLElement, playBtn: HTMLButtonEl
           });
         }
       }
-      playSfx(vfxProfile.archetype === 'heavy_impact' ? 'sfx_hit_crit' : 'sfx_hit_normal', 0.88);
-      if (vfxProfile.archetype === 'heavy_impact') {
-        triggerHeavyCritShake(stage, 400 / speedDiv, 1, elemPalette.glow);
+      if (meleeMultiHits > 1) {
+        const hitWeights = vfxProfile.hitWeights;
+        let rem = sampleBaseDmg;
+        const gapMs = 145 / speedDiv;
+        for (let hi = 0; hi < meleeMultiHits; hi++) {
+          if (epoch !== activePlayEpoch) return;
+          const isFinal = hi === meleeMultiHits - 1;
+          const chunk = isFinal
+            ? rem
+            : hitWeights && hitWeights[hi] !== undefined
+            ? Math.max(1, Math.round(sampleBaseDmg * hitWeights[hi]))
+            : Math.max(1, Math.floor(sampleBaseDmg / meleeMultiHits));
+          rem = Math.max(0, rem - chunk);
+          playSfx(isFinal ? 'sfx_hit_crit' : 'sfx_hit_normal', isFinal ? 0.9 : 0.72);
+          if (isFinal) triggerHeavyCritShake(stage, 400 / speedDiv, 1, elemPalette.glow);
+          for (const b of defBoxes) popDamage(b, chunk, hi, meleeMultiHits, isFinal);
+          if (!isFinal) await delay(gapMs);
+        }
+      } else {
+        playSfx(vfxProfile.archetype === 'heavy_impact' ? 'sfx_hit_crit' : 'sfx_hit_normal', 0.88);
+        if (vfxProfile.archetype === 'heavy_impact') {
+          triggerHeavyCritShake(stage, 400 / speedDiv, 1, elemPalette.glow);
+        }
+        for (const b of defBoxes) popDamage(b, sampleBaseDmg, 0, 1, vfxProfile.archetype === 'heavy_impact');
       }
-      for (const b of defBoxes) popDamage(b, sampleBaseDmg, 0, 1, vfxProfile.archetype === 'heavy_impact');
       await delay(460 / speedDiv);
     }
   } finally {

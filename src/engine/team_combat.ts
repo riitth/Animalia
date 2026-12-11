@@ -3343,6 +3343,7 @@ export class TeamBattleSession {
     const skillLvlMult = getSkillLevelDamageMultiplier(sk.id, skillLevels);
     const bonusIf = (sk as { bonusIfTargetHas?: { status: string; extraMult: number } }).bonusIfTargetHas;
     const skillLifestealPct = (sk as { lifestealPct?: number }).lifestealPct ?? 0;
+    const splashDamagePct = (sk as { splashDamagePct?: number }).splashDamagePct ?? 0;
 
     for (const def of targets) {
       const defStats = getEffectiveStats(def, this.options.enableAbilities);
@@ -3768,6 +3769,28 @@ export class TeamBattleSession {
       hitReports.push(
         `${def.name} โดนดาเมจ ${coverRes.allyDmg}${coverRes.coverTank ? ` (🛡️ ${coverRes.coverTank.name} รับแทน ${coverRes.tankAbsorbed})` : ''}${isCrit ? ' [CRIT!]' : ''}${blockRes.isBlocked ? ' [BLOCK]' : ''}`
       );
+
+      // สกิลเป้าเดี่ยวที่มีแรงกระแทกกระจายสู่ทีมศัตรู (เช่น สกิลธาตุ Tier L: ศัตรูตัวอื่นในทีมโดน 50% ของดาเมจที่ทำได้)
+      if (splashDamagePct > 0 && finalDmg > 0 && scope === 'single_enemy') {
+        const splashTargets = this.getLivingFighters(this.getOpposingSquad(att.side)).filter(e => e !== def);
+        const splashPctLabel = Math.round(splashDamagePct * 100);
+        for (const splashTgt of splashTargets) {
+          const splashDmg = Math.max(1, Math.round(finalDmg * splashDamagePct));
+          this.applyDamageToTarget(splashTgt, splashDmg);
+          totalDamage += splashDmg;
+          targetHits.push({
+            targetName: splashTgt.name,
+            damage: splashDmg,
+            isCrit: false,
+            isMiss: false,
+            isBlocked: false,
+            isArmorBreak: false,
+            elementMult: elemMult,
+            isSplash: true,
+          });
+          hitReports.push(`${splashTgt.name} โดนแรงกระแทก ${splashDmg} (${splashPctLabel}%)`);
+        }
+      }
     }
 
     if (this.options.enableAbilities && att.abilityId === 'venomous_bee_hive' && hitLandedCount > 0 && getBeeSwarmCount(att) >= 1) {
