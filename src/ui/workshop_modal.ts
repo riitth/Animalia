@@ -588,6 +588,21 @@ function renderCraftWorkbenchCardHtml(
         </div>
       </div>
 
+      <!-- Top-Pinned Action Button Row (Always visible & never covered by bottom nav) -->
+      <div class="craft-action-row craft-action-row-top ${isModalPopup ? 'ws-modal-footer-row' : ''}">
+        <button
+          class="btn btn-craft-submit ${availability.available ? 'ready' : 'disabled'}"
+          id="btn-do-craft"
+          ${!availability.available ? 'disabled' : ''}
+        >
+          ${availability.available
+            ? `⚒️ หลอมสร้าง ${activeRecipe.name.split(' (')[0]}`
+            : `🔒 ${availability.reason || 'ทรัพยากรไม่เพียงพอ'}`
+          }
+        </button>
+        ${isModalPopup ? `<button type="button" class="btn btn-outline ws-modal-close-footer" id="btn-close-ws-action-footer">ปิด</button>` : ''}
+      </div>
+
       <div class="ws-craft-scroll-body ${isModalPopup ? 'ws-modal-scroll-body' : ''}">
         <!-- Possible Outcomes Preview -->
         <div class="craft-outcomes-section">
@@ -740,21 +755,6 @@ function renderCraftWorkbenchCardHtml(
           </div>
         </div>
       </div>
-
-      <!-- Pinned Action Button Row (Always visible immediately) -->
-      <div class="craft-action-row ${isModalPopup ? 'ws-modal-footer-row' : ''}">
-        <button
-          class="btn btn-craft-submit ${availability.available ? 'ready' : 'disabled'}"
-          id="btn-do-craft"
-          ${!availability.available ? 'disabled' : ''}
-        >
-          ${availability.available
-            ? `⚒️ หลอมสร้าง ${activeRecipe.name.split(' (')[0]}`
-            : `🔒 ${availability.reason || 'ทรัพยากรไม่เพียงพอ'}`
-          }
-        </button>
-        ${isModalPopup ? `<button type="button" class="btn btn-outline ws-modal-close-footer" id="btn-close-ws-action-footer">ปิด</button>` : ''}
-      </div>
     </div>
   `;
 }
@@ -905,6 +905,17 @@ function renderCraftResultCelebrationHtml(result: CraftResult, isModalPopup: boo
         ${isModalPopup ? `<button type="button" class="ws-modal-close-x" id="btn-close-ws-action-modal" title="ปิดหน้าต่าง">✕</button>` : ''}
       </div>
 
+      <!-- Top-Pinned Result Action Buttons -->
+      <div class="craft-result-actions craft-result-actions-top">
+        <button class="btn btn-primary btn-goto-enhance" id="btn-goto-enhance-new" data-instance-id="${item.instanceId}">
+          🔨 ไปตีบวกชิ้นนี้ทันที
+        </button>
+        <button class="btn btn-outline" id="btn-craft-another">
+          ⚒️ หลอมชิ้นต่อไป
+        </button>
+        ${isModalPopup ? `<button type="button" class="btn btn-outline ws-modal-close-footer" id="btn-close-ws-action-footer">ปิด</button>` : ''}
+      </div>
+
       <!-- Blueprint Refund Banner (ถ้าติดโอกาส 20%) -->
       ${result.blueprintRefunded ? `
         <div class="craft-refund-alert">
@@ -930,17 +941,6 @@ function renderCraftResultCelebrationHtml(result: CraftResult, isModalPopup: boo
             <span>✨ 0/4 ช่องสลักมนตรา (นำไปเสริมพลังที่แท็บ 'เสริมพลัง' ถึง +3 เพื่อปลดล็อกช่องแรก)</span>
           </div>
         </div>
-      </div>
-
-      <!-- Result Action Buttons -->
-      <div class="craft-result-actions">
-        <button class="btn btn-primary btn-goto-enhance" id="btn-goto-enhance-new" data-instance-id="${item.instanceId}">
-          🔨 ไปตีบวกชิ้นนี้ทันที
-        </button>
-        <button class="btn btn-outline" id="btn-craft-another">
-          ⚒️ หลอมชิ้นต่อไป
-        </button>
-        ${isModalPopup ? `<button type="button" class="btn btn-outline ws-modal-close-footer" id="btn-close-ws-action-footer">ปิด</button>` : ''}
       </div>
     </div>
   `;

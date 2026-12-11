@@ -8305,15 +8305,20 @@ body.is-mobile-landscape .dres-actions .btn {
   padding: 1px 4px !important;
 }
 
-/* Pinned Bottom Action Row */
+/* Pinned Top Action Row (Always visible immediately & never blocked by bottom nav) */
 .ws-craft-compact-card .craft-action-row {
   flex-shrink: 0 !important;
-  margin-top: auto !important;
-  padding: 6px 0 0 !important;
-  border-top: 1px dashed rgba(140, 108, 82, 0.25);
+  margin: 0 !important;
+  padding: 0 0 6px !important;
+  border-top: none !important;
+  border-bottom: 1px dashed rgba(140, 108, 82, 0.25);
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.ws-craft-compact-card .ws-craft-scroll-body {
+  padding-bottom: 14px;
 }
 
 .ws-craft-compact-card .btn-craft-submit {
@@ -8323,22 +8328,23 @@ body.is-mobile-landscape .dres-actions .btn {
   width: 100%;
 }
 
-/* Craft Result Card also fits cleanly with pinned buttons */
+/* Craft Result Card also fits cleanly with top-pinned buttons */
 .ws-craft-master-detail .craft-result-card {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  overflow: hidden;
-  padding: 8px 10px !important;
+  overflow-y: auto;
+  padding: 8px 10px 18px !important;
   gap: 6px !important;
 }
 
 .ws-craft-master-detail .craft-result-actions {
-  margin-top: auto;
+  margin: 0 !important;
   flex-shrink: 0;
-  padding-top: 6px;
-  border-top: 1px dashed rgba(140, 108, 82, 0.25);
+  padding: 0 0 6px !important;
+  border-top: none !important;
+  border-bottom: 1px dashed rgba(140, 108, 82, 0.25);
 }
 
 /* Mobile / Tablet with Bottom Nav Dock (<= 900px) */
@@ -8388,7 +8394,7 @@ body.is-mobile-landscape .ws-craft-compact-card .wb-badges-row {
 }
 
 body.is-mobile-landscape .ws-craft-compact-card .craft-action-row {
-  padding: 4px 0 0 !important;
+  padding: 0 0 4px !important;
 }
 
 body.is-mobile-landscape .ws-craft-compact-card .btn-craft-submit {
