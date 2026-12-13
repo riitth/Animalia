@@ -6818,12 +6818,13 @@
         "target": "enemy",
         "barrierPct": 0.2,
         "spRestored": 20,
+        "atbDrainPct": 0.1,
         "duration": 2
       },
       "ability": {
         "id": "nightmare_eater_barrier",
         "name": "อสูรกลืนฝันร้ายเปลี่ยนเป็นพลัง",
-        "description": "ต้านทานสถานะสับสน (Confusion) และหลับ (Sleep) 100% · เมื่อถูกโจมตีด้วยสกิล จะดูดซับ SP ของศัตรู -6 SP กลับมาฟื้นฟูให้ตนเอง"
+        "description": "ต้านทานสถานะสับสน (Confusion) และหลับ (Sleep) 100% · เมื่อถูกโจมตีด้วยสกิล จะดูดซับ SP ของศัตรู -15 SP กลับมาฟื้นฟูให้ตนเอง"
       },
       "defaultSkills": [
         "psychic_l",

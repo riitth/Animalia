@@ -4500,8 +4500,9 @@ async function animateTurnEventWithAtbPause(ev: TurnEvent) {
             const nextVal = nextVals[idx] ?? 0;
             if (preVal - nextVal >= 25) {
               msArr[idx] = pushbackMs;
+              const droppedPct = Math.max(1, Math.round(((preVal - nextVal) / ATB_MAX) * 100));
               const targetBox = getArenaFighterBox(side, f.name, ev.snapshot, idx);
-              spawnFloatingText(side, '⏳ เกจ ATB -50%', 'float-status-debuff', targetBox);
+              spawnFloatingText(side, `⏳ เกจ ATB -${droppedPct}%`, 'float-status-debuff', targetBox);
             }
           });
         };

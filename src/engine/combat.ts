@@ -6531,7 +6531,7 @@ export class BattleSession {
         }
       }
       if (def.abilityId === 'nightmare_eater_barrier' && actionType === 'skill') {
-        const drainSp = Math.min(att.sp, 6);
+        const drainSp = Math.min(att.sp, 15);
         att.sp -= drainSp;
         def.sp = Math.min(def.baseStats.maxSp, def.sp + drainSp);
         appliedEffects.push(`${def.name} [${def.abilityName}] กลืนกินฝันร้าย ดูดซับ SP -${drainSp} จาก ${att.name} คืนตนเอง`);
@@ -7634,7 +7634,10 @@ export class BattleSession {
         if (actionType === 'signature' && att.id === 'baku') {
           applyEffectToTarget(att, { type: 'shield', value: 0.20, duration: 2 }, this.options.enableAbilities);
           att.sp = Math.min(att.baseStats.maxSp, att.sp + 20);
-          appliedEffects.push(`มิติมายากลืนฝันร้ายคืนชีพ: บาเรียพลังจิต 20% Max HP & ฟื้น +20 SP`);
+          if (def.hp > 0) {
+            def.atb = Math.max(0, (def.atb ?? 0) - Math.round(ATB_MAX * 0.10));
+          }
+          appliedEffects.push(`มิติมายากลืนฝันร้ายคืนชีพ: บาเรียพลังจิต 20% Max HP, ฟื้น +20 SP & ตัดเกจ ATB ศัตรู -10%`);
         }
         // SS Assassins Signatures (1v1)
         if (actionType === 'signature' && att.id === 'tsuchigumo') {

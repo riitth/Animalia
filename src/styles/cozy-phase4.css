@@ -8404,18 +8404,24 @@ body.is-mobile-landscape .tower-floor-card {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
+  box-sizing: border-box;
 }
 
 .shop-modal-card {
   width: 100%;
   max-width: 460px;
+  max-height: calc(100dvh - 20px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #fffdf8;
   border-radius: 16px;
   border: 1.5px solid #decba8;
-  padding: 16px 18px;
+  padding: 14px 16px;
   box-shadow: 0 14px 36px rgba(24, 16, 8, 0.28);
   color: #3b2a1c;
+  box-sizing: border-box;
 }
 
 .shop-modal-card.compact {
@@ -8423,42 +8429,71 @@ body.is-mobile-landscape .tower-floor-card {
 }
 
 .shop-modal-header {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .shop-modal-header h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
+  line-height: 1.25;
 }
 
 .shop-modal-x {
-  border: none;
-  background: transparent;
-  font-size: 1.1rem;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5d5b7;
+  border-radius: 8px;
+  background: #faf3e5;
+  font-size: 0.92rem;
+  line-height: 1;
   cursor: pointer;
   color: #6b5744;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.shop-modal-x:hover {
+  background: #f1e3c8;
+  color: #3b2718;
 }
 
 .shop-modal-sub {
-  margin: 0 0 10px;
-  font-size: 0.82rem;
+  flex: 0 0 auto;
+  margin: 0 0 8px;
+  font-size: 0.8rem;
   color: #6b5744;
 }
 
 .shop-choice-search {
   width: 100%;
   box-sizing: border-box;
-  padding: 7px 10px;
-  margin-bottom: 10px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
   border-radius: 8px;
   border: 1px solid #d6c5a7;
-  font-size: 0.84rem;
+  background: #fff;
+  color: #3b2a1c;
+  font-size: 0.8rem;
+}
+
+.shop-choice-search:focus {
+  outline: none;
+  border-color: #d97706;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.14);
 }
 
 .shop-choice-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -8469,43 +8504,105 @@ body.is-mobile-landscape .tower-floor-card {
   overflow-y: auto;
 }
 
-/* === Grouped Skill Book Picker Modal (สบายตา แบ่งกลุ่มตามธาตุ + ไอคอนสกิล) === */
+/* === Grouped Skill Book Picker Modal (กระชับ เป็นระเบียบ ข้อมูลครบ ปุ่มดำเนินการเห็นทันที) === */
 .shop-modal-card.is-skill-book-modal {
-  max-width: 720px;
-  max-height: 86vh;
+  max-width: 840px;
+  width: 100%;
+  height: min(88dvh, 620px);
+  max-height: calc(100dvh - 16px);
   display: flex;
   flex-direction: column;
-  padding: 18px 20px;
-  gap: 10px;
+  overflow: hidden;
+  padding: 12px 14px;
+  gap: 7px;
 }
 
-.shop-modal-card.is-skill-book-modal .shop-modal-header {
+.shop-modal-card.is-skill-book-modal .shop-modal-header.shop-skill-topbar {
   margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
 }
 
-.shop-modal-card.is-skill-book-modal .shop-modal-sub {
-  margin: 0;
+.shop-skill-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.shop-skill-title-wrap h3 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #3b2718;
+}
+
+.shop-skill-total-pill {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f5ebd7;
+  border: 1px solid #e2cfa9;
+  color: #7c5c3e;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.shop-modal-sub-inline {
+  font-size: 0.74rem;
+  color: #7a6149;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-skill-topbar-right {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-modal-card.is-skill-book-modal .shop-choice-search {
+  width: 240px;
+  max-width: 40vw;
+  margin-bottom: 0;
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  border-radius: 999px;
 }
 
 .shop-elem-filter-bar {
+  flex: 0 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 4px 0 6px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  padding: 0 0 6px;
   border-bottom: 1px solid #ecdcc2;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
 .shop-elem-pill {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
+  gap: 3px;
+  padding: 3px 8px;
   border-radius: 999px;
   border: 1.2px solid #e2cfa9;
   background: #fdf8ee;
   color: #5c432d;
-  font-size: 0.78rem;
+  font-size: 0.73rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.14s ease;
 }
@@ -8523,66 +8620,67 @@ body.is-mobile-landscape .tower-floor-card {
 }
 
 .shop-skill-groups-scroll {
-  flex: 1 1 auto;
-  min-height: 220px;
-  max-height: 46vh;
+  flex: 1 1 0%;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-right: 4px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .shop-skill-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .shop-skill-group-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 10px;
-  border-left: 4px solid #c99a54;
-  border-radius: 8px;
+  padding: 3px 9px;
+  border-left: 3.5px solid #c99a54;
+  border-radius: 7px;
   background: #f7efe0;
 }
 
 .shop-skill-group-title {
-  font-size: 0.86rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #3d2817;
 }
 
 .shop-skill-group-count {
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 600;
   color: #7c5c3e;
   background: rgba(255, 253, 248, 0.85);
-  padding: 2px 8px;
+  padding: 1px 7px;
   border-radius: 999px;
 }
 
 .shop-skill-group-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .shop-skill-choice-card {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 1.5px solid #e7d8be;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1.4px solid #e7d8be;
   background: #fffdf9;
   color: #3b2a1c;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  box-sizing: border-box;
 }
 
 .shop-skill-choice-card:hover {
@@ -8597,11 +8695,11 @@ body.is-mobile-landscape .tower-floor-card {
 }
 
 .shop-skill-icon-box {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  border: 1.5px solid #e2cfa9;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1.4px solid #e2cfa9;
   background: #f9f2e4;
   display: flex;
   align-items: center;
@@ -8610,13 +8708,13 @@ body.is-mobile-landscape .tower-floor-card {
 }
 
 .shop-skill-icon-img {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
 }
 
 .shop-skill-icon-fallback {
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   line-height: 1;
 }
 
@@ -8625,31 +8723,52 @@ body.is-mobile-landscape .tower-floor-card {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+}
+
+.shop-skill-choice-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
 }
 
 .shop-skill-choice-name {
-  font-size: 0.86rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.79rem;
   font-weight: 700;
+  line-height: 1.2;
   color: #3b2718;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.shop-skill-choice-top .shop-choice-check {
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #d97706;
+}
+
 .shop-skill-choice-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .shop-skill-tier-pill {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1px 6px;
-  border-radius: 6px;
-  font-size: 0.68rem;
+  padding: 0 5px;
+  height: 16px;
+  border-radius: 5px;
+  font-size: 0.63rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   background: #ede3cf;
@@ -8677,48 +8796,315 @@ body.is-mobile-landscape .tower-floor-card {
   color: #b91c1c;
 }
 
+.shop-skill-lv-pill {
+  flex: 0 0 auto;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 4px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.shop-skill-lv-pill.is-unlocked {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.shop-skill-lv-pill.is-locked {
+  background: #f3ece0;
+  color: #8c7155;
+}
+
 .shop-skill-owned-count {
-  font-size: 0.72rem;
+  font-size: 0.67rem;
   color: #7a6149;
+  white-space: nowrap;
+}
+
+.shop-skill-owned-count.has-books {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.shop-skill-sp-pill {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 0.63rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #eff6ff;
+  padding: 0 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.shop-skill-choice-desc {
+  font-size: 0.67rem;
+  line-height: 1.25;
+  color: #6f5943;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .shop-skill-empty {
   text-align: center;
-  padding: 28px 12px;
+  padding: 20px 12px;
   color: #8a7055;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
 }
 
 .shop-modal-footer.shop-skill-footer {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 8px;
+  flex-wrap: nowrap;
+  padding-top: 7px;
   border-top: 1px solid #ecdcc2;
   margin-top: 0;
 }
 
 .shop-skill-selected-preview {
-  font-size: 0.82rem;
-  color: #5c432d;
-}
-
-.shop-modal-footer-btns {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+  font-size: 0.78rem;
+  color: #5c432d;
 }
 
-@media (max-width: 600px) {
+.shop-skill-preview-icon {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid #e2cfa9;
+  background: #faf2e2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.shop-skill-preview-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.shop-skill-preview-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.shop-skill-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.shop-skill-preview-head strong {
+  color: #3b2718;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-skill-preview-owned {
+  flex: 0 0 auto;
+  font-size: 0.69rem;
+  color: #7a6149;
+  white-space: nowrap;
+}
+
+.shop-skill-preview-desc {
+  font-size: 0.69rem;
+  color: #6b5744;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-skill-preview-empty {
+  font-size: 0.78rem;
+  color: #8a7055;
+}
+
+.shop-modal-footer-btns {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.shop-modal-footer.shop-skill-footer .shop-btn-cancel,
+.shop-modal-footer.shop-skill-footer .shop-btn-confirm {
+  padding: 6px 12px;
+  font-size: 0.79rem;
+  white-space: nowrap;
+}
+
+.shop-btn-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 860px) {
+  .shop-modal-sub-inline {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
   .shop-modal-card.is-skill-book-modal {
     max-width: 96vw;
-    padding: 14px 12px;
+    padding: 10px 10px;
+  }
+  .shop-skill-group-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shop-modal-card.is-skill-book-modal .shop-choice-search {
+    width: 170px;
+  }
+}
+
+@media (max-width: 460px) {
+  .shop-modal-card.is-skill-book-modal .shop-modal-header.shop-skill-topbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .shop-skill-topbar-right {
+    width: 100%;
+  }
+  .shop-modal-card.is-skill-book-modal .shop-choice-search {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
   }
   .shop-skill-group-grid {
     grid-template-columns: 1fr;
+  }
+  .shop-modal-footer.shop-skill-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .shop-modal-footer-btns {
+    justify-content: flex-end;
+  }
+}
+
+/* Mobile Landscape / Short Viewport (เช่น 800x360): คงปุ่มยืนยัน-ยกเลิกให้อยู่ในหน้าจอทันทีตั้งแต่เปิด */
+@media (max-height: 480px) {
+  .shop-modal-backdrop {
+    padding: 6px 10px;
+  }
+  .shop-modal-card {
+    max-height: calc(100dvh - 12px);
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+  .shop-modal-card.is-skill-book-modal {
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px);
+    padding: 7px 10px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+  .shop-modal-sub-inline {
+    display: none;
+  }
+  .shop-skill-title-wrap h3 {
+    font-size: 0.88rem;
+  }
+  .shop-modal-card.is-skill-book-modal .shop-choice-search {
+    padding: 4px 9px;
+    font-size: 0.74rem;
+    width: 220px;
+  }
+  .shop-modal-x {
+    width: 24px;
+    height: 24px;
+    font-size: 0.82rem;
+  }
+  .shop-elem-filter-bar {
+    gap: 4px;
+    padding: 0 0 4px;
+  }
+  .shop-elem-pill {
+    padding: 2px 7px;
+    font-size: 0.69rem;
+  }
+  .shop-skill-groups-scroll {
+    gap: 7px;
+  }
+  .shop-skill-group {
+    gap: 4px;
+  }
+  .shop-skill-group-header {
+    padding: 2px 8px;
+  }
+  .shop-skill-group-title {
+    font-size: 0.74rem;
+  }
+  .shop-skill-group-grid {
+    gap: 5px;
+  }
+  .shop-skill-choice-card {
+    padding: 5px 7px;
+    gap: 6px;
+    border-radius: 8px;
+  }
+  .shop-skill-icon-box {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+  }
+  .shop-skill-icon-img {
+    width: 26px;
+    height: 26px;
+  }
+  .shop-skill-choice-name {
+    font-size: 0.75rem;
+  }
+  .shop-skill-choice-desc {
+    font-size: 0.64rem;
+  }
+  .shop-modal-footer.shop-skill-footer {
+    padding-top: 5px;
+    gap: 8px;
+  }
+  .shop-skill-preview-icon {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+  }
+  .shop-skill-preview-img {
+    width: 20px;
+    height: 20px;
+  }
+  .shop-skill-preview-head {
+    font-size: 0.74rem;
+  }
+  .shop-skill-preview-desc {
+    font-size: 0.65rem;
+  }
+  .shop-modal-footer.shop-skill-footer .shop-btn-cancel,
+  .shop-modal-footer.shop-skill-footer .shop-btn-confirm {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    border-radius: 8px;
   }
 }
 

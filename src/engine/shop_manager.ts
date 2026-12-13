@@ -41,6 +41,9 @@ export interface ShopSelectableOption {
   branch?: string;
   tier?: string;
   skillName?: string;
+  description?: string;
+  spCost?: number;
+  targetScope?: string;
 }
 
 export interface ShopCatalogItem {
@@ -1165,9 +1168,24 @@ export class ShopManager {
     if (kind === 'blueprint_b' || kind === 'blueprint_a' || kind === 'blueprint_s') {
       return BLUEPRINT_OPTIONS[kind];
     }
-    const allSkills: Array<{ id: string; name: string; element: string; branch?: string; tier: string }> = Array.isArray((skillsData as any)?.skills)
+    const allSkills: Array<{
+      id: string;
+      name: string;
+      element: string;
+      branch?: string;
+      tier: string;
+      description?: string;
+      spCost?: number;
+      targetScope?: string;
+    }> = Array.isArray((skillsData as any)?.skills)
       ? (skillsData as any).skills
       : [];
+    const tierSpCosts: Record<string, number> =
+      ((skillsData as any)?.statusRules?.spCosts as Record<string, number> | undefined) ?? {
+        S: 20,
+        M: 35,
+        L: 55,
+      };
     return allSkills.map((sk) => {
       const tierLabel = sk.id.endsWith('_aoe')
         ? 'AOE'
@@ -1177,6 +1195,7 @@ export class ShopManager {
       const branch = sk.element === 'neutral'
         ? (sk.branch || sk.id.split('_')[0] || 'neutral')
         : sk.element;
+      const spCost = sk.spCost !== undefined ? sk.spCost : (tierSpCosts[sk.tier] ?? 20);
       return {
         id: sk.id,
         label: `${sk.name} (${tierLabel})`,
@@ -1186,6 +1205,9 @@ export class ShopManager {
         branch,
         tier: tierLabel,
         skillName: sk.name,
+        description: sk.description || '',
+        spCost,
+        targetScope: sk.targetScope,
       };
     });
   }

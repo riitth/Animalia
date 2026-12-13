@@ -74,7 +74,7 @@ export function groupSkillBookOptionsByElement(
     const filterKey = meta?.filterKey || (opt.element === 'neutral' ? 'neutral' : groupKey);
     if (elementFilter !== 'all' && filterKey !== elementFilter) continue;
     if (q) {
-      const hay = `${opt.skillName || opt.label} ${opt.id} ${opt.tier || ''} ${meta?.name || ''}`.toLowerCase();
+      const hay = `${opt.skillName || opt.label} ${opt.id} ${opt.tier || ''} ${meta?.name || ''} ${opt.description || ''}`.toLowerCase();
       if (!hay.includes(q)) continue;
     }
     if (!buckets.has(groupKey)) buckets.set(groupKey, []);
@@ -277,9 +277,20 @@ function renderPendingModalHtml(): string {
     const isSkillBook = pendingModal.selectableKind === 'skill_book';
 
     if (isSkillBook) {
+      const saveData = saveManager.getData();
+      const unlockedSet = new Set<string>(saveData.unlockedSkills || []);
+      const skillLevels = saveData.skillLevels || {};
       const elemFilter = pendingModal.selectedElementFilter || 'all';
       const grouped = groupSkillBookOptionsByElement(allOpts, elemFilter, pendingModal.searchQuery || '');
+      const totalMatched = grouped.reduce((sum, g) => sum + g.items.length, 0);
       const selectedOpt = allOpts.find((o) => o.id === pendingModal?.selectedChoiceId);
+      const selectedOwned = selectedOpt ? (inv.skillBooks?.[selectedOpt.id] || 0) : 0;
+      const selectedMeta = selectedOpt
+        ? SKILL_BOOK_GROUP_ORDER.find(
+            (m) => m.key === (selectedOpt.element === 'neutral' ? (selectedOpt.branch || 'martial') : (selectedOpt.element || 'fire'))
+          )
+        : undefined;
+      const selectedIconUrl = selectedOpt ? getSkillIconUrl(selectedOpt.id) : '';
 
       const filterBarHtml = SKILL_BOOK_FILTER_PILLS.map(
         (pill) => `
@@ -302,29 +313,39 @@ function renderPendingModalHtml(): string {
                   .map((opt) => {
                     const selected = pendingModal?.selectedChoiceId === opt.id;
                     const ownedBooks = inv.skillBooks?.[opt.id] || 0;
+                    const isUnlocked = unlockedSet.has(opt.id);
+                    const skillLv = isUnlocked ? (skillLevels[opt.id] || 1) : 0;
                     const skillIconUrl = getSkillIconUrl(opt.id);
                     const iconInner = skillIconUrl
                       ? `<img src="${skillIconUrl}" alt="" class="shop-skill-icon-img" loading="lazy" decoding="async" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline'" /><span class="shop-skill-icon-fallback" style="display:none">${meta.icon}</span>`
                       : `<span class="shop-skill-icon-fallback">${meta.icon}</span>`;
                     const tierText = opt.tier || 'S';
                     const tierCls = tierText.toLowerCase();
+                    const descText = opt.description || '';
+                    const cardTitle = `${opt.skillName || opt.label} (${tierText})${opt.spCost ? ` • ${opt.spCost} SP` : ''}${descText ? ` — ${descText}` : ''}`;
                     return `
                       <button
                         type="button"
                         class="shop-skill-choice-card${selected ? ' is-selected' : ''}"
                         data-shop-pick-choice="${opt.id}"
+                        title="${escapeHtml(cardTitle)}"
                       >
                         <span class="shop-skill-icon-box" style="border-color:${meta.color}44;">
                           ${iconInner}
                         </span>
                         <span class="shop-skill-choice-body">
-                          <span class="shop-skill-choice-name">${escapeHtml(opt.skillName || opt.label)}</span>
-                          <span class="shop-skill-choice-meta">
+                          <span class="shop-skill-choice-top">
+                            <span class="shop-skill-choice-name">${escapeHtml(opt.skillName || opt.label)}</span>
                             <span class="shop-skill-tier-pill tier-${tierCls}">${tierText}</span>
-                            <span class="shop-skill-owned-count">มี ${ownedBooks} เล่ม</span>
+                            ${selected ? '<span class="shop-choice-check">✓</span>' : ''}
                           </span>
+                          <span class="shop-skill-choice-meta">
+                            <span class="shop-skill-lv-pill${isUnlocked ? ' is-unlocked' : ' is-locked'}">${isUnlocked ? `Lv.${skillLv}` : 'ยังไม่ปลด'}</span>
+                            <span class="shop-skill-owned-count${ownedBooks > 0 ? ' has-books' : ''}">มี ${ownedBooks} เล่ม</span>
+                            ${opt.spCost ? `<span class="shop-skill-sp-pill">${opt.spCost} SP</span>` : ''}
+                          </span>
+                          ${descText ? `<span class="shop-skill-choice-desc">${escapeHtml(descText)}</span>` : ''}
                         </span>
-                        ${selected ? '<span class="shop-choice-check">✓</span>' : ''}
                       </button>
                     `;
                   })
@@ -343,31 +364,54 @@ function renderPendingModalHtml(): string {
               .join('')
           : `<div class="shop-skill-empty">ไม่พบคัมภีร์สกิลที่ตรงกับคำค้นหา</div>`;
 
+      const selectedPreviewHtml = selectedOpt
+        ? `
+          <span class="shop-skill-preview-icon">
+            ${
+              selectedIconUrl
+                ? `<img src="${selectedIconUrl}" alt="" class="shop-skill-preview-img" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline'" /><span style="display:none">${selectedMeta?.icon || '📘'}</span>`
+                : `<span>${selectedMeta?.icon || '📘'}</span>`
+            }
+          </span>
+          <span class="shop-skill-preview-text">
+            <span class="shop-skill-preview-head">
+              <strong>${escapeHtml(selectedOpt.skillName || selectedOpt.label)}</strong>
+              <span class="shop-skill-tier-pill tier-${(selectedOpt.tier || 'S').toLowerCase()}">${selectedOpt.tier || 'S'}</span>
+              <span class="shop-skill-preview-owned">มี ${selectedOwned} เล่ม</span>
+            </span>
+            ${
+              selectedOpt.description
+                ? `<span class="shop-skill-preview-desc" title="${escapeHtml(selectedOpt.description)}">${escapeHtml(selectedOpt.description)}</span>`
+                : ''
+            }
+          </span>
+        `
+        : `<span class="shop-skill-preview-empty">กรุณาเลือกคัมภีร์สกิลที่ต้องการ</span>`;
+
       return `
         <div class="shop-modal-backdrop" data-shop-modal-close>
           <div class="shop-modal-card is-skill-book-modal" onclick="event.stopPropagation()">
-            <div class="shop-modal-header">
-              <h3>${escapeHtml(pendingModal.title)}</h3>
-              <button type="button" class="shop-modal-x" data-shop-modal-close>✕</button>
+            <div class="shop-modal-header shop-skill-topbar">
+              <div class="shop-skill-title-wrap">
+                <h3>${escapeHtml(pendingModal.title)}</h3>
+                <span class="shop-skill-total-pill">${totalMatched} ท่า</span>
+                <span class="shop-modal-sub-inline">${escapeHtml(pendingModal.description)}</span>
+              </div>
+              <div class="shop-skill-topbar-right">
+                <input
+                  type="text"
+                  class="shop-choice-search"
+                  data-shop-choice-search
+                  placeholder="🔍 ค้นหาชื่อสกิล ธาตุ ระดับ หรือเอฟเฟกต์..."
+                  value="${escapeHtml(pendingModal.searchQuery || '')}"
+                />
+                <button type="button" class="shop-modal-x" data-shop-modal-close aria-label="ปิด">✕</button>
+              </div>
             </div>
-            <p class="shop-modal-sub">${escapeHtml(pendingModal.description)}</p>
-            <input
-              type="text"
-              class="shop-choice-search"
-              data-shop-choice-search
-              placeholder="🔍 ค้นหาชื่อสกิล ธาตุ หรือระดับ (เช่น S2, M, L)..."
-              value="${escapeHtml(pendingModal.searchQuery || '')}"
-            />
             <div class="shop-elem-filter-bar">${filterBarHtml}</div>
             <div class="shop-skill-groups-scroll">${groupsHtml}</div>
             <div class="shop-modal-footer shop-skill-footer">
-              <div class="shop-skill-selected-preview">
-                ${
-                  selectedOpt
-                    ? `เลือก: <strong>${escapeHtml(selectedOpt.skillName || selectedOpt.label)}</strong> (${selectedOpt.tier || ''})`
-                    : 'กรุณาเลือกคัมภีร์สกิลที่ต้องการ'
-                }
-              </div>
+              <div class="shop-skill-selected-preview">${selectedPreviewHtml}</div>
               <div class="shop-modal-footer-btns">
                 <button type="button" class="shop-btn-cancel" data-shop-modal-close>ยกเลิก</button>
                 <button

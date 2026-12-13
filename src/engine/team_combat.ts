@@ -3541,7 +3541,7 @@ export class TeamBattleSession {
           appliedEffects.push(`Ability [${att.abilityName}] (55%) วังวนดูด SP -10 & ตัดเกจ -10`);
         }
         if (def.abilityId === 'nightmare_eater_barrier') {
-          const drain = Math.min(att.sp, 6);
+          const drain = Math.min(att.sp, 15);
           att.sp -= drain;
           def.sp = Math.min(def.baseStats.maxSp, def.sp + drain);
           appliedEffects.push(`${def.name} [${def.abilityName}] กลืนกินฝันร้าย ดูดซับ SP -${drain} จาก ${att.name} คืนตนเอง`);
@@ -5103,7 +5103,10 @@ export class TeamBattleSession {
             applyEffectToTarget(ally, { type: 'shield', value: 0.20, duration: 2 });
             ally.sp = Math.min(ally.baseStats.maxSp, ally.sp + 20);
           }
-          appliedEffects.push('มิติมายากลืนฝันร้ายคืนชีพ: บาเรียพลังจิต 20% & ฟื้น +20 SP ให้ทีม');
+          if (def.hp > 0) {
+            def.atb = Math.max(0, (def.atb ?? 0) - Math.round(ATB_MAX * 0.10));
+          }
+          appliedEffects.push('มิติมายากลืนฝันร้ายคืนชีพ: บาเรียพลังจิต 20%, ฟื้น +20 SP ให้ทีม & ตัดเกจ ATB ศัตรู -10%');
         } else if (att.id === 'tsuchigumo') {
           applyEffectToTarget(def, { type: 'root', duration: 2 });
           applyEffectToTarget(def, { type: 'debuff_def', value: 0.30, duration: 2 });
