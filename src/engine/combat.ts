@@ -78,6 +78,10 @@ export interface FighterState {
   gauge: number;
   /** เกจ ATB (0–1000): เต็ม 1000 = ถึงคิวออกแอ็กชัน (แยกจาก gauge ท่าไม้ตาย) */
   atb?: number;
+  /** ยอด ATB ที่ถูกลดจากสถานะผิดปกติสะสมในรอบเทิร์นนี้ (รีเซตเป็น 0 เมื่อถึงเทิร์นของตัวเอง — กันล็อกตาย) */
+  atbPushbackUsedThisCycle?: number;
+  /** จำนวนครั้งที่แผลเลือดไหล (Bleed on-hit) ทำงานแล้วในรอบเทิร์นนี้ (สูงสุด 2 ครั้ง/รอบ — รีเซตเมื่อถึงเทิร์นของตัวเอง) */
+  bleedOnHitCountThisCycle?: number;
   skillSlots: string[];
   signatureName: string;
   signatureEffect: { type: string; value?: number; duration?: number; count?: number; chance?: number; target?: string };
@@ -209,6 +213,71 @@ export function computeAtbRate(effectiveSpd: number): number {
 /** เวลาเติมเกจ ATB จาก 0% -> 100% ของตัวละครนี้ (วินาทีที่ความเร็ว 1x) */
 export function computeAtbChargeSeconds(effectiveSpd: number): number {
   return ATB_MAX / computeAtbRate(effectiveSpd);
+}
+
+/**
+ * ระบบลดเกจ ATB เมื่อติดสถานะผิดปกติครั้งแรก (Option A — Balanced ATB Pushback + Anti-Stunlock Guard)
+ * - Hard CC (stun, freeze, sleep, stone_curse): -35% ATB
+ * - Semi-CC (confusion, paralysis, root, silence): -20% ATB
+ * - DoT & Stat Debuffs (poison, bleed, burn, slow, blind, vulnerable, curse, wine_mist, taunt, debuff_*): -10% ATB
+ * - Anti-Stunlock Guard: จำกัดยอดลด ATB รวมจากสถานะไม่เกิน 50% ต่อ 1 รอบเทิร์นของเป้าหมาย (รีเซตเมื่อถึงเทิร์นตัวเอง)
+ * - Boss: ลดผล ATB Pushback และเพดานต่อรอบลง 50%
+ */
+export const ATB_PUSHBACK_HARD_CC_PCT = 0.35;
+export const ATB_PUSHBACK_SEMI_CC_PCT = 0.20;
+export const ATB_PUSHBACK_DEBUFF_PCT = 0.10;
+export const ATB_PUSHBACK_CYCLE_CAP_PCT = 0.50;
+export const ATB_PUSHBACK_BOSS_MULT = 0.50;
+
+const ATB_HARD_CC_TYPES = new Set<string>(['stun', 'freeze', 'sleep', 'stone_curse']);
+const ATB_SEMI_CC_TYPES = new Set<string>(['confusion', 'paralysis', 'root', 'silence']);
+const ATB_OTHER_DEBUFF_TYPES = new Set<string>([
+  'poison',
+  'bleed',
+  'burn',
+  'slow',
+  'blind',
+  'vulnerable',
+  'curse',
+  'wine_mist',
+  'taunt',
+  'debuff_atk',
+  'debuff_def',
+  'debuff_spd',
+  'debuff_cri',
+  'debuff_hit',
+]);
+
+export function getStatusAtbPushbackPct(effectType: string): number {
+  if (ATB_HARD_CC_TYPES.has(effectType)) return ATB_PUSHBACK_HARD_CC_PCT;
+  if (ATB_SEMI_CC_TYPES.has(effectType)) return ATB_PUSHBACK_SEMI_CC_PCT;
+  if (ATB_OTHER_DEBUFF_TYPES.has(effectType)) return ATB_PUSHBACK_DEBUFF_PCT;
+  return 0;
+}
+
+export function applyStatusAtbPushback(
+  target: FighterState,
+  effectType: string,
+  isBoss = false
+): number {
+  if (target.hp <= 0) return 0;
+  const basePct = getStatusAtbPushbackPct(effectType);
+  if (basePct <= 0) return 0;
+  const mult = isBoss ? ATB_PUSHBACK_BOSS_MULT : 1;
+  const cycleCap = Math.round(ATB_MAX * ATB_PUSHBACK_CYCLE_CAP_PCT * mult);
+  const used = target.atbPushbackUsedThisCycle ?? 0;
+  const remainingCap = Math.max(0, cycleCap - used);
+  if (remainingCap <= 0) return 0;
+
+  const rawPush = Math.round(ATB_MAX * basePct * mult);
+  const cappedPush = Math.min(rawPush, remainingCap);
+  const currentAtb = target.atb ?? 0;
+  const actualPush = Math.min(currentAtb, cappedPush);
+  if (actualPush <= 0) return 0;
+
+  target.atb = Math.max(0, currentAtb - actualPush);
+  target.atbPushbackUsedThisCycle = used + actualPush;
+  return actualPush;
 }
 
 export const CAMPAIGN_ENRAGE_WARN_TURN = 25;
@@ -2740,9 +2809,26 @@ export function applyEffectToTarget(
 ): string | null {
   // เช็คเงื่อนไขตายก่อนเงื่อนไขอื่นเสมอ: หากเป้าหมาย HP เหลือ 0 แล้ว ห้ามแปะดีบัฟ/สถานะใดๆ เพิ่ม
   if (target.hp <= 0) return null;
-  return applyEffectWithSelfBuffTracking(target, ef.type, activeSelfBuffActor1v1, () =>
+  const hadStatusBefore = target.effects.some(e => e.type === ef.type);
+  const result = applyEffectWithSelfBuffTracking(target, ef.type, activeSelfBuffActor1v1, () =>
     applyEffectToTargetCore(target, ef, enableAbilities)
   );
+  if (
+    result &&
+    !hadStatusBefore &&
+    !result.includes('ไม่สามารถ') &&
+    !result.includes('ป้องกัน') &&
+    !result.includes('ต้านทาน') &&
+    !result.includes('ภูมิคุ้มกัน') &&
+    target.effects.some(e => e.type === ef.type)
+  ) {
+    const isBoss = Boolean((target as { bossRushStatusImmune?: boolean; isBoss?: boolean }).bossRushStatusImmune || (target as { isBoss?: boolean }).isBoss || target.id.startsWith('boss_'));
+    const pushed = applyStatusAtbPushback(target, ef.type, isBoss);
+    if (pushed > 0) {
+      return `${result} (ลด ATB -${Math.round((pushed / ATB_MAX) * 100)}%)`;
+    }
+  }
+  return result;
 }
 
 export const ATOMIC_SIGNATURE_EFFECT_TYPES = new Set<string>([
@@ -4208,6 +4294,8 @@ export class BattleSession {
           this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
           this.pendingAtbActorToReset = null;
         }
+        (pickA ? fA : fB).atbPushbackUsedThisCycle = 0;
+        (pickA ? fA : fB).bleedOnHitCountThisCycle = 0;
         // อัปเดต snapshot สุดท้ายของเทิร์นนี้หลัง tickEndOfTurnStatuses เพื่อสะท้อนการลดรอบสถานะ CC (stun/freeze/confusion) ทันที
         if (events.length > evStartIdx) {
           events[events.length - 1].snapshot = this.captureSnapshot();
@@ -4755,22 +4843,26 @@ export class BattleSession {
     if (this.options.enableSkillEffects) {
       const dotReduction = this.options.enableAbilities && f.abilityId === 'mud_hide' ? 0.60 : (this.options.enableAbilities && f.abilityId === 'duat_soul_eater' ? 0.65 : 1.0);
       const venomDotMult = enemy.accessoryStats?.activeSet4pc?.includes('venomous_oracle') ? 1.25 : 1.0;
+      let statusDotDmg = 0;
+      let thunderSelfDmg = 0;
       for (const ef of f.effects) {
         if (ef.type === 'burn') {
           const wineMistMult = hasStatus(f, 'wine_mist') ? 1.5 : 1.0;
           const d = f.baseStats.maxHp * skillsData.statusRules.burn.hpLossPctPerTurn * dotReduction * wineMistMult * venomDotMult;
-          dotDmg += d;
+          statusDotDmg += d;
           notes.push(wineMistMult > 1 ? `เผาไหม้สุราทวีคูณ -${Math.round(d)}` : `เผาไหม้ -${Math.round(d)}`);
         }
         if (ef.type === 'poison') {
           const stacks = ef.stacks ?? 1;
-          const d = f.baseStats.maxHp * skillsData.statusRules.poison.hpLossPctPerTurn * stacks * dotReduction * venomDotMult;
-          dotDmg += d;
+          const poisonRule = skillsData.statusRules.poison as { hpLossPctPerTurn: number; maxHpLossPctPerTurn?: number };
+          const poisonPct = Math.min(poisonRule.maxHpLossPctPerTurn ?? 0.08, poisonRule.hpLossPctPerTurn * stacks);
+          const d = f.baseStats.maxHp * poisonPct * dotReduction * venomDotMult;
+          statusDotDmg += d;
           notes.push(`พิษ(${stacks}) -${Math.round(d)}`);
         }
         if (ef.type === 'curse') {
           const d = f.baseStats.maxHp * skillsData.statusRules.curse.hpLossPctPerTurn * dotReduction * venomDotMult;
-          dotDmg += d;
+          statusDotDmg += d;
           notes.push(`คำสาปมรณะ 🔮 -${Math.round(d)} HP`);
         }
         if (ef.type === 'regen' || ef.type === 'regen_pct') {
@@ -4785,7 +4877,7 @@ export class BattleSession {
           const tDef = getEffectiveStats(thunderTarget, this.options.enableAbilities).def;
           const tDmg = Math.max(1, f.baseStats.atk * 0.70 * (K / (K + tDef)) * (0.95 + Math.random() * 0.1));
           if (thunderTarget === f) {
-            dotDmg += tDmg;
+            thunderSelfDmg += tDmg;
             notes.push(`⚡💥 อัสนีคลั่งแฉลบผ่าตนเอง! -${Math.round(tDmg)} HP`);
           } else {
             let remThunder = tDmg;
@@ -4799,6 +4891,13 @@ export class BattleSession {
           }
         }
       }
+      const startDotCapPct = (skillsData.statusRules as { startOfTurnDotMaxHpPctCap?: number }).startOfTurnDotMaxHpPctCap ?? 0.12;
+      const maxStartDotDmg = f.baseStats.maxHp * startDotCapPct;
+      if (statusDotDmg > maxStartDotDmg) {
+        statusDotDmg = maxStartDotDmg;
+        notes.push(`เพดาน DoT สูงสุด ${Math.round(startDotCapPct * 100)}%`);
+      }
+      dotDmg += statusDotDmg + thunderSelfDmg;
     }
 
     if (hasStatus(f, 'stone_curse')) {
@@ -6872,9 +6971,13 @@ export class BattleSession {
     }
 
     if (hasStatus(def, 'bleed')) {
-      const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
-      def.hp = Math.max(0, def.hp - bHit);
-      appliedEffects.push(`🩸 แผลเปิดเลือดไหลซ้ำ -${bHit} HP`);
+      const maxBleedHits = (skillsData.statusRules.bleed as { maxOnHitPerCycle?: number }).maxOnHitPerCycle ?? 2;
+      if ((def.bleedOnHitCountThisCycle ?? 0) < maxBleedHits) {
+        def.bleedOnHitCountThisCycle = (def.bleedOnHitCountThisCycle ?? 0) + 1;
+        const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
+        def.hp = Math.max(0, def.hp - bHit);
+        appliedEffects.push(`🩸 แผลเปิดเลือดไหลซ้ำ -${bHit} HP`);
+      }
     }
 
     if (hasStatus(def, 'elemental_ward') && skillElement !== 'neutral') {

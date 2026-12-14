@@ -74,6 +74,7 @@ import {
   ATB_MAX,
   VIRTUAL_ROUND_SEC,
   computeAtbRate,
+  applyStatusAtbPushback,
   type BlockResolutionResult,
   canDefenderBlock,
   resolveBlockAndPierce,
@@ -515,7 +516,8 @@ function applyEffectToTarget(
 ): string | null {
   // เช็คเงื่อนไขตายก่อนเงื่อนไขอื่นเสมอ: หากเป้าหมาย HP เหลือ 0 แล้ว ห้ามแปะดีบัฟ/สถานะใดๆ เพิ่ม
   if (target.hp <= 0) return null;
-  const result = applyEffectWithSelfBuffTracking(target, effect.type, activeSelfBuffActor2v2, () =>
+  const hadStatusBefore = target.effects.some(e => e.type === effect.type);
+  let result = applyEffectWithSelfBuffTracking(target, effect.type, activeSelfBuffActor2v2, () =>
     applyEffectToTargetCore(target, effect, enableAbilities)
   );
   // หากแปะ/รีเฟรชสถานะสำเร็จใส่เป้าหมายที่ออกแอ็กชันไปแล้วในรอบนี้ (หรือกำลังออกแอ็กชันอยู่)
@@ -527,6 +529,17 @@ function applyEffectToTarget(
     !result.includes('ต้านทาน') &&
     !result.includes('ภูมิคุ้มกัน')
   ) {
+    if (!hadStatusBefore && target.effects.some(e => e.type === effect.type)) {
+      const isBoss = Boolean(
+        (target as TeamFighterState).bossRushStatusImmune ||
+          (target as { isBoss?: boolean }).isBoss ||
+          target.id.startsWith('boss_')
+      );
+      const pushed = applyStatusAtbPushback(target, effect.type, isBoss);
+      if (pushed > 0) {
+        result = `${result} (ลด ATB -${Math.round((pushed / ATB_MAX) * 100)}%)`;
+      }
+    }
     const preMap = activePendingEndOfRoundTicks2v2?.get(target as TeamFighterState);
     if (preMap) {
       for (const ef of target.effects) {
@@ -1857,6 +1870,8 @@ export class TeamBattleSession {
           }
           // Per-Actor Status Tick: ลด duration เฉพาะบนเจ้าของเทิร์นหลังจบแอ็กชัน/ข้ามเทิร์นของตัวเอง (1 รอบของตัวละครนั้น = -1 เทิร์น)
           this.flushActorStatusTicks(actor);
+          actor.atbPushbackUsedThisCycle = 0;
+          actor.bleedOnHitCountThisCycle = 0;
           if (this.logs.length > logStartIdx) {
             this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
           }
@@ -2423,7 +2438,9 @@ export class TeamBattleSession {
           if (!dotSources.includes('เผาไหม้')) dotSources.push('เผาไหม้');
         } else if (ef.type === 'poison') {
           const stacks = ef.stacks ?? 1;
-          dotDmg += dotBaseHp * skillsData.statusRules.poison.hpLossPctPerTurn * stacks * venomDotMult;
+          const poisonRule = skillsData.statusRules.poison as { hpLossPctPerTurn: number; maxHpLossPctPerTurn?: number };
+          const poisonPct = Math.min(poisonRule.maxHpLossPctPerTurn ?? 0.08, poisonRule.hpLossPctPerTurn * stacks);
+          dotDmg += dotBaseHp * poisonPct * venomDotMult;
           if (!dotSources.includes('พิษ')) dotSources.push('พิษ');
         } else if (ef.type === 'curse') {
           dotDmg += dotBaseHp * skillsData.statusRules.curse.hpLossPctPerTurn * venomDotMult;
@@ -2467,6 +2484,11 @@ export class TeamBattleSession {
     if (dotDmg > 0) {
       const dotReduction = this.options.enableAbilities && f.abilityId === 'mud_hide' ? 0.60 : (this.options.enableAbilities && f.abilityId === 'duat_soul_eater' ? 0.65 : 1.0);
       dotDmg = Math.round(dotDmg * dotReduction);
+      const startDotCapPct = (skillsData.statusRules as { startOfTurnDotMaxHpPctCap?: number }).startOfTurnDotMaxHpPctCap ?? 0.12;
+      const maxStartDotDmg = Math.max(1, Math.round(dotBaseHp * startDotCapPct));
+      if (dotDmg > maxStartDotDmg) {
+        dotDmg = maxStartDotDmg;
+      }
       f.hp = Math.max(0, f.hp - dotDmg);
       const dotLabel = dotSources.length > 0 ? dotSources.join('/') : 'สถานะผิดปกติ';
       this.recordEvent({
@@ -3163,9 +3185,13 @@ export class TeamBattleSession {
     }
 
     if (hasStatus(def, 'bleed')) {
-      const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
-      this.applyDamageToTarget(def, bHit);
-      appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
+      const maxBleedHits = (skillsData.statusRules.bleed as { maxOnHitPerCycle?: number }).maxOnHitPerCycle ?? 2;
+      if ((def.bleedOnHitCountThisCycle ?? 0) < maxBleedHits) {
+        def.bleedOnHitCountThisCycle = (def.bleedOnHitCountThisCycle ?? 0) + 1;
+        const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
+        this.applyDamageToTarget(def, bHit);
+        appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
+      }
     }
 
     if (this.options.enableSkillEffects) {
@@ -3692,9 +3718,13 @@ export class TeamBattleSession {
       }
 
       if (hasStatus(def, 'bleed')) {
-        const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
-        this.applyDamageToTarget(def, bHit);
-        appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
+        const maxBleedHits = (skillsData.statusRules.bleed as { maxOnHitPerCycle?: number }).maxOnHitPerCycle ?? 2;
+        if ((def.bleedOnHitCountThisCycle ?? 0) < maxBleedHits) {
+          def.bleedOnHitCountThisCycle = (def.bleedOnHitCountThisCycle ?? 0) + 1;
+          const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
+          this.applyDamageToTarget(def, bHit);
+          appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
+        }
       }
 
       if (this.options.enableSkillEffects) {
@@ -4672,9 +4702,13 @@ export class TeamBattleSession {
       }
 
         if (hasStatus(def, 'bleed')) {
-          const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
-          this.applyDamageToTarget(def, bHit);
-          appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
+          const maxBleedHits = (skillsData.statusRules.bleed as { maxOnHitPerCycle?: number }).maxOnHitPerCycle ?? 2;
+          if ((def.bleedOnHitCountThisCycle ?? 0) < maxBleedHits) {
+            def.bleedOnHitCountThisCycle = (def.bleedOnHitCountThisCycle ?? 0) + 1;
+            const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
+            this.applyDamageToTarget(def, bHit);
+            appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
+          }
         }
 
         if (this.options.enableSkillEffects) {

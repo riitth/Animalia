@@ -6204,3 +6204,31 @@
   - `npm run test:battle-ui`: ผ่าน 44/44 หมวด (100%)
   - `npm run typecheck`: ผ่าน 0 Errors
   - `npm run build`: สำเร็จ (5.39s, Exit code 0)
+
+
+---
+## [Backup #183] ปรับระบบ ATB Pushback จากสถานะผิดปกติ + Anti-Stunlock Guard (Option A) และปรับสกิลธาตุ Tier L แรงกระแทก 50% สู่ทีมศัตรู
+- **วันที่บันทึก:** 2026-12-14
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/data/skills.json`
+  - `Animalia/src/main.ts`
+  - `Animalia/guide.html`
+  - `Animalia/doc/04_combat_system.md`
+- **สรุปการเปลี่ยนแปลง:**
+  1. **ATB Pushback + Anti-Stunlock Guard (Option A):**
+     - เพิ่มฟิลด์ `atbPushbackUsedThisCycle` บน `FighterState` และฟังก์ชันกลาง `getStatusAtbPushbackPct` / `applyStatusAtbPushback` ใน `combat.ts`
+     - เมื่อเป้าหมายติดสถานะผิดปกติ **ครั้งแรก (Fresh Apply)** จะลดเกจ ATB ทันที:
+       - Hard CC (`stun`, `freeze`, `sleep`, `stone_curse`): **-35% ATB**
+       - Semi-CC (`confusion`, `paralysis`, `root`, `silence`): **-20% ATB**
+       - DoT & Stat Debuffs (`poison`, `bleed`, `burn`, `slow`, `blind`, `vulnerable`, `curse`, `wine_mist`, `taunt`, `debuff_*`): **-10% ATB**
+     - จำกัดยอดลด ATB รวมจากสถานะไม่เกิน **50% ต่อ 1 รอบเทิร์นของเป้าหมาย** (รีเซตเป็น 0 เมื่อถึงเทิร์นตัวเองในทั้ง 1v1 และ Team Combat) และบอสลดผลลง 50%
+  2. **สกิลธาตุ Tier L เป้าเดี่ยวทั้ง 12 ธาตุ — แรงกระแทก 50% สู่ทีมศัตรู:**
+     - เพิ่ม `splashDamagePct: 0.5` ใน `skills.json` ให้ `fire_l`, `water_l`, `wind_l`, `earth_l`, `lightning_l`, `ice_l`, `plant_l`, `poison_l`, `dark_l`, `light_l`, `psychic_l`, `metal_l`
+     - เป้าหมายหลักรับดาเมจ 100% ปกติ (3-Hit VFX คมชัด) และในจังหวะ Hit 3 (ปิดฉาก) กระจายดาเมจแรงกระแทก 50% (`isSplash: true`) ใส่ศัตรูตัวอื่นที่ยังมีชีวิตอยู่ในทีม
+  3. **ปรับสมดุลพิษ & เพดาน DoT รวมต่อเทิร์น (Total DoT Cap):**
+     - เพิ่ม `maxHpLossPctPerTurn: 0.08` ใน `skills.json` และจำกัดดาเมจพิษใน `combat.ts` / `team_combat.ts` เป็น 1 ชั้น = **5% Max HP/เทิร์น**, 2 ชั้น = **สูงสุด 8% Max HP/เทิร์น** (ลดจาก 10%)
+     - เพิ่ม `startOfTurnDotMaxHpPctCap: 0.12` ให้กลุ่ม DoT ต้นเทิร์น (`burn` + `poison` + `curse`) ติดพร้อมกันได้แต่จำกัดดาเมจรวมสูงสุด **12% Max HP/เทิร์น** และจำกัด `bleed` on-hit (`maxOnHitPerCycle: 2`) สูงสุด **2 ครั้ง/รอบเทิร์น** ของเป้าหมาย
+  4. **อัปเดตเอกสารและคู่มือผู้เล่น:**
+     - อัปเดต `guide.html` (หัวข้อระบบเกจ ATB และสกิลระดับ L) และ `doc/04_combat_system.md` ให้ตรงกับกลไกใหม่ครบถ้วน
