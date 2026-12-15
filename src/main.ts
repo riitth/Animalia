@@ -5819,6 +5819,11 @@ async function animateTurnEvent(ev: TurnEvent) {
           if (attBox) triggerStatusCCOverlay(attBox, 'bleed', 750 / speedDiv);
         }
 
+        // แสดงป้ายต้านทานสถานะประจำธาตุ (+50%) เมื่อเป้าหมายต้านทานสำเร็จ
+        if (ev.appliedEffects?.some(t => t.includes('ต้านทานธาตุ')) && defBox) {
+          spawnFloatingText(defSide, '🛡️ ต้านทานธาตุ!', 'float-shield', defBox);
+        }
+
         // Micro-hitstop สั้นๆ เพื่อเน้นน้ำหนักแรงกระแทกของท่าคริติคอล / ท่าไม้ตาย / Heavy Crush
         if (isHeavyImpact) {
           await delay(65 / speedDiv);

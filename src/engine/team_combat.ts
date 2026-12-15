@@ -78,6 +78,7 @@ import {
   applyStatusAtbPushback,
   getStatusAtbPushbackPct,
   estimateActiveStartOfTurnDotPct,
+  rollElementStatusResistance,
   type BlockResolutionResult,
   canDefenderBlock,
   resolveBlockAndPierce,
@@ -648,6 +649,8 @@ function applyEffectToTargetCore(
   if (enableAbilities && (effect.type === 'poison' || effect.type === 'curse') && target.abilityId === 'lord_of_flies_feast') {
     return `ภูมิคุ้มกันพิษ/คำสาป (${target.abilityName})`;
   }
+  const elemResistMsg = rollElementStatusResistance(target, effect.type);
+  if (elemResistMsg) return elemResistMsg;
   if (effect.type === 'cleanse') {
     const count = effect.count ?? 1;
     const removed: string[] = [];

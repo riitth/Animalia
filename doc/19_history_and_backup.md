@@ -6266,3 +6266,17 @@
   1. **Engine API (`team_combat.ts`):** เพิ่ม `getLegalSingleEnemyTargets(attacker)`, `prepareNextAtbAction()` และ `executePreparedAtbAction(manualTargetSlot?)` โดยเคารพกฎระยะ 3×3 (`Taunt`, `Tank`, `Striker`, `Assassin/Controller/Supporter`, `isFrontlineNoBypass`) และคง `stepRound()` เดิมไว้สำหรับโหมด Auto 100%
   2. **15s Countdown & Battle Loop (`main.ts` + `save_manager.ts`):** เพิ่มปุ่มสลับ **`🤖 อัตโนมัติ` ↔ `🎯 เลือกเป้าเอง`**, หยุดรอที่ ATB 100% เมื่อถึงเทิร์นตัวฝั่งเราที่มีเป้ามากกว่า 1 ตัว พร้อมแถบนับถอยหลัง 15 วิแบบบางกระชับ (`#manual-target-hud`) และปุ่ม `⚡ Auto` (หมดเวลา/กด Auto จะให้ AI เลือกให้ทันที)
   3. **UI Reticles & Styling (`battle_view.ts` + `cozy-phase4.css`):** ไฮไลต์ตัวฝั่งเราที่ถึงเทิร์น (`.is-manual-actor`), ศัตรูที่ตีถึง (`.is-manual-legal-target` + เป้าเล็ง `🎯`) และล็อกศัตรูที่ตีไม่ถึงพร้อมป้ายเหตุผล (`.is-manual-locked-target`)
+
+
+---
+## [Backup #186] เพิ่มระบบความต้านทานสถานะประจำธาตุ (+50% ครบทั้ง 12 ธาตุ) & ป้ายแจ้งเตือนกลางสนาม
+- **วันที่บันทึก:** 2026-12-15
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/main.ts`
+  - `Animalia/doc/04_combat_system.md`
+  - `Animalia/guide.html`
+- **สรุปการเปลี่ยนแปลง:**
+  - เพิ่ม `ELEMENT_STATUS_RESIST_MAP` และ `rollElementStatusResistance` (+50% ครบทั้ง 12 ธาตุ: ไฟ/น้ำ→ไฟไหม้, ลม→ชะลอ, ดิน→กลายเป็นหิน, สายฟ้า→อัมพาต, น้ำแข็ง→แช่แข็ง, พืช→ตรึง, พิษ→พิษ, มืด→ตาบอด, แสง→คำสาปมรณะ, พลังจิต→สับสน, โลหะ→เลือดไหล) ในทั้งโหมด 1v1 และทีม (ทำงานหลังภูมิคุ้มกัน 100% จาก Ability เฉพาะตัว และไม่กระตุ้น ATB Pushback เมื่อต้านทานสำเร็จ)
+  - เพิ่ม Floating Text `🛡️ ต้านทานธาตุ!` บนสนามรบใน `main.ts` พร้อมอัปเดตเอกสารและคู่มือผู้เล่นครบถ้วน

@@ -255,6 +255,42 @@ export function getStatusAtbPushbackPct(effectType: string): number {
   return 0;
 }
 
+/**
+ * ระบบต้านทานสถานะผิดปกติประจำธาตุ (+50% ครบทั้ง 12 ธาตุ)
+ * - ลดโอกาสติดสถานะที่ตรงกับธรรมชาติของธาตุตัวเองลง 50% (ทำงานหลังภูมิคุ้มกัน 100% จาก Ability เฉพาะตัว)
+ */
+export const ELEMENT_STATUS_RESISTANCE_PCT = 0.50;
+
+export const ELEMENT_STATUS_RESIST_MAP: Readonly<
+  Record<string, { status: string; labelTh: string; elementLabelTh: string }>
+> = {
+  fire: { status: 'burn', labelTh: 'ไฟไหม้', elementLabelTh: 'ไฟ' },
+  water: { status: 'burn', labelTh: 'ไฟไหม้', elementLabelTh: 'น้ำ' },
+  wind: { status: 'slow', labelTh: 'ชะลอ', elementLabelTh: 'ลม' },
+  earth: { status: 'stone_curse', labelTh: 'กลายเป็นหิน', elementLabelTh: 'ดิน' },
+  lightning: { status: 'paralysis', labelTh: 'อัมพาต', elementLabelTh: 'สายฟ้า' },
+  ice: { status: 'freeze', labelTh: 'แช่แข็ง', elementLabelTh: 'น้ำแข็ง' },
+  plant: { status: 'root', labelTh: 'ตรึง', elementLabelTh: 'พืช' },
+  poison: { status: 'poison', labelTh: 'พิษ', elementLabelTh: 'พิษ' },
+  dark: { status: 'blind', labelTh: 'ตาบอด', elementLabelTh: 'มืด' },
+  light: { status: 'curse', labelTh: 'คำสาปมรณะ', elementLabelTh: 'แสง' },
+  psychic: { status: 'confusion', labelTh: 'สับสน', elementLabelTh: 'พลังจิต' },
+  metal: { status: 'bleed', labelTh: 'เลือดไหล', elementLabelTh: 'โลหะ' },
+};
+
+export function rollElementStatusResistance(
+  target: Pick<FighterState, 'element'>,
+  effectType: string,
+  rng: () => number = Math.random
+): string | null {
+  const entry = ELEMENT_STATUS_RESIST_MAP[target.element];
+  if (!entry || entry.status !== effectType) return null;
+  if (rng() < ELEMENT_STATUS_RESISTANCE_PCT) {
+    return `🛡️ ต้านทานธาตุ [${entry.elementLabelTh}]: ต้านทาน${entry.labelTh}สำเร็จ (50%)!`;
+  }
+  return null;
+}
+
 export function applyStatusAtbPushback(
   target: FighterState,
   effectType: string,
@@ -3433,6 +3469,8 @@ function applyEffectToTargetCore(
     const metalImmuneMsg = checkMetalAbilityStatusImmunity(target, ef.type);
     if (metalImmuneMsg) return metalImmuneMsg;
   }
+  const elemResistMsg = rollElementStatusResistance(target, ef.type);
+  if (elemResistMsg) return elemResistMsg;
   if (enableAbilities && target.abilityId === 'zen_mind' && isNegativeStatusType(ef.type, ef.value)) {
     if (Math.random() < 0.25) {
       return `จิตสงบนิ่ง ต้านทานสถานะลบ (${target.abilityName})`;
