@@ -137,6 +137,7 @@ export interface BattleViewState {
   isTargetPanelCollapsed: boolean;
   isLogPanelCollapsed: boolean;
   autoBattle: boolean;
+  manualTargetMode: boolean;
   autoCastSig: boolean;
   pauseOnSigReady: boolean;
   wandState?: ActiveWandBattleState | null;
@@ -273,6 +274,7 @@ export function createDefaultBattleViewState(): BattleViewState {
     isTargetPanelCollapsed: false,
     isLogPanelCollapsed: false,
     autoBattle: true,
+    manualTargetMode: false,
     autoCastSig: true,
     pauseOnSigReady: false,
     speed: 1,
@@ -924,6 +926,13 @@ export function renderBattleTopHudHtml(config: BattleTopHudConfig, state: Battle
           <button type="button" class="btn-hud-speed ${state.speed === 2 ? 'active' : ''}" data-speed="2">2x</button>
           <button type="button" class="btn-hud-speed ${state.speed === 3 ? 'active' : ''}" data-speed="3">3x</button>
         </div>
+        ${
+          state.battleSource !== 'boss_rush'
+            ? `<button type="button" class="btn-hud-action btn-manual-target ${state.manualTargetMode ? 'is-manual-on' : ''}" id="btn-battle-manual-target" title="${state.manualTargetMode ? 'โหมดเลือกเป้าเองเปิดอยู่ (นับถอยหลัง 15 วิ · AI เลือกสกิลอัตโนมัติ) — คลิกเพื่อสลับเป็นอัตโนมัติ' : 'โหมดอัตโนมัติ — คลิกเพื่อเปิดโหมดเลือกเป้าศัตรูด้วยตัวเอง'}">
+          ${state.manualTargetMode ? '🎯 <span class="hud-btn-label">เลือกเป้าเอง</span>' : '🤖 <span class="hud-btn-label">อัตโนมัติ</span>'}
+        </button>`
+            : ''
+        }
         <button type="button" class="btn-hud-action btn-play-pause ${state.isPlaying ? 'is-playing' : 'is-paused'}" id="btn-battle-play-pause" title="${state.isPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ'}">
           ${state.isPlaying ? '⏸️ หยุด' : '▶️ เล่นต่อ'}
         </button>
@@ -1036,6 +1045,7 @@ export function renderTurnOrderTimelineHtml(
 
 export interface BattleTopHudHandlers {
   onSpeedChange?: (speed: 1 | 2 | 3) => void;
+  onManualTargetToggle?: (enabled: boolean) => void;
   onPlayPauseToggle?: () => void;
   onStepTurn?: () => void;
   onRestartBattle?: () => void;
@@ -1063,6 +1073,18 @@ export function bindBattleTopHudEvents(
         handlers.onSpeedChange?.(spd);
       }
     });
+  });
+
+  // Manual Target Mode toggle button
+  const manualTargetBtn = container.querySelector<HTMLButtonElement>('#btn-battle-manual-target');
+  manualTargetBtn?.addEventListener('click', e => {
+    e.stopPropagation();
+    battleViewState.manualTargetMode = !battleViewState.manualTargetMode;
+    manualTargetBtn.classList.toggle('is-manual-on', battleViewState.manualTargetMode);
+    manualTargetBtn.innerHTML = battleViewState.manualTargetMode
+      ? '🎯 <span class="hud-btn-label">เลือกเป้าเอง</span>'
+      : '🤖 <span class="hud-btn-label">อัตโนมัติ</span>';
+    handlers.onManualTargetToggle?.(battleViewState.manualTargetMode);
   });
 
   // Play / Pause button
@@ -4075,6 +4097,18 @@ export function bindBattleViewEvents(
     if (!target) return;
 
     // --- Area 1: Top HUD Actions ---
+    const manualTargetBtn = target.closest<HTMLButtonElement>('#btn-battle-manual-target');
+    if (manualTargetBtn) {
+      e.stopPropagation();
+      battleViewState.manualTargetMode = !battleViewState.manualTargetMode;
+      manualTargetBtn.classList.toggle('is-manual-on', battleViewState.manualTargetMode);
+      manualTargetBtn.innerHTML = battleViewState.manualTargetMode
+        ? '🎯 <span class="hud-btn-label">เลือกเป้าเอง</span>'
+        : '🤖 <span class="hud-btn-label">อัตโนมัติ</span>';
+      handlers.onManualTargetToggle?.(battleViewState.manualTargetMode);
+      return;
+    }
+
     const playPauseBtn = target.closest<HTMLButtonElement>('#btn-battle-play-pause');
     if (playPauseBtn) {
       e.stopPropagation();

@@ -1789,7 +1789,7 @@ export function renderStageBriefingModalHtml(
                   <div class="bsr-left">
                     <span class="bsr-label" title="ปรับน้ำหนักโอกาสสกิลบุก/ตั้งรับของ Smart AI (Zero-sum ไม่ใช่บัฟพลังฟรี)">🧠 แผนการรบ:</span>
                     <div class="briefing-stance-toggle" role="group" aria-label="เลือกแผนการรบของทีม">
-                      ${(['aggressive', 'balanced', 'defensive'] as BattleStance[]).map(stId => {
+                      ${(['aggressive', 'balanced', 'defensive', 'control'] as BattleStance[]).map(stId => {
                         const cfg = BATTLE_STANCE_CONFIG[stId];
                         const curStance = saveManager.getBattleStance();
                         return `<button type="button" class="bst-btn btn-set-battle-stance${curStance === stId ? ' active' : ''} is-${stId}" data-stance="${stId}" title="${cfg.shortDesc}">${cfg.icon} ${cfg.label}</button>`;

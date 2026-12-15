@@ -6232,3 +6232,37 @@
      - เพิ่ม `startOfTurnDotMaxHpPctCap: 0.12` ให้กลุ่ม DoT ต้นเทิร์น (`burn` + `poison` + `curse`) ติดพร้อมกันได้แต่จำกัดดาเมจรวมสูงสุด **12% Max HP/เทิร์น** และจำกัด `bleed` on-hit (`maxOnHitPerCycle: 2`) สูงสุด **2 ครั้ง/รอบเทิร์น** ของเป้าหมาย
   4. **อัปเดตเอกสารและคู่มือผู้เล่น:**
      - อัปเดต `guide.html` (หัวข้อระบบเกจ ATB และสกิลระดับ L) และ `doc/04_combat_system.md` ให้ตรงกับกลไกใหม่ครบถ้วน
+
+
+---
+## [Backup #184] อัปเกรด Smart Combat AI ครบทั้ง 3 เฟส (ATB/Ult Interrupt, Anti-Waste Cap Awareness, Combo Discipline, Focus-Fire, แผนการรบ 4 โหมด & On-Field Callouts)
+- **วันที่บันทึก:** 2026-12-15
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/combat.ts`
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/engine/save_manager.ts`
+  - `Animalia/src/ui/campaign_view.ts`
+  - `Animalia/src/main.ts`
+  - `Animalia/doc/04_combat_system.md`
+  - `Animalia/guide.html`
+- **สรุปการเปลี่ยนแปลง:**
+  1. **เฟส 1 (ATB/Ult Interrupt & Anti-Waste Cap Awareness):** เพิ่ม ATB Sniping (`ATB >= 70%`), Ultimate Threat Intercept (`gauge >= 80%`), Anti-Stunlock/CC-Resist awareness, DoT 12% & Bleed 2x cap awareness, DoT Spread targeting, Overkill Prevention (`< 12% HP`), Tier-L 50% Splash crowd read, และ Trap-Stance respect (`shadow_clone` / `yata_mirror`)
+  2. **เฟส 2 (Combo Discipline, SP Reserve, Focus-Fire & Tank-Cover Counter):** เพิ่มวินัยการไม่ตีปลุก `sleep` ด้วยท่าเบา + ให้ตัวดาเมจปลุกสังหารคริ 100% ×1.30, Burst Window Alignment (`ATK+` / `DEF-` / `vulnerable`), Conditional Synergy (`bonusChanceIfSlowed`), Supporter SP Reserve (`HP >= 80%`), Critical Cleanse Priority, Squad Focus-Fire (`HP <= 45%`), และ Tank-Cover Counterplay (`Tank HP > 50%`)
+  3. **เฟส 3 (Tactical Preset 4 โหมด & Callout Feedback):** เพิ่มแผนการรบโหมดที่ 4 `🔮 ป่วนขัดจังหวะ (control)` ใน `BattleStance`, `save_manager`, `campaign_view` และเพิ่มป้าย Floating Callout กลางสนามรบใน `main.ts` เมื่อ AI อ่านเกมสำเร็จ
+
+
+---
+## [Backup #185] เพิ่มโหมดควบคุมการต่อสู้ด้วยตัวเอง (Semi-Manual Target Selection + แถบนับถอยหลัง Auto 15 วินาที)
+- **วันที่บันทึก:** 2026-12-15
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/team_combat.ts`
+  - `Animalia/src/engine/save_manager.ts`
+  - `Animalia/src/ui/battle_view.ts`
+  - `Animalia/src/main.ts`
+  - `Animalia/src/styles/cozy-phase4.css`
+  - `Animalia/doc/04_combat_system.md`
+  - `Animalia/guide.html`
+- **สรุปการเปลี่ยนแปลง:**
+  1. **Engine API (`team_combat.ts`):** เพิ่ม `getLegalSingleEnemyTargets(attacker)`, `prepareNextAtbAction()` และ `executePreparedAtbAction(manualTargetSlot?)` โดยเคารพกฎระยะ 3×3 (`Taunt`, `Tank`, `Striker`, `Assassin/Controller/Supporter`, `isFrontlineNoBypass`) และคง `stepRound()` เดิมไว้สำหรับโหมด Auto 100%
+  2. **15s Countdown & Battle Loop (`main.ts` + `save_manager.ts`):** เพิ่มปุ่มสลับ **`🤖 อัตโนมัติ` ↔ `🎯 เลือกเป้าเอง`**, หยุดรอที่ ATB 100% เมื่อถึงเทิร์นตัวฝั่งเราที่มีเป้ามากกว่า 1 ตัว พร้อมแถบนับถอยหลัง 15 วิแบบบางกระชับ (`#manual-target-hud`) และปุ่ม `⚡ Auto` (หมดเวลา/กด Auto จะให้ AI เลือกให้ทันที)
+  3. **UI Reticles & Styling (`battle_view.ts` + `cozy-phase4.css`):** ไฮไลต์ตัวฝั่งเราที่ถึงเทิร์น (`.is-manual-actor`), ศัตรูที่ตีถึง (`.is-manual-legal-target` + เป้าเล็ง `🎯`) และล็อกศัตรูที่ตีไม่ถึงพร้อมป้ายเหตุผล (`.is-manual-locked-target`)

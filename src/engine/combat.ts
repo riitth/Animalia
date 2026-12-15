@@ -123,7 +123,7 @@ export interface TeamState {
 }
 
 export type AiIqTier = 1 | 2 | 3;
-export type BattleStance = 'aggressive' | 'balanced' | 'defensive';
+export type BattleStance = 'aggressive' | 'balanced' | 'defensive' | 'control';
 
 export interface CombatOptions {
   enableSkillEffects?: boolean;
@@ -1972,15 +1972,45 @@ export const SMART_AI_ANTI_WASTE_WEIGHTS = {
   redundantPureCc: 0.35,
   redundantHybridCc: 0.70,
   singleTargetAoe: 0.75,
+  atbPushbackCappedCc: 0.55,
+  dotCapReached: 0.55,
+  overkillHeavySkill: 0.45,
+  shadowCloneHeavySkill: 0.30,
+  yataMirrorDebuff: 0.45,
+  supporterSpReserve: 0.45,
 } as const;
 
 const HARD_CC_STATUS_TYPES = ['stun', 'freeze', 'sleep', 'stone_curse', 'silence', 'paralysis'];
 const INSTANT_NON_PERSISTENT_BUFF_TYPES = ['sp_change', 'gauge_change', 'heal_pct', 'cleanse'];
+const START_OF_TURN_DOT_TYPES = ['burn', 'poison', 'curse'];
+const ULT_INTERCEPT_EFFECT_TYPES = ['stun', 'freeze', 'sleep', 'stone_curse', 'silence', 'gauge_change', 'stun_and_gauge_drain', 'armor_break_and_stun'];
 
 export interface SmartAiUnitSnapshot {
   hp: number;
   baseStats: { maxHp: number };
-  effects: Array<{ type: string; duration?: number }>;
+  effects: Array<{ type: string; duration?: number; stacks?: number }>;
+  atb?: number;
+  gauge?: number;
+  atbPushbackUsedThisCycle?: number;
+  bleedOnHitCountThisCycle?: number;
+  ccResistStacks?: number;
+}
+
+/** ประมาณการ % DoT ต้นเทิร์นที่เป้าหมายติดอยู่แล้ว (burn + poison + curse) เพื่อตรวจว่าชนเพดาน 12% หรือยัง */
+export function estimateActiveStartOfTurnDotPct(unit: Pick<SmartAiUnitSnapshot, 'effects'>): number {
+  let pct = 0;
+  for (const ef of unit.effects) {
+    if (ef.type === 'burn') {
+      pct += skillsData.statusRules.burn.hpLossPctPerTurn;
+    } else if (ef.type === 'poison') {
+      const stacks = ef.stacks ?? 1;
+      const pRule = skillsData.statusRules.poison as { hpLossPctPerTurn: number; maxHpLossPctPerTurn?: number };
+      pct += Math.min(pRule.maxHpLossPctPerTurn ?? 0.08, pRule.hpLossPctPerTurn * stacks);
+    } else if (ef.type === 'curse') {
+      pct += skillsData.statusRules.curse.hpLossPctPerTurn;
+    }
+  }
+  return pct;
 }
 
 export interface AntiWasteContext {
@@ -2003,8 +2033,10 @@ export interface WeightedSkillCandidate<T = unknown> {
  */
 export function computeAntiWasteContextMultiplier(
   skill: {
+    tier?: string;
     damageMult?: number;
     lifestealPct?: number;
+    splashDamagePct?: number;
     targetScope?: string;
     effects?: Array<{ type: string; target?: string }>;
   },
@@ -2034,6 +2066,14 @@ export function computeAntiWasteContextMultiplier(
     // 1a. ฮีลบริสุทธิ์ขณะทุกเป้าหมาย HP >= 90% (เว้นแต่มีล้างดีบัฟและมีคนติดดีบัฟอยู่)
     if (healScope !== 'none' && allHighHp && !(hasCleanse && anyDebuffed)) {
       mult = Math.min(mult, SMART_AI_ANTI_WASTE_WEIGHTS.fullHpPureHeal);
+    }
+
+    // 1a-2. Phase 2 Smart AI: Supporter SP Reserve (หากทุกคน HP >= 80% และไม่มีดีบัฟอันตราย ให้ลดโอกาสกดฮีล/เกราะเพื่อเก็บ SP +6 จากตีธรรมดา)
+    const allComfortableHp =
+      allyTargets.length > 0 &&
+      allyTargets.every(u => u.baseStats.maxHp > 0 && u.hp / u.baseStats.maxHp >= 0.80);
+    if ((healScope !== 'none' || hasShield) && allComfortableHp && !(hasCleanse && anyDebuffed)) {
+      mult = Math.min(mult, SMART_AI_ANTI_WASTE_WEIGHTS.supporterSpReserve);
     }
 
     // 1b. ล้างดีบัฟบริสุทธิ์เมื่อไม่มีใครติดดีบัฟ (และไม่ได้ต้องการฮีลหรือโล่ฉุกเฉิน)
@@ -2087,6 +2127,71 @@ export function computeAntiWasteContextMultiplier(
     mult *= SMART_AI_ANTI_WASTE_WEIGHTS.singleTargetAoe;
   }
 
+  // 4. Phase 1 Smart AI: Anti-Stunlock & CC-Resist Awareness (ลดน้ำหนักสกิล CC เมื่อศัตรูทุกตัวชนเพดานลด ATB 50% หรือ CC Resist >= 2)
+  const hasAtbPushCcEffect = effects.some(
+    e => getStatusAtbPushbackPct(e.type) >= ATB_PUSHBACK_SEMI_CC_PCT && e.target !== 'self' && e.target !== 'all_allies'
+  );
+  if (hasAtbPushCcEffect && livingEnemies.length > 0) {
+    const cycleCap = Math.round(ATB_MAX * ATB_PUSHBACK_CYCLE_CAP_PCT);
+    const allCappedOrResisted = livingEnemies.every(
+      en => (en.atbPushbackUsedThisCycle ?? 0) >= cycleCap || (en.ccResistStacks ?? 0) >= 2
+    );
+    if (allCappedOrResisted) {
+      mult *= SMART_AI_ANTI_WASTE_WEIGHTS.atbPushbackCappedCc;
+    }
+  }
+
+  // 5. Phase 1 Smart AI: DoT Cap (12%) & Bleed On-Hit Cap (2/รอบ) Awareness
+  const hasStartDotEffect = effects.some(
+    e => START_OF_TURN_DOT_TYPES.includes(e.type) && e.target !== 'self' && e.target !== 'all_allies'
+  );
+  if (hasStartDotEffect && livingEnemies.length > 0) {
+    const dotCapPct = (skillsData.statusRules as { startOfTurnDotMaxHpPctCap?: number }).startOfTurnDotMaxHpPctCap ?? 0.12;
+    const allDotCapped = livingEnemies.every(en => estimateActiveStartOfTurnDotPct(en) >= dotCapPct - 1e-6);
+    if (allDotCapped) {
+      mult *= SMART_AI_ANTI_WASTE_WEIGHTS.dotCapReached;
+    }
+  }
+  const hasBleedEffect = effects.some(
+    e => e.type === 'bleed' && e.target !== 'self' && e.target !== 'all_allies'
+  );
+  if (hasBleedEffect && livingEnemies.length > 0) {
+    const maxBleedHits = (skillsData.statusRules.bleed as { maxOnHitPerCycle?: number }).maxOnHitPerCycle ?? 2;
+    const allBleedCapped = livingEnemies.every(
+      en => en.effects.some(ef => ef.type === 'bleed') && (en.bleedOnHitCountThisCycle ?? 0) >= maxBleedHits
+    );
+    if (allBleedCapped) {
+      mult *= SMART_AI_ANTI_WASTE_WEIGHTS.dotCapReached;
+    }
+  }
+
+  // 6. Phase 1 Smart AI: Overkill Prevention (ไม่เทสกิล Tier L ใส่ศัตรูตัวสุดท้ายที่เลือดต่ำกว่า 12%)
+  const isHeavyTierL = skill.tier === 'L' || dmgMult >= 2.0;
+  if (isHeavyTierL && dmgMult > 0 && livingEnemies.length === 1) {
+    const lone = livingEnemies[0];
+    if (lone.baseStats.maxHp > 0 && lone.hp / lone.baseStats.maxHp < 0.12) {
+      mult *= SMART_AI_ANTI_WASTE_WEIGHTS.overkillHeavySkill;
+    }
+  }
+
+  // 7. Phase 1 Smart AI: Trap-Stance Respect (หลีกเลี่ยงการใช้ท่าใหญ่ใส่เป้าหมายที่เปิด shadow_clone หรือยิงดีบัฟใส่ yata_mirror)
+  if (livingEnemies.length > 0) {
+    const isSingleTargetAttack =
+      dmgMult > 0 && skill.targetScope !== 'all_enemies' && skill.targetScope !== 'front_enemies';
+    if (
+      isSingleTargetAttack &&
+      (skill.tier === 'M' || skill.tier === 'L' || dmgMult >= 1.6) &&
+      livingEnemies.every(en => en.effects.some(ef => ef.type === 'shadow_clone'))
+    ) {
+      mult *= SMART_AI_ANTI_WASTE_WEIGHTS.shadowCloneHeavySkill;
+    }
+    const isEnemyDebuffFocused =
+      effects.some(e => e.target !== 'self' && e.target !== 'all_allies' && isNegativeStatusType(e.type));
+    if (isEnemyDebuffFocused && livingEnemies.every(en => en.effects.some(ef => ef.type === 'yata_mirror'))) {
+      mult *= SMART_AI_ANTI_WASTE_WEIGHTS.yataMirrorDebuff;
+    }
+  }
+
   return mult;
 }
 
@@ -2110,6 +2215,14 @@ export function buildSmartSkillReasonTag(bonuses: {
 
 export const SMART_AI_TACTICAL_WEIGHTS = {
   aoeCrowdBonus: 1.25,          // AoE เมื่อศัตรูมีชีวิต >= 3 ตัว
+  tierLSplashCrowdBonus: 1.22,  // สกิลธาตุ Tier L แรงกระแทก 50% เมื่อศัตรูมีชีวิต >= 2 ตัว
+  atbInterruptBonus: 1.35,      // สกิล CC ขัดจังหวะศัตรูที่เกจ ATB >= 70% และยังไม่ชนเพดาน Anti-Stunlock
+  ultInterceptBonus: 1.40,      // สกิล Hard CC / Silence / ตัดเกจ สกัดศัตรูที่เกจท่าไม้ตาย >= 80%
+  sleepWakeNukeBonus: 1.35,     // ท่าแรง (>=1.8x / Tier L) ปลุกศัตรูติดหลับเพื่อรับคริการันตี 100% + แรงขึ้น ×1.30
+  burstWindowBonus: 1.28,       // ซิงค์จังหวะเบิร์สต์เมื่อมี ATK+ / Berserk หรือศัตรูติดเกราะแตก/เปราะบาง
+  conditionalSynergyBonus: 1.25,// สกิลที่มีโบนัสตามสถานะ (เช่น bonusChanceIfSlowed เมื่อเป้าติดสโลว์)
+  criticalCleanseBonus: 1.45,   // ล้างสถานะวิกฤต (Hard CC / คำสาปมรณะ / ใบ้ / ดีบัฟ >= 2 ชั้น)
+  tankCoverBypassBonus: 1.20,   // ใช้ AoE / Tier L Splash แก้ทาง Tank แถวหน้าศัตรูที่ HP > 50% (โล่รับแทนเปิดอยู่)
   elementAdvantage: 1.20,          // ธาตุสกิลชนะทางเป้าหมาย
   freezeElementAdvantage: 1.30,    // ธาตุสกิลชนะทางศัตรูที่ติดแช่แข็ง (เปลี่ยนเป็นธาตุน้ำแข็งชั่วคราว)
   stoneCurseElementAdvantage: 1.30,// ธาตุสกิลชนะทางศัตรูที่ติดกลายเป็นหิน (เปลี่ยนเป็นธาตุดินชั่วคราว)
@@ -2134,6 +2247,8 @@ const COMBO_VULNERABLE_STATUS_TYPES = [
 
 export interface TacticalReadUnit extends SmartAiUnitSnapshot {
   element?: ElementId;
+  role?: string;
+  pos?: { row: string };
 }
 
 export interface TacticalReadContext {
@@ -2178,12 +2293,14 @@ export function skillHasAllyPeelOrTeamShield(skill: {
  */
 export function computeTacticalReadMultiplier(
   skill: {
+    tier?: string;
     element?: ElementId;
     damageMult?: number;
     lifestealPct?: number;
+    splashDamagePct?: number;
     targetScope?: string;
     bonusIfTargetHas?: { status: string; extraMult?: number };
-    effects?: Array<{ type: string; target?: string }>;
+    effects?: Array<{ type: string; target?: string; bonusChanceIfSlowed?: number }>;
   },
   ctx: TacticalReadContext
 ): TacticalReadResult {
@@ -2221,6 +2338,29 @@ export function computeTacticalReadMultiplier(
     }
   }
 
+  // 1b. Phase 2 Smart AI: Critical Cleanse Priority (ล้าง Hard CC / คำสาปมรณะ / ใบ้ / ดีบัฟ >= 2 ชั้น)
+  if (skillHasCleanseEffect(skill)) {
+    const cleanseTargets = skill.targetScope === 'all_allies' ? livingAllies : [ctx.caster];
+    const hasUrgentDebuff = cleanseTargets.some(u => {
+      const hasCriticalStatus = u.effects.some(
+        e =>
+          e.type === 'stun' ||
+          e.type === 'freeze' ||
+          e.type === 'sleep' ||
+          e.type === 'stone_curse' ||
+          e.type === 'curse' ||
+          e.type === 'silence'
+      );
+      if (hasCriticalStatus) return true;
+      const negCount = u.effects.filter(e => isNegativeStatusType(e.type)).length;
+      return negCount >= 2;
+    });
+    if (hasUrgentDebuff) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.criticalCleanseBonus;
+      if (!tacticalTag) tacticalTag = '🧼 [อ่านเกม: ล้างสถานะวิกฤต]';
+    }
+  }
+
   // 2. Tank / เพื่อนคุ้มกันทีมเมื่อมีพันธมิตรคนอื่น HP < 35%
   const otherInjuredAlly = livingAllies.some(
     u => u !== ctx.caster && u.baseStats.maxHp > 0 && u.hp / u.baseStats.maxHp < 0.35
@@ -2230,13 +2370,66 @@ export function computeTacticalReadMultiplier(
     if (!tacticalTag) tacticalTag = '🛡️ [อ่านเกม: คุ้มกันเพื่อน]';
   }
 
-  // 3. สกิล AoE เมื่อศัตรูอยู่กันหนาแน่น (>= 3 ตัว)
+  // 3. สกิล AoE เมื่อศัตรูอยู่กันหนาแน่น (>= 3 ตัว) หรือ สกิลธาตุ Tier L แรงกระแทก 50% เมื่อศัตรู >= 2 ตัว
+  const isAoeOrSplash =
+    skill.targetScope === 'all_enemies' ||
+    skill.targetScope === 'front_enemies' ||
+    (skill.splashDamagePct ?? 0) > 0;
   if (
     (skill.targetScope === 'all_enemies' || skill.targetScope === 'front_enemies') &&
     livingEnemies.length >= 3
   ) {
     posMult *= SMART_AI_TACTICAL_WEIGHTS.aoeCrowdBonus;
     if (!tacticalTag) tacticalTag = '💥 [อ่านเกม: กวาดกลุ่มศัตรู]';
+  } else if ((skill.splashDamagePct ?? 0) > 0 && livingEnemies.length >= 2) {
+    posMult *= SMART_AI_TACTICAL_WEIGHTS.tierLSplashCrowdBonus;
+    if (!tacticalTag) tacticalTag = '💥 [อ่านเกม: แรงกระแทกหมู่ Tier L]';
+  }
+
+  // 3a. Phase 2 Smart AI: Tank-Cover Counterplay (เมื่อมี Tank แถวหน้าศัตรู HP > 50% พร้อมรับแทน 40% -> เน้น AoE / Tier L Splash)
+  if (isAoeOrSplash && dmgMult > 0 && livingEnemies.length >= 2) {
+    const hasActiveCoverTank = livingEnemies.some(
+      en =>
+        (en.role === 'Tank' || en.role === 'tank') &&
+        (!en.pos || en.pos.row === 'front') &&
+        en.baseStats.maxHp > 0 &&
+        en.hp / en.baseStats.maxHp > 0.50
+    );
+    if (hasActiveCoverTank) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.tankCoverBypassBonus;
+      if (!tacticalTag) tacticalTag = '🛡️ [อ่านเกม: เจาะข้ามโล่แทงก์]';
+    }
+  }
+
+  // 3b. Phase 1 Smart AI: Ultimate Threat Intercept (เกจไม้ตาย >= 80%) & ATB Sniping (ATB >= 70%)
+  const canUltIntercept = effects.some(
+    e => ULT_INTERCEPT_EFFECT_TYPES.includes(e.type) && e.target !== 'self' && e.target !== 'all_allies'
+  );
+  const canAtbInterrupt = effects.some(
+    e => getStatusAtbPushbackPct(e.type) >= ATB_PUSHBACK_SEMI_CC_PCT && e.target !== 'self' && e.target !== 'all_allies'
+  );
+  if (canUltIntercept && livingEnemies.length > 0) {
+    const hasUltThreat = livingEnemies.some(
+      en =>
+        (en.gauge ?? 0) >= 80 &&
+        !en.effects.some(ef => ef.type === 'stun' || ef.type === 'freeze' || ef.type === 'sleep' || ef.type === 'stone_curse' || ef.type === 'silence')
+    );
+    if (hasUltThreat) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.ultInterceptBonus;
+      if (!tacticalTag) tacticalTag = '⚡ [อ่านเกม: สกัดท่าไม้ตาย]';
+    }
+  }
+  if (canAtbInterrupt && livingEnemies.length > 0) {
+    const hasHighAtbTarget = livingEnemies.some(
+      en =>
+        (en.atb ?? 0) >= Math.round(ATB_MAX * 0.70) &&
+        (en.atbPushbackUsedThisCycle ?? 0) < Math.round(ATB_MAX * 0.35) &&
+        !en.effects.some(ef => ef.type === 'stun' || ef.type === 'freeze' || ef.type === 'sleep' || ef.type === 'stone_curse')
+    );
+    if (hasHighAtbTarget) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.atbInterruptBonus;
+      if (!tacticalTag) tacticalTag = '⏱️ [อ่านเกม: ตัดเกจ ATB]';
+    }
   }
 
   // 4. ความได้เปรียบ-เสียเปรียบธาตุของสกิลต่อเป้าหมายหลัก
@@ -2335,6 +2528,30 @@ export function computeTacticalReadMultiplier(
       posMult *= SMART_AI_TACTICAL_WEIGHTS.finisherBonus;
       if (!tacticalTag) tacticalTag = '🗡️ [อ่านเกม: ท่าปิดฉาก]';
     }
+
+    // 5b. Phase 2 Smart AI: Sleep Wake-Up Nuke (ท่าแรง >= 1.8x / Tier L ปลุกศัตรูติดหลับรับคริ 100% + ×1.30)
+    const isHeavyNukeSkill = skill.tier === 'L' || dmgMult >= 1.8;
+    if (isHeavyNukeSkill && checkList.some(en => en.effects.some(ef => ef.type === 'sleep'))) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.sleepWakeNukeBonus;
+      if (!tacticalTag) tacticalTag = '💤 [อ่านเกม: ปลุกสังหาร ×1.3]';
+    }
+
+    // 5c. Phase 2 Smart AI: Burst Window Alignment (ซิงค์จังหวะเบิร์สต์เมื่อมี ATK+/Berserk หรือศัตรูติดเกราะแตก/เปราะบาง)
+    const casterHasAtkBurst = ctx.caster.effects.some(ef => ef.type === 'buff_atk' || ef.type === 'berserk');
+    const enemyArmorExposed = checkList.some(en =>
+      en.effects.some(ef => ef.type === 'vulnerable' || ef.type === 'debuff_def')
+    );
+    if (isHeavyNukeSkill && (casterHasAtkBurst || enemyArmorExposed)) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.burstWindowBonus;
+      if (!tacticalTag) tacticalTag = '💥 [อ่านเกม: จังหวะเบิร์สต์เกราะแตก]';
+    }
+
+    // 5d. Phase 2 Smart AI: Conditional Status Synergy (เช่น bonusChanceIfSlowed เมื่อเป้าหมายติดสโลว์)
+    const hasSlowBonus = effects.some(e => (e.bonusChanceIfSlowed ?? 0) > 0);
+    if (hasSlowBonus && checkList.some(en => en.effects.some(ef => ef.type === 'slow'))) {
+      posMult *= SMART_AI_TACTICAL_WEIGHTS.conditionalSynergyBonus;
+      if (!tacticalTag) tacticalTag = '❄️ [อ่านเกม: ซ้ำเติมศัตรูติดสโลว์]';
+    }
   }
 
   const cappedPos = Math.min(SMART_AI_TACTICAL_WEIGHTS.maxPositiveMultCap, posMult);
@@ -2371,6 +2588,7 @@ export const BATTLE_STANCE_CONFIG: Record<
     shortDesc: string;
     damageMult: number;
     supportMult: number;
+    controlMult?: number;
     healMissingThreshold: number;
     defenseLowHpThreshold: number;
     tankPeelThreshold: number;
@@ -2411,6 +2629,19 @@ export const BATTLE_STANCE_CONFIG: Record<
     healMissingThreshold: 0.20, // เริ่มเร่งฮีลเมื่อ HP < 80%
     defenseLowHpThreshold: 0.50,
     tankPeelThreshold: 0.50,
+    executeTargetBonus: 0,
+  },
+  control: {
+    id: 'control',
+    icon: '🔮',
+    label: 'ป่วนขัดจังหวะ',
+    shortDesc: 'สกิล CC/ดีบัฟ/ล้างบัพ ×1.22 • ดาเมจล้วน ×0.90 • เน้นตัดเกจ ATB & สกัดไม้ตาย',
+    damageMult: 0.90,
+    supportMult: 1.0,
+    controlMult: 1.22,
+    healMissingThreshold: HEAL_MISSING_HP_THRESHOLD, // HP < 65%
+    defenseLowHpThreshold: DEFENSE_LOW_HP_THRESHOLD, // HP < 35%
+    tankPeelThreshold: 0.35,
     executeTargetBonus: 0,
   },
 };
@@ -2473,6 +2704,25 @@ export function computeBattleStanceMultiplier(
   if (stance === 'balanced') return 1.0;
   const cfg = BATTLE_STANCE_CONFIG[stance];
   const dmg = skill.damageMult ?? 0;
+  const effects = skill.effects || [];
+  if (stance === 'control') {
+    const isControlSkill = effects.some(
+      e =>
+        e.target !== 'self' &&
+        e.target !== 'all_allies' &&
+        (getStatusAtbPushbackPct(e.type) >= ATB_PUSHBACK_SEMI_CC_PCT ||
+          e.type === 'dispel' ||
+          e.type === 'dispel_and_sp_drain' ||
+          e.type === 'dispel_all_and_blind' ||
+          e.type === 'gauge_change' ||
+          e.type === 'stun_and_gauge_drain' ||
+          e.type === 'armor_break_and_stun' ||
+          isNegativeStatusType(e.type))
+    );
+    if (isControlSkill) return cfg.controlMult ?? 1.22;
+    if (dmg > 0) return cfg.damageMult;
+    return cfg.supportMult;
+  }
   const isSupport =
     dmg === 0 ||
     getSkillHealScope(skill) !== 'none' ||

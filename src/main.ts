@@ -21,6 +21,7 @@ import {
 } from './engine/combat';
 import {
   TeamBattleSession,
+  type PreparedAtbAction,
   type GridCoord,
   type GridRow,
   type TeamFighterState,
@@ -334,6 +335,7 @@ interface AppState {
   speed: 1 | 2 | 3;
   isPlaying: boolean;
   waitingForManualSig: boolean;
+  manualTargetMode: boolean;
 }
 
 const defaultHeroA0 = HERO_MAP.get('rooster') ?? HEROES[0];
@@ -419,7 +421,166 @@ const state: AppState = {
   speed: 1,
   isPlaying: true,
   waitingForManualSig: false,
+  manualTargetMode: saveManager.getManualTargetMode(),
 };
+battleViewState.manualTargetMode = state.manualTargetMode;
+
+const MANUAL_TARGET_TIMEOUT_MS = 15_000;
+let activeManualTargetResolve: ((slot: number | null) => void) | null = null;
+let activeManualTargetCleanup: (() => void) | null = null;
+
+function cancelActiveManualTargetPrompt(fallbackSlot: number | null = null) {
+  const resolveFn = activeManualTargetResolve;
+  const cleanupFn = activeManualTargetCleanup;
+  activeManualTargetResolve = null;
+  activeManualTargetCleanup = null;
+  cleanupFn?.();
+  resolveFn?.(fallbackSlot);
+}
+
+function waitForManualTargetSelection(prep: PreparedAtbAction, epoch: number): Promise<number | null> {
+  cancelActiveManualTargetPrompt(null);
+  return new Promise<number | null>((resolve) => {
+    const stage = document.getElementById('arena-stage');
+    if (!stage || epoch !== activeBattleEpoch || state.screen !== 'battle') {
+      resolve(null);
+      return;
+    }
+
+    const cleanups: Array<() => void> = [];
+    let settled = false;
+    let rafId: number | null = null;
+
+    const finish = (slot: number | null) => {
+      if (settled) return;
+      settled = true;
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      for (const fn of cleanups) fn();
+      activeManualTargetResolve = null;
+      activeManualTargetCleanup = null;
+      resolve(slot);
+    };
+
+    activeManualTargetResolve = finish;
+    activeManualTargetCleanup = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      for (const fn of cleanups) fn();
+    };
+
+    // 1. Highlight ready ally
+    const actorCell = stage.querySelector<HTMLElement>(
+      `.tactical-grid-board.side-player .tactical-grid-cell[data-slot="${prep.actorSlot}"]`
+    );
+    if (actorCell) {
+      actorCell.classList.add('is-manual-actor');
+      cleanups.push(() => actorCell.classList.remove('is-manual-actor'));
+    }
+
+    // 2. Highlight legal enemy targets & attach click/tap listeners
+    const legalSet = new Set(prep.legalEnemySlots);
+    const enemyCells = stage.querySelectorAll<HTMLElement>(
+      '.tactical-grid-board.side-enemy .tactical-grid-cell[data-slot]'
+    );
+    enemyCells.forEach(cell => {
+      const slotAttr = Number(cell.dataset.slot);
+      if (!Number.isFinite(slotAttr)) return;
+      if (legalSet.has(slotAttr)) {
+        cell.classList.add('is-manual-legal-target');
+        const reticle = document.createElement('div');
+        reticle.className = 'manual-target-reticle';
+        reticle.textContent = '🎯';
+        cell.appendChild(reticle);
+
+        const onPick = (e: Event) => {
+          e.preventDefault();
+          e.stopPropagation();
+          audioManager.playSfx('sfx_ui_click');
+          finish(slotAttr);
+        };
+        cell.addEventListener('click', onPick, true);
+        cleanups.push(() => {
+          cell.removeEventListener('click', onPick, true);
+          cell.classList.remove('is-manual-legal-target');
+          reticle.remove();
+        });
+      } else if (prep.lockedReasonBySlot[slotAttr]) {
+        cell.classList.add('is-manual-locked-target');
+        const lockBadge = document.createElement('div');
+        lockBadge.className = 'manual-lock-badge';
+        lockBadge.textContent = prep.lockedReasonBySlot[slotAttr];
+        cell.appendChild(lockBadge);
+        cleanups.push(() => {
+          cell.classList.remove('is-manual-locked-target');
+          lockBadge.remove();
+        });
+      }
+    });
+
+    // 3. Slim, unobtrusive 15s countdown bar at top-center of arena-stage
+    const hudEl = document.createElement('div');
+    hudEl.id = 'manual-target-hud';
+    hudEl.innerHTML = `
+      <div class="manual-target-hud-row">
+        <span class="manual-target-hud-label">🎯 <strong>${prep.actorName}</strong> — แตะเลือกเป้าศัตรู</span>
+        <span class="manual-target-hud-right">
+          <span class="manual-target-timer-text" id="manual-target-sec">15s</span>
+          <button type="button" class="btn-manual-auto-now" id="btn-manual-auto-now">⚡ Auto</button>
+        </span>
+      </div>
+      <div class="manual-target-bar-track">
+        <div class="manual-target-bar-fill" id="manual-target-bar-fill"></div>
+      </div>
+    `;
+    stage.appendChild(hudEl);
+    cleanups.push(() => hudEl.remove());
+
+    const autoNowBtn = hudEl.querySelector<HTMLButtonElement>('#btn-manual-auto-now');
+    const secText = hudEl.querySelector<HTMLElement>('#manual-target-sec');
+    const barFill = hudEl.querySelector<HTMLElement>('#manual-target-bar-fill');
+
+    const onAutoNow = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      finish(null);
+    };
+    autoNowBtn?.addEventListener('click', onAutoNow);
+    cleanups.push(() => autoNowBtn?.removeEventListener('click', onAutoNow));
+
+    const startTime = performance.now();
+    const tickTimer = (now: number) => {
+      if (settled) return;
+      if (epoch !== activeBattleEpoch || state.screen !== 'battle' || !state.manualTargetMode) {
+        finish(null);
+        return;
+      }
+      const elapsed = now - startTime;
+      const remainMs = Math.max(0, MANUAL_TARGET_TIMEOUT_MS - elapsed);
+      const ratio = remainMs / MANUAL_TARGET_TIMEOUT_MS;
+      const remainSec = Math.ceil(remainMs / 1000);
+      if (secText) {
+        secText.textContent = `${remainSec}s`;
+        secText.classList.toggle('is-urgent', remainSec <= 3);
+      }
+      if (barFill) {
+        barFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        barFill.classList.toggle('is-warn', remainSec <= 6 && remainSec > 3);
+        barFill.classList.toggle('is-urgent', remainSec <= 3);
+      }
+      if (remainMs <= 0) {
+        finish(null);
+        return;
+      }
+      rafId = window.requestAnimationFrame(tickTimer);
+    };
+    rafId = window.requestAnimationFrame(tickTimer);
+  });
+}
 
 let session: BattleSession | null = null;
 let teamSession: TeamBattleSession | null = null;
@@ -3019,6 +3180,20 @@ function renderBattleScreen(container: HTMLElement) {
       state.speed = spd;
       battleViewState.speed = spd;
     },
+    onManualTargetToggle: (enabled) => {
+      state.manualTargetMode = enabled;
+      battleViewState.manualTargetMode = enabled;
+      saveManager.setManualTargetMode(enabled);
+      if (!enabled) {
+        cancelActiveManualTargetPrompt(null);
+      }
+      showToast(
+        enabled
+          ? '🎯 เปิดโหมดเลือกเป้าเอง (นับถอยหลัง 15 วิ · AI เลือกสกิลอัตโนมัติ)'
+          : '🤖 สลับกลับเป็นโหมดต่อสู้อัตโนมัติ',
+        'info'
+      );
+    },
     onPlayPauseToggle: () => {
       state.isPlaying = battleViewState.isPlaying;
       state.waitingForManualSig = false;
@@ -4741,6 +4916,30 @@ async function animateTurnEvent(ev: TurnEvent) {
           ? '🛡️'
           : '✨';
         spawnFloatingText(attSide, `${skillIcon} ${ev.actionName}${spNote}`, 'float-ability', attBox);
+        // Phase 3 Smart Combat AI: แสดง Callout สั้นๆ เมื่อ AI อ่านเกม/ขัดจังหวะสำเร็จ
+        const msgStr = ev.message || '';
+        const aiCallout = msgStr.includes('สกัดไม้ตาย') || msgStr.includes('สกัดท่าไม้ตาย')
+          ? '⚡ สกัดไม้ตาย!'
+          : msgStr.includes('ตัดเกจ ATB')
+          ? '⏱️ ตัดเกจ ATB!'
+          : msgStr.includes('ปลุกสังหาร')
+          ? '💤 ปลุกสังหาร ×1.3!'
+          : msgStr.includes('จังหวะเบิร์สต์')
+          ? '💥 เบิร์สต์เกราะแตก!'
+          : msgStr.includes('รุมปิดจ็อบ')
+          ? '🎯 รุมปิดจ็อบ!'
+          : msgStr.includes('เจาะข้ามโล่แทงก์')
+          ? '🛡️ เจาะข้ามโล่แทงก์!'
+          : msgStr.includes('ล้างสถานะวิกฤต')
+          ? '🧼 ล้างสถานะวิกฤต!'
+          : msgStr.includes('กระจาย DoT')
+          ? '☠️ กระจาย DoT!'
+          : '';
+        if (aiCallout && attBox) {
+          setTimeout(() => {
+            spawnFloatingText(attSide, aiCallout, 'float-ability', attBox);
+          }, Math.round(170 / speedDiv));
+        }
       }
     }
 
@@ -6465,16 +6664,93 @@ async function executeAndAnimate2v2Round() {
   stopAutoPlay();
 
   const prevLogCount = teamSession.logs.length;
-  teamSession.stepRound();
-  teamSession.tickPlayerWandAfterRound();
-  const newEvents = teamSession.logs.slice(prevLogCount);
+  const useManualAtbLoop =
+    state.manualTargetMode &&
+    !teamSession.options.bossRushMode &&
+    teamSession.options.turnSystem !== 'round';
 
-  for (const ev of newEvents) {
-    if (epoch !== activeBattleEpoch || state.screen !== 'battle') {
-      isAnimatingTurn = false;
-      return;
+  if (useManualAtbLoop) {
+    let guard = 0;
+    while (guard < 20 && teamSession && !teamSession.winner) {
+      guard++;
+      const prep = teamSession.prepareNextAtbAction();
+      if (!prep) break;
+
+      for (const rEv of prep.roundStartEvents) {
+        if (epoch !== activeBattleEpoch || state.screen !== 'battle') {
+          isAnimatingTurn = false;
+          return;
+        }
+        await animateTurnEventWithAtbPause(rEv);
+      }
+
+      const shouldWaitForPlayer =
+        state.manualTargetMode &&
+        prep.actorSide === 'A' &&
+        !prep.isHardCcSkipped &&
+        prep.legalEnemySlots.length > 1;
+
+      let chosenTargetSlot: number | null = null;
+      let alreadyAnimatedAtb = false;
+
+      if (shouldWaitForPlayer) {
+        const stage = document.getElementById('arena-stage');
+        const speedDiv = getBattleSpeedDiv();
+        const fillMs =
+          prep.waitSec <= 0.01
+            ? Math.max(30, Math.round(45 / speedDiv))
+            : Math.max(80, Math.round((prep.waitSec * 1000) / speedDiv));
+        const preSnap = teamSession.captureSnapshot();
+        stage?.classList.remove('is-atb-paused');
+        stage?.classList.add('is-atb-charging');
+        await animateAtbBarsRealtime(prep.atbStart, prep.preActionAtb, preSnap, fillMs, epoch);
+        if (epoch !== activeBattleEpoch || state.screen !== 'battle') {
+          isAnimatingTurn = false;
+          return;
+        }
+        lockedAtbValues = {
+          teamA: [...prep.preActionAtb.teamA],
+          teamB: [...prep.preActionAtb.teamB],
+        };
+        stage?.classList.remove('is-atb-charging');
+        stage?.classList.add('is-atb-paused');
+        alreadyAnimatedAtb = true;
+
+        chosenTargetSlot = await waitForManualTargetSelection(prep, epoch);
+        if (epoch !== activeBattleEpoch || state.screen !== 'battle') {
+          isAnimatingTurn = false;
+          return;
+        }
+      }
+
+      const stepRes = teamSession.executePreparedAtbAction(chosenTargetSlot);
+      if (alreadyAnimatedAtb && stepRes.events.length > 0) {
+        // หลอด ATB วิ่งเต็ม 100% ไปแล้วตอนรอเลือกเป้า จึงข้ามช่วงเติมหลอดซ้ำและออกท่าทันที
+        stepRes.events[0].preActionAtb = undefined;
+      }
+
+      for (const ev of stepRes.events) {
+        if (epoch !== activeBattleEpoch || state.screen !== 'battle') {
+          isAnimatingTurn = false;
+          return;
+        }
+        await animateTurnEventWithAtbPause(ev);
+      }
+
+      if (stepRes.battleFinished || stepRes.roundCompleted) break;
     }
-    await animateTurnEventWithAtbPause(ev);
+  } else {
+    teamSession.stepRound();
+    teamSession.tickPlayerWandAfterRound();
+    const newEvents = teamSession.logs.slice(prevLogCount);
+
+    for (const ev of newEvents) {
+      if (epoch !== activeBattleEpoch || state.screen !== 'battle') {
+        isAnimatingTurn = false;
+        return;
+      }
+      await animateTurnEventWithAtbPause(ev);
+    }
   }
 
   if (epoch !== activeBattleEpoch || state.screen !== 'battle' || !teamSession) {

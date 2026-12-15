@@ -72,9 +72,12 @@ import {
   CAMPAIGN_ENRAGE_WARN_TURN,
   CAMPAIGN_ENRAGE_TURN,
   ATB_MAX,
+  ATB_PUSHBACK_SEMI_CC_PCT,
   VIRTUAL_ROUND_SEC,
   computeAtbRate,
   applyStatusAtbPushback,
+  getStatusAtbPushbackPct,
+  estimateActiveStartOfTurnDotPct,
   type BlockResolutionResult,
   canDefenderBlock,
   resolveBlockAndPierce,
@@ -1120,6 +1123,20 @@ function applyEffectToTargetCore(
 /**
  * TeamBattleSession: ระบบจำลองการต่อสู้ 2v2 บนกระดาน 3x3
  */
+export interface PreparedAtbAction {
+  actorSide: 'A' | 'B';
+  actorSlot: number;
+  actorName: string;
+  actorRole: string;
+  isHardCcSkipped: boolean;
+  legalEnemySlots: number[];
+  lockedReasonBySlot: Record<number, string>;
+  atbStart: { teamA: number[]; teamB: number[] };
+  preActionAtb: { teamA: number[]; teamB: number[] };
+  waitSec: number;
+  roundStartEvents: TurnEvent[];
+}
+
 export class TeamBattleSession {
   public round = 0;
   public totalActions = 0;
@@ -1143,6 +1160,10 @@ export class TeamBattleSession {
   private pendingAtbActorToReset: TeamFighterState | null = null;
   private currentTurnActorSlot: number | undefined = undefined;
   private atbRoundClockSec = 0;
+  private preparedAtbActor: TeamFighterState | null = null;
+  private manualTargetOverrideSlot: number | null = null;
+  private manualRoundActive = false;
+  private manualRoundSteps = 0;
   public options: Required<Omit<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>> &
     Pick<TeamCombatOptions, 'customSkillsA' | 'customSkillsB' | 'teamAPositions' | 'teamBPositions' | 'teamALevels' | 'teamAStars' | 'teamBLevels' | 'teamBStars' | 'skillLevelsA' | 'skillLevelsB' | 'accessoryStatsA' | 'accessoryStatsB' | 'teamANatures' | 'teamANatureLevels' | 'teamAAbilityLevels' | 'playerProfileCombatBonuses' | 'teamBNatures' | 'teamAHeldItems' | 'teamAWandState' | 'teamBWandState' | 'pvpBonusElements'>;
   public wandStateA: ActiveWandBattleState | null = null;
@@ -1343,7 +1364,9 @@ export class TeamBattleSession {
   public selectTargets(
     attacker: TeamFighterState,
     targetScope: string = 'single_enemy',
-    attackElement?: ElementId
+    attackElement?: ElementId,
+    skillEffects?: ReadonlyArray<{ type: string; target?: string }>,
+    skillDamageMult?: number
   ): TeamFighterState[] {
     this.lastTargetReasonTag = '';
     const opposingSquad = this.getOpposingSquad(attacker.side);
@@ -1382,6 +1405,16 @@ export class TeamBattleSession {
       if (livingEnemies.length > 0) return [livingEnemies[0]];
     }
 
+    // 0b. โหมดเลือกเป้าเอง (Manual Target Override): ใช้เฉพาะฝั่งผู้เล่น (A) และต้องอยู่ในรายชื่อเป้าที่ถูกกฎ 3×3 เท่านั้น
+    if (attacker.side === 'A' && this.manualTargetOverrideSlot !== null) {
+      const legal = this.getLegalSingleEnemyTargets(attacker);
+      const chosen = legal.targets.find(t => t.slotIndex === this.manualTargetOverrideSlot);
+      if (chosen) {
+        this.lastTargetReasonTag = '🎯 [เลือกเป้าเอง]';
+        return [chosen];
+      }
+    }
+
     const pickFrontmostTarget = (): TeamFighterState[] => {
       const frontRow = this.getFrontmostLivingRow(opposingSquad);
       const rowEnemies = livingEnemies.filter(f => f.pos.row === frontRow);
@@ -1399,6 +1432,9 @@ export class TeamBattleSession {
     const row = attacker.pos.row;
     const aiIq: AiIqTier = attacker.side === 'A' ? this.options.aiIqA : this.options.aiIqB;
     const iqTargetScale = aiIq <= 1 ? 0 : aiIq === 2 ? 0.5 : 1.0;
+    const actorStance = attacker.side === 'A' ? this.options.battleStanceA : this.options.battleStanceB;
+    const controlInterruptBonus = actorStance === 'control' ? 0.20 : 0;
+    const aggressiveFocusBonus = actorStance === 'aggressive' ? 0.15 : 0;
     const natureExecBonus = attacker.natureId ? (getPetNatureDef(attacker.natureId).ai.executeTargetBonus ?? 0) : 0;
 
     const findWeakElementTarget = (pool: TeamFighterState[]): TeamFighterState | null => {
@@ -1438,8 +1474,116 @@ export class TeamBattleSession {
       return soaked[0];
     };
 
-    // 1. Tank (แถวหน้า / ทุกแถว): โจมตีแถวหน้าสุดที่มีชีวิตทุกกรณี
+    // Phase 1 Smart AI Helpers: ATB Sniping / Ultimate Threat Intercept / DoT Spread Cap Avoidance
+    const isCastingInterruptSkill = Boolean(
+      skillEffects?.some(
+        e =>
+          e.target !== 'self' &&
+          e.target !== 'all_allies' &&
+          (getStatusAtbPushbackPct(e.type) >= ATB_PUSHBACK_SEMI_CC_PCT ||
+            e.type === 'gauge_change' ||
+            e.type === 'stun_and_gauge_drain' ||
+            e.type === 'armor_break_and_stun')
+      )
+    );
+    const isCastingStartDotSkill = Boolean(
+      skillEffects?.some(
+        e =>
+          e.target !== 'self' &&
+          e.target !== 'all_allies' &&
+          (e.type === 'burn' || e.type === 'poison' || e.type === 'curse')
+      )
+    );
+    const findUltOrAtbInterruptTarget = (
+      pool: TeamFighterState[]
+    ): { target: TeamFighterState; reasonTag: string } | null => {
+      if (iqTargetScale <= 0 || pool.length <= 1) return null;
+      // 1) Ultimate Threat Intercept: ศัตรูเกจท่าไม้ตาย >= 80% และยังไม่ติด Hard CC / Silence
+      const ultThreats = pool.filter(
+        e =>
+          e.gauge >= 80 &&
+          !e.effects.some(
+            ef =>
+              ef.type === 'stun' ||
+              ef.type === 'freeze' ||
+              ef.type === 'sleep' ||
+              ef.type === 'stone_curse' ||
+              ef.type === 'silence'
+          )
+      );
+      if (ultThreats.length > 0) {
+        ultThreats.sort((a, b) => (b.gauge - a.gauge) || ((b.atb ?? 0) - (a.atb ?? 0)));
+        return { target: ultThreats[0], reasonTag: '⚡ [สกัดไม้ตาย: ขัดจังหวะเกจเต็ม!]' };
+      }
+      // 2) ATB Sniping: ศัตรูแถบ ATB >= 70% ยังไม่ติด Hard CC และยังไม่ชนเพดาน Anti-Stunlock
+      const highAtbTargets = pool.filter(
+        e =>
+          (e.atb ?? 0) >= Math.round(ATB_MAX * 0.70) &&
+          (e.atbPushbackUsedThisCycle ?? 0) < Math.round(ATB_MAX * 0.35) &&
+          !e.effects.some(
+            ef => ef.type === 'stun' || ef.type === 'freeze' || ef.type === 'sleep' || ef.type === 'stone_curse'
+          )
+      );
+      if (highAtbTargets.length > 0) {
+        highAtbTargets.sort((a, b) => (b.atb ?? 0) - (a.atb ?? 0));
+        return { target: highAtbTargets[0], reasonTag: '⏱️ [ตัดเกจ ATB: ขัดจังหวะใกล้เต็ม!]' };
+      }
+      return null;
+    };
+    const findUncappedDotTarget = (pool: TeamFighterState[]): TeamFighterState | null => {
+      if (iqTargetScale <= 0 || !isCastingStartDotSkill || pool.length <= 1) return null;
+      const dotCapPct = (skillsData.statusRules as { startOfTurnDotMaxHpPctCap?: number }).startOfTurnDotMaxHpPctCap ?? 0.12;
+      const anyCapped = pool.some(e => estimateActiveStartOfTurnDotPct(e) >= dotCapPct - 1e-6);
+      if (!anyCapped) return null;
+      const uncapped = pool.filter(e => estimateActiveStartOfTurnDotPct(e) < dotCapPct - 1e-6);
+      if (uncapped.length === 0) return null;
+      uncapped.sort((a, b) => estimateActiveStartOfTurnDotPct(a) - estimateActiveStartOfTurnDotPct(b));
+      return uncapped[0];
+    };
+
+    // Phase 2 Smart AI Helpers: Sleep Wake-Up Discipline & Squad Focus-Fire Coordination
+    const isHeavyNukeAttack = (skillDamageMult ?? 0) >= 1.8;
+    const avoidWakingSleep = (pool: TeamFighterState[]): TeamFighterState[] => {
+      if (iqTargetScale <= 0 || isHeavyNukeAttack || pool.length <= 1) return pool;
+      const awake = pool.filter(e => !e.effects.some(ef => ef.type === 'sleep'));
+      return awake.length > 0 ? awake : pool;
+    };
+    const findSleepWakeNukeTarget = (pool: TeamFighterState[]): TeamFighterState | null => {
+      if (iqTargetScale <= 0 || !isHeavyNukeAttack) return null;
+      const sleeping = pool.filter(e => e.effects.some(ef => ef.type === 'sleep'));
+      if (sleeping.length === 0) return null;
+      sleeping.sort((a, b) => a.hp - b.hp);
+      return sleeping[0];
+    };
+    const findSquadFocusTarget = (pool: TeamFighterState[]): TeamFighterState | null => {
+      if (iqTargetScale <= 0 || pool.length < 2) return null;
+      const safePool = avoidWakingSleep(pool);
+      const focusCandidates = safePool.filter(
+        e =>
+          (e.baseStats.maxHp > 0 && e.hp / e.baseStats.maxHp <= 0.45) ||
+          e.effects.some(ef => ef.type === 'vulnerable' || ef.type === 'debuff_def')
+      );
+      if (focusCandidates.length === 0) return null;
+      focusCandidates.sort((a, b) => {
+        const aRatio = a.hp / Math.max(1, a.baseStats.maxHp);
+        const bRatio = b.hp / Math.max(1, b.baseStats.maxHp);
+        return aRatio - bRatio;
+      });
+      return focusCandidates[0];
+    };
+
+    // 1. Tank (แถวหน้า / ทุกแถว): โจมตีแถวหน้าสุดที่มีชีวิตทุกกรณี (หลีกเลี่ยงการตีปลุกตัวติดหลับหากมีเป้าหน้าอื่นตื่นอยู่)
     if (role === 'Tank') {
+      const frontRow = this.getFrontmostLivingRow(opposingSquad);
+      if (frontRow) {
+        const frontEnemies = avoidWakingSleep(livingEnemies.filter(f => f.pos.row === frontRow));
+        const sameCol = frontEnemies.find(f => f.pos.col === attacker.pos.col);
+        if (sameCol) return [sameCol];
+        if (frontEnemies.length > 0) {
+          frontEnemies.sort((a, b) => a.hp - b.hp);
+          return [frontEnemies[0]];
+        }
+      }
       return pickFrontmostTarget();
     }
 
@@ -1463,7 +1607,29 @@ export class TeamBattleSession {
       }
       if (iqTargetScale > 0) {
         const reachablePool = livingEnemies.filter(f => f.pos.row === 'front' || f.pos.row === 'mid');
-        const wineMistTarget = findWineMistTarget(reachablePool);
+        const sleepNuke = findSleepWakeNukeTarget(reachablePool);
+        if (sleepNuke && Math.random() < 0.85 * iqTargetScale) {
+          this.lastTargetReasonTag = '💤 [ปลุกสังหาร: คริการันตี ×1.3!]';
+          return [sleepNuke];
+        }
+        if (isCastingInterruptSkill || actorStance === 'control') {
+          const intRes = findUltOrAtbInterruptTarget(reachablePool);
+          if (intRes && Math.random() < Math.min(0.95, (0.65 + controlInterruptBonus) * iqTargetScale)) {
+            this.lastTargetReasonTag = intRes.reasonTag;
+            return [intRes.target];
+          }
+        }
+        const dotSpread = findUncappedDotTarget(reachablePool);
+        if (dotSpread && Math.random() < 0.65 * iqTargetScale) {
+          this.lastTargetReasonTag = '☠️ [อ่านเกม: กระจาย DoT ไม่ชนเพดาน]';
+          return [dotSpread];
+        }
+        const focusTarget = findSquadFocusTarget(reachablePool);
+        if (focusTarget && Math.random() < Math.min(0.85, (0.60 + aggressiveFocusBonus) * iqTargetScale)) {
+          this.lastTargetReasonTag = '🎯 [รุมปิดจ็อบ: เป้าหมายโฟกัสร่วม]';
+          return [focusTarget];
+        }
+        const wineMistTarget = findWineMistTarget(avoidWakingSleep(reachablePool));
         if (wineMistTarget && Math.random() < wineMistFocusChance) {
           this.lastTargetReasonTag = '🔥 [อ่านเกม: ล่าเป้าฝนสุรา]';
           return [wineMistTarget];
@@ -1496,7 +1662,29 @@ export class TeamBattleSession {
         return [vitals.heavyDebuffTarget];
       }
       if (iqTargetScale > 0) {
-        const enemySupporters = livingEnemies.filter(e => HERO_MAP.get(e.id)?.role === 'Supporter');
+        const sleepNuke = findSleepWakeNukeTarget(livingEnemies);
+        if (sleepNuke && Math.random() < 0.85 * iqTargetScale) {
+          this.lastTargetReasonTag = '💤 [ปลุกสังหาร: คริการันตี ×1.3!]';
+          return [sleepNuke];
+        }
+        if (isCastingInterruptSkill || actorStance === 'control') {
+          const intRes = findUltOrAtbInterruptTarget(livingEnemies);
+          if (intRes && Math.random() < Math.min(0.95, (0.65 + controlInterruptBonus) * iqTargetScale)) {
+            this.lastTargetReasonTag = intRes.reasonTag;
+            return [intRes.target];
+          }
+        }
+        const dotSpread = findUncappedDotTarget(livingEnemies);
+        if (dotSpread && Math.random() < 0.65 * iqTargetScale) {
+          this.lastTargetReasonTag = '☠️ [อ่านเกม: กระจาย DoT ไม่ชนเพดาน]';
+          return [dotSpread];
+        }
+        const focusTarget = findSquadFocusTarget(livingEnemies);
+        if (focusTarget && Math.random() < Math.min(0.85, (0.60 + aggressiveFocusBonus) * iqTargetScale)) {
+          this.lastTargetReasonTag = '🎯 [รุมปิดจ็อบ: เป้าหมายโฟกัสร่วม]';
+          return [focusTarget];
+        }
+        const enemySupporters = avoidWakingSleep(livingEnemies).filter(e => HERO_MAP.get(e.id)?.role === 'Supporter');
         if (enemySupporters.length > 0 && Math.random() < Math.min(0.85, (0.25 + natureExecBonus) * iqTargetScale)) {
           enemySupporters.sort((a, b) => a.hp - b.hp);
           this.lastTargetReasonTag = '🗡️ [ตัดกำลัง: ล่าสายซัพพอร์ต]';
@@ -1530,6 +1718,18 @@ export class TeamBattleSession {
         (row === 'mid' || row === 'back' ? 1.0 : 0.6) *
         (aiIq <= 1 ? 0.5 : aiIq === 2 ? 0.75 : 1.0);
       const disrupt = evaluateControllerDisruptorTargets(controllerPool);
+      if (iqTargetScale > 0 && (isCastingInterruptSkill || controllerPool.length > 1)) {
+        const intRes = findUltOrAtbInterruptTarget(controllerPool);
+        if (intRes && Math.random() < (isCastingInterruptSkill ? 0.80 : 0.45) * disruptScale) {
+          this.lastTargetReasonTag = intRes.reasonTag;
+          return [intRes.target];
+        }
+      }
+      const ctrlDotSpread = findUncappedDotTarget(controllerPool);
+      if (ctrlDotSpread && Math.random() < 0.70 * disruptScale) {
+        this.lastTargetReasonTag = '☠️ [อ่านเกม: กระจาย DoT ไม่ชนเพดาน]';
+        return [ctrlDotSpread];
+      }
       if (disrupt.buffedHighHpTarget && Math.random() < 0.75 * disruptScale) {
         this.lastTargetReasonTag = '🔮 [ป่วนแนวรบ: ขัดตัวบัพเลือดสูง]';
         return [disrupt.buffedHighHpTarget];
@@ -1607,6 +1807,365 @@ export class TeamBattleSession {
 
     // เป้าหมายปกติ: เล็งแถวหน้าสุดที่ยังมีชีวิต
     return pickFrontmostTarget();
+  }
+
+  /**
+   * คืนรายชื่อศัตรูที่ตัวละครนี้สามารถเลือกโจมตีแบบเดี่ยวได้อย่างถูกกฎ 3×3 (Taunt, Tank, Striker, Assassin/Controller/Supporter, isFrontlineNoBypass)
+   */
+  public getLegalSingleEnemyTargets(attacker: TeamFighterState): {
+    targets: TeamFighterState[];
+    lockedReasonBySlot: Record<number, string>;
+  } {
+    const opposingSquad = this.getOpposingSquad(attacker.side);
+    const livingEnemies = this.getLivingFighters(opposingSquad);
+    const lockedReasonBySlot: Record<number, string> = {};
+    if (!livingEnemies.length) return { targets: [], lockedReasonBySlot };
+
+    // 1) ติดสถานะยั่วยุ (Taunt): บังคับตีเฉพาะผู้ยั่วยุ
+    const tauntEff = attacker.effects.find(e => e.type === 'taunt');
+    if (tauntEff) {
+      const taunter = tauntEff.sourceId
+        ? livingEnemies.find(f => f.id === tauntEff.sourceId || `${f.side}_${f.slotIndex}` === tauntEff.sourceId)
+        : livingEnemies[0];
+      const allowed = taunter ? [taunter] : [livingEnemies[0]];
+      for (const e of livingEnemies) {
+        if (!allowed.includes(e)) lockedReasonBySlot[e.slotIndex] = '🛡️ ติดยั่วยุ';
+      }
+      return { targets: allowed, lockedReasonBySlot };
+    }
+
+    const heroMeta = HERO_MAP.get(attacker.id);
+    const role = heroMeta?.role || attacker.role || '';
+    const row = attacker.pos.row;
+    const frontRow = this.getFrontmostLivingRow(opposingSquad);
+    const frontPool = frontRow ? livingEnemies.filter(f => f.pos.row === frontRow) : livingEnemies;
+
+    // 2) Tank: ตีได้เฉพาะแถวหน้าสุดที่มีชีวิต
+    if (role === 'Tank') {
+      for (const e of livingEnemies) {
+        if (!frontPool.includes(e)) lockedReasonBySlot[e.slotIndex] = '🔒 แทงก์ตีแถวหน้า';
+      }
+      return { targets: frontPool, lockedReasonBySlot };
+    }
+
+    // 3) Assassin / Controller / Supporter ที่ยืนแถวหน้า: ห้ามล้วงข้ามแนวไปแถวกลาง/หลัง
+    if (row === 'front' && (role === 'Assassin' || role === 'Controller' || role === 'Supporter')) {
+      for (const e of livingEnemies) {
+        if (!frontPool.includes(e)) lockedReasonBySlot[e.slotIndex] = '🔒 แถวหน้าห้ามล้วง';
+      }
+      return { targets: frontPool, lockedReasonBySlot };
+    }
+
+    // 4) Striker: ตีได้แถวหน้าและแถวกลาง (หากหมดทั้ง 2 แถวจึงจะตีแถวหลังได้)
+    if (role === 'Striker') {
+      const frontMid = livingEnemies.filter(f => f.pos.row === 'front' || f.pos.row === 'mid');
+      const allowed = frontMid.length > 0 ? frontMid : livingEnemies;
+      for (const e of livingEnemies) {
+        if (!allowed.includes(e)) lockedReasonBySlot[e.slotIndex] = '🔒 แถวหลัง';
+      }
+      return { targets: allowed, lockedReasonBySlot };
+    }
+
+    // 5) Assassin / Controller / Supporter (แถวกลาง/หลัง): ตีได้ครบทั้ง 3 แถว
+    return { targets: livingEnemies, lockedReasonBySlot };
+  }
+
+  /**
+   * เดินเกจ ATB ไปจนถึงตัวละครถัดไปที่พร้อมออกแอ็กชัน (ใช้สำหรับโหมดเลือกเป้าเองแบบ Semi-Manual)
+   * โดยไม่กระทบ stepRound() เดิมสำหรับโหมด Auto / Test
+   */
+  public prepareNextAtbAction(): PreparedAtbAction | null {
+    if (this.winner) return null;
+    if (this.isSquadWiped(this.squadA)) {
+      this.winner = 'B';
+      return null;
+    }
+    if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+      this.winner = 'A';
+      return null;
+    }
+
+    const roundStartEvents: TurnEvent[] = [];
+    if (!this.manualRoundActive) {
+      this.round++;
+      this.manualRoundActive = true;
+      this.manualRoundSteps = 0;
+      this.pendingEndOfRoundTicks.clear();
+      activePendingEndOfRoundTicks2v2 = this.pendingEndOfRoundTicks;
+
+      const prevLogLen = this.logs.length;
+      const bossRushBoss = this.options.bossRushMode ? this.squadB.fighters[0] ?? null : null;
+      if (bossRushBoss) this.checkBossRushPhaseAndStagger(bossRushBoss);
+
+      if (this.options.enableCampaignEnrage && !this.options.bossRushMode) {
+        const warnTurn = this.options.campaignEnrageWarnTurn ?? CAMPAIGN_ENRAGE_WARN_TURN;
+        const enrageTurn = this.options.campaignEnrageTurn ?? CAMPAIGN_ENRAGE_TURN;
+        const livingEnemies = this.getLivingFighters(this.squadB);
+        const leadEnemy = livingEnemies[0];
+        if (this.round === warnTurn && !this.campaignEnrageWarned && leadEnemy) {
+          this.campaignEnrageWarned = true;
+          this.logs.push({
+            turn: this.round,
+            actorSide: 'B',
+            actorName: leadEnemy.name,
+            targetName: '-',
+            actionType: 'ability',
+            actionName: `⚠️ ศัตรูเริ่มสะสมความโกรธเกรี้ยว (คลั่งในอีก ${Math.max(1, enrageTurn - warnTurn)} เทิร์น)`,
+            damage: 0,
+            healed: 0,
+            shieldGained: 0,
+            isCrit: false,
+            isMiss: false,
+            elementMult: 1,
+            appliedEffects: [],
+            message: `[เทิร์น ${this.round}] ⚠️ บรรยากาศตึงเครียด! ศัตรูเริ่มสะสมความโกรธเกรี้ยว หากไม่รีบปิดฉากจะเข้าสู่โหมดคลั่งในเทิร์นที่ ${enrageTurn}!`,
+            snapshot: this.captureSnapshot(),
+          });
+        }
+        if (this.round >= enrageTurn && !this.campaignEnrageTriggered && livingEnemies.length > 0) {
+          for (const enemy of livingEnemies) {
+            if (!enemy.effects.some(e => e.type === 'campaign_enrage')) {
+              enemy.effects.push({ type: 'campaign_enrage', duration: 9999 });
+            }
+          }
+          if (leadEnemy) {
+            this.campaignEnrageTriggered = true;
+            this.logs.push({
+              turn: this.round,
+              actorSide: 'B',
+              actorName: leadEnemy.name,
+              targetName: '-',
+              actionType: 'ability',
+              actionName: '🩸 ศัตรูเข้าสู่โหมดคลั่งขีดสุด! (ATK ×5)',
+              damage: 0,
+              healed: 0,
+              shieldGained: 0,
+              isCrit: false,
+              isMiss: false,
+              elementMult: 1,
+              appliedEffects: ['campaign_enrage'],
+              message: `[เทิร์น ${this.round}] 🩸 ศัตรูเข้าสู่โหมดคลั่งขีดสุด! ร่างกายแผ่ไอสีแดงเลือด พลังโจมตีเพิ่มขึ้น 5 เท่า (ATK ×5)!`,
+              snapshot: this.captureSnapshot(),
+            });
+          }
+        }
+      }
+
+      if (this.options.enablePvpFever && this.round >= (this.options.pvpFeverStartRound ?? 12)) {
+        const feverStep = this.round - (this.options.pvpFeverStartRound ?? 12) + 1;
+        const allAliveFever = [
+          ...this.getLivingFighters(this.squadA),
+          ...this.getLivingFighters(this.squadB),
+        ];
+        for (const u of allAliveFever) {
+          u.baseStats.atk = Math.round(u.baseStats.atk * 1.15);
+        }
+        const leadAny = allAliveFever[0];
+        if (leadAny) {
+          this.logs.push({
+            turn: this.round,
+            actorSide: leadAny.side,
+            actorName: 'ลานประลอง PvP',
+            targetName: '-',
+            actionType: 'ability',
+            actionName: `🔥 Fever Time รอบที่ ${this.round}! (ATK ทุกตัว +15% สะสมขั้น ${feverStep})`,
+            damage: 0,
+            healed: 0,
+            shieldGained: 0,
+            isCrit: false,
+            isMiss: false,
+            elementMult: 1,
+            appliedEffects: [],
+            message: `[รอบ ${this.round}] 🔥 ช่วงตัดสิน Fever Time! พลังโจมตีของสัตว์เลี้ยงทั้งสองฝั่งพุ่งสูงขึ้น (+15% สะสม)`,
+            snapshot: this.captureSnapshot(),
+          });
+        }
+      }
+
+      if (this.logs.length > prevLogLen) {
+        roundStartEvents.push(...this.logs.slice(prevLogLen));
+      }
+    }
+
+    const livingNow = [
+      ...this.getLivingFighters(this.squadA),
+      ...this.getLivingFighters(this.squadB),
+    ];
+    if (!livingNow.length) {
+      this.winner = 'DRAW';
+      return null;
+    }
+
+    let minDt = Infinity;
+    const rateMap = new Map<TeamFighterState, number>();
+    for (const f of livingNow) {
+      const spd = getEffectiveStats(f, this.options.enableAbilities).spd;
+      const rate = computeAtbRate(spd);
+      rateMap.set(f, rate);
+      const dt = Math.max(0, (ATB_MAX - (f.atb ?? 0)) / rate);
+      if (dt < minDt) minDt = dt;
+    }
+    if (!Number.isFinite(minDt)) return null;
+
+    const atbStart = {
+      teamA: this.squadA.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+      teamB: this.squadB.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+    };
+    this.pendingAtbStart = atbStart;
+
+    for (const f of livingNow) {
+      const rate = rateMap.get(f) ?? computeAtbRate(1);
+      f.atb = (f.atb ?? 0) + rate * minDt;
+    }
+    this.atbRoundClockSec += minDt;
+
+    livingNow.sort((a, b) => {
+      const diffAtb = (b.atb ?? 0) - (a.atb ?? 0);
+      if (Math.abs(diffAtb) > 0.001) return diffAtb;
+      const diffRate = (rateMap.get(b) ?? 0) - (rateMap.get(a) ?? 0);
+      if (diffRate !== 0) return diffRate;
+      return a.side === 'A' ? -1 : 1;
+    });
+
+    const actor = livingNow[0];
+    if (!actor || actor.hp <= 0) return null;
+
+    const preActionAtb = {
+      teamA: this.squadA.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+      teamB: this.squadB.fighters.map(x => (x.hp <= 0 ? 0 : Math.min(ATB_MAX, Math.round(x.atb ?? 0)))),
+    };
+    this.pendingPreActionAtb = preActionAtb;
+    this.pendingAtbWaitSec = minDt;
+    this.pendingAtbActorToReset = actor;
+    this.preparedAtbActor = actor;
+
+    const actorSquad = actor.side === 'A' ? this.squadA : this.squadB;
+    const resolvedActorSlot = actorSquad.fighters.indexOf(actor);
+    this.currentTurnActorSlot = resolvedActorSlot >= 0 ? resolvedActorSlot : undefined;
+
+    const isHardCcSkipped =
+      hasStatus(actor, 'stun') ||
+      hasStatus(actor, 'freeze') ||
+      hasStatus(actor, 'sleep') ||
+      hasStatus(actor, 'stone_curse');
+    const legalRes = actor.side === 'A'
+      ? this.getLegalSingleEnemyTargets(actor)
+      : { targets: [], lockedReasonBySlot: {} as Record<number, string> };
+    const heroMeta = HERO_MAP.get(actor.id);
+
+    return {
+      actorSide: actor.side,
+      actorSlot: resolvedActorSlot >= 0 ? resolvedActorSlot : actor.slotIndex,
+      actorName: actor.name,
+      actorRole: heroMeta?.role || actor.role || '',
+      isHardCcSkipped,
+      legalEnemySlots: legalRes.targets.map(t => t.slotIndex),
+      lockedReasonBySlot: legalRes.lockedReasonBySlot,
+      atbStart,
+      preActionAtb,
+      waitSec: minDt,
+      roundStartEvents,
+    };
+  }
+
+  /**
+   * ดำเนินการเทิร์นของตัวละครที่เตรียมไว้จาก prepareNextAtbAction()
+   * พร้อมรับ manualTargetSlot (ถ้าผู้เล่นคลิกเลือกเป้าเอง) และคืนอีเวนต์ที่เกิดขึ้นทันที
+   */
+  public executePreparedAtbAction(manualTargetSlot?: number | null): {
+    events: TurnEvent[];
+    roundCompleted: boolean;
+    battleFinished: boolean;
+  } {
+    const actor = this.preparedAtbActor;
+    if (!actor || this.winner) {
+      return { events: [], roundCompleted: false, battleFinished: Boolean(this.winner) };
+    }
+    this.preparedAtbActor = null;
+    this.manualTargetOverrideSlot = actor.side === 'A' && manualTargetSlot !== undefined ? manualTargetSlot : null;
+    activePendingEndOfRoundTicks2v2 = this.pendingEndOfRoundTicks;
+
+    const logStartIdx = this.logs.length;
+    const bossRushBoss = this.options.bossRushMode ? this.squadB.fighters[0] ?? null : null;
+    const preBossHp = bossRushBoss ? bossRushBoss.hp : 0;
+
+    try {
+      this.executeFighterTurn(actor);
+      if (this.pendingAtbActorToReset) {
+        this.pendingAtbActorToReset.atb = Math.max(0, (this.pendingAtbActorToReset.atb ?? 0) - ATB_MAX);
+        this.pendingAtbActorToReset = null;
+      }
+      this.flushActorStatusTicks(actor);
+      actor.atbPushbackUsedThisCycle = 0;
+      actor.bleedOnHitCountThisCycle = 0;
+      if (this.logs.length > logStartIdx) {
+        this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+      }
+      if (bossRushBoss) {
+        const deltaDmg = Math.max(0, Math.round(preBossHp - bossRushBoss.hp));
+        if (deltaDmg > 0) this.bossRushTotalDamage += deltaDmg;
+        if (bossRushBoss.hp <= 1000) bossRushBoss.hp = this.options.bossRushBossHp;
+        this.checkBossRushPhaseAndStagger(bossRushBoss, actor.side === 'A' && deltaDmg > 0);
+      }
+    } finally {
+      this.manualTargetOverrideSlot = null;
+      this.pendingAtbStart = null;
+      this.pendingPreActionAtb = null;
+      this.pendingAtbWaitSec = null;
+      this.pendingAtbActorToReset = null;
+      this.currentTurnActorSlot = undefined;
+      activePendingEndOfRoundTicks2v2 = null;
+      activeCurrentTurnActor2v2 = null;
+      activeCurrentTurnPreEffects2v2 = null;
+    }
+
+    this.manualRoundSteps++;
+    let roundCompleted = false;
+
+    if (this.isSquadWiped(this.squadA)) {
+      this.pendingEndOfRoundTicks.clear();
+      this.winner = 'B';
+      if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+      this.manualRoundActive = false;
+    } else if (!this.options.bossRushMode && this.isSquadWiped(this.squadB)) {
+      this.pendingEndOfRoundTicks.clear();
+      this.winner = 'A';
+      if (this.logs.length > 0) this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+      this.manualRoundActive = false;
+    } else if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC || this.manualRoundSteps >= 16) {
+      if (this.atbRoundClockSec >= VIRTUAL_ROUND_SEC) {
+        this.atbRoundClockSec = Math.max(0, this.atbRoundClockSec % VIRTUAL_ROUND_SEC);
+      }
+      this.flushEndOfRoundStatusTicks();
+      this.tickPlayerWandAfterRound();
+      this.manualRoundActive = false;
+      roundCompleted = true;
+
+      if (this.options.bossRushMode && this.round >= this.options.bossRushMaxRounds) {
+        this.winner = 'A';
+      } else if (this.round >= this.options.maxTurns) {
+        if (this.options.enableCampaignEnrage) {
+          this.winner = 'B';
+        } else {
+          const hpPctA =
+            this.squadA.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) /
+            Math.max(1, this.squadA.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+          const hpPctB =
+            this.squadB.fighters.reduce((s, f) => s + Math.max(0, f.hp), 0) /
+            Math.max(1, this.squadB.fighters.reduce((s, f) => s + f.baseStats.maxHp, 0));
+          this.winner = hpPctA > hpPctB ? 'A' : hpPctB > hpPctA ? 'B' : 'DRAW';
+        }
+      }
+      if (this.logs.length > 0) {
+        this.logs[this.logs.length - 1].snapshot = this.captureSnapshot();
+      }
+    }
+
+    return {
+      events: this.logs.slice(logStartIdx),
+      roundCompleted,
+      battleFinished: Boolean(this.winner),
+    };
   }
 
   /**
@@ -3257,7 +3816,7 @@ export class TeamBattleSession {
 
   private performSkill(att: TeamFighterState, sk: (typeof skillsData.skills)[number], spCost: number, smartReasonTag = '') {
     const scope = (sk as { targetScope?: string }).targetScope || 'single_enemy';
-    const targets = this.selectTargets(att, scope, sk.damageMult > 0 ? (sk.element as ElementId) : undefined);
+    const targets = this.selectTargets(att, scope, sk.damageMult > 0 ? (sk.element as ElementId) : undefined, sk.effects, sk.damageMult);
     const appliedEffects: string[] = [];
     const smartTag = smartReasonTag ? ` ${smartReasonTag}` : '';
     const targetTag = this.lastTargetReasonTag ? ` ${this.lastTargetReasonTag}` : '';

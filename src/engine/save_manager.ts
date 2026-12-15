@@ -622,7 +622,8 @@ export interface PlayerSaveData {
   battleSpeed: 1 | 2 | 3;
   autoCastSignature: boolean;
   /** แผนการรบของทีม (Phase 3 Smart AI): บุกทะลวง / สมดุล / ตั้งรับ */
-  battleStance?: 'aggressive' | 'balanced' | 'defensive';
+  battleStance?: 'aggressive' | 'balanced' | 'defensive' | 'control';
+  manualTargetMode?: boolean;
   /** เปิดระบบสลับตัวอัตโนมัติอัจฉริยะในโหมด 1v1 Tag Relay */
   autoSmartSwap1v1?: boolean;
   /** สงวนไอเท็มถือต่อสู้ไว้ใช้เฉพาะด่านท้าทาย (งดใช้ในด่านเนื้อเรื่องที่ได้ 3★ แล้ว) */
@@ -3030,12 +3031,21 @@ export class SaveManager {
     this.save();
   }
 
-  public getBattleStance(): 'aggressive' | 'balanced' | 'defensive' {
+  public getBattleStance(): 'aggressive' | 'balanced' | 'defensive' | 'control' {
     return this.data.battleStance || 'balanced';
   }
 
-  public setBattleStance(stance: 'aggressive' | 'balanced' | 'defensive'): void {
+  public setBattleStance(stance: 'aggressive' | 'balanced' | 'defensive' | 'control'): void {
     this.data.battleStance = stance;
+    this.save();
+  }
+
+  public getManualTargetMode(): boolean {
+    return Boolean(this.data.manualTargetMode);
+  }
+
+  public setManualTargetMode(enabled: boolean): void {
+    this.data.manualTargetMode = enabled;
     this.save();
   }
 
