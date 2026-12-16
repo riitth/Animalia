@@ -4890,7 +4890,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   medical_s2: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'orb', projectileCount: 1, specialImpact: 'aroma_revive_mist_triple_strike', colorOverride: { primary: '#10b981', secondary: '#38bdf8', glow: '#ffffff' } },
   medical_m1: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'silver_acupuncture', projectileCount: 3, renderProjectileStyle: 'silver_acupuncture', specialImpact: 'silver_needle_detox_triple_pierce', colorOverride: { primary: '#e2e8f0', secondary: '#10b981', glow: '#ffffff' } },
   medical_m2: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'divine_palm_revive_triple_pulse', colorOverride: { primary: '#10b981', secondary: '#f59e0b', glow: '#ffffff' } },
-  medical_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'lotus_rebirth_bloom', colorOverride: { primary: '#66bb6a', secondary: '#ffe082', glow: '#ffffff' } },
+  medical_l: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'miracle_of_life_lotus_triple_pulse', colorOverride: { primary: '#10b981', secondary: '#38bdf8', glow: '#fde047' } },
   medical_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'life_harmonizing_elixir_triple_pulse', colorOverride: { primary: '#10b981', secondary: '#fbbf24', glow: '#ffffff' } },
 
   // === 🎭 Trick (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===

@@ -566,7 +566,8 @@ export type SpecialImpactStyle =
   | 'herbal_bandage_siphon_triple_strike'
   | 'aroma_revive_mist_triple_strike'
   | 'silver_needle_detox_triple_pierce'
-  | 'divine_palm_revive_triple_pulse';
+  | 'divine_palm_revive_triple_pulse'
+  | 'miracle_of_life_lotus_triple_pulse';
 
 export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'fang_bite',
@@ -904,6 +905,7 @@ export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'aroma_revive_mist_triple_strike',
   'silver_needle_detox_triple_pierce',
   'divine_palm_revive_triple_pulse',
+  'miracle_of_life_lotus_triple_pulse',
 ] as const;
 
 export interface SpecialEffectData {
@@ -44234,6 +44236,223 @@ export class ArenaCanvasController {
             ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'miracle_of_life_lotus_triple_pulse': {
+        // 💚 ปาฏิหาริย์แห่งชีวิต (medical_l): 3-Pulse Neutral Non-Damaging Self-Heal HP/SP & All-Debuff Cleanse (25% / 30% / 45%)
+        // Cel-shaded sacred divine-gold, flora-emerald, pure pearl-white, spirit-cyan, clean outlines
+        const p = progress;
+        const floraEmerald = se.color || '#10b981';
+        const spiritCyan = se.secondaryColor || '#38bdf8';
+        const divineYellow = se.coreColor || '#fde047';
+        const divineGold = '#f59e0b';
+        const pearlWhite = '#ffffff';
+        const outlineCol = '#064e3b';
+        const rBase = Math.max(46, span * 0.66);
+        const footY = se.y + Math.max(24, se.height * 0.36);
+        const topY = se.y - Math.max(56, se.height * 0.76);
+
+        const drawLotusPetal = (cx: number, cy: number, len: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-len * 0.38, -len * 0.52, 0, -len);
+          ctx.quadraticCurveTo(len * 0.38, -len * 0.52, 0, 0);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const drawMiracleLotus = (cx: number, cy: number, size: number) => {
+          const angles = [-1.05, -0.68, -0.34, 0, 0.34, 0.68, 1.05];
+          for (let i = 0; i < angles.length; i++) {
+            const col = i === 3 ? pearlWhite : i % 2 === 0 ? divineYellow : floraEmerald;
+            drawLotusPetal(cx, cy + size * 0.32, size * (i === 3 ? 1.05 : 0.88), angles[i], col);
+          }
+          ctx.beginPath();
+          ctx.arc(cx, cy + size * 0.24, size * 0.22, 0, Math.PI * 2);
+          ctx.fillStyle = divineGold;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        };
+
+        // 0. Charge: Sacred Miracle Lotus emblem blooming overhead + rising light petals & motes (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const auraGrad = ctx.createRadialGradient(se.x, topY, 4, se.x, topY, 36 + cp * 20);
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          auraGrad.addColorStop(0.42, 'rgba(253, 224, 71, 0.6)');
+          auraGrad.addColorStop(0.78, 'rgba(16, 185, 129, 0.32)');
+          auraGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, topY, 36 + cp * 20, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawMiracleLotus(se.x, topY, 16 + cp * 10);
+
+          for (let i = 0; i < 6; i++) {
+            const mx = se.x + (i - 2.5) * 18 + Math.sin(cp * 7 + i) * 5;
+            const my = footY - cp * rBase * 1.35 - (i % 3) * 10;
+            ctx.fillStyle = i % 3 === 0 ? pearlWhite : i % 2 === 0 ? divineYellow : spiritCyan;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(mx, my, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Pulse 1 (25% Self-Support): Pearl-gold miracle circle opens underfoot + purifying wave shattering all debuff haze (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 6, rBase * (0.58 + hp1 * 0.54), rBase * (0.26 + hp1 * 0.22), 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+          ctx.strokeStyle = divineYellow;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // Ascending pure-white purification ring dissolving dark debuff wisps outward
+          const waveY = footY - hp1 * (footY - topY);
+          ctx.beginPath();
+          ctx.ellipse(se.x, waveY, rBase * 0.78, rBase * 0.28, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.4;
+          ctx.stroke();
+          ctx.strokeStyle = pearlWhite;
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+
+          // Dissolving debuff mist droplets pushed outward & fading
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 + hp1;
+            const d = rBase * (0.45 + hp1 * 0.65);
+            ctx.save();
+            ctx.globalAlpha *= 1 - hp1;
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d * 0.6, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // 2. Pulse 2 (30% Self-Support): Intertwined emerald (HP) & cyan (SP) spirals absorbing into caster + bright triad flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.68 ? 1 : (1 - hp2) / 0.32;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Emerald-cyan-white triad flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.54 + fp * 0.44));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.4, 'rgba(16, 185, 129, 0.56)');
+            fGrad.addColorStop(0.75, 'rgba(56, 189, 248, 0.42)');
+            fGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.54 + fp * 0.44), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Twin ascending spirals: Emerald (HP) + Cyan (SP)
+          for (let b = 0; b < 2; b++) {
+            const rot = hp2 * Math.PI * 3.6 + b * Math.PI;
+            const br = rBase * (0.58 - hp2 * 0.16);
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y - b * 8, br, br * 0.44, 0, rot, rot + Math.PI * 1.35);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? floraEmerald : spiritCyan;
+            ctx.lineWidth = 3.6;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Pulse 3 (45% Self-Support): Full-power Miracle of Life pillar + 3 radiance rings + showering lotus petals + triad motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.55 ? 1 : (1 - hp3) / 0.45;
+          const burstR = rBase * (0.56 + hp3 * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Soaring Miracle of Life pillar of light
+          const pGrad = ctx.createLinearGradient(se.x, footY, se.x, se.y - burstR * 1.4);
+          pGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+          pGrad.addColorStop(0.35, 'rgba(253, 224, 71, 0.54)');
+          pGrad.addColorStop(0.7, 'rgba(16, 185, 129, 0.34)');
+          pGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.rect(se.x - rBase * 0.7, se.y - burstR * 1.4, rBase * 1.4, footY - (se.y - burstR * 1.4));
+          ctx.fill();
+
+          // 3 layered miracle halo rings underfoot
+          const rings = [
+            { rx: burstR * 1.2, ry: burstR * 0.48, col: divineGold, w: 6.2 },
+            { rx: burstR * 0.9, ry: burstR * 0.38, col: floraEmerald, w: 4.8 },
+            { rx: burstR * 0.6, ry: burstR * 0.26, col: spiritCyan, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Showering pure-light lotus petals & gold-emerald-cyan motes
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.48;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 22;
+            if (i % 2 === 0) {
+              drawLotusPetal(px, py, 11 + (i % 3) * 2, a + hp3 * 1.5, i % 4 === 0 ? pearlWhite : divineYellow);
+            } else {
+              ctx.fillStyle = i % 3 === 0 ? spiritCyan : floraEmerald;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
           }
           ctx.restore();
         }
