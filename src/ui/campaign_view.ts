@@ -3209,10 +3209,13 @@ export function showStageResultModal(
       stage.nextStageId &&
       (!isHard || campaignManager.isHardStageUnlocked(stage.nextStageId))
   );
-  const enableAutoRetry = showChapterCutsceneBtn ? false : (options?.enableAutoRetry ?? true);
+  const showAutoRetryControls = !showChapterCutsceneBtn && options?.enableAutoRetry !== false;
+  let autoRetryEnabled = showAutoRetryControls
+    ? (options?.enableAutoRetry === true ? true : saveManager.isAutoRetryStageResultEnabled())
+    : false;
   const totalSeconds = Math.max(1, Math.round(options?.countdownSeconds ?? STAGE_RESULT_AUTO_RETRY_SECONDS));
   const tickMs = Math.max(1, options?.tickMs ?? 1000);
-  let remainingSeconds = enableAutoRetry ? totalSeconds : 0;
+  let remainingSeconds = autoRetryEnabled ? totalSeconds : 0;
   let isPaused = false;
   let closed = false;
   let countdownTimer: ReturnType<typeof setInterval> | null = null;
@@ -3285,7 +3288,7 @@ export function showStageResultModal(
           <button class="btn btn-outline" id="btn-res-return">🗺️ กลับหน้าด่าน</button>
           <button class="btn btn-outline btn-res-retry-idle" id="btn-res-retry">
             <span class="retry-btn-text">🔄 สู้ใหม่อีกครั้ง</span>
-            ${enableAutoRetry ? `<span class="res-retry-countdown-pill" id="res-retry-countdown">${remainingSeconds}</span>` : ''}
+            ${showAutoRetryControls ? `<span class="res-retry-countdown-pill${autoRetryEnabled ? '' : ' is-hidden'}" id="res-retry-countdown"${autoRetryEnabled ? '' : ' style="display:none"'}>${remainingSeconds}</span>` : ''}
           </button>
           ${canAdvanceNextStage && stage.nextStageId ? `
             <button class="btn btn-primary" id="btn-res-next">⏩ ด่านถัดไป${isHard ? ' (🔥 HARD)' : ''} (${getNextStageBadge(stage.nextStageId)})</button>
@@ -3293,10 +3296,16 @@ export function showStageResultModal(
         `}
       </div>
 
-      ${enableAutoRetry ? `
-        <div class="res-idle-countdown-bar" id="res-idle-hint">
-          <span id="res-idle-status-text">⏳ โหมด Idle: เริ่มสู้ใหม่อัตโนมัติใน <strong id="res-idle-seconds">${remainingSeconds}</strong> วินาที</span>
-          <button type="button" class="btn-res-idle-toggle" id="btn-res-idle-toggle">⏸️ หยุดนับ</button>
+      ${showAutoRetryControls ? `
+        <div class="res-idle-countdown-bar${autoRetryEnabled ? '' : ' is-disabled'}" id="res-idle-hint">
+          <label class="res-auto-retry-checkbox" for="chk-res-auto-retry">
+            <input type="checkbox" id="chk-res-auto-retry" ${autoRetryEnabled ? 'checked' : ''} />
+            <span>สู้ด่านเดิมอัตโนมัติ</span>
+          </label>
+          <span id="res-idle-status-text">${autoRetryEnabled
+            ? `⏳ เริ่มสู้ใหม่อัตโนมัติใน <strong id="res-idle-seconds">${remainingSeconds}</strong> วินาที`
+            : '⏹️ ปิดการนับถอยหลังอัตโนมัติ (จำค่าไว้ให้แล้ว)'}</span>
+          <button type="button" class="btn-res-idle-toggle" id="btn-res-idle-toggle"${autoRetryEnabled ? '' : ' style="display:none"'}>⏸️ หยุดนับ</button>
         </div>
       ` : ''}
     </div>
@@ -3319,25 +3328,34 @@ export function showStageResultModal(
   };
 
   const syncCountdownDisplay = () => {
+    const barEl = modalEl.querySelector('#res-idle-hint') as HTMLElement | null;
     const badgeEl = modalEl.querySelector('#res-retry-countdown') as HTMLElement | null;
     const hintSecEl = modalEl.querySelector('#res-idle-seconds') as HTMLElement | null;
     const statusTextEl = modalEl.querySelector('#res-idle-status-text') as HTMLElement | null;
     const toggleBtnEl = modalEl.querySelector('#btn-res-idle-toggle') as HTMLElement | null;
 
+    if (barEl) {
+      barEl.classList.toggle('is-disabled', !autoRetryEnabled);
+    }
     if (badgeEl) {
+      if (badgeEl.style) badgeEl.style.display = autoRetryEnabled ? '' : 'none';
+      badgeEl.classList.toggle('is-hidden', !autoRetryEnabled);
       badgeEl.textContent = isPaused ? '⏸' : String(Math.max(0, remainingSeconds));
       badgeEl.classList.toggle('is-paused', isPaused);
-      badgeEl.classList.toggle('is-urgent', !isPaused && remainingSeconds <= 2 && remainingSeconds > 0);
+      badgeEl.classList.toggle('is-urgent', autoRetryEnabled && !isPaused && remainingSeconds <= 2 && remainingSeconds > 0);
     }
     if (hintSecEl) {
       hintSecEl.textContent = String(Math.max(0, remainingSeconds));
     }
     if (statusTextEl) {
-      statusTextEl.innerHTML = isPaused
+      statusTextEl.innerHTML = !autoRetryEnabled
+        ? '⏹️ ปิดการนับถอยหลังอัตโนมัติ (จำค่าไว้ให้แล้ว)'
+        : isPaused
         ? '⏸️ หยุดนับถอยหลังชั่วคราว (เลือกปุ่มด้านบนได้ตามต้องการ)'
-        : `⏳ โหมด Idle: เริ่มสู้ใหม่อัตโนมัติใน <strong id="res-idle-seconds">${Math.max(0, remainingSeconds)}</strong> วินาที`;
+        : `⏳ เริ่มสู้ใหม่อัตโนมัติใน <strong id="res-idle-seconds">${Math.max(0, remainingSeconds)}</strong> วินาที`;
     }
     if (toggleBtnEl) {
+      if (toggleBtnEl.style) toggleBtnEl.style.display = autoRetryEnabled ? '' : 'none';
       toggleBtnEl.textContent = isPaused ? '▶️ นับต่อ' : '⏸️ หยุดนับ';
     }
   };
@@ -3373,9 +3391,11 @@ export function showStageResultModal(
     onRetryStage(stageId);
   };
 
-  if (enableAutoRetry) {
+  const startCountdownTimer = () => {
+    stopCountdownTimer();
+    if (!autoRetryEnabled || closed) return;
     countdownTimer = setTimer(() => {
-      if (closed || isPaused) return;
+      if (closed || !autoRetryEnabled || isPaused) return;
       remainingSeconds -= 1;
       if (remainingSeconds <= 0) {
         remainingSeconds = 0;
@@ -3385,10 +3405,31 @@ export function showStageResultModal(
       }
       syncCountdownDisplay();
     }, tickMs);
+  };
+
+  if (autoRetryEnabled) {
+    startCountdownTimer();
   }
 
-  modalEl.querySelector('#btn-res-idle-toggle')?.addEventListener('click', () => {
+  modalEl.querySelector<HTMLInputElement>('#chk-res-auto-retry')?.addEventListener('change', (e) => {
     if (closed) return;
+    const checked = Boolean((e.currentTarget as HTMLInputElement | null)?.checked);
+    autoRetryEnabled = checked;
+    saveManager.setAutoRetryStageResult(checked);
+    isPaused = false;
+    if (checked) {
+      remainingSeconds = totalSeconds;
+      syncCountdownDisplay();
+      startCountdownTimer();
+    } else {
+      remainingSeconds = 0;
+      stopCountdownTimer();
+      syncCountdownDisplay();
+    }
+  });
+
+  modalEl.querySelector('#btn-res-idle-toggle')?.addEventListener('click', () => {
+    if (closed || !autoRetryEnabled) return;
     isPaused = !isPaused;
     syncCountdownDisplay();
   });

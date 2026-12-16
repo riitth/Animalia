@@ -584,6 +584,39 @@
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+.res-idle-countdown-bar.is-disabled {
+  opacity: 0.85;
+}
+
+.res-auto-retry-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background: #fffaf0;
+  border: 1.5px solid #e4d1b9;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #5c4033;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.res-auto-retry-checkbox:hover {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.res-auto-retry-checkbox input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #d97706;
+  cursor: pointer;
+}
+
 .btn-res-idle-toggle:hover {
   background: #fef3c7;
   border-color: #f59e0b;

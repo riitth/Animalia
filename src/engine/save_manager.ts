@@ -645,6 +645,8 @@ export interface PlayerSaveData {
   /** แผนการรบของทีม (Phase 3 Smart AI): บุกทะลวง / สมดุล / ตั้งรับ */
   battleStance?: 'aggressive' | 'balanced' | 'defensive' | 'control';
   manualTargetMode?: boolean;
+  /** เปิดระบบนับเวลาถอยหลังเข้าต่อสู้ด่านเดิมอัตโนมัติในหน้าสรุปผลการต่อสู้ */
+  autoRetryStageResult?: boolean;
   /** เปิดระบบสลับตัวอัตโนมัติอัจฉริยะในโหมด 1v1 Tag Relay */
   autoSmartSwap1v1?: boolean;
   /** สงวนไอเท็มถือต่อสู้ไว้ใช้เฉพาะด่านท้าทาย (งดใช้ในด่านเนื้อเรื่องที่ได้ 3★ แล้ว) */
@@ -3067,6 +3069,15 @@ export class SaveManager {
 
   public setManualTargetMode(enabled: boolean): void {
     this.data.manualTargetMode = enabled;
+    this.save();
+  }
+
+  public isAutoRetryStageResultEnabled(): boolean {
+    return this.data.autoRetryStageResult ?? true;
+  }
+
+  public setAutoRetryStageResult(enabled: boolean): void {
+    this.data.autoRetryStageResult = enabled;
     this.save();
   }
 
