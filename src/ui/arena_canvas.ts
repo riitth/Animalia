@@ -3255,7 +3255,11 @@ export class ArenaCanvasController {
     if (envelope <= 0.01) return;
 
     ctx.save();
-    const isSolid = se.style === 'smoke_bomb' || se.style === 'sinkhole_trap' || se.style === 'trap_snare';
+    const isSolid =
+      se.style === 'smoke_bomb' ||
+      se.style === 'confusion_smoke_bomb_triple_debuff' ||
+      se.style === 'sinkhole_trap' ||
+      se.style === 'trap_snare';
     ctx.globalCompositeOperation = isSolid ? 'source-over' : 'lighter';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';

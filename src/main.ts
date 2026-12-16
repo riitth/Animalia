@@ -5939,10 +5939,18 @@ async function animateTurnEvent(ev: TurnEvent) {
       const supProj = vfxProfile.renderProjectileStyle ?? vfxProfile.projectileStyle;
       if (attBox) {
         if (vfxProfile.specialImpact) {
-          const isEnemyTargeted = vfxProfile.specialImpact === 'smoke_bomb' || vfxProfile.specialImpact === 'trap_snare' || vfxProfile.specialImpact === 'sinkhole_trap';
+          const isEnemyTargeted =
+            vfxProfile.specialImpact === 'smoke_bomb' ||
+            vfxProfile.specialImpact === 'confusion_smoke_bomb_triple_debuff' ||
+            vfxProfile.specialImpact === 'corrosive_miasma_triple_debuff' ||
+            vfxProfile.specialImpact === 'trap_snare' ||
+            vfxProfile.specialImpact === 'sinkhole_trap' ||
+            ev.skillId === 'trick_aoe' ||
+            ev.skillId === 'poison_aoe';
           const isAllAlliesSupport =
-            vfxProfile.specialImpact === 'ocean_cleanse' ||
-            (vfxProfile.archetype === 'support_aura' && Boolean(ev.skillId?.endsWith('_aoe')));
+            !isEnemyTargeted &&
+            (vfxProfile.specialImpact === 'ocean_cleanse' ||
+              (vfxProfile.archetype === 'support_aura' && Boolean(ev.skillId?.endsWith('_aoe'))));
           const allySideClass = attSide === 'A' ? 'side-player' : 'side-enemy';
           const allyBoxes = isAllAlliesSupport
             ? Array.from(document.querySelectorAll<HTMLElement>(`.arena-unit-box.${allySideClass}:not(.is-ko):not(.is-backup)`))

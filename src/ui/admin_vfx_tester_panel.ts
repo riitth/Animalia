@@ -1157,13 +1157,22 @@ async function runSkillPreviewSequence(stage: HTMLElement, playBtn: HTMLButtonEl
     const beamKind = vfxProfile.renderBeamKind ?? vfxProfile.beamKind;
 
     if (!isAttackAction || vfxProfile.archetype === 'support_aura') {
+      const isEnemyDebuffSupport =
+        vfxProfile.specialImpact === 'smoke_bomb' ||
+        vfxProfile.specialImpact === 'confusion_smoke_bomb_triple_debuff' ||
+        vfxProfile.specialImpact === 'corrosive_miasma_triple_debuff' ||
+        sk.id === 'trick_aoe' ||
+        sk.id === 'poison_aoe';
       if (attBox && vfxProfile.specialImpact) {
-        arenaCanvas.spawnSpecialImpact(attBox, attBox, {
-          style: vfxProfile.specialImpact,
-          element: canvasElem,
-          durationMs: 620 / speedDiv,
-          colorOverride: vfxProfile.colorOverride,
-        });
+        const impactTargets = isEnemyDebuffSupport && defBoxes.length > 0 ? defBoxes : [attBox];
+        for (const tBox of impactTargets) {
+          arenaCanvas.spawnSpecialImpact(attBox, tBox, {
+            style: vfxProfile.specialImpact,
+            element: canvasElem,
+            durationMs: 620 / speedDiv,
+            colorOverride: vfxProfile.colorOverride,
+          });
+        }
       }
       if (attBox && beamKind && defBoxes.length > 0) {
         arenaCanvas.spawnBeamWave(attBox, defBoxes, {
@@ -1174,8 +1183,8 @@ async function runSkillPreviewSequence(stage: HTMLElement, playBtn: HTMLButtonEl
           colorOverride: vfxProfile.colorOverride,
         });
       }
-      playSfx('sfx_buff', 0.8);
-      if (attBox) {
+      playSfx(isEnemyDebuffSupport ? 'sfx_debuff' : 'sfx_buff', 0.8);
+      if (!isEnemyDebuffSupport && attBox) {
         spawnFloatingCombatNumber(attBox, {
           side: 'A',
           value: 480,
