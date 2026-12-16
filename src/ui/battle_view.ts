@@ -4787,7 +4787,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   fire_m1: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'flame_fang_triple_bite', colorOverride: { primary: '#ff3d00', secondary: '#ffab00', glow: '#fffde7' } },
   fire_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'flame_armor', colorOverride: { primary: '#ff3d00', secondary: '#ff9100', glow: '#fff59d' } },
   fire_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'volcano', renderBeamKind: 'volcano', specialImpact: 'volcanic_eruption_triple_burst', colorOverride: { primary: '#ff5722', secondary: '#fbbf24', glow: '#fffde7' } },
-  fire_aoe: { archetype: 'beam_wave', beamKind: 'flame_wave', renderBeamKind: 'flame_wave' },
+  fire_aoe: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'flame_wave', renderBeamKind: 'flame_wave', specialImpact: 'army_scorching_flame_wave_aoe', colorOverride: { primary: '#f97316', secondary: '#dc2626', glow: '#fffbeb' } },
 
   // === 💧 Water (6) ===
   water_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'orb', projectileCount: 1, renderProjectileStyle: 'water_droplet', specialImpact: 'water_bullet_triple_burst', colorOverride: { primary: '#0284c7', secondary: '#22d3ee', glow: '#f0f9ff' } },
@@ -4795,7 +4795,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   water_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'wave', specialImpact: 'crashing_wave_triple_wash', colorOverride: { primary: '#0284c7', secondary: '#22d3ee', glow: '#f0f9ff' } },
   water_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'water_veil', colorOverride: { primary: '#0288d1', secondary: '#4fc3f7', glow: '#e0f7fa' } },
   water_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'wave', renderBeamKind: 'tsunami', specialImpact: 'tsunami_wall_triple_surge', colorOverride: { primary: '#0369a1', secondary: '#2dd4bf', glow: '#f0f9ff' } },
-  water_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'ocean_cleanse', colorOverride: { primary: '#00acc1', secondary: '#80deea', glow: '#e0f7fa' } },
+  water_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'ocean_cleanse_triple_pulse', colorOverride: { primary: '#0ea5e9', secondary: '#2dd4bf', glow: '#f0f9ff' } },
 
   // === 🌪️ Wind (6 - โทนสีเทาเงิน/มรกตสำหรับใบมีดลมและพายุ) ===
   wind_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'crescent_blade', projectileCount: 1, renderProjectileStyle: 'crescent_blade', specialImpact: 'wind_blade_triple_cut', colorOverride: { primary: '#10b981', secondary: '#22d3ee', glow: '#fde047' } },
@@ -4803,7 +4803,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   wind_m1: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'gale_claw_triple_rend', colorOverride: { primary: '#10b981', secondary: '#22d3ee', glow: '#fde047' } },
   wind_m2: { archetype: 'projectile', projectileStyle: 'crescent_blade', projectileCount: 1, renderProjectileStyle: 'crescent_blade' },
   wind_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'tornado', renderBeamKind: 'tornado', specialImpact: 'giant_whirlwind_triple_vortex', colorOverride: { primary: '#10b981', secondary: '#22d3ee', glow: '#fde047' } },
-  wind_aoe: { archetype: 'beam_wave', beamKind: 'tornado', renderBeamKind: 'tornado' },
+  wind_aoe: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'tornado', renderBeamKind: 'tornado', specialImpact: 'tempest_cyclone_aoe', colorOverride: { primary: '#10b981', secondary: '#38bdf8', glow: '#f8fafc' } },
 
   // === 🪨 Earth (6) ===
   earth_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'rock_boulder', projectileCount: 1, renderProjectileStyle: 'rock_boulder', specialImpact: 'rockfall_triple_shatter', colorOverride: { primary: '#92400e', secondary: '#f59e0b', glow: '#fde68a' } },
@@ -4811,7 +4811,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   earth_m1: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'earth_swallow_triple_crush', colorOverride: { primary: '#92400e', secondary: '#f59e0b', glow: '#fde68a' } },
   earth_m2: { archetype: 'heavy_impact', specialImpact: 'shield_bash', colorOverride: { primary: '#8d6e63', secondary: '#d7ccc8', glow: '#ffecb3' } },
   earth_l: { archetype: 'heavy_impact', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'pillar', renderBeamKind: 'quake_fissure', specialImpact: 'earthquake_triple_quake', colorOverride: { primary: '#92400e', secondary: '#f59e0b', glow: '#fde68a' } },
-  earth_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#8d6e63', secondary: '#ffb74d', glow: '#ffecb3' } },
+  earth_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'stone_bastion_aegis_triple_pulse', colorOverride: { primary: '#92400e', secondary: '#f59e0b', glow: '#fde68a' } },
 
   // === ⚡ Lightning (6 — แยก 5 รูปแบบสายฟ้าไม่ซ้ำกัน) ===
   lightning_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'bolt', projectileCount: 1, specialImpact: 'electric_spark_triple_jolt', colorOverride: { primary: '#facc15', secondary: '#38bdf8', glow: '#ffffff' } },
@@ -4819,7 +4819,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   lightning_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'lightning_chain', renderBeamKind: 'lightning_chain', specialImpact: 'lightning_chain_triple_bind', colorOverride: { primary: '#facc15', secondary: '#38bdf8', glow: '#ffffff' } },
   lightning_m2: { archetype: 'beam_wave', beamKind: 'lightning_charge_field', renderBeamKind: 'lightning_charge_field' },
   lightning_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'lightning', specialImpact: 'wrathful_lightning_triple_bolt', colorOverride: { primary: '#facc15', secondary: '#38bdf8', glow: '#ffffff' } },
-  lightning_aoe: { archetype: 'beam_wave', beamKind: 'lightning_storm_strikes', renderBeamKind: 'lightning_storm_strikes' },
+  lightning_aoe: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'lightning_storm_strikes', renderBeamKind: 'lightning_storm_strikes', specialImpact: 'thunderstorm_barrage_aoe', colorOverride: { primary: '#facc15', secondary: '#38bdf8', glow: '#ffffff' } },
 
   // === ❄️ Ice (6) ===
   ice_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'shard', projectileCount: 1, renderProjectileStyle: 'snowflake', specialImpact: 'ice_shard_triple_shatter', colorOverride: { primary: '#22d3ee', secondary: '#0284c7', glow: '#f8fafc' } },
@@ -4827,7 +4827,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   ice_m1: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'ice_lance', projectileCount: 1, renderProjectileStyle: 'ice_lance', specialImpact: 'ice_lance_triple_thrust', colorOverride: { primary: '#22d3ee', secondary: '#0284c7', glow: '#f8fafc' } },
   ice_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#00acc1', secondary: '#80deea', glow: '#e0f7fa' } },
   ice_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'blizzard', renderBeamKind: 'blizzard', specialImpact: 'blizzard_vortex_triple_burst', colorOverride: { primary: '#22d3ee', secondary: '#0284c7', glow: '#f8fafc' } },
-  ice_aoe: { archetype: 'beam_wave', beamKind: 'blizzard', renderBeamKind: 'blizzard' },
+  ice_aoe: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'blizzard', renderBeamKind: 'blizzard', specialImpact: 'blizzard_domain_aoe', colorOverride: { primary: '#22d3ee', secondary: '#0284c7', glow: '#f8fafc' } },
 
   // === 🌿 Plant (6) ===
   plant_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'vine_drain', projectileCount: 1, renderProjectileStyle: 'vine_drain', renderBeamKind: 'siphon_tether', specialImpact: 'blood_vine_triple_drain', colorOverride: { primary: '#10b981', secondary: '#e11d48', glow: '#fb7185' } },
@@ -4835,7 +4835,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   plant_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'vine_snare', renderBeamKind: 'vine_snare', specialImpact: 'thorn_bind_triple_prison', colorOverride: { primary: '#10b981', secondary: '#a3e635', glow: '#fef08a' } },
   plant_m2: { archetype: 'projectile', projectileStyle: 'leaf_petal', projectileCount: 2, renderProjectileStyle: 'leaf_petal' },
   plant_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'vine_snare', renderBeamKind: 'vine_snare', specialImpact: 'devouring_forest_triple_crush', colorOverride: { primary: '#10b981', secondary: '#15803d', glow: '#bef264' } },
-  plant_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'pollen_bloom', colorOverride: { primary: '#558b2f', secondary: '#aed581', glow: '#fff59d' } },
+  plant_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'forest_pollen_revival_triple_pulse', colorOverride: { primary: '#10b981', secondary: '#a3e635', glow: '#fde047' } },
 
   // === ☠️ Poison (6) ===
   poison_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'poison_needle', projectileCount: 1, renderProjectileStyle: 'poison_needle', specialImpact: 'poison_needle_triple_sting', colorOverride: { primary: '#9333ea', secondary: '#a3e635', glow: '#f0fdf4' } },
@@ -4843,7 +4843,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   poison_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud', specialImpact: 'weakening_mist_triple_corrode', colorOverride: { primary: '#7e22ce', secondary: '#a3e635', glow: '#ecfdf5' } },
   poison_m2: { archetype: 'multi_strike', hitCount: 2, specialImpact: 'fang_bite', colorOverride: { primary: '#8e24aa', secondary: '#69f0ae', glow: '#f3e5f5' } },
   poison_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud', specialImpact: 'corrosive_poison_triple_acid', colorOverride: { primary: '#84cc16', secondary: '#7e22ce', glow: '#fef08a' } },
-  poison_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'toxic_cloud' },
+  poison_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], renderBeamKind: 'toxic_cloud', specialImpact: 'corrosive_miasma_triple_debuff', colorOverride: { primary: '#84cc16', secondary: '#7e22ce', glow: '#fef08a' } },
 
   // === 🌑 Dark (6) ===
   dark_s: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'shadow_eclipse_claw', colorOverride: { primary: '#5b21b6', secondary: '#e879f9', glow: '#ffffff' } },
@@ -4851,7 +4851,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   dark_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'toxic_cloud', specialImpact: 'dark_blind_veil_triple_shroud', colorOverride: { primary: '#5b21b6', secondary: '#e879f9', glow: '#e1bee7' } },
   dark_m2: { archetype: 'multi_strike', hitCount: 2, renderBeamKind: 'siphon_tether' },
   dark_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'void_hole', renderBeamKind: 'void_hole', specialImpact: 'darkness_devour_triple_void', colorOverride: { primary: '#7c3aed', secondary: '#1e1b4b', glow: '#e879f9' } },
-  dark_aoe: { archetype: 'beam_wave', beamKind: 'void_hole', renderBeamKind: 'void_hole' },
+  dark_aoe: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'void_hole', renderBeamKind: 'void_hole', specialImpact: 'night_shadow_soul_devour_aoe', colorOverride: { primary: '#7c3aed', secondary: '#e879f9', glow: '#38bdf8' } },
 
   // === ✨ Light (6) ===
   light_s: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'beam', specialImpact: 'solar_halo_burst', colorOverride: { primary: '#f59e0b', secondary: '#38bdf8', glow: '#ffffff' } },
@@ -4859,7 +4859,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   light_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'holy_judgement', renderBeamKind: 'holy_judgement', specialImpact: 'judgment_light_triple_seal', colorOverride: { primary: '#f59e0b', secondary: '#38bdf8', glow: '#ffffff' } },
   light_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'shield_bash', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
   light_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'beam', renderBeamKind: 'holy_judgement', specialImpact: 'pure_radiance_triple_halo', colorOverride: { primary: '#f59e0b', secondary: '#fde047', glow: '#ffffff' } },
-  light_aoe: { archetype: 'support_aura', hitCount: 0, renderBeamKind: 'holy_judgement', specialImpact: 'solar_halo_burst', colorOverride: { primary: '#fbc02d', secondary: '#fff59d', glow: '#ffffff' } },
+  light_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], renderBeamKind: 'holy_judgement', specialImpact: 'sacred_sunflare_blessing_triple_pulse', colorOverride: { primary: '#f59e0b', secondary: '#fde047', glow: '#ffffff' } },
 
   // === 🔮 Psychic (6 — แยกคลื่นพลังจิตไม่ซ้ำกัน) ===
   psychic_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'spirit_pulse', projectileCount: 1, renderProjectileStyle: 'spirit_pulse', specialImpact: 'mind_wave_triple_pulse', colorOverride: { primary: '#d946ef', secondary: '#22d3ee', glow: '#f8fafc' } },
@@ -4867,7 +4867,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   psychic_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'helix_beam', renderBeamKind: 'helix_beam', specialImpact: 'death_gaze_beam_triple_shatter', colorOverride: { primary: '#c026d3', secondary: '#e11d48', glow: '#ffffff' } },
   psychic_m2: { archetype: 'beam_wave', beamKind: 'psychic_shockwave', renderBeamKind: 'psychic_shockwave' },
   psychic_l: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'helix_beam', renderBeamKind: 'helix_beam', specialImpact: 'world_shatter_psychic_triple_wave', colorOverride: { primary: '#d946ef', secondary: '#7c3aed', glow: '#ffffff' } },
-  psychic_aoe: { archetype: 'beam_wave', beamKind: 'psychic_maelstrom', renderBeamKind: 'psychic_maelstrom' },
+  psychic_aoe: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'psychic_maelstrom', renderBeamKind: 'psychic_maelstrom', specialImpact: 'psychic_maelstrom_chaos_aoe', colorOverride: { primary: '#d946ef', secondary: '#7c3aed', glow: '#f8fafc' } },
 
   // === ⚙️ Metal (6) ===
   metal_s: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'steel_blade_triple_slash', colorOverride: { primary: '#94a3b8', secondary: '#fbbf24', glow: '#f8fafc' } },
@@ -4875,7 +4875,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   metal_m1: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'anvil_crush', renderBeamKind: 'anvil_crush', specialImpact: 'armor_hammer_triple_shatter', colorOverride: { primary: '#94a3b8', secondary: '#fbbf24', glow: '#f8fafc' } },
   metal_m2: { archetype: 'heavy_impact', specialImpact: 'shield_bash', colorOverride: { primary: '#78909c', secondary: '#e2e8f0', glow: '#fbbf24' } },
   metal_l: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'steel_spear', projectileCount: 2, renderProjectileStyle: 'steel_spear', renderBeamKind: 'anvil_crush', specialImpact: 'iron_earth_lance_triple_shatter', colorOverride: { primary: '#94a3b8', secondary: '#475569', glow: '#fbbf24' } },
-  metal_aoe: { archetype: 'projectile', projectileStyle: 'saw_gear', projectileCount: 3, renderProjectileStyle: 'saw_gear', renderBeamKind: 'blade_tempest', colorOverride: { primary: '#607d8b', secondary: '#e2e8f0', glow: '#fbbf24' } },
+  metal_aoe: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'saw_gear', projectileCount: 3, renderProjectileStyle: 'saw_gear', renderBeamKind: 'blade_tempest', specialImpact: 'mechanical_blade_tempest_aoe', colorOverride: { primary: '#cbd5e1', secondary: '#f59e0b', glow: '#f8fafc' } },
 
   // === 🥋 Martial (6 Neutral — 6 Bespoke Shapes) ===
   martial_s: { archetype: 'multi_strike', hitCount: 2, specialImpact: 'qi_fist', colorOverride: { primary: '#ff8f00', secondary: '#ffe082', glow: '#ffffff' } },
@@ -4883,7 +4883,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   martial_m1: { archetype: 'heavy_impact', specialImpact: 'sweep_kick_arc', colorOverride: { primary: '#fb8c00', secondary: '#ffcc80', glow: '#ffffff' } },
   martial_m2: { archetype: 'heavy_impact', specialImpact: 'palm_shockwave', colorOverride: { primary: '#ff6f00', secondary: '#ffd54f', glow: '#ffffff' } },
   martial_l: { archetype: 'multi_strike', hitCount: 3, specialImpact: 'eight_trigram_barrage', colorOverride: { primary: '#ff8f00', secondary: '#ffe082', glow: '#ffffff' } },
-  martial_aoe: { archetype: 'beam_wave', beamKind: 'line_breaker_fist', renderBeamKind: 'line_breaker_fist', colorOverride: { primary: '#ff8f00', secondary: '#ffe082', glow: '#ffffff' } },
+  martial_aoe: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'line_breaker_fist', renderBeamKind: 'line_breaker_fist', specialImpact: 'line_breaker_fist_aoe', colorOverride: { primary: '#f59e0b', secondary: '#fde047', glow: '#ffffff' } },
 
   // === 💚 Medical (6 Neutral — 6 Bespoke Shapes) ===
   medical_s: { archetype: 'projectile', projectileStyle: 'herb_bandage', projectileCount: 2, renderProjectileStyle: 'herb_bandage', colorOverride: { primary: '#2e7d32', secondary: '#a5d6a7', glow: '#e8f5e9' } },
@@ -4891,7 +4891,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   medical_m1: { archetype: 'projectile', projectileStyle: 'silver_acupuncture', projectileCount: 3, renderProjectileStyle: 'silver_acupuncture', colorOverride: { primary: '#00bfa5', secondary: '#eceff1', glow: '#ffd54f' } },
   medical_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'divine_healing_palm', colorOverride: { primary: '#4caf50', secondary: '#fff59d', glow: '#ffffff' } },
   medical_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'lotus_rebirth_bloom', colorOverride: { primary: '#66bb6a', secondary: '#ffe082', glow: '#ffffff' } },
-  medical_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'jade_elixir_rain', colorOverride: { primary: '#26a69a', secondary: '#69f0ae', glow: '#40c4ff' } },
+  medical_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'life_harmonizing_elixir_triple_pulse', colorOverride: { primary: '#10b981', secondary: '#fbbf24', glow: '#ffffff' } },
 
   // === 🎭 Trick (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
   trick_s: { archetype: 'projectile', projectileStyle: 'sand_blast', projectileCount: 2, renderProjectileStyle: 'sand_blast', specialImpact: 'blinding_sand_gust', colorOverride: { primary: '#a1887f', secondary: '#ffcc80', glow: '#fff8e1' } },
@@ -4899,7 +4899,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   trick_m1: { archetype: 'heavy_impact', specialImpact: 'trap_snare' },
   trick_m2: { archetype: 'heavy_impact', specialImpact: 'puppet_cut_strings', colorOverride: { primary: '#7e57c2', secondary: '#ffd54f', glow: '#f3e5f5' } },
   trick_l: { archetype: 'heavy_impact', specialImpact: 'kunai_kill_array', colorOverride: { primary: '#616161', secondary: '#ab47bc', glow: '#ffe082' } },
-  trick_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'smoke_bomb' },
+  trick_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'confusion_smoke_bomb_triple_debuff', colorOverride: { primary: '#9333ea', secondary: '#fbbf24', glow: '#f8fafc' } },
 
   // === ⚡ Catalyst (6 Neutral — 6 Bespoke Shapes) ===
   catalyst_s: { archetype: 'projectile', projectileStyle: 'heartbeat_ecg', projectileCount: 1, renderProjectileStyle: 'heartbeat_ecg', colorOverride: { primary: '#ff5252', secondary: '#ff9100', glow: '#ffffff' } },
@@ -4907,7 +4907,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   catalyst_m1: { archetype: 'projectile', projectileStyle: 'overcharge_core', projectileCount: 2, renderProjectileStyle: 'overcharge_core', colorOverride: { primary: '#ffab00', secondary: '#40c4ff', glow: '#ffffff' } },
   catalyst_m2: { archetype: 'beam_wave', beamKind: 'elemental_fusion_burst', renderBeamKind: 'elemental_fusion_burst', colorOverride: { primary: '#ff6d00', secondary: '#00e5ff', glow: '#ffffff' } },
   catalyst_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'crimson_rage' },
-  catalyst_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'warhorn_resonance_ring', colorOverride: { primary: '#ff9100', secondary: '#40c4ff', glow: '#ffffff' } },
+  catalyst_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'spirit_arousal_catalyst_triple_pulse', colorOverride: { primary: '#f97316', secondary: '#38bdf8', glow: '#ffffff' } },
 
   // === 📜 Secret (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
   secret_s: { archetype: 'multi_strike', hitCount: 3, projectileStyle: 'alcohol_drop', renderProjectileStyle: 'alcohol_drop', specialImpact: 'sake_gourd_pour', colorOverride: { primary: '#ff8f00', secondary: '#ce93d8', glow: '#fff8e1' } },
@@ -4915,7 +4915,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   secret_m1: { archetype: 'beam_wave', beamKind: 'beam', specialImpact: 'yata_mirror', colorOverride: { primary: '#80deea', secondary: '#e0f7fa', glow: '#ffffff' } },
   secret_m2: { archetype: 'melee_rush', specialImpact: 'parry_crossed_blades', colorOverride: { primary: '#90caf9', secondary: '#e3f2fd', glow: '#ffffff' } },
   secret_m3: { archetype: 'beam_wave', beamKind: 'berserk_crimson_thunder', renderBeamKind: 'berserk_crimson_thunder', colorOverride: { primary: '#ff1744', secondary: '#ffd54f', glow: '#ffffff' } },
-  secret_l: { archetype: 'melee_rush', specialImpact: 'shadow_clone', colorOverride: { primary: '#311b92', secondary: '#9575cd', glow: '#e1bee7' } },
+  secret_l: { archetype: 'melee_rush', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'secret_phantom_clone_triple_pulse', colorOverride: { primary: '#1e3a8a', secondary: '#38bdf8', glow: '#f8fafc' } },
 
   // === 🛡️ Defense (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
   defense_s: { archetype: 'support_aura', hitCount: 0, specialImpact: 'golden_bell' },
@@ -4923,7 +4923,7 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   defense_m1: { archetype: 'support_aura', hitCount: 0, specialImpact: 'prism_null_ward', colorOverride: { primary: '#4dd0e1', secondary: '#ffd54f', glow: '#ffffff' } },
   defense_m2: { archetype: 'heavy_impact', specialImpact: 'spiked_shield_ram', colorOverride: { primary: '#64748b', secondary: '#ffd54f', glow: '#40c4ff' } },
   defense_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'iron_body_forge', colorOverride: { primary: '#94a3b8', secondary: '#e2e8f0', glow: '#cbd5e1' } },
-  defense_aoe: { archetype: 'support_aura', hitCount: 0, specialImpact: 'fortress_bastion_wall', colorOverride: { primary: '#64748b', secondary: '#fde047', glow: '#ffffff' } },
+  defense_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'iron_fortress_formation_triple_pulse', colorOverride: { primary: '#cbd5e1', secondary: '#d97706', glow: '#f8fafc' } },
 };
 
 const SIGNATURE_KEYWORD_PROFILES: Array<[RegExp, Partial<ActionVfxProfile>]> = [

@@ -473,6 +473,26 @@ export interface SkillPreset {
   createdAt: number;
 }
 
+export type TeamPresetMode = '2v2' | '3v3' | '4v4';
+
+export interface TeamPresetSlot {
+  heroId: string;
+  row: GridRow;
+  col: number;
+}
+
+export interface TeamPreset {
+  id: string; // e.g. '3v3_1' .. '3v3_5'
+  slotIndex: number; // 1..5
+  mode: TeamPresetMode;
+  name: string;
+  slots: TeamPresetSlot[];
+  battleStance?: 'aggressive' | 'balanced' | 'defensive' | 'control';
+  updatedAt: number;
+}
+
+export const MAX_TEAM_PRESETS = 5;
+
 export interface WandCraftingSlot {
   wandId: WandId;
   startedAt: number;
@@ -614,6 +634,7 @@ export interface PlayerSaveData {
   unlockedSkills: string[]; // สกิลที่ผู้เล่นปลดล็อกและใช้งานได้
   skillLevels: Record<string, number>; // ระดับเลเวลสกิล (Lv.1 - Lv.5)
   skillPresets: Record<string, SkillPreset>; // พรีเซตสกิลที่บันทึกไว้
+  teamPresets?: Record<string, TeamPreset>; // พรีเซตทีมโปรด (สูงสุด 5 ช่องต่อโหมด 2v2 / 3v3 / 4v4)
   // ระบบสมุดสะสมสัตว์เลี้ยง (Codex & Bestiary)
   seenHeroes: Record<string, number>; // สัตว์ที่เคยพบเจอในสนามรบ { [heroId]: timestamp }
   claimedHeroResearch: Record<string, number[]>; // รางวัลวิจัยที่รับแล้ว { [heroId]: [1, 2, 3] }
@@ -3056,6 +3077,138 @@ export class SaveManager {
   public setAutoSmartSwap1v1(enabled: boolean): void {
     this.data.autoSmartSwap1v1 = enabled;
     this.save();
+  }
+
+  // ==========================================
+  // ระบบพรีเซ็ตทีมโปรด (Team Presets — 5 ช่องต่อโหมด 2v2 / 3v3 / 4v4)
+  // ==========================================
+
+  private makeTeamPresetKey(mode: TeamPresetMode, slotIndex: number): string {
+    return `${mode}_${slotIndex}`;
+  }
+
+  public getTeamPresets(mode?: TeamPresetMode): TeamPreset[] {
+    const map = this.data.teamPresets || {};
+    const list = Object.values(map).filter(p => !mode || p.mode === mode);
+    list.sort((a, b) => a.slotIndex - b.slotIndex);
+    return list;
+  }
+
+  public getTeamPreset(mode: TeamPresetMode, slotIndex: number): TeamPreset | null {
+    const key = this.makeTeamPresetKey(mode, slotIndex);
+    return this.data.teamPresets?.[key] ?? null;
+  }
+
+  public saveTeamPreset(
+    mode: TeamPresetMode,
+    slotIndex: number,
+    customName?: string
+  ): { success: boolean; preset?: TeamPreset; error?: string } {
+    if (slotIndex < 1 || slotIndex > MAX_TEAM_PRESETS) {
+      return { success: false, error: `ช่องพรีเซ็ตต้องอยู่ระหว่าง 1–${MAX_TEAM_PRESETS}` };
+    }
+    let slots: TeamPresetSlot[] = [];
+    if (mode === '2v2') {
+      const t = this.data.activeTeam2v2;
+      slots = [
+        { heroId: t.slot0.heroId, row: t.slot0.row, col: t.slot0.col },
+        { heroId: t.slot1.heroId, row: t.slot1.row, col: t.slot1.col },
+      ];
+    } else if (mode === '3v3') {
+      const t = this.data.activeTeam3v3;
+      slots = [
+        { heroId: t.slot0.heroId, row: t.slot0.row, col: t.slot0.col },
+        { heroId: t.slot1.heroId, row: t.slot1.row, col: t.slot1.col },
+        { heroId: t.slot2.heroId, row: t.slot2.row, col: t.slot2.col },
+      ];
+    } else {
+      const t = this.data.activeTeam4v4;
+      if (!t) {
+        return { success: false, error: 'ยังไม่ได้จัดทีม 4v4' };
+      }
+      slots = [
+        { heroId: t.slot0.heroId, row: t.slot0.row, col: t.slot0.col },
+        { heroId: t.slot1.heroId, row: t.slot1.row, col: t.slot1.col },
+        { heroId: t.slot2.heroId, row: t.slot2.row, col: t.slot2.col },
+        { heroId: t.slot3.heroId, row: t.slot3.row, col: t.slot3.col },
+      ];
+    }
+
+    for (const s of slots) {
+      if (!s.heroId || !this.data.ownedHeroes[s.heroId]) {
+        return { success: false, error: 'ทีมปัจจุบันยังมีฮีโร่ไม่ครบหรือไม่ถูกต้อง' };
+      }
+    }
+
+    const key = this.makeTeamPresetKey(mode, slotIndex);
+    const existing = this.data.teamPresets?.[key];
+    const cleanedName = (customName ?? '').trim().slice(0, 24);
+    const autoName =
+      cleanedName ||
+      existing?.name ||
+      slots
+        .slice(0, 2)
+        .map(s => (heroesData.heroes as Array<{ id: string; name?: string }>).find(h => h.id === s.heroId)?.name || s.heroId)
+        .join('+')
+        .slice(0, 18) ||
+      `ทีม ${mode} #${slotIndex}`;
+
+    const preset: TeamPreset = {
+      id: key,
+      slotIndex,
+      mode,
+      name: autoName,
+      slots,
+      battleStance: this.getBattleStance(),
+      updatedAt: Date.now(),
+    };
+    if (!this.data.teamPresets) this.data.teamPresets = {};
+    this.data.teamPresets[key] = preset;
+    this.save();
+    return { success: true, preset };
+  }
+
+  public applyTeamPreset(mode: TeamPresetMode, slotIndex: number): { success: boolean; preset?: TeamPreset; error?: string } {
+    const preset = this.getTeamPreset(mode, slotIndex);
+    if (!preset) {
+      return { success: false, error: `ยังไม่มีพรีเซ็ตในช่อง ${slotIndex}` };
+    }
+    if (mode === '2v2' && preset.slots.length >= 2) {
+      const res = this.setActiveTeam2v2(preset.slots[0], preset.slots[1]);
+      if (!res.success) return res;
+    } else if (mode === '3v3' && preset.slots.length >= 3) {
+      const res = this.setActiveTeam3v3(preset.slots[0], preset.slots[1], preset.slots[2]);
+      if (!res.success) return res;
+    } else if (mode === '4v4' && preset.slots.length >= 4) {
+      const res = this.setActiveTeam4v4(preset.slots[0], preset.slots[1], preset.slots[2], preset.slots[3]);
+      if (!res.success) return res;
+    } else {
+      return { success: false, error: 'ข้อมูลพรีเซ็ตไม่ตรงกับรูปแบบทีม' };
+    }
+    if (preset.battleStance) {
+      this.setBattleStance(preset.battleStance);
+    }
+    return { success: true, preset };
+  }
+
+  public renameTeamPreset(mode: TeamPresetMode, slotIndex: number, newName: string): { success: boolean; error?: string } {
+    const key = this.makeTeamPresetKey(mode, slotIndex);
+    const preset = this.data.teamPresets?.[key];
+    if (!preset) return { success: false, error: 'ไม่พบพรีเซ็ตที่ต้องการเปลี่ยนชื่อ' };
+    const cleaned = newName.trim().slice(0, 24);
+    if (!cleaned) return { success: false, error: 'กรุณากรอกชื่อทีม' };
+    preset.name = cleaned;
+    preset.updatedAt = Date.now();
+    this.save();
+    return { success: true };
+  }
+
+  public deleteTeamPreset(mode: TeamPresetMode, slotIndex: number): boolean {
+    const key = this.makeTeamPresetKey(mode, slotIndex);
+    if (!this.data.teamPresets || !this.data.teamPresets[key]) return false;
+    delete this.data.teamPresets[key];
+    this.save();
+    return true;
   }
 
   public getHeroNature(heroId: string): PlayerPetNatureId {

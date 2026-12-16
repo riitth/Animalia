@@ -19,7 +19,7 @@ import {
   type PlayerSaveData,
   type OwnedHeroData,
 } from '../engine/save_manager';
-import { computeHeroStats, getAllHeroes, getAllElements } from '../engine/combat';
+import { computeHeroStats, getAllHeroes, getAllElements, ELEMENT_STATUS_RESIST_MAP } from '../engine/combat';
 import { skillBoardManager, autoEquipHeroSkills } from '../engine/skill_board_manager';
 import { getSkillEmoji, renderSkillIconHtml, getSkillBranchInfo, openSkillPickerModal } from './skill_board_view';
 import { showToast } from './toast';
@@ -699,6 +699,13 @@ function renderPetDetailActiveTabHtml(
     case 'overview': {
       const sizeInfo = getSizeInfo((heroMeta as any).size);
       const tribeInfo = getTribeInfo((heroMeta as any).tribe);
+      const elemResist = ELEMENT_STATUS_RESIST_MAP[heroMeta.element];
+      const roleRangeHint =
+        heroMeta.role === 'Tank'
+          ? 'ระยะโจมตี 3×3: โจมตีแถวหน้าสุด + ยืนแถวหน้ามีโอกาส 60% รับดาเมจแทนเพื่อน'
+          : heroMeta.role === 'Striker'
+          ? 'ระยะโจมตี 3×3: โจมตีได้แถวหน้าและแถวกลาง'
+          : 'ระยะโจมตี 3×3: ยืนแถวกลาง/หลังตีครบ 3 แถว (หากยืนแถวหน้าจะตีได้เฉพาะแถวหน้าสุด)';
       const abilityLv = saveManager.getHeroAbilityLevel(heroId);
       const spriteSet = getPetSpriteSet(heroId);
       const { bp, isMain, isBackup } = overviewMeta;
@@ -760,8 +767,9 @@ function renderPetDetailActiveTabHtml(
               </div>
 
               <div class="poh-badges-row">
-                <span class="roster-elem-pill" style="background:${el?.color || '#333'};">${el?.icon} ${el?.name}</span>
-                <span class="pet-preview-role-tag">สาย ${heroMeta.role} • ${heroMeta.archetype}</span>
+                <span class="roster-elem-pill" style="background:${el?.color || '#333'};" title="${elemResist ? `ธาตุ${el?.name} • ต้านทานสถานะ [${elemResist.labelTh}] +50%` : `ธาตุ${el?.name || ''}`}">${el?.icon} ${el?.name}</span>
+                ${elemResist ? `<span class="pet-tag-chip is-elem-resist-pill" title="สัตว์เลี้ยงธาตุ${elemResist.elementLabelTh} ลดโอกาสติดสถานะ [${elemResist.labelTh}] ลง 50%">🛡️ ต้าน${elemResist.labelTh} +50%</span>` : ''}
+                <span class="pet-preview-role-tag" title="${roleRangeHint}">สาย ${heroMeta.role} • ${heroMeta.archetype}</span>
                 <span class="pet-preview-size-pill size-${((heroMeta as any).size || 'M').toLowerCase()}" title="${sizeInfo.description}">${sizeInfo.icon} ${sizeInfo.name}</span>
                 ${tribeInfo.badgeHtml}
                 <span class="pet-tag-chip is-compact-row">📍 ${preferredRowLabel}</span>

@@ -6280,3 +6280,46 @@
 - **สรุปการเปลี่ยนแปลง:**
   - เพิ่ม `ELEMENT_STATUS_RESIST_MAP` และ `rollElementStatusResistance` (+50% ครบทั้ง 12 ธาตุ: ไฟ/น้ำ→ไฟไหม้, ลม→ชะลอ, ดิน→กลายเป็นหิน, สายฟ้า→อัมพาต, น้ำแข็ง→แช่แข็ง, พืช→ตรึง, พิษ→พิษ, มืด→ตาบอด, แสง→คำสาปมรณะ, พลังจิต→สับสน, โลหะ→เลือดไหล) ในทั้งโหมด 1v1 และทีม (ทำงานหลังภูมิคุ้มกัน 100% จาก Ability เฉพาะตัว และไม่กระตุ้น ATB Pushback เมื่อต้านทานสำเร็จ)
   - เพิ่ม Floating Text `🛡️ ต้านทานธาตุ!` บนสนามรบใน `main.ts` พร้อมอัปเดตเอกสารและคู่มือผู้เล่นครบถ้วน
+
+
+---
+## [Backup #187] เพิ่มระบบพรีเซ็ตทีมโปรด (Team Presets — 5 ช่องต่อโหมด 2v2 / 3v3 / 4v4)
+- **วันที่บันทึก:** 2026-12-16
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/engine/save_manager.ts`
+  - `Animalia/src/ui/campaign_view.ts`
+  - `Animalia/src/styles/cozy-phase4.css`
+  - `Animalia/guide.html`
+  - `Animalia/doc/30_project_polish_and_launch_checklist.md`
+- **สรุปการเปลี่ยนแปลง:**
+  - เพิ่ม `TeamPreset` (`teamPresets` ใน `SaveData`) พร้อม `getTeamPresets`, `getTeamPreset`, `saveTeamPreset`, `applyTeamPreset`, `renameTeamPreset`, `deleteTeamPreset` ใน `SaveManager` (5 ช่องแยกตามขนาดทีม `2v2` / `3v3` / `4v4` บันทึกทั้งตัวละคร ตำแหน่ง 3×3 และ `battleStance`)
+  - เพิ่มแถบ `⭐ พรีเซ็ตทีม` ในหน้าจัดทัพสากล (`campaign_view.ts`) รองรับทั้ง Campaign, Tower, Dungeon, Boss Rush และ PvP พร้อมโหลด 1 คลิก, บันทึกทับ (`💾`), เปลี่ยนชื่อแบบ Inline (`✏️`) และลบ (`×`)
+
+
+---
+## [Backup #188] เพิ่มระบบสรุปสถิติหลังจบการต่อสู้ & แถบ MVP ประจำศึก (Battle MVP Summary)
+- **วันที่บันทึก:** 2026-12-16
+- **ไฟล์ที่สร้าง/แก้ไข:**
+  - `Animalia/src/ui/battle_mvp_panel.ts` (สร้างใหม่)
+  - `Animalia/src/main.ts`
+  - `Animalia/src/styles/cozy-phase4.css`
+  - `Animalia/guide.html`
+  - `Animalia/doc/30_project_polish_and_launch_checklist.md`
+- **สรุปการเปลี่ยนแปลง:**
+  - เพิ่ม `computeBattleMvpSummary`, `renderBattleMvpPanelHtml` และ `injectBattleMvpPanelIntoModal` คำนวณสถิติรายตัวจาก `TurnEvent[]`: ดาเมจรวม (`damage`), ฮีล+เกราะ (`healAndShield`), ดาเมจที่ Tank กางโล่รับแทน (`tankCover`), และจำนวนครั้งที่ขัดจังหวะ ATB/CC (`interrupts`) พร้อมจัดอันดับและมอบฉายา MVP (`⚔️ ดาเมจสูงสุด`, `💚 จอมฟื้นฟู`, `🛡️ โล่พิทักษ์ทีม`, `⚡ จอมขัดจังหวะ`)
+  - เชื่อมแสดงผลในหน้าจอผลลัพธ์ครบทั้ง 5 โหมด (Campaign, Tower, Dungeon, Boss Rush, PvP)
+
+
+---
+## [Backup #189] ปรับปรุง Onboarding & Tooltips (ป้ายต้านทานสถานะธาตุ +50%, คำใบ้ระยะ 3×3 และอัปเดต Feature Guide)
+- **วันที่บันทึก:** 2026-12-16
+- **ไฟล์ที่แก้ไข:**
+  - `Animalia/src/ui/heroes_view.ts`
+  - `Animalia/src/ui/campaign_view.ts`
+  - `Animalia/src/ui/feature_guide_modal.ts`
+  - `Animalia/src/styles/cozy-phase4.css`
+  - `Animalia/doc/30_project_polish_and_launch_checklist.md`
+- **สรุปการเปลี่ยนแปลง:**
+  - เพิ่มป้าย `🛡️ ต้าน[สถานะ] +50%` และ Tooltip ระยะโจมตีตามสายในหน้ารายละเอียดสัตว์เลี้ยง (`heroes_view.ts`) และการ์ดจัดทัพ (`campaign_view.ts`)
+  - เพิ่มแถบคำใบ้ระยะโจมตี 3×3 (`.briefing-range-hint-pill`) ใต้กระดานจัดทีม
+  - อัปเดต `feature_guide_modal.ts` ให้ครอบคลุม Smart Combat AI + แผนการรบ 4 โหมด, โหมดเลือกเป้าเอง 15 วิ, พรีเซ็ตทีม 5 ช่อง, สรุป MVP และความต้านทานสถานะประจำธาตุ +50%

@@ -18,13 +18,15 @@ import {
   GridRow,
   validateTeamRoleLimit,
   MAX_SAME_ROLE_PER_TEAM,
+  MAX_TEAM_PRESETS,
   HERO_ROLE_LABELS_TH,
+  type TeamPresetMode,
   type Rarity,
 } from '../engine/save_manager';
 import { getElementStoneMeta } from '../engine/skill_board_manager';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import { ACCESSORY_BLUEPRINTS, ACCESSORY_SHARDS } from '../engine/crafting_manager';
-import { getAllHeroes, getAllEnemies, getAllElements, getElementMultiplier, getAllSkills, getSkillBranch, getSkillSpCost, BATTLE_STANCE_CONFIG, type BattleStance } from '../engine/combat';
+import { getAllHeroes, getAllEnemies, getAllElements, getElementMultiplier, getAllSkills, getSkillBranch, getSkillSpCost, BATTLE_STANCE_CONFIG, ELEMENT_STATUS_RESIST_MAP, type BattleStance } from '../engine/combat';
 import { getSizeInfo } from '../engine/pet_size';
 import { getTribeInfo, computeTeamTribeResonance } from '../engine/pet_tribe';
 import { resolveEnemyNatureId, renderNatureBadgeHtml } from '../engine/pet_nature';
@@ -1365,6 +1367,15 @@ function renderPlayerBriefCardHtml(params: PlayerBriefCardParams): string {
   const { slotKey, slotClass, slotLabel, titleHint, heroId, heroData, is2v2, row } = params;
   const meta = HERO_MAP.get(heroId);
   const elem = meta ? ELEMENT_MAP.get(meta.element) : null;
+  const elemResist = meta ? ELEMENT_STATUS_RESIST_MAP[meta.element] : undefined;
+  const roleRangeTip =
+    meta?.role === 'Tank'
+      ? 'ตีแถวหน้าสุดเท่านั้น'
+      : meta?.role === 'Striker'
+      ? 'ตีได้แถวหน้าและแถวกลาง'
+      : row === 'front'
+      ? 'ยืนแถวหน้า: ตีได้เฉพาะแถวหน้าสุด (ห้ามล้วง)'
+      : 'ยืนกลาง/หลัง: โจมตีได้ครบทั้ง 3 แถว';
   const skills = (heroData?.customSkills || []).filter(Boolean) as string[];
   const skillsHtml = skills.length > 0
     ? skills.map(skId => renderSkillBriefBadge(skId)).join('')
@@ -1402,11 +1413,12 @@ function renderPlayerBriefCardHtml(params: PlayerBriefCardParams): string {
         <button class="btn-quick-change-hero" data-slot="${slotKey}" title="${titleHint}">🔄 เปลี่ยนตัว</button>
       </div>
       <div class="h-name-row">
-        <span class="h-elem">${elem?.icon || '🐾'}</span>
+        <span class="h-elem" title="${elemResist ? `ธาตุ${elem?.name || ''} • ต้านทาน${elemResist.labelTh} +50%` : `ธาตุ${elem?.name || ''}`}">${elem?.icon || '🐾'}</span>
         <span class="h-name">${meta?.name || heroId}</span>
         <span class="h-lvl">Lv.${heroData?.level || 1} (★${heroData?.stars || 1})</span>
-        ${is2v2 && meta?.role ? `<span class="h-role-tag">สาย ${meta.role}</span>` : ''}
+        ${is2v2 && meta?.role ? `<span class="h-role-tag" title="${roleRangeTip}">สาย ${meta.role}</span>` : ''}
       </div>
+      ${elemResist ? `<div class="brief-elem-resist-mini" title="ความต้านทานสถานะประจำธาตุ (+50%)">🛡️ ต้าน${elemResist.labelTh} +50%</div>` : ''}
       ${rowControlsHtml}
       <div class="h-skills-chips">${skillsHtml}</div>
       ${(() => {
@@ -1763,6 +1775,12 @@ export function renderStageBriefingModalHtml(
                   ${playerCardsHtml}
                 </div>
 
+                ${isGridMode ? `
+                  <div class="briefing-range-hint-pill" title="กฎระยะโจมตีบนกระดาน 3×3 และโหมดเลือกเป้าเอง">
+                    🧭 <strong>ระยะ 3×3:</strong> 🛡️ Tank ตีแถวหน้า · ⚔️ Striker ตีหน้า/กลาง · 🗡️ Assassin/🔮 Controller (กลาง/หลัง) ตีครบ 3 แถว · <em>แถวหน้าห้ามล้วง</em>
+                  </div>
+                ` : ''}
+
                 ${isGridMode ? (() => {
                   const m0 = HERO_MAP.get(slot0.heroId);
                   const m1 = HERO_MAP.get(slot1.heroId);
@@ -1803,6 +1821,40 @@ export function renderStageBriefingModalHtml(
                     </label>
                   ` : ''}
                 </div>
+
+                ${isGridMode ? (() => {
+                  const presetMode: TeamPresetMode = is4v4 ? '4v4' : is3v3 ? '3v3' : '2v2';
+                  const slotNumbers = Array.from({ length: MAX_TEAM_PRESETS }, (_, idx) => idx + 1);
+                  return `
+                    <div class="briefing-presets-row" data-preset-mode="${presetMode}">
+                      <span class="bpr-label" title="บันทึกหรือโหลดชุดจัดทัพโปรด (5 ช่องแยกตามขนาดทีม ${presetMode}) พร้อมแผนการรบ">⭐ พรีเซ็ตทีม (${presetMode}):</span>
+                      <div class="bpr-slots">
+                        ${slotNumbers.map(idx => {
+                          const p = saveManager.getTeamPreset(presetMode, idx);
+                          if (!p) {
+                            return `<button type="button" class="bpr-btn is-empty btn-team-preset-save" data-preset-idx="${idx}" title="บันทึกทีมปัจจุบันลงช่อง ${idx}">＋ ช่อง ${idx}</button>`;
+                          }
+                          const slotSummary = p.slots.map(s => HERO_MAP.get(s.heroId)?.name || s.heroId).join(' · ');
+                          const stanceCfg = p.battleStance ? BATTLE_STANCE_CONFIG[p.battleStance] : null;
+                          const tip = `คลิกเพื่อโหลดทีม: ${slotSummary}${stanceCfg ? ` (${stanceCfg.icon} ${stanceCfg.label})` : ''}`;
+                          return `
+                            <div class="bpr-group" data-preset-idx="${idx}">
+                              <button type="button" class="bpr-btn is-saved btn-team-preset-load" data-preset-idx="${idx}" title="${tip}">⭐ ${p.name}</button>
+                              <button type="button" class="bpr-icon-btn btn-team-preset-save" data-preset-idx="${idx}" title="บันทึกทีมปัจจุบันทับช่อง ${idx}">💾</button>
+                              <button type="button" class="bpr-icon-btn btn-team-preset-rename" data-preset-idx="${idx}" title="เปลี่ยนชื่อพรีเซ็ตช่อง ${idx}">✏️</button>
+                              <button type="button" class="bpr-icon-btn is-del btn-team-preset-del" data-preset-idx="${idx}" title="ลบพรีเซ็ตช่อง ${idx}">×</button>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                      <div class="bpr-rename-box is-hidden" id="bpr-rename-box">
+                        <input type="text" class="bpr-rename-input" id="bpr-rename-input" maxlength="24" placeholder="ตั้งชื่อทีมโปรด..." />
+                        <button type="button" class="bpr-btn is-saved" id="bpr-rename-confirm">✓ บันทึกชื่อ</button>
+                        <button type="button" class="bpr-icon-btn" id="bpr-rename-cancel">ยกเลิก</button>
+                      </div>
+                    </div>
+                  `;
+                })() : ''}
 
                 <div class="team-adjust-actions">
                   <button class="btn btn-xs btn-outline" id="btn-swap-main-backup" title="${is4v4 ? 'หมุนสลับลำดับสมาชิกทั้ง 4 ตัว' : is3v3 ? 'หมุนสลับลำดับสมาชิกทั้ง 3 ตัว' : is2v2 ? 'สลับคู่หู 1 และ 2' : 'สลับตำแหน่งระหว่างตัวหลักและตัวสำรอง'}">${is4v4 ? '🔄 หมุนทีม (1→2→3→4)' : is3v3 ? '🔄 หมุนทีม (1→2→3)' : is2v2 ? '🔄 สลับคู่หู (1⇋2)' : '🔄 สลับหลัก⇋สำรอง'}</button>
@@ -2250,6 +2302,87 @@ export function openCustomStageBriefingModal(
       'info'
     );
   });
+
+  // 1.6 พรีเซ็ตทีมโปรด (Team Presets — 5 ช่องต่อโหมด 2v2 / 3v3 / 4v4)
+  const presetsRow = root.querySelector<HTMLElement>('.briefing-presets-row');
+  const presetMode = presetsRow?.dataset.presetMode as TeamPresetMode | undefined;
+  if (presetsRow && presetMode) {
+    let renamingSlotIdx: number | null = null;
+    const renameBox = presetsRow.querySelector<HTMLElement>('#bpr-rename-box');
+    const renameInput = presetsRow.querySelector<HTMLInputElement>('#bpr-rename-input');
+
+    presetsRow.querySelectorAll('.btn-team-preset-load').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number((btn as HTMLElement).dataset.presetIdx);
+        const res = saveManager.applyTeamPreset(presetMode, idx);
+        if (res.success && res.preset) {
+          showToast(`⭐ โหลดพรีเซ็ตทีม [${res.preset.name}] แล้ว!`, 'success');
+          reopenSelf();
+        } else {
+          showToast(res.error || 'ไม่สามารถโหลดพรีเซ็ตทีมได้', 'error');
+        }
+      });
+    });
+
+    presetsRow.querySelectorAll('.btn-team-preset-save').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number((btn as HTMLElement).dataset.presetIdx);
+        const res = saveManager.saveTeamPreset(presetMode, idx);
+        if (res.success && res.preset) {
+          showToast(`💾 บันทึกทีม [${res.preset.name}] ลงช่อง ${idx} แล้ว!`, 'success');
+          reopenSelf();
+        } else {
+          showToast(res.error || 'ไม่สามารถบันทึกพรีเซ็ตทีมได้', 'error');
+        }
+      });
+    });
+
+    presetsRow.querySelectorAll('.btn-team-preset-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number((btn as HTMLElement).dataset.presetIdx);
+        if (saveManager.deleteTeamPreset(presetMode, idx)) {
+          showToast(`🗑️ ลบพรีเซ็ตช่อง ${idx} แล้ว`, 'info');
+          reopenSelf();
+        }
+      });
+    });
+
+    presetsRow.querySelectorAll('.btn-team-preset-rename').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number((btn as HTMLElement).dataset.presetIdx);
+        const cur = saveManager.getTeamPreset(presetMode, idx);
+        if (!cur || !renameBox || !renameInput) return;
+        renamingSlotIdx = idx;
+        renameInput.value = cur.name;
+        renameBox.classList.remove('is-hidden');
+        renameInput.focus();
+        renameInput.select();
+      });
+    });
+
+    const submitRename = () => {
+      if (renamingSlotIdx === null || !renameInput) return;
+      const res = saveManager.renameTeamPreset(presetMode, renamingSlotIdx, renameInput.value);
+      if (res.success) {
+        showToast(`✏️ เปลี่ยนชื่อทีมเป็น [${renameInput.value.trim()}] แล้ว`, 'success');
+        reopenSelf();
+      } else {
+        showToast(res.error || 'กรุณากรอกชื่อทีม', 'error');
+      }
+    };
+    presetsRow.querySelector('#bpr-rename-confirm')?.addEventListener('click', submitRename);
+    renameInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitRename();
+      if (e.key === 'Escape') {
+        renamingSlotIdx = null;
+        renameBox?.classList.add('is-hidden');
+      }
+    });
+    presetsRow.querySelector('#bpr-rename-cancel')?.addEventListener('click', () => {
+      renamingSlotIdx = null;
+      renameBox?.classList.add('is-hidden');
+    });
+  }
 
   // 2. เปิดหน้าต่างเลือกฮีโร่ด่วน (Quick Selector) & กระเป๋ายุทธภัณฑ์ทั้งทีม
   root.querySelector('#btn-open-quick-selector')?.addEventListener('click', () => {

@@ -128,6 +128,7 @@ import {
 import { bossRushManager, BOSS_RUSH_MAX_ROUNDS, type BossRushRunResult } from './engine/boss_rush_manager';
 import { pvpManager, type PvpBattleContext, type PvpBattleResult, type PvpMode } from './engine/pvp_manager';
 import { renderPvpViewHtml, bindPvpEvents, renderPvpResultModalHtml } from './ui/pvp_view';
+import { injectBattleMvpPanelIntoModal } from './ui/battle_mvp_panel';
 import type { PvpOpponentRecord } from './engine/save_manager';
 import {
   renderInventoryViewHtml,
@@ -620,6 +621,33 @@ function syncBattlePlayPauseDom(): void {
   }
 }
 
+function attachBattleMvpToResultModal(modalEl: HTMLElement | null): void {
+  if (!modalEl) return;
+  const activeLogs =
+    state.mode === '2v2_grid' && teamSession
+      ? teamSession.logs
+      : session
+      ? session.logs
+      : displayedLogs;
+  const rosterHint =
+    state.mode === '2v2_grid' && teamSession
+      ? teamSession.squadA.fighters.map(f => ({
+          id: f.id,
+          name: f.name,
+          element: f.element,
+          role: f.role,
+        }))
+      : session
+      ? session.teamA.fighters.map(f => ({
+          id: f.id,
+          name: f.name,
+          element: f.element,
+          role: f.role,
+        }))
+      : undefined;
+  injectBattleMvpPanelIntoModal(modalEl, activeLogs, rosterHint);
+}
+
 function presentStageResultModal(stageId: string, result: CampaignBattleResult): void {
   audioManager.stopBattleAudio();
   audioManager.playSfx(result.isVictory ? 'sfx_victory_fanfare' : 'sfx_defeat_jingle');
@@ -688,6 +716,7 @@ function presentStageResultModal(stageId: string, result: CampaignBattleResult):
       },
     }
   );
+  attachBattleMvpToResultModal(document.querySelector<HTMLElement>('.stage-result-backdrop'));
 }
 
 function getBranchIdForSkill(skillId: string, element: string): string {
@@ -880,6 +909,7 @@ function presentDungeonResultModal(result: DungeonBattleResult): void {
   const modalEl = wrapper.firstElementChild as HTMLElement | null;
   if (!modalEl) return;
   document.body.appendChild(modalEl);
+  attachBattleMvpToResultModal(modalEl);
 
   const retryBtn = modalEl.querySelector('#btn-dungeon-result-retry');
   if (retryBtn) {
@@ -929,6 +959,7 @@ function presentExpeditionChoiceModal(
   const modalEl = wrapper.firstElementChild as HTMLElement | null;
   if (!modalEl) return;
   document.body.appendChild(modalEl);
+  attachBattleMvpToResultModal(modalEl);
 
   modalEl.querySelector('#btn-expedition-extract')?.addEventListener('click', () => {
     modalEl.remove();
@@ -1009,6 +1040,7 @@ function presentTowerResultModal(result: TowerBattleResult): void {
   wrapper.innerHTML = renderTowerResultModalHtml(result);
   const modalEl = wrapper.firstElementChild as HTMLElement;
   document.body.appendChild(modalEl);
+  attachBattleMvpToResultModal(modalEl);
 
   modalEl.querySelector('#btn-tower-result-back')?.addEventListener('click', () => {
     modalEl.remove();
@@ -1074,6 +1106,7 @@ function presentBossRushResultModal(result: BossRushRunResult): void {
   wrapper.innerHTML = renderBossRushResultModalHtml(result);
   const modalEl = wrapper.firstElementChild as HTMLElement;
   document.body.appendChild(modalEl);
+  attachBattleMvpToResultModal(modalEl);
 
   modalEl.querySelector('#btn-br-result-back')?.addEventListener('click', () => {
     modalEl.remove();
@@ -1113,6 +1146,7 @@ function presentPvpResultModal(result: PvpBattleResult): void {
   const modal = wrap.firstElementChild as HTMLElement | null;
   if (!modal) return;
   document.body.appendChild(modal);
+  attachBattleMvpToResultModal(modal);
   audioManager.playSfx(result.victory ? 'sfx_victory_fanfare' : 'sfx_defeat_jingle');
   modal.querySelector('#btn-pvp-result-back')?.addEventListener('click', () => {
     modal.remove();

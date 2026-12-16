@@ -29674,3 +29674,306 @@ html[data-gfx-lite-ui="true"] *::after {
   padding: 1px 6px;
   border-radius: 999px;
 }
+
+
+/* ============================================================================
+ * Team Presets Bar (Briefing Modal — 5 Slots per 2v2 / 3v3 / 4v4 Mode)
+ * ============================================================================ */
+.briefing-presets-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.bpr-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fde68a;
+}
+.bpr-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.bpr-group {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(30, 41, 59, 0.85);
+}
+.bpr-btn {
+  border: none;
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 8px;
+  line-height: 1.2;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.bpr-btn.is-empty {
+  border-radius: 8px;
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.45);
+  color: #cbd5e1;
+}
+.bpr-btn.is-empty:hover {
+  background: rgba(251, 191, 36, 0.18);
+  border-color: #fbbf24;
+  color: #fef08a;
+}
+.bpr-btn.is-saved {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fef08a;
+}
+.bpr-btn.is-saved:hover {
+  background: rgba(245, 158, 11, 0.35);
+}
+.bpr-icon-btn {
+  border: none;
+  border-left: 1px solid rgba(148, 163, 184, 0.22);
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 4px 6px;
+  line-height: 1.2;
+}
+.bpr-icon-btn:hover {
+  background: rgba(148, 163, 184, 0.22);
+  color: #ffffff;
+}
+.bpr-icon-btn.is-del:hover {
+  background: rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+}
+.bpr-rename-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 2px;
+}
+.bpr-rename-box.is-hidden {
+  display: none;
+}
+.bpr-rename-input {
+  flex: 1;
+  min-width: 150px;
+  max-width: 240px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-size: 12px;
+}
+
+
+/* ============================================================================
+ * Battle MVP & Combat Summary Panel (Victory / Defeat Modals)
+ * ============================================================================ */
+.battle-mvp-panel {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  text-align: left;
+  color: #f8fafc;
+}
+.bmvp-spotlight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.bmvp-spotlight-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.bmvp-avatar-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(245, 158, 11, 0.14));
+  border: 1px solid rgba(253, 224, 71, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.bmvp-avatar-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.bmvp-avatar-fallback {
+  font-size: 20px;
+}
+.bmvp-badge-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.bmvp-mvp-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #1e1b4b;
+}
+.bmvp-title-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+}
+.bmvp-mvp-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fef08a;
+  margin-top: 2px;
+}
+.bmvp-spotlight-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.bmvp-spotlight-totals div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.bmvp-spotlight-totals strong {
+  color: #f8fafc;
+  font-size: 12px;
+}
+.bmvp-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bmvp-row {
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+}
+.bmvp-row.is-mvp {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(245, 158, 11, 0.10);
+}
+.bmvp-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 11.5px;
+}
+.bmvp-row-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.bmvp-row-img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.bmvp-crown-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fde047;
+}
+.bmvp-row-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.bmvp-num-dmg { color: #fca5a5; font-weight: 700; }
+.bmvp-num-heal { color: #86efac; font-weight: 700; }
+.bmvp-num-cover { color: #93c5fd; font-weight: 700; }
+.bmvp-num-cc { color: #fde047; font-weight: 700; }
+.bmvp-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bmvp-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+  overflow: hidden;
+}
+.bmvp-bar-fill.is-dmg {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f97316, #ef4444);
+}
+.bmvp-bar-fill.is-sup {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #38bdf8);
+}
+
+
+/* ============================================================================
+ * Onboarding & Tooltips (Element Status Resist Pill & 3x3 Range Hint Pill)
+ * ============================================================================ */
+.pet-tag-chip.is-elem-resist-pill {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+  font-weight: 700;
+}
+.brief-elem-resist-mini {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  border-radius: 6px;
+  padding: 1px 6px;
+  display: inline-block;
+  margin: 2px 0 4px;
+}
+.briefing-range-hint-pill {
+  margin-top: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 11px;
+  color: #e2e8f0;
+  line-height: 1.35;
+}
+.briefing-range-hint-pill strong {
+  color: #7dd3fc;
+}
