@@ -116,7 +116,7 @@
       "exclusiveShield": true
     },
     "elemental_ward": {
-      "elemDmgRedPct": 0.1,
+      "elemDmgRedPct": 0.4,
       "duration": 2,
       "isBuff": true,
       "exclusiveShield": true
@@ -1940,11 +1940,11 @@
           "type": "elemental_ward",
           "target": "self",
           "chance": 1,
-          "value": 0.1,
+          "value": 0.4,
           "duration": 2
         }
       ],
-      "description": "ไม่โจมตี · สร้างเกราะลดทอนความเสียหายเฉพาะการโจมตีด้วยธาตุต่างๆ ลง 10% (สูงสุด 2 เทิร์น, ไม่สามารถทับซ้อนกับสกิลเกราะตนเองและเกราะอื่นๆ ได้)"
+      "description": "ไม่โจมตี · สร้างเกราะลดทอนความเสียหายเฉพาะการโจมตีด้วยธาตุต่างๆ ลง 40% (สูงสุด 2 เทิร์น, ไม่สามารถทับซ้อนกับสกิลเกราะตนเองและเกราะอื่นๆ ได้)"
     },
     {
       "id": "defense_m2",

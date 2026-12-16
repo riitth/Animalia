@@ -1568,7 +1568,7 @@ export function formatStatusEffectBadge(ef: ActiveEffect): FormattedStatusEffect
       };
     }
     case 'elemental_ward': {
-      const redPct = Math.round((ef.value ?? 0.10) * 100);
+      const redPct = Math.round((ef.value ?? 0.40) * 100);
       return {
         type: 'elemental_ward',
         name: 'เกราะสลายธาตุ',
@@ -4886,43 +4886,43 @@ export const SKILL_VFX_PROFILES: Record<string, Partial<ActionVfxProfile>> = {
   martial_aoe: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'line_breaker_fist', renderBeamKind: 'line_breaker_fist', specialImpact: 'line_breaker_fist_aoe', colorOverride: { primary: '#f59e0b', secondary: '#fde047', glow: '#ffffff' } },
 
   // === 💚 Medical (6 Neutral — 6 Bespoke Shapes) ===
-  medical_s: { archetype: 'projectile', projectileStyle: 'herb_bandage', projectileCount: 2, renderProjectileStyle: 'herb_bandage', colorOverride: { primary: '#2e7d32', secondary: '#a5d6a7', glow: '#e8f5e9' } },
-  medical_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'herbal_aroma_mist', colorOverride: { primary: '#26a69a', secondary: '#ffe082', glow: '#40c4ff' } },
-  medical_m1: { archetype: 'projectile', projectileStyle: 'silver_acupuncture', projectileCount: 3, renderProjectileStyle: 'silver_acupuncture', colorOverride: { primary: '#00bfa5', secondary: '#eceff1', glow: '#ffd54f' } },
-  medical_m2: { archetype: 'support_aura', hitCount: 0, specialImpact: 'divine_healing_palm', colorOverride: { primary: '#4caf50', secondary: '#fff59d', glow: '#ffffff' } },
+  medical_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'herb_bandage', projectileCount: 2, renderProjectileStyle: 'herb_bandage', specialImpact: 'herbal_bandage_siphon_triple_strike', colorOverride: { primary: '#10b981', secondary: '#fbbf24', glow: '#ffffff' } },
+  medical_s2: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'orb', projectileCount: 1, specialImpact: 'aroma_revive_mist_triple_strike', colorOverride: { primary: '#10b981', secondary: '#38bdf8', glow: '#ffffff' } },
+  medical_m1: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'silver_acupuncture', projectileCount: 3, renderProjectileStyle: 'silver_acupuncture', specialImpact: 'silver_needle_detox_triple_pierce', colorOverride: { primary: '#e2e8f0', secondary: '#10b981', glow: '#ffffff' } },
+  medical_m2: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'divine_palm_revive_triple_pulse', colorOverride: { primary: '#10b981', secondary: '#f59e0b', glow: '#ffffff' } },
   medical_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'lotus_rebirth_bloom', colorOverride: { primary: '#66bb6a', secondary: '#ffe082', glow: '#ffffff' } },
   medical_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'life_harmonizing_elixir_triple_pulse', colorOverride: { primary: '#10b981', secondary: '#fbbf24', glow: '#ffffff' } },
 
   // === 🎭 Trick (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
-  trick_s: { archetype: 'projectile', projectileStyle: 'sand_blast', projectileCount: 2, renderProjectileStyle: 'sand_blast', specialImpact: 'blinding_sand_gust', colorOverride: { primary: '#a1887f', secondary: '#ffcc80', glow: '#fff8e1' } },
-  trick_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'snare_hourglass_bind', colorOverride: { primary: '#7e57c2', secondary: '#ffd54f', glow: '#f3e5f5' } },
-  trick_m1: { archetype: 'heavy_impact', specialImpact: 'trap_snare' },
-  trick_m2: { archetype: 'heavy_impact', specialImpact: 'puppet_cut_strings', colorOverride: { primary: '#7e57c2', secondary: '#ffd54f', glow: '#f3e5f5' } },
-  trick_l: { archetype: 'heavy_impact', specialImpact: 'kunai_kill_array', colorOverride: { primary: '#616161', secondary: '#ab47bc', glow: '#ffe082' } },
+  trick_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'sand_blast', projectileCount: 2, renderProjectileStyle: 'sand_blast', specialImpact: 'blinding_sand_veil_triple_gust', colorOverride: { primary: '#eab308', secondary: '#b45309', glow: '#fef9c3' } },
+  trick_s2: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'orb', projectileCount: 1, specialImpact: 'tempo_snare_hourglass_triple_bind', colorOverride: { primary: '#9333ea', secondary: '#f59e0b', glow: '#ffffff' } },
+  trick_m1: { archetype: 'heavy_impact', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'armor_break_trap_triple_snap', colorOverride: { primary: '#cbd5e1', secondary: '#d97706', glow: '#a855f7' } },
+  trick_m2: { archetype: 'heavy_impact', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'sapping_trick_drain_triple_cut', colorOverride: { primary: '#7e22ce', secondary: '#fbbf24', glow: '#ffffff' } },
+  trick_l: { archetype: 'heavy_impact', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'phantom_kill_array_triple_ambush', colorOverride: { primary: '#6b21a8', secondary: '#cbd5e1', glow: '#ffffff' } },
   trick_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'confusion_smoke_bomb_triple_debuff', colorOverride: { primary: '#9333ea', secondary: '#fbbf24', glow: '#f8fafc' } },
 
   // === ⚡ Catalyst (6 Neutral — 6 Bespoke Shapes) ===
-  catalyst_s: { archetype: 'projectile', projectileStyle: 'heartbeat_ecg', projectileCount: 1, renderProjectileStyle: 'heartbeat_ecg', colorOverride: { primary: '#ff5252', secondary: '#ff9100', glow: '#ffffff' } },
-  catalyst_s2: { archetype: 'projectile', projectileStyle: 'orb', projectileCount: 1, specialImpact: 'focus_reticle_pulse', colorOverride: { primary: '#ffd54f', secondary: '#00e5ff', glow: '#ffffff' } },
-  catalyst_m1: { archetype: 'projectile', projectileStyle: 'overcharge_core', projectileCount: 2, renderProjectileStyle: 'overcharge_core', colorOverride: { primary: '#ffab00', secondary: '#40c4ff', glow: '#ffffff' } },
-  catalyst_m2: { archetype: 'beam_wave', beamKind: 'elemental_fusion_burst', renderBeamKind: 'elemental_fusion_burst', colorOverride: { primary: '#ff6d00', secondary: '#00e5ff', glow: '#ffffff' } },
-  catalyst_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'crimson_rage' },
+  catalyst_s: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'heartbeat_ecg', projectileCount: 1, renderProjectileStyle: 'heartbeat_ecg', specialImpact: 'pulse_stimulate_triple_surge', colorOverride: { primary: '#f97316', secondary: '#38bdf8', glow: '#ffffff' } },
+  catalyst_s2: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'orb', projectileCount: 1, specialImpact: 'mind_focus_reticle_triple_lock', colorOverride: { primary: '#f59e0b', secondary: '#38bdf8', glow: '#ffffff' } },
+  catalyst_m1: { archetype: 'projectile', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'overcharge_core', projectileCount: 2, renderProjectileStyle: 'overcharge_core', specialImpact: 'soul_overcharge_pierce_triple_burst', colorOverride: { primary: '#38bdf8', secondary: '#f59e0b', glow: '#ffffff' } },
+  catalyst_m2: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'elemental_fusion_burst', renderBeamKind: 'elemental_fusion_burst', specialImpact: 'elemental_reaction_fusion_triple_blast', colorOverride: { primary: '#f97316', secondary: '#38bdf8', glow: '#ffffff' } },
+  catalyst_l: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'bloodline_limit_berserk_triple_pulse', colorOverride: { primary: '#dc2626', secondary: '#f59e0b', glow: '#ffffff' } },
   catalyst_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'spirit_arousal_catalyst_triple_pulse', colorOverride: { primary: '#f97316', secondary: '#38bdf8', glow: '#ffffff' } },
 
   // === 📜 Secret (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
-  secret_s: { archetype: 'multi_strike', hitCount: 3, projectileStyle: 'alcohol_drop', renderProjectileStyle: 'alcohol_drop', specialImpact: 'sake_gourd_pour', colorOverride: { primary: '#ff8f00', secondary: '#ce93d8', glow: '#fff8e1' } },
-  secret_s2: { archetype: 'melee_rush', specialImpact: 'phantom_step_dispel', colorOverride: { primary: '#3949ab', secondary: '#c5cae9', glow: '#9575cd' } },
-  secret_m1: { archetype: 'beam_wave', beamKind: 'beam', specialImpact: 'yata_mirror', colorOverride: { primary: '#80deea', secondary: '#e0f7fa', glow: '#ffffff' } },
-  secret_m2: { archetype: 'melee_rush', specialImpact: 'parry_crossed_blades', colorOverride: { primary: '#90caf9', secondary: '#e3f2fd', glow: '#ffffff' } },
-  secret_m3: { archetype: 'beam_wave', beamKind: 'berserk_crimson_thunder', renderBeamKind: 'berserk_crimson_thunder', colorOverride: { primary: '#ff1744', secondary: '#ffd54f', glow: '#ffffff' } },
+  secret_s: { archetype: 'multi_strike', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], projectileStyle: 'alcohol_drop', renderProjectileStyle: 'alcohol_drop', specialImpact: 'sake_rain_drench_triple_splash', colorOverride: { primary: '#d97706', secondary: '#fde047', glow: '#fffbeb' } },
+  secret_s2: { archetype: 'melee_rush', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'phantom_step_dispel_triple_cut', colorOverride: { primary: '#1e3a8a', secondary: '#38bdf8', glow: '#f8fafc' } },
+  secret_m1: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'beam', specialImpact: 'yata_mirror_reflect_triple_flash', colorOverride: { primary: '#cbd5e1', secondary: '#d97706', glow: '#ffffff' } },
+  secret_m2: { archetype: 'melee_rush', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'riposte_stance_triple_slash', colorOverride: { primary: '#f59e0b', secondary: '#dc2626', glow: '#ffffff' } },
+  secret_m3: { archetype: 'beam_wave', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], beamKind: 'berserk_crimson_thunder', renderBeamKind: 'berserk_crimson_thunder', specialImpact: 'raging_thunder_cloud_triple_strike', colorOverride: { primary: '#6366f1', secondary: '#fde047', glow: '#f8fafc' } },
   secret_l: { archetype: 'melee_rush', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'secret_phantom_clone_triple_pulse', colorOverride: { primary: '#1e3a8a', secondary: '#38bdf8', glow: '#f8fafc' } },
 
   // === 🛡️ Defense (6 Neutral — 6 Bespoke Non-Overlapping Shapes) ===
-  defense_s: { archetype: 'support_aura', hitCount: 0, specialImpact: 'golden_bell' },
-  defense_s2: { archetype: 'heavy_impact', specialImpact: 'kite_shield_taunt_slam', colorOverride: { primary: '#64748b', secondary: '#ffb300', glow: '#ef4444' } },
-  defense_m1: { archetype: 'support_aura', hitCount: 0, specialImpact: 'prism_null_ward', colorOverride: { primary: '#4dd0e1', secondary: '#ffd54f', glow: '#ffffff' } },
-  defense_m2: { archetype: 'heavy_impact', specialImpact: 'spiked_shield_ram', colorOverride: { primary: '#64748b', secondary: '#ffd54f', glow: '#40c4ff' } },
-  defense_l: { archetype: 'support_aura', hitCount: 0, specialImpact: 'iron_body_forge', colorOverride: { primary: '#94a3b8', secondary: '#e2e8f0', glow: '#cbd5e1' } },
+  defense_s: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'golden_bell_aegis_triple_pulse', colorOverride: { primary: '#f59e0b', secondary: '#fde047', glow: '#ffffff' } },
+  defense_s2: { archetype: 'heavy_impact', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'shield_bash_guard_triple_slam', colorOverride: { primary: '#cbd5e1', secondary: '#d97706', glow: '#ffffff' } },
+  defense_m1: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'prism_elemental_null_triple_pulse', colorOverride: { primary: '#38bdf8', secondary: '#c084fc', glow: '#ffffff' } },
+  defense_m2: { archetype: 'heavy_impact', hitCount: 3, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'armor_ram_concuss_triple_slam', colorOverride: { primary: '#cbd5e1', secondary: '#d97706', glow: '#ffffff' } },
+  defense_l: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'iron_body_temper_triple_pulse', colorOverride: { primary: '#cbd5e1', secondary: '#d97706', glow: '#ffffff' } },
   defense_aoe: { archetype: 'support_aura', hitCount: 0, hitWeights: [0.25, 0.30, 0.45], specialImpact: 'iron_fortress_formation_triple_pulse', colorOverride: { primary: '#cbd5e1', secondary: '#d97706', glow: '#f8fafc' } },
 };
 

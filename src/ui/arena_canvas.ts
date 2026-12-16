@@ -542,7 +542,31 @@ export type SpecialImpactStyle =
   | 'confusion_smoke_bomb_triple_debuff'
   | 'spirit_arousal_catalyst_triple_pulse'
   | 'secret_phantom_clone_triple_pulse'
-  | 'iron_fortress_formation_triple_pulse';
+  | 'iron_fortress_formation_triple_pulse'
+  | 'sake_rain_drench_triple_splash'
+  | 'phantom_step_dispel_triple_cut'
+  | 'yata_mirror_reflect_triple_flash'
+  | 'riposte_stance_triple_slash'
+  | 'golden_bell_aegis_triple_pulse'
+  | 'shield_bash_guard_triple_slam'
+  | 'prism_elemental_null_triple_pulse'
+  | 'armor_ram_concuss_triple_slam'
+  | 'iron_body_temper_triple_pulse'
+  | 'raging_thunder_cloud_triple_strike'
+  | 'pulse_stimulate_triple_surge'
+  | 'mind_focus_reticle_triple_lock'
+  | 'soul_overcharge_pierce_triple_burst'
+  | 'elemental_reaction_fusion_triple_blast'
+  | 'bloodline_limit_berserk_triple_pulse'
+  | 'blinding_sand_veil_triple_gust'
+  | 'tempo_snare_hourglass_triple_bind'
+  | 'armor_break_trap_triple_snap'
+  | 'sapping_trick_drain_triple_cut'
+  | 'phantom_kill_array_triple_ambush'
+  | 'herbal_bandage_siphon_triple_strike'
+  | 'aroma_revive_mist_triple_strike'
+  | 'silver_needle_detox_triple_pierce'
+  | 'divine_palm_revive_triple_pulse';
 
 export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'fang_bite',
@@ -856,6 +880,30 @@ export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'spirit_arousal_catalyst_triple_pulse',
   'secret_phantom_clone_triple_pulse',
   'iron_fortress_formation_triple_pulse',
+  'sake_rain_drench_triple_splash',
+  'phantom_step_dispel_triple_cut',
+  'yata_mirror_reflect_triple_flash',
+  'riposte_stance_triple_slash',
+  'golden_bell_aegis_triple_pulse',
+  'shield_bash_guard_triple_slam',
+  'prism_elemental_null_triple_pulse',
+  'armor_ram_concuss_triple_slam',
+  'iron_body_temper_triple_pulse',
+  'raging_thunder_cloud_triple_strike',
+  'pulse_stimulate_triple_surge',
+  'mind_focus_reticle_triple_lock',
+  'soul_overcharge_pierce_triple_burst',
+  'elemental_reaction_fusion_triple_blast',
+  'bloodline_limit_berserk_triple_pulse',
+  'blinding_sand_veil_triple_gust',
+  'tempo_snare_hourglass_triple_bind',
+  'armor_break_trap_triple_snap',
+  'sapping_trick_drain_triple_cut',
+  'phantom_kill_array_triple_ambush',
+  'herbal_bandage_siphon_triple_strike',
+  'aroma_revive_mist_triple_strike',
+  'silver_needle_detox_triple_pierce',
+  'divine_palm_revive_triple_pulse',
 ] as const;
 
 export interface SpecialEffectData {
@@ -39108,6 +39156,5082 @@ export class ArenaCanvasController {
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.arc(px, py, 3.0 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'sake_rain_drench_triple_splash': {
+        // 📜 ฝนสุรา (secret_s): 3-Hit Single-Target Sake Rain & Wine-Drench (25% / 30% / 45%)
+        // Cel-shaded sake amber-gold, fermented caramel-brown, sake foam-white, vapor shimmer-gold, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const sakeAmber = se.color || '#d97706';
+        const vaporGold = se.secondaryColor || '#fde047';
+        const foamWhite = se.coreColor || '#fffbeb';
+        const caramelBrown = '#92400e';
+        const outlineCol = '#451a03';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+        const topY = se.y - Math.max(58, se.height * 0.78);
+
+        const drawSakeDrop = (cx: number, cy: number, rad: number, tilt: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(tilt);
+          ctx.beginPath();
+          ctx.moveTo(0, -rad * 1.45);
+          ctx.quadraticCurveTo(rad * 0.95, 0, 0, rad);
+          ctx.quadraticCurveTo(-rad * 0.95, 0, 0, -rad * 1.45);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          // Glossy specular highlight
+          ctx.beginPath();
+          ctx.arc(-rad * 0.22, rad * 0.12, Math.max(1.2, rad * 0.28), 0, Math.PI * 2);
+          ctx.fillStyle = foamWhite;
+          ctx.fill();
+          ctx.restore();
+        };
+
+        const drawSakeBubble = (cx: number, cy: number, rad: number, col: string) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx - rad * 0.3, cy - rad * 0.3, Math.max(1.1, rad * 0.28), 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // 0. Charge: Swirling amber-caramel sake vortex above target + rising fizzy bubbles & drops (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const swirlGrad = ctx.createRadialGradient(se.x, topY, 4, se.x, topY, rBase * (0.72 + cp * 0.34));
+          swirlGrad.addColorStop(0, 'rgba(255, 251, 235, 0.88)');
+          swirlGrad.addColorStop(0.45, 'rgba(217, 119, 6, 0.56)');
+          swirlGrad.addColorStop(0.82, 'rgba(146, 64, 14, 0.3)');
+          swirlGrad.addColorStop(1, 'rgba(69, 26, 3, 0)');
+          ctx.fillStyle = swirlGrad;
+          ctx.beginPath();
+          ctx.ellipse(se.x, topY, rBase * (0.85 + cp * 0.3), 24 + cp * 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Overhead swirling sake wave bands
+          for (let b = 0; b < 2; b++) {
+            const rot = cp * Math.PI * 3.2 + b * Math.PI;
+            ctx.beginPath();
+            ctx.ellipse(se.x, topY, rBase * (0.58 + b * 0.2), 14 + b * 5, 0, rot, rot + Math.PI * 1.2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? sakeAmber : foamWhite;
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+          }
+
+          // Rising fizzy bubbles & aroma sparks
+          for (let i = 0; i < 6; i++) {
+            const bx = se.x + (i - 2.5) * 18 + Math.sin(cp * 8 + i) * 5;
+            const by = topY + 14 - cp * 28 - (i % 3) * 6;
+            drawSakeBubble(bx, by, 3.4 + (i % 3) * 1.4, i % 2 === 0 ? foamWhite : vaporGold);
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Glossy sake stream splashing across the single target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          // Glossy amber-caramel liquid splash arcs striking target
+          for (let s = 0; s < 3; s++) {
+            const sx = se.x - dir * (rBase * 1.15) + (s - 1) * 10;
+            const sy = topY + 12 + s * 8;
+            const ex = se.x + dir * (rBase * (0.25 + hp1 * 0.55));
+            const ey = se.y + (s - 1) * 12;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo(se.x - dir * 10, se.y - 18 + s * 6, ex, ey);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 10.5 - s * 1.8;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = s === 0 ? caramelBrown : s === 1 ? sakeAmber : foamWhite;
+            ctx.lineWidth = 6.2 - s * 1.2;
+            ctx.stroke();
+          }
+
+          // Splash droplets flying off impact
+          for (let i = 0; i < 5; i++) {
+            const ang = -Math.PI * 0.7 + i * 0.35;
+            const dx = se.x + Math.cos(ang) * rBase * (0.35 + hp1 * 0.52);
+            const dy = se.y + Math.sin(ang) * rBase * (0.35 + hp1 * 0.45);
+            drawSakeDrop(dx, dy, 4.8 + (i % 2) * 1.4, ang + Math.PI / 2, i % 2 === 0 ? sakeAmber : vaporGold);
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Dense downpour of sake rain battering target + amber flash & coating splash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Amber impact flash on target
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.48 + fp * 0.38));
+            fGrad.addColorStop(0, 'rgba(255, 251, 235, 0.92)');
+            fGrad.addColorStop(0.45, 'rgba(253, 224, 71, 0.58)');
+            fGrad.addColorStop(0.8, 'rgba(217, 119, 6, 0.34)');
+            fGrad.addColorStop(1, 'rgba(69, 26, 3, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.48 + fp * 0.38), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Heavy pouring sake droplets streaking down onto target
+          for (let i = 0; i < 8; i++) {
+            const rx = se.x + (i - 3.5) * 13;
+            const dropP = (hp2 * 1.4 + (i % 3) * 0.22) % 1;
+            const ry = topY + dropP * (footY - topY);
+            ctx.beginPath();
+            ctx.moveTo(rx - dir * 4, ry - 14);
+            ctx.lineTo(rx, ry);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? sakeAmber : vaporGold;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+            drawSakeDrop(rx, ry + 2, 4.4, dir * 0.2, i % 3 === 0 ? foamWhite : sakeAmber);
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power drenched sake bubble burst + 3 amber splash rings + glossy coat & vapor motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.52 + hp3 * 1.12);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Warm amber-gold sake vapor bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.2);
+          bloomGrad.addColorStop(0, 'rgba(255, 251, 235, 0.9)');
+          bloomGrad.addColorStop(0.38, 'rgba(253, 224, 71, 0.56)');
+          bloomGrad.addColorStop(0.72, 'rgba(217, 119, 6, 0.32)');
+          bloomGrad.addColorStop(1, 'rgba(69, 26, 3, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glossy wine-drench sheen halo clinging to target
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y, rBase * 0.52, rBase * 0.68, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.4;
+          ctx.stroke();
+          ctx.strokeStyle = vaporGold;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          // 3 layered amber liquid shockwave rings at target feet
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: caramelBrown, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: sakeAmber, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: foamWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Bursting sake bubbles & aromatic vapor droplets
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.45;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.72 - hp3 * 18;
+            if (i % 2 === 0) {
+              drawSakeBubble(px, py, 4.2 + (i % 3) * 1.8, i % 4 === 0 ? foamWhite : vaporGold);
+            } else {
+              drawSakeDrop(px, py, 4.6 + (i % 2) * 1.4, a + Math.PI / 2, i % 3 === 0 ? caramelBrown : sakeAmber);
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'phantom_step_dispel_triple_cut': {
+        // 📜 ก้าวลวงเงาพราย (secret_s2): 3-Hit Single-Target Attack + Buff Dispel (25% / 30% / 45%)
+        // Cel-shaded midnight-indigo, blade-silver, mirage-cyan, severing flash-white, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const midnightIndigo = se.color || '#1e3a8a';
+        const mirageCyan = se.secondaryColor || '#38bdf8';
+        const flashWhite = se.coreColor || '#f8fafc';
+        const bladeSilver = '#cbd5e1';
+        const buffShardGold = '#fbbf24';
+        const outlineCol = '#0f172a';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawBladeSlash = (cx: number, cy: number, len: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(-len, 0);
+          ctx.quadraticCurveTo(0, -7.5, len, 0);
+          ctx.quadraticCurveTo(0, 7.5, -len, 0);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Phantom afterimage gathering + speed streaks & rising silver motes (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.65 + cp * 0.3));
+          auraGrad.addColorStop(0, 'rgba(248, 250, 252, 0.85)');
+          auraGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.5)');
+          auraGrad.addColorStop(0.82, 'rgba(30, 58, 138, 0.35)');
+          auraGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.65 + cp * 0.3), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Horizontal speed-dash lines preparing to blink
+          for (let i = 0; i < 4; i++) {
+            const ly = se.y + (i - 1.5) * 14;
+            ctx.beginPath();
+            ctx.moveTo(startX - dir * 24, ly);
+            ctx.lineTo(startX + dir * (16 + cp * 26), ly);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? mirageCyan : bladeSilver;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Phantom blink dash through single target with afterimages & silver crescent slash (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          // Afterimage blink trail across target
+          for (let g = 0; g < 3; g++) {
+            const gx = se.x - dir * (rBase * (0.95 - hp1 * 1.15) + g * 18);
+            ctx.save();
+            ctx.globalAlpha *= 0.65 - g * 0.18;
+            ctx.beginPath();
+            ctx.ellipse(gx, se.y, 12, 22, dir * 0.22, 0, Math.PI * 2);
+            ctx.fillStyle = g === 0 ? mirageCyan : midnightIndigo;
+            ctx.fill();
+            ctx.strokeStyle = bladeSilver;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Curved silver blade arc across target
+          ctx.beginPath();
+          ctx.arc(se.x - dir * 10, se.y, rBase * (0.62 + hp1 * 0.28), dir > 0 ? -Math.PI * 0.45 : Math.PI * 0.55, dir > 0 ? Math.PI * 0.45 : Math.PI * 1.45);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 10.5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = bladeSilver;
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+          ctx.strokeStyle = flashWhite;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Phantom X-slash severing enemy buff ring with silver-cyan flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Silver-cyan severing flash
+          if (hp2 < 0.56) {
+            const fp = hp2 / 0.56;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.48 + fp * 0.38));
+            fGrad.addColorStop(0, 'rgba(248, 250, 252, 0.94)');
+            fGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.58)');
+            fGrad.addColorStop(0.82, 'rgba(30, 58, 138, 0.34)');
+            fGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.48 + fp * 0.38), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Enemy buff ring being sliced open (2 halves splitting apart)
+          const splitGap = hp2 * 14;
+          const ringR = rBase * 0.64;
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.2;
+          ctx.beginPath();
+          ctx.arc(se.x - splitGap, se.y - splitGap * 0.5, ringR, Math.PI * 0.65, Math.PI * 1.6);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(se.x + splitGap, se.y + splitGap * 0.5, ringR, -Math.PI * 0.35, Math.PI * 0.6);
+          ctx.stroke();
+
+          ctx.strokeStyle = buffShardGold;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(se.x - splitGap, se.y - splitGap * 0.5, ringR, Math.PI * 0.65, Math.PI * 1.6);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(se.x + splitGap, se.y + splitGap * 0.5, ringR, -Math.PI * 0.35, Math.PI * 0.6);
+          ctx.stroke();
+
+          // Crisp white-silver phantom cross-slashes cutting through the buff ring
+          drawBladeSlash(se.x, se.y, rBase * (0.72 + hp2 * 0.28), -Math.PI / 4, flashWhite);
+          drawBladeSlash(se.x, se.y, rBase * (0.64 + hp2 * 0.24), Math.PI / 4, mirageCyan);
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Phantom Dispel burst + 3 phantom rings + shattering buff shards + silver-cyan motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Phantom indigo-cyan dispel bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(248, 250, 252, 0.92)');
+          bloomGrad.addColorStop(0.36, 'rgba(56, 189, 248, 0.56)');
+          bloomGrad.addColorStop(0.7, 'rgba(30, 58, 138, 0.34)');
+          bloomGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered phantom shockwave rings
+          const rings = [
+            { rx: burstR * 1.16, ry: burstR * 0.46, col: midnightIndigo, w: 6.0 },
+            { rx: burstR * 0.86, ry: burstR * 0.36, col: mirageCyan, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: flashWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Shattered enemy buff aura fragments dissolving + silver-cyan motes
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.55;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 16;
+            if (i % 3 === 0) {
+              // Dissolving buff shard triangle
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.rotate(a + hp3 * 3);
+              ctx.beginPath();
+              ctx.moveTo(0, -7);
+              ctx.lineTo(6, 5);
+              ctx.lineTo(-6, 4);
+              ctx.closePath();
+              ctx.fillStyle = buffShardGold;
+              ctx.fill();
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+              ctx.restore();
+            } else {
+              ctx.fillStyle = i % 2 === 0 ? flashWhite : mirageCyan;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'yata_mirror_reflect_triple_flash': {
+        // 📜 กระจกยาตะ (secret_m1): 3-Hit Single-Target Attack + Reactive Blind Mirror (25% / 30% / 45%)
+        // Cel-shaded mirror-silver, ancient bronze-gold, blinding flash-white, celestial-cyan, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const mirrorSilver = se.color || '#cbd5e1';
+        const bronzeGold = se.secondaryColor || '#d97706';
+        const flashWhite = se.coreColor || '#ffffff';
+        const celestialCyan = '#38bdf8';
+        const outlineCol = '#1e293b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawYataMirror = (cx: number, cy: number, rad: number, rot: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          // 8-lobed sacred bronze mirror outer rim
+          ctx.beginPath();
+          for (let i = 0; i < 16; i++) {
+            const a = (i * Math.PI) / 8;
+            const rr = i % 2 === 0 ? rad : rad * 0.86;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = bronzeGold;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          // Polished silver reflective mirror face
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.68, 0, Math.PI * 2);
+          ctx.fillStyle = mirrorSilver;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Diagonal bright glass gleam across mirror face
+          ctx.beginPath();
+          ctx.moveTo(-rad * 0.38, -rad * 0.2);
+          ctx.lineTo(rad * 0.2, -rad * 0.38);
+          ctx.lineTo(rad * 0.38, rad * 0.14);
+          ctx.lineTo(-rad * 0.14, rad * 0.38);
+          ctx.closePath();
+          ctx.fillStyle = flashWhite;
+          ctx.fill();
+          ctx.restore();
+        };
+
+        const drawPrismStar = (cx: number, cy: number, rad: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4;
+            const rr = i % 2 === 0 ? rad : rad * 0.26;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Sacred circular Yata bronze mirror materializing + reflection sparkles (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const mx = se.x - dir * rBase * 0.9;
+          const auraGrad = ctx.createRadialGradient(mx, se.y, 4, mx, se.y, rBase * (0.7 + cp * 0.34));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          auraGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.5)');
+          auraGrad.addColorStop(0.8, 'rgba(217, 119, 6, 0.3)');
+          auraGrad.addColorStop(1, 'rgba(30, 41, 59, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(mx, se.y, rBase * (0.7 + cp * 0.34), 0, Math.PI * 2);
+          ctx.fill();
+
+          drawYataMirror(mx, se.y, 16 + cp * 8, cp * 1.2);
+          drawPrismStar(mx + 14, se.y - 14, 7 + cp * 5, cp * 3, flashWhite);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Piercing silver-white reflected light beam striking single target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const startX = se.x - dir * rBase * 1.15;
+          const endX = se.x + dir * rBase * (0.28 + hp1 * 0.68);
+          ctx.beginPath();
+          ctx.moveTo(startX, se.y);
+          ctx.lineTo(endX, se.y);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = celestialCyan;
+          ctx.lineWidth = 9.2;
+          ctx.stroke();
+          ctx.strokeStyle = flashWhite;
+          ctx.lineWidth = 4.6;
+          ctx.stroke();
+
+          // Sharp reflection star at impact point
+          drawPrismStar(se.x, se.y, 16 + hp1 * 10, hp1 * 2, flashWhite);
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Refracted prism-light rays shattering on target + blinding silver-white flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Blinding silver-white flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.52 + fp * 0.4));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.45, 'rgba(203, 213, 225, 0.62)');
+            fGrad.addColorStop(0.8, 'rgba(56, 189, 248, 0.35)');
+            fGrad.addColorStop(1, 'rgba(30, 41, 59, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.52 + fp * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 6 refracted mirror rays slicing out from target
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 + 0.25 + hp2 * 0.4;
+            const rLen = rBase * (0.52 + hp2 * 0.52);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.lineTo(se.x + Math.cos(a) * rLen, se.y + Math.sin(a) * rLen);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? flashWhite : celestialCyan;
+            ctx.lineWidth = 3.0;
+            ctx.stroke();
+          }
+          drawPrismStar(se.x, se.y, 20 + hp2 * 8, hp2 * 2.4, flashWhite);
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Yata Mirror reflection burst + 3 sacred mirror rings + 8 rays + orbiting mini mirror ward (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.55 ? 1 : (1 - hp3) / 0.45;
+          const burstR = rBase * (0.54 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Blinding sacred reflection bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.24);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          bloomGrad.addColorStop(0.36, 'rgba(56, 189, 248, 0.54)');
+          bloomGrad.addColorStop(0.7, 'rgba(217, 119, 6, 0.32)');
+          bloomGrad.addColorStop(1, 'rgba(30, 41, 59, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 8 dazzling reflection rays
+          for (let i = 0; i < 8; i++) {
+            const ang = (i * Math.PI) / 4 + hp3 * 0.25;
+            const r2 = burstR * (i % 2 === 0 ? 1.15 : 0.85);
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * 12, se.y + Math.sin(ang) * 12);
+            ctx.lineTo(se.x + Math.cos(ang) * r2, se.y + Math.sin(ang) * r2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = i % 2 === 0 ? 5.2 : 3.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? flashWhite : bronzeGold;
+            ctx.lineWidth = i % 2 === 0 ? 2.6 : 1.8;
+            ctx.stroke();
+          }
+
+          // 3 layered sacred mirror rings underfoot
+          const rings = [
+            { rx: burstR * 1.16, ry: burstR * 0.46, col: bronzeGold, w: 6.0 },
+            { rx: burstR * 0.86, ry: burstR * 0.36, col: mirrorSilver, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: flashWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Orbiting translucent mini Yata mirror ward cue
+          const orbitAng = hp3 * Math.PI * 2.2;
+          ctx.save();
+          ctx.globalAlpha *= 0.85;
+          drawYataMirror(se.x + Math.cos(orbitAng) * rBase * 0.72, se.y + Math.sin(orbitAng) * rBase * 0.36 - 8, 12, orbitAng);
+          ctx.restore();
+
+          // Scattering silver-gold-cyan reflection sparkles
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.72 - hp3 * 14;
+            drawPrismStar(px, py, 5.2 + (i % 3) * 1.5, a + hp3 * 2, i % 3 === 0 ? flashWhite : i % 2 === 0 ? bronzeGold : celestialCyan);
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'riposte_stance_triple_slash': {
+        // 📜 กระบวนท่าสวนกลับ (secret_m2): 3-Hit Single-Target Attack + Reactive Riposte Stance (25% / 30% / 45%)
+        // Cel-shaded blade-white, fighting-spirit amber-gold, steel-silver, warrior crimson, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const spiritAmber = se.color || '#f59e0b';
+        const warriorCrimson = se.secondaryColor || '#dc2626';
+        const bladeWhite = se.coreColor || '#ffffff';
+        const steelSilver = '#cbd5e1';
+        const outlineCol = '#1e293b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawRiposteSlash = (cx: number, cy: number, len: number, rot: number, fillCol: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(-len, 0);
+          ctx.quadraticCurveTo(0, -8.5, len, 0);
+          ctx.quadraticCurveTo(0, 8.5, -len, 0);
+          ctx.closePath();
+          ctx.fillStyle = fillCol;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.1;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Razor blade-aura + stance ring & rising golden-crimson sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.85;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.68 + cp * 0.34));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          auraGrad.addColorStop(0.45, 'rgba(245, 158, 11, 0.56)');
+          auraGrad.addColorStop(0.8, 'rgba(220, 38, 38, 0.32)');
+          auraGrad.addColorStop(1, 'rgba(30, 41, 59, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.68 + cp * 0.34), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Ground stance ring
+          ctx.beginPath();
+          ctx.ellipse(startX, footY - 6, rBase * (0.45 + cp * 0.3), rBase * 0.22, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.4;
+          ctx.stroke();
+          ctx.strokeStyle = spiritAmber;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          // Rising crimson-gold warrior sparks
+          for (let i = 0; i < 6; i++) {
+            const sx = startX + (i - 2.5) * 16;
+            const sy = footY - cp * rBase * 1.3 - (i % 3) * 10;
+            ctx.fillStyle = i % 3 === 0 ? bladeWhite : i % 2 === 0 ? spiritAmber : warriorCrimson;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.8 + (i % 2) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Crisp silver-white curved blade arc slicing into single target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const arcR = rBase * (0.66 + hp1 * 0.32);
+          ctx.beginPath();
+          ctx.arc(se.x - dir * 12, se.y, arcR, dir > 0 ? -Math.PI * 0.48 : Math.PI * 0.52, dir > 0 ? Math.PI * 0.48 : Math.PI * 1.48);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 13;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = steelSilver;
+          ctx.lineWidth = 8.4;
+          ctx.stroke();
+          ctx.strokeStyle = bladeWhite;
+          ctx.lineWidth = 3.8;
+          ctx.stroke();
+
+          // Crimson inner edge accent
+          ctx.beginPath();
+          ctx.arc(se.x - dir * 12, se.y, arcR * 0.84, dir > 0 ? -Math.PI * 0.38 : Math.PI * 0.62, dir > 0 ? Math.PI * 0.38 : Math.PI * 1.38);
+          ctx.strokeStyle = warriorCrimson;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Crossed-blade counter X-slash on target + white-gold flash & flying sparks (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // White-gold metallic clash flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.48 + fp * 0.4));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            fGrad.addColorStop(0.45, 'rgba(245, 158, 11, 0.6)');
+            fGrad.addColorStop(0.8, 'rgba(220, 38, 38, 0.34)');
+            fGrad.addColorStop(1, 'rgba(30, 41, 59, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.48 + fp * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          drawRiposteSlash(se.x, se.y, rBase * (0.76 + hp2 * 0.28), -Math.PI / 4, bladeWhite);
+          drawRiposteSlash(se.x, se.y, rBase * (0.72 + hp2 * 0.26), Math.PI / 4, spiritAmber);
+
+          // Flying metallic sparks
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 + hp2 * 1.4;
+            const d = rBase * (0.35 + hp2 * 0.68);
+            ctx.fillStyle = i % 2 === 0 ? bladeWhite : spiritAmber;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Riposte Stance burst + 3 blade rings + starburst slash rays + lingering white-gold riposte aura (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.16);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Fierce white-gold-crimson bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          bloomGrad.addColorStop(0.36, 'rgba(245, 158, 11, 0.58)');
+          bloomGrad.addColorStop(0.7, 'rgba(220, 38, 38, 0.34)');
+          bloomGrad.addColorStop(1, 'rgba(30, 41, 59, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered blade-wave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: warriorCrimson, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: spiritAmber, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: bladeWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // 8 razor radial slash rays
+          for (let i = 0; i < 8; i++) {
+            const ang = (i * Math.PI) / 4 + 0.2;
+            const r2 = burstR * (i % 2 === 0 ? 1.15 : 0.86);
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * 14, se.y + Math.sin(ang) * 14);
+            ctx.lineTo(se.x + Math.cos(ang) * r2, se.y + Math.sin(ang) * r2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = i % 2 === 0 ? 5.2 : 3.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? bladeWhite : spiritAmber;
+            ctx.lineWidth = i % 2 === 0 ? 2.6 : 1.8;
+            ctx.stroke();
+          }
+
+          // Lingering white-gold riposte counter-ready crossed blade glint
+          ctx.save();
+          ctx.globalAlpha *= 0.84;
+          drawRiposteSlash(se.x, se.y, rBase * 0.44, -Math.PI / 4, bladeWhite);
+          drawRiposteSlash(se.x, se.y, rBase * 0.44, Math.PI / 4, spiritAmber);
+          ctx.restore();
+
+          // Scattering crimson-gold sparks
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 14;
+            ctx.fillStyle = i % 3 === 0 ? bladeWhite : i % 2 === 0 ? spiritAmber : warriorCrimson;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'golden_bell_aegis_triple_pulse': {
+        // 🛡️ เกราะระฆังทอง (defense_s): 3-Pulse Neutral Non-Damaging Self-Buff Golden Bell (25% / 30% / 45%)
+        // Cel-shaded sacred bell-gold, protective qi-amber, resonance flash-white, bell halo-yellow, clean outlines
+        const p = progress;
+        const bellGold = se.color || '#f59e0b';
+        const haloYellow = se.secondaryColor || '#fde047';
+        const resonanceWhite = se.coreColor || '#ffffff';
+        const qiAmber = '#d97706';
+        const outlineCol = '#78350f';
+        const rBase = Math.max(46, span * 0.66);
+        const footY = se.y + Math.max(24, se.height * 0.36);
+
+        const drawGoldenBellDome = (cx: number, baseY: number, w: number, h: number, fillAlpha: number) => {
+          ctx.save();
+          // Bell body silhouette (classic temple bell crown + flared skirt)
+          ctx.beginPath();
+          ctx.moveTo(cx - w * 0.62, baseY);
+          ctx.bezierCurveTo(cx - w * 0.54, baseY - h * 0.25, cx - w * 0.48, baseY - h * 0.72, cx - w * 0.26, baseY - h * 0.88);
+          ctx.quadraticCurveTo(cx, baseY - h * 1.04, cx + w * 0.26, baseY - h * 0.88);
+          ctx.bezierCurveTo(cx + w * 0.48, baseY - h * 0.72, cx + w * 0.54, baseY - h * 0.25, cx + w * 0.62, baseY);
+          ctx.closePath();
+
+          const bellGrad = ctx.createLinearGradient(cx, baseY - h, cx, baseY);
+          bellGrad.addColorStop(0, `rgba(255, 255, 255, ${fillAlpha * 0.78})`);
+          bellGrad.addColorStop(0.42, `rgba(253, 224, 71, ${fillAlpha * 0.52})`);
+          bellGrad.addColorStop(0.85, `rgba(245, 158, 11, ${fillAlpha * 0.42})`);
+          bellGrad.addColorStop(1, `rgba(217, 119, 6, ${fillAlpha * 0.65})`);
+          ctx.fillStyle = bellGrad;
+          ctx.fill();
+
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 4.2;
+          ctx.stroke();
+          ctx.strokeStyle = haloYellow;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          // Decorative qi-inscription horizontal bands across the bell
+          for (const ratio of [0.24, 0.56]) {
+            const by = baseY - h * ratio;
+            const bw = w * (0.56 - ratio * 0.22);
+            ctx.beginPath();
+            ctx.ellipse(cx, by, bw, bw * 0.16, 0, 0, Math.PI);
+            ctx.strokeStyle = resonanceWhite;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+
+          // Top bell crown knob
+          ctx.beginPath();
+          ctx.arc(cx, baseY - h * 0.98, Math.max(4, w * 0.1), 0, Math.PI * 2);
+          ctx.fillStyle = haloYellow;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Orbiting golden dust & rising acoustic resonance arcs (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.95;
+
+          const auraGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, rBase * (0.8 + cp * 0.36));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+          auraGrad.addColorStop(0.45, 'rgba(253, 224, 71, 0.52)');
+          auraGrad.addColorStop(0.8, 'rgba(245, 158, 11, 0.28)');
+          auraGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, rBase * (0.8 + cp * 0.36), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Orbiting acoustic resonance soundwave arcs
+          for (let i = 0; i < 2; i++) {
+            const rot = cp * Math.PI * 3.0 + i * Math.PI;
+            const rr = rBase * (0.52 + i * 0.18);
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y, rr, rr * 0.44, 0, rot, rot + Math.PI * 1.15);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i === 0 ? haloYellow : resonanceWhite;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+
+          // Rising golden motes
+          for (let i = 0; i < 6; i++) {
+            const mx = se.x + (i - 2.5) * 18 + Math.sin(cp * 7 + i) * 5;
+            const my = footY - cp * rBase * 1.35 - (i % 3) * 10;
+            ctx.fillStyle = i % 2 === 0 ? resonanceWhite : haloYellow;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(mx, my, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Pulse 1 (25% Self-Buff): Golden qi sigil opens underfoot + resonant soundwaves wrapping torso (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+
+          const sRx = rBase * (0.58 + hp1 * 0.52);
+          const sRy = rBase * (0.26 + hp1 * 0.22);
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 6, sRx, sRy, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+          ctx.strokeStyle = bellGold;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // Ascending acoustic resonance rings around caster
+          for (let k = 0; k < 2; k++) {
+            const ry = footY - 10 - (hp1 * 56 + k * 24) % 72;
+            ctx.beginPath();
+            ctx.ellipse(se.x, ry, rBase * (0.68 - k * 0.1), rBase * 0.24, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.stroke();
+            ctx.strokeStyle = k === 0 ? haloYellow : resonanceWhite;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Pulse 2 (30% Self-Buff): Translucent inscribed Golden Bell dome forming around caster + gold-white flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.72 ? 1 : (1 - hp2) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Gold-white resonance flash
+          if (hp2 < 0.56) {
+            const fp = hp2 / 0.56;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.52 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+            fGrad.addColorStop(0.45, 'rgba(253, 224, 71, 0.58)');
+            fGrad.addColorStop(0.82, 'rgba(245, 158, 11, 0.32)');
+            fGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.52 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Forming translucent golden bell dome
+          const scaleIn = 0.72 + Math.min(1, hp2 * 1.4) * 0.28;
+          drawGoldenBellDome(se.x, footY - 4, rBase * 1.45 * scaleIn, rBase * 1.55 * scaleIn, 0.85);
+          ctx.restore();
+        }
+
+        // 3. Pulse 3 (45% Self-Buff): Resonant Golden Bell chime wave + 3 soundwave rings + complete luminous bell dome + gold motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.55 ? 1 : (1 - hp3) / 0.45;
+          const burstR = rBase * (0.56 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Resonant golden chime bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.24);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+          bloomGrad.addColorStop(0.36, 'rgba(253, 224, 71, 0.58)');
+          bloomGrad.addColorStop(0.72, 'rgba(245, 158, 11, 0.3)');
+          bloomGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 expanding acoustic chime rings around bell
+          const rings = [
+            { rx: burstR * 1.2, ry: burstR * 0.52, col: qiAmber, w: 6.0 },
+            { rx: burstR * 0.9, ry: burstR * 0.4, col: bellGold, w: 4.6 },
+            { rx: burstR * 0.62, ry: burstR * 0.28, col: resonanceWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Complete luminous translucent Golden Bell dome lingering over caster
+          drawGoldenBellDome(se.x, footY - 4, rBase * 1.48, rBase * 1.58, 0.92);
+
+          // Scattering golden chime sparkles
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp3 * 0.45;
+            const px = se.x + Math.cos(a) * burstR * (0.62 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.72 - hp3 * 16;
+            ctx.fillStyle = i % 3 === 0 ? resonanceWhite : i % 2 === 0 ? haloYellow : bellGold;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.0 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'shield_bash_guard_triple_slam': {
+        // 🛡️ โล่กระแทกตั้งรับ (defense_s2): 3-Hit Single-Target Shield Bash + Guard Stance (25% / 30% / 45%)
+        // Cel-shaded steel-silver, bronze-copper, impact-white, guard-amber, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const steelSilver = se.color || '#cbd5e1';
+        const bronzeCopper = se.secondaryColor || '#d97706';
+        const impactWhite = se.coreColor || '#ffffff';
+        const guardAmber = '#f59e0b';
+        const outlineCol = '#0f172a';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawKiteShield = (cx: number, cy: number, size: number, fillCol: string, trimCol: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.beginPath();
+          ctx.moveTo(0, -size * 0.95);
+          ctx.lineTo(size * 0.78, -size * 0.55);
+          ctx.lineTo(size * 0.62, size * 0.25);
+          ctx.lineTo(0, size);
+          ctx.lineTo(-size * 0.62, size * 0.25);
+          ctx.lineTo(-size * 0.78, -size * 0.55);
+          ctx.closePath();
+          ctx.fillStyle = fillCol;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+          // Bronze inner rim
+          ctx.beginPath();
+          ctx.moveTo(0, -size * 0.72);
+          ctx.lineTo(size * 0.56, -size * 0.42);
+          ctx.lineTo(size * 0.44, size * 0.18);
+          ctx.lineTo(0, size * 0.74);
+          ctx.lineTo(-size * 0.44, size * 0.18);
+          ctx.lineTo(-size * 0.56, -size * 0.42);
+          ctx.closePath();
+          ctx.strokeStyle = trimCol;
+          ctx.lineWidth = 1.9;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Bronze-trimmed steel kite shield + compression ring & rising metal sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.68 + cp * 0.34));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+          auraGrad.addColorStop(0.45, 'rgba(203, 213, 225, 0.52)');
+          auraGrad.addColorStop(0.8, 'rgba(217, 119, 6, 0.32)');
+          auraGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.68 + cp * 0.34), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Compressing charge ring around shield
+          ctx.beginPath();
+          ctx.arc(startX, se.y, Math.max(12, rBase * (0.72 - cp * 0.28)), 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.0;
+          ctx.stroke();
+          ctx.strokeStyle = guardAmber;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          drawKiteShield(startX, se.y, 16 + cp * 5, steelSilver, bronzeCopper);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Energy kite shield ramming forward into target with horizontal airwave cone (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const shieldX = se.x - dir * rBase * (0.9 - hp1 * 1.05);
+          // Horizontal thrust lines behind shield
+          for (const dy of [-16, 0, 16]) {
+            ctx.beginPath();
+            ctx.moveTo(shieldX - dir * 42, se.y + dy);
+            ctx.lineTo(shieldX, se.y + dy * 0.8);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = dy === 0 ? impactWhite : steelSilver;
+            ctx.lineWidth = 3.0;
+            ctx.stroke();
+          }
+
+          // Airwave pressure cone at shield face
+          ctx.beginPath();
+          ctx.ellipse(shieldX + dir * 8, se.y, 10 + hp1 * 6, 26 + hp1 * 14, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.4;
+          ctx.stroke();
+          ctx.strokeStyle = guardAmber;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          drawKiteShield(shieldX, se.y, 20, steelSilver, bronzeCopper);
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Heavy shield-face slam shockwave on target + silver-bronze flash & metal sparks (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Silver-bronze bash flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.5 + fp * 0.4));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            fGrad.addColorStop(0.45, 'rgba(203, 213, 225, 0.6)');
+            fGrad.addColorStop(0.8, 'rgba(217, 119, 6, 0.35)');
+            fGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.5 + fp * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Expanding shield-bash impact ring
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, 18 + hp2 * 34, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+          ctx.strokeStyle = bronzeCopper;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // Flying metallic sparks
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 + hp2 * 1.2;
+            const d = rBase * (0.35 + hp2 * 0.65);
+            ctx.fillStyle = i % 2 === 0 ? impactWhite : guardAmber;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(a) * d, se.y + Math.sin(a) * d, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Shield Bash detonation + 3 shock rings + 8 force rays + lingering front guard shield (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Steel-bronze shock bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          bloomGrad.addColorStop(0.36, 'rgba(203, 213, 225, 0.56)');
+          bloomGrad.addColorStop(0.7, 'rgba(217, 119, 6, 0.34)');
+          bloomGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: bronzeCopper, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: steelSilver, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: impactWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // 8 radial impact force lines
+          for (let i = 0; i < 8; i++) {
+            const ang = (i * Math.PI) / 4 + 0.16;
+            const r2 = burstR * (i % 2 === 0 ? 1.12 : 0.84);
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * 14, se.y + Math.sin(ang) * 14);
+            ctx.lineTo(se.x + Math.cos(ang) * r2, se.y + Math.sin(ang) * r2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = i % 2 === 0 ? 5.0 : 3.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? impactWhite : guardAmber;
+            ctx.lineWidth = i % 2 === 0 ? 2.5 : 1.7;
+            ctx.stroke();
+          }
+
+          // Translucent bronze-trimmed kite shield guard ward lingering in front
+          ctx.save();
+          ctx.globalAlpha *= 0.82;
+          drawKiteShield(se.x - dir * rBase * 0.42, se.y, 19, steelSilver, bronzeCopper);
+          ctx.restore();
+
+          // Scattering silver-bronze sparks
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp3 * 0.48;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 14;
+            ctx.fillStyle = i % 3 === 0 ? impactWhite : i % 2 === 0 ? guardAmber : steelSilver;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'prism_elemental_null_triple_pulse': {
+        // 🛡️ เกราะสลายธาตุ (defense_m1): 3-Pulse Non-Damaging Elemental-Null Prism Self-Buff (25% / 30% / 45%)
+        // Cel-shaded pure crystal-white, prism-silver, refracting cyan, soft iridescent violet, clean outlines
+        const p = progress;
+        const refractCyan = se.color || '#38bdf8';
+        const prismViolet = se.secondaryColor || '#c084fc';
+        const crystalWhite = se.coreColor || '#ffffff';
+        const prismSilver = '#e2e8f0';
+        const prismGold = '#fde047';
+        const outlineCol = '#1e1b4b';
+        const rBase = Math.max(46, span * 0.66);
+        const footY = se.y + Math.max(24, se.height * 0.36);
+        const topY = se.y - Math.max(54, se.height * 0.72);
+
+        const drawHexFacet = (cx: number, cy: number, rad: number, rot: number, fillCol: string, rimCol: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fillCol;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.strokeStyle = rimCol;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const drawOctaPrism = (cx: number, cy: number, rad: number, rot: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4;
+            const rr = i % 2 === 0 ? rad : rad * 0.78;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = crystalWhite;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          // Internal prism refraction lines
+          ctx.beginPath();
+          ctx.moveTo(0, -rad * 0.75);
+          ctx.lineTo(0, rad * 0.75);
+          ctx.moveTo(-rad * 0.75, 0);
+          ctx.lineTo(rad * 0.75, 0);
+          ctx.strokeStyle = refractCyan;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Octagonal prism crystal above caster + rainbow refraction rays & motes (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const auraGrad = ctx.createRadialGradient(se.x, topY, 4, se.x, topY, 34 + cp * 18);
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          auraGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.54)');
+          auraGrad.addColorStop(0.8, 'rgba(192, 132, 252, 0.34)');
+          auraGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, topY, 34 + cp * 18, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawOctaPrism(se.x, topY, 13 + cp * 6, cp * Math.PI * 0.8);
+
+          // Rising iridescent refraction sparks
+          for (let i = 0; i < 6; i++) {
+            const sx = se.x + (i - 2.5) * 18 + Math.sin(cp * 7 + i) * 5;
+            const sy = footY - cp * rBase * 1.35 - (i % 3) * 10;
+            ctx.fillStyle = i % 3 === 0 ? crystalWhite : i % 2 === 0 ? refractCyan : prismViolet;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.8 + (i % 3) * 1.0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Pulse 1 (25% Buff): Silver-white prism circle opens around caster + translucent refracting veil (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+
+          const sRx = rBase * (0.58 + hp1 * 0.52);
+          const sRy = rBase * (0.26 + hp1 * 0.22);
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 6, sRx, sRy, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.0;
+          ctx.stroke();
+          ctx.strokeStyle = prismSilver;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+
+          // Soft refracting light veil wrapping caster torso
+          const veilGrad = ctx.createLinearGradient(se.x - rBase, se.y, se.x + rBase, se.y);
+          veilGrad.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+          veilGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.48)');
+          veilGrad.addColorStop(1, 'rgba(192, 132, 252, 0.34)');
+          ctx.fillStyle = veilGrad;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y, rBase * (0.65 + hp1 * 0.18), rBase * (0.85 + hp1 * 0.12), 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Pulse 2 (30% Buff): Orbiting translucent hexagonal prism panels locking into dome + prism-cyan flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.7 ? 1 : (1 - hp2) / 0.3;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Prism white-cyan flash
+          if (hp2 < 0.56) {
+            const fp = hp2 / 0.56;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.52 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+            fGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.56)');
+            fGrad.addColorStop(0.8, 'rgba(192, 132, 252, 0.34)');
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.52 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 6 hexagonal crystal panels orbiting & locking around caster
+          const orbitR = rBase * (0.88 - hp2 * 0.22);
+          for (let i = 0; i < 6; i++) {
+            const ang = hp2 * Math.PI * 2.2 + (i * Math.PI) / 3;
+            const hx = se.x + Math.cos(ang) * orbitR;
+            const hy = se.y + Math.sin(ang) * orbitR * 0.62;
+            const fill = i % 3 === 0 ? 'rgba(255,255,255,0.65)' : i % 2 === 0 ? 'rgba(56,189,248,0.52)' : 'rgba(192,132,252,0.5)';
+            drawHexFacet(hx, hy, 12, ang, fill, i % 2 === 0 ? crystalWhite : prismGold);
+          }
+          ctx.restore();
+        }
+
+        // 3. Pulse 3 (45% Buff): Full-power Elemental-Null Prism wave + 3 prism rings + complete iridescent barrier dome + motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.55 ? 1 : (1 - hp3) / 0.45;
+          const burstR = rBase * (0.56 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Iridescent prism radiance bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.24);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          bloomGrad.addColorStop(0.36, 'rgba(56, 189, 248, 0.52)');
+          bloomGrad.addColorStop(0.68, 'rgba(192, 132, 252, 0.36)');
+          bloomGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Complete translucent iridescent crystal barrier dome around caster
+          const domeR = rBase * 0.92;
+          const domeGrad = ctx.createLinearGradient(se.x - domeR, se.y - domeR, se.x + domeR, se.y + domeR);
+          domeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+          domeGrad.addColorStop(0.35, 'rgba(56, 189, 248, 0.28)');
+          domeGrad.addColorStop(0.7, 'rgba(192, 132, 252, 0.28)');
+          domeGrad.addColorStop(1, 'rgba(253, 224, 71, 0.24)');
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, domeR, 0, Math.PI * 2);
+          ctx.fillStyle = domeGrad;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.4;
+          ctx.stroke();
+          ctx.strokeStyle = refractCyan;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          // Inner soft violet-white prism hex highlight on dome
+          drawHexFacet(se.x, se.y, domeR * 0.62, hp3 * 0.5, 'rgba(255,255,255,0.16)', prismViolet);
+
+          // 3 layered prism wave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.48, col: prismViolet, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.38, col: refractCyan, w: 4.6 },
+            { rx: burstR * 0.6, ry: burstR * 0.26, col: crystalWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering silver-rainbow prism sparkles
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.62 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 16;
+            ctx.fillStyle = i % 4 === 0 ? crystalWhite : i % 3 === 0 ? prismGold : i % 2 === 0 ? refractCyan : prismViolet;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'armor_ram_concuss_triple_slam': {
+        // 🛡️ เกราะกระแทก (defense_m2): 3-Hit Single-Target Armor Ram + Concussive Stun/Dizzy (25% / 30% / 45%)
+        // Cel-shaded steel-silver, bronze-copper, impact-white, tremor amber-gold, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const steelSilver = se.color || '#cbd5e1';
+        const bronzeCopper = se.secondaryColor || '#d97706';
+        const impactWhite = se.coreColor || '#ffffff';
+        const tremorGold = '#fde047';
+        const outlineCol = '#0f172a';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawArmorRamPlate = (cx: number, cy: number, size: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(dir, 1);
+          // Heavy beveled spiked armor-ram bulkhead
+          ctx.beginPath();
+          ctx.moveTo(-size * 0.65, -size * 0.85);
+          ctx.lineTo(size * 0.35, -size * 0.72);
+          ctx.lineTo(size * 0.88, 0);
+          ctx.lineTo(size * 0.35, size * 0.72);
+          ctx.lineTo(-size * 0.65, size * 0.85);
+          ctx.closePath();
+          ctx.fillStyle = steelSilver;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+          // Bronze reinforcement chevron
+          ctx.beginPath();
+          ctx.moveTo(-size * 0.25, -size * 0.54);
+          ctx.lineTo(size * 0.48, 0);
+          ctx.lineTo(-size * 0.25, size * 0.54);
+          ctx.strokeStyle = bronzeCopper;
+          ctx.lineWidth = 3.2;
+          ctx.lineJoin = 'miter';
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const drawDizzyStar = (cx: number, cy: number, rad: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI) / 5;
+            const rr = i % 2 === 0 ? rad : rad * 0.4;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Pressurized metal armor-ram gathering + tremor rings & metal sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.7 + cp * 0.34));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+          auraGrad.addColorStop(0.45, 'rgba(253, 224, 71, 0.54)');
+          auraGrad.addColorStop(0.82, 'rgba(217, 119, 6, 0.32)');
+          auraGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.7 + cp * 0.34), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(startX, se.y, Math.max(14, rBase * (0.72 - cp * 0.26)), 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.2;
+          ctx.stroke();
+          ctx.strokeStyle = tremorGold;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          drawArmorRamPlate(startX, se.y, 18 + cp * 4);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Heavy silver-bronze armor mass ramming into target with horizontal airwave cone (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const ramX = se.x - dir * rBase * (0.95 - hp1 * 1.12);
+          for (const dy of [-18, 0, 18]) {
+            ctx.beginPath();
+            ctx.moveTo(ramX - dir * 48, se.y + dy);
+            ctx.lineTo(ramX, se.y + dy * 0.75);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = dy === 0 ? impactWhite : steelSilver;
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+          }
+
+          // Sonic impact cone ahead of ram
+          ctx.beginPath();
+          ctx.ellipse(ramX + dir * 10, se.y, 12 + hp1 * 6, 28 + hp1 * 14, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.6;
+          ctx.stroke();
+          ctx.strokeStyle = bronzeCopper;
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+
+          drawArmorRamPlate(ramX, se.y, 22);
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Concussive armor-plate reverberation slam + white-gold flash & tremor waves (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // White-gold concussion flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.52 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.45, 'rgba(253, 224, 71, 0.6)');
+            fGrad.addColorStop(0.8, 'rgba(217, 119, 6, 0.35)');
+            fGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.52 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Double reverberating tremor rings around target
+          for (let r = 0; r < 2; r++) {
+            const rr = 18 + hp2 * (34 + r * 14);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.6 - r * 1.2;
+            ctx.stroke();
+            ctx.strokeStyle = r === 0 ? tremorGold : steelSilver;
+            ctx.lineWidth = 2.8 - r * 0.6;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Armor Ram detonation + 3 tremor rings + dizzy stun-star halo overhead + metal sparks (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.16);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Concussive gold-silver bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.24);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          bloomGrad.addColorStop(0.36, 'rgba(253, 224, 71, 0.58)');
+          bloomGrad.addColorStop(0.7, 'rgba(217, 119, 6, 0.34)');
+          bloomGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered tremor shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: bronzeCopper, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: steelSilver, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: impactWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Orbiting dizzy stun-star spiral halo above target (Stun / Confusion cue)
+          const haloY = se.y - rBase * 0.72 - hp3 * 8;
+          ctx.beginPath();
+          ctx.ellipse(se.x, haloY, 22, 7.5, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 4.2;
+          ctx.stroke();
+          ctx.strokeStyle = tremorGold;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          for (let s = 0; s < 3; s++) {
+            const ang = hp3 * Math.PI * 4.5 + (s * Math.PI * 2) / 3;
+            drawDizzyStar(se.x + Math.cos(ang) * 22, haloY + Math.sin(ang) * 7.5, 6.0, ang, s === 0 ? impactWhite : tremorGold);
+          }
+
+          // Scattering metallic sparks
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 14;
+            ctx.fillStyle = i % 3 === 0 ? impactWhite : i % 2 === 0 ? tremorGold : steelSilver;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'iron_body_temper_triple_pulse': {
+        // 🛡️ กายาเหล็ก (defense_l): 3-Pulse Neutral Non-Damaging Massive DEF Self-Buff (25% / 30% / 45%)
+        // Cel-shaded polished steel-silver, sturdy iron-gray, bronze-copper, pure metal-white, clean outlines
+        const p = progress;
+        const steelSilver = se.color || '#cbd5e1';
+        const bronzeCopper = se.secondaryColor || '#d97706';
+        const metalWhite = se.coreColor || '#ffffff';
+        const ironGray = '#475569';
+        const outlineCol = '#0f172a';
+        const rBase = Math.max(46, span * 0.66);
+        const footY = se.y + Math.max(24, se.height * 0.36);
+
+        const drawArmorPlateHex = (cx: number, cy: number, rad: number, rot: number, fillCol: string, rimCol: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fillCol;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.strokeStyle = rimCol;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Orbiting metallic qi arcs & rising metal sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const auraGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, rBase * (0.82 + cp * 0.36));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.88)');
+          auraGrad.addColorStop(0.45, 'rgba(203, 213, 225, 0.52)');
+          auraGrad.addColorStop(0.8, 'rgba(71, 85, 105, 0.34)');
+          auraGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, rBase * (0.82 + cp * 0.36), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Orbiting metallic wave arcs
+          for (let i = 0; i < 2; i++) {
+            const rot = cp * Math.PI * 3.2 + i * Math.PI;
+            const rr = rBase * (0.5 + i * 0.18);
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y, rr, rr * 0.44, 0, rot, rot + Math.PI * 1.2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i === 0 ? steelSilver : bronzeCopper;
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+          }
+
+          // Rising metallic sparks
+          for (let i = 0; i < 6; i++) {
+            const sx = se.x + (i - 2.5) * 18 + Math.sin(cp * 8 + i) * 5;
+            const sy = footY - cp * rBase * 1.35 - (i % 3) * 10;
+            ctx.fillStyle = i % 3 === 0 ? metalWhite : i % 2 === 0 ? bronzeCopper : steelSilver;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.8 + (i % 3) * 1.0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Pulse 1 (25% Self-Buff): Steel sigil opens underfoot + silver-gray metallic qi flowing up around caster (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+
+          const sRx = rBase * (0.58 + hp1 * 0.52);
+          const sRy = rBase * (0.26 + hp1 * 0.22);
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 6, sRx, sRy, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+          ctx.strokeStyle = steelSilver;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // Ascending silver-iron qi streams wrapping body
+          for (let k = 0; k < 2; k++) {
+            const ry = footY - 10 - (hp1 * 56 + k * 24) % 72;
+            ctx.beginPath();
+            ctx.ellipse(se.x, ry, rBase * (0.64 - k * 0.1), rBase * 0.24, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.8;
+            ctx.stroke();
+            ctx.strokeStyle = k === 0 ? ironGray : metalWhite;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Pulse 2 (30% Self-Buff): Interlocking silver-bronze steel plate lattice coating caster + bright silver-white flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.7 ? 1 : (1 - hp2) / 0.3;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Silver-white tempering flash
+          if (hp2 < 0.56) {
+            const fp = hp2 / 0.56;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.52 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            fGrad.addColorStop(0.45, 'rgba(203, 213, 225, 0.62)');
+            fGrad.addColorStop(0.8, 'rgba(217, 119, 6, 0.34)');
+            fGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.52 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 6 heavy steel-bronze hex plates locking inward onto body
+          const orbitR = rBase * (0.85 - hp2 * 0.32);
+          for (let i = 0; i < 6; i++) {
+            const ang = hp2 * Math.PI * 2.4 + (i * Math.PI) / 3;
+            const hx = se.x + Math.cos(ang) * orbitR;
+            const hy = se.y + Math.sin(ang) * orbitR * 0.62;
+            drawArmorPlateHex(hx, hy, 12, ang, i % 2 === 0 ? steelSilver : ironGray, i % 2 === 0 ? bronzeCopper : metalWhite);
+          }
+          ctx.restore();
+        }
+
+        // 3. Pulse 3 (45% Self-Buff): Full-power Iron Body aura wave + 3 steel rings + glossy tempered-iron body coat + silver-bronze motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.55 ? 1 : (1 - hp3) / 0.45;
+          const burstR = rBase * (0.56 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Polished metallic aura bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.24);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          bloomGrad.addColorStop(0.36, 'rgba(203, 213, 225, 0.58)');
+          bloomGrad.addColorStop(0.7, 'rgba(71, 85, 105, 0.38)');
+          bloomGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glossy tempered-steel sheen shell wrapping caster
+          const shellGrad = ctx.createLinearGradient(se.x - rBase * 0.65, se.y - rBase * 0.85, se.x + rBase * 0.65, se.y + rBase * 0.85);
+          shellGrad.addColorStop(0, 'rgba(255, 255, 255, 0.58)');
+          shellGrad.addColorStop(0.45, 'rgba(203, 213, 225, 0.36)');
+          shellGrad.addColorStop(0.85, 'rgba(71, 85, 105, 0.42)');
+          shellGrad.addColorStop(1, 'rgba(217, 119, 6, 0.32)');
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y, rBase * 0.66, rBase * 0.88, 0, 0, Math.PI * 2);
+          ctx.fillStyle = shellGrad;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.4;
+          ctx.stroke();
+          ctx.strokeStyle = steelSilver;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          // Diagonal specular metal gleam streak across shell
+          ctx.beginPath();
+          ctx.moveTo(se.x - rBase * 0.34, se.y - rBase * 0.52);
+          ctx.lineTo(se.x + rBase * 0.32, se.y + rBase * 0.36);
+          ctx.strokeStyle = metalWhite;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // 3 layered steel rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.48, col: ironGray, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.38, col: steelSilver, w: 4.8 },
+            { rx: burstR * 0.6, ry: burstR * 0.26, col: bronzeCopper, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering silver-bronze metallic motes
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.48;
+            const px = se.x + Math.cos(a) * burstR * (0.62 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 16;
+            ctx.fillStyle = i % 3 === 0 ? metalWhite : i % 2 === 0 ? bronzeCopper : steelSilver;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'raging_thunder_cloud_triple_strike': {
+        // 📜 อัสนีคลั่ง (secret_m3): 3-Hit Chaotic Thunder Strike + Lingering Storm Cloud (25% / 30% / 45%)
+        // Cel-shaded storm silver-white, chaotic indigo-violet, wild arc-gold, charcoal storm-cloud, clean outlines
+        const p = progress;
+        const chaosIndigo = se.color || '#6366f1';
+        const arcGold = se.secondaryColor || '#fde047';
+        const stormWhite = se.coreColor || '#f8fafc';
+        const stormCloud = '#334155';
+        const chaosViolet = '#7c3aed';
+        const outlineCol = '#0f172a';
+        const rBase = Math.max(46, span * 0.64);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+        const cloudY = se.y - Math.max(66, se.height * 0.86);
+
+        const drawStormCloud = (cx: number, cy: number, scale: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(scale, scale);
+          ctx.beginPath();
+          ctx.arc(-26, 4, 17, 0, Math.PI * 2);
+          ctx.arc(26, 4, 16, 0, Math.PI * 2);
+          ctx.arc(-10, -8, 22, 0, Math.PI * 2);
+          ctx.arc(12, -6, 20, 0, Math.PI * 2);
+          ctx.fillStyle = stormCloud;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          // Chaotic indigo-violet underbelly glow
+          ctx.beginPath();
+          ctx.ellipse(0, 8, 28, 8, 0, 0, Math.PI * 2);
+          ctx.fillStyle = chaosViolet;
+          ctx.fill();
+          ctx.restore();
+        };
+
+        const drawWildBolt = (
+          x1: number,
+          y1: number,
+          x2: number,
+          y2: number,
+          segs: number,
+          amp: number,
+          seed: number,
+          outerW: number,
+          midCol: string
+        ) => {
+          const pts: Array<{ x: number; y: number }> = [];
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const jitter = i === 0 || i === segs ? 0 : Math.sin(seed * 9.1 + i * 3.7) * amp;
+            pts.push({ x: x1 + dx * t + nx * jitter, y: y1 + dy * t + ny * jitter });
+          }
+          ctx.save();
+          ctx.lineJoin = 'miter';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = outerW + 3.8;
+          ctx.stroke();
+          ctx.strokeStyle = midCol;
+          ctx.lineWidth = outerW;
+          ctx.stroke();
+          ctx.strokeStyle = stormWhite;
+          ctx.lineWidth = Math.max(1.5, outerW * 0.42);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Churning dark storm cloud gathering overhead + erratic wild electric arcs (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.75 ? 1 : (1 - cp) / 0.25;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          drawStormCloud(se.x, cloudY, 0.72 + cp * 0.36);
+          // Erratic crackling arcs dancing across storm cloud
+          drawWildBolt(se.x - 36, cloudY + 4, se.x + 36, cloudY - 4, 6, 9, cp * 16 + 1, 3.8, arcGold);
+          drawWildBolt(se.x - 24, cloudY - 8, se.x + 28, cloudY + 8, 5, 8, cp * 18 + 4, 3.2, chaosIndigo);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Jagged chaotic silver-indigo thunderbolt plunging from storm cloud into target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          drawStormCloud(se.x, cloudY, 1.08);
+          const reachY = cloudY + 12 + (footY - cloudY - 12) * Math.min(1, hp1 * 1.75);
+          drawWildBolt(se.x, cloudY + 10, se.x, reachY, 8, 14, Math.floor(hp1 * 8) + 2, 7.0, chaosIndigo);
+          // Erratic side fork
+          drawWildBolt(se.x + 4, se.y - 22, se.x + 26, se.y + 8, 4, 7, Math.floor(hp1 * 8) + 5, 3.6, arcGold);
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Chaotic secondary electrocution arcs + white-violet flash & branching sparks (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          drawStormCloud(se.x, cloudY, 1.05);
+
+          // White-violet impact flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.52 + fp * 0.44));
+            fGrad.addColorStop(0, 'rgba(248, 250, 252, 0.95)');
+            fGrad.addColorStop(0.45, 'rgba(124, 58, 237, 0.62)');
+            fGrad.addColorStop(0.8, 'rgba(253, 224, 71, 0.34)');
+            fGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.52 + fp * 0.44), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Crossed chaotic shock arcs
+          drawWildBolt(se.x - rBase * 0.8, se.y - rBase * 0.45, se.x + rBase * 0.8, se.y + rBase * 0.45, 6, 11, Math.floor(hp2 * 10) + 1, 5.2, arcGold);
+          drawWildBolt(se.x + rBase * 0.8, se.y - rBase * 0.45, se.x - rBase * 0.8, se.y + rBase * 0.45, 6, 11, Math.floor(hp2 * 10) + 4, 4.8, chaosIndigo);
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Raging Thunder detonation + 3 shock rings + 8 branching arcs + lingering crackling storm cloud (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.56 + hp3 * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Chaotic indigo-gold detonation bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.25);
+          bloomGrad.addColorStop(0, 'rgba(248, 250, 252, 0.94)');
+          bloomGrad.addColorStop(0.35, 'rgba(99, 102, 241, 0.6)');
+          bloomGrad.addColorStop(0.68, 'rgba(253, 224, 71, 0.36)');
+          bloomGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.25, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered thunder shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: chaosViolet, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: arcGold, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: stormWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // 8 radiating chaotic arcs
+          for (let i = 0; i < 8; i++) {
+            const ang = (i * Math.PI) / 4 + 0.14;
+            const r2 = burstR * (i % 2 === 0 ? 1.15 : 0.86);
+            drawWildBolt(se.x, se.y, se.x + Math.cos(ang) * r2, se.y + Math.sin(ang) * r2 * 0.82, 4, 8, i * 3 + Math.floor(hp3 * 6), 4.0, i % 2 === 0 ? chaosIndigo : arcGold);
+          }
+
+          // Lingering overhead storm cloud crackling with ominous flashes (3T random strike cue)
+          drawStormCloud(se.x, cloudY, 1.06);
+          drawWildBolt(se.x - 28, cloudY + 4, se.x + 28, cloudY + 2, 5, 7, Math.floor(hp3 * 9) + 7, 3.2, arcGold);
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'pulse_stimulate_triple_surge': {
+        // ⚡ กระตุ้นชีพจร (catalyst_s): 3-Hit Single-Target Pulse Strike + ATK/SPD Surge (25% / 30% / 45%)
+        // Cel-shaded qi orange-gold, pulse-cyan, stimulating-white, crimson pulse-point, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const qiOrange = se.color || '#f97316';
+        const pulseCyan = se.secondaryColor || '#38bdf8';
+        const stimWhite = se.coreColor || '#ffffff';
+        const pulseCrimson = '#dc2626';
+        const goldAccent = '#fbbf24';
+        const outlineCol = '#1e1b4b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawPulseWave = (x1: number, x2: number, cy: number, amp: number, outerW: number, col: string) => {
+          const midX = (x1 + x2) * 0.5;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x1, cy);
+          ctx.lineTo(midX - 18, cy);
+          ctx.lineTo(midX - 9, cy - amp);
+          ctx.lineTo(midX + 1, cy + amp * 0.85);
+          ctx.lineTo(midX + 11, cy - amp * 0.55);
+          ctx.lineTo(midX + 19, cy);
+          ctx.lineTo(x2, cy);
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = outerW + 3.4;
+          ctx.stroke();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = outerW;
+          ctx.stroke();
+          ctx.strokeStyle = stimWhite;
+          ctx.lineWidth = Math.max(1.4, outerW * 0.42);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Rapid-beating crimson-orange pulse core + speed lines & sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          const beat = 1 + Math.sin(cp * Math.PI * 6) * 0.18;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.9;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 3, startX, se.y, rBase * (0.65 + cp * 0.3) * beat);
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          auraGrad.addColorStop(0.4, 'rgba(220, 38, 38, 0.56)');
+          auraGrad.addColorStop(0.75, 'rgba(56, 189, 248, 0.34)');
+          auraGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.65 + cp * 0.3) * beat, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Beating crimson acupoint orb
+          ctx.beginPath();
+          ctx.arc(startX, se.y, 10 * beat, 0, Math.PI * 2);
+          ctx.fillStyle = pulseCrimson;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          // Rising speed streaks
+          for (let i = 0; i < 4; i++) {
+            const sx = startX + (i - 1.5) * 16;
+            const sy = footY - cp * rBase * 1.35 - (i % 2) * 10;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy + 14);
+            ctx.lineTo(sx, sy - 8);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.0;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? pulseCyan : goldAccent;
+            ctx.lineWidth = 1.9;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Crisp cyan-white pulse qi piercing straight into single target with ECG pulse trail (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const startX = se.x - dir * rBase * 1.15;
+          const endX = se.x + dir * rBase * (0.3 + hp1 * 0.6);
+          drawPulseWave(startX, endX, se.y, 18 + hp1 * 8, 5.4, pulseCyan);
+
+          // Piercing acupoint flash ring at impact
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, 12 + hp1 * 18, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 4.8;
+          ctx.stroke();
+          ctx.strokeStyle = stimWhite;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Orange-gold & crimson qi surge slamming target + orange-cyan flash & speed streaks (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Orange-gold & cyan impact flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.5 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            fGrad.addColorStop(0.42, 'rgba(249, 115, 22, 0.62)');
+            fGrad.addColorStop(0.76, 'rgba(56, 189, 248, 0.38)');
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.5 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Crimson-orange secondary pulse impact rings
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, 16 + hp2 * 30, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.6;
+          ctx.stroke();
+          ctx.strokeStyle = pulseCrimson;
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+
+          // Horizontal speed-burst lines across impact
+          for (const dy of [-16, 0, 16]) {
+            ctx.beginPath();
+            ctx.moveTo(se.x - rBase * 0.8, se.y + dy);
+            ctx.lineTo(se.x + rBase * 0.8, se.y + dy);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = dy === 0 ? goldAccent : pulseCyan;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Pulse Surge detonation + 3 pulse rings + soaring vertical speed shafts + gold-cyan motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Orange-gold & cyan burst bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          bloomGrad.addColorStop(0.35, 'rgba(249, 115, 22, 0.58)');
+          bloomGrad.addColorStop(0.7, 'rgba(56, 189, 248, 0.36)');
+          bloomGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered pulse shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: pulseCrimson, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: qiOrange, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: pulseCyan, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Soaring vertical speed-boost light shafts (ATK & SPD buff cue)
+          for (let i = 0; i < 5; i++) {
+            const lx = se.x + (i - 2) * 18;
+            const topY = se.y - burstR * (0.68 + (i % 2) * 0.3) - hp3 * 20;
+            ctx.beginPath();
+            ctx.moveTo(lx, footY - 6);
+            ctx.lineTo(lx, topY);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? goldAccent : pulseCyan;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+
+          // Scattering gold-cyan motes
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 18;
+            ctx.fillStyle = i % 3 === 0 ? stimWhite : i % 2 === 0 ? goldAccent : pulseCyan;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'mind_focus_reticle_triple_lock': {
+        // ⚡ สมาธิรวมจิต (catalyst_s2): 3-Hit Single-Target Focus Lock + CRI/HIT Buff (25% / 30% / 45%)
+        // Cel-shaded focus-gold, razor-white, clairvoyant-cyan, aiming-silver, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const focusGold = se.color || '#f59e0b';
+        const clairCyan = se.secondaryColor || '#38bdf8';
+        const razorWhite = se.coreColor || '#ffffff';
+        const aimSilver = '#cbd5e1';
+        const starGold = '#fde047';
+        const outlineCol = '#1e1b4b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawCritStar = (cx: number, cy: number, rad: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4;
+            const rr = i % 2 === 0 ? rad : rad * 0.24;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const drawGeoReticle = (cx: number, cy: number, rad: number, rot: number, ringCol: string, tickCol: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.0;
+          ctx.stroke();
+          ctx.strokeStyle = ringCol;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          // 4 precision crosshair ticks
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * (rad * 0.65), Math.sin(a) * (rad * 0.65));
+            ctx.lineTo(Math.cos(a) * (rad * 1.25), Math.sin(a) * (rad * 1.25));
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = tickCol;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        // 0. Charge: Focus meditation ring & geometric targeting reticle gathering + rising stars (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.85;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.65 + cp * 0.3));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          auraGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.5)');
+          auraGrad.addColorStop(0.8, 'rgba(245, 158, 11, 0.3)');
+          auraGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.65 + cp * 0.3), 0, Math.PI * 2);
+          ctx.fill();
+
+          drawGeoReticle(startX, se.y, 26 - cp * 8, cp * Math.PI * 0.6, clairCyan, starGold);
+          drawCritStar(startX, se.y, 8 + cp * 5, cp * 2, razorWhite);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Clairvoyant cyan-white focus beam locking onto vital point & piercing target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const startX = se.x - dir * rBase * 1.15;
+          const endX = se.x + dir * rBase * (0.28 + hp1 * 0.58);
+          ctx.beginPath();
+          ctx.moveTo(startX, se.y);
+          ctx.lineTo(endX, se.y);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = clairCyan;
+          ctx.lineWidth = 6.0;
+          ctx.stroke();
+          ctx.strokeStyle = razorWhite;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          // Snapping precision reticle locking directly onto target vital point
+          drawGeoReticle(se.x, se.y, 32 - hp1 * 12, hp1 * Math.PI * 0.5, focusGold, razorWhite);
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Gold-silver concentrated qi piercing weak spot + white-gold flash & 4-point crit star (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // White-gold critical lock flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.5 + fp * 0.4));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.45, 'rgba(253, 224, 71, 0.6)');
+            fGrad.addColorStop(0.8, 'rgba(56, 189, 248, 0.34)');
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.5 + fp * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          drawGeoReticle(se.x, se.y, 22 + hp2 * 10, -hp2 * Math.PI * 0.5, aimSilver, starGold);
+          drawCritStar(se.x, se.y, 22 + hp2 * 10, hp2 * 0.8, razorWhite);
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Mind Focus burst + 3 geometric lock rings + critical star rays + gold-cyan motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.14);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Gold-cyan focus radiance bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          bloomGrad.addColorStop(0.36, 'rgba(253, 224, 71, 0.58)');
+          bloomGrad.addColorStop(0.7, 'rgba(56, 189, 248, 0.34)');
+          bloomGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered geometric targeting rings underfoot
+          const rings = [
+            { rx: burstR * 1.16, ry: burstR * 0.46, col: focusGold, w: 6.0 },
+            { rx: burstR * 0.86, ry: burstR * 0.36, col: clairCyan, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: razorWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Grand 4-point critical star burst at center
+          drawCritStar(se.x, se.y, burstR * 0.72, hp3 * 0.35, razorWhite);
+          drawGeoReticle(se.x, se.y, burstR * 0.62, hp3 * Math.PI * 0.5, starGold, clairCyan);
+
+          // Scattering gold-white-cyan precision motes
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.6 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 16;
+            if (i % 2 === 0) {
+              drawCritStar(px, py, 5.4 + (i % 3) * 1.4, a, i % 4 === 0 ? razorWhite : starGold);
+            } else {
+              ctx.fillStyle = i % 3 === 0 ? aimSilver : clairCyan;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'soul_overcharge_pierce_triple_burst': {
+        // ⚡ เร่งประจุวิญญาณ (catalyst_m1): 3-Hit Single-Target Soul Overcharge Pierce + CRI/AB Buff (25% / 30% / 45%)
+        // Cel-shaded luminous soul-cyan, overcharge-white, piercing amber-gold, soul-core indigo, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const soulCyan = se.color || '#38bdf8';
+        const pierceAmber = se.secondaryColor || '#f59e0b';
+        const chargeWhite = se.coreColor || '#ffffff';
+        const soulIndigo = '#6366f1';
+        const sparkGold = '#fde047';
+        const outlineCol = '#1e1b4b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawPierceStar = (cx: number, cy: number, rad: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4;
+            const rr = i % 2 === 0 ? rad : rad * 0.25;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Sharp faceted soul-overcharge core gathering converging rays & charge sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.9;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.68 + cp * 0.32));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          auraGrad.addColorStop(0.42, 'rgba(56, 189, 248, 0.56)');
+          auraGrad.addColorStop(0.76, 'rgba(99, 102, 241, 0.36)');
+          auraGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.68 + cp * 0.32), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Converging charge rays pulling into core
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 + cp * 0.6;
+            const rOuter = rBase * (0.78 - cp * 0.35);
+            const rInner = Math.max(8, rOuter - 18);
+            ctx.beginPath();
+            ctx.moveTo(startX + Math.cos(a) * rOuter, se.y + Math.sin(a) * rOuter);
+            ctx.lineTo(startX + Math.cos(a) * rInner, se.y + Math.sin(a) * rInner);
+            ctx.strokeStyle = i % 2 === 0 ? soulCyan : sparkGold;
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+
+          // Sharp diamond soul-charge core
+          ctx.beginPath();
+          ctx.moveTo(startX + dir * (16 + cp * 6), se.y);
+          ctx.lineTo(startX, se.y - 10);
+          ctx.lineTo(startX - dir * 12, se.y);
+          ctx.lineTo(startX, se.y + 10);
+          ctx.closePath();
+          ctx.fillStyle = chargeWhite;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Razor cyan-white soul-charge lance piercing straight into single target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const startX = se.x - dir * rBase * 1.2;
+          const tipX = se.x + dir * rBase * (0.35 + hp1 * 0.65);
+
+          // Piercing beam trail
+          ctx.beginPath();
+          ctx.moveTo(startX, se.y);
+          ctx.lineTo(tipX, se.y);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 12;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = soulCyan;
+          ctx.lineWidth = 7.4;
+          ctx.stroke();
+          ctx.strokeStyle = chargeWhite;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // Sharp spearhead tip piercing through
+          ctx.beginPath();
+          ctx.moveTo(tipX + dir * 14, se.y);
+          ctx.lineTo(tipX - dir * 12, se.y - 10);
+          ctx.lineTo(tipX - dir * 4, se.y);
+          ctx.lineTo(tipX - dir * 12, se.y + 10);
+          ctx.closePath();
+          ctx.fillStyle = chargeWhite;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Amber-indigo armor-piercing compression surge + cyan-gold flash & armor-crack fractures (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Cyan-gold armor-break flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.52 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.42, 'rgba(56, 189, 248, 0.6)');
+            fGrad.addColorStop(0.76, 'rgba(245, 158, 11, 0.38)');
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.52 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Jagged armor-fracture crack lines radiating across target
+          for (let i = 0; i < 4; i++) {
+            const ang = (i * Math.PI) / 2 + 0.35;
+            const r1 = 8;
+            const rMid = rBase * (0.38 + hp2 * 0.25);
+            const rEnd = rBase * (0.68 + hp2 * 0.32);
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * r1, se.y + Math.sin(ang) * r1);
+            ctx.lineTo(se.x + Math.cos(ang + 0.16) * rMid, se.y + Math.sin(ang + 0.16) * rMid);
+            ctx.lineTo(se.x + Math.cos(ang - 0.08) * rEnd, se.y + Math.sin(ang - 0.08) * rEnd);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.lineJoin = 'miter';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? sparkGold : soulIndigo;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+          drawPierceStar(se.x, se.y, 18 + hp2 * 10, hp2 * 1.4, chargeWhite);
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Soul Overcharge detonation + 3 charge rings + armor-piercing starburst + cyan-gold motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.56 + hp3 * 1.16);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Cyan-gold-indigo overcharge bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.24);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          bloomGrad.addColorStop(0.34, 'rgba(56, 189, 248, 0.58)');
+          bloomGrad.addColorStop(0.68, 'rgba(245, 158, 11, 0.36)');
+          bloomGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered charge shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: soulIndigo, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: soulCyan, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: pierceAmber, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Armor-piercing 4-point starburst at center
+          drawPierceStar(se.x, se.y, burstR * 0.78, hp3 * 0.4, chargeWhite);
+
+          // Scattering cyan-gold sharp charge motes
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp3 * 0.52;
+            const px = se.x + Math.cos(a) * burstR * (0.6 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 16;
+            if (i % 2 === 0) {
+              drawPierceStar(px, py, 5.5 + (i % 3) * 1.5, a, i % 4 === 0 ? chargeWhite : sparkGold);
+            } else {
+              ctx.fillStyle = i % 3 === 0 ? soulIndigo : soulCyan;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'elemental_reaction_fusion_triple_blast': {
+        // ⚡ ระเบิดปฏิกิริยาธาตุ (catalyst_m2): 3-Hit Single-Target Elemental Reaction Fusion + Burn + ATK/HIT Buff (25% / 30% / 45%)
+        // Cel-shaded reaction flame-orange, fusion-white, catalyst amber-gold, lock-cyan, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const flameOrange = se.color || '#f97316';
+        const lockCyan = se.secondaryColor || '#38bdf8';
+        const fusionWhite = se.coreColor || '#ffffff';
+        const amberGold = '#fde047';
+        const burnRed = '#ef4444';
+        const outlineCol = '#1e1b4b';
+        const rBase = Math.max(46, span * 0.64);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawFlameTongue = (cx: number, baseY: number, w: number, h: number, col: string) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx - w * 0.5, baseY);
+          ctx.quadraticCurveTo(cx - w * 0.65, baseY - h * 0.45, cx, baseY - h);
+          ctx.quadraticCurveTo(cx + w * 0.65, baseY - h * 0.45, cx + w * 0.5, baseY);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Swirling fusion-reaction core + cyan lock ring & rising sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.92;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.7 + cp * 0.34));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          auraGrad.addColorStop(0.42, 'rgba(249, 115, 22, 0.6)');
+          auraGrad.addColorStop(0.76, 'rgba(56, 189, 248, 0.36)');
+          auraGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.7 + cp * 0.34), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Orbiting dual-element reaction arcs (orange & cyan)
+          for (let b = 0; b < 2; b++) {
+            const rot = cp * Math.PI * 3.6 + b * Math.PI;
+            ctx.beginPath();
+            ctx.arc(startX, se.y, 18 + cp * 6, rot, rot + Math.PI * 1.15);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? flameOrange : lockCyan;
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Cyan-white primer beam locking onto vital point + geometric reticle (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const startX = se.x - dir * rBase * 1.18;
+          const endX = se.x + dir * rBase * (0.3 + hp1 * 0.6);
+          ctx.beginPath();
+          ctx.moveTo(startX, se.y);
+          ctx.lineTo(endX, se.y);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 11.5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = lockCyan;
+          ctx.lineWidth = 7.0;
+          ctx.stroke();
+          ctx.strokeStyle = fusionWhite;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+
+          // Crisp geometric lock reticle snapping onto target
+          const retR = 30 - hp1 * 10;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, retR, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.0;
+          ctx.stroke();
+          ctx.strokeStyle = lockCyan;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Fiery orange-gold reaction ignition blasting target + orange-white flash & flying embers (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Orange-white fusion ignition flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.54 + fp * 0.44));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.42, 'rgba(249, 115, 22, 0.68)');
+            fGrad.addColorStop(0.78, 'rgba(239, 68, 68, 0.38)');
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.54 + fp * 0.44), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Igniting flames erupting around target
+          drawFlameTongue(se.x - 14, footY - 4, 16, 26 + hp2 * 18, burnRed);
+          drawFlameTongue(se.x + 14, footY - 4, 16, 24 + hp2 * 16, flameOrange);
+          drawFlameTongue(se.x, footY - 4, 20, 34 + hp2 * 22, amberGold);
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Elemental Reaction Fusion detonation + 3 shock rings + blazing flames + cyan lock halo + motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.56 + hp3 * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Fusion detonation bloom (white -> amber -> orange -> cyan rim)
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.25);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          bloomGrad.addColorStop(0.32, 'rgba(253, 224, 71, 0.65)');
+          bloomGrad.addColorStop(0.62, 'rgba(249, 115, 22, 0.46)');
+          bloomGrad.addColorStop(0.86, 'rgba(56, 189, 248, 0.25)');
+          bloomGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.25, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered fusion shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: burnRed, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: flameOrange, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: lockCyan, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Lingering burn flames + faint cyan HIT-lock ring
+          drawFlameTongue(se.x - 16, footY - 4, 15, 28, flameOrange);
+          drawFlameTongue(se.x + 16, footY - 4, 15, 26, burnRed);
+          drawFlameTongue(se.x, footY - 4, 18, 36, amberGold);
+
+          // Scattering orange-gold-cyan reaction motes
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.52;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.76 - hp3 * 18;
+            ctx.fillStyle = i % 4 === 0 ? fusionWhite : i % 3 === 0 ? lockCyan : i % 2 === 0 ? amberGold : flameOrange;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'bloodline_limit_berserk_triple_pulse': {
+        // ⚡ ขีดจำกัดสายเลือด (catalyst_l): 3-Pulse Neutral Non-Damaging Berserk Self-Buff (25% / 30% / 45%)
+        // Cel-shaded boiling crimson, limit pitch-black, berserk amber-gold, unlock-white, clean outlines
+        const p = progress;
+        const bloodCrimson = se.color || '#dc2626';
+        const berserkGold = se.secondaryColor || '#f59e0b';
+        const unlockWhite = se.coreColor || '#ffffff';
+        const darkBlood = '#991b1b';
+        const pitchBlack = '#09090b';
+        const outlineCol = '#09090b';
+        const rBase = Math.max(46, span * 0.66);
+        const footY = se.y + Math.max(24, se.height * 0.36);
+
+        const drawAuraFlame = (cx: number, baseY: number, w: number, h: number, col: string) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx - w * 0.5, baseY);
+          ctx.quadraticCurveTo(cx - w * 0.6, baseY - h * 0.45, cx, baseY - h);
+          ctx.quadraticCurveTo(cx + w * 0.6, baseY - h * 0.45, cx + w * 0.5, baseY);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Boiling bloodline pulse core + rising crimson-gold qi veins & sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          const beat = 1 + Math.sin(cp * Math.PI * 6) * 0.16;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const auraGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, rBase * (0.8 + cp * 0.36) * beat);
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.88)');
+          auraGrad.addColorStop(0.38, 'rgba(220, 38, 38, 0.62)');
+          auraGrad.addColorStop(0.75, 'rgba(9, 9, 11, 0.45)');
+          auraGrad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, rBase * (0.8 + cp * 0.36) * beat, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rising crimson-black energy wisps
+          for (let i = 0; i < 6; i++) {
+            const sx = se.x + (i - 2.5) * 18 + Math.sin(cp * 8 + i) * 5;
+            const sy = footY - cp * rBase * 1.35 - (i % 3) * 10;
+            ctx.fillStyle = i % 3 === 0 ? unlockWhite : i % 2 === 0 ? bloodCrimson : berserkGold;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.0 + (i % 2) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Pulse 1 (25% Self-Buff): Crimson-black bloodline sigil opens underfoot + bloodline qi veins wrapping body (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+
+          const sRx = rBase * (0.58 + hp1 * 0.54);
+          const sRy = rBase * (0.26 + hp1 * 0.22);
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 6, sRx, sRy, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.6;
+          ctx.stroke();
+          ctx.strokeStyle = bloodCrimson;
+          ctx.lineWidth = 3.4;
+          ctx.stroke();
+
+          // Spiraling crimson-black bloodline qi ribbons ascending body
+          for (let b = 0; b < 3; b++) {
+            const rot = hp1 * Math.PI * 3.4 + (b * Math.PI * 2) / 3;
+            const br = rBase * (0.45 + b * 0.16);
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y - b * 8, br, br * 0.42, 0, rot, rot + Math.PI * 1.2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.8 - b * 1.0;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? bloodCrimson : b === 1 ? pitchBlack : berserkGold;
+            ctx.lineWidth = 3.4 - b * 0.5;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Pulse 2 (30% Self-Buff): Limit-seal ring cracking & shattering outward + blinding crimson-white flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.66 ? 1 : (1 - hp2) / 0.34;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Blinding crimson-white limit-break flash
+          if (hp2 < 0.56) {
+            const fp = hp2 / 0.56;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.56 + fp * 0.46));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.4, 'rgba(220, 38, 38, 0.68)');
+            fGrad.addColorStop(0.76, 'rgba(245, 158, 11, 0.36)');
+            fGrad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.56 + fp * 0.46), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Shattering limit-seal arc fragments flying outward
+          const sealR = rBase * (0.68 + hp2 * 0.52);
+          for (let i = 0; i < 6; i++) {
+            const a1 = (i * Math.PI) / 3 + hp2 * 0.25;
+            const a2 = a1 + Math.PI / 5;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, sealR, a1, a2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 7.2;
+            ctx.lineCap = 'butt';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? berserkGold : unlockWhite;
+            ctx.lineWidth = 3.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Pulse 3 (45% Self-Buff): Erupting Bloodline Berserk aura pillar + 3 power rings + crimson-black flames + red-gold motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.55 ? 1 : (1 - hp3) / 0.45;
+          const burstR = rBase * (0.56 + hp3 * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Soaring crimson-black berserk aura pillar
+          const pGrad = ctx.createLinearGradient(se.x, footY, se.x, se.y - burstR * 1.35);
+          pGrad.addColorStop(0, 'rgba(220, 38, 38, 0.72)');
+          pGrad.addColorStop(0.45, 'rgba(245, 158, 11, 0.42)');
+          pGrad.addColorStop(0.85, 'rgba(9, 9, 11, 0.25)');
+          pGrad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.rect(se.x - rBase * 0.68, se.y - burstR * 1.35, rBase * 1.36, footY - (se.y - burstR * 1.35));
+          ctx.fill();
+
+          // 3 layered berserk power rings underfoot
+          const rings = [
+            { rx: burstR * 1.2, ry: burstR * 0.48, col: pitchBlack, w: 6.6 },
+            { rx: burstR * 0.9, ry: burstR * 0.38, col: bloodCrimson, w: 5.0 },
+            { rx: burstR * 0.6, ry: burstR * 0.26, col: berserkGold, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = rg.col === pitchBlack ? bloodCrimson : outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Blazing crimson-black berserk aura flames around caster
+          drawAuraFlame(se.x - 18, footY - 4, 18, 38 + hp3 * 12, darkBlood);
+          drawAuraFlame(se.x + 18, footY - 4, 18, 36 + hp3 * 10, bloodCrimson);
+          drawAuraFlame(se.x, footY - 4, 24, 52 + hp3 * 16, bloodCrimson);
+          drawAuraFlame(se.x, footY - 4, 12, 32 + hp3 * 10, berserkGold);
+
+          // Scattering crimson-gold berserk motes
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 22;
+            ctx.fillStyle = i % 3 === 0 ? unlockWhite : i % 2 === 0 ? berserkGold : bloodCrimson;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'blinding_sand_veil_triple_gust': {
+        // 🎭 ทรายพรางตา (trick_s): 3-Hit Single-Target Blinding Sand Gust + HIT/ATK Debuff (25% / 30% / 45%)
+        // Cel-shaded fine sand-yellow, amber-brown dust, mirage smoke-gray, reflective sand-white, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const sandYellow = se.color || '#eab308';
+        const dustAmber = se.secondaryColor || '#b45309';
+        const glintWhite = se.coreColor || '#fef9c3';
+        const mirageGray = '#94a3b8';
+        const outlineCol = '#451a03';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawDustPuff = (cx: number, cy: number, rad: number, col: string) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx - rad * 0.36, cy + rad * 0.12, rad * 0.6, 0, Math.PI * 2);
+          ctx.arc(cx + rad * 0.36, cy + rad * 0.12, rad * 0.56, 0, Math.PI * 2);
+          ctx.arc(cx, cy - rad * 0.18, rad * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Swirling sand spiral gathering + rising fine sand grains & dust (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.9;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.68 + cp * 0.32));
+          auraGrad.addColorStop(0, 'rgba(254, 249, 195, 0.9)');
+          auraGrad.addColorStop(0.45, 'rgba(234, 179, 8, 0.54)');
+          auraGrad.addColorStop(0.82, 'rgba(180, 83, 9, 0.32)');
+          auraGrad.addColorStop(1, 'rgba(69, 26, 3, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.68 + cp * 0.32), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let b = 0; b < 2; b++) {
+            const rot = cp * Math.PI * 3.4 + b * Math.PI;
+            ctx.beginPath();
+            ctx.arc(startX, se.y, 18 + b * 8, rot, rot + Math.PI * 1.15);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.8;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? sandYellow : dustAmber;
+            ctx.lineWidth = 3.0;
+            ctx.stroke();
+          }
+
+          // Rising glittering sand grains
+          for (let i = 0; i < 6; i++) {
+            const sx = startX + (i - 2.5) * 14 + Math.sin(cp * 8 + i) * 5;
+            const sy = footY - cp * rBase * 1.25 - (i % 3) * 10;
+            ctx.fillStyle = i % 2 === 0 ? glintWhite : sandYellow;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.4 + (i % 3) * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Curved stream of fine blinding sand splashing across single target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          for (let s = 0; s < 3; s++) {
+            const yOff = (s - 1) * 14;
+            const startX = se.x - dir * rBase * 1.15;
+            const endX = se.x + dir * rBase * (0.28 + hp1 * 0.62);
+            ctx.beginPath();
+            ctx.moveTo(startX, se.y + yOff);
+            ctx.quadraticCurveTo(se.x - dir * 8, se.y + yOff - 16 + s * 6, endX, se.y + yOff * 0.6);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 9.5 - s * 1.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = s === 0 ? dustAmber : s === 1 ? sandYellow : glintWhite;
+            ctx.lineWidth = 5.4 - s * 1.0;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Swirling blinding sand cyclone kicking up around target + yellow-white flash & flying grains (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Reflective sand-white & yellow flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.5 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+            fGrad.addColorStop(0.45, 'rgba(234, 179, 8, 0.6)');
+            fGrad.addColorStop(0.8, 'rgba(180, 83, 9, 0.34)');
+            fGrad.addColorStop(1, 'rgba(69, 26, 3, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.5 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Swirling blinding sand vortex ribbons
+          for (let b = 0; b < 2; b++) {
+            const rot = hp2 * Math.PI * 3.8 + b * Math.PI;
+            const br = rBase * (0.52 + b * 0.2);
+            ctx.beginPath();
+            ctx.ellipse(se.x, se.y - b * 8, br, br * 0.44, 0, rot, rot + Math.PI * 1.3);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? sandYellow : mirageGray;
+            ctx.lineWidth = 3.4;
+            ctx.stroke();
+          }
+
+          // Flying sand grains & dust puffs
+          drawDustPuff(se.x - 16, se.y + 4, 12 + hp2 * 6, sandYellow);
+          drawDustPuff(se.x + 16, se.y - 6, 11 + hp2 * 5, mirageGray);
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Blinding Sand Veil burst + 3 sand rings + dust clouds + glittering sand motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Lingering yellow-gray blinding dust haze
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(254, 249, 195, 0.88)');
+          bloomGrad.addColorStop(0.38, 'rgba(234, 179, 8, 0.54)');
+          bloomGrad.addColorStop(0.72, 'rgba(148, 163, 184, 0.36)');
+          bloomGrad.addColorStop(1, 'rgba(69, 26, 3, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered sand wave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: dustAmber, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: sandYellow, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: mirageGray, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Billowing dust puffs & glittering sand grains
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.56 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.72 - hp3 * 14;
+            if (i % 3 === 0) {
+              drawDustPuff(px, py, 9 + (i % 2) * 3, i % 6 === 0 ? mirageGray : sandYellow);
+            } else {
+              ctx.fillStyle = i % 2 === 0 ? glintWhite : sandYellow;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.5 + (i % 3) * 1.0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'tempo_snare_hourglass_triple_bind': {
+        // 🎭 บ่วงลวงสกัดจังหวะ (trick_s2): 3-Hit Single-Target Tempo Snare + SPD Down & Ult Drain (25% / 30% / 45%)
+        // Cel-shaded trickery-purple, hourglass-gold, mechanism-silver, tempo-cut flash-white, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const trickPurple = se.color || '#9333ea';
+        const hourglassGold = se.secondaryColor || '#f59e0b';
+        const flashWhite = se.coreColor || '#ffffff';
+        const goldBright = '#fde047';
+        const mechSilver = '#cbd5e1';
+        const outlineCol = '#1e1b4b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawHourglassGlyph = (cx: number, cy: number, size: number, rot: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(-size * 0.65, -size);
+          ctx.lineTo(size * 0.65, -size);
+          ctx.lineTo(0, 0);
+          ctx.lineTo(size * 0.65, size);
+          ctx.lineTo(-size * 0.65, size);
+          ctx.lineTo(0, 0);
+          ctx.closePath();
+          ctx.fillStyle = goldBright;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Twirling arcane purple-gold snare lasso + clockwork time sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.9;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.68 + cp * 0.32));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+          auraGrad.addColorStop(0.45, 'rgba(147, 51, 234, 0.56)');
+          auraGrad.addColorStop(0.8, 'rgba(245, 158, 11, 0.34)');
+          auraGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.68 + cp * 0.32), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Twirling lasso loop
+          const rot = cp * Math.PI * 4;
+          ctx.beginPath();
+          ctx.ellipse(startX, se.y - 6, 22, 11, rot * 0.2, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.0;
+          ctx.stroke();
+          ctx.strokeStyle = trickPurple;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+
+          drawHourglassGlyph(startX, se.y - 6, 10, -cp * Math.PI);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Purple-gold snare rope whipping around single target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          // Whipping rope arc from caster side coiling onto target
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * rBase * 1.15, se.y + 8);
+          ctx.quadraticCurveTo(se.x - dir * 16, se.y - 26, se.x + dir * 22, se.y);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 8.4;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = trickPurple;
+          ctx.lineWidth = 4.6;
+          ctx.stroke();
+
+          // Snare coils tightening around target
+          for (let c = 0; c < 2; c++) {
+            const cy = se.y - 8 + c * 16;
+            ctx.beginPath();
+            ctx.ellipse(se.x, cy, rBase * (0.64 - hp1 * 0.16), rBase * 0.22, c === 0 ? 0.15 : -0.15, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.6;
+            ctx.stroke();
+            ctx.strokeStyle = c === 0 ? hourglassGold : trickPurple;
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Snare yanking tight + reverse-spinning golden hourglass + purple-gold flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Purple-gold tempo-cut flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.5 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+            fGrad.addColorStop(0.45, 'rgba(245, 158, 11, 0.58)');
+            fGrad.addColorStop(0.8, 'rgba(147, 51, 234, 0.38)');
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.5 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Reverse-spinning golden clock-ring & hourglass emblem
+          const clockR = rBase * 0.62;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, clockR, -hp2 * Math.PI * 3, -hp2 * Math.PI * 3 + Math.PI * 1.5);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = hourglassGold;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          drawHourglassGlyph(se.x, se.y, 16, -hp2 * Math.PI * 1.4);
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Tempo Snare burst + 3 snare rings + shattering ult-gauge shards + purple-gold motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Purple-gold tempo-drain bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          bloomGrad.addColorStop(0.36, 'rgba(147, 51, 234, 0.56)');
+          bloomGrad.addColorStop(0.7, 'rgba(245, 158, 11, 0.36)');
+          bloomGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered snare-bind rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: trickPurple, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: hourglassGold, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: mechSilver, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Shattering golden ult-gauge diamond shards flying outward
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 16;
+            if (i % 3 === 0) {
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.rotate(a + hp3 * 3);
+              ctx.beginPath();
+              ctx.moveTo(0, -7);
+              ctx.lineTo(5, 0);
+              ctx.lineTo(0, 7);
+              ctx.lineTo(-5, 0);
+              ctx.closePath();
+              ctx.fillStyle = goldBright;
+              ctx.fill();
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+              ctx.restore();
+            } else {
+              ctx.fillStyle = i % 2 === 0 ? flashWhite : trickPurple;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'armor_break_trap_triple_snap': {
+        // 🎭 กับดักทลายเกราะ (trick_m1): 3-Hit Single-Target Mechanical Jaw Trap + DEF/SPD Down & Vulnerable (25% / 30% / 45%)
+        // Cel-shaded sharp steel-silver, trap copper-bronze, trickery-purple, fracture-white, clean outlines
+        const p = progress;
+        const steelSilver = se.color || '#cbd5e1';
+        const trapBronze = se.secondaryColor || '#d97706';
+        const trickPurple = se.coreColor || '#a855f7';
+        const crackWhite = '#ffffff';
+        const outlineCol = '#0f172a';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawTrapJaw = (cx: number, cy: number, side: number, closeRatio: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(side, 1);
+          const tilt = (1 - closeRatio) * 0.72;
+          ctx.rotate(-tilt);
+          // Serrated steel bear-trap jaw arc
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(28, -4);
+          ctx.lineTo(22, -14);
+          ctx.lineTo(14, -8);
+          ctx.lineTo(8, -17);
+          ctx.lineTo(2, -9);
+          ctx.closePath();
+          ctx.fillStyle = steelSilver;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          // Bronze hinge bolt
+          ctx.beginPath();
+          ctx.arc(4, -3, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = trapBronze;
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Mechanical steel-jaw trap circle armed underfoot + rising arcane wire glints (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.74 ? 1 : (1 - cp) / 0.26;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 4, rBase * (0.58 + cp * 0.28), rBase * 0.24, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.6;
+          ctx.stroke();
+          ctx.strokeStyle = trapBronze;
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+
+          drawTrapJaw(se.x - 18, footY - 4, 1, cp * 0.25);
+          drawTrapJaw(se.x + 18, footY - 4, -1, cp * 0.25);
+
+          // Rising purple arcane trigger sparks
+          for (let i = 0; i < 6; i++) {
+            const sx = se.x + (i - 2.5) * 16;
+            const sy = footY - 6 - cp * 36 - (i % 2) * 8;
+            ctx.fillStyle = i % 2 === 0 ? trickPurple : crackWhite;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Steel-bronze trap jaws snapping shut on lower body + arcane binding wires (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const snap = Math.min(1, hp1 * 1.9);
+          drawTrapJaw(se.x - 16 + snap * 10, footY - 6, 1, snap);
+          drawTrapJaw(se.x + 16 - snap * 10, footY - 6, -1, snap);
+
+          // Arcane restraint wires lashing up from trap
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(se.x + side * 24, footY - 6);
+            ctx.quadraticCurveTo(se.x + side * 6, se.y + 8, se.x - side * 18, se.y - 10);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = trickPurple;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Mechanical spikes & arcane wires cracking target armor + silver-bronze flash & fracture lines (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Silver-bronze armor-crack flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.5 + fp * 0.4));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            fGrad.addColorStop(0.45, 'rgba(217, 119, 6, 0.58)');
+            fGrad.addColorStop(0.8, 'rgba(168, 85, 247, 0.34)');
+            fGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.5 + fp * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Jagged armor-break fracture lines across target
+          for (let i = 0; i < 5; i++) {
+            const ang = (i * Math.PI * 2) / 5 + 0.2;
+            const rMid = rBase * (0.36 + hp2 * 0.2);
+            const rEnd = rBase * (0.68 + hp2 * 0.28);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.lineTo(se.x + Math.cos(ang + 0.14) * rMid, se.y + Math.sin(ang + 0.14) * rMid);
+            ctx.lineTo(se.x + Math.cos(ang - 0.1) * rEnd, se.y + Math.sin(ang - 0.1) * rEnd);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.2;
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? crackWhite : trickPurple;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Armor-Break Trap detonation + 3 mechanical rings + shattering armor shards + lingering crack sigil (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Silver-bronze-purple trap detonation bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          bloomGrad.addColorStop(0.36, 'rgba(203, 213, 225, 0.56)');
+          bloomGrad.addColorStop(0.68, 'rgba(217, 119, 6, 0.36)');
+          bloomGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered mechanical shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: trapBronze, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: steelSilver, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: trickPurple, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Shattering white-silver armor shards & flying metallic sparks
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.52;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 16;
+            if (i % 2 === 0) {
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.rotate(a + hp3 * 3);
+              ctx.beginPath();
+              ctx.moveTo(0, -7);
+              ctx.lineTo(6, 4);
+              ctx.lineTo(-5, 5);
+              ctx.closePath();
+              ctx.fillStyle = i % 4 === 0 ? crackWhite : steelSilver;
+              ctx.fill();
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+              ctx.restore();
+            } else {
+              ctx.fillStyle = i % 3 === 0 ? trickPurple : trapBronze;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'sapping_trick_drain_triple_cut': {
+        // 🎭 กลลวงตัดกำลัง (trick_m2): 3-Hit Single-Target Sapping Trick + CRI/ATK/Ult/SP Drain (25% / 30% / 45%)
+        // Cel-shaded deep trickery-purple, siphoning shadow-gray, trick-gold, severing-white, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const deepPurple = se.color || '#7e22ce';
+        const trickGold = se.secondaryColor || '#fbbf24';
+        const flashWhite = se.coreColor || '#ffffff';
+        const siphonGray = '#475569';
+        const spCyan = '#38bdf8';
+        const outlineCol = '#1e1b4b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawTrickDaggerArc = (cx: number, cy: number, len: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(-len, 0);
+          ctx.quadraticCurveTo(0, -8, len, 0);
+          ctx.quadraticCurveTo(0, 8, -len, 0);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Twirling illusion blade + siphoning dark-purple glints (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.9;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.68 + cp * 0.32));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.88)');
+          auraGrad.addColorStop(0.45, 'rgba(126, 34, 206, 0.58)');
+          auraGrad.addColorStop(0.82, 'rgba(71, 85, 105, 0.38)');
+          auraGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.68 + cp * 0.32), 0, Math.PI * 2);
+          ctx.fill();
+
+          drawTrickDaggerArc(startX, se.y, 18 + cp * 8, cp * Math.PI * 3.5, trickGold);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Feinting purple-gold arcane dagger slashing across single target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          drawTrickDaggerArc(se.x, se.y - 6, rBase * (0.72 + hp1 * 0.28), -0.45 * dir, deepPurple);
+          drawTrickDaggerArc(se.x, se.y + 8, rBase * (0.62 + hp1 * 0.24), 0.38 * dir, trickGold);
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Shadow-gray & purple siphoning vortex draining SP (cyan) & Ult (gold) streams out of target (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Purple-white severing flash
+          if (hp2 < 0.56) {
+            const fp = hp2 / 0.56;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.5 + fp * 0.4));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+            fGrad.addColorStop(0.45, 'rgba(126, 34, 206, 0.6)');
+            fGrad.addColorStop(0.82, 'rgba(71, 85, 105, 0.38)');
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.5 + fp * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Siphoning shadow-purple spiral
+          for (let b = 0; b < 2; b++) {
+            const rot = -hp2 * Math.PI * 3.8 + b * Math.PI;
+            const br = rBase * (0.52 + b * 0.16);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, br, rot, rot + Math.PI * 1.25);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? siphonGray : deepPurple;
+            ctx.lineWidth = 3.4;
+            ctx.stroke();
+          }
+
+          // Drained SP (cyan) & Ult-Gauge (gold) ribbons streaming outward from target
+          for (let i = 0; i < 4; i++) {
+            const ang = (i * Math.PI) / 2 + 0.4 + hp2 * 0.6;
+            const d = rBase * (0.35 + hp2 * 0.72);
+            const ex = se.x + Math.cos(ang) * d;
+            const ey = se.y + Math.sin(ang) * d;
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.quadraticCurveTo(se.x + Math.cos(ang + 0.35) * d * 0.55, se.y + Math.sin(ang + 0.35) * d * 0.55, ex, ey);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? spCyan : trickGold;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Sapping Trick burst + 3 drain rings + shattering resource motes + weary purple-gray aura (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Heavy purple-gray sapping haze pressing down on target
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.88)');
+          bloomGrad.addColorStop(0.36, 'rgba(126, 34, 206, 0.58)');
+          bloomGrad.addColorStop(0.7, 'rgba(71, 85, 105, 0.42)');
+          bloomGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered drain shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: siphonGray, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: deepPurple, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: trickGold, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering drained SP/Ult sparks & shadow-purple motes
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 + hp3 * 8;
+            ctx.fillStyle = i % 4 === 0 ? flashWhite : i % 3 === 0 ? spCyan : i % 2 === 0 ? trickGold : deepPurple;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'phantom_kill_array_triple_ambush': {
+        // 🎭 ค่ายกลลวงสังหาร (trick_l): 3-Hit Single-Target Kill-Array Ambush + ATK/DEF/SPD Down & Blind (25% / 30% / 45%)
+        // Cel-shaded deep trickery-purple, weapon blade-silver, assassin pitch-black, blinding flash-white, clean outlines
+        const p = progress;
+        const deepPurple = se.color || '#6b21a8';
+        const bladeSilver = se.secondaryColor || '#cbd5e1';
+        const flashWhite = se.coreColor || '#ffffff';
+        const vividPurple = '#a855f7';
+        const pitchBlack = '#09090b';
+        const outlineCol = '#09090b';
+        const rBase = Math.max(46, span * 0.64);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawKunaiNeedle = (cx: number, cy: number, len: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(len, 0);
+          ctx.lineTo(-len * 0.25, -4.5);
+          ctx.lineTo(-len * 0.7, 0);
+          ctx.lineTo(-len * 0.25, 4.5);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Geometric ambush-array seal + orbiting shadow blades & silver sparks (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const auraGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, rBase * (0.76 + cp * 0.34));
+          auraGrad.addColorStop(0, 'rgba(9, 9, 11, 0.88)');
+          auraGrad.addColorStop(0.45, 'rgba(107, 33, 168, 0.58)');
+          auraGrad.addColorStop(0.8, 'rgba(203, 213, 225, 0.3)');
+          auraGrad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, rBase * (0.76 + cp * 0.34), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Geometric diamond ambush seal spinning
+          const sR = 22 + cp * 12;
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          ctx.rotate(cp * Math.PI * 0.9);
+          ctx.beginPath();
+          ctx.moveTo(0, -sR);
+          ctx.lineTo(sR, 0);
+          ctx.lineTo(0, sR);
+          ctx.lineTo(-sR, 0);
+          ctx.closePath();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 4.8;
+          ctx.stroke();
+          ctx.strokeStyle = vividPurple;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+
+          // Orbiting shadow kunai
+          for (let i = 0; i < 4; i++) {
+            const ang = (i * Math.PI) / 2 + cp * Math.PI * 2;
+            drawKunaiNeedle(se.x + Math.cos(ang) * 32, se.y + Math.sin(ang) * 24, 11, ang + Math.PI, bladeSilver);
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Purple-black array circle opens underfoot + shadow chains binding target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const aRx = rBase * (0.64 + hp1 * 0.56);
+          const aRy = rBase * (0.28 + hp1 * 0.22);
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 6, aRx, aRy, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = vividPurple;
+          ctx.lineWidth = 6.4;
+          ctx.stroke();
+          ctx.strokeStyle = pitchBlack;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // 4 shadow chains shooting up from array perimeter to pin target
+          for (let i = 0; i < 4; i++) {
+            const ang = (i * Math.PI) / 2 + Math.PI / 4;
+            const bx = se.x + Math.cos(ang) * aRx * 0.85;
+            const by = footY - 6 + Math.sin(ang) * aRy * 0.85;
+            const tx = bx + (se.x - bx) * Math.min(1, hp1 * 1.6);
+            const ty = by + (se.y - by) * Math.min(1, hp1 * 1.6);
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(tx, ty);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = vividPurple;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): 6 silver kunai & assassin needles lunging from blind spots + white-purple blind flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Blinding white-purple flash
+          if (hp2 < 0.56) {
+            const fp = hp2 / 0.56;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.54 + fp * 0.44));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.42, 'rgba(168, 85, 247, 0.62)');
+            fGrad.addColorStop(0.78, 'rgba(9, 9, 11, 0.45)');
+            fGrad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.54 + fp * 0.44), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 6 kunai converging from blind spots through target
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * Math.PI) / 3 + 0.22;
+            const dist = rBase * (0.95 - hp2 * 1.15);
+            const kx = se.x + Math.cos(ang) * dist;
+            const ky = se.y + Math.sin(ang) * dist * 0.78;
+            // Razor streak trail
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * rBase * 1.05, se.y + Math.sin(ang) * rBase * 0.82);
+            ctx.lineTo(kx, ky);
+            ctx.strokeStyle = i % 2 === 0 ? flashWhite : bladeSilver;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+            drawKunaiNeedle(kx, ky, 14, ang + Math.PI, i % 2 === 0 ? flashWhite : bladeSilver);
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Kill-Array detonation + 3 array rings + blinding flash + purple-black blindfold veil (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.56 + hp3 * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Blinding white core + deep purple-black shroud bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.25);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          bloomGrad.addColorStop(0.32, 'rgba(168, 85, 247, 0.62)');
+          bloomGrad.addColorStop(0.66, 'rgba(9, 9, 11, 0.55)');
+          bloomGrad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.25, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered ambush-array rings underfoot
+          const rings = [
+            { rx: burstR * 1.2, ry: burstR * 0.48, col: pitchBlack, w: 6.6 },
+            { rx: burstR * 0.9, ry: burstR * 0.38, col: deepPurple, w: 5.0 },
+            { rx: burstR * 0.6, ry: burstR * 0.26, col: flashWhite, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = rg.col === pitchBlack ? vividPurple : outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Lingering dark-purple blinding veil band across upper target
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y - 12, rBase * 0.62, 9, -0.08, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(9, 9, 11, 0.62)';
+          ctx.fill();
+          ctx.strokeStyle = vividPurple;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          // Scattering silver blade glints & shadow-purple motes
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.55;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 14;
+            ctx.fillStyle = i % 3 === 0 ? flashWhite : i % 2 === 0 ? vividPurple : bladeSilver;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'herbal_bandage_siphon_triple_strike': {
+        // 💚 สมุนไพรพันแผล (medical_s): 3-Hit Single-Target Herbal Strike + Self-Heal Bandage Return & Regen (25% / 30% / 45%)
+        // Cel-shaded elixir-emerald, pearl-white bandage, warm life-amber, soft herbal-green, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const elixirEmerald = se.color || '#10b981';
+        const lifeAmber = se.secondaryColor || '#fbbf24';
+        const pearlWhite = se.coreColor || '#ffffff';
+        const softHerb = '#86efac';
+        const outlineCol = '#064e3b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawHerbLeaf = (cx: number, cy: number, len: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.5, 0);
+          ctx.quadraticCurveTo(0, -len * 0.42, len * 0.6, 0);
+          ctx.quadraticCurveTo(0, len * 0.42, -len * 0.5, 0);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Herbal qi blade + pearl bandage ribbons & floating herb leaves (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.9;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.68 + cp * 0.32));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          auraGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.52)');
+          auraGrad.addColorStop(0.8, 'rgba(251, 191, 36, 0.28)');
+          auraGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.68 + cp * 0.32), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let i = 0; i < 4; i++) {
+            const ang = (i * Math.PI) / 2 + cp * Math.PI * 2;
+            drawHerbLeaf(startX + Math.cos(ang) * 24, se.y + Math.sin(ang) * 18, 12, ang, i % 2 === 0 ? elixirEmerald : softHerb);
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Emerald & pearl-white herbal qi blade slashing single target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const arcR = rBase * (0.64 + hp1 * 0.3);
+          ctx.beginPath();
+          ctx.arc(se.x - dir * 10, se.y, arcR, dir > 0 ? -Math.PI * 0.46 : Math.PI * 0.54, dir > 0 ? Math.PI * 0.46 : Math.PI * 1.46);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 11.5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = elixirEmerald;
+          ctx.lineWidth = 7.2;
+          ctx.stroke();
+          ctx.strokeStyle = pearlWhite;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Follow-up impact + emerald-pearl flash + luminous pearl bandage ribbons streaming back toward caster (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Emerald-pearl flash
+          if (hp2 < 0.56) {
+            const fp = hp2 / 0.56;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.48 + fp * 0.4));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+            fGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.58)');
+            fGrad.addColorStop(0.82, 'rgba(134, 239, 172, 0.32)');
+            fGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.48 + fp * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Luminous pearl-white bandage ribbons flowing back toward caster (Self-Heal cue)
+          for (let b = 0; b < 2; b++) {
+            const yOff = (b === 0 ? -10 : 10);
+            const endX = se.x - dir * rBase * (0.65 + hp2 * 0.95);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y + yOff);
+            ctx.quadraticCurveTo(se.x - dir * rBase * 0.55, se.y + yOff - Math.sin(hp2 * Math.PI * 2 + b) * 18, endX, se.y + yOff * 0.5);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 7.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? pearlWhite : softHerb;
+            ctx.lineWidth = 4.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Herbal Qi burst + 3 herbal rings + leaves & warm emerald-gold regen sparkles (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.14);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Fresh emerald-pearl-amber healing bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          bloomGrad.addColorStop(0.36, 'rgba(16, 185, 129, 0.54)');
+          bloomGrad.addColorStop(0.7, 'rgba(251, 191, 36, 0.3)');
+          bloomGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered herbal rings underfoot
+          const rings = [
+            { rx: burstR * 1.16, ry: burstR * 0.46, col: elixirEmerald, w: 6.0 },
+            { rx: burstR * 0.86, ry: burstR * 0.36, col: softHerb, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: lifeAmber, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering herb leaves & emerald-gold regen droplets
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 18;
+            if (i % 3 === 0) {
+              drawHerbLeaf(px, py, 12 + (i % 2) * 3, a + hp3 * 2, i % 6 === 0 ? softHerb : elixirEmerald);
+            } else {
+              ctx.fillStyle = i % 2 === 0 ? lifeAmber : pearlWhite;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'aroma_revive_mist_triple_strike': {
+        // 💚 ยาหอมปลุกพลัง (medical_s2): 3-Hit Single-Target Aroma Strike + Self HP (Emerald) & SP (Cyan) Restore (25% / 30% / 45%)
+        // Cel-shaded elixir-emerald, refreshing spirit-cyan, warm life-amber, pearl vapor-white, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const elixirEmerald = se.color || '#10b981';
+        const spiritCyan = se.secondaryColor || '#38bdf8';
+        const pearlWhite = se.coreColor || '#ffffff';
+        const lifeAmber = '#fbbf24';
+        const outlineCol = '#064e3b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawAromaPetal = (cx: number, cy: number, len: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.5, 0);
+          ctx.quadraticCurveTo(0, -len * 0.45, len * 0.6, 0);
+          ctx.quadraticCurveTo(0, len * 0.45, -len * 0.5, 0);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Swirling herbal aroma mist + floating medicinal petals & sparkles (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.9;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 4, startX, se.y, rBase * (0.68 + cp * 0.32));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          auraGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.52)');
+          auraGrad.addColorStop(0.8, 'rgba(56, 189, 248, 0.32)');
+          auraGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.68 + cp * 0.32), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let b = 0; b < 2; b++) {
+            const rot = cp * Math.PI * 3.2 + b * Math.PI;
+            ctx.beginPath();
+            ctx.arc(startX, se.y, 18 + b * 7, rot, rot + Math.PI * 1.15);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? elixirEmerald : spiritCyan;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): Curling emerald & pearl-white herbal aroma wave striking single target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          for (let s = 0; s < 3; s++) {
+            const yOff = (s - 1) * 14;
+            const startX = se.x - dir * rBase * 1.15;
+            const endX = se.x + dir * rBase * (0.28 + hp1 * 0.62);
+            ctx.beginPath();
+            ctx.moveTo(startX, se.y + yOff);
+            ctx.quadraticCurveTo(se.x - dir * 6, se.y + yOff - Math.sin(hp1 * Math.PI * 2 + s) * 18, endX, se.y + yOff * 0.65);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 9.5 - s * 1.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = s === 0 ? elixirEmerald : s === 1 ? spiritCyan : pearlWhite;
+            ctx.lineWidth = 5.4 - s * 1.0;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Follow-up aroma impact + emerald-cyan flash + dual HP (emerald) & SP (cyan) return streams (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Emerald-cyan refreshing flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.48 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+            fGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.56)');
+            fGrad.addColorStop(0.8, 'rgba(56, 189, 248, 0.4)');
+            fGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.48 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Twin intertwined return streams: Emerald (HP) & Cyan (SP) flowing back toward caster
+          for (let b = 0; b < 2; b++) {
+            const endX = se.x - dir * rBase * (0.65 + hp2 * 0.95);
+            const ctrlY = se.y + (b === 0 ? -22 : 22) * Math.sin(hp2 * Math.PI);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.quadraticCurveTo(se.x - dir * rBase * 0.55, ctrlY, endX, se.y + (b === 0 ? -6 : 6));
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 7.0;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? elixirEmerald : spiritCyan;
+            ctx.lineWidth = 3.8;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Aroma Revive burst + 3 aroma rings + petals & emerald-cyan-amber motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.14);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          // Refreshing emerald-cyan-pearl bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          bloomGrad.addColorStop(0.36, 'rgba(16, 185, 129, 0.54)');
+          bloomGrad.addColorStop(0.68, 'rgba(56, 189, 248, 0.36)');
+          bloomGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered aroma wave rings underfoot
+          const rings = [
+            { rx: burstR * 1.16, ry: burstR * 0.46, col: elixirEmerald, w: 6.0 },
+            { rx: burstR * 0.86, ry: burstR * 0.36, col: spiritCyan, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: lifeAmber, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering herb petals & HP/SP glowing droplets
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 18;
+            if (i % 3 === 0) {
+              drawAromaPetal(px, py, 11 + (i % 2) * 3, a + hp3 * 2, i % 6 === 0 ? pearlWhite : elixirEmerald);
+            } else {
+              ctx.fillStyle = i % 3 === 1 ? spiritCyan : lifeAmber;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'silver_needle_detox_triple_pierce': {
+        // 💚 เข็มทิพย์ถอนพิษ (medical_m1): 3-Hit Single-Target Silver Acupuncture + Cleanse & Self-Heal (25% / 30% / 45%)
+        // Cel-shaded sacred needle-silver, elixir-emerald, cleansing pearl-white, acupoint amber-gold, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const needleSilver = se.color || '#e2e8f0';
+        const elixirEmerald = se.secondaryColor || '#10b981';
+        const pearlWhite = se.coreColor || '#ffffff';
+        const acupointGold = '#fbbf24';
+        const outlineCol = '#064e3b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawSilverNeedle = (cx: number, cy: number, len: number, rot: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(len, 0);
+          ctx.lineTo(-len * 0.75, -2.5);
+          ctx.lineTo(-len * 0.9, 0);
+          ctx.lineTo(-len * 0.75, 2.5);
+          ctx.closePath();
+          ctx.fillStyle = pearlWhite;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          // Golden acupoint ring at needle tail
+          ctx.beginPath();
+          ctx.arc(-len * 0.85, 0, 3.2, 0, Math.PI * 2);
+          ctx.strokeStyle = acupointGold;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Glowing silver acupuncture needles + acupuncture seal ring & pure motes (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.92;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, 20 + cp * 8, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 4.6;
+          ctx.stroke();
+          ctx.strokeStyle = elixirEmerald;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          for (let i = -1; i <= 1; i++) {
+            drawSilverNeedle(startX, se.y + i * 11, 16 + cp * 5, dir > 0 ? 0 : Math.PI);
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (25%): 3 razor silver-white acupuncture needles piercing straight into target (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          for (let i = -1; i <= 1; i++) {
+            const ny = se.y + i * 13;
+            const startX = se.x - dir * rBase * 1.15;
+            const tipX = se.x + dir * rBase * (0.25 + hp1 * 0.62) - dir * Math.abs(i) * 10;
+            ctx.beginPath();
+            ctx.moveTo(startX, ny);
+            ctx.lineTo(tipX, ny);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i === 0 ? pearlWhite : needleSilver;
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+            drawSilverNeedle(tipX, ny, 16, dir > 0 ? 0 : Math.PI);
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (30%): Acupoint resonance vibration + pearl-emerald flash + cleansing return wave (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.65 ? 1 : (1 - hp2) / 0.35;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Pearl-emerald cleansing flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.5 + fp * 0.4));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            fGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.56)');
+            fGrad.addColorStop(0.82, 'rgba(251, 191, 36, 0.3)');
+            fGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.5 + fp * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Concentric acupoint vibration rings + cleansing return arc toward caster
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, 16 + hp2 * 28, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.0;
+          ctx.stroke();
+          ctx.strokeStyle = acupointGold;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          const endX = se.x - dir * rBase * (0.65 + hp2 * 0.95);
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y);
+          ctx.quadraticCurveTo(se.x - dir * rBase * 0.5, se.y - 24, endX, se.y);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.6;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = pearlWhite;
+          ctx.lineWidth = 3.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Hit 3 (45%): Full-power Silver Needle Detox burst + 3 needle rings + 6 needle-light rays + emerald-gold motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.54 ? 1 : (1 - hp3) / 0.46;
+          const burstR = rBase * (0.54 + hp3 * 1.14);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.22);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          bloomGrad.addColorStop(0.36, 'rgba(16, 185, 129, 0.54)');
+          bloomGrad.addColorStop(0.7, 'rgba(251, 191, 36, 0.32)');
+          bloomGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered acupuncture wave rings underfoot
+          const rings = [
+            { rx: burstR * 1.16, ry: burstR * 0.46, col: elixirEmerald, w: 6.0 },
+            { rx: burstR * 0.86, ry: burstR * 0.36, col: needleSilver, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: acupointGold, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // 6 sacred needle-light starburst rays
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * Math.PI) / 3 + 0.18;
+            const r2 = burstR * 1.05;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * 10, se.y + Math.sin(ang) * 10);
+            ctx.lineTo(se.x + Math.cos(ang) * r2, se.y + Math.sin(ang) * r2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? pearlWhite : acupointGold;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+
+          // Scattering emerald-gold-pearl detox motes
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp3 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 18;
+            ctx.fillStyle = i % 3 === 0 ? pearlWhite : i % 2 === 0 ? acupointGold : elixirEmerald;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'divine_palm_revive_triple_pulse': {
+        // 💚 หัตถ์เทวะฟื้นชีพ (medical_m2): 3-Pulse Neutral Non-Damaging Self-Heal + DEF Buff (25% / 30% / 45%)
+        // Cel-shaded divine-gold, revitalizing-emerald, sacred pearl-white, guard steel-silver, clean outlines
+        const p = progress;
+        const elixirEmerald = se.color || '#10b981';
+        const divineGold = se.secondaryColor || '#f59e0b';
+        const pearlWhite = se.coreColor || '#ffffff';
+        const radiantYellow = '#fde047';
+        const guardSilver = '#cbd5e1';
+        const outlineCol = '#064e3b';
+        const rBase = Math.max(46, span * 0.66);
+        const footY = se.y + Math.max(24, se.height * 0.36);
+        const topY = se.y - Math.max(54, se.height * 0.72);
+
+        const drawDivinePalmSeal = (cx: number, cy: number, rad: number, alpha: number) => {
+          ctx.save();
+          ctx.globalAlpha *= alpha;
+          ctx.translate(cx, cy);
+          // Halo ring behind sacred palm
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 1.15, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.strokeStyle = radiantYellow;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Stylized open sacred healing palm silhouette
+          ctx.beginPath();
+          ctx.arc(0, rad * 0.16, rad * 0.42, 0, Math.PI * 2);
+          ctx.fillStyle = pearlWhite;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          // 5 gentle radiating fingers
+          const fingerAngles = [-1.0, -0.52, 0, 0.52, 1.05];
+          const fingerLens = [0.68, 0.88, 0.96, 0.86, 0.62];
+          for (let i = 0; i < 5; i++) {
+            const a = fingerAngles[i] - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * rad * 0.25, rad * 0.08 + Math.sin(a) * rad * 0.25);
+            ctx.lineTo(Math.cos(a) * rad * fingerLens[i], rad * 0.08 + Math.sin(a) * rad * fingerLens[i]);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = pearlWhite;
+            ctx.lineWidth = 3.4;
+            ctx.stroke();
+          }
+          // Emerald vitality gem in palm center
+          ctx.beginPath();
+          ctx.arc(0, rad * 0.14, rad * 0.18, 0, Math.PI * 2);
+          ctx.fillStyle = elixirEmerald;
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // 0. Charge: Sacred divine-palm emblem forming overhead + rising golden-emerald motes (p: 0.00 -> 0.24)
+        if (p < 0.24) {
+          const cp = p / 0.24;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          drawDivinePalmSeal(se.x, topY, 16 + cp * 8, 0.92);
+
+          for (let i = 0; i < 6; i++) {
+            const mx = se.x + (i - 2.5) * 18 + Math.sin(cp * 7 + i) * 5;
+            const my = footY - cp * rBase * 1.35 - (i % 3) * 10;
+            ctx.fillStyle = i % 3 === 0 ? pearlWhite : i % 2 === 0 ? radiantYellow : elixirEmerald;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(mx, my, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Pulse 1 (25% Self-Support): Gold-white medical circle opens underfoot + warm healing light pillar (p: 0.18 -> 0.48)
+        if (p >= 0.18 && p <= 0.48) {
+          const hp1 = (p - 0.18) / 0.30;
+          const fade1 = hp1 < 0.72 ? 1 : (1 - hp1) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.96;
+
+          const pGrad = ctx.createLinearGradient(se.x, footY, se.x, topY);
+          pGrad.addColorStop(0, 'rgba(16, 185, 129, 0.52)');
+          pGrad.addColorStop(0.5, 'rgba(253, 224, 71, 0.42)');
+          pGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.rect(se.x - rBase * 0.56, topY, rBase * 1.12, footY - topY);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 6, rBase * (0.58 + hp1 * 0.52), rBase * (0.26 + hp1 * 0.22), 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.0;
+          ctx.stroke();
+          ctx.strokeStyle = radiantYellow;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Pulse 2 (30% Self-Support): Translucent gold-white divine palm descending to cradle caster + emerald-gold flash (p: 0.40 -> 0.72)
+        if (p >= 0.40 && p <= 0.72) {
+          const hp2 = (p - 0.40) / 0.32;
+          const fade2 = hp2 < 0.68 ? 1 : (1 - hp2) / 0.32;
+          ctx.save();
+          ctx.globalAlpha = fade2 * 0.98;
+
+          // Emerald-gold revitalization flash
+          if (hp2 < 0.58) {
+            const fp = hp2 / 0.58;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.52 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            fGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.56)');
+            fGrad.addColorStop(0.8, 'rgba(245, 158, 11, 0.34)');
+            fGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.52 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const palmY = topY + (se.y - topY) * Math.min(1, hp2 * 1.4);
+          drawDivinePalmSeal(se.x, palmY, 24 + hp2 * 6, 0.9);
+          ctx.restore();
+        }
+
+        // 3. Pulse 3 (45% Self-Support): Full-power Divine Palm radiance + 3 halo rings + gold-silver DEF guard barrier + motes (p: 0.62 -> 1.00)
+        if (p >= 0.62) {
+          const hp3 = (p - 0.62) / 0.38;
+          const fade3 = hp3 < 0.55 ? 1 : (1 - hp3) / 0.45;
+          const burstR = rBase * (0.56 + hp3 * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade3;
+
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.24);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          bloomGrad.addColorStop(0.36, 'rgba(16, 185, 129, 0.52)');
+          bloomGrad.addColorStop(0.7, 'rgba(245, 158, 11, 0.32)');
+          bloomGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Translucent gold-silver DEF guard dome lingering around caster
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, rBase * 0.88, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.22)';
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.4;
+          ctx.stroke();
+          ctx.strokeStyle = guardSilver;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, rBase * 0.78, 0, Math.PI * 2);
+          ctx.strokeStyle = radiantYellow;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          // 3 layered divine halo rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.48, col: divineGold, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.38, col: elixirEmerald, w: 4.6 },
+            { rx: burstR * 0.6, ry: burstR * 0.26, col: pearlWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering emerald-gold healing motes
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp3 * 0.48;
+            const px = se.x + Math.cos(a) * burstR * (0.62 + (i % 3) * 0.22);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp3 * 18;
+            ctx.fillStyle = i % 3 === 0 ? pearlWhite : i % 2 === 0 ? radiantYellow : elixirEmerald;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
           }
