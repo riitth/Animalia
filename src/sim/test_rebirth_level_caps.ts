@@ -10,49 +10,97 @@ if (typeof (globalThis as Record<string, unknown>).localStorage === 'undefined')
   };
 }
 
-import { saveManager, getHeroMaxLevel } from '../engine/save_manager';
+import {
+  saveManager,
+  getHeroMaxLevel,
+  getHeroRebirthRequiredLevel,
+  getCumulativeLevelUpCost,
+} from '../engine/save_manager';
 import { researchManager } from '../engine/research_manager';
 import { getLevelAndRebirthStatMultiplier } from '../engine/combat';
 
-// 1. Exact +10 cap progression per rebirth tier (0..5 -> 50..100)
-const expectedCaps = [50, 60, 70, 80, 90, 100];
-expectedCaps.forEach((cap, rb) => {
-  assert.equal(getHeroMaxLevel(rb), cap, `Rebirth ${rb} cap must be ${cap}`);
+// 1. Star + Rebirth cap matrix:
+//    - Base ★1, ✦0 = 100
+//    - Stars ★1..★5 add +10 per star (100, 110, 120, 130, 140 at ✦0)
+//    - Rebirth ✦1..✦5 adds +10, +20, +30, +40, +60 (reaching 200 at ★5 + ✦5)
+const expectedStarCapsAtRb0 = [100, 110, 120, 130, 140];
+expectedStarCapsAtRb0.forEach((cap, idx) => {
+  const stars = idx + 1;
+  assert.equal(getHeroMaxLevel(0, stars), cap, `✦0 ★${stars} cap must be ${cap}`);
 });
-assert.equal(getHeroMaxLevel(6), 100, 'Rebirth > 5 must clamp to 100');
-assert.equal(getHeroMaxLevel(-1), 50, 'Rebirth < 0 must clamp to 50');
 
-// 2. levelUpHero enforces per-rebirth cap (e.g. ✦1 caps at Lv.60)
+const expectedRebirthCapsAtStar5 = [140, 150, 160, 170, 180, 200];
+expectedRebirthCapsAtStar5.forEach((cap, rb) => {
+  assert.equal(getHeroMaxLevel(rb, 5), cap, `✦${rb} ★5 cap must be ${cap}`);
+});
+
+assert.equal(getHeroMaxLevel(6, 5), 200, 'Rebirth > 5 must clamp to 200');
+assert.equal(getHeroMaxLevel(5, 9), 200, 'Stars > 5 must clamp to 200');
+assert.equal(getHeroMaxLevel(-1, 0), 100, 'Rebirth < 0 & Stars < 1 must clamp to 100');
+
+// 2. Rebirth required levels: ✦0→✦1 = 100, ✦1→✦2 = 110, ..., ✦4→✦5 = 140
+const expectedReqLevels = [100, 110, 120, 130, 140];
+expectedReqLevels.forEach((reqLv, curRb) => {
+  assert.equal(getHeroRebirthRequiredLevel(curRb), reqLv, `Rebirth ${curRb}->${curRb + 1} reqLv must be ${reqLv}`);
+});
+
+// 3. levelUpHero enforces combined (rebirthCount, stars) cap
 const save = saveManager.getData();
-save.inventory.gold = 99_999_999;
-save.inventory.food = 99_999_999;
+save.inventory.gold = 999_999_999;
+save.inventory.food = 999_999_999;
 const heroId = Object.keys(save.ownedHeroes)[0];
 assert.ok(heroId, 'Expected starter hero');
 
 const hero = save.ownedHeroes[heroId];
-hero.rebirthCount = 1;
-hero.level = 59;
+hero.rebirthCount = 0;
+hero.stars = 1;
+hero.level = 99;
+assert.equal(saveManager.levelUpHero(heroId).success, true, '✦0 ★1 should level up 99 -> 100');
+assert.equal(hero.level, 100);
+assert.equal(saveManager.levelUpHero(heroId).success, false, '✦0 ★1 must cap at Lv.100');
+
+// Starring up to ★2 unlocks +10 levels (Lv.110)
+hero.stars = 2;
+assert.equal(saveManager.levelUpHero(heroId).success, true, '✦0 ★2 should level up 100 -> 101');
+hero.level = 110;
+assert.equal(saveManager.levelUpHero(heroId).success, false, '✦0 ★2 must cap at Lv.110');
+
+// Max cap at ★5 + ✦5 = Lv.200
+hero.rebirthCount = 5;
 hero.stars = 5;
-assert.equal(saveManager.levelUpHero(heroId).success, true, '✦1 should level up 59 -> 60');
-assert.equal(hero.level, 60);
-assert.equal(saveManager.levelUpHero(heroId).success, false, '✦1 must cap at Lv.60');
+hero.level = 199;
+assert.equal(saveManager.levelUpHero(heroId).success, true, '✦5 ★5 should level up 199 -> 200');
+assert.equal(hero.level, 200);
+assert.equal(saveManager.levelUpHero(heroId).success, false, '✦5 ★5 must cap at Lv.200');
 
-// 3. Research rebirth preview requires current rebirth's max level (✦1 -> ✦2 needs Lv.60)
-hero.level = 55;
+// Cumulative refund supports up to Lv.200
+const refund150 = getCumulativeLevelUpCost(150);
+const refund200 = getCumulativeLevelUpCost(200);
+assert.ok(refund200.food > refund150.food && refund200.gold > refund150.gold, 'Cumulative refund must scale up to Lv.200');
+
+// 4. Research rebirth preview requires getHeroRebirthRequiredLevel (✦1 -> ✦2 needs Lv.110 + ★2)
+hero.rebirthCount = 1;
+hero.stars = 5;
+hero.level = 105;
 const previewBlocked = researchManager.getPetResearchOddsPreview('rebirth', heroId);
-assert.equal(previewBlocked.canStart, false, '✦1 at Lv.55 must not start rebirth to ✦2');
-assert.ok(previewBlocked.blockedReason?.includes('Lv.60'), `Expected Lv.60 requirement, got: ${previewBlocked.blockedReason}`);
+assert.equal(previewBlocked.canStart, false, '✦1 at Lv.105 must not start rebirth to ✦2');
+assert.ok(previewBlocked.blockedReason?.includes('Lv.110'), `Expected Lv.110 requirement, got: ${previewBlocked.blockedReason}`);
 
-hero.level = 60;
+hero.level = 110;
 const previewReady = researchManager.getPetResearchOddsPreview('rebirth', heroId);
-assert.equal(previewReady.canStart, true, '✦1 at Lv.60 + ★5 must be ready for rebirth to ✦2');
+assert.equal(previewReady.canStart, true, '✦1 at Lv.110 + ★5 must be ready for rebirth to ✦2');
 
-// 4. Stat multiplier scales smoothly up to each tier's cap
+// 5. Stat multiplier preserves Lv.1..50 and scales strictly monotonically up to Lv.200
+assert.equal(getLevelAndRebirthStatMultiplier(1, 0), 1.00, '✦0 Lv.1 must remain 1.00');
+assert.equal(Number(getLevelAndRebirthStatMultiplier(50, 0).toFixed(2)), 1.98, '✦0 Lv.50 must remain 1.98');
 for (let rb = 0; rb <= 5; rb++) {
-  const cap = getHeroMaxLevel(rb);
-  const m1 = getLevelAndRebirthStatMultiplier(1, rb);
-  const mCap = getLevelAndRebirthStatMultiplier(cap, rb);
-  assert.ok(mCap > m1, `Rebirth ${rb} stat multiplier at Lv.${cap} must exceed Lv.1`);
+  const cap = getHeroMaxLevel(rb, 5);
+  let prev = 0;
+  for (let lv = 1; lv <= cap; lv++) {
+    const cur = getLevelAndRebirthStatMultiplier(lv, rb);
+    assert.ok(cur > prev, `Rebirth ${rb} stat multiplier must increase at Lv.${lv}`);
+    prev = cur;
+  }
 }
 
-console.log('ALL REBIRTH +10 LEVEL CAP TESTS PASSED');
+console.log('ALL STAR + REBIRTH LEVEL CAP (100 -> 200) TESTS PASSED');

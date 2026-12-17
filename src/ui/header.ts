@@ -365,7 +365,7 @@ function getHeroUpgradeAlertInfo(): {
   for (const hero of Object.values(save.ownedHeroes || {})) {
     let canLv = false;
     let canStar = false;
-    if (hero.level < getHeroMaxLevel(hero.rebirthCount || 0)) {
+    if (hero.level < getHeroMaxLevel(hero.rebirthCount || 0, hero.stars || 1)) {
       const cost = getLevelUpCost(hero.level);
       if ((inv.food || 0) >= cost.food && (inv.gold || 0) >= cost.gold) {
         canLv = true;

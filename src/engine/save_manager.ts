@@ -121,7 +121,7 @@ export interface OwnedHeroData {
   expeditionLevel?: number;
   /** เลเวลศักยภาพ Ability จากการวิจัยปรับพันธุกรรม (Lv.0..5) */
   abilityLevel?: number;
-  /** ขั้นการจุติ / เกิดใหม่ (0..3 — วิจัยการกำเนิดใหม่ที่ห้องวิจัยเมื่อ Lv.50) */
+  /** ขั้นการจุติ / เกิดใหม่ (0..5 — วิจัยการกำเนิดใหม่ที่ห้องวิจัยเมื่อถึง Lv.100+) */
   rebirthCount?: number;
   /** ไอเท็มยุทธภัณฑ์ที่สัตว์เลี้ยงถือเข้าสนาม (1 ช่อง • ทำงานอัตโนมัติ 1 ครั้ง/ไฟต์) */
   heldItemId?: BattleItemId | null;
@@ -727,16 +727,34 @@ export const ONBOARDING_WORKSHOP_REWARD = {
 } as const;
 
 export const SAVE_KEY = 'animalia_wild_heroes_save_v1';
-export const MAX_HERO_LEVEL = 50;
+export const MAX_HERO_LEVEL = 100;
+export const HERO_STAR_LEVEL_STEP = 10;
 export const HERO_REBIRTH_LEVEL_STEP = 10;
-export const MAX_HERO_LEVEL_REBIRTH_5 = 100;
+export const MAX_HERO_LEVEL_REBIRTH_5 = 200;
 export const MAX_HERO_STARS = 5;
 export const MAX_HERO_REBIRTH = 5;
 
-/** คืนค่าเลเวลสูงสุดของสัตว์เลี้ยงตามขั้นจุติ (ปกติ Lv.50 • เพิ่มเพดานทีละ +10 ต่อการจุติ: ✦1=60, ✦2=70, ✦3=80, ✦4=90, ✦5=100) */
-export function getHeroMaxLevel(rebirthCount = 0): number {
+/**
+ * คืนค่าเลเวลสูงสุดของสัตว์เลี้ยงตามระดับดาว (★1–★5) และขั้นจุติ (✦0–✦5)
+ * - ฐาน ★1, ✦0 = Lv.100
+ * - เพิ่มเพดาน +10 ต่อ 1 ดาว (★1=100, ★2=110, ★3=120, ★4=130, ★5=140)
+ * - เพิ่มเพดานจากจุติ: ✦1=+10, ✦2=+20, ✦3=+30, ✦4=+40, ✦5=+60 (รวมสูงสุด ★5 + ✦5 = Lv.200)
+ */
+export function getHeroMaxLevel(rebirthCount = 0, stars = 1): number {
   const rb = Math.max(0, Math.min(MAX_HERO_REBIRTH, Math.floor(rebirthCount || 0)));
-  return Math.min(MAX_HERO_LEVEL_REBIRTH_5, MAX_HERO_LEVEL + rb * HERO_REBIRTH_LEVEL_STEP);
+  const st = Math.max(1, Math.min(MAX_HERO_STARS, Math.floor(stars || 1)));
+  const starBonus = (st - 1) * HERO_STAR_LEVEL_STEP;
+  const rebirthBonus = rb >= MAX_HERO_REBIRTH ? 60 : rb * HERO_REBIRTH_LEVEL_STEP;
+  return Math.min(MAX_HERO_LEVEL_REBIRTH_5, MAX_HERO_LEVEL + starBonus + rebirthBonus);
+}
+
+/**
+ * คืนค่าเลเวลขั้นต่ำที่ต้องใช้เพื่อเข้าสู่การจุติขั้นถัดไป (currentRebirth -> currentRebirth + 1)
+ * ✦0→✦1: Lv.100 • ✦1→✦2: Lv.110 • ✦2→✦3: Lv.120 • ✦3→✦4: Lv.130 • ✦4→✦5: Lv.140
+ */
+export function getHeroRebirthRequiredLevel(currentRebirth = 0): number {
+  const rb = Math.max(0, Math.min(MAX_HERO_REBIRTH - 1, Math.floor(currentRebirth || 0)));
+  return MAX_HERO_LEVEL + rb * HERO_REBIRTH_LEVEL_STEP;
 }
 
 export const INSTANT_HATCH_CRYSTALS_PER_10_MIN = 5;
@@ -2367,7 +2385,7 @@ export class SaveManager {
   public levelUpHero(heroId: string): { success: boolean; newLevel?: number; error?: string } {
     const hero = this.data.ownedHeroes[heroId];
     if (!hero) return { success: false, error: 'ไม่พบฮีโร่ตัวนี้ในคลัง' };
-    const maxLv = getHeroMaxLevel(this.getHeroRebirthCount(heroId));
+    const maxLv = getHeroMaxLevel(this.getHeroRebirthCount(heroId), hero.stars || 1);
     if (hero.level >= maxLv) return { success: false, error: `ฮีโร่ถึงเลเวลสูงสุดแล้ว (Lv.${maxLv})` };
 
     const cost = getLevelUpCost(hero.level);
@@ -3292,7 +3310,7 @@ export class SaveManager {
     return Math.max(0, Math.min(MAX_HERO_REBIRTH, rc));
   }
 
-  /** บันทึกการจุติสำเร็จ: เพิ่มขั้นจุติ +1 (สูงสุด 3) และรีเซ็ตเลเวลกลับเป็น Lv.1 โดยคงดาว/สกิล/อุปกรณ์/นิสัยไว้ทั้งหมด */
+  /** บันทึกการจุติสำเร็จ: เพิ่มขั้นจุติ +1 (สูงสุด 5) และรีเซ็ตเลเวลกลับเป็น Lv.1 โดยคงดาว/สกิล/อุปกรณ์/นิสัยไว้ทั้งหมด */
   public applyHeroRebirth(heroId: string): { success: boolean; oldRebirth: number; newRebirth: number } {
     const hero = this.data.ownedHeroes[heroId];
     if (!hero) return { success: false, oldRebirth: 0, newRebirth: 0 };

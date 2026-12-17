@@ -291,7 +291,7 @@ function getFilteredAndSortedHeroes(
     if (filterState.status === 'in_team') {
       if (hData.heroId !== mainId && hData.heroId !== backupId) return false;
     } else if (filterState.status === 'can_level') {
-      if (hData.level >= getHeroMaxLevel(hData.rebirthCount || 0)) return false;
+      if (hData.level >= getHeroMaxLevel(hData.rebirthCount || 0, hData.stars || 1)) return false;
       const cost = getLevelUpCost(hData.level);
       if (save.inventory.food < cost.food || save.inventory.gold < cost.gold) return false;
     } else if (filterState.status === 'can_star') {
@@ -758,7 +758,7 @@ function renderPetDetailActiveTabHtml(
                 <div class="poh-name-group">
                   <h2 class="poh-name">${heroMeta.name}</h2>
                   ${(heroData.rebirthCount || 0) > 0 ? `<span class="pet-rebirth-badge" title="จุติขั้น ${heroData.rebirthCount} — สเตตัสฐานสูงขึ้นถาวร">🔥 ✦${heroData.rebirthCount}</span>` : ''}
-                  <span class="poh-level">Lv.<strong>${heroData.level}</strong>/${getHeroMaxLevel(heroData.rebirthCount || 0)}</span>
+                  <span class="poh-level">Lv.<strong>${heroData.level}</strong>/${getHeroMaxLevel(heroData.rebirthCount || 0, heroData.stars || 1)}</span>
                   <span class="roster-stars-badge">${'★'.repeat(heroData.stars)}${'☆'.repeat(MAX_HERO_STARS - heroData.stars)}</span>
                 </div>
                 <div class="pet-preview-bp-badge is-overview-bp" title="พลังรบรวม (Battle Power)">
@@ -912,7 +912,7 @@ function renderPetDetailActiveTabHtml(
     }
 
     case 'growth': {
-      const maxHeroLv = getHeroMaxLevel(heroData.rebirthCount || 0);
+      const maxHeroLv = getHeroMaxLevel(heroData.rebirthCount || 0, heroData.stars || 1);
       const isMaxLevel = heroData.level >= maxHeroLv;
       const levelCost = !isMaxLevel ? getLevelUpCost(heroData.level) : null;
       const canLevelUp = levelCost
@@ -932,6 +932,7 @@ function renderPetDetailActiveTabHtml(
 
       const nextStarStats = !isMaxStars ? computeHeroStats(heroId, heroData.level, nextStar, true, accStats, heroData.rebirthCount || 0) : null;
       const nextStarBp = nextStarStats ? computeHeroBattlePower(nextStarStats) : null;
+      const nextStarMaxLv = !isMaxStars ? getHeroMaxLevel(heroData.rebirthCount || 0, nextStar) : maxHeroLv;
       const nextStarBonusPct = nextStar === 2 ? 8 : nextStar === 3 ? 10 : nextStar === 4 ? 14 : 18;
       const nextStarTotalPct = nextStar === 2 ? 8 : nextStar === 3 ? 18 : nextStar === 4 ? 32 : 50;
       const nextStarSpDiff = nextStarStats ? Math.round(nextStarStats.maxSp - stats.maxSp) : 0;
@@ -1009,6 +1010,7 @@ function renderPetDetailActiveTabHtml(
             <div class="growth-card-header is-compact">
               <span class="growth-title">⭐ ปลุกพลังดาว</span>
               <div class="glc-head-right">
+                ${!isMaxStars ? `<span class="glc-bp-pill" title="ปลุกพลังดาวเพิ่มเพดานเลเวล +10 (จาก Lv.${maxHeroLv} เป็น Lv.${nextStarMaxLv})">🔓 เพดาน Lv.${nextStarMaxLv}</span>` : ''}
                 ${!isMaxStars ? `<span class="glc-bp-pill is-gold" title="พลังรบเพิ่มจาก ${currentBp.toLocaleString()} เป็น ${nextStarBp!.toLocaleString()}">⚡ BP +${(nextStarBp! - currentBp).toLocaleString()}</span>` : ''}
                 <span class="growth-badge">${'★'.repeat(heroData.stars)}${'☆'.repeat(MAX_HERO_STARS - heroData.stars)}</span>
               </div>
@@ -1933,7 +1935,7 @@ function renderHeroesGridHtml(
         const isBackup = hData.heroId === backupId;
         const isSelected = petViewState.selectedHeroId === hData.heroId;
 
-        const levelCost = hData.level < getHeroMaxLevel(hData.rebirthCount || 0) ? getLevelUpCost(hData.level) : null;
+        const levelCost = hData.level < getHeroMaxLevel(hData.rebirthCount || 0, hData.stars || 1) ? getLevelUpCost(hData.level) : null;
         const canLevelUp = levelCost
           ? save.inventory.food >= levelCost.food && save.inventory.gold >= levelCost.gold
           : false;
@@ -2765,7 +2767,7 @@ function bindPetDetailEvents(
       const heroData = save.ownedHeroes[heroId];
       if (!heroMeta || !heroData) return;
 
-      if (heroData.level >= getHeroMaxLevel(heroData.rebirthCount || 0)) {
+      if (heroData.level >= getHeroMaxLevel(heroData.rebirthCount || 0, heroData.stars || 1)) {
         showToast('✨ สัตว์เลี้ยงตัวนี้เลเวลสูงสุดแล้ว', 'info');
         return;
       }

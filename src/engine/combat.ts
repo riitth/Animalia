@@ -439,7 +439,7 @@ export function getSkillSpCost(tier?: string, skillId?: string): number {
   return costs[tier] ?? 20;
 }
 
-/** เส้นโค้งตัวคูณสเตตัสจากการจุติ 5 ขั้น (✦1–✦5 และปลดเพดานถึง Lv.100 ที่ขั้น ✦5) */
+/** เส้นโค้งตัวคูณสเตตัสตามเลเวล (Lv.1–200) และการจุติ 5 ขั้น (✦0–✦5) */
 export const REBIRTH_STAT_CURVE: Readonly<Record<number, { lv1Mult: number; lv50Mult: number; lv100Mult?: number }>> = {
   0: { lv1Mult: 1.00, lv50Mult: 1.98 },
   1: { lv1Mult: 1.35, lv50Mult: 2.28 },
@@ -453,7 +453,11 @@ export function getLevelAndRebirthStatMultiplier(level: number, rebirthCount = 0
   const clampedRebirth = Math.max(0, Math.min(5, Math.floor(rebirthCount || 0)));
   const clampedLv = Math.max(1, level);
   if (clampedRebirth === 0) {
-    return 1 + (clampedLv - 1) * 0.02;
+    if (clampedLv <= 50) {
+      return 1 + (clampedLv - 1) * 0.02;
+    }
+    // ตั้งแต่ Lv.51–140 (★1–★5) ขยายตัวคูณต่อเนื่องอย่างนุ่มนวล (+0.012/เลเวล: Lv.100 = 2.58, Lv.140 = 3.06)
+    return 1.98 + (clampedLv - 50) * 0.012;
   }
   const curve = REBIRTH_STAT_CURVE[clampedRebirth] || REBIRTH_STAT_CURVE[0];
   if (clampedLv <= 50) {
@@ -461,8 +465,12 @@ export function getLevelAndRebirthStatMultiplier(level: number, rebirthCount = 0
     return curve.lv1Mult + (clampedLv - 1) * perLv;
   }
   const lv100 = curve.lv100Mult ?? (curve.lv50Mult + 0.69);
-  const perLvHigh = (lv100 - curve.lv50Mult) / 50;
-  return curve.lv50Mult + (clampedLv - 50) * perLvHigh;
+  if (clampedLv <= 100) {
+    const perLvHigh = (lv100 - curve.lv50Mult) / 50;
+    return curve.lv50Mult + (clampedLv - 50) * perLvHigh;
+  }
+  // ตั้งแต่ Lv.101–200 ขยายตัวคูณต่อเนื่องอย่างนุ่มนวล (+0.011/เลเวล: ✦5 Lv.200 = 5.26)
+  return lv100 + (clampedLv - 100) * 0.011;
 }
 
 export function computeHeroStats(

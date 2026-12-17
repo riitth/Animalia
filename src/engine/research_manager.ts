@@ -15,8 +15,10 @@ import skillsData from '../data/skills.json' with { type: 'json' };
 import {
   saveManager,
   MAX_HERO_LEVEL,
+  HERO_REBIRTH_LEVEL_STEP,
   MAX_HERO_REBIRTH,
   getHeroMaxLevel,
+  getHeroRebirthRequiredLevel,
   type ActiveResearchSlot,
   type PendingNatureResearchResult,
   type ResearchProgressData,
@@ -45,7 +47,7 @@ export type PetResearchTrackMode =
   | 'ability_potential'
   | 'rebirth';
 
-/** ค่าใช้จ่าย เงื่อนไขดาว และระยะเวลาวิจัยการกำเนิดใหม่ (จุติ) 5 ขั้น 0->1..4->5 (ขั้น 5 ปลดเพดาน Lv.100) */
+/** ค่าใช้จ่าย เงื่อนไขดาว และระยะเวลาวิจัยการกำเนิดใหม่ (จุติ) 5 ขั้น 0->1..4->5 (ปลดเพดานสูงสุด Lv.200 เมื่อครบ ★5 + ✦5) */
 export const REBIRTH_TIER_CONFIG: Readonly<Record<number, {
   targetRebirth: number;
   requiredStars: number;
@@ -789,13 +791,13 @@ export class ResearchManager {
       const tierCfg = REBIRTH_TIER_CONFIG[currentRebirth];
       const isMaxed = currentRebirth >= cfg.maxLevel || !tierCfg;
       const alreadyInRebirth = this.isHeroInActiveRebirthResearch(targetHeroId);
-      const reqLevel = getHeroMaxLevel(currentRebirth);
+      const reqLevel = getHeroRebirthRequiredLevel(currentRebirth);
       const meetsLevel = heroLv >= reqLevel;
       const reqStars = tierCfg?.requiredStars ?? 5;
       const meetsStars = heroStars >= reqStars;
       const canStart = !isMaxed && !alreadyInRebirth && meetsLevel && meetsStars;
       const blockedReason = isMaxed
-        ? `จุติครบขั้นสูงสุด ✦${cfg.maxLevel} (ปลดเพดาน Lv.100 แล้ว)`
+        ? `จุติครบขั้นสูงสุด ✦${cfg.maxLevel} (ปลดเพดานสูงสุด Lv.200 เมื่อครบ ★5)`
         : alreadyInRebirth
           ? 'กำลังวิจัยการกำเนิดใหม่อยู่แล้ว (ไม่สามารถวิจัยตัวเดิมซ้ำพร้อมกันได้)'
           : !meetsLevel && !meetsStars
@@ -1142,10 +1144,12 @@ export class ResearchManager {
         if (mode === 'rebirth') {
           const rb = saveManager.applyHeroRebirth(slot.targetHeroId);
           outcome = { mode, outcome: 'success', oldLevel: rb.oldRebirth, newLevel: rb.newRebirth };
-          const nextMaxLv = getHeroMaxLevel(rb.newRebirth);
+          const heroStars = saveManager.getData().ownedHeroes[slot.targetHeroId]?.stars || 1;
+          const nextMaxLv = getHeroMaxLevel(rb.newRebirth, heroStars);
+          const capGain = rb.newRebirth >= MAX_HERO_REBIRTH ? 20 : HERO_REBIRTH_LEVEL_STEP;
           const capNote = rb.newRebirth >= MAX_HERO_REBIRTH
-            ? ` และปลดเพดานเลเวลสูงสุดเป็น Lv.${nextMaxLv} แล้ว!`
-            : ` และขยายเพดานเลเวลเป็น Lv.${nextMaxLv} (+10 เลเวล) ด้วยค่าสเตตัสเริ่มต้นสูงขึ้นมหาศาล!`;
+            ? ` และขยายเพดานเลเวลเป็น Lv.${nextMaxLv} (+${capGain} เลเวล • สูงสุด Lv.200 เมื่อ ★5) แล้ว!`
+            : ` และขยายเพดานเลเวลเป็น Lv.${nextMaxLv} (+${capGain} เลเวล) ด้วยค่าสเตตัสเริ่มต้นสูงขึ้นมหาศาล!`;
           message = `🔥 วิจัยการกำเนิดใหม่ [${targetName}] สำเร็จ! จุติเป็นขั้น ✦${rb.newRebirth} และกลับมาเริ่มต้นที่ Lv.1${capNote}`;
         } else if (mode === 'nature_reroll') {
           const oldNatureId = saveManager.getHeroNature(slot.targetHeroId);
