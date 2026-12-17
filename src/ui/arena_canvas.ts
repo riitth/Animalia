@@ -48654,80 +48654,713 @@ export class ArenaCanvasController {
     if (!center) return;
 
     if (statusType === 'stun') {
-      // ดาวสีทองหมุนวนเหนือศีรษะ (Dizzy Stars)
-      for (let i = 0; i < 6; i++) {
+      // 2D Cel-Shaded Overhead Golden Dizzy Star Burst + Cream-Gold Halo Ring + Amber-White Sparks
+      const headY = center.y - center.height * 0.44;
+      const halo = this.allocParticle();
+      if (halo) {
+        halo.type = 'ground_halo';
+        halo.x = center.x;
+        halo.y = headY;
+        halo.vx = 0;
+        halo.vy = 0;
+        halo.radius = Math.max(10, center.width * 0.18);
+        halo.radiusEnd = Math.max(42, center.width * 0.66);
+        halo.color = '#fef08a';
+        halo.lineWidth = 2.4;
+        halo.alpha = 0.92;
+        halo.alphaDecay = 0.03;
+        halo.life = 0;
+        halo.maxLife = 30;
+        halo.blendMode = 'lighter';
+      }
+
+      for (let i = 0; i < 8; i++) {
         const p = this.allocParticle();
         if (!p) break;
-
-        const startAngle = (Math.PI * 2 * i) / 6;
+        const startAngle = (Math.PI * 2 * i) / 8;
         p.type = 'star';
-        p.x = center.x + Math.cos(startAngle) * (center.width * 0.35);
-        p.y = center.y - center.height * 0.45;
-        p.vx = -Math.sin(startAngle) * 1.8;
-        p.vy = Math.cos(startAngle) * 0.6;
-        p.radius = 4;
-        p.color = '#ffeb3b';
+        p.x = center.x + Math.cos(startAngle) * (center.width * 0.36);
+        p.y = headY + Math.sin(startAngle) * 8;
+        p.vx = -Math.sin(startAngle) * 1.9;
+        p.vy = Math.cos(startAngle) * 0.55 - 0.15;
+        p.radius = i % 2 === 0 ? 5.2 : 3.8;
+        p.color = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fde047' : '#f59e0b';
         p.alpha = 1;
-        p.alphaDecay = 0.02;
+        p.alphaDecay = 0.022;
         p.life = 0;
-        p.maxLife = 45;
+        p.maxLife = 42;
+        p.blendMode = 'lighter';
+      }
+
+      for (let i = 0; i < 8; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        const ang = (Math.PI * 2 * i) / 8 + 0.2;
+        p.type = 'spark';
+        p.x = center.x + Math.cos(ang) * (center.width * 0.22);
+        p.y = headY + Math.sin(ang) * 6;
+        p.vx = Math.cos(ang) * (1.5 + Math.random() * 1.2);
+        p.vy = Math.sin(ang) * 0.8 - 0.5;
+        p.radius = 2.8 + Math.random() * 2;
+        p.color = i % 2 === 0 ? '#fffbeb' : '#fbbf24';
+        p.alpha = 0.95;
+        p.alphaDecay = 0.035;
+        p.life = 0;
+        p.maxLife = 26;
         p.blendMode = 'lighter';
       }
     } else if (statusType === 'freeze') {
-      // เกล็ดน้ำแข็งพุ่งจากพื้นขึ้นมาเกาะกุม
-      for (let i = 0; i < 22; i++) {
+      // 2D Cel-Shaded Freeze Crystallization: ground frost crust ring + sharp ice shards + downward cryo-mist + 4-point glints
+      const footY = center.y + center.height * 0.4;
+      const frostRing = this.allocParticle();
+      if (frostRing) {
+        frostRing.type = 'ground_halo';
+        frostRing.x = center.x;
+        frostRing.y = footY;
+        frostRing.vx = 0;
+        frostRing.vy = 0;
+        frostRing.radius = Math.max(12, center.width * 0.22);
+        frostRing.radiusEnd = Math.max(46, center.width * 0.78);
+        frostRing.color = '#67e8f9';
+        frostRing.lineWidth = 2.6;
+        frostRing.alpha = 0.92;
+        frostRing.alphaDecay = 0.028;
+        frostRing.life = 0;
+        frostRing.maxLife = 34;
+        frostRing.blendMode = 'lighter';
+      }
+
+      for (let i = 0; i < 12; i++) {
         const p = this.allocParticle();
         if (!p) break;
+        const ang = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.25;
+        p.type = 'spark';
+        p.x = center.x + Math.cos(ang) * (center.width * 0.34);
+        p.y = center.y + Math.sin(ang) * (center.height * 0.36);
+        p.vx = Math.cos(ang) * (1.2 + Math.random() * 1.4);
+        p.vy = Math.sin(ang) * (0.9 + Math.random() * 1.1) - 0.5;
+        p.radius = 4 + Math.random() * 3.5;
+        p.color = i % 3 === 0 ? '#f8fafc' : i % 3 === 1 ? '#67e8f9' : '#38bdf8';
+        p.alpha = 0.96;
+        p.alphaDecay = 0.028;
+        p.life = 0;
+        p.maxLife = 32;
+        p.blendMode = 'lighter';
+      }
 
+      for (let i = 0; i < 10; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.78);
+        p.y = center.y + (Math.random() - 0.35) * (center.height * 0.55);
+        p.vx = (Math.random() - 0.5) * 0.45;
+        p.vy = 0.45 + Math.random() * 0.75;
+        p.radius = 5 + Math.random() * 5;
+        p.color = i % 2 === 0 ? '#bae6fd' : '#e0f2fe';
+        p.alpha = 0.48;
+        p.alphaDecay = 0.015;
+        p.life = 0;
+        p.maxLife = 40;
+        p.blendMode = 'source-over';
+      }
+
+      for (let i = 0; i < 8; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
         p.type = 'star';
-        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.7);
-        p.y = center.y + center.height * 0.4 - Math.random() * 15;
-        p.vx = (Math.random() - 0.5) * 0.5;
-        p.vy = -0.8 - Math.random() * 1.4;
-        p.radius = 3 + Math.random() * 3;
-        p.color = '#80deea';
-        p.alpha = 0.9;
-        p.alphaDecay = 0.025;
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.72);
+        p.y = center.y + (Math.random() - 0.5) * (center.height * 0.75);
+        p.vx = (Math.random() - 0.5) * 0.3;
+        p.vy = -0.35 - Math.random() * 0.45;
+        p.radius = 3.2 + Math.random() * 2.8;
+        p.color = i % 2 === 0 ? '#f8fafc' : '#67e8f9';
+        p.alpha = 1;
+        p.alphaDecay = 0.024;
+        p.life = 0;
+        p.maxLife = 40;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'burn') {
+      // 2D Cel-Shaded Burn Ignition Burst: ember ground ring + incandescent flame-yellow/orange/crimson sparks + charcoal smoke
+      const footY = center.y + center.height * 0.4;
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = footY;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(12, center.width * 0.22);
+        ring.radiusEnd = Math.max(46, center.width * 0.76);
+        ring.color = '#f97316';
+        ring.lineWidth = 2.6;
+        ring.alpha = 0.94;
+        ring.alphaDecay = 0.03;
+        ring.life = 0;
+        ring.maxLife = 30;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 16; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'spark';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.68);
+        p.y = center.y + (Math.random() - 0.3) * (center.height * 0.55);
+        p.vx = (Math.random() - 0.5) * 0.9;
+        p.vy = -1.6 - Math.random() * 2.1;
+        p.radius = 2.8 + Math.random() * 2.6;
+        p.color = i % 4 === 0 ? '#ffffff' : i % 4 === 1 ? '#fef08a' : i % 4 === 2 ? '#f97316' : '#dc2626';
+        p.alpha = 0.98;
+        p.alphaDecay = 0.032;
+        p.life = 0;
+        p.maxLife = 32;
+        p.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 6; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.58);
+        p.y = center.y - center.height * 0.15 + (Math.random() - 0.5) * 14;
+        p.vx = (Math.random() - 0.5) * 0.45;
+        p.vy = -0.8 - Math.random() * 0.7;
+        p.radius = 4.5 + Math.random() * 3.5;
+        p.color = '#334155';
+        p.alpha = 0.46;
+        p.alphaDecay = 0.016;
+        p.life = 0;
+        p.maxLife = 36;
+        p.blendMode = 'source-over';
+      }
+    } else if (statusType === 'poison') {
+      // 2D Cel-Shaded Poison Venom Burst: simmering acid puddle ring + rising neon-green/violet bubbles + splatters
+      const footY = center.y + center.height * 0.42;
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = footY;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(12, center.width * 0.22);
+        ring.radiusEnd = Math.max(46, center.width * 0.76);
+        ring.color = '#84cc16';
+        ring.lineWidth = 2.6;
+        ring.alpha = 0.92;
+        ring.alphaDecay = 0.026;
+        ring.life = 0;
+        ring.maxLife = 36;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 16; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.72);
+        p.y = center.y + center.height * 0.28 - Math.random() * 24;
+        p.vx = (Math.random() - 0.5) * 0.65;
+        p.vy = -1.0 - Math.random() * 1.4;
+        p.radius = 3 + Math.random() * 3.8;
+        p.color = i % 3 === 0 ? '#a3e635' : i % 3 === 1 ? '#a855f7' : '#4ade80';
+        p.alpha = 0.88;
+        p.alphaDecay = 0.024;
         p.life = 0;
         p.maxLife = 38;
         p.blendMode = 'lighter';
       }
-    } else if (statusType === 'burn') {
-      // เปลวไฟปะทุขึ้นจากตัว
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 6; i++) {
         const p = this.allocParticle();
         if (!p) break;
-
-        p.type = 'circle';
-        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.6);
+        p.type = 'star';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.62);
         p.y = center.y + (Math.random() - 0.5) * (center.height * 0.5);
         p.vx = (Math.random() - 0.5) * 0.8;
-        p.vy = -1.8 - Math.random() * 2.2;
-        p.radius = 3 + Math.random() * 3;
-        p.color = Math.random() > 0.4 ? '#ff5722' : '#ffab00';
+        p.vy = -0.6 - Math.random() * 0.7;
+        p.radius = 2.4 + Math.random() * 1.8;
+        p.color = i % 2 === 0 ? '#bef264' : '#ffffff';
+        p.alpha = 0.94;
+        p.alphaDecay = 0.028;
+        p.life = 0;
+        p.maxLife = 32;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'sleep') {
+      // 2D Cel-Shaded Dreamy Sleep Burst: iridescent lavender-cyan bubbles + butter-yellow night stars + drowsy motes
+      const headY = center.y - center.height * 0.32;
+      for (let i = 0; i < 10; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.66);
+        p.y = headY + (Math.random() - 0.5) * (center.height * 0.45);
+        p.vx = (Math.random() - 0.5) * 0.55;
+        p.vy = -0.65 - Math.random() * 0.9;
+        p.radius = 4 + Math.random() * 4.5;
+        p.color = i % 3 === 0 ? '#bae6fd' : i % 3 === 1 ? '#ddd6fe' : '#c4b5fd';
+        p.alpha = 0.72;
+        p.alphaDecay = 0.018;
+        p.life = 0;
+        p.maxLife = 42;
+        p.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 8; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'star';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.75);
+        p.y = headY - Math.random() * 18;
+        p.vx = (Math.random() - 0.5) * 0.4;
+        p.vy = -0.45 - Math.random() * 0.6;
+        p.radius = 3 + Math.random() * 2.5;
+        p.color = i % 2 === 0 ? '#fef08a' : '#ffffff';
+        p.alpha = 0.98;
+        p.alphaDecay = 0.022;
+        p.life = 0;
+        p.maxLife = 44;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'stone_curse' || statusType === 'petrify') {
+      // 2D Cel-Shaded Stone Curse / Petrify Burst: granite foot ring + falling rock pebbles + dusty limestone + violet-amber rune sparks
+      const footY = center.y + center.height * 0.4;
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = footY;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(12, center.width * 0.22);
+        ring.radiusEnd = Math.max(46, center.width * 0.74);
+        ring.color = '#94a3b8';
+        ring.lineWidth = 2.8;
+        ring.alpha = 0.85;
+        ring.alphaDecay = 0.025;
+        ring.life = 0;
+        ring.maxLife = 34;
+        ring.blendMode = 'source-over';
+      }
+      for (let i = 0; i < 14; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.74);
+        p.y = center.y + (Math.random() - 0.4) * (center.height * 0.65);
+        p.vx = (Math.random() - 0.5) * 1.1;
+        p.vy = 0.55 + Math.random() * 1.4;
+        p.radius = 2.5 + Math.random() * 3.2;
+        p.color = i % 3 === 0 ? '#cbd5e1' : i % 3 === 1 ? '#64748b' : '#475569';
+        p.alpha = 0.88;
+        p.alphaDecay = 0.024;
+        p.life = 0;
+        p.maxLife = 36;
+        p.blendMode = 'source-over';
+      }
+      for (let i = 0; i < 8; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'star';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.68);
+        p.y = center.y + (Math.random() - 0.5) * (center.height * 0.7);
+        p.vx = (Math.random() - 0.5) * 0.4;
+        p.vy = -0.45 - Math.random() * 0.55;
+        p.radius = 2.8 + Math.random() * 2;
+        p.color = i % 2 === 0 ? '#a855f7' : '#d97706';
+        p.alpha = 0.92;
+        p.alphaDecay = 0.024;
+        p.life = 0;
+        p.maxLife = 38;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'paralysis') {
+      // 2D Cel-Shaded Paralysis Static Jolt Burst: electric-gold snap ring + neon-yellow/white/cyan diamond static sparks
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = center.y + center.height * 0.36;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(12, center.width * 0.2);
+        ring.radiusEnd = Math.max(46, center.width * 0.72);
+        ring.color = '#fde047';
+        ring.lineWidth = 2.4;
+        ring.alpha = 0.9;
+        ring.alphaDecay = 0.032;
+        ring.life = 0;
+        ring.maxLife = 28;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 16; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        const ang = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
+        p.type = 'spark';
+        p.x = center.x + Math.cos(ang) * (center.width * 0.34);
+        p.y = center.y + Math.sin(ang) * (center.height * 0.38);
+        p.vx = Math.cos(ang) * (1.8 + Math.random() * 1.6);
+        p.vy = Math.sin(ang) * (1.4 + Math.random() * 1.2);
+        p.radius = 3.2 + Math.random() * 2.8;
+        p.color = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fde047' : '#38bdf8';
+        p.alpha = 1;
+        p.alphaDecay = 0.036;
+        p.life = 0;
+        p.maxLife = 26;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'confusion' || statusType === 'confuse') {
+      // 2D Cel-Shaded Confusion Hypnotic Vortex Burst: overhead magenta-cyan spiral ring + sparkling motes
+      const headY = center.y - center.height * 0.42;
+      const halo = this.allocParticle();
+      if (halo) {
+        halo.type = 'ground_halo';
+        halo.x = center.x;
+        halo.y = headY;
+        halo.vx = 0;
+        halo.vy = 0;
+        halo.radius = Math.max(10, center.width * 0.16);
+        halo.radiusEnd = Math.max(44, center.width * 0.68);
+        halo.color = '#e879f9';
+        halo.lineWidth = 2.4;
+        halo.alpha = 0.9;
+        halo.alphaDecay = 0.028;
+        halo.life = 0;
+        halo.maxLife = 32;
+        halo.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 12; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        const ang = (Math.PI * 2 * i) / 12;
+        p.type = 'star';
+        p.x = center.x + Math.cos(ang) * (center.width * 0.34);
+        p.y = headY + Math.sin(ang) * 9;
+        p.vx = Math.sin(ang) * 1.5;
+        p.vy = -Math.cos(ang) * 0.55 - 0.25;
+        p.radius = 2.8 + Math.random() * 2.4;
+        p.color = i % 3 === 0 ? '#f0abfc' : i % 3 === 1 ? '#7dd3fc' : '#ffffff';
+        p.alpha = 0.98;
+        p.alphaDecay = 0.024;
+        p.life = 0;
+        p.maxLife = 38;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'silence') {
+      // 2D Cel-Shaded Silence Sealing Burst: spectral-silver & crimson-violet overhead seal ring + rune motes
+      const headY = center.y - center.height * 0.38;
+      const halo = this.allocParticle();
+      if (halo) {
+        halo.type = 'ground_halo';
+        halo.x = center.x;
+        halo.y = headY;
+        halo.vx = 0;
+        halo.vy = 0;
+        halo.radius = Math.max(10, center.width * 0.16);
+        halo.radiusEnd = Math.max(40, center.width * 0.6);
+        halo.color = '#e2e8f0';
+        halo.lineWidth = 2.2;
+        halo.alpha = 0.88;
+        halo.alphaDecay = 0.03;
+        halo.life = 0;
+        halo.maxLife = 30;
+        halo.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 12; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        const ang = (Math.PI * 2 * i) / 12;
+        p.type = 'star';
+        p.x = center.x + Math.cos(ang) * (center.width * 0.3);
+        p.y = headY + Math.sin(ang) * 10;
+        p.vx = Math.cos(ang) * 0.9;
+        p.vy = -0.35 - Math.random() * 0.55;
+        p.radius = 2.5 + Math.random() * 2;
+        p.color = i % 3 === 0 ? '#e2e8f0' : i % 3 === 1 ? '#be185d' : '#c084fc';
+        p.alpha = 0.95;
+        p.alphaDecay = 0.025;
+        p.life = 0;
+        p.maxLife = 36;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'root') {
+      // 2D Cel-Shaded Root Ground-Pinning Seal Burst: amber-gold ground rune ring + dust puffs + white-amber locking sparks
+      const footY = center.y + center.height * 0.42;
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = footY;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(12, center.width * 0.24);
+        ring.radiusEnd = Math.max(48, center.width * 0.78);
+        ring.color = '#fbbf24';
+        ring.lineWidth = 2.8;
+        ring.alpha = 0.94;
+        ring.alphaDecay = 0.028;
+        ring.life = 0;
+        ring.maxLife = 32;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 10; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.76);
+        p.y = footY + (Math.random() - 0.5) * 6;
+        p.vx = (Math.random() - 0.5) * 1.3;
+        p.vy = -0.35 - Math.random() * 0.75;
+        p.radius = 3 + Math.random() * 3.5;
+        p.color = i % 2 === 0 ? '#94a3b8' : '#cbd5e1';
+        p.alpha = 0.68;
+        p.alphaDecay = 0.022;
+        p.life = 0;
+        p.maxLife = 32;
+        p.blendMode = 'source-over';
+      }
+      for (let i = 0; i < 10; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        const ang = (Math.PI * 2 * i) / 10;
+        p.type = 'spark';
+        p.x = center.x + Math.cos(ang) * (center.width * 0.34);
+        p.y = footY - 4 + Math.sin(ang) * 5;
+        p.vx = Math.cos(ang) * 1.1;
+        p.vy = -0.6 - Math.random() * 0.8;
+        p.radius = 2.8 + Math.random() * 2;
+        p.color = i % 2 === 0 ? '#ffffff' : '#fbbf24';
+        p.alpha = 0.96;
+        p.alphaDecay = 0.03;
+        p.life = 0;
+        p.maxLife = 30;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'blind') {
+      // 2D Cel-Shaded Blind Obscuring Ink Burst: eclipse-black & shadow-violet mist puffs + silver-crimson soot motes
+      const headY = center.y - center.height * 0.28;
+      for (let i = 0; i < 12; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.7);
+        p.y = headY + (Math.random() - 0.5) * (center.height * 0.36);
+        p.vx = (Math.random() - 0.5) * 0.9;
+        p.vy = -0.35 - Math.random() * 0.65;
+        p.radius = 5 + Math.random() * 5;
+        p.color = i % 3 === 0 ? '#0f172a' : i % 3 === 1 ? '#4c1d95' : '#334155';
+        p.alpha = 0.72;
+        p.alphaDecay = 0.02;
+        p.life = 0;
+        p.maxLife = 38;
+        p.blendMode = 'source-over';
+      }
+      for (let i = 0; i < 8; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'spark';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.6);
+        p.y = headY + (Math.random() - 0.5) * 14;
+        p.vx = (Math.random() - 0.5) * 1.2;
+        p.vy = -0.5 - Math.random() * 0.7;
+        p.radius = 2.4 + Math.random() * 1.8;
+        p.color = i % 2 === 0 ? '#cbd5e1' : '#be123c';
         p.alpha = 0.9;
-        p.alphaDecay = 0.035;
+        p.alphaDecay = 0.028;
+        p.life = 0;
+        p.maxLife = 32;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'slow') {
+      // 2D Cel-Shaded Slow Heavy Drag Burst: ground steel-cyan ring + sinking muted-blue droplets
+      const footY = center.y + center.height * 0.42;
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = footY;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(14, center.width * 0.25);
+        ring.radiusEnd = Math.max(46, center.width * 0.74);
+        ring.color = '#7dd3fc';
+        ring.lineWidth = 2.4;
+        ring.alpha = 0.88;
+        ring.alphaDecay = 0.022;
+        ring.life = 0;
+        ring.maxLife = 40;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 14; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.72);
+        p.y = center.y + (Math.random() - 0.5) * (center.height * 0.55);
+        p.vx = (Math.random() - 0.5) * 0.3;
+        p.vy = 0.85 + Math.random() * 1.1;
+        p.radius = 2.6 + Math.random() * 2.6;
+        p.color = i % 3 === 0 ? '#7dd3fc' : i % 3 === 1 ? '#64748b' : '#d6c7a1';
+        p.alpha = 0.85;
+        p.alphaDecay = 0.022;
+        p.life = 0;
+        p.maxLife = 40;
+        p.blendMode = 'source-over';
+      }
+    } else if (statusType === 'vulnerable') {
+      // 2D Cel-Shaded Vulnerable Armor-Break Burst: crimson fracture ring + flaking slate shards + white-amber sparks
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = center.y;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(10, center.width * 0.2);
+        ring.radiusEnd = Math.max(44, center.width * 0.72);
+        ring.color = '#ef4444';
+        ring.lineWidth = 2.6;
+        ring.alpha = 0.94;
+        ring.alphaDecay = 0.032;
+        ring.life = 0;
+        ring.maxLife = 28;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 10; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        const ang = (Math.PI * 2 * i) / 10;
+        p.type = 'circle';
+        p.x = center.x + Math.cos(ang) * (center.width * 0.22);
+        p.y = center.y - center.height * 0.12 + Math.sin(ang) * (center.height * 0.2);
+        p.vx = Math.cos(ang) * (1.2 + Math.random() * 1.1);
+        p.vy = 0.5 + Math.random() * 1.3;
+        p.radius = 2.4 + Math.random() * 2.4;
+        p.color = i % 2 === 0 ? '#94a3b8' : '#64748b';
+        p.alpha = 0.9;
+        p.alphaDecay = 0.026;
+        p.life = 0;
+        p.maxLife = 34;
+        p.blendMode = 'source-over';
+      }
+      for (let i = 0; i < 10; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        const ang = (Math.PI * 2 * i) / 10 + 0.3;
+        p.type = 'spark';
+        p.x = center.x + Math.cos(ang) * (center.width * 0.28);
+        p.y = center.y + Math.sin(ang) * (center.height * 0.3);
+        p.vx = Math.cos(ang) * (1.5 + Math.random() * 1.2);
+        p.vy = Math.sin(ang) * 1.2 - 0.3;
+        p.radius = 3 + Math.random() * 2.2;
+        p.color = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#ef4444' : '#fb923c';
+        p.alpha = 1;
+        p.alphaDecay = 0.034;
         p.life = 0;
         p.maxLife = 28;
         p.blendMode = 'lighter';
       }
-    } else if (statusType === 'poison') {
-      // ฟองไอพิษสีม่วง-เขียวลอยขึ้น
-      for (let i = 0; i < 20; i++) {
+    } else if (statusType === 'wine_mist') {
+      // 2D Cel-Shaded Wine Mist Splash Burst: amber-ruby puddle ring + wine droplets + flammable orange-amber glints
+      const footY = center.y + center.height * 0.42;
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = footY;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(12, center.width * 0.22);
+        ring.radiusEnd = Math.max(48, center.width * 0.78);
+        ring.color = '#f59e0b';
+        ring.lineWidth = 2.6;
+        ring.alpha = 0.9;
+        ring.alphaDecay = 0.025;
+        ring.life = 0;
+        ring.maxLife = 36;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 12; i++) {
         const p = this.allocParticle();
         if (!p) break;
-
         p.type = 'circle';
-        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.6);
-        p.y = center.y + center.height * 0.3 - Math.random() * 15;
-        p.vx = (Math.random() - 0.5) * 0.5;
-        p.vy = -1.2 - Math.random() * 1.5;
-        p.radius = 3.5 + Math.random() * 3.5;
-        p.color = Math.random() > 0.5 ? '#ab47bc' : '#66bb6a';
-        p.alpha = 0.85;
-        p.alphaDecay = 0.028;
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.72);
+        p.y = center.y + (Math.random() - 0.35) * (center.height * 0.58);
+        p.vx = (Math.random() - 0.5) * 1.1;
+        p.vy = 0.4 + Math.random() * 1.2;
+        p.radius = 2.6 + Math.random() * 2.8;
+        p.color = i % 3 === 0 ? '#fbbf24' : i % 3 === 1 ? '#be123c' : '#fef3c7';
+        p.alpha = 0.88;
+        p.alphaDecay = 0.024;
         p.life = 0;
-        p.maxLife = 34;
+        p.maxLife = 36;
+        p.blendMode = 'source-over';
+      }
+      for (let i = 0; i < 8; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'star';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.65);
+        p.y = center.y + (Math.random() - 0.5) * (center.height * 0.55);
+        p.vx = (Math.random() - 0.5) * 0.45;
+        p.vy = -0.6 - Math.random() * 0.85;
+        p.radius = 2.6 + Math.random() * 2;
+        p.color = i % 2 === 0 ? '#f97316' : '#fef08a';
+        p.alpha = 0.96;
+        p.alphaDecay = 0.026;
+        p.life = 0;
+        p.maxLife = 36;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'curse' || statusType === 'death_curse') {
+      // 2D Cel-Shaded Curse / Doom Burst: dark abyssal-magenta ground seal + rising soot + spectral-violet glints
+      const footY = center.y + center.height * 0.42;
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = footY;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(12, center.width * 0.22);
+        ring.radiusEnd = Math.max(48, center.width * 0.78);
+        ring.color = '#d946ef';
+        ring.lineWidth = 2.6;
+        ring.alpha = 0.94;
+        ring.alphaDecay = 0.026;
+        ring.life = 0;
+        ring.maxLife = 36;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 12; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.72);
+        p.y = center.y + (Math.random() - 0.2) * (center.height * 0.55);
+        p.vx = (Math.random() - 0.5) * 0.5;
+        p.vy = -0.9 - Math.random() * 1.2;
+        p.radius = 3.5 + Math.random() * 3.5;
+        p.color = i % 3 === 0 ? '#090614' : i % 3 === 1 ? '#6b21a8' : '#3b0764';
+        p.alpha = 0.74;
+        p.alphaDecay = 0.02;
+        p.life = 0;
+        p.maxLife = 40;
+        p.blendMode = 'source-over';
+      }
+      for (let i = 0; i < 10; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'star';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.68);
+        p.y = center.y + (Math.random() - 0.4) * (center.height * 0.65);
+        p.vx = (Math.random() - 0.5) * 0.5;
+        p.vy = -0.7 - Math.random() * 0.9;
+        p.radius = 2.6 + Math.random() * 2.2;
+        p.color = i % 3 === 0 ? '#e879f9' : i % 3 === 1 ? '#be185d' : '#f3e8ff';
+        p.alpha = 0.96;
+        p.alphaDecay = 0.024;
+        p.life = 0;
+        p.maxLife = 38;
         p.blendMode = 'lighter';
       }
     } else {

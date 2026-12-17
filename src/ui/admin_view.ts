@@ -73,6 +73,11 @@ import {
   bindAdminVfxTesterEvents,
   cleanupAdminVfxTester,
 } from './admin_vfx_tester_panel';
+import {
+  renderAdminStatusVfxTesterPanelHtml,
+  bindAdminStatusVfxTesterEvents,
+  cleanupAdminStatusVfxTester,
+} from './admin_status_vfx_tester_panel';
 import { fetchAndApplyLiveGameConfig } from '../engine/live_config_service';
 import { showToast } from './toast';
 
@@ -88,6 +93,7 @@ export type AdminSubTab =
   | 'sprites'
   | 'audio_studio'
   | 'vfx_tester'
+  | 'status_vfx_tester'
   | 'sandbox';
 
 export const ADMIN_SESSION_STORAGE_KEY = 'animalia_admin_session_v1';
@@ -126,6 +132,7 @@ function loadStoredAdminSubTab(): AdminSubTab {
       saved === 'sprites' ||
       saved === 'audio_studio' ||
       saved === 'vfx_tester' ||
+      saved === 'status_vfx_tester' ||
       saved === 'sandbox'
     ) {
       return saved;
@@ -543,6 +550,8 @@ export function renderAdminViewHtml(): string {
     bodyHtml = renderAudioStudioViewHtml();
   } else if (activeAdminTab === 'vfx_tester') {
     bodyHtml = renderAdminVfxTesterPanelHtml();
+  } else if (activeAdminTab === 'status_vfx_tester') {
+    bodyHtml = renderAdminStatusVfxTesterPanelHtml();
   } else if (activeAdminTab === 'sandbox') {
     bodyHtml = renderAdminSandboxPanelHtml();
   } else {
@@ -655,6 +664,13 @@ export function renderAdminViewHtml(): string {
         </button>
         <button
           type="button"
+          class="admin-subnav-btn${activeAdminTab === 'status_vfx_tester' ? ' active' : ''}"
+          data-admin-tab="status_vfx_tester"
+        >
+          <span>🧪 ทดสอบ VFX สถานะ</span>
+        </button>
+        <button
+          type="button"
           class="admin-subnav-btn${activeAdminTab === 'sandbox' ? ' active' : ''}"
           data-admin-tab="sandbox"
         >
@@ -746,6 +762,7 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
   // 2) ปุ่มแถบบน (กลับหน้าเกม / ล็อกและออก)
   container.querySelector('#btn-admin-back-to-game')?.addEventListener('click', () => {
     cleanupAdminVfxTester();
+    cleanupAdminStatusVfxTester();
     audioManager.playSfx('sfx_ui_click');
     clearAdminUrlMarkers();
     options.onExitToGame();
@@ -753,6 +770,7 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
 
   container.querySelector('#btn-admin-lock-exit')?.addEventListener('click', () => {
     cleanupAdminVfxTester();
+    cleanupAdminStatusVfxTester();
     audioManager.playSfx('sfx_ui_click');
     void adminServerLogout();
     lockAdminSession();
@@ -767,6 +785,7 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
       const target = (btn.dataset.adminTab || btn.dataset.adminJump) as AdminSubTab | undefined;
       if (!target || target === activeAdminTab) return;
       if (activeAdminTab === 'vfx_tester') cleanupAdminVfxTester();
+      if (activeAdminTab === 'status_vfx_tester') cleanupAdminStatusVfxTester();
       audioManager.playSfx('sfx_ui_click');
       setActiveAdminTab(target);
       options.onStateChange();
@@ -851,6 +870,11 @@ export function bindAdminViewEvents(container: HTMLElement, options: BindAdminVi
 
   if (activeAdminTab === 'vfx_tester') {
     bindAdminVfxTesterEvents(bodyEl, options.onStateChange);
+    return;
+  }
+
+  if (activeAdminTab === 'status_vfx_tester') {
+    bindAdminStatusVfxTesterEvents(bodyEl, options.onStateChange);
     return;
   }
 

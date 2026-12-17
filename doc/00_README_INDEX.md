@@ -34,6 +34,8 @@
 | 29_restore_log_2026-12-08.md | บันทึกการแก้ไขและคู่มือคำสั่ง Git Restore/Rollback กลับคืน (2026-12-08) |
 | 30_project_polish_and_launch_checklist.md | Checklist งานปรับปรุง ขัดเกลา และเตรียมความพร้อมก่อนเปิดใช้งานจริง (Polish & Launch) |
 | ss_signature_vfx_checklist.md | Checklist ติดตามการปรับปรุงเอฟเฟกต์ท่าไม้ตายสัตว์เลี้ยงระดับ SS (ครบ 60 ตัว) |
+| skill_board_vfx_checklist.md | Checklist ติดตามการปรับปรุงเอฟเฟกต์สกิลกระดานสกิล (ครบ 108 สกิล: 12 ธาตุ + 6 สายไร้ธาตุ) |
+| status_vfx_checklist.md | Checklist ติดตามการปรับปรุงเอฟเฟกต์สถานะผิดปกติ บัพ และดีบัพ (ครบ 44 รายการ) |
 | skill_icons_remaining_prompts.md | แผนและ Prompt สำหรับสร้างไอคอนสกิลที่เหลือ (ชุด S16–S23) |
 | Design premium monster character cards.md | แนวทางออกแบบการ์ดตัวละครสัตว์เลี้ยงสไตล์ Fantasy MMORPG |
 | PolicyGuide.md | แนวทางการทำงานและการอนุมัติงานจาก Game Director |
