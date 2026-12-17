@@ -567,7 +567,24 @@ export type SpecialImpactStyle =
   | 'aroma_revive_mist_triple_strike'
   | 'silver_needle_detox_triple_pierce'
   | 'divine_palm_revive_triple_pulse'
-  | 'miracle_of_life_lotus_triple_pulse';
+  | 'miracle_of_life_lotus_triple_pulse'
+  | 'vital_point_punch_double_burst'
+  | 'guard_breaker_step_double_pierce'
+  | 'earth_sweep_kick_root_double_slam'
+  | 'heart_shaker_palm_double_blast'
+  | 'demon_subduing_martial_five_hit'
+  | 'spark_ignition_pillar_single'
+  | 'flowing_aqua_drop_single_heal'
+  | 'graceful_breeze_slash_single_spd'
+  | 'sturdy_stone_armor_single_slam'
+  | 'volt_overdrive_pierce_single'
+  | 'freezing_cryo_mist_single_burst'
+  | 'sprout_lance_regen_single'
+  | 'acid_armor_mist_single_splash'
+  | 'shadow_siphon_claw_single'
+  | 'pure_light_blessing_single_cleanse'
+  | 'psychic_veil_barrier_single_sp'
+  | 'shield_shatter_rivet_single';
 
 export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'fang_bite',
@@ -906,6 +923,23 @@ export const ALL_SPECIAL_IMPACT_STYLES: readonly SpecialImpactStyle[] = [
   'silver_needle_detox_triple_pierce',
   'divine_palm_revive_triple_pulse',
   'miracle_of_life_lotus_triple_pulse',
+  'vital_point_punch_double_burst',
+  'guard_breaker_step_double_pierce',
+  'earth_sweep_kick_root_double_slam',
+  'heart_shaker_palm_double_blast',
+  'demon_subduing_martial_five_hit',
+  'spark_ignition_pillar_single',
+  'flowing_aqua_drop_single_heal',
+  'graceful_breeze_slash_single_spd',
+  'sturdy_stone_armor_single_slam',
+  'volt_overdrive_pierce_single',
+  'freezing_cryo_mist_single_burst',
+  'sprout_lance_regen_single',
+  'acid_armor_mist_single_splash',
+  'shadow_siphon_claw_single',
+  'pure_light_blessing_single_cleanse',
+  'psychic_veil_barrier_single_sp',
+  'shield_shatter_rivet_single',
 ] as const;
 
 export interface SpecialEffectData {
@@ -44457,6 +44491,2683 @@ export class ArenaCanvasController {
               ctx.fill();
               ctx.stroke();
             }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'vital_point_punch_double_burst': {
+        // 🥋 หมัดกระแทกจุดตาย (martial_s): 2-Hit Single-Target Vital-Point Fist + Rear Shockwave Cone (35% / 65%)
+        // Cel-shaded deep crimson, fighting-spirit amber-gold, impact-white, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const deepCrimson = se.color || '#dc2626';
+        const spiritAmber = se.secondaryColor || '#f59e0b';
+        const impactWhite = se.coreColor || '#ffffff';
+        const darkCrimson = '#991b1b';
+        const brightGold = '#fde047';
+        const outlineCol = '#18181b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawImpactStar = (cx: number, cy: number, rad: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI) / 6;
+            const rr = i % 2 === 0 ? rad : rad * 0.3;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Tight wind-spiral compression around fist + inward converging suction rays (p: 0.00 -> 0.26)
+        if (p < 0.26) {
+          const cp = p / 0.26;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const fistX = se.x - dir * rBase * 0.96;
+          const auraGrad = ctx.createRadialGradient(fistX, se.y, 3, fistX, se.y, rBase * (0.72 - cp * 0.14));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          auraGrad.addColorStop(0.42, 'rgba(220, 38, 38, 0.62)');
+          auraGrad.addColorStop(0.78, 'rgba(245, 158, 11, 0.34)');
+          auraGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(fistX, se.y, rBase * (0.72 - cp * 0.14), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Converging suction light rays pulling toward fist core
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 + cp * 0.8;
+            const rOut = rBase * (0.82 - cp * 0.36);
+            const rIn = Math.max(8, rOut - 18);
+            ctx.beginPath();
+            ctx.moveTo(fistX + Math.cos(a) * rOut, se.y + Math.sin(a) * rOut);
+            ctx.lineTo(fistX + Math.cos(a) * rIn, se.y + Math.sin(a) * rIn);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? impactWhite : brightGold;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+
+          // Tight wind-spiral compression ring around fist
+          const compR = Math.max(11, rBase * (0.56 - cp * 0.28));
+          ctx.beginPath();
+          ctx.arc(fistX, se.y, compR, cp * 5, cp * 5 + Math.PI * 1.45);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = deepCrimson;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (35%): Crimson-white qi fist striking vital point + crimson-white flash & cracking vital reticle (p: 0.20 -> 0.56)
+        if (p >= 0.20 && p <= 0.56) {
+          const hp1 = (p - 0.20) / 0.36;
+          const fade1 = hp1 < 0.7 ? 1 : (1 - hp1) / 0.3;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          const startX = se.x - dir * rBase * 1.15;
+          const punchX = se.x - dir * rBase * Math.max(0, 0.35 - hp1 * 0.95);
+
+          // Straight crimson-white qi punch streak
+          ctx.beginPath();
+          ctx.moveTo(startX, se.y);
+          ctx.lineTo(punchX, se.y);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = deepCrimson;
+          ctx.lineWidth = 9.0;
+          ctx.stroke();
+          ctx.strokeStyle = impactWhite;
+          ctx.lineWidth = 4.0;
+          ctx.stroke();
+
+          // Crimson-white impact flash on vital point
+          if (hp1 < 0.62) {
+            const fp = hp1 / 0.62;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.48 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.42, 'rgba(220, 38, 38, 0.66)');
+            fGrad.addColorStop(0.8, 'rgba(245, 158, 11, 0.34)');
+            fGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.48 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Fracturing vital-point target reticle cracking open on impact
+          const retR = 22 + hp1 * 12;
+          for (let q = 0; q < 4; q++) {
+            const a1 = (q * Math.PI) / 2 + 0.14;
+            const a2 = a1 + Math.PI / 2 - 0.28;
+            const gap = hp1 * 6;
+            const midA = (a1 + a2) * 0.5;
+            ctx.beginPath();
+            ctx.arc(se.x + Math.cos(midA) * gap, se.y + Math.sin(midA) * gap, retR, a1, a2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.stroke();
+            ctx.strokeStyle = q % 2 === 0 ? impactWhite : brightGold;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+
+          drawImpactStar(se.x, se.y, 18 + hp1 * 8, hp1 * 1.6, impactWhite);
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (65%): Embedded shockwave erupting out target's back as massive horizontal air-cone + crimson-amber rings + sparks (p: 0.48 -> 1.00)
+        if (p >= 0.48) {
+          const hp2 = (p - 0.48) / 0.52;
+          const fade2 = hp2 < 0.56 ? 1 : (1 - hp2) / 0.44;
+          const burstR = rBase * (0.58 + hp2 * 1.24);
+          ctx.save();
+          ctx.globalAlpha = fade2;
+
+          // Massive horizontal rear-exit airwave cone blasting out the back of the target
+          const coneLen = rBase * (1.25 + hp2 * 1.35);
+          const coneSpread = rBase * (0.55 + hp2 * 0.48);
+          const rearTipX = se.x + dir * coneLen;
+
+          const coneGrad = ctx.createLinearGradient(se.x, se.y, rearTipX, se.y);
+          coneGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+          coneGrad.addColorStop(0.32, 'rgba(253, 224, 71, 0.72)');
+          coneGrad.addColorStop(0.68, 'rgba(220, 38, 38, 0.52)');
+          coneGrad.addColorStop(1, 'rgba(153, 27, 27, 0)');
+          ctx.fillStyle = coneGrad;
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * 8, se.y);
+          ctx.lineTo(rearTipX, se.y - coneSpread);
+          ctx.quadraticCurveTo(rearTipX + dir * 24, se.y, rearTipX, se.y + coneSpread);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // 3 vertical Mach shockwave rings sliding along the rear-exit blast cone
+          for (let c = 0; c < 3; c++) {
+            const frac = 0.22 + c * 0.28 + hp2 * 0.22;
+            const cx = se.x + dir * coneLen * Math.min(0.95, frac);
+            const cRy = (18 + c * 15) * (0.85 + hp2 * 0.35);
+            const cRx = 8 + c * 5;
+            ctx.beginPath();
+            ctx.ellipse(cx, se.y, cRx, cRy, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.6 - c * 0.8;
+            ctx.stroke();
+            ctx.strokeStyle = c === 0 ? impactWhite : c === 1 ? brightGold : deepCrimson;
+            ctx.lineWidth = 2.8 - c * 0.4;
+            ctx.stroke();
+          }
+
+          // 3 layered crimson-amber shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.2, ry: burstR * 0.48, col: darkCrimson, w: 6.4 },
+            { rx: burstR * 0.9, ry: burstR * 0.38, col: deepCrimson, w: 4.8 },
+            { rx: burstR * 0.6, ry: burstR * 0.26, col: spiritAmber, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering qi impact sparks blasting mostly out the back cone
+          for (let i = 0; i < 12; i++) {
+            const spreadAng = ((i - 5.5) / 5.5) * 0.95;
+            const dist = burstR * (0.62 + (i % 3) * 0.34);
+            const px = se.x + dir * Math.cos(spreadAng) * dist;
+            const py = se.y + Math.sin(spreadAng) * dist * 0.72;
+            ctx.fillStyle = i % 3 === 0 ? impactWhite : i % 2 === 0 ? brightGold : deepCrimson;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.0 + (i % 3) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'guard_breaker_step_double_pierce': {
+        // 🥋 ก้าวย่างทลายการ์ด (martial_s2): 2-Hit Neutral Armor-Piercing Dash Strike (35% / 65%)
+        // Cel-shaded steel-silver, impact flash-white, armor-piercing amber-gold, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const pierceAmber = se.color || '#f59e0b';
+        const steelSilver = se.secondaryColor || '#cbd5e1';
+        const flashWhite = se.coreColor || '#ffffff';
+        const brightGold = '#fde047';
+        const outlineCol = '#0f172a';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        // 0. Charge: Steel-silver & amber qi compressing around caster + horizontal dash wind streaks (p: 0.00 -> 0.26)
+        if (p < 0.26) {
+          const cp = p / 0.26;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 1.0;
+          const auraGrad = ctx.createRadialGradient(startX, se.y, 3, startX, se.y, rBase * (0.68 - cp * 0.12));
+          auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          auraGrad.addColorStop(0.45, 'rgba(203, 213, 225, 0.56)');
+          auraGrad.addColorStop(0.8, 'rgba(245, 158, 11, 0.34)');
+          auraGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, rBase * (0.68 - cp * 0.12), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Horizontal launch wind streaks
+          for (let i = 0; i < 4; i++) {
+            const ly = se.y + (i - 1.5) * 14;
+            ctx.beginPath();
+            ctx.moveTo(startX - dir * 28, ly);
+            ctx.lineTo(startX + dir * (16 + cp * 26), ly);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? flashWhite : steelSilver;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (35%): High-speed dash afterimages sweeping open target's guard + silver-white streaks & golden guard-cracks (p: 0.20 -> 0.56)
+        if (p >= 0.20 && p <= 0.56) {
+          const hp1 = (p - 0.20) / 0.36;
+          const fade1 = hp1 < 0.7 ? 1 : (1 - hp1) / 0.3;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          // High-speed dash afterimages
+          for (let g = 0; g < 3; g++) {
+            const gx = se.x - dir * (rBase * (0.9 - hp1 * 1.05) + g * 18);
+            ctx.save();
+            ctx.globalAlpha *= 0.65 - g * 0.18;
+            ctx.beginPath();
+            ctx.ellipse(gx, se.y, 12, 22, dir * 0.25, 0, Math.PI * 2);
+            ctx.fillStyle = g === 0 ? flashWhite : steelSilver;
+            ctx.fill();
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Silver-white speed slash across guard line
+          const startX = se.x - dir * rBase * 1.1;
+          const endX = se.x + dir * rBase * (0.25 + hp1 * 0.55);
+          ctx.beginPath();
+          ctx.moveTo(startX, se.y + 8);
+          ctx.lineTo(endX, se.y - 10);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 11.5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = steelSilver;
+          ctx.lineWidth = 7.0;
+          ctx.stroke();
+          ctx.strokeStyle = flashWhite;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+
+          // Golden crack lines splitting target's guard barrier
+          const gx = se.x - dir * 10;
+          ctx.beginPath();
+          ctx.moveTo(gx, se.y - 26);
+          ctx.lineTo(gx + dir * 7, se.y - 8);
+          ctx.lineTo(gx - dir * 5, se.y + 6);
+          ctx.lineTo(gx + dir * 6, se.y + 26);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.6;
+          ctx.lineJoin = 'miter';
+          ctx.stroke();
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (65%): Amber-gold & white armor-piercing blast through target + layered piercing rings + shattering guard shards (p: 0.48 -> 1.00)
+        if (p >= 0.48) {
+          const hp2 = (p - 0.48) / 0.52;
+          const fade2 = hp2 < 0.56 ? 1 : (1 - hp2) / 0.44;
+          const burstR = rBase * (0.56 + hp2 * 1.2);
+          ctx.save();
+          ctx.globalAlpha = fade2;
+
+          // Blinding amber-white piercing flash bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.24);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          bloomGrad.addColorStop(0.36, 'rgba(253, 224, 71, 0.65)');
+          bloomGrad.addColorStop(0.7, 'rgba(245, 158, 11, 0.4)');
+          bloomGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Piercing horizontal thrust beam blasting clean through target
+          const throughX = se.x + dir * burstR * 1.32;
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * rBase * 0.5, se.y);
+          ctx.lineTo(throughX, se.y);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 15 * (1 - hp2 * 0.35);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = pierceAmber;
+          ctx.lineWidth = 9.5 * (1 - hp2 * 0.35);
+          ctx.stroke();
+          ctx.strokeStyle = flashWhite;
+          ctx.lineWidth = 4.2 * (1 - hp2 * 0.35);
+          ctx.stroke();
+
+          // 3 layered piercing shockwave rings (vertical around thrust axis + ground)
+          for (let c = 0; c < 2; c++) {
+            const cx = se.x + dir * (10 + c * 26 + hp2 * 22);
+            ctx.beginPath();
+            ctx.ellipse(cx, se.y, 9 + c * 4, 24 + hp2 * 22 + c * 10, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.stroke();
+            ctx.strokeStyle = c === 0 ? flashWhite : brightGold;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 6, burstR * 1.15, burstR * 0.44, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.8;
+          ctx.stroke();
+          ctx.strokeStyle = pierceAmber;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+
+          // Shattering guard-crack armor shards flying outward
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp2 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.26);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp2 * 12;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(a + hp2 * 3.2);
+            ctx.beginPath();
+            ctx.moveTo(0, -7);
+            ctx.lineTo(6, 4);
+            ctx.lineTo(-5, 5);
+            ctx.closePath();
+            ctx.fillStyle = i % 3 === 0 ? flashWhite : i % 2 === 0 ? brightGold : steelSilver;
+            ctx.fill();
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'earth_sweep_kick_root_double_slam': {
+        // 🥋 เตะตัดขาพสุธา (martial_m1): 2-Hit Neutral Low Sweep Kick + Ground Root/Slow Lock (40% / 60%)
+        // Cel-shaded stone-brown, impact-white, fighting-spirit amber-gold, dust-gray, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const stoneBrown = se.color || '#92400e';
+        const spiritAmber = se.secondaryColor || '#f59e0b';
+        const impactWhite = se.coreColor || '#ffffff';
+        const dustGray = '#78716c';
+        const dustLight = '#a8a29e';
+        const brightGold = '#fde047';
+        const outlineCol = '#1c1917';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(24, se.height * 0.36);
+
+        // 0. Charge: Low ground-hugging dust swirl compressing around caster's leg (p: 0.00 -> 0.26)
+        if (p < 0.26) {
+          const cp = p / 0.26;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          for (let b = 0; b < 2; b++) {
+            const rot = cp * Math.PI * 3.6 + b * Math.PI;
+            ctx.beginPath();
+            ctx.ellipse(startX, footY - 4, 24 + b * 10, 9 + b * 4, 0, rot, rot + Math.PI * 1.25);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? stoneBrown : dustLight;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (40%): Low sweeping kick arc slicing target's footing + stone-brown/white sweep trail & flying pebbles (p: 0.20 -> 0.56)
+        if (p >= 0.20 && p <= 0.56) {
+          const hp1 = (p - 0.20) / 0.36;
+          const fade1 = hp1 < 0.7 ? 1 : (1 - hp1) / 0.3;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          // Low sweeping crescent arc right at ankle height
+          const sweepRx = rBase * (0.9 + hp1 * 0.35);
+          const sweepRy = rBase * 0.34;
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 10, sweepRx, sweepRy, 0, dir > 0 ? Math.PI * 0.78 : -Math.PI * 0.22, dir > 0 ? Math.PI * 1.95 : Math.PI * 0.95);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 13;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = stoneBrown;
+          ctx.lineWidth = 8.4;
+          ctx.stroke();
+          ctx.strokeStyle = impactWhite;
+          ctx.lineWidth = 3.6;
+          ctx.stroke();
+
+          // Flying pebbles & dust kicked up at ankle level
+          for (let i = 0; i < 6; i++) {
+            const ang = -Math.PI * 0.85 + i * 0.28;
+            const px = se.x + dir * (12 + hp1 * 48) + Math.cos(ang) * 18;
+            const py = footY - 10 + Math.sin(ang) * (14 + hp1 * 26);
+            ctx.fillStyle = i % 2 === 0 ? dustGray : stoneBrown;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.rect(px - 3, py - 3, 6, 5);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (60%): Ground-stomp shockwave underfoot + white-gold flash + ground cracks + layered rings + ankle-locking root ring (p: 0.48 -> 1.00)
+        if (p >= 0.48) {
+          const hp2 = (p - 0.48) / 0.52;
+          const fade2 = hp2 < 0.56 ? 1 : (1 - hp2) / 0.44;
+          const burstR = rBase * (0.56 + hp2 * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade2;
+
+          // White-gold stomp impact flash underfoot
+          if (hp2 < 0.52) {
+            const fp = hp2 / 0.52;
+            const fGrad = ctx.createRadialGradient(se.x, footY - 6, 4, se.x, footY - 6, burstR * (0.75 + fp * 0.4));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.42, 'rgba(253, 224, 71, 0.62)');
+            fGrad.addColorStop(0.78, 'rgba(146, 64, 14, 0.36)');
+            fGrad.addColorStop(1, 'rgba(28, 25, 23, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, burstR * (0.85 + fp * 0.4), burstR * 0.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 6 radiating ground-fissure crack lines around target's feet
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 + 0.15;
+            const rMid = burstR * 0.52;
+            const rEnd = burstR * 1.08;
+            ctx.beginPath();
+            ctx.moveTo(se.x, footY - 6);
+            ctx.lineTo(se.x + Math.cos(a + 0.14) * rMid, footY - 6 + Math.sin(a + 0.14) * rMid * 0.42);
+            ctx.lineTo(se.x + Math.cos(a - 0.08) * rEnd, footY - 6 + Math.sin(a - 0.08) * rEnd * 0.42);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? brightGold : stoneBrown;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+
+          // 3 layered earthen shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.2, ry: burstR * 0.48, col: stoneBrown, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: spiritAmber, w: 4.8 },
+            { rx: burstR * 0.56, ry: burstR * 0.24, col: impactWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Tight ankle-locking Root/Slow shackle ring & earthen stakes clamping target's feet
+          ctx.beginPath();
+          ctx.ellipse(se.x, footY - 12, rBase * 0.46, rBase * 0.17, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.0;
+          ctx.stroke();
+          ctx.strokeStyle = spiritAmber;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+
+          // Earthen dust motes & stone chips scattering up
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp2 * 0.4;
+            const px = se.x + Math.cos(a) * burstR * (0.52 + (i % 3) * 0.24);
+            const py = footY - 10 + Math.sin(a) * burstR * 0.36 - hp2 * 22;
+            ctx.fillStyle = i % 3 === 0 ? brightGold : i % 2 === 0 ? dustLight : stoneBrown;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'heart_shaker_palm_double_blast': {
+        // 🥋 ฝ่ามือสะท้านทรวง (martial_m2): 2-Hit Neutral Chest-Palm Strike + Internal Thermal Burn & Stun (40% / 60%)
+        // Cel-shaded qi flame-orange, impact-white, fighting-spirit amber-gold, internal crimson, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const flameOrange = se.color || '#f97316';
+        const internalCrimson = se.secondaryColor || '#dc2626';
+        const impactWhite = se.coreColor || '#ffffff';
+        const brightGold = '#fde047';
+        const outlineCol = '#18181b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawPalmImprint = (cx: number, cy: number, rad: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.beginPath();
+          ctx.arc(0, rad * 0.16, rad * 0.42, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          const fAng = [-1.0, -0.5, 0, 0.5, 1.02];
+          const fLen = [0.68, 0.88, 0.96, 0.86, 0.62];
+          for (let i = 0; i < 5; i++) {
+            const a = fAng[i] - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * rad * 0.24, rad * 0.08 + Math.sin(a) * rad * 0.24);
+            ctx.lineTo(Math.cos(a) * rad * fLen[i], rad * 0.08 + Math.sin(a) * rad * fLen[i]);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        const drawFlameTongue = (cx: number, baseY: number, w: number, h: number, col: string) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx - w * 0.5, baseY);
+          ctx.quadraticCurveTo(cx - w * 0.62, baseY - h * 0.46, cx, baseY - h);
+          ctx.quadraticCurveTo(cx + w * 0.62, baseY - h * 0.46, cx + w * 0.5, baseY);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const drawStunStar = (cx: number, cy: number, rad: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI) / 5;
+            const rr = i % 2 === 0 ? rad : rad * 0.4;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Compressed thermal qi orb in caster's palm + rising heat embers (p: 0.00 -> 0.26)
+        if (p < 0.26) {
+          const cp = p / 0.26;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          const orbGrad = ctx.createRadialGradient(startX, se.y, 2, startX, se.y, 18 + cp * 16);
+          orbGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          orbGrad.addColorStop(0.42, 'rgba(249, 115, 22, 0.68)');
+          orbGrad.addColorStop(0.8, 'rgba(220, 38, 38, 0.36)');
+          orbGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+          ctx.fillStyle = orbGrad;
+          ctx.beginPath();
+          ctx.arc(startX, se.y, 18 + cp * 16, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(startX, se.y, 8 + cp * 5, 0, Math.PI * 2);
+          ctx.fillStyle = brightGold;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (40%): Qi palm slamming target chest + white-gold flash + glowing palm imprint & tremor rings (p: 0.20 -> 0.56)
+        if (p >= 0.20 && p <= 0.56) {
+          const hp1 = (p - 0.20) / 0.36;
+          const fade1 = hp1 < 0.7 ? 1 : (1 - hp1) / 0.3;
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.98;
+
+          // White-gold chest impact flash
+          if (hp1 < 0.6) {
+            const fp = hp1 / 0.6;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, rBase * (0.5 + fp * 0.42));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.42, 'rgba(253, 224, 71, 0.64)');
+            fGrad.addColorStop(0.78, 'rgba(249, 115, 22, 0.38)');
+            fGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rBase * (0.5 + fp * 0.42), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Glowing palm-print impact seal on target chest
+          drawPalmImprint(se.x, se.y, 18 + hp1 * 7, brightGold);
+
+          // Concussive tremor rings disrupting balance
+          for (let r = 0; r < 2; r++) {
+            const rr = 18 + hp1 * (30 + r * 14);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, rr, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.2 - r * 1.0;
+            ctx.stroke();
+            ctx.strokeStyle = r === 0 ? impactWhite : flameOrange;
+            ctx.lineWidth = 2.6 - r * 0.5;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 2 (60%): Internal thermal qi erupting from chest + 3 fire-pressure rings + blazing flames + overhead dizzy stun stars (p: 0.48 -> 1.00)
+        if (p >= 0.48) {
+          const hp2 = (p - 0.48) / 0.52;
+          const fade2 = hp2 < 0.56 ? 1 : (1 - hp2) / 0.44;
+          const burstR = rBase * (0.56 + hp2 * 1.2);
+          ctx.save();
+          ctx.globalAlpha = fade2;
+
+          // Internal flame-crimson eruption bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.24);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          bloomGrad.addColorStop(0.32, 'rgba(253, 224, 71, 0.68)');
+          bloomGrad.addColorStop(0.64, 'rgba(249, 115, 22, 0.48)');
+          bloomGrad.addColorStop(0.88, 'rgba(220, 38, 38, 0.3)');
+          bloomGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 layered fire-pressure shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.2, ry: burstR * 0.48, col: internalCrimson, w: 6.4 },
+            { rx: burstR * 0.9, ry: burstR * 0.38, col: flameOrange, w: 4.8 },
+            { rx: burstR * 0.6, ry: burstR * 0.26, col: brightGold, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Blazing burn flames erupting around target (Burn cue)
+          drawFlameTongue(se.x - 16, footY - 4, 16, 30, internalCrimson);
+          drawFlameTongue(se.x + 16, footY - 4, 16, 28, flameOrange);
+          drawFlameTongue(se.x, footY - 4, 20, 40, brightGold);
+
+          // Orbiting dizzy stun-star halo overhead (Stun cue)
+          const haloY = se.y - rBase * 0.74 - hp2 * 8;
+          ctx.beginPath();
+          ctx.ellipse(se.x, haloY, 22, 7.5, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 4.2;
+          ctx.stroke();
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          for (let s = 0; s < 3; s++) {
+            const ang = hp2 * Math.PI * 4.5 + (s * Math.PI * 2) / 3;
+            drawStunStar(se.x + Math.cos(ang) * 22, haloY + Math.sin(ang) * 7.5, 5.8, ang, s === 0 ? impactWhite : brightGold);
+          }
+
+          // Scattering fire embers
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp2 * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp2 * 16;
+            ctx.fillStyle = i % 3 === 0 ? impactWhite : i % 2 === 0 ? brightGold : flameOrange;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'demon_subduing_martial_five_hit': {
+        // 🥋 เพลงยุทธ์สยบมาร (martial_l): 5-Hit Escalating Martial Flurry + Stun & Slow (12% / 14% / 16% / 20% / 38%)
+        // Cel-shaded martial radiant-gold, impact-white, steel-silver, deep crimson, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const martialGold = se.color || '#f59e0b';
+        const deepCrimson = se.secondaryColor || '#dc2626';
+        const impactWhite = se.coreColor || '#ffffff';
+        const brightGold = '#fde047';
+        const steelSilver = '#cbd5e1';
+        const outlineCol = '#18181b';
+        const rBase = Math.max(46, span * 0.64);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawStunStar = (cx: number, cy: number, rad: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI) / 5;
+            const rr = i % 2 === 0 ? rad : rad * 0.4;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Swirling gold-crimson martial spirit aura (p: 0.00 -> 0.16)
+        if (p < 0.16) {
+          const cp = p / 0.16;
+          const fade = cp < 0.72 ? 1 : (1 - cp) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          for (let b = 0; b < 2; b++) {
+            const rot = cp * Math.PI * 3.8 + b * Math.PI;
+            ctx.beginPath();
+            ctx.arc(startX, se.y, 18 + b * 8, rot, rot + Math.PI * 1.25);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? brightGold : deepCrimson;
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (12%) & Hit 2 (14%): High-speed afterimages delivering alternating jab & palm strikes + gold-white wind streaks (p: 0.12 -> 0.40)
+        if (p >= 0.12 && p <= 0.40) {
+          const hp12 = (p - 0.12) / 0.28;
+          const fade12 = hp12 < 0.72 ? 1 : (1 - hp12) / 0.28;
+          ctx.save();
+          ctx.globalAlpha = fade12 * 0.98;
+
+          // Hit 1: Rapid upper jab streak (hp12: 0.0 -> 0.55)
+          if (hp12 < 0.65) {
+            const j1 = Math.min(1, hp12 / 0.55);
+            ctx.beginPath();
+            ctx.moveTo(se.x - dir * rBase * 1.05, se.y - 12);
+            ctx.lineTo(se.x + dir * rBase * (0.2 + j1 * 0.4), se.y - 12);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 9.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = impactWhite;
+            ctx.lineWidth = 4.6;
+            ctx.stroke();
+          }
+
+          // Hit 2: Counter palm strike + golden palm burst (hp12: 0.35 -> 1.0)
+          if (hp12 > 0.32) {
+            const j2 = (hp12 - 0.32) / 0.68;
+            ctx.beginPath();
+            ctx.moveTo(se.x - dir * rBase * 0.95, se.y + 10);
+            ctx.lineTo(se.x + dir * rBase * (0.25 + j2 * 0.45), se.y + 6);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 10.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = brightGold;
+            ctx.lineWidth = 5.4;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(se.x, se.y + 6, 12 + j2 * 18, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.8;
+            ctx.stroke();
+            ctx.strokeStyle = impactWhite;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Hit 3 (16%) & Hit 4 (20%): Elbow air-ring thrust + gold-crimson crescent kick breaking stance (Slow cue) (p: 0.34 -> 0.66)
+        if (p >= 0.34 && p <= 0.66) {
+          const hp34 = (p - 0.34) / 0.32;
+          const fade34 = hp34 < 0.7 ? 1 : (1 - hp34) / 0.3;
+          ctx.save();
+          ctx.globalAlpha = fade34 * 0.98;
+
+          // Hit 3: Elbow horizontal air-ring slam
+          if (hp34 < 0.65) {
+            const e3 = hp34 / 0.65;
+            ctx.beginPath();
+            ctx.ellipse(se.x + dir * (e3 * 18), se.y, 10 + e3 * 6, 22 + e3 * 14, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.8;
+            ctx.stroke();
+            ctx.strokeStyle = steelSilver;
+            ctx.lineWidth = 3.0;
+            ctx.stroke();
+          }
+
+          // Hit 4: Gold-crimson sweeping crescent kick + Slow pressure ring
+          if (hp34 > 0.32) {
+            const k4 = (hp34 - 0.32) / 0.68;
+            const kickR = rBase * (0.72 + k4 * 0.32);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, kickR, dir > 0 ? -Math.PI * 0.65 : Math.PI * 0.35, dir > 0 ? Math.PI * 0.52 : Math.PI * 1.52);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 13;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = deepCrimson;
+            ctx.lineWidth = 8.4;
+            ctx.stroke();
+            ctx.strokeStyle = brightGold;
+            ctx.lineWidth = 3.6;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Hit 5 (38%): Demon-Subduing Finisher + blinding white-gold flash + geometric octagon seal rings + Mach cone + dizzy stun stars (p: 0.58 -> 1.00)
+        if (p >= 0.58) {
+          const hp5 = (p - 0.58) / 0.42;
+          const fade5 = hp5 < 0.54 ? 1 : (1 - hp5) / 0.46;
+          const burstR = rBase * (0.58 + hp5 * 1.24);
+          ctx.save();
+          ctx.globalAlpha = fade5;
+
+          // Blinding white-gold finisher bloom
+          const bloomGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * 1.28);
+          bloomGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+          bloomGrad.addColorStop(0.32, 'rgba(253, 224, 71, 0.7)');
+          bloomGrad.addColorStop(0.65, 'rgba(220, 38, 38, 0.42)');
+          bloomGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR * 1.28, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Geometric Octagonal Eight-Trigram Demon-Subduing Seal projected at center
+          const octR = burstR * 0.72;
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          ctx.rotate(hp5 * 0.45);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4;
+            const px = Math.cos(a) * octR;
+            const py = Math.sin(a) * octR;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+          ctx.restore();
+
+          // Horizontal Mach air-cone blasting behind target
+          const coneX = se.x + dir * burstR * 1.25;
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y);
+          ctx.lineTo(coneX, se.y - burstR * 0.48);
+          ctx.lineTo(coneX, se.y + burstR * 0.48);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+          ctx.fill();
+          ctx.strokeStyle = impactWhite;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          // 3 layered shockwave rings underfoot (Slow + impact cue)
+          const rings = [
+            { rx: burstR * 1.22, ry: burstR * 0.48, col: deepCrimson, w: 6.4 },
+            { rx: burstR * 0.92, ry: burstR * 0.38, col: martialGold, w: 4.8 },
+            { rx: burstR * 0.62, ry: burstR * 0.26, col: steelSilver, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Orbiting dizzy stun-star halo overhead (Stun cue)
+          const haloY = se.y - rBase * 0.76 - hp5 * 8;
+          ctx.beginPath();
+          ctx.ellipse(se.x, haloY, 22, 7.5, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 4.2;
+          ctx.stroke();
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          for (let s = 0; s < 3; s++) {
+            const ang = hp5 * Math.PI * 4.5 + (s * Math.PI * 2) / 3;
+            drawStunStar(se.x + Math.cos(ang) * 22, haloY + Math.sin(ang) * 7.5, 6.0, ang, s === 0 ? impactWhite : brightGold);
+          }
+
+          // Scattering golden martial sparks
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp5 * 0.55;
+            const px = se.x + Math.cos(a) * burstR * (0.6 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.76 - hp5 * 14;
+            ctx.fillStyle = i % 3 === 0 ? impactWhite : i % 2 === 0 ? brightGold : deepCrimson;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.0 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'spark_ignition_pillar_single': {
+        // 🔥 ประกายโหมเพลิง (fire_s2): 1-Hit Single-Target Full-Power Spark Ignition Pillar + Burn (100%)
+        // Cel-shaded blinding spark-white, flame-gold, fiery orange, crimson-red, clean dark outlines
+        const p = progress;
+        const fieryOrange = se.color || '#f97316';
+        const crimsonRed = se.secondaryColor || '#dc2626';
+        const sparkWhite = se.coreColor || '#ffffff';
+        const flameGold = '#fde047';
+        const outlineCol = '#450a0a';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawFlameTongue = (cx: number, baseY: number, w: number, h: number, col: string) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx - w * 0.5, baseY);
+          ctx.quadraticCurveTo(cx - w * 0.65, baseY - h * 0.45, cx, baseY - h);
+          ctx.quadraticCurveTo(cx + w * 0.65, baseY - h * 0.45, cx + w * 0.5, baseY);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Small intense white-gold spark + inward heat-suction rays & embers (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.78 ? 1 : (1 - cp) / 0.22;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.98;
+
+          // Converging heat suction lines pulling embers into ignition point
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 + cp * 0.6;
+            const rOut = rBase * (0.82 - cp * 0.48);
+            const rIn = Math.max(6, rOut - 16);
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * rOut, se.y + Math.sin(a) * rOut);
+            ctx.lineTo(se.x + Math.cos(a) * rIn, se.y + Math.sin(a) * rIn);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.0;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? flameGold : fieryOrange;
+            ctx.lineWidth = 1.9;
+            ctx.stroke();
+          }
+
+          // Bright white-gold ignition spark core
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, 7 + cp * 8, 0, Math.PI * 2);
+          ctx.fillStyle = sparkWhite;
+          ctx.fill();
+          ctx.strokeStyle = flameGold;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Compact fierce fiery pillar erupting + white-orange flash + heat rings + embers & lingering burn (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Blinding white-orange ignition flash
+          if (hp < 0.42) {
+            const fp = hp / 0.42;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR * (0.95 + fp * 0.35));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+            fGrad.addColorStop(0.36, 'rgba(253, 224, 71, 0.72)');
+            fGrad.addColorStop(0.7, 'rgba(249, 115, 22, 0.46)');
+            fGrad.addColorStop(1, 'rgba(69, 10, 10, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.95 + fp * 0.35), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Compact fierce fiery pillar shooting skyward
+          const pillarH = rBase * (1.55 + Math.sin(Math.min(1, hp * 1.5) * Math.PI * 0.5) * 0.85);
+          const pillarW = rBase * (0.72 * (1 - hp * 0.25));
+          drawFlameTongue(se.x, footY - 4, pillarW * 1.35, pillarH * 0.92, crimsonRed);
+          drawFlameTongue(se.x, footY - 4, pillarW, pillarH, fieryOrange);
+          drawFlameTongue(se.x, footY - 4, pillarW * 0.55, pillarH * 0.78, flameGold);
+
+          // 3 layered heat-wave shock rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: crimsonRed, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: fieryOrange, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: flameGold, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering fire embers & light smoke wisps near tail
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp * 0.55;
+            const px = se.x + Math.cos(a) * burstR * (0.52 + (i % 3) * 0.26);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 24;
+            if (hp > 0.55 && i % 4 === 0) {
+              ctx.fillStyle = 'rgba(100, 116, 139, 0.45)';
+              ctx.beginPath();
+              ctx.arc(px, py - 8, 5.5 + (i % 2) * 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = i % 3 === 0 ? sparkWhite : i % 2 === 0 ? flameGold : fieryOrange;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'flowing_aqua_drop_single_heal': {
+        // 💧 หยาดวารีรินไหล (water_s2): 1-Hit Single-Target Water Stream + Returning Emerald-Cyan Self-Heal (100%)
+        // Cel-shaded cerulean-cyan, clear blue, seafoam-white, soft healing emerald, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const ceruleanCyan = se.color || '#0ea5e9';
+        const softEmerald = se.secondaryColor || '#34d399';
+        const foamWhite = se.coreColor || '#ffffff';
+        const clearBlue = '#0284c7';
+        const outlineCol = '#0c4a6e';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawWaterDrop = (cx: number, cy: number, rad: number, tilt: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(tilt);
+          ctx.beginPath();
+          ctx.moveTo(0, -rad * 1.45);
+          ctx.quadraticCurveTo(rad * 0.9, 0, 0, rad);
+          ctx.quadraticCurveTo(-rad * 0.9, 0, 0, -rad * 1.45);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Graceful curving cyan-emerald water ribbon gathering with sparkling droplets (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          for (let b = 0; b < 2; b++) {
+            const rot = cp * Math.PI * 3.2 + b * Math.PI;
+            ctx.beginPath();
+            ctx.arc(startX, se.y, 18 + b * 7, rot, rot + Math.PI * 1.25);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? ceruleanCyan : softEmerald;
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Crisp water stream impact + blue-white flash + 3 water rings + graceful cyan-emerald heal stream returning to caster (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.54 + hp * 1.15);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Bright blue-white water splash flash
+          if (hp < 0.45) {
+            const fp = hp / 0.45;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.9 + fp * 0.32));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.4, 'rgba(14, 165, 233, 0.62)');
+            fGrad.addColorStop(0.76, 'rgba(52, 211, 153, 0.34)');
+            fGrad.addColorStop(1, 'rgba(12, 74, 110, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.9 + fp * 0.32), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Forward striking sharp water stream
+          if (hp < 0.55) {
+            const sp = hp / 0.55;
+            ctx.beginPath();
+            ctx.moveTo(se.x - dir * rBase * 1.15, se.y);
+            ctx.quadraticCurveTo(se.x - dir * 16, se.y - 18, se.x + dir * rBase * (0.28 + sp * 0.42), se.y);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 11.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = ceruleanCyan;
+            ctx.lineWidth = 7.2;
+            ctx.stroke();
+            ctx.strokeStyle = foamWhite;
+            ctx.lineWidth = 3.0;
+            ctx.stroke();
+          }
+
+          // Graceful glowing cyan-emerald healing stream curving back toward caster (Self-Heal cue)
+          if (hp > 0.16) {
+            const rp = Math.min(1, (hp - 0.16) / 0.72);
+            const endX = se.x - dir * rBase * (0.55 + rp * 1.15);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.quadraticCurveTo(se.x - dir * rBase * 0.55, se.y - 34 * Math.sin(rp * Math.PI * 0.75 + 0.3), endX, se.y);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 8.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = softEmerald;
+            ctx.lineWidth = 5.0;
+            ctx.stroke();
+            ctx.strokeStyle = foamWhite;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+
+          // 3 layered water ripple shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.16, ry: burstR * 0.46, col: clearBlue, w: 6.0 },
+            { rx: burstR * 0.86, ry: burstR * 0.36, col: ceruleanCyan, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: softEmerald, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Splashing water droplets & healing emerald motes
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.48;
+            const px = se.x + Math.cos(a) * burstR * (0.56 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 16;
+            drawWaterDrop(px, py, 4.4 + (i % 2) * 1.4, a + Math.PI / 2, i % 3 === 0 ? foamWhite : i % 2 === 0 ? softEmerald : ceruleanCyan);
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'graceful_breeze_slash_single_spd': {
+        // 🌪️ พริ้วไหวสายลม (wind_s2): 1-Hit Swift Wind Crescent Slash + Tailwind SPD-Up Return (100%)
+        // Cel-shaded airy mint-emerald, sky-cyan, crisp breeze-white, soft leaf-emerald, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const mintEmerald = se.color || '#10b981';
+        const skyCyan = se.secondaryColor || '#38bdf8';
+        const breezeWhite = se.coreColor || '#ffffff';
+        const softMint = '#6ee7b7';
+        const outlineCol = '#064e3b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        // 0. Charge: Swirling mint-cyan breeze forming a sleek crescent wind blade (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.96;
+          for (let b = 0; b < 2; b++) {
+            const rot = cp * Math.PI * 3.6 + b * Math.PI;
+            ctx.beginPath();
+            ctx.arc(startX, se.y, 18 + b * 7, rot, rot + Math.PI * 1.2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? mintEmerald : skyCyan;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Razor crescent wind slash + white-mint flash + 3 air rings + spiraling mint-white tailwind return (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.16);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Sharp white-mint flash on impact
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.9 + fp * 0.3));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.4, 'rgba(110, 231, 183, 0.62)');
+            fGrad.addColorStop(0.76, 'rgba(56, 189, 248, 0.36)');
+            fGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.9 + fp * 0.3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Razor-clean crescent wind blade slicing through target
+          if (hp < 0.58) {
+            const sp = hp / 0.58;
+            const arcR = rBase * (0.72 + sp * 0.35);
+            ctx.beginPath();
+            ctx.arc(se.x - dir * 10, se.y, arcR, dir > 0 ? -Math.PI * 0.48 : Math.PI * 0.52, dir > 0 ? Math.PI * 0.48 : Math.PI * 1.48);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 13.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = mintEmerald;
+            ctx.lineWidth = 8.8;
+            ctx.stroke();
+            ctx.strokeStyle = breezeWhite;
+            ctx.lineWidth = 3.8;
+            ctx.stroke();
+          }
+
+          // Spiraling mint-and-white tailwind speed-boost return sweeping back toward caster
+          if (hp > 0.16) {
+            const rp = Math.min(1, (hp - 0.16) / 0.72);
+            const endX = se.x - dir * rBase * (0.58 + rp * 1.15);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.quadraticCurveTo(se.x - dir * rBase * 0.55, se.y - 32 * Math.sin(rp * Math.PI * 0.8 + 0.25), endX, se.y);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 8.0;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = softMint;
+            ctx.lineWidth = 4.6;
+            ctx.stroke();
+            ctx.strokeStyle = breezeWhite;
+            ctx.lineWidth = 1.9;
+            ctx.stroke();
+
+            // Rising speed streaks along tailwind return
+            for (let s = 0; s < 3; s++) {
+              const sx = endX + (s - 1) * 14;
+              const sy = footY - 8 - rp * 34 - s * 6;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy + 14);
+              ctx.lineTo(sx, sy - 6);
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 3.8;
+              ctx.stroke();
+              ctx.strokeStyle = s === 1 ? breezeWhite : skyCyan;
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+            }
+          }
+
+          // 3 crisp concentric air-pressure rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: mintEmerald, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: skyCyan, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: breezeWhite, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Bursting wind ribbons & mint motes
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.55;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 16;
+            ctx.fillStyle = i % 3 === 0 ? breezeWhite : i % 2 === 0 ? softMint : skyCyan;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'sturdy_stone_armor_single_slam': {
+        // 🪨 เกราะศิลาแกร่ง (earth_s2): 1-Hit Heavy Boulder Slam + Returning Stone-Armor Ward (100%)
+        // Cel-shaded granite-brown, mineral amber-gold, armor-slate gray, impact-white, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const graniteBrown = se.color || '#92400e';
+        const mineralAmber = se.secondaryColor || '#f59e0b';
+        const impactWhite = se.coreColor || '#ffffff';
+        const slateGray = '#78716c';
+        const brightGold = '#fde047';
+        const outlineCol = '#1c1917';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawHexStonePlate = (cx: number, cy: number, rad: number, rot: number, fillCol: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fillCol;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Floating jagged boulder ringed by stone plates & rising dust (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          drawHexStonePlate(startX, se.y, 15 + cp * 5, cp * 1.4, slateGray);
+          for (let i = 0; i < 3; i++) {
+            const a = (i * Math.PI * 2) / 3 + cp * 3.2;
+            drawHexStonePlate(startX + Math.cos(a) * 26, se.y + Math.sin(a) * 18, 7, a, graniteBrown);
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Heavy boulder slam + white-amber flash + fissures + 3 stone rings + returning hex stone plates (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.16);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Sharp white-amber impact flash
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.92 + fp * 0.32));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.42, 'rgba(253, 224, 71, 0.62)');
+            fGrad.addColorStop(0.78, 'rgba(146, 64, 14, 0.36)');
+            fGrad.addColorStop(1, 'rgba(28, 25, 23, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.92 + fp * 0.32), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Radiating ground fissures
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2 + 0.35;
+            ctx.beginPath();
+            ctx.moveTo(se.x, footY - 6);
+            ctx.lineTo(se.x + Math.cos(a) * burstR * 0.98, footY - 6 + Math.sin(a) * burstR * 0.4);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 4.6;
+            ctx.stroke();
+            ctx.strokeStyle = brightGold;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+
+          // 3 layered stone shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: graniteBrown, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: mineralAmber, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: slateGray, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Glowing amber-rimmed hexagonal stone plates curving back toward caster (DEF-Up ward cue)
+          if (hp > 0.16) {
+            const rp = Math.min(1, (hp - 0.16) / 0.72);
+            const endX = se.x - dir * rBase * (0.55 + rp * 1.12);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.quadraticCurveTo(se.x - dir * rBase * 0.55, se.y - 30 * Math.sin(rp * Math.PI * 0.8 + 0.25), endX, se.y);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 6.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = mineralAmber;
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+
+            drawHexStonePlate(endX, se.y, 13, rp * 1.6, slateGray);
+          }
+
+          // Shattering rock shards
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.48;
+            const px = se.x + Math.cos(a) * burstR * (0.56 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 14;
+            drawHexStonePlate(px, py, 5.2 + (i % 2) * 2, a + hp * 2.5, i % 3 === 0 ? brightGold : i % 2 === 0 ? slateGray : graniteBrown);
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'volt_overdrive_pierce_single': {
+        // ⚡ ประจุเร่งกระแส (lightning_s2): 1-Hit High-Velocity Electric Pierce + Overdrive SPD/AB Return (100%)
+        // Cel-shaded lightning-yellow, electric-cyan, crisp arc-white, armor-breaker amber-gold, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const boltYellow = se.color || '#facc15';
+        const electricCyan = se.secondaryColor || '#38bdf8';
+        const arcWhite = se.coreColor || '#ffffff';
+        const pierceAmber = '#f59e0b';
+        const outlineCol = '#1e1b4b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawElectricArc = (x1: number, y1: number, x2: number, y2: number, amp: number, seed: number, col: string, w: number) => {
+          const segs = 5;
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const j = i === 0 || i === segs ? 0 : Math.sin(seed * 7.7 + i * 3.1) * amp;
+            const px = x1 + dx * t + nx * j;
+            const py = y1 + dy * t + ny * j;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = w + 3.2;
+          ctx.stroke();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = w;
+          ctx.stroke();
+          ctx.strokeStyle = arcWhite;
+          ctx.lineWidth = Math.max(1.3, w * 0.42);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Crackling voltaic lance condensing with inward electric arcs (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.96;
+          drawElectricArc(startX - 20, se.y - 16, startX, se.y, 5, cp * 12 + 1, electricCyan, 2.8);
+          drawElectricArc(startX + 18, se.y + 14, startX, se.y, 5, cp * 12 + 4, boltYellow, 2.8);
+
+          // Razor voltaic lance core
+          ctx.beginPath();
+          ctx.moveTo(startX + dir * (16 + cp * 8), se.y);
+          ctx.lineTo(startX - dir * 10, se.y - 8);
+          ctx.lineTo(startX - dir * 10, se.y + 8);
+          ctx.closePath();
+          ctx.fillStyle = arcWhite;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Blinding electric lance pierce + white-cyan flash + 3 shock rings + overdrive cyan-amber return current (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Sharp white-cyan flash on impact
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.92 + fp * 0.34));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+            fGrad.addColorStop(0.38, 'rgba(56, 189, 248, 0.64)');
+            fGrad.addColorStop(0.74, 'rgba(250, 204, 21, 0.38)');
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.92 + fp * 0.34), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Piercing electric lance blasting clean through target
+          if (hp < 0.58) {
+            const sp = hp / 0.58;
+            drawElectricArc(se.x - dir * rBase * 1.15, se.y, se.x + dir * rBase * (0.4 + sp * 0.72), se.y, 7, Math.floor(hp * 10) + 2, electricCyan, 6.2);
+          }
+
+          // High-speed cyan & amber overdrive return current arcing back to caster (SPD & AB buff cue)
+          if (hp > 0.16) {
+            const rp = Math.min(1, (hp - 0.16) / 0.72);
+            const endX = se.x - dir * rBase * (0.58 + rp * 1.12);
+            drawElectricArc(se.x, se.y - 6, endX, se.y - 12, 9, Math.floor(hp * 12) + 5, pierceAmber, 3.8);
+            drawElectricArc(se.x, se.y + 6, endX, se.y + 8, 8, Math.floor(hp * 12) + 8, electricCyan, 3.2);
+          }
+
+          // 3 concentric crackling shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: pierceAmber, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: electricCyan, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: boltYellow, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Bursting lightning sparks & armor-piercing shards
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.56;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 14;
+            ctx.fillStyle = i % 3 === 0 ? arcWhite : i % 2 === 0 ? boltYellow : electricCyan;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'freezing_cryo_mist_single_burst': {
+        // ❄️ หมอกเยือกแข็ง (ice_s2): 1-Hit Single-Target Freezing Cryo-Mist Burst + Slow/Flee Down (100%)
+        // Cel-shaded frosty ice-blue, cryo-cyan, snow-white, deep chill-indigo, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const cryoCyan = se.color || '#22d3ee';
+        const iceBlue = se.secondaryColor || '#0284c7';
+        const snowWhite = se.coreColor || '#f8fafc';
+        const chillIndigo = '#312e81';
+        const outlineCol = '#0c4a6e';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawMistPuff = (cx: number, cy: number, rad: number, col: string) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx - rad * 0.35, cy + rad * 0.1, rad * 0.58, 0, Math.PI * 2);
+          ctx.arc(cx + rad * 0.35, cy + rad * 0.1, rad * 0.55, 0, Math.PI * 2);
+          ctx.arc(cx, cy - rad * 0.18, rad * 0.68, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Swirling cryo-mist puff with glistening ice crystals before surging (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          drawMistPuff(startX, se.y, 15 + cp * 8, cryoCyan);
+          drawMistPuff(startX + dir * 10, se.y - 6, 11 + cp * 5, snowWhite);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Freezing mist engulfing target + white-cyan flash + 3 frost rings + ice shards & clinging cryo-fog (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Sharp white-cyan cryo flash
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.94 + fp * 0.34));
+            fGrad.addColorStop(0, 'rgba(248, 250, 252, 0.96)');
+            fGrad.addColorStop(0.4, 'rgba(34, 211, 238, 0.62)');
+            fGrad.addColorStop(0.76, 'rgba(49, 46, 129, 0.36)');
+            fGrad.addColorStop(1, 'rgba(12, 74, 110, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.94 + fp * 0.34), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Dense clinging cryo-fog puffs wrapping target's body & feet (Slow & Flee Down cue)
+          drawMistPuff(se.x - 18, footY - 10, 14 + hp * 6, 'rgba(34, 211, 238, 0.72)');
+          drawMistPuff(se.x + 18, footY - 8, 13 + hp * 5, 'rgba(248, 250, 252, 0.75)');
+          drawMistPuff(se.x, se.y + 4, 16 + hp * 5, 'rgba(2, 132, 199, 0.55)');
+
+          // 3 concentric frost shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: chillIndigo, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: iceBlue, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: snowWhite, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Shattering diamond ice-crystal shards & snowflakes
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.56 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 14;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(a + hp * 2.2);
+            ctx.beginPath();
+            ctx.moveTo(0, -8);
+            ctx.lineTo(4.5, 0);
+            ctx.lineTo(0, 8);
+            ctx.lineTo(-4.5, 0);
+            ctx.closePath();
+            ctx.fillStyle = i % 3 === 0 ? snowWhite : i % 2 === 0 ? cryoCyan : iceBlue;
+            ctx.fill();
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'sprout_lance_regen_single': {
+        // 🌿 หน่อพฤกษาฟื้นใจ (plant_s2): 1-Hit Botanical Sprout Lance + Verdant DEF-Ward & Regen Return (100%)
+        // Cel-shaded leaf-emerald, fresh sprout-lime, sturdy bark-brown, sunlight amber-gold, clean dark outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const leafEmerald = se.color || '#10b981';
+        const sproutLime = se.secondaryColor || '#a3e635';
+        const sunGold = se.coreColor || '#fde047';
+        const barkBrown = '#78350f';
+        const outlineCol = '#064e3b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawLeafShard = (cx: number, cy: number, len: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.5, 0);
+          ctx.quadraticCurveTo(0, -len * 0.42, len * 0.65, 0);
+          ctx.quadraticCurveTo(0, len * 0.42, -len * 0.5, 0);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Glowing pointed sprout encircled by swirling petals & golden pollen (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          drawLeafShard(startX, se.y, 18 + cp * 8, dir > 0 ? 0 : Math.PI, sproutLime);
+          for (let i = 0; i < 3; i++) {
+            const a = (i * Math.PI * 2) / 3 + cp * 3.4;
+            ctx.fillStyle = i === 0 ? sunGold : leafEmerald;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(startX + Math.cos(a) * 22, se.y + Math.sin(a) * 16, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Glowing sprout lance impact + green-white flash + 3 botanical rings + returning emerald vine & pollen (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.16);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Sharp green-white botanical flash
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.92 + fp * 0.32));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.4, 'rgba(163, 230, 53, 0.64)');
+            fGrad.addColorStop(0.76, 'rgba(16, 185, 129, 0.36)');
+            fGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.92 + fp * 0.32), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Pointed sprout lance piercing through target
+          if (hp < 0.55) {
+            const sp = hp / 0.55;
+            const tipX = se.x + dir * rBase * (0.3 + sp * 0.52);
+            ctx.beginPath();
+            ctx.moveTo(se.x - dir * rBase * 1.12, se.y);
+            ctx.lineTo(tipX, se.y);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 10.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = sproutLime;
+            ctx.lineWidth = 6.2;
+            ctx.stroke();
+            drawLeafShard(tipX, se.y, 20, dir > 0 ? 0 : Math.PI, leafEmerald);
+          }
+
+          // Returning luminous emerald vine & golden pollen curving back to caster (DEF Up & Regen cue)
+          if (hp > 0.16) {
+            const rp = Math.min(1, (hp - 0.16) / 0.72);
+            const endX = se.x - dir * rBase * (0.56 + rp * 1.12);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.quadraticCurveTo(se.x - dir * rBase * 0.55, se.y - 32 * Math.sin(rp * Math.PI * 0.8 + 0.25), endX, se.y);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 7.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = leafEmerald;
+            ctx.lineWidth = 4.4;
+            ctx.stroke();
+            ctx.strokeStyle = sunGold;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+
+          // 3 concentric botanical shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: barkBrown, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: leafEmerald, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: sunGold, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering leaf shards & golden healing pollen motes
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.48;
+            const px = se.x + Math.cos(a) * burstR * (0.56 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 16;
+            if (i % 2 === 0) {
+              drawLeafShard(px, py, 11 + (i % 3) * 2, a + hp * 2, i % 4 === 0 ? sproutLime : leafEmerald);
+            } else {
+              ctx.fillStyle = i % 3 === 0 ? '#ffffff' : sunGold;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.8 + (i % 3) * 1.0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'acid_armor_mist_single_splash': {
+        // ☠️ ละอองพิษกัดเกราะ (poison_s2): 1-Hit Single-Target Corrosive Poison-Mist Splash + DEF Down & Poison (100%)
+        // Cel-shaded toxic venom-violet, acid-neon green, miasma-gray, chemical flash-white, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const venomViolet = se.color || '#9333ea';
+        const acidNeon = se.secondaryColor || '#84cc16';
+        const flashWhite = se.coreColor || '#ffffff';
+        const acidLime = '#a3e635';
+        const miasmaGray = '#475569';
+        const outlineCol = '#2e1065';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawAcidBubble = (cx: number, cy: number, rad: number, col: string) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx - rad * 0.3, cy - rad * 0.3, Math.max(1.1, rad * 0.28), 0, Math.PI * 2);
+          ctx.fillStyle = flashWhite;
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // 0. Charge: Bubbling venomous mist cloud & sizzling acid droplets (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          drawAcidBubble(startX, se.y, 12 + cp * 6, venomViolet);
+          drawAcidBubble(startX + 12, se.y - 10, 6 + cp * 3, acidLime);
+          drawAcidBubble(startX - 10, se.y + 8, 5 + cp * 2, acidNeon);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Corrosive poison mist splash + green-violet flash + 3 toxic rings + lime armor-corrosion cracks + acid bubbles (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Sharp green-violet chemical reaction flash
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.94 + fp * 0.32));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+            fGrad.addColorStop(0.38, 'rgba(163, 230, 53, 0.65)');
+            fGrad.addColorStop(0.74, 'rgba(147, 51, 234, 0.42)');
+            fGrad.addColorStop(1, 'rgba(46, 16, 101, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.94 + fp * 0.32), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Glowing lime-green corrosion cracks melting across target's armor (DEF Down cue)
+          for (let i = 0; i < 4; i++) {
+            const ang = (i * Math.PI) / 2 + 0.32;
+            const rMid = rBase * (0.36 + hp * 0.22);
+            const rEnd = rBase * (0.68 + hp * 0.26);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.lineTo(se.x + Math.cos(ang + 0.16) * rMid, se.y + Math.sin(ang + 0.16) * rMid);
+            ctx.lineTo(se.x + Math.cos(ang - 0.1) * rEnd, se.y + Math.sin(ang - 0.1) * rEnd);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 5.2;
+            ctx.stroke();
+            ctx.strokeStyle = i % 2 === 0 ? acidLime : venomViolet;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+
+          // 3 concentric toxic shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: miasmaGray, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: venomViolet, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: acidLime, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Sizzling acid bubbles bursting outward
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.5;
+            const px = se.x + Math.cos(a) * burstR * (0.56 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 16;
+            drawAcidBubble(px, py, 4.0 + (i % 3) * 1.5, i % 3 === 0 ? acidLime : i % 2 === 0 ? venomViolet : acidNeon);
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'shadow_siphon_claw_single': {
+        // 🌑 เงาดูดกลืนพลัง (dark_s2): 1-Hit Single-Target Shadow-Siphon Claw & Void Vortex + SP/ATK Drain (100%)
+        // Cel-shaded abyssal midnight-black, deep shadow-violet, slate-gray, eclipse-white, drained SP-cyan
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const shadowViolet = se.color || '#7c3aed';
+        const spCyan = se.secondaryColor || '#38bdf8';
+        const eclipseWhite = se.coreColor || '#ffffff';
+        const midnightBlack = '#09090b';
+        const slateGray = '#475569';
+        const outlineCol = '#09090b';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        // 0. Charge: Pulling shadow-void vortex with inward suction streaks (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          for (let b = 0; b < 2; b++) {
+            const rot = -cp * Math.PI * 3.6 + b * Math.PI;
+            ctx.beginPath();
+            ctx.arc(startX, se.y, 18 + b * 7, rot, rot + Math.PI * 1.25);
+            ctx.strokeStyle = shadowViolet;
+            ctx.lineWidth = 5.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = b === 0 ? midnightBlack : eclipseWhite;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Shadow claw rend + dark vortex + violet-white flash + 3 dark rings + siphoned cyan SP streams (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Sharp violet-white eclipse flash
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.94 + fp * 0.34));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            fGrad.addColorStop(0.38, 'rgba(124, 58, 237, 0.65)');
+            fGrad.addColorStop(0.74, 'rgba(9, 9, 11, 0.52)');
+            fGrad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.94 + fp * 0.34), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 3 parallel shadow-claw rend marks slicing across target
+          if (hp < 0.6) {
+            for (let c = -1; c <= 1; c++) {
+              const off = c * 11;
+              ctx.beginPath();
+              ctx.moveTo(se.x - dir * 28 + off * 0.4, se.y - 24 + off);
+              ctx.quadraticCurveTo(se.x, se.y - 4 + off, se.x + dir * 28 + off * 0.4, se.y + 22 + off);
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 7.4;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+              ctx.strokeStyle = c === 0 ? eclipseWhite : shadowViolet;
+              ctx.lineWidth = 3.2;
+              ctx.stroke();
+            }
+          }
+
+          // Glowing cyan SP & slate power ribbons visibly siphoning out toward caster
+          if (hp > 0.16) {
+            const rp = Math.min(1, (hp - 0.16) / 0.72);
+            const endX = se.x - dir * rBase * (0.58 + rp * 1.15);
+            for (let b = 0; b < 2; b++) {
+              ctx.beginPath();
+              ctx.moveTo(se.x, se.y + (b === 0 ? -6 : 6));
+              ctx.quadraticCurveTo(se.x - dir * rBase * 0.55, se.y + (b === 0 ? -28 : 24) * Math.sin(rp * Math.PI * 0.8 + 0.2), endX, se.y);
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 6.6;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+              ctx.strokeStyle = b === 0 ? spCyan : slateGray;
+              ctx.lineWidth = 3.4;
+              ctx.stroke();
+            }
+          }
+
+          // 3 concentric dark-energy shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: midnightBlack, w: 6.4 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: shadowViolet, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: spCyan, w: 3.2 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = rg.col === midnightBlack ? shadowViolet : outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Scattering cyan SP motes & shadow wisps
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.55;
+            const px = se.x + Math.cos(a) * burstR * (0.56 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 14;
+            ctx.fillStyle = i % 3 === 0 ? spCyan : i % 2 === 0 ? shadowViolet : slateGray;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'pure_light_blessing_single_cleanse': {
+        // ✨ พรแสงบริสุทธิ์ (light_s2): 1-Hit Single-Target Sacred Light Pillar + Returning Cleanse Ribbon (100%)
+        // Cel-shaded radiant sacred-gold, pure pearl-white, soft crystal-sky, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const sacredGold = se.color || '#f59e0b';
+        const crystalSky = se.secondaryColor || '#38bdf8';
+        const pearlWhite = se.coreColor || '#ffffff';
+        const haloYellow = '#fde047';
+        const outlineCol = '#78350f';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+        const topY = se.y - Math.max(60, se.height * 0.8);
+
+        const drawStarFlare = (cx: number, cy: number, rad: number, rot: number, col: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4;
+            const rr = i % 2 === 0 ? rad : rad * 0.25;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Ornate luminous halo seal gathering overhead + rising golden sparkles (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          ctx.beginPath();
+          ctx.ellipse(se.x, topY, 22 + cp * 12, 9 + cp * 5, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 5.4;
+          ctx.stroke();
+          ctx.strokeStyle = haloYellow;
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+          drawStarFlare(se.x, topY, 9 + cp * 5, cp * 2.5, pearlWhite);
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Sacred light pillar slamming down + white-gold flash + 3 radiant rings + returning cleanse ribbon (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.16);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Descending sharp pillar of sacred light
+          if (hp < 0.58) {
+            const bw = 28 * (1 - hp * 0.4);
+            const pGrad = ctx.createLinearGradient(se.x, topY, se.x, footY);
+            pGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            pGrad.addColorStop(0.5, 'rgba(253, 224, 71, 0.68)');
+            pGrad.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.rect(se.x - bw * 0.5, topY, bw, footY - topY);
+            ctx.fill();
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+
+          // Blinding white-gold flash
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.94 + fp * 0.32));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+            fGrad.addColorStop(0.4, 'rgba(253, 224, 71, 0.65)');
+            fGrad.addColorStop(0.76, 'rgba(56, 189, 248, 0.34)');
+            fGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.94 + fp * 0.32), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Gentle pearl-white & gold purifying ribbon curving back to caster (Cleanse cue)
+          if (hp > 0.16) {
+            const rp = Math.min(1, (hp - 0.16) / 0.72);
+            const endX = se.x - dir * rBase * (0.56 + rp * 1.15);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.quadraticCurveTo(se.x - dir * rBase * 0.55, se.y - 32 * Math.sin(rp * Math.PI * 0.8 + 0.25), endX, se.y);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 7.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = haloYellow;
+            ctx.lineWidth = 4.2;
+            ctx.stroke();
+            ctx.strokeStyle = pearlWhite;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+            drawStarFlare(endX, se.y, 10, rp * 3, pearlWhite);
+          }
+
+          // 3 concentric radiant shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: sacredGold, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: crystalSky, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: pearlWhite, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Star-like light flares scattering outward
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.48;
+            const px = se.x + Math.cos(a) * burstR * (0.56 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 16;
+            drawStarFlare(px, py, 5.2 + (i % 3) * 1.5, a + hp * 2, i % 3 === 0 ? pearlWhite : i % 2 === 0 ? haloYellow : crystalSky);
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'psychic_veil_barrier_single_sp': {
+        // 🔮 ม่านจิตต้านทาน (psychic_s2): 1-Hit Telekinetic Hex-Barrier Strike + HIT Down & SP Return (100%)
+        // Cel-shaded psychic-magenta, crystal mind-pink, glowing spirit-cyan, pulse flash-white, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const psychicMagenta = se.color || '#d946ef';
+        const spiritCyan = se.secondaryColor || '#38bdf8';
+        const pulseWhite = se.coreColor || '#ffffff';
+        const mindPink = '#f472b6';
+        const outlineCol = '#3b0764';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawHexVeil = (cx: number, cy: number, rad: number, rot: number, fillCol: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fillCol;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.strokeStyle = pulseWhite;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Geometric hexagonal psychic veil & mind-wave ripple ring (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.95;
+          drawHexVeil(startX, se.y, 16 + cp * 8, cp * 1.2, 'rgba(217, 70, 239, 0.45)');
+          ctx.beginPath();
+          ctx.arc(startX, se.y, 24 + cp * 10, 0, Math.PI * 2);
+          ctx.strokeStyle = mindPink;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Telekinetic hex-barrier slam + magenta-white flash + 3 mind rings + distortion haze + cyan-magenta SP return (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Sharp magenta-white telekinetic flash
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.94 + fp * 0.32));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            fGrad.addColorStop(0.38, 'rgba(217, 70, 239, 0.64)');
+            fGrad.addColorStop(0.74, 'rgba(56, 189, 248, 0.36)');
+            fGrad.addColorStop(1, 'rgba(59, 7, 100, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.94 + fp * 0.32), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Impacting hexagonal psychic veil shattering on target
+          if (hp < 0.55) {
+            drawHexVeil(se.x, se.y, rBase * (0.52 + hp * 0.45), hp * 0.8, 'rgba(244, 114, 182, 0.36)');
+          }
+
+          // Dizzying telekinetic distortion wave across target's eyes (HIT Down cue)
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y - 12, rBase * 0.58, 8, Math.sin(hp * 10) * 0.14, 0, Math.PI * 2);
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 4.4;
+          ctx.stroke();
+          ctx.strokeStyle = mindPink;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          // Glowing cyan & magenta SP-recovery energy stream arcing back toward caster
+          if (hp > 0.16) {
+            const rp = Math.min(1, (hp - 0.16) / 0.72);
+            const endX = se.x - dir * rBase * (0.56 + rp * 1.15);
+            ctx.beginPath();
+            ctx.moveTo(se.x, se.y);
+            ctx.quadraticCurveTo(se.x - dir * rBase * 0.55, se.y - 32 * Math.sin(rp * Math.PI * 0.8 + 0.25), endX, se.y);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 7.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = spiritCyan;
+            ctx.lineWidth = 4.2;
+            ctx.stroke();
+            ctx.strokeStyle = psychicMagenta;
+            ctx.lineWidth = 1.9;
+            ctx.stroke();
+          }
+
+          // 3 concentric telekinetic shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: psychicMagenta, w: 6.0 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: spiritCyan, w: 4.6 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: pulseWhite, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Shattering glass-like mind shards
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + hp * 0.52;
+            const px = se.x + Math.cos(a) * burstR * (0.56 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 14;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(a + hp * 2.6);
+            ctx.beginPath();
+            ctx.moveTo(0, -7);
+            ctx.lineTo(5, 0);
+            ctx.lineTo(0, 7);
+            ctx.lineTo(-5, 0);
+            ctx.closePath();
+            ctx.fillStyle = i % 3 === 0 ? pulseWhite : i % 2 === 0 ? mindPink : spiritCyan;
+            ctx.fill();
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'shield_shatter_rivet_single': {
+        // ⚙️ ตอกหมุดทลายโล่ (metal_s2): 1-Hit Heavy Steel-Spike Drive + Shattering Shield Motif (100%)
+        // Cel-shaded steel-silver, iron-slate gray, forging-orange sparks, impact flash-white, clean outlines
+        const p = progress;
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const steelSilver = se.color || '#cbd5e1';
+        const forgeOrange = se.secondaryColor || '#f97316';
+        const impactWhite = se.coreColor || '#ffffff';
+        const ironSlate = '#475569';
+        const sparkGold = '#fbbf24';
+        const outlineCol = '#0f172a';
+        const rBase = Math.max(44, span * 0.62);
+        const footY = se.y + Math.max(22, se.height * 0.34);
+
+        const drawIronRivetSpike = (cx: number, cy: number, len: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(dir, 1);
+          // Heavy flanged rivet head + tapered iron spike
+          ctx.beginPath();
+          ctx.moveTo(len, 0);
+          ctx.lineTo(-len * 0.45, -10);
+          ctx.lineTo(-len * 0.45, -15);
+          ctx.lineTo(-len * 0.72, -15);
+          ctx.lineTo(-len * 0.72, 15);
+          ctx.lineTo(-len * 0.45, 15);
+          ctx.lineTo(-len * 0.45, 10);
+          ctx.closePath();
+          ctx.fillStyle = steelSilver;
+          ctx.fill();
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          // Bright metallic specular edge along spike ridge
+          ctx.beginPath();
+          ctx.moveTo(len * 0.85, 0);
+          ctx.lineTo(-len * 0.42, -3.5);
+          ctx.strokeStyle = impactWhite;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 0. Charge: Pointed iron rivet spike ringed by inward kinetic wind lines (p: 0.00 -> 0.28)
+        if (p < 0.28) {
+          const cp = p / 0.28;
+          const fade = cp < 0.76 ? 1 : (1 - cp) / 0.24;
+          ctx.save();
+          ctx.globalAlpha = fade * 0.96;
+
+          const startX = se.x - dir * rBase * 0.96;
+          drawIronRivetSpike(startX, se.y, 24 + cp * 8);
+          ctx.beginPath();
+          ctx.arc(startX, se.y, Math.max(12, 34 - cp * 14), 0, Math.PI * 2);
+          ctx.strokeStyle = forgeOrange;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 1. Hit 1 (100%): Giant steel spike driving into target + white-orange flash + 3 metallic rings + shattering shield silhouette + forging sparks (p: 0.22 -> 1.00)
+        if (p >= 0.22) {
+          const hp = (p - 0.22) / 0.78;
+          const fade = hp < 0.58 ? 1 : (1 - hp) / 0.42;
+          const burstR = rBase * (0.56 + hp * 1.18);
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Blinding white-orange forging flash
+          if (hp < 0.44) {
+            const fp = hp / 0.44;
+            const fGrad = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, burstR * (0.94 + fp * 0.34));
+            fGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+            fGrad.addColorStop(0.38, 'rgba(251, 191, 36, 0.66)');
+            fGrad.addColorStop(0.74, 'rgba(249, 115, 22, 0.4)');
+            fGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, burstR * (0.94 + fp * 0.34), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Driving giant steel rivet spike slamming straight into target
+          if (hp < 0.58) {
+            const sp = hp / 0.58;
+            drawIronRivetSpike(se.x - dir * rBase * (0.35 - sp * 0.45), se.y, 32);
+          }
+
+          // Shattering translucent shield-crack motif splitting in two halves (Armor Pierce & DEF Down cue)
+          const split = hp * 16;
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(se.x + side * split, se.y + side * split * 0.3);
+            ctx.rotate(side * hp * 0.35);
+            ctx.beginPath();
+            ctx.moveTo(0, -24);
+            ctx.lineTo(side * 18, -14);
+            ctx.lineTo(side * 14, 8);
+            ctx.lineTo(0, 24);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(203, 213, 225, 0.48)';
+            ctx.fill();
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 3 concentric metallic shockwave rings underfoot
+          const rings = [
+            { rx: burstR * 1.18, ry: burstR * 0.46, col: ironSlate, w: 6.2 },
+            { rx: burstR * 0.88, ry: burstR * 0.36, col: steelSilver, w: 4.8 },
+            { rx: burstR * 0.58, ry: burstR * 0.25, col: forgeOrange, w: 3.4 },
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.ellipse(se.x, footY - 6, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = rg.w + 2.6;
+            ctx.stroke();
+            ctx.strokeStyle = rg.col;
+            ctx.lineWidth = rg.w;
+            ctx.stroke();
+          }
+
+          // Explosive forging-orange sparks flying outward
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + hp * 0.52;
+            const px = se.x + Math.cos(a) * burstR * (0.58 + (i % 3) * 0.24);
+            const py = se.y + Math.sin(a) * burstR * 0.74 - hp * 14;
+            ctx.fillStyle = i % 3 === 0 ? impactWhite : i % 2 === 0 ? sparkGold : forgeOrange;
+            ctx.strokeStyle = outlineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8 + (i % 3) * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
           }
           ctx.restore();
         }
