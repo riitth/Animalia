@@ -6193,28 +6193,236 @@ function renderSingleStatusLoopMarkup(
     case 'fire_skin':
       return `
         <div class="status-loop-fx status-loop-fire-skin" aria-hidden="true">
-          <div class="sl-fire-skin-ring"></div>
-          <span class="sl-fire-skin-spark s1"></span>
-          <span class="sl-fire-skin-spark s2"></span>
-          <span class="sl-fire-skin-spark s3"></span>
+          <!-- Slowly rotating elliptical ring of molten embers & warm flame glyphs flat on the ground plane -->
+          <svg class="sl-fire-skin-base-svg" viewBox="0 0 132 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="66" cy="24" rx="55" ry="13"
+                     fill="rgba(251, 146, 60, 0.16)" stroke="#991b1b" stroke-width="3"/>
+            <ellipse cx="66" cy="24" rx="53.5" ry="12.2"
+                     stroke="#f97316" stroke-width="2"/>
+            <ellipse class="sl-fire-skin-ember-orbit" cx="66" cy="24" rx="48" ry="10.2"
+                     stroke="#fde047" stroke-width="1.7" stroke-dasharray="16 8 5 8" stroke-linecap="round"/>
+            <ellipse cx="66" cy="24" rx="38" ry="7.4"
+                     stroke="rgba(254, 249, 195, 0.58)" stroke-width="1.1" stroke-dasharray="8 10"/>
+            <!-- Warm molten-gold flame glyphs anchored around the ground ring -->
+            <g fill="#fde047" stroke="#991b1b" stroke-width="1.3" stroke-linejoin="round">
+              <polygon points="15,24 20,21 24,24 20,27"/>
+              <polygon points="117,24 112,21 108,24 112,27"/>
+              <polygon points="66,33 70,36 66,39 62,36"/>
+              <polygon points="39,30.5 43,32 39.5,34.5 36.5,32.5"/>
+              <polygon points="93,30.5 95.5,32.5 92.5,34.5 89,32"/>
+            </g>
+          </svg>
+
+          <!-- Sleek tightly controlled cel-shaded flame mantle & magma-rune armor accents (crystal-clear center) -->
+          <div class="sl-fire-skin-mantle-wrap">
+            <div class="sl-fire-skin-sheen"></div>
+            <svg class="sl-fire-skin-mantle-svg" viewBox="0 0 132 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer warm crimson-ember protective contour arc framing open central silhouette -->
+              <path d="M23 96 C13 78, 13 52, 23 32 C30 19, 43 14, 54 13 M109 96 C119 78, 119 52, 109 32 C102 19, 89 14, 78 13"
+                    stroke="#991b1b" stroke-width="3.8" stroke-linecap="round" opacity="0.78"/>
+              <path d="M23 96 C13 78, 13 52, 23 32 C30 19, 43 14, 54 13 M109 96 C119 78, 119 52, 109 32 C102 19, 89 14, 78 13"
+                    stroke="#fb923c" stroke-width="1.8" stroke-linecap="round"/>
+
+              <!-- Left sleek protective flame mantle & glowing magma-rune shoulder plate -->
+              <path class="sl-fire-skin-tongue t1"
+                    d="M17 94 C10 79, 10 56, 19 36 C24 25, 34 19, 43 18 C34 29, 28 44, 27 62 C26 76, 28 87, 25 97 Z"
+                    fill="rgba(249, 115, 22, 0.36)" stroke="#991b1b" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M19 88 C14 74, 15 54, 23 36 C27 28, 33 23, 39 21 C32 32, 27 46, 26 63 C25 75, 25 83, 23 90 Z"
+                    fill="rgba(251, 191, 36, 0.42)"/>
+              <path d="M20 56 C21 43, 27 31, 36 24" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" opacity="0.94"/>
+              <!-- Left magma-rune shoulder armor accent -->
+              <polygon points="15,43 28,27 38,26 29,39 22,49"
+                       fill="rgba(253, 224, 71, 0.38)" stroke="#991b1b" stroke-width="1.9" stroke-linejoin="round"/>
+              <path d="M20 41 L29 31" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+
+              <!-- Right sleek protective flame mantle & glowing magma-rune shoulder plate -->
+              <path class="sl-fire-skin-tongue t2"
+                    d="M115 94 C122 79, 122 56, 113 36 C108 25, 98 19, 89 18 C98 29, 104 44, 105 62 C106 76, 104 87, 107 97 Z"
+                    fill="rgba(234, 88, 12, 0.36)" stroke="#991b1b" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M113 88 C118 74, 117 54, 109 36 C105 28, 99 23, 93 21 C100 32, 105 46, 106 63 C107 75, 107 83, 109 90 Z"
+                    fill="rgba(251, 191, 36, 0.38)"/>
+              <path d="M112 56 C111 43, 105 31, 96 24" stroke="#fef9c3" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+              <!-- Right magma-rune shoulder armor accent -->
+              <polygon points="117,43 104,27 94,26 103,39 110,49"
+                       fill="rgba(253, 224, 71, 0.34)" stroke="#991b1b" stroke-width="1.9" stroke-linejoin="round"/>
+              <path d="M112 41 L103 31" stroke="#fef9c3" stroke-width="1.5" stroke-linecap="round"/>
+
+              <!-- Top empowering flame-crest rune chevron -->
+              <path d="M55 16 L66 8 L77 16 L66 19 Z"
+                    fill="rgba(251, 191, 36, 0.56)" stroke="#991b1b" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M60 15 L66 10.5 L72 15 L66 16.8 Z" fill="#ffffff" opacity="0.92"/>
+            </svg>
+          </div>
+
+          <!-- Orderly rising golden-orange heat sparks (crisp 2D SVG, zero dark smoke) -->
+          <svg class="sl-fire-skin-spark sp1" viewBox="0 0 14 18" fill="none"><path d="M7 1 C9.5 6, 12 9, 7 17 C2 9, 4.5 6, 7 1 Z" fill="#fbbf24" stroke="#991b1b" stroke-width="1.4"/><path d="M7 4 C8.2 7, 9 9, 7 13 C5 9, 5.8 7, 7 4 Z" fill="#ffffff"/></svg>
+          <svg class="sl-fire-skin-spark sp2" viewBox="0 0 14 18" fill="none"><path d="M7 1 C9.5 6, 12 9, 7 17 C2 9, 4.5 6, 7 1 Z" fill="#f97316" stroke="#991b1b" stroke-width="1.4"/><path d="M7 4 C8.2 7, 9 9, 7 13 C5 9, 5.8 7, 7 4 Z" fill="#fef08a"/></svg>
+          <svg class="sl-fire-skin-spark sp3" viewBox="0 0 14 18" fill="none"><path d="M7 1 C9.5 6, 12 9, 7 17 C2 9, 4.5 6, 7 1 Z" fill="#fde047" stroke="#b91c1c" stroke-width="1.3"/><path d="M7 4.5 C8 7, 8.6 9, 7 12.5 C5.4 9, 6 7, 7 4.5 Z" fill="#ffffff"/></svg>
+          <svg class="sl-fire-skin-spark sp4" viewBox="0 0 14 18" fill="none"><path d="M7 1 C9.5 6, 12 9, 7 17 C2 9, 4.5 6, 7 1 Z" fill="#fb923c" stroke="#991b1b" stroke-width="1.4"/><path d="M7 4 C8.2 7, 9 9, 7 13 C5 9, 5.8 7, 7 4 Z" fill="#ffffff"/></svg>
+
+          <!-- Clean molten-gold & white heat motes -->
+          <span class="sl-fire-skin-mote m1"></span>
+          <span class="sl-fire-skin-mote m2"></span>
+          <span class="sl-fire-skin-mote m3"></span>
+          <span class="sl-fire-skin-mote m4"></span>
         </div>
       `;
     case 'ice_skin':
       return `
         <div class="status-loop-fx status-loop-ice-skin" aria-hidden="true">
-          <div class="sl-ice-skin-ring"></div>
-          <span class="sl-ice-skin-crystal c1">❄</span>
-          <span class="sl-ice-skin-crystal c2">✦</span>
-          <span class="sl-ice-skin-crystal c3">❄</span>
+          <!-- Finely etched elliptical snowflake rune ring rotating smoothly flat on the ground plane -->
+          <svg class="sl-ice-skin-base-svg" viewBox="0 0 132 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="66" cy="24" rx="55" ry="13"
+                     fill="rgba(186, 230, 253, 0.16)" stroke="#0c4a6e" stroke-width="2.8"/>
+            <ellipse cx="66" cy="24" rx="53.5" ry="12.2"
+                     stroke="#38bdf8" stroke-width="1.8"/>
+            <ellipse class="sl-ice-skin-ring-dash" cx="66" cy="24" rx="48" ry="10.2"
+                     stroke="#e0f2fe" stroke-width="1.4" stroke-dasharray="14 8 4 8" stroke-linecap="round"/>
+            <!-- Perspective-flattened rotating 6-point etched snowflake rune -->
+            <g transform="translate(66 24) scale(1 0.24)">
+              <g class="sl-ice-skin-snowflake-spin" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round">
+                <line x1="-42" y1="0" x2="42" y2="0"/>
+                <line x1="-21" y1="-36.4" x2="21" y2="36.4"/>
+                <line x1="21" y1="-36.4" x2="-21" y2="36.4"/>
+                <polygon points="0,-24 20.8,-12 20.8,12 0,24 -20.8,12 -20.8,-12"
+                         fill="rgba(103, 232, 249, 0.14)" stroke="#67e8f9" stroke-width="2"/>
+                <path d="M-32 -8 L-26 0 L-32 8 M32 -8 L26 0 L32 8" stroke="#ffffff" stroke-width="2"/>
+              </g>
+            </g>
+          </svg>
+
+          <!-- Sleek faceted translucent ice crystal plates & orderly frost-crest fins (crystal-clear center) -->
+          <div class="sl-ice-skin-shell-wrap">
+            <div class="sl-ice-skin-sheen"></div>
+            <svg class="sl-ice-skin-shell-svg" viewBox="0 0 132 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Delicate outer pale-aqua contour arc framing open central silhouette -->
+              <path d="M23 94 L15 64 L21 36 L40 18 M109 94 L117 64 L111 36 L92 18"
+                    stroke="#0c4a6e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+              <path d="M23 94 L15 64 L21 36 L40 18 M109 94 L117 64 L111 36 L92 18"
+                    stroke="#67e8f9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Left orderly faceted ice crystal shoulder plate & frost-crest fin -->
+              <polygon points="9,44 26,22 41,20 30,36 24,52 13,56"
+                       fill="rgba(56, 189, 248, 0.34)" stroke="#0c4a6e" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="11,44 26,24 37,22 28,35 22,48"
+                       fill="rgba(224, 242, 254, 0.44)"/>
+              <polygon points="24,52 30,36 41,20 35,38 28,53"
+                       fill="rgba(37, 99, 235, 0.32)"/>
+              <polygon points="14,61 23,58 26,82 19,95 12,80"
+                       fill="rgba(14, 165, 233, 0.34)" stroke="#0c4a6e" stroke-width="2.2" stroke-linejoin="round"/>
+              <polygon points="15,62 21,60 22,78 15,79"
+                       fill="rgba(186, 230, 253, 0.42)"/>
+              <path d="M12 43 L26 25 L38 22" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.95"/>
+              <path d="M15 64 L18 79" stroke="#e0f2fe" stroke-width="1.5" stroke-linecap="round" opacity="0.88"/>
+
+              <!-- Right orderly faceted ice crystal shoulder plate & frost-crest fin -->
+              <polygon points="123,44 106,22 91,20 102,36 108,52 119,56"
+                       fill="rgba(37, 99, 235, 0.32)" stroke="#0c4a6e" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="121,44 106,24 95,22 104,35 110,48"
+                       fill="rgba(186, 230, 253, 0.42)"/>
+              <polygon points="118,61 109,58 106,82 113,95 120,80"
+                       fill="rgba(14, 165, 233, 0.34)" stroke="#0c4a6e" stroke-width="2.2" stroke-linejoin="round"/>
+              <polygon points="117,62 111,60 110,78 117,79"
+                       fill="rgba(224, 242, 254, 0.38)"/>
+              <path d="M120 43 L106 25 L94 22" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" opacity="0.9"/>
+              <path d="M117 64 L114 79" stroke="#bae6fd" stroke-width="1.4" stroke-linecap="round" opacity="0.82"/>
+
+              <!-- Refined frost-crest diamond crown fin at top rim -->
+              <polygon points="56,16 66,8 76,16 66,20"
+                       fill="rgba(103, 232, 249, 0.48)" stroke="#0c4a6e" stroke-width="2.2" stroke-linejoin="round"/>
+              <polygon points="59,15 66,10 73,15 66,17" fill="#ffffff" opacity="0.88"/>
+            </svg>
+          </div>
+
+          <!-- Faint shimmering cold mist drifting lightly downward along lower edges -->
+          <span class="sl-ice-skin-mist m1"></span>
+          <span class="sl-ice-skin-mist m2"></span>
+          <span class="sl-ice-skin-mist m3"></span>
+
+          <!-- Twinkling diamond-shaped ice sparkles (2D SVG, replacing emojis) -->
+          <svg class="sl-ice-skin-diamond d1" viewBox="0 0 16 18" fill="none"><polygon points="8,1 14,9 8,17 2,9" fill="#67e8f9" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/><polygon points="8,2.5 12,9 8,9" fill="#ffffff"/></svg>
+          <svg class="sl-ice-skin-diamond d2" viewBox="0 0 16 18" fill="none"><polygon points="8,1 14,9 8,17 2,9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5" stroke-linejoin="round"/><polygon points="8,2.5 12,9 8,9" fill="#ffffff"/></svg>
+          <svg class="sl-ice-skin-diamond d3" viewBox="0 0 16 18" fill="none"><polygon points="8,1 14,9 8,17 2,9" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/><polygon points="8,2.5 12,9 8,9" fill="#e0f2fe"/></svg>
+          <svg class="sl-ice-skin-diamond d4" viewBox="0 0 16 18" fill="none"><polygon points="8,1 14,9 8,17 2,9" fill="#ffffff" stroke="#0284c7" stroke-width="1.4" stroke-linejoin="round"/></svg>
+
+          <!-- Orderly floating pale-aqua frost motes -->
+          <span class="sl-ice-skin-mote mt1"></span>
+          <span class="sl-ice-skin-mote mt2"></span>
+          <span class="sl-ice-skin-mote mt3"></span>
+          <span class="sl-ice-skin-mote mt4"></span>
         </div>
       `;
     case 'iron_body':
       return `
         <div class="status-loop-fx status-loop-iron-body" aria-hidden="true">
-          <div class="sl-iron-aura-body"></div>
-          <div class="sl-iron-wave w1"></div>
-          <div class="sl-iron-wave w2"></div>
-          <div class="sl-iron-base-ring"></div>
+          <!-- Sturdy flat elliptical iron-ring anchor shimmering gently on the ground plane -->
+          <svg class="sl-iron-base-svg" viewBox="0 0 132 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="66" cy="24" rx="55" ry="12.5"
+                     fill="rgba(30, 41, 59, 0.28)" stroke="#0f172a" stroke-width="3.6"/>
+            <ellipse cx="66" cy="24" rx="54" ry="11.8"
+                     stroke="#64748b" stroke-width="2.4"/>
+            <ellipse class="sl-iron-ring-shimmer" cx="66" cy="24" rx="51" ry="10.2"
+                     stroke="#e2e8f0" stroke-width="1.8" stroke-dasharray="22 10 8 10" stroke-linecap="round"/>
+            <ellipse cx="66" cy="24" rx="40" ry="7.2"
+                     stroke="rgba(254, 249, 195, 0.45)" stroke-width="1.1" stroke-dasharray="10 12"/>
+            <!-- Forged iron rivets & angular plate notches around ground anchor -->
+            <g fill="#cbd5e1" stroke="#1e293b" stroke-width="1.4">
+              <polygon points="15,24 20,21.5 23,24 20,26.5"/>
+              <polygon points="117,24 112,21.5 109,24 112,26.5"/>
+              <rect x="63" y="33" width="6" height="3.2" rx="1"/>
+              <rect x="37" y="30.5" width="5" height="2.8" rx="1" transform="rotate(14 39.5 31.9)"/>
+              <rect x="90" y="30.5" width="5" height="2.8" rx="1" transform="rotate(-14 92.5 31.9)"/>
+            </g>
+          </svg>
+
+          <!-- Sleek translucent brushed-steel aura plates & angular metallic contours framing open central silhouette -->
+          <div class="sl-iron-shell-wrap">
+            <div class="sl-iron-sheen"></div>
+            <svg class="sl-iron-shell-svg" viewBox="0 0 132 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer angular metallic energy contour frame (crystal-clear interior) -->
+              <path d="M22 96 L14 66 L19 36 L36 19 L54 14 M110 96 L118 66 L113 36 L96 19 L78 14"
+                    stroke="#1e293b" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+              <path d="M22 96 L14 66 L19 36 L36 19 L54 14 M110 96 L118 66 L113 36 L96 19 L78 14"
+                    stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Left layered brushed-steel shoulder pauldron & beveled flank plate -->
+              <polygon points="17,44 35,23 47,22 33,39 27,54 15,58"
+                       fill="rgba(203, 213, 225, 0.34)" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+              <polygon points="19,44 35,25 43,24 31,38 25,50"
+                       fill="rgba(241, 245, 249, 0.36)"/>
+              <polygon points="14,62 24,59 27,82 22,98 14,84"
+                       fill="rgba(100, 116, 139, 0.34)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M19 43 L34 26 L44 24" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" opacity="0.92"/>
+              <path d="M17 65 L20 82" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" opacity="0.82"/>
+
+              <!-- Right layered brushed-steel shoulder pauldron & beveled flank plate -->
+              <polygon points="115,44 97,23 85,22 99,39 105,54 117,58"
+                       fill="rgba(148, 163, 184, 0.32)" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+              <polygon points="113,44 97,25 89,24 101,38 107,50"
+                       fill="rgba(226, 232, 240, 0.3)"/>
+              <polygon points="118,62 108,59 105,82 110,98 118,84"
+                       fill="rgba(71, 85, 105, 0.36)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M112 43 L97 26 L88 24" stroke="#f8fafc" stroke-width="1.9" stroke-linecap="round" opacity="0.86"/>
+              <path d="M114 66 L111 82" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" opacity="0.78"/>
+
+              <!-- Subtle top steel-crest chevron accent above silhouette -->
+              <path d="M53 15 L66 9 L79 15" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M53 15 L66 9 L79 15" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M59 12 L66 9 L72 12" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.95"/>
+            </svg>
+          </div>
+
+          <!-- Sharp silver-white 4-point metallic glints around shoulders and base -->
+          <svg class="sl-iron-glint g1" viewBox="0 0 18 18" fill="none"><path d="M9 1 L10.8 7.2 L17 9 L10.8 10.8 L9 17 L7.2 10.8 L1 9 L7.2 7.2 Z" fill="#ffffff" stroke="#334155" stroke-width="1.1"/></svg>
+          <svg class="sl-iron-glint g2" viewBox="0 0 18 18" fill="none"><path d="M9 1 L10.8 7.2 L17 9 L10.8 10.8 L9 17 L7.2 10.8 L1 9 L7.2 7.2 Z" fill="#fef9c3" stroke="#475569" stroke-width="1.1"/></svg>
+          <svg class="sl-iron-glint g3" viewBox="0 0 18 18" fill="none"><path d="M9 1 L10.8 7.2 L17 9 L10.8 10.8 L9 17 L7.2 10.8 L1 9 L7.2 7.2 Z" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.1"/></svg>
+          <svg class="sl-iron-glint g4" viewBox="0 0 18 18" fill="none"><path d="M9 1 L10.8 7.2 L17 9 L10.8 10.8 L9 17 L7.2 10.8 L1 9 L7.2 7.2 Z" fill="#ffffff" stroke="#334155" stroke-width="1.1"/></svg>
+
+          <!-- Faint forging-spark motes flickering intermittently around shoulders and base -->
+          <span class="sl-iron-spark s1"></span>
+          <span class="sl-iron-spark s2"></span>
+          <span class="sl-iron-spark s3"></span>
+          <span class="sl-iron-spark s4"></span>
         </div>
       `;
     case 'golden_bell_shield':
@@ -6301,16 +6509,153 @@ function renderSingleStatusLoopMarkup(
     case 'iron_fortress':
       return `
         <div class="status-loop-fx status-loop-iron-fortress" aria-hidden="true">
-          <div class="sl-fortress-base"></div>
-          <div class="sl-fortress-pillar left"></div>
-          <div class="sl-fortress-pillar right"></div>
+          <!-- Wide horizontal linked hexagonal steel-plate rune formation anchored on the ground plane -->
+          <div class="sl-fortress-floor-wrap">
+            <div class="sl-fortress-sheen"></div>
+            <svg class="sl-fortress-floor-svg" viewBox="0 0 210 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Deep gunmetal shadow bed beneath linked hex formation -->
+              <ellipse cx="105" cy="40" rx="96" ry="18" fill="rgba(15, 23, 42, 0.34)"/>
+
+              <!-- Glowing bronze-gold energy conduits linking left, center & right steel-plate seals -->
+              <path d="M12 40 L198 40" stroke="#78350f" stroke-width="5.2" stroke-linecap="round"/>
+              <path d="M12 40 L198 40" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>
+              <path class="sl-fortress-conduit" d="M14 40 L196 40" stroke="#fef08a" stroke-width="1.6" stroke-dasharray="12 10" stroke-linecap="round"/>
+
+              <!-- Left interlocking hexagonal steel plate -->
+              <polygon points="18,40 31,29 55,29 68,40 55,51 31,51"
+                       fill="rgba(71, 85, 105, 0.44)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+              <polygon points="21,40 32.5,30.8 53.5,30.8 65,40 53.5,49.2 32.5,49.2"
+                       fill="rgba(148, 163, 184, 0.28)" stroke="#94a3b8" stroke-width="1.3" stroke-linejoin="round"/>
+              <polygon points="33,40 39,35 47,35 53,40 47,45 39,45"
+                       fill="rgba(34, 211, 238, 0.16)" stroke="#d97706" stroke-width="1.3" stroke-linejoin="round"/>
+              <circle cx="43" cy="40" r="2.2" fill="#67e8f9"/>
+
+              <!-- Right interlocking hexagonal steel plate -->
+              <polygon points="142,40 155,29 179,29 192,40 179,51 155,51"
+                       fill="rgba(71, 85, 105, 0.46)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+              <polygon points="145,40 156.5,30.8 177.5,30.8 189,40 177.5,49.2 156.5,49.2"
+                       fill="rgba(203, 213, 225, 0.3)" stroke="#cbd5e1" stroke-width="1.3" stroke-linejoin="round"/>
+              <polygon points="157,40 163,35 171,35 177,40 171,45 163,45"
+                       fill="rgba(34, 211, 238, 0.2)" stroke="#f59e0b" stroke-width="1.3" stroke-linejoin="round"/>
+              <circle cx="167" cy="40" r="2.2" fill="#67e8f9"/>
+
+              <!-- Center main bastion hexagonal steel-plate rune seal -->
+              <polygon points="64,40 83,24 127,24 146,40 127,56 83,56"
+                       fill="rgba(51, 65, 85, 0.54)" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round"/>
+              <polygon points="68,40 85,26.5 125,26.5 142,40 125,53.5 85,53.5"
+                       fill="rgba(203, 213, 225, 0.3)" stroke="#e2e8f0" stroke-width="1.5" stroke-linejoin="round"/>
+              <polygon points="82,40 94,31 116,31 128,40 116,49 94,49"
+                       fill="rgba(30, 41, 59, 0.38)" stroke="#f59e0b" stroke-width="1.7" stroke-linejoin="round"/>
+              <polygon points="94,40 100,35.5 110,35.5 116,40 110,44.5 100,44.5"
+                       fill="rgba(103, 232, 249, 0.24)" stroke="#67e8f9" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M84 26.5 L125 26.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.88"/>
+
+              <!-- Pulsing fortress-amber conduit nodes -->
+              <g class="sl-fortress-amber-nodes">
+                <circle cx="66" cy="40" r="3.4" fill="#fbbf24" stroke="#78350f" stroke-width="1.4"/>
+                <circle cx="144" cy="40" r="3.4" fill="#fbbf24" stroke="#78350f" stroke-width="1.4"/>
+                <circle cx="18" cy="40" r="2.6" fill="#fde68a" stroke="#78350f" stroke-width="1.2"/>
+                <circle cx="192" cy="40" r="2.8" fill="#fde68a" stroke="#78350f" stroke-width="1.2"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Spectral battlement crest & angular iron-shield projection along front-most defensive edge -->
+          <svg class="sl-fortress-rampart-svg" viewBox="0 0 64 106" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Translucent spectral battlement merlon crest behind front shield -->
+            <path d="M22 36 L22 21 L30 21 L30 28 L37 28 L37 19 L46 19 L46 28 L53 28 L53 21 L59 21 L59 78 L22 78 Z"
+                  fill="rgba(148, 163, 184, 0.2)" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M22 21 L30 21 M37 19 L46 19 M53 21 L59 21"
+                  stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
+
+            <!-- Angular iron kite-shield projection on front-most defensive edge -->
+            <path d="M18 39 L40 31 L56 39 L53 71 L38 92 L20 71 Z"
+                  fill="rgba(148, 163, 184, 0.34)" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M21 41 L40 34 L53 41 L50.5 69 L38 87.5 L22.5 69 Z"
+                  fill="rgba(226, 232, 240, 0.24)" stroke="#f59e0b" stroke-width="1.7" stroke-linejoin="round"/>
+            <!-- Center steel ridge & cool-cyan core energy diamond -->
+            <path d="M39 34 L38 87" stroke="#475569" stroke-width="1.6"/>
+            <path d="M22 41 L39 34.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" opacity="0.92"/>
+            <polygon points="39,47 45,56 39,65 33,56"
+                     fill="rgba(103, 232, 249, 0.48)" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="39,50 42,56 39,62 36,56" fill="#ffffff" opacity="0.9"/>
+          </svg>
+
+          <!-- Low rear bastion anchor marker (keeps full upper character silhouette crystal clear) -->
+          <svg class="sl-fortress-rear-crest" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 34 L6 16 L13 16 L13 21 L20 21 L20 14 L29 14 L29 34 Z"
+                  fill="rgba(100, 116, 139, 0.3)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M7 16 L13 16 M20 14 L29 14" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Tiny floating silver-white forging sparks & fortress-amber rim motes -->
+          <span class="sl-fortress-spark s1"></span>
+          <span class="sl-fortress-spark s2"></span>
+          <span class="sl-fortress-spark s3"></span>
+          <span class="sl-fortress-spark s4"></span>
         </div>
       `;
     case 'energy_coat':
       return `
         <div class="status-loop-fx status-loop-energy-coat" aria-hidden="true">
-          <div class="sl-ecoat-sphere"></div>
-          <div class="sl-ecoat-orbit"></div>
+          <!-- Smooth flowing translucent psychic-arcane shroud hugging outer silhouette (crystal-clear center) -->
+          <div class="sl-ecoat-shroud-wrap">
+            <div class="sl-ecoat-sheen"></div>
+            <svg class="sl-ecoat-shroud-svg" viewBox="0 0 132 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer deep mystic-indigo contour + luminous astral-violet & sky-cyan barrier rim -->
+              <path d="M66 13 C95 13, 114 35, 115 66 C116 92, 102 114, 66 117 C30 114, 16 92, 17 66 C18 35, 37 13, 66 13 Z"
+                    fill="rgba(139, 92, 246, 0.06)" stroke="#312e81" stroke-width="3.6"/>
+              <path d="M66 13 C95 13, 114 35, 115 66 C116 92, 102 114, 66 117 C30 114, 16 92, 17 66 C18 35, 37 13, 66 13 Z"
+                    stroke="#a78bfa" stroke-width="2"/>
+              <path class="sl-ecoat-ripple r1" d="M66 16.5 C92 16.5, 110 37, 111 66 C112 90, 99 110, 66 113 C33 110, 20 90, 21 66 C22 37, 40 16.5, 66 16.5 Z"
+                    stroke="rgba(56, 189, 248, 0.78)" stroke-width="1.6" stroke-dasharray="26 14 10 14" stroke-linecap="round"/>
+
+              <!-- Flowing pastel magenta-pink & sky-cyan energy ribbons along curved outer edges -->
+              <path class="sl-ecoat-ripple r2" d="M22 48 C18 62, 20 82, 31 98 M110 48 C114 62, 112 82, 101 98"
+                    stroke="rgba(244, 114, 182, 0.76)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M27 33 C37 21, 50 16, 65 16" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.92"/>
+              <path d="M21 44 C22 40, 23.5 37.5, 25 35.5" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" opacity="0.86"/>
+              <path d="M106 82 C102 94, 93 104, 80 110" stroke="#f5d0fe" stroke-width="1.8" stroke-linecap="round" opacity="0.78"/>
+            </svg>
+          </div>
+
+          <!-- Two delicate tilted elliptical rune rings softly orbiting perimeter with glowing geometric glyphs -->
+          <svg class="sl-ecoat-rings-svg" viewBox="0 0 138 138" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="rotate(-22 69 69)">
+              <ellipse cx="69" cy="69" rx="61" ry="21" stroke="#312e81" stroke-width="3.2" opacity="0.58"/>
+              <ellipse class="sl-ecoat-ring-a" cx="69" cy="69" rx="61" ry="21"
+                       stroke="#38bdf8" stroke-width="1.9" stroke-dasharray="18 8 4 8" stroke-linecap="round"/>
+              <!-- Geometric arcane glyph markers along Ring A -->
+              <polygon points="10,69 14,65.5 18,69 14,72.5" fill="#e0f2fe" stroke="#1e1b4b" stroke-width="1"/>
+              <polygon points="128,69 124,65.5 120,69 124,72.5" fill="#67e8f9" stroke="#1e1b4b" stroke-width="1"/>
+              <polygon points="69,46 72,50.5 66,50.5" fill="#ffffff" stroke="#312e81" stroke-width="0.9"/>
+              <circle cx="42" cy="86.5" r="2.1" fill="#f0abfc"/>
+              <circle cx="96" cy="51.5" r="2.1" fill="#bae6fd"/>
+            </g>
+            <g transform="rotate(24 69 69)">
+              <ellipse cx="69" cy="69" rx="59" ry="20" stroke="#312e81" stroke-width="2.8" opacity="0.52"/>
+              <ellipse class="sl-ecoat-ring-b" cx="69" cy="69" rx="59" ry="20"
+                       stroke="#c084fc" stroke-width="1.8" stroke-dasharray="15 9 5 9" stroke-linecap="round"/>
+              <ellipse cx="69" cy="69" rx="59" ry="20"
+                       stroke="rgba(244, 114, 182, 0.55)" stroke-width="1"/>
+              <!-- Geometric arcane glyph markers along Ring B -->
+              <polygon points="14,69 17.5,66 21,69 17.5,72" fill="#f5d0fe" stroke="#312e81" stroke-width="0.9"/>
+              <polygon points="124,69 120.5,66 117,69 120.5,72" fill="#ffffff" stroke="#312e81" stroke-width="0.9"/>
+              <circle cx="69" cy="89" r="2.2" fill="#67e8f9"/>
+            </g>
+          </svg>
+
+          <!-- Tiny floating star-shaped mana motes drifting gracefully upward -->
+          <svg class="sl-ecoat-star st1" viewBox="0 0 18 18" fill="none"><path d="M9 1 L10.9 7.1 L17 9 L10.9 10.9 L9 17 L7.1 10.9 L1 9 L7.1 7.1 Z" fill="#ffffff" stroke="#6366f1" stroke-width="1.2"/></svg>
+          <svg class="sl-ecoat-star st2" viewBox="0 0 18 18" fill="none"><path d="M9 1 L10.9 7.1 L17 9 L10.9 10.9 L9 17 L7.1 10.9 L1 9 L7.1 7.1 Z" fill="#67e8f9" stroke="#312e81" stroke-width="1.2"/></svg>
+          <svg class="sl-ecoat-star st3" viewBox="0 0 18 18" fill="none"><path d="M9 1 L10.9 7.1 L17 9 L10.9 10.9 L9 17 L7.1 10.9 L1 9 L7.1 7.1 Z" fill="#f5d0fe" stroke="#4c1d95" stroke-width="1.2"/></svg>
+          <svg class="sl-ecoat-star st4" viewBox="0 0 18 18" fill="none"><path d="M9 1 L10.9 7.1 L17 9 L10.9 10.9 L9 17 L7.1 10.9 L1 9 L7.1 7.1 Z" fill="#e0f2fe" stroke="#312e81" stroke-width="1.1"/></svg>
+
+          <!-- Pale lavender-cyan sparkles drifting upward -->
+          <span class="sl-ecoat-sparkle sp1"></span>
+          <span class="sl-ecoat-sparkle sp2"></span>
+          <span class="sl-ecoat-sparkle sp3"></span>
+          <span class="sl-ecoat-sparkle sp4"></span>
         </div>
       `;
     case 'shield':
@@ -6361,39 +6706,337 @@ function renderSingleStatusLoopMarkup(
     case 'taunt':
       return `
         <div class="status-loop-fx status-loop-taunt" aria-hidden="true">
-          <div class="sl-taunt-ring"></div>
-          <span class="sl-taunt-mark">💢</span>
+          <!-- Rhythmic pulsing elliptical aggro waves radiating outward on the ground plane -->
+          <svg class="sl-taunt-base-svg" viewBox="0 0 136 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse class="sl-taunt-wave w1" cx="68" cy="24" rx="56" ry="13"
+                     stroke="#ef4444" stroke-width="2.6"/>
+            <ellipse class="sl-taunt-wave w2" cx="68" cy="24" rx="56" ry="13"
+                     stroke="#ffffff" stroke-width="1.6"/>
+            <ellipse cx="68" cy="24" rx="48" ry="10.5"
+                     fill="rgba(185, 28, 28, 0.2)" stroke="#7f1d1d" stroke-width="3"/>
+            <ellipse cx="68" cy="24" rx="46.5" ry="9.8"
+                     stroke="#f59e0b" stroke-width="1.7" stroke-dasharray="16 8 6 8" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Upward-streaming crimson-amber aura streaks hugging outer flanks (crystal-clear center) -->
+          <svg class="sl-taunt-flanks-svg" viewBox="0 0 132 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="sl-taunt-streak st1"
+                  d="M17 98 C12 78, 12 52, 20 30 C23 44, 24 62, 25 84 Z"
+                  fill="rgba(220, 38, 38, 0.42)" stroke="#7f1d1d" stroke-width="2.2" stroke-linejoin="round"/>
+            <path class="sl-taunt-streak st1" d="M18 82 C16 66, 17 48, 20 35"
+                  stroke="#fbbf24" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="sl-taunt-streak st2"
+                  d="M115 98 C120 78, 120 52, 112 30 C109 44, 108 62, 107 84 Z"
+                  fill="rgba(220, 38, 38, 0.42)" stroke="#7f1d1d" stroke-width="2.2" stroke-linejoin="round"/>
+            <path class="sl-taunt-streak st2" d="M114 82 C116 66, 115 48, 112 35"
+                  stroke="#fbbf24" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="sl-taunt-streak st3" d="M11 76 L13 48 M121 76 L119 48"
+                  stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.88"/>
+          </svg>
+
+          <!-- Iconic glowing red-gold shield & "!" target-reticle emblem bobbing above head space -->
+          <svg class="sl-taunt-emblem-svg" viewBox="0 0 46 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Stylized gold target-reticle brackets -->
+            <path d="M5 14 L5 6 L13 6 M33 6 L41 6 L41 14 M5 28 L5 36 L13 36 M33 36 L41 36 L41 28"
+                  stroke="#7f1d1d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 14 L5 6 L13 6 M33 6 L41 6 L41 14 M5 28 L5 36 L13 36 M33 36 L41 36 L41 28"
+                  stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Bold cel-shaded crimson-gold aggro shield crest -->
+            <path d="M23 7 L35 12 L33.5 26.5 L23 36.5 L12.5 26.5 L11 12 Z"
+                  fill="#dc2626" stroke="#450a0a" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M23 9.5 L32.5 13.5 L31.2 25.5 L23 33.5 L14.8 25.5 L13.5 13.5 Z"
+                  fill="rgba(239, 68, 68, 0.9)" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round"/>
+            <!-- Commanding "!" exclamation mark inside shield -->
+            <rect x="21.1" y="14" width="3.8" height="10.2" rx="1.6" fill="#ffffff" stroke="#7f1d1d" stroke-width="0.9"/>
+            <circle cx="23" cy="27.8" r="2.1" fill="#fef08a" stroke="#7f1d1d" stroke-width="0.9"/>
+          </svg>
+
+          <!-- Faint sharp downward-suppressing spark motes drifting off outer rings -->
+          <span class="sl-taunt-suppress s1"></span>
+          <span class="sl-taunt-suppress s2"></span>
+          <span class="sl-taunt-suppress s3"></span>
+          <span class="sl-taunt-suppress s4"></span>
         </div>
       `;
     case 'counter_stance':
       return `
         <div class="status-loop-fx status-loop-counter-stance" aria-hidden="true">
-          <div class="sl-counter-ring"></div>
-          <span class="sl-counter-blade b1"></span>
-          <span class="sl-counter-blade b2"></span>
+          <!-- Finely etched elliptical focus ring spinning steadily flat on the ground plane -->
+          <svg class="sl-counter-base-svg" viewBox="0 0 134 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="67" cy="24" rx="54" ry="12.5"
+                     fill="rgba(30, 58, 138, 0.16)" stroke="#1e293b" stroke-width="2.8"/>
+            <ellipse cx="67" cy="24" rx="52.5" ry="11.8"
+                     stroke="#38bdf8" stroke-width="1.8"/>
+            <ellipse class="sl-counter-focus-track" cx="67" cy="24" rx="46.5" ry="9.8"
+                     stroke="#e2e8f0" stroke-width="1.6" stroke-dasharray="18 8 4 8" stroke-linecap="round"/>
+            <ellipse cx="67" cy="24" rx="37" ry="7"
+                     stroke="rgba(254, 240, 138, 0.55)" stroke-width="1.1" stroke-dasharray="9 11"/>
+            <!-- Etched directional compass ticks -->
+            <g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round">
+              <line x1="14" y1="24" x2="21" y2="24"/>
+              <line x1="113" y1="24" x2="120" y2="24"/>
+              <line x1="67" y1="33" x2="67" y2="37"/>
+            </g>
+          </svg>
+
+          <!-- Razor-sharp curved translucent deflecting arcs on front flank + coiling shoulder readiness wisps -->
+          <svg class="sl-counter-arcs-svg" viewBox="0 0 132 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Subtle upward-coiling wind-silver readiness wisps clinging lightly around shoulders (center crystal clear) -->
+            <path class="sl-counter-wisp w1" d="M22 52 C14 40, 18 25, 32 19 C24 28, 22 39, 27 49"
+                  stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round" opacity="0.65"/>
+            <path class="sl-counter-wisp w1" d="M22 52 C14 40, 18 25, 32 19"
+                  stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="sl-counter-wisp w2" d="M98 18 C110 24, 114 36, 108 48"
+                  stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" opacity="0.78"/>
+
+            <!-- Primary razor-sharp curved translucent deflecting parry arc along front flank -->
+            <g class="sl-counter-parry-arc a1">
+              <path d="M93 18 C119 37, 123 79, 98 106 C113 80, 110 42, 93 18 Z"
+                    fill="rgba(56, 189, 248, 0.34)" stroke="#1e3a8a" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M96 22 C116 40, 119 76, 100 101 C111 78, 109 44, 96 22 Z"
+                    fill="rgba(226, 232, 240, 0.56)"/>
+              <path d="M96 21 C117 40, 120 77, 100 103"
+                    stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
+            </g>
+
+            <!-- Secondary inner deflecting arc echoing readiness -->
+            <g class="sl-counter-parry-arc a2">
+              <path d="M104 34 C118 49, 120 74, 108 92 C114 75, 113 51, 104 34 Z"
+                    fill="rgba(254, 240, 138, 0.28)" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M105 36 C116 50, 118 73, 108 90"
+                    stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+
+          <!-- Two sharp four-point star cross-flares flashing at deliberate intervals in the front ready-zone -->
+          <svg class="sl-counter-flare f1" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 1 L16.2 11.8 L27 14 L16.2 16.2 L14 27 L11.8 16.2 L1 14 L11.8 11.8 Z"
+                  fill="#38bdf8" stroke="#1e3a8a" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M14 3.5 L15.5 12.5 L24.5 14 L15.5 15.5 L14 24.5 L12.5 15.5 L3.5 14 L12.5 12.5 Z"
+                  fill="#ffffff"/>
+            <circle cx="14" cy="14" r="2.2" fill="#fef08a"/>
+          </svg>
+          <svg class="sl-counter-flare f2" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 1 L13.8 10.2 L23 12 L13.8 13.8 L12 23 L10.2 13.8 L1 12 L10.2 10.2 Z"
+                  fill="#fef08a" stroke="#1e293b" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M12 3.5 L13.2 10.8 L20.5 12 L13.2 13.2 L12 20.5 L10.8 13.2 L3.5 12 L10.8 10.8 Z"
+                  fill="#ffffff"/>
+          </svg>
+
+          <!-- Crisp readiness wind-silver motes -->
+          <span class="sl-counter-mote m1"></span>
+          <span class="sl-counter-mote m2"></span>
+          <span class="sl-counter-mote m3"></span>
         </div>
       `;
     case 'yata_mirror':
       return `
         <div class="status-loop-fx status-loop-yata-mirror" aria-hidden="true">
-          <div class="sl-yata-pane"></div>
-          <div class="sl-yata-glint"></div>
+          <!-- Subtle sacred gold-pearl ground reflection arc anchoring the floating relic -->
+          <svg class="sl-yata-base-svg" viewBox="0 0 130 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="76" cy="22" rx="40" ry="8.5"
+                     fill="rgba(254, 249, 195, 0.14)" stroke="#92400e" stroke-width="2" opacity="0.72"/>
+            <ellipse class="sl-yata-base-dash" cx="76" cy="22" rx="37" ry="7.6"
+                     stroke="#fde047" stroke-width="1.5" stroke-dasharray="14 8 4 8" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Floating sacred octagonal Yata Mirror assembly positioned gracefully on front flank (central sprite crystal clear) -->
+          <div class="sl-yata-assembly">
+            <!-- Ornate glowing gold halo filigree & sacred sunburst glyphs rotating slowly behind mirror rim -->
+            <svg class="sl-yata-halo-svg" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g class="sl-yata-sunburst-spin">
+                <circle cx="56" cy="56" r="46" stroke="#92400e" stroke-width="2.4" opacity="0.62"/>
+                <circle cx="56" cy="56" r="44.5" stroke="#fde047" stroke-width="1.5" stroke-dasharray="12 7 3 7" stroke-linecap="round"/>
+                <!-- 8 sacred sunburst rays & shrine filigree tips -->
+                <g stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="56" y1="3" x2="56" y2="12"/>
+                  <line x1="56" y1="100" x2="56" y2="109"/>
+                  <line x1="3" y1="56" x2="12" y2="56"/>
+                  <line x1="100" y1="56" x2="109" y2="56"/>
+                  <line x1="18.5" y1="18.5" x2="25" y2="25"/>
+                  <line x1="87" y1="87" x2="93.5" y2="93.5"/>
+                  <line x1="93.5" y1="18.5" x2="87" y2="25"/>
+                  <line x1="25" y1="87" x2="18.5" y2="93.5"/>
+                </g>
+                <g fill="#fef9c3" stroke="#92400e" stroke-width="1">
+                  <polygon points="56,7 59,12 56,15 53,12"/>
+                  <polygon points="56,105 59,100 56,97 53,100"/>
+                  <polygon points="7,56 12,53 15,56 12,59"/>
+                  <polygon points="105,56 100,53 97,56 100,59"/>
+                </g>
+              </g>
+            </svg>
+
+            <!-- Majestic semi-transparent octagonal sacred bronze-and-pearl mirror with diagonal glossy sheen -->
+            <div class="sl-yata-glass-clip">
+              <div class="sl-yata-sheen"></div>
+            </div>
+            <svg class="sl-yata-mirror-svg" viewBox="0 0 92 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer 8-petal scalloped sacred bronze & gold mirror bezel -->
+              <polygon points="31,11 61,11 81,31 81,77 61,97 31,97 11,77 11,31"
+                       fill="rgba(248, 250, 252, 0.24)" stroke="#78350f" stroke-width="4.4" stroke-linejoin="round"/>
+              <polygon points="31,11 61,11 81,31 81,77 61,97 31,97 11,77 11,31"
+                       stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- Inner pearl-cyan reflective glass rim -->
+              <polygon points="34,17 58,17 75,34 75,74 58,91 34,91 17,74 17,34"
+                       fill="rgba(186, 230, 253, 0.22)" stroke="#fef08a" stroke-width="1.5" stroke-linejoin="round"/>
+
+              <!-- Faint iridescent pearl-cyan light ripples hovering on mirror face -->
+              <ellipse class="sl-yata-ripple r1" cx="46" cy="54" rx="18" ry="22"
+                       stroke="rgba(165, 243, 252, 0.85)" stroke-width="1.5"/>
+              <ellipse class="sl-yata-ripple r2" cx="46" cy="54" rx="18" ry="22"
+                       stroke="rgba(255, 255, 255, 0.8)" stroke-width="1.2"/>
+
+              <!-- Crisp pure-white glossy mirror edge reflections -->
+              <path d="M22 36 L35 21 L54 21" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.95"/>
+              <path d="M21 48 L21 41" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+              <path d="M70 72 L57 87 L44 87" stroke="#bae6fd" stroke-width="1.7" stroke-linecap="round" opacity="0.78"/>
+
+              <!-- Sacred corner gold-pearl bezel studs -->
+              <g fill="#fef9c3" stroke="#78350f" stroke-width="1.2">
+                <circle cx="31" cy="11" r="2.7"/>
+                <circle cx="61" cy="11" r="2.7"/>
+                <circle cx="81" cy="31" r="2.7"/>
+                <circle cx="81" cy="77" r="2.7"/>
+                <circle cx="61" cy="97" r="2.7"/>
+                <circle cx="31" cy="97" r="2.7"/>
+                <circle cx="11" cy="77" r="2.7"/>
+                <circle cx="11" cy="31" r="2.7"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Pure-white diamond sparkles & golden shrine-motes drifting softly around perimeter -->
+          <svg class="sl-yata-sparkle sp1" viewBox="0 0 18 18" fill="none"><path d="M9 1 L11 7 L17 9 L11 11 L9 17 L7 11 L1 9 L7 7 Z" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/></svg>
+          <svg class="sl-yata-sparkle sp2" viewBox="0 0 18 18" fill="none"><path d="M9 1 L11 7 L17 9 L11 11 L9 17 L7 11 L1 9 L7 7 Z" fill="#e0f2fe" stroke="#92400e" stroke-width="1.1"/></svg>
+          <svg class="sl-yata-sparkle sp3" viewBox="0 0 18 18" fill="none"><path d="M9 1 L11 7 L17 9 L11 11 L9 17 L7 11 L1 9 L7 7 Z" fill="#fef08a" stroke="#78350f" stroke-width="1.1"/></svg>
+
+          <span class="sl-yata-mote m1"></span>
+          <span class="sl-yata-mote m2"></span>
+          <span class="sl-yata-mote m3"></span>
+          <span class="sl-yata-mote m4"></span>
         </div>
       `;
     case 'shadow_clone':
       return `
         <div class="status-loop-fx status-loop-shadow-clone" aria-hidden="true">
-          <div class="sl-clone-ghost g-left"></div>
-          <div class="sl-clone-ghost g-right"></div>
+          <!-- Rippling obsidian-indigo shadow anchor ring on ground plane linking phantom to character -->
+          <svg class="sl-clone-base-svg" viewBox="0 0 138 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse class="sl-clone-ripple" cx="62" cy="24" rx="54" ry="12"
+                     stroke="rgba(129, 140, 248, 0.72)" stroke-width="1.8"/>
+            <ellipse cx="62" cy="24" rx="48" ry="10.5"
+                     fill="rgba(15, 23, 42, 0.42)" stroke="#1e1b4b" stroke-width="2.8"/>
+            <ellipse class="sl-clone-ring-dash" cx="62" cy="24" rx="45" ry="9.5"
+                     stroke="#6366f1" stroke-width="1.7" stroke-dasharray="16 8 5 8" stroke-linecap="round"/>
+            <path d="M20 24 C32 18, 48 17, 66 19" stroke="#67e8f9" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
+          </svg>
+
+          <!-- Offset translucent dark phantom afterimage silhouette behind character + ink tendrils & motion trails -->
+          <svg class="sl-clone-phantom-svg" viewBox="0 0 138 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Secondary trailing ghostly echo outline drifting behind main phantom -->
+            <g class="sl-clone-echo">
+              <path d="M12 104 C8 86, 9 62, 16 42 C21 27, 32 22, 41 26 C46 29, 49 38, 48 49 C53 58, 54 74, 49 92 C41 100, 24 105, 12 104 Z"
+                    fill="rgba(30, 27, 75, 0.24)" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="6 4"/>
+            </g>
+
+            <!-- Primary sleek dark phantom silhouette hovering slightly offset behind character (center crystal clear) -->
+            <g class="sl-clone-body">
+              <path d="M19 102 C14 86, 15 62, 23 41 C28 28, 39 22, 49 27 C55 31, 57 41, 55 52 C60 61, 60 76, 54 93 C44 100, 30 104, 19 102 Z"
+                    fill="rgba(15, 23, 42, 0.64)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M22 97 C18 82, 19 61, 26 42 C31 31, 40 26, 48 30 C52 33, 54 41, 52 51 C56 60, 56 74, 51 89 C42 95, 31 98, 22 97 Z"
+                    fill="rgba(49, 46, 129, 0.48)" stroke="#818cf8" stroke-width="1.7" stroke-linejoin="round"/>
+              <!-- Glowing cyan-violet rim highlight along phantom's leading edge -->
+              <path d="M44 28 C52 31, 55 40, 54 51 C58 60, 58 73, 53 88"
+                    stroke="#67e8f9" stroke-width="1.9" stroke-linecap="round" opacity="0.9"/>
+              <path d="M46 31 C51 35, 53 41, 52 49"
+                    stroke="#e2e8f0" stroke-width="1.3" stroke-linecap="round" opacity="0.88"/>
+              <!-- Cool-cyan spectral eye glint -->
+              <path d="M40 40 L48 38 L44 43 Z" fill="#67e8f9" stroke="#0f172a" stroke-width="0.9" stroke-linejoin="round"/>
+              <circle cx="44.5" cy="40" r="1.2" fill="#ffffff"/>
+            </g>
+
+            <!-- Swirling tendrils of inky shadow-mist linking phantom down to ground shadow ring -->
+            <path class="sl-clone-tendril t1" d="M24 98 C30 107, 46 112, 66 112"
+                  stroke="#1e1b4b" stroke-width="4.2" stroke-linecap="round" opacity="0.72"/>
+            <path class="sl-clone-tendril t1" d="M24 98 C30 107, 46 112, 66 112"
+                  stroke="#6366f1" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="sl-clone-tendril t2" d="M16 86 C8 94, 10 108, 28 112"
+                  stroke="#312e81" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+            <!-- Razor-thin ghostly pale-silver & cyan motion trails hinting at swift follow-up strikes -->
+            <path class="sl-clone-trail tr1" d="M48 34 C66 26, 86 24, 104 30"
+                  stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="sl-clone-trail tr2" d="M54 54 C74 47, 94 48, 112 56"
+                  stroke="#67e8f9" stroke-width="1.5" stroke-linecap="round"/>
+            <path class="sl-clone-trail tr3" d="M52 78 C68 75, 86 76, 100 82"
+                  stroke="#818cf8" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Tiny fading shadow sparks drifting off phantom edges -->
+          <span class="sl-clone-spark s1"></span>
+          <span class="sl-clone-spark s2"></span>
+          <span class="sl-clone-spark s3"></span>
+          <span class="sl-clone-spark s4"></span>
         </div>
       `;
     case 'berserk':
       return `
         <div class="status-loop-fx status-loop-berserk" aria-hidden="true">
-          <div class="sl-berserk-aura"></div>
+          <!-- Trembling elliptical pressure ring with radial shock-lines & pulsing crimson vein cracks -->
+          <svg class="sl-berserk-base-svg" viewBox="0 0 138 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="69" cy="25" rx="57" ry="13.5"
+                     fill="rgba(69, 10, 10, 0.42)" stroke="#0f172a" stroke-width="3.6"/>
+            <ellipse cx="69" cy="25" rx="55" ry="12.5"
+                     stroke="#dc2626" stroke-width="2.2"/>
+            <!-- Radial shock-lines & jagged crimson energy vein cracks flickering around base rim -->
+            <g class="sl-berserk-veins" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 25 L4 23 M126 25 L134 23 M22 33 L13 38 M116 33 L125 38 M69 38 L69 44"/>
+              <path d="M26 29 L33 32 L38 28 L44 33 M94 33 L100 28 L105 32 L112 29" stroke="#f97316" stroke-width="1.6"/>
+              <path d="M48 35 L56 33 L62 37 M76 37 L82 33 L90 35" stroke="#ffffff" stroke-width="1.2" opacity="0.88"/>
+            </g>
+          </svg>
+
+          <!-- Jagged violently surging crimson-red & obsidian-black battle aura flames (open central silhouette) -->
+          <svg class="sl-berserk-flames-svg" viewBox="0 0 138 134" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left ferocious spiky obsidian-rimmed crimson aura surge -->
+            <g class="sl-berserk-surge s-left">
+              <path d="M24 108 L10 88 L17 77 L7 54 L20 45 L16 22 L33 34 L38 14 L44 32 L32 52 L28 76 L32 104 Z"
+                    fill="#0f172a" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M24 104 L13 86 L20 76 L11 56 L22 47 L20 28 L33 39 L37 21 L41 36 L30 55 L27 77 L30 100 Z"
+                    fill="rgba(220, 38, 38, 0.84)"/>
+              <path d="M24 94 L18 79 L23 69 L18 55 L26 48 L26 36 L32 45 L28 62 L27 84 Z"
+                    fill="rgba(249, 115, 22, 0.85)"/>
+              <path d="M22 76 L21 56 L26 42" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" opacity="0.95"/>
+            </g>
+
+            <!-- Right ferocious spiky obsidian-rimmed crimson aura surge -->
+            <g class="sl-berserk-surge s-right">
+              <path d="M114 108 L128 88 L121 77 L131 54 L118 45 L122 22 L105 34 L100 14 L94 32 L106 52 L110 76 L106 104 Z"
+                    fill="#0f172a" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M114 104 L125 86 L118 76 L127 56 L116 47 L118 28 L105 39 L101 21 L97 36 L108 55 L111 77 L108 100 Z"
+                    fill="rgba(220, 38, 38, 0.84)"/>
+              <path d="M114 94 L120 79 L115 69 L120 55 L112 48 L112 36 L106 45 L110 62 L111 84 Z"
+                    fill="rgba(249, 115, 22, 0.85)"/>
+              <path d="M116 76 L117 56 L112 42" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" opacity="0.92"/>
+            </g>
+
+            <!-- Top fierce crown rage spikes (open center beneath) -->
+            <path class="sl-berserk-crown" d="M52 22 L58 8 L64 19 L69 5 L74 19 L80 8 L86 22 L75 18 L69 13 L63 18 Z"
+                  fill="#dc2626" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+            <path class="sl-berserk-crown" d="M66 16 L69 8 L72 16" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Translucent boiling-heat steam wisps rising frantically off the shoulders -->
+          <span class="sl-berserk-steam st1"></span>
+          <span class="sl-berserk-steam st2"></span>
+          <span class="sl-berserk-steam st3"></span>
+
+          <!-- Sharp upward-streaking rage-spark flecks -->
           <span class="sl-berserk-spark s1"></span>
           <span class="sl-berserk-spark s2"></span>
           <span class="sl-berserk-spark s3"></span>
+          <span class="sl-berserk-spark s4"></span>
+          <span class="sl-berserk-spark s5"></span>
         </div>
       `;
     case 'regen':
