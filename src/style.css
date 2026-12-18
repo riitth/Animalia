@@ -2219,6 +2219,23 @@ body {
   animation: paralysisSparkCrackle 0.28s steps(2, end) infinite;
 }
 
+.fx-spirit-orb {
+  border: 2px solid #67e8f9;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.46) 0%,
+    rgba(103, 232, 249, 0.34) 42%,
+    rgba(192, 132, 252, 0.28) 72%,
+    transparent 96%
+  );
+  box-shadow:
+    0 0 22px rgba(103, 232, 249, 0.92),
+    0 0 34px rgba(192, 132, 252, 0.72),
+    inset 0 0 14px rgba(255, 255, 255, 0.7);
+  animation: shieldHexPulse 0.72s ease-out forwards;
+}
+
 .fx-bee-swarm {
   border: 2px dotted rgba(250, 204, 21, 0.9);
   border-radius: 50%;
@@ -2247,16 +2264,32 @@ body {
 }
 
 .fx-stat-up-offense {
-  border: 2px solid rgba(251, 191, 36, 0.9);
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.30) 0%, rgba(249, 115, 22, 0.16) 62%, transparent 96%);
-  box-shadow: 0 0 20px rgba(251, 191, 36, 0.85), inset 0 0 12px rgba(254, 240, 138, 0.55);
+  border: 2px solid rgba(251, 191, 36, 0.94);
+  background: radial-gradient(
+    circle,
+    rgba(254, 240, 138, 0.36) 0%,
+    rgba(249, 115, 22, 0.26) 48%,
+    rgba(239, 68, 68, 0.16) 76%,
+    transparent 96%
+  );
+  box-shadow:
+    0 0 22px rgba(249, 115, 22, 0.88),
+    inset 0 0 14px rgba(254, 240, 138, 0.65);
   animation: statUpSurge 0.78s ease-out forwards;
 }
 
 .fx-stat-up-defense {
-  border: 2px solid rgba(52, 211, 153, 0.9);
-  background: radial-gradient(circle, rgba(52, 211, 153, 0.28) 0%, rgba(34, 211, 238, 0.16) 62%, transparent 96%);
-  box-shadow: 0 0 20px rgba(52, 211, 153, 0.82), inset 0 0 12px rgba(167, 243, 208, 0.55);
+  border: 2px solid rgba(56, 189, 248, 0.92);
+  background: radial-gradient(
+    circle,
+    rgba(224, 242, 254, 0.34) 0%,
+    rgba(56, 189, 248, 0.24) 50%,
+    rgba(30, 64, 175, 0.16) 78%,
+    transparent 96%
+  );
+  box-shadow:
+    0 0 22px rgba(56, 189, 248, 0.86),
+    inset 0 0 14px rgba(226, 232, 240, 0.62);
   animation: statUpSurge 0.78s ease-out forwards;
 }
 

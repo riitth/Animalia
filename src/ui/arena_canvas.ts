@@ -3324,28 +3324,190 @@ export class ArenaCanvasController {
         break;
       }
       case 'hydra_nine_bite': {
-        // ไฮดราพฤกษาเก้าเศียร: รอยเขี้ยวกัดขย้ำ 9 แผลต่อเนื่องกระจายทั่วร่างเป้าหมาย พร้อมรอยเขี้ยวเรืองแสงและละอองพิษพฤกษา
+        // ไฮดราพฤกษาเก้าเศียร (V2 Cel-Shaded): เก้าเศียรพฤกษากลืนปฐพี — วงรูนพฤกษาโบราณ + เถาวัลย์หนามตรึงร่าง (Root)
+        // + 9 รอยเขี้ยวกัดขอบหมึกหนาและเส้นสเมียร์งับ + คลื่นกระแทกพื้น & เส้น Impact-Frame + สายดูดเลือดมรกต-ทองโค้งกลับหาผู้ใช้
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseY = se.y + se.height * 0.44;
+        const spreadX = Math.max(48, se.width * 0.6);
+        const spreadY = Math.max(48, se.height * 0.54);
+        const inkOutline = '#1c1917';
+        const barkUmber = '#291509';
+        const deepEmerald = '#064e3b';
+        const midEmerald = '#059669';
+        const jadeGreen = '#10b981';
+        const venomLime = '#84cc16';
+        const brightMint = '#4ade80';
+        const amberGold = '#fbbf24';
+        const sunlitGold = '#fde047';
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // 1) Wild-roar forest-gold domain wash + วงรูนพฤกษาโบราณบนพื้น (baseY)
+        const auraFade = progress < 0.8 ? Math.min(1, progress * 5.2) : Math.max(0, (1 - progress) / 0.2);
+        const domainGrad = ctx.createRadialGradient(se.x, se.y, span * 0.08, se.x, se.y, span * 1.38);
+        domainGrad.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
+        domainGrad.addColorStop(0.42, 'rgba(16, 185, 129, 0.26)');
+        domainGrad.addColorStop(0.76, 'rgba(6, 78, 59, 0.2)');
+        domainGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
+        ctx.globalAlpha = auraFade;
+        ctx.fillStyle = domainGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, span * 1.38, 0, Math.PI * 2);
+        ctx.fill();
+
+        // วงรูนพฤกษาโบราณหมุนช้าๆ ที่พื้นใต้เป้าหมาย
+        ctx.save();
+        ctx.translate(se.x, baseY);
+        const sigilRx = span * (0.78 + Math.sin(progress * Math.PI) * 0.14);
+        const sigilRy = sigilRx * 0.3;
+        ctx.globalAlpha = auraFade * 0.92;
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.36)';
+        ctx.strokeStyle = inkOutline;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigilRx, sigilRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = jadeGreen;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigilRx * 0.96, sigilRy * 0.96, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = sunlitGold;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigilRx * 0.72, sigilRy * 0.72, progress * 0.9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // แฉกรูนเถาวัลย์ 8 ทิศบนพื้น
+        for (let r = 0; r < 8; r++) {
+          const ang = (r / 8) * Math.PI * 2 + progress * 1.1;
+          const x1 = Math.cos(ang) * sigilRx * 0.56;
+          const y1 = Math.sin(ang) * sigilRy * 0.56;
+          const x2 = Math.cos(ang) * sigilRx * 0.98;
+          const y2 = Math.sin(ang) * sigilRy * 0.98;
+          ctx.strokeStyle = r % 2 === 0 ? amberGold : brightMint;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2) เถาวัลย์หนามพลังงานพันรัดรอบเป้าหมาย + บ่วงรากไม้ตรึงข้อเท้า (Root 80% 2 เทิร์น)
+        const vineBindP = Math.min(1, progress / 0.24);
+        const vineFade = progress < 0.78 ? 1 : Math.max(0, (1 - progress) / 0.22);
+        ctx.save();
+        ctx.globalAlpha = vineFade * 0.95;
+        for (let v = 0; v < 3; v++) {
+          const yOff = (v - 1) * (se.height * 0.26);
+          const wrapRx = se.width * (0.58 + v * 0.06) * (0.72 + vineBindP * 0.28);
+          const wrapRy = wrapRx * 0.28;
+          const tilt = (v - 1) * 0.22 * dir;
+          const startAng = Math.PI * 0.05;
+          const endAng = startAng + Math.PI * (0.95 + vineBindP * 0.95);
+
+          ctx.save();
+          ctx.translate(se.x, se.y + yOff);
+          ctx.rotate(tilt);
+
+          // ขอบหมึกหนาเปลือกไม้
+          ctx.strokeStyle = barkUmber;
+          ctx.lineWidth = 10.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, wrapRx, wrapRy, 0, startAng, endAng);
+          ctx.stroke();
+
+          // เนื้อเถาวัลย์เขียวมรกต
+          ctx.strokeStyle = v === 1 ? jadeGreen : midEmerald;
+          ctx.lineWidth = 6.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, wrapRx, wrapRy, 0, startAng, endAng);
+          ctx.stroke();
+
+          // ไฮไลต์สีเขียวมะนาวพิษ
+          ctx.strokeStyle = v === 1 ? sunlitGold : venomLime;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(0, -1.5, wrapRx * 0.98, wrapRy * 0.96, 0, startAng + 0.15, endAng - 0.15);
+          ctx.stroke();
+
+          // หนามเถาวัลย์แหลมคมตามแนวโค้ง
+          for (let th = 0; th < 5; th++) {
+            const ta = startAng + ((th + 0.5) / 5) * (endAng - startAng);
+            const tx = Math.cos(ta) * wrapRx;
+            const ty = Math.sin(ta) * wrapRy;
+            const nx = Math.cos(ta) * 11;
+            const ny = Math.sin(ta) * 7 - 5;
+            ctx.fillStyle = th % 2 === 0 ? venomLime : brightMint;
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(tx - 3.2, ty + 1.5);
+            ctx.lineTo(tx + nx, ty + ny);
+            ctx.lineTo(tx + 3.2, ty - 1.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // บ่วงรากไม้ตรึงพื้น (Root Snare Anchor) บริเวณข้อเท้าเป้าหมาย
+        const rootPulse = 0.85 + Math.sin(progress * Math.PI * 6) * 0.15;
+        ctx.save();
+        ctx.translate(se.x, baseY - 4);
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = deepEmerald;
+          ctx.strokeStyle = inkOutline;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(side * sigilRx * 0.62, 6);
+          ctx.quadraticCurveTo(side * sigilRx * 0.36, -16 * vineBindP, side * sigilRx * 0.14, -4);
+          ctx.quadraticCurveTo(side * sigilRx * 0.32, 2, side * sigilRx * 0.52, 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // แสงทองอำพันล็อกราก
+          ctx.strokeStyle = sunlitGold;
+          ctx.lineWidth = 2.0 * rootPulse;
+          ctx.beginPath();
+          ctx.moveTo(side * sigilRx * 0.54, 4);
+          ctx.quadraticCurveTo(side * sigilRx * 0.34, -10 * vineBindP, side * sigilRx * 0.18, -3);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.restore();
+
+        // 3) รอยเขี้ยวกัดขย้ำ 9 เศียรต่อเนื่อง (Cel-shaded fangs + impact smear + glowing bite scars)
         const biteSlots: ReadonlyArray<{ ox: number; oy: number; rot: number }> = [
-          { ox: -0.58, oy: -0.52, rot: -0.32 },
-          { ox: 0.56, oy: -0.46, rot: 0.28 },
-          { ox: 0.0, oy: -0.62, rot: 0.05 },
-          { ox: -0.64, oy: 0.04, rot: -0.18 },
-          { ox: 0.62, oy: 0.08, rot: 0.22 },
-          { ox: -0.44, oy: 0.54, rot: 0.34 },
-          { ox: 0.46, oy: 0.5, rot: -0.3 },
+          { ox: -0.58, oy: -0.52, rot: -0.34 },
+          { ox: 0.56, oy: -0.46, rot: 0.3 },
+          { ox: 0.0, oy: -0.62, rot: 0.06 },
+          { ox: -0.64, oy: 0.04, rot: -0.2 },
+          { ox: 0.62, oy: 0.08, rot: 0.24 },
+          { ox: -0.44, oy: 0.52, rot: 0.34 },
+          { ox: 0.46, oy: 0.48, rot: -0.32 },
           { ox: 0.02, oy: 0.46, rot: 0.12 },
-          { ox: 0.0, oy: -0.02, rot: -0.08 }, // แผลที่ 9 กลางลำตัว (เศียรหลักปิดฉาก)
+          { ox: 0.0, oy: -0.02, rot: -0.08 }, // เศียรที่ 9 กลางลำตัว (ปิดฉากมหึมา)
         ];
-        const spreadX = Math.max(46, se.width * 0.58);
-        const spreadY = Math.max(46, se.height * 0.52);
 
         for (let i = 0; i < biteSlots.length; i++) {
           const slot = biteSlots[i];
-          const startP = i * 0.072; // 9 แผลไล่งับต่อเนื่องตั้งแต่ 0.00 -> 0.58
+          const startP = i * 0.068; // 9 เศียรไล่งับต่อเนื่องตั้งแต่ 0.00 -> 0.544
           if (progress < startP) continue;
           const localP = Math.min(1, (progress - startP) / (1 - startP));
           const isFinalHead = i === 8;
-          const biteRadius = isFinalHead ? 22 : 15;
+          const biteRadius = isFinalHead ? 30 : 18.5;
           const bx = se.x + slot.ox * spreadX;
           const by = se.y + slot.oy * spreadY;
           const localFade = localP < 0.72 ? 1 : Math.max(0, 1 - (localP - 0.72) / 0.28);
@@ -3354,53 +3516,99 @@ export class ArenaCanvasController {
           ctx.translate(bx, by);
           ctx.rotate(slot.rot);
 
-          // 1) จังหวะเขี้ยวบน-ล่างงับลงมา (ช่วงแรกของแต่ละแผล)
-          if (localP < 0.42) {
-            const snapT = Math.min(1, localP / 0.18);
-            const jawGap = Math.max(1.5, (1 - snapT) * biteRadius * 1.15);
-            ctx.globalAlpha = Math.min(1, (1 - localP / 0.42) * 1.35);
+          // 3a) เส้นสเมียร์งับขากรรไกร (Fang-impact smear arcs)
+          if (localP < 0.36) {
+            const smearT = localP / 0.36;
+            const jawSpread = (1 - Math.min(1, localP / 0.16)) * biteRadius * 1.05;
+            ctx.globalAlpha = (1 - smearT) * 0.92;
             for (const sign of [-1, 1]) {
-              ctx.fillStyle = sign < 0 ? se.secondaryColor : se.color;
-              ctx.strokeStyle = se.coreColor;
-              ctx.lineWidth = isFinalHead ? 2 : 1.5;
-              const fangOffsets = isFinalHead
-                ? [-biteRadius * 0.65, -biteRadius * 0.22, biteRadius * 0.22, biteRadius * 0.65]
-                : [-biteRadius * 0.55, 0, biteRadius * 0.55];
+              ctx.strokeStyle = inkOutline;
+              ctx.lineWidth = isFinalHead ? 9.5 : 6.2;
+              ctx.beginPath();
+              ctx.arc(0, sign * (jawSpread + biteRadius * 0.32), biteRadius * 0.92, sign < 0 ? 0.18 * Math.PI : 1.18 * Math.PI, sign < 0 ? 0.82 * Math.PI : 1.82 * Math.PI);
+              ctx.stroke();
+
+              ctx.strokeStyle = isFinalHead ? sunlitGold : brightMint;
+              ctx.lineWidth = isFinalHead ? 5.2 : 3.4;
+              ctx.stroke();
+
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = isFinalHead ? 2.2 : 1.4;
+              ctx.stroke();
+            }
+          }
+
+          // 3b) เขี้ยวไฮดรา Cel-Shaded บน-ล่างงับลงมาพร้อมไฮไลต์ขาว
+          if (localP < 0.44) {
+            const snapT = Math.min(1, localP / 0.16);
+            const jawGap = Math.max(1.2, (1 - snapT) * biteRadius * 1.12);
+            ctx.globalAlpha = Math.min(1, (1 - localP / 0.44) * 1.4);
+            const fangOffsets = isFinalHead
+              ? [-biteRadius * 0.68, -biteRadius * 0.24, biteRadius * 0.24, biteRadius * 0.68]
+              : [-biteRadius * 0.56, 0, biteRadius * 0.56];
+            for (const sign of [-1, 1]) {
               for (const fx of fangOffsets) {
-                const baseY = sign * (jawGap + 3);
-                const tipY = sign * (jawGap - (Math.abs(fx) > biteRadius * 0.4 ? biteRadius * 0.75 : biteRadius * 0.52));
-                const halfW = isFinalHead ? 4.5 : 3.4;
+                const isOuter = Math.abs(fx) > biteRadius * 0.4;
+                const fangLen = isOuter ? biteRadius * 0.82 : biteRadius * 0.58;
+                const fBaseY = sign * (jawGap + 3.5);
+                const fTipY = sign * (jawGap - fangLen);
+                const halfW = isFinalHead ? (isOuter ? 6.2 : 4.8) : (isOuter ? 4.3 : 3.5);
+
+                // ตัวเขี้ยวขอบหมึกหนา
+                ctx.fillStyle = isFinalHead ? '#ecfdf5' : '#dcfce7';
+                ctx.strokeStyle = inkOutline;
+                ctx.lineWidth = isFinalHead ? 2.8 : 2.1;
                 ctx.beginPath();
-                ctx.moveTo(fx - halfW, baseY);
-                ctx.lineTo(fx, tipY);
-                ctx.lineTo(fx + halfW, baseY);
+                ctx.moveTo(fx - halfW, fBaseY);
+                ctx.lineTo(fx, fTipY);
+                ctx.lineTo(fx + halfW, fBaseY);
                 ctx.closePath();
                 ctx.fill();
+                ctx.stroke();
+
+                // เงาโคนเขี้ยวสีมรกตเข้ม
+                ctx.fillStyle = isFinalHead ? jadeGreen : midEmerald;
+                ctx.beginPath();
+                ctx.moveTo(fx - halfW * 0.65, fBaseY);
+                ctx.lineTo(fx - halfW * 0.1, fBaseY - sign * fangLen * 0.46);
+                ctx.lineTo(fx + halfW * 0.65, fBaseY);
+                ctx.closePath();
+                ctx.fill();
+
+                // ไฮไลต์ขาวคมที่ปลายเขี้ยว
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = isFinalHead ? 1.8 : 1.2;
+                ctx.beginPath();
+                ctx.moveTo(fx + halfW * 0.18, fBaseY - sign * fangLen * 0.25);
+                ctx.lineTo(fx, fTipY + sign * 2);
                 ctx.stroke();
               }
             }
           }
 
-          // 2) รอยแผลกัดเรืองแสง 2 โค้งบน-ล่าง + รูเขี้ยวเจาะ (ค้างให้เห็นชัดครบทั้ง 9 แผล)
-          ctx.globalAlpha = localFade * (isFinalHead ? 0.96 : 0.88);
-          ctx.strokeStyle = isFinalHead ? '#4ade80' : se.color;
-          ctx.lineWidth = isFinalHead ? 3.2 : 2.3;
+          // 3c) รอยแผลกัดเรืองแสง 2 โค้ง + รอยเจาะเขี้ยว (Puncture marks) ค้างให้เห็นครบ 9 แผล
+          ctx.globalAlpha = localFade * (isFinalHead ? 0.98 : 0.9);
           for (const sign of [-1, 1]) {
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = isFinalHead ? 6.5 : 4.4;
             ctx.beginPath();
-            ctx.arc(0, sign * (biteRadius * 0.42), biteRadius * 0.72, sign < 0 ? 0.22 * Math.PI : 1.22 * Math.PI, sign < 0 ? 0.78 * Math.PI : 1.78 * Math.PI);
+            ctx.arc(0, sign * (biteRadius * 0.42), biteRadius * 0.74, sign < 0 ? 0.2 * Math.PI : 1.2 * Math.PI, sign < 0 ? 0.8 * Math.PI : 1.8 * Math.PI);
+            ctx.stroke();
+
+            ctx.strokeStyle = isFinalHead ? sunlitGold : brightMint;
+            ctx.lineWidth = isFinalHead ? 3.4 : 2.2;
             ctx.stroke();
           }
 
-          // รอยเจาะเขี้ยว (Puncture marks) สีแดงอมเขียวมรกต
           const punctures = isFinalHead
             ? [
-                [-biteRadius * 0.56, -biteRadius * 0.28],
+                [-biteRadius * 0.58, -biteRadius * 0.28],
                 [-biteRadius * 0.2, -biteRadius * 0.36],
                 [biteRadius * 0.2, -biteRadius * 0.36],
-                [biteRadius * 0.56, -biteRadius * 0.28],
-                [-biteRadius * 0.52, biteRadius * 0.28],
-                [0, biteRadius * 0.36],
-                [biteRadius * 0.52, biteRadius * 0.28],
+                [biteRadius * 0.58, -biteRadius * 0.28],
+                [-biteRadius * 0.54, biteRadius * 0.28],
+                [0, biteRadius * 0.38],
+                [biteRadius * 0.54, biteRadius * 0.28],
               ]
             : [
                 [-biteRadius * 0.48, -biteRadius * 0.26],
@@ -3410,29 +3618,199 @@ export class ArenaCanvasController {
                 [biteRadius * 0.44, biteRadius * 0.26],
               ];
           for (const [px, py] of punctures) {
-            ctx.fillStyle = '#dc2626';
+            ctx.fillStyle = inkOutline;
             ctx.beginPath();
-            ctx.arc(px, py, isFinalHead ? 3.1 : 2.3, 0, Math.PI * 2);
+            ctx.arc(px, py, isFinalHead ? 4.4 : 3.2, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = se.coreColor;
+
+            ctx.fillStyle = isFinalHead ? amberGold : '#ef4444';
             ctx.beginPath();
-            ctx.arc(px, py, isFinalHead ? 1.4 : 1.0, 0, Math.PI * 2);
+            ctx.arc(px, py, isFinalHead ? 2.9 : 2.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(px - 0.5, py - 0.5, isFinalHead ? 1.3 : 0.9, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          // 3) วงคลื่นกระแทกและละอองพิษพฤกษาแตกกระจายตอนงับโดน
-          if (localP < 0.35) {
-            const burstT = localP / 0.35;
-            ctx.globalAlpha = (1 - burstT) * 0.8;
-            ctx.strokeStyle = se.secondaryColor;
-            ctx.lineWidth = isFinalHead ? 2.6 : 1.8;
+          // 3d) แฟลชขาว-มรกตตอนงับโดนแต่ละแผล
+          if (localP < 0.28) {
+            const burstT = localP / 0.28;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = (1 - burstT) * (isFinalHead ? 0.95 : 0.72);
+            ctx.strokeStyle = isFinalHead ? sunlitGold : brightMint;
+            ctx.lineWidth = isFinalHead ? 3.5 : 2.1;
             ctx.beginPath();
-            ctx.arc(0, 0, biteRadius * (0.45 + burstT * 0.95), 0, Math.PI * 2);
+            ctx.arc(0, 0, biteRadius * (0.4 + burstT * 1.1), 0, Math.PI * 2);
             ctx.stroke();
+
+            // แฉกแฟลช 4 ทิศที่จุดงับ
+            const starR = biteRadius * (0.6 + burstT * 0.85);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(0, -starR);
+            ctx.lineTo(starR * 0.16, -starR * 0.16);
+            ctx.lineTo(starR, 0);
+            ctx.lineTo(starR * 0.16, starR * 0.16);
+            ctx.lineTo(0, starR);
+            ctx.lineTo(-starR * 0.16, starR * 0.16);
+            ctx.lineTo(-starR, 0);
+            ctx.lineTo(-starR * 0.16, -starR * 0.16);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
           }
 
           ctx.restore();
         }
+
+        // 4) Heavy-Crush Climax (เมื่อเศียรที่ 9 งับปิดฉาก): Impact-Frame 14 แฉก + คลื่นกระแทกพื้น + เศษใบไม้และหนามปลิว
+        if (progress >= 0.52) {
+          const climaxP = Math.min(1, (progress - 0.52) / 0.48);
+          const climaxFade = 1 - climaxP;
+
+          // 4a) แสงแฟลชและเส้น Impact-Frame 14 แฉก
+          if (climaxP < 0.42) {
+            const flashT = climaxP / 0.42;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = (1 - flashT) * 0.9;
+            const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.75 + flashT * 0.75));
+            flashGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            flashGrad.addColorStop(0.32, 'rgba(253, 224, 71, 0.72)');
+            flashGrad.addColorStop(0.68, 'rgba(16, 185, 129, 0.35)');
+            flashGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+            ctx.fillStyle = flashGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, span * (0.75 + flashT * 0.75), 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let ray = 0; ray < 14; ray++) {
+              const ang = (ray / 14) * Math.PI * 2 + 0.12;
+              const innerR = span * (0.28 + flashT * 0.35);
+              const outerR = span * (0.95 + flashT * 0.85) * (ray % 2 === 0 ? 1.08 : 0.84);
+              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? sunlitGold : brightMint;
+              ctx.lineWidth = ray % 2 === 0 ? 3.2 : 1.9;
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // 4b) คลื่นกระแทกพื้น Heavy-Crush 2 ชั้นบน baseY
+          ctx.save();
+          ctx.translate(se.x, baseY);
+          const swRx = span * (0.55 + climaxP * 1.15);
+          const swRy = swRx * 0.28;
+          ctx.globalAlpha = climaxFade * 0.92;
+          ctx.strokeStyle = inkOutline;
+          ctx.lineWidth = 7.5 * climaxFade + 1.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, swRx, swRy, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = sunlitGold;
+          ctx.lineWidth = 3.8 * climaxFade + 0.8;
+          ctx.stroke();
+
+          ctx.strokeStyle = brightMint;
+          ctx.lineWidth = 2.4 * climaxFade + 0.6;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, swRx * 0.72, swRy * 0.72, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // 4c) เศษใบไม้และหนามพฤกษา Cel-Shaded ปลิวกระจาย
+          for (let sh = 0; sh < 12; sh++) {
+            const ang = (sh / 12) * Math.PI * 2 + 0.35;
+            const dist = span * (0.25 + climaxP * (0.85 + (sh % 3) * 0.25));
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist * 0.78 - Math.sin(climaxP * Math.PI) * 18;
+            const rot = ang + climaxP * 4.5 * (sh % 2 === 0 ? 1 : -1);
+            const size = (sh % 3 === 0 ? 9.5 : 6.8) * (0.55 + climaxFade * 0.45);
+
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(rot);
+            ctx.globalAlpha = climaxFade * 0.95;
+            ctx.fillStyle = sh % 3 === 0 ? sunlitGold : sh % 2 === 0 ? brightMint : venomLime;
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(size, 0);
+            ctx.quadraticCurveTo(0, -size * 0.55, -size, 0);
+            ctx.quadraticCurveTo(0, size * 0.55, size, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 5) สายพลังงานดูดเลือดมรกต-ทอง (Lifesteal 25% HP) โค้งกลับไปทางผู้ใช้ (-dir)
+        if (progress >= 0.22) {
+          const drainP = Math.min(1, (progress - 0.22) / 0.78);
+          const drainFade = drainP < 0.72 ? Math.min(1, drainP * 4.5) : Math.max(0, (1 - drainP) / 0.28);
+          const endX = se.x - dir * span * 2.25;
+          const endY = se.y - span * 0.22;
+
+          for (let s = 0; s < 3; s++) {
+            const ctrlX = se.x - dir * span * (1.05 + s * 0.16);
+            const ctrlY = se.y - span * (0.58 - s * 0.38);
+            const startX = se.x + (s - 1) * 14;
+            const startY = se.y + (s - 1) * 12;
+
+            ctx.save();
+            ctx.globalAlpha = drainFade * (s === 1 ? 0.92 : 0.74);
+
+            // ขอบเข้มให้เส้นดูดเลือดคมชัดแบบ Cel-Shaded
+            ctx.strokeStyle = deepEmerald;
+            ctx.lineWidth = s === 1 ? 7.2 : 5.0;
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY + (s - 1) * 14);
+            ctx.stroke();
+
+            // ริ้วดูดเลือดสีเขียวมรกต-ทองอำพัน
+            ctx.strokeStyle = s === 1 ? sunlitGold : brightMint;
+            ctx.lineWidth = s === 1 ? 3.8 : 2.6;
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+
+            // ลูกแก้วพลังชีวิต (Life-drain orbs) ไหลตามแนวโค้งกลับไปหาผู้ใช้
+            for (let orb = 0; orb < 2; orb++) {
+              const t = Math.min(1, Math.max(0, (drainP * 1.25 - orb * 0.28 - s * 0.08)));
+              if (t <= 0.02 || t >= 0.99) continue;
+              const invT = 1 - t;
+              const ox = invT * invT * startX + 2 * invT * t * ctrlX + t * t * endX;
+              const oy = invT * invT * startY + 2 * invT * t * ctrlY + t * t * (endY + (s - 1) * 14);
+              const orbR = (s === 1 ? 6.2 : 4.6) * (0.65 + Math.sin(t * Math.PI) * 0.55);
+
+              ctx.fillStyle = s === 1 ? amberGold : jadeGreen;
+              ctx.strokeStyle = inkOutline;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.arc(ox, oy, orbR, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(ox - orbR * 0.25, oy - orbR * 0.25, orbR * 0.42, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
         break;
       }
       case 'triple_claw': {
@@ -4168,171 +4546,280 @@ export class ArenaCanvasController {
         break;
       }
       case 'leviathan_mega_tsunami': {
-        // 🌊🐋 มหาสึนามิกลืนสมุทร (เลเวียธาน): คลื่นสึนามิยักษ์ม้วนเกลียวสูงตระหง่าน ถล่มซัดลงมาพร้อมฟองคลื่นและละอองน้ำแตกกระจายสุดอลังการ
+        // 🌊🐋 มหาสึนามิกลืนสมุทร (เลเวียธาน SS Striker Ultimate — Cataclysmic Abyssal Tsunami Sweep + Buff Dispel Shards + SP Drain)
         const dir = se.dirX >= 0 ? 1 : -1;
         const baseY = se.y + span * 0.62;
-        const scale = Math.max(1.2, se.width / 82);
-        const waveW = span * 2.35 * scale;
-        const maxWaveH = span * 2.05 * scale;
+        const scale = Math.max(1.25, se.width / 78);
+        const waveW = span * 2.55 * scale;
+        const maxWaveH = span * 2.18 * scale;
 
-        // 3 เฟส: (1) คลื่นก่อตัวสูงตระหง่าน 0..0.44 -> (2) ยอดคลื่นม้วนถล่มซัดลง 0.44..0.74 -> (3) กระแสน้ำและละอองฟองสาดกระจาย 0.74..1.0
-        const riseT = Math.min(1, progress / 0.44);
+        const riseT = Math.min(1, progress / 0.42);
         const easeRise = 1 - Math.pow(1 - riseT, 3);
-        const crashT = Math.max(0, Math.min(1, (progress - 0.36) / 0.34));
+        const crashT = Math.max(0, Math.min(1, (progress - 0.34) / 0.36));
         const easeCrash = crashT * crashT * (3 - 2 * crashT);
-        const surgeX = se.x - dir * waveW * (0.55 - easeRise * 0.42 - easeCrash * 0.24);
-        const curH = maxWaveH * easeRise * (1 - Math.max(0, (progress - 0.68) / 0.32) * 0.58);
+        const surgeX = se.x - dir * waveW * (0.58 - easeRise * 0.44 - easeCrash * 0.25);
+        const curH = maxWaveH * easeRise * (1 - Math.max(0, (progress - 0.68) / 0.32) * 0.56);
 
         ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
 
-        // 1) เงาคลื่นทะเลลึกด้านหลัง (Back Swell Layer) เพิ่มความลึกและยิ่งใหญ่
-        ctx.globalAlpha = envelope * 0.72;
-        const backGrad = ctx.createLinearGradient(surgeX, baseY - curH * 1.05, surgeX, baseY + 12);
-        backGrad.addColorStop(0, '#0369a1');
-        backGrad.addColorStop(0.55, '#0c4a6e');
+        // 1) Back Abyssal Swell Layer (Deep Abyssal Navy + Seafoam-Teal Shadow + Thick Ink Outline)
+        ctx.globalAlpha = envelope * 0.86;
+        const backGrad = ctx.createLinearGradient(surgeX, baseY - curH * 1.08, surgeX, baseY + 12);
+        backGrad.addColorStop(0, '#0284c7');
+        backGrad.addColorStop(0.45, '#1e3a8a');
         backGrad.addColorStop(1, '#082f49');
         ctx.fillStyle = backGrad;
+        ctx.strokeStyle = '#041526';
+        ctx.lineWidth = 3.2;
+        ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(surgeX - dir * waveW * 0.68, baseY + 8);
+        ctx.moveTo(surgeX - dir * waveW * 0.72, baseY + 10);
         ctx.quadraticCurveTo(
-          surgeX - dir * waveW * 0.15,
-          baseY - curH * 1.12,
-          surgeX + dir * waveW * (0.18 + easeCrash * 0.26),
-          baseY - curH * (0.86 - easeCrash * 0.46)
+          surgeX - dir * waveW * 0.16,
+          baseY - curH * 1.16,
+          surgeX + dir * waveW * (0.2 + easeCrash * 0.28),
+          baseY - curH * (0.88 - easeCrash * 0.48)
         );
         ctx.quadraticCurveTo(
-          surgeX + dir * waveW * (0.36 + easeCrash * 0.24),
+          surgeX + dir * waveW * (0.38 + easeCrash * 0.26),
           baseY - curH * (0.28 - easeCrash * 0.18),
-          surgeX + dir * waveW * 0.62,
-          baseY + 8
-        );
-        ctx.closePath();
-        ctx.fill();
-
-        // 2) มวลคลื่นสึนามิยักษ์หลักพร้อมยอดม้วนโค้งแบบ Hokusai (Main Curling Tsunami)
-        ctx.globalAlpha = envelope * 0.96;
-        const mainGrad = ctx.createLinearGradient(surgeX, baseY - curH, surgeX, baseY + 10);
-        mainGrad.addColorStop(0, '#7dd3fc');
-        mainGrad.addColorStop(0.28, '#0ea5e9');
-        mainGrad.addColorStop(0.68, '#0284c7');
-        mainGrad.addColorStop(1, '#0c4a6e');
-        ctx.fillStyle = mainGrad;
-
-        const crestTipX = surgeX + dir * waveW * (0.26 + easeCrash * 0.34);
-        const crestTipY = baseY - curH * (0.76 - easeCrash * 0.68);
-        const archPeakX = surgeX + dir * waveW * (0.04 + easeCrash * 0.16);
-        const archPeakY = baseY - curH * (1.06 - easeCrash * 0.22);
-
-        ctx.beginPath();
-        ctx.moveTo(surgeX - dir * waveW * 0.56, baseY + 10);
-        // แนวหลังคลื่นพุ่งสูงขึ้นสู่ยอด
-        ctx.bezierCurveTo(
-          surgeX - dir * waveW * 0.42,
-          baseY - curH * 0.55,
-          surgeX - dir * waveW * 0.18,
-          baseY - curH * 1.08,
-          archPeakX,
-          archPeakY
-        );
-        // ยอดคลื่นม้วนเกลียวโถมซัดลงมาด้านหน้า
-        ctx.bezierCurveTo(
-          archPeakX + dir * waveW * 0.24,
-          archPeakY + curH * 0.04,
-          crestTipX + dir * waveW * 0.1,
-          crestTipY - curH * 0.14,
-          crestTipX,
-          crestTipY
-        );
-        // ท้องคลื่นโค้งเว้าด้านใน (Hollow Barrel)
-        ctx.bezierCurveTo(
-          crestTipX - dir * waveW * 0.14,
-          crestTipY + curH * 0.12,
-          surgeX + dir * waveW * 0.04,
-          baseY - curH * 0.34,
-          surgeX + dir * waveW * 0.28,
+          surgeX + dir * waveW * 0.65,
           baseY + 10
         );
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
 
-        // เส้นริ้วน้ำเรืองแสงสีฟ้าอ่อนไหลตามแนวโค้งของคลื่น
-        ctx.strokeStyle = 'rgba(186, 230, 253, 0.72)';
+        // 2) Main Curling Cel-Shaded Tsunami Wall (Cobalt-Blue -> Luminous Turquoise-Cyan + Crisp Foam Motion-Smears)
+        const crestTipX = surgeX + dir * waveW * (0.28 + easeCrash * 0.36);
+        const crestTipY = baseY - curH * (0.76 - easeCrash * 0.68);
+        const archPeakX = surgeX + dir * waveW * (0.04 + easeCrash * 0.18);
+        const archPeakY = baseY - curH * (1.08 - easeCrash * 0.22);
+
+        ctx.globalAlpha = envelope * 0.98;
+        const mainGrad = ctx.createLinearGradient(surgeX, baseY - curH, surgeX, baseY + 10);
+        mainGrad.addColorStop(0, '#67e8f9');
+        mainGrad.addColorStop(0.24, '#06b6d4');
+        mainGrad.addColorStop(0.58, '#1d4ed8');
+        mainGrad.addColorStop(1, '#082f49');
+        ctx.fillStyle = mainGrad;
+        ctx.strokeStyle = '#041526';
+        ctx.lineWidth = 3.4;
+
+        ctx.beginPath();
+        ctx.moveTo(surgeX - dir * waveW * 0.58, baseY + 10);
+        ctx.bezierCurveTo(
+          surgeX - dir * waveW * 0.44,
+          baseY - curH * 0.56,
+          surgeX - dir * waveW * 0.18,
+          baseY - curH * 1.12,
+          archPeakX,
+          archPeakY
+        );
+        ctx.bezierCurveTo(
+          archPeakX + dir * waveW * 0.26,
+          archPeakY + curH * 0.04,
+          crestTipX + dir * waveW * 0.12,
+          crestTipY - curH * 0.14,
+          crestTipX,
+          crestTipY
+        );
+        ctx.bezierCurveTo(
+          crestTipX - dir * waveW * 0.15,
+          crestTipY + curH * 0.12,
+          surgeX + dir * waveW * 0.04,
+          baseY - curH * 0.34,
+          surgeX + dir * waveW * 0.3,
+          baseY + 10
+        );
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Translucent seafoam-teal hollow barrel shadow + swirling hydro-vortex rings inside barrel
+        ctx.save();
+        ctx.globalAlpha = envelope * 0.85;
+        const vortexX = surgeX + dir * waveW * 0.1;
+        const vortexY = baseY - curH * 0.42;
+        ctx.strokeStyle = '#22d3ee';
         ctx.lineWidth = 2.6;
-        for (let s = 0; s < 3; s++) {
-          const frac = 0.22 + s * 0.22;
+        ctx.setLineDash([14, 8]);
+        ctx.lineDashOffset = -progress * 90;
+        ctx.beginPath();
+        ctx.ellipse(vortexX, vortexY, span * 0.55 * scale, span * 0.26 * scale, dir * -0.32, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([10, 10]);
+        ctx.lineDashOffset = progress * 75;
+        ctx.beginPath();
+        ctx.ellipse(vortexX, vortexY, span * 0.36 * scale, span * 0.16 * scale, dir * -0.32, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Hydrodynamic current arcs & crisp white foam motion-smears sweeping along wave face
+        ctx.lineCap = 'round';
+        for (let s = 0; s < 4; s++) {
+          const frac = 0.18 + s * 0.2;
+          ctx.globalAlpha = envelope * (s === 0 ? 0.95 : 0.78);
+          ctx.strokeStyle = s % 2 === 0 ? '#ffffff' : '#67e8f9';
+          ctx.lineWidth = s === 0 ? 3.2 : 2.1;
           ctx.beginPath();
-          ctx.moveTo(surgeX - dir * waveW * (0.44 - s * 0.08), baseY - curH * frac * 0.35);
+          ctx.moveTo(surgeX - dir * waveW * (0.48 - s * 0.08), baseY - curH * frac * 0.36);
           ctx.quadraticCurveTo(
             surgeX - dir * waveW * (0.04 - s * 0.06),
-            baseY - curH * (0.62 + frac * 0.35),
-            crestTipX - dir * waveW * (0.08 + s * 0.04),
-            crestTipY + curH * (0.04 + s * 0.08)
+            baseY - curH * (0.64 + frac * 0.34),
+            crestTipX - dir * waveW * (0.06 + s * 0.04),
+            crestTipY + curH * (0.03 + s * 0.07)
           );
           ctx.stroke();
         }
 
-        // 3) ยอดฟองคลื่นสีขาว-ไซอันแตกเป็นกรงเล็บน้ำ (Whitecap Foam Crest)
-        ctx.globalAlpha = envelope * 0.96;
-        ctx.fillStyle = '#f0f9ff';
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2;
-        for (let f = 0; f < 6; f++) {
-          const t = f / 5;
-          const fx = archPeakX + (crestTipX - archPeakX) * t + dir * (f % 2 === 0 ? 5 : -3);
-          const fy = archPeakY + (crestTipY - archPeakY) * t + (f % 2 === 0 ? -4 : 4);
-          const fr = (7 + (5 - f) * 1.4) * scale * (0.7 + easeRise * 0.45);
+        // 3) Foaming White Crest Ribbons & Jagged Cel-Shaded Seafoam Claws (with thick ink outlines)
+        ctx.globalAlpha = envelope * 0.98;
+        for (let f = 0; f < 7; f++) {
+          const t = f / 6;
+          const fx = archPeakX + (crestTipX - archPeakX) * t + dir * (f % 2 === 0 ? 7 : -3);
+          const fy = archPeakY + (crestTipY - archPeakY) * t + (f % 2 === 0 ? -5 : 4);
+          const fr = (7.5 + (6 - f) * 1.45) * scale * (0.72 + easeRise * 0.42);
+          ctx.fillStyle = f % 2 === 0 ? '#ffffff' : '#e0f2fe';
+          ctx.strokeStyle = '#0c4a6e';
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
           ctx.arc(fx, fy, fr, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
 
-        // 4) จังหวะคลื่นถล่มกระแทกพื้น (Cataclysmic Crash Splash & Geyser)
-        if (crashT > 0.12) {
-          const splashT = Math.min(1, (crashT - 0.12) / 0.88);
-          const impactX = se.x + dir * span * 0.12;
+        // 4) Climax Crash: Blinding Impact-Frame Radial Lines, Explosive Splash Shockwaves & Cel-Shaded Geysers
+        if (crashT > 0.1) {
+          const splashT = Math.min(1, (crashT - 0.1) / 0.9);
+          const splashFade = Math.max(0, 1 - splashT);
+          const impactX = se.x + dir * span * 0.14;
 
-          // วงคลื่นน้ำกระแทกพื้นแผ่กว้าง
-          ctx.globalAlpha = envelope * (1 - splashT * 0.55) * 0.92;
-          ctx.strokeStyle = '#e0f2fe';
-          ctx.lineWidth = 4.2 * (1 - splashT * 0.4);
-          ctx.beginPath();
-          ctx.ellipse(impactX, baseY, span * (0.45 + splashT * 1.35), span * (0.14 + splashT * 0.28), 0, 0, Math.PI * 2);
-          ctx.stroke();
+          // Blinding pure-white & turquoise impact-frame flash + radial JRPG impact lines
+          if (splashT < 0.34) {
+            const flashA = Math.max(0, 1 - splashT / 0.34);
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = flashA * 0.94;
+            const fg = ctx.createRadialGradient(impactX, baseY - 10, 2, impactX, baseY - 10, span * 1.45 * scale);
+            fg.addColorStop(0, '#ffffff');
+            fg.addColorStop(0.32, '#67e8f9');
+            fg.addColorStop(0.65, 'rgba(29, 78, 216, 0.55)');
+            fg.addColorStop(1, 'rgba(8, 47, 73, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(impactX, baseY - 10, span * 1.45 * scale, 0, Math.PI * 2);
+            ctx.fill();
 
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.ellipse(impactX, baseY + 2, span * (0.28 + splashT * 1.05), span * (0.1 + splashT * 0.2), 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // แนวเสาน้ำและฟองคลื่นพวยพุ่งขึ้นฟ้าตอนกระแทก
-          ctx.fillStyle = 'rgba(224, 242, 254, 0.88)';
-          for (let g = 0; g < 5; g++) {
-            const gx = impactX + (g - 2) * span * 0.34;
-            const gh = span * (0.62 + (g === 2 ? 0.45 : g % 2 === 0 ? 0.15 : 0.28)) * Math.sin(splashT * Math.PI);
-            if (gh > 4) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.6;
+            for (let r = 0; r < 12; r++) {
+              const ang = -Math.PI * (0.04 + (r / 11) * 0.92);
+              const rIn = span * 0.24;
+              const rOut = span * (0.95 + (r % 3) * 0.32) * (0.7 + splashT * 1.2);
               ctx.beginPath();
-              ctx.moveTo(gx - 10, baseY);
-              ctx.quadraticCurveTo(gx, baseY - gh * 1.2, gx + 10, baseY);
+              ctx.moveTo(impactX + Math.cos(ang) * rIn, baseY - 10 + Math.sin(ang) * rIn);
+              ctx.lineTo(impactX + Math.cos(ang) * rOut, baseY - 10 + Math.sin(ang) * rOut);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Double explosive splash shockwave rings
+          ctx.globalAlpha = envelope * (1 - splashT * 0.5) * 0.95;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.6 * (1 - splashT * 0.45);
+          ctx.beginPath();
+          ctx.ellipse(impactX, baseY, span * (0.5 + splashT * 1.55), span * (0.15 + splashT * 0.32), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 3.2 * (1 - splashT * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(impactX, baseY + 3, span * (0.3 + splashT * 1.18), span * (0.1 + splashT * 0.22), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Cel-shaded towering foam geysers with crisp dark outlines
+          for (let g = 0; g < 5; g++) {
+            const gx = impactX + (g - 2) * span * 0.36;
+            const gh = span * (0.68 + (g === 2 ? 0.52 : g % 2 === 0 ? 0.18 : 0.32)) * Math.sin(splashT * Math.PI);
+            if (gh > 5) {
+              ctx.globalAlpha = envelope * 0.92;
+              ctx.fillStyle = g % 2 === 0 ? '#e0f2fe' : '#67e8f9';
+              ctx.strokeStyle = '#0c4a6e';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(gx - 12, baseY);
+              ctx.quadraticCurveTo(gx, baseY - gh * 1.22, gx + 12, baseY);
               ctx.closePath();
               ctx.fill();
+              ctx.stroke();
             }
+          }
+
+          // 5) Shattering Crystalline Buff-Dispel Shards bursting outward (Prismatic Glints)
+          for (let sh = 0; sh < 10; sh++) {
+            const ang = -Math.PI * (0.06 + (sh / 9) * 0.88);
+            const dist = span * (0.35 + (sh % 3) * 0.36) * splashT * 1.35;
+            const sx = impactX + Math.cos(ang) * dist * 1.25;
+            const sy = baseY - span * 0.28 + Math.sin(ang) * dist * 1.05;
+            ctx.save();
+            ctx.globalAlpha = envelope * splashFade * 0.98;
+            ctx.translate(sx, sy);
+            ctx.rotate(splashT * 6 + sh);
+            const sr = 5.5 + (sh % 3) * 2.2;
+            ctx.fillStyle = sh % 3 === 0 ? '#ffffff' : sh % 3 === 1 ? '#67e8f9' : '#f0abfc';
+            ctx.strokeStyle = '#0c4a6e';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -sr);
+            ctx.lineTo(sr * 0.55, 0);
+            ctx.lineTo(0, sr);
+            ctx.lineTo(-sr * 0.55, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 6) Cascading Downward-Drifting Azure-Violet SP-Drain Droplets & Sparks
+          for (let sp = 0; sp < 10; sp++) {
+            const sx = impactX + ((sp - 4.5) / 4.5) * span * 1.35;
+            const sy = baseY - span * 0.95 + splashT * span * (1.05 + (sp % 3) * 0.25);
+            ctx.save();
+            ctx.globalAlpha = envelope * splashFade * 0.94;
+            ctx.fillStyle = sp % 2 === 0 ? '#38bdf8' : '#a855f7';
+            ctx.strokeStyle = '#1e1b4b';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.6 + (sp % 2) * 1.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(sx - 1, sy - 1, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
         }
 
-        // 5) ละอองน้ำและฟองทะเล 14 หยดสาดกระจายทั่วหน้าจอ
+        // 7) Pure-white & turquoise ocean spray beads scattering wide
         const sprayP = Math.min(1, progress * 1.25);
-        for (let i = 0; i < 14; i++) {
-          const ang = -Math.PI * (0.08 + (i / 13) * 0.84);
-          const dist = span * (0.45 + (i % 4) * 0.32) * sprayP;
-          const px = se.x + Math.cos(ang) * dist * 1.35 + dir * sprayP * 22;
-          const py = baseY - span * 0.25 + Math.sin(ang) * dist * 1.15 + sprayP * sprayP * 32;
-          const pr = (3.2 + (i % 3) * 2.1) * (1 - sprayP * 0.45);
-          ctx.globalAlpha = envelope * (1 - sprayP * 0.65) * 0.92;
-          ctx.fillStyle = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#bae6fd' : '#38bdf8';
+        for (let i = 0; i < 16; i++) {
+          const ang = -Math.PI * (0.06 + (i / 15) * 0.88);
+          const dist = span * (0.48 + (i % 4) * 0.34) * sprayP;
+          const px = se.x + Math.cos(ang) * dist * 1.4 + dir * sprayP * 26;
+          const py = baseY - span * 0.26 + Math.sin(ang) * dist * 1.18 + sprayP * sprayP * 34;
+          const pr = (3.4 + (i % 3) * 2.2) * (1 - sprayP * 0.45);
+          ctx.globalAlpha = envelope * (1 - sprayP * 0.62) * 0.95;
+          ctx.fillStyle = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#67e8f9' : '#38bdf8';
           ctx.beginPath();
-          ctx.arc(px, py, Math.max(1.2, pr), 0, Math.PI * 2);
+          ctx.arc(px, py, Math.max(1.3, pr), 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -4340,76 +4827,113 @@ export class ArenaCanvasController {
         break;
       }
       case 'thunderbird_sky_bolt': {
-        // ⚡🦅 มหาอัสนีบาตผ่าพิภพ (ธันเดอร์เบิร์ด): ฉากจางมืดลงก่อนปล่อยสายฟ้า -> ฟ้าผ่าขนาดมหึมาฟาดลงมาจากท้องฟ้าอย่างรุนแรง + กิ่งสายฟ้าแตกกระจาย
+        // ⚡🦅 มหาอัสนีบาตผ่าพิภพ (ธันเดอร์เบิร์ด SS Striker Ultimate — Cataclysmic Thunderbird Sky-Bolt Judgment + Stun Stars + Gauge Drain)
         const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
         const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
-        const baseY = se.y + span * 0.52;
+        const baseY = se.y + span * 0.54;
 
-        // 1) ม่านพายุทำให้ฉากจางมืดลงก่อนสายฟ้าฟาด (0.00 -> 0.28 มืดลง, ค้างระหว่างผ่า, จางออกตอนจบ)
+        const drawThunderStar = (cx: number, cy: number, r: number, fill: string, stroke: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const ang = (Math.PI * i) / 4;
+            const rad = i % 2 === 0 ? r : r * 0.34;
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 1) Deep Darkened Eclipse-Indigo Atmosphere + Cel-Shaded Storm Cloud Bank
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
-        const dimIn = Math.min(1, progress / 0.22);
+        const dimIn = Math.min(1, progress / 0.2);
         const dimOut = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
-        const dimAlpha = dimIn * dimOut * 0.28;
+        const dimAlpha = dimIn * dimOut * 0.36;
         if (dimAlpha > 0.005) {
-          ctx.fillStyle = `rgba(6, 10, 28, ${dimAlpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(9, 10, 32, ${dimAlpha.toFixed(3)})`;
           ctx.fillRect(0, 0, cw, ch);
         }
 
-        // กลุ่มเมฆพายุทมิฬเหนือจุดตกของสายฟ้า
-        if (progress < 0.78) {
-          const cloudAlpha = Math.min(1, progress / 0.18) * (progress > 0.58 ? Math.max(0, 1 - (progress - 0.58) / 0.2) : 1) * 0.65;
-          const cloudGrad = ctx.createRadialGradient(se.x, 14, 8, se.x, 18, span * 2.1);
-          cloudGrad.addColorStop(0, `rgba(15, 23, 42, ${cloudAlpha.toFixed(3)})`);
-          cloudGrad.addColorStop(0.6, `rgba(30, 41, 59, ${(cloudAlpha * 0.65).toFixed(3)})`);
+        if (progress < 0.82) {
+          const cloudAlpha = Math.min(1, progress / 0.16) * (progress > 0.6 ? Math.max(0, 1 - (progress - 0.6) / 0.22) : 1) * 0.82;
+          const cloudGrad = ctx.createRadialGradient(se.x, 12, 8, se.x, 18, span * 2.4);
+          cloudGrad.addColorStop(0, `rgba(17, 24, 54, ${cloudAlpha.toFixed(3)})`);
+          cloudGrad.addColorStop(0.55, `rgba(49, 46, 129, ${(cloudAlpha * 0.68).toFixed(3)})`);
           cloudGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
           ctx.fillStyle = cloudGrad;
           ctx.beginPath();
-          ctx.ellipse(se.x, 18, span * 2.2, Math.max(46, span * 0.85), 0, 0, Math.PI * 2);
+          ctx.ellipse(se.x, 18, span * 2.45, Math.max(52, span * 0.92), 0, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
 
-        // 2) ประจุอัสนีสะสมบนท้องฟ้าและรอบเป้าหมายก่อนผ่า (0.04 -> 0.28)
+        // 2) Glowing Cyan-Gold Thunder Rune Sigil on the Ground (Charge Phase 0..0.34)
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        if (progress < 0.32) {
+        ctx.globalCompositeOperation = 'source-over';
+        if (progress < 0.42) {
           const chargeT = Math.min(1, progress / 0.26);
-          ctx.globalAlpha = chargeT * 0.88;
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 2.4;
+          const chargeFade = progress > 0.28 ? Math.max(0, 1 - (progress - 0.28) / 0.14) : chargeT;
+          ctx.globalAlpha = chargeFade * 0.94;
+          const rx = span * (1.12 - chargeT * 0.34);
+          const ry = span * 0.26;
+
+          ctx.strokeStyle = '#090d16';
+          ctx.lineWidth = 4.6;
           ctx.beginPath();
-          ctx.ellipse(se.x, baseY, span * (0.95 - chargeT * 0.35), span * 0.22, 0, 0, Math.PI * 2);
+          ctx.ellipse(se.x, baseY, rx, ry, 0, 0, Math.PI * 2);
           ctx.stroke();
 
-          // ประกายไฟฟ้ารวมตัวจากเมฆพายุด้านบน
-          for (let c = 0; c < 4; c++) {
-            const cx = se.x + (c - 1.5) * span * 0.45;
-            ctx.strokeStyle = c % 2 === 0 ? '#fef08a' : '#38bdf8';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(cx, 12);
-            ctx.lineTo(cx + Math.sin(se.seed * 7 + c * 3 + progress * 40) * 14, 34 + chargeT * 28);
-            ctx.stroke();
-          }
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([14, 7]);
+          ctx.lineDashOffset = -progress * 80;
+          ctx.beginPath();
+          ctx.ellipse(se.x, baseY, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(se.x, baseY - ry * 0.95);
+          ctx.lineTo(se.x + rx * 0.72, baseY);
+          ctx.lineTo(se.x, baseY + ry * 0.95);
+          ctx.lineTo(se.x - rx * 0.72, baseY);
+          ctx.closePath();
+          ctx.stroke();
         }
+        ctx.restore();
 
-        // 3) สายฟ้าฟาดขนาดมหึมาผ่าลงมาจากฟ้าอย่างรุนแรง (0.26 -> 0.82 พร้อมจังหวะฟาดซ้ำ 0.56..0.68)
-        if (progress >= 0.24) {
-          const strikeP = (progress - 0.24) / 0.76;
-          const isPrimaryStrike = strikeP < 0.38;
-          const isAftershock = strikeP >= 0.44 && strikeP < 0.62;
+        // 3) Colossal Vertical Thunderbird-Shaped Lightning Bolt + Sweeping Wing-Like Lightning Smears
+        ctx.save();
+        if (progress >= 0.22) {
+          const strikeP = (progress - 0.22) / 0.78;
+          const isPrimaryStrike = strikeP < 0.4;
+          const isAftershock = strikeP >= 0.46 && strikeP < 0.64;
           const boltIntensity = isPrimaryStrike
-            ? Math.sin(Math.min(1, strikeP / 0.38) * Math.PI) * 1.0
+            ? Math.sin(Math.min(1, strikeP / 0.4) * Math.PI)
             : isAftershock
-            ? Math.sin(((strikeP - 0.44) / 0.18) * Math.PI) * 0.85
-            : Math.max(0, 1 - strikeP) * 0.32;
+            ? Math.sin(((strikeP - 0.46) / 0.18) * Math.PI) * 0.88
+            : Math.max(0, 1 - strikeP) * 0.28;
 
-          // แฟลชสว่างวาบทั้งจอตอนสายฟ้าลงถึงพื้น
-          if (strikeP < 0.14 || (strikeP >= 0.45 && strikeP < 0.52)) {
-            const flashAlpha = strikeP < 0.14 ? (1 - strikeP / 0.14) * 0.26 : 0.14;
+          // Full-stage blinding white-gold flash at climax strike
+          if (strikeP < 0.14 || (strikeP >= 0.46 && strikeP < 0.53)) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const flashAlpha = strikeP < 0.14 ? (1 - strikeP / 0.14) * 0.3 : 0.16;
             ctx.fillStyle = `rgba(254, 249, 195, ${flashAlpha.toFixed(3)})`;
             ctx.fillRect(0, 0, cw, ch);
+            ctx.restore();
           }
 
           if (boltIntensity > 0.04) {
@@ -4422,9 +4946,55 @@ export class ArenaCanvasController {
               const jitter =
                 i === 0 || i === segs
                   ? 0
-                  : Math.sin(se.seed * 19 + i * 7.3 + jitterTick * 3.1) * (24 + (1 - Math.abs(t - 0.5) * 2) * 20);
+                  : Math.sin(se.seed * 19 + i * 7.3 + jitterTick * 3.1) * (22 + (1 - Math.abs(t - 0.5) * 2) * 20);
               pts.push({ x: se.x + jitter, y: py });
             }
+
+            // Sweeping Thunderbird Wing-Like Lightning Smears flaring from upper sky-bolt
+            const wingOrigin = pts[3];
+            const wingSpan = span * (isPrimaryStrike ? 2.15 : 1.65) * (0.75 + boltIntensity * 0.35);
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = boltIntensity * 0.92;
+            for (const side of [-1, 1]) {
+              ctx.beginPath();
+              ctx.moveTo(wingOrigin.x, wingOrigin.y + 12);
+              ctx.quadraticCurveTo(
+                wingOrigin.x + side * wingSpan * 0.52,
+                wingOrigin.y - span * 0.58,
+                wingOrigin.x + side * wingSpan,
+                wingOrigin.y - span * 0.28
+              );
+              ctx.lineTo(wingOrigin.x + side * wingSpan * 0.72, wingOrigin.y + span * 0.04);
+              ctx.lineTo(wingOrigin.x + side * wingSpan * 0.86, wingOrigin.y + span * 0.22);
+              ctx.quadraticCurveTo(
+                wingOrigin.x + side * wingSpan * 0.36,
+                wingOrigin.y + span * 0.18,
+                wingOrigin.x,
+                wingOrigin.y + 26
+              );
+              ctx.closePath();
+              ctx.fillStyle = side === -1 ? 'rgba(56, 189, 248, 0.78)' : 'rgba(250, 204, 21, 0.78)';
+              ctx.fill();
+              ctx.strokeStyle = '#090d16';
+              ctx.lineWidth = 2.6;
+              ctx.lineJoin = 'round';
+              ctx.stroke();
+
+              // Pure-white feather-lightning ridge inside wing
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(wingOrigin.x + side * 8, wingOrigin.y + 10);
+              ctx.quadraticCurveTo(
+                wingOrigin.x + side * wingSpan * 0.48,
+                wingOrigin.y - span * 0.38,
+                wingOrigin.x + side * wingSpan * 0.88,
+                wingOrigin.y - span * 0.22
+              );
+              ctx.stroke();
+            }
+            ctx.restore();
 
             const drawPath = () => {
               ctx.beginPath();
@@ -4433,38 +5003,44 @@ export class ArenaCanvasController {
               ctx.stroke();
             };
 
-            // ลำแสงออร่าสายฟ้าขนาดยักษ์ชั้นนอก (ฟ้า-ทอง)
-            ctx.globalAlpha = boltIntensity * 0.42;
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = (isPrimaryStrike ? 52 : 36) * boltIntensity;
+            // Violet static outer rim + thick ink border + electric cyan + regal thunder-gold + pure-white plasma core
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'miter';
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = boltIntensity * 0.44;
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = (isPrimaryStrike ? 58 : 40) * boltIntensity;
             drawPath();
 
-            // ลำสายฟ้าหลักสีเหลืองทองรุนแรง
-            ctx.globalAlpha = boltIntensity * 0.92;
+            ctx.globalAlpha = boltIntensity * 0.65;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = (isPrimaryStrike ? 38 : 26) * boltIntensity;
+            drawPath();
+
+            ctx.globalAlpha = boltIntensity * 0.96;
             ctx.strokeStyle = '#facc15';
             ctx.lineWidth = (isPrimaryStrike ? 22 : 15) * boltIntensity;
             drawPath();
 
-            // แกนพลาสมาสีขาวเจิดจ้าตรงกลาง
             ctx.globalAlpha = boltIntensity;
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = (isPrimaryStrike ? 9 : 6) * boltIntensity;
+            ctx.lineWidth = (isPrimaryStrike ? 10 : 6.5) * boltIntensity;
             drawPath();
 
-            // กิ่งสายฟ้าแตกแขนง 6 กิ่งพุ่งฉีกออกไปด้านข้าง
+            // 6 Jagged Forked Cel-Shaded Thunder Arcs branching outward
             for (let b = 0; b < 6; b++) {
               const pIdx = 2 + (b % 7);
               const origin = pts[Math.min(pts.length - 2, pIdx)];
               const bDir = b % 2 === 0 ? -1 : 1;
-              const bLen = span * (0.75 + (b % 3) * 0.32);
+              const bLen = span * (0.82 + (b % 3) * 0.34);
               const midX = origin.x + bDir * bLen * 0.52;
-              const midY = origin.y + bLen * 0.36;
+              const midY = origin.y + bLen * 0.34;
               const endX = origin.x + bDir * bLen;
-              const endY = origin.y + bLen * 0.82;
+              const endY = origin.y + bLen * 0.8;
 
-              ctx.globalAlpha = boltIntensity * 0.82;
-              ctx.strokeStyle = b % 3 === 0 ? '#7dd3fc' : '#fde047';
-              ctx.lineWidth = 4.2 * boltIntensity;
+              ctx.globalAlpha = boltIntensity * 0.88;
+              ctx.strokeStyle = b % 3 === 0 ? '#a855f7' : b % 3 === 1 ? '#38bdf8' : '#fde047';
+              ctx.lineWidth = 4.6 * boltIntensity;
               ctx.beginPath();
               ctx.moveTo(origin.x, origin.y);
               ctx.lineTo(midX, midY);
@@ -4477,329 +5053,861 @@ export class ArenaCanvasController {
             }
           }
 
-          // 4) ระเบิดพลาสมาและวงคลื่นอัสนีแผ่กระจายบนพื้นจุดตก
-          const impactT = Math.min(1, strikeP * 1.35);
-          ctx.globalAlpha = (1 - impactT * 0.72) * 0.95;
-          const coreGrad = ctx.createRadialGradient(se.x, baseY, 4, se.x, baseY, span * (0.85 + impactT * 0.65));
+          // 4) Heavy-Crush Ground Shockwave Rings + Radial Impact-Frame Lines + Stun Stars + Gauge-Drain Streaks
+          const impactT = Math.min(1, strikeP * 1.32);
+          const impactFade = Math.max(0, 1 - impactT);
+
+          // Radial JRPG impact-frame lines at strike climax
+          if (impactT < 0.36) {
+            const rayA = Math.max(0, 1 - impactT / 0.36);
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = rayA * 0.94;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.8;
+            for (let r = 0; r < 14; r++) {
+              const ang = -Math.PI * (0.04 + (r / 13) * 0.92);
+              const rIn = span * 0.24;
+              const rOut = span * (1.05 + (r % 3) * 0.34) * (0.72 + impactT * 1.15);
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(ang) * rIn, baseY - 6 + Math.sin(ang) * rIn);
+              ctx.lineTo(se.x + Math.cos(ang) * rOut, baseY - 6 + Math.sin(ang) * rOut);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Plasma core glow & double heavy-crush ground shockwave rings
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = (1 - impactT * 0.68) * 0.96;
+          const coreGrad = ctx.createRadialGradient(se.x, baseY, 4, se.x, baseY, span * (0.95 + impactT * 0.72));
           coreGrad.addColorStop(0, '#ffffff');
-          coreGrad.addColorStop(0.32, '#fef08a');
-          coreGrad.addColorStop(0.65, 'rgba(56, 189, 248, 0.55)');
-          coreGrad.addColorStop(1, 'rgba(234, 179, 8, 0)');
+          coreGrad.addColorStop(0.3, '#fef08a');
+          coreGrad.addColorStop(0.62, 'rgba(56, 189, 248, 0.58)');
+          coreGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
           ctx.fillStyle = coreGrad;
           ctx.beginPath();
-          ctx.ellipse(se.x, baseY, span * (0.95 + impactT * 0.75), span * (0.34 + impactT * 0.25), 0, 0, Math.PI * 2);
+          ctx.ellipse(se.x, baseY, span * (1.05 + impactT * 0.8), span * (0.36 + impactT * 0.26), 0, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 3.6 * (1 - impactT * 0.5);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 4.4 * (1 - impactT * 0.45);
           ctx.beginPath();
-          ctx.ellipse(se.x, baseY, span * (0.45 + impactT * 1.25), span * (0.14 + impactT * 0.28), 0, 0, Math.PI * 2);
+          ctx.ellipse(se.x, baseY, span * (0.48 + impactT * 1.42), span * (0.15 + impactT * 0.32), 0, 0, Math.PI * 2);
           ctx.stroke();
 
-          // ประกายสายฟ้า 10 เส้นกระเด็นกระจายรอบจุดตก
-          for (let s = 0; s < 10; s++) {
-            const ang = -Math.PI * (0.06 + (s / 9) * 0.88);
-            const dist = span * (0.4 + (s % 3) * 0.35) * impactT;
-            const sx = se.x + Math.cos(ang) * dist * 1.35;
-            const sy = baseY + Math.sin(ang) * dist * 1.1;
-            ctx.globalAlpha = (1 - impactT) * 0.95;
-            ctx.strokeStyle = s % 2 === 0 ? '#ffffff' : '#facc15';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.8 * (1 - impactT * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(se.x, baseY + 2, span * (0.3 + impactT * 1.05), span * (0.1 + impactT * 0.22), 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Golden Stun Star-Burst Glints (85% Stun Telegraph)
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          for (let st = 0; st < 5; st++) {
+            const sAng = (Math.PI * 2 * st) / 5 + impactT * 2.4;
+            const sx = se.x + Math.cos(sAng) * span * (0.42 + impactT * 0.42);
+            const sy = baseY - span * 0.44 + Math.sin(sAng) * 14 - impactT * 10;
+            ctx.globalAlpha = impactFade * 0.98;
+            drawThunderStar(sx, sy, st % 2 === 0 ? 7.8 : 5.6, st % 2 === 0 ? '#fde047' : '#ffffff', '#78350f');
+          }
+
+          // Downward-drifting Azure-Gold Ultimate Gauge-Drain Streaks (-25 Gauge Telegraph)
+          for (let gd = 0; gd < 8; gd++) {
+            const gx = se.x + ((gd - 3.5) / 3.5) * span * 1.18;
+            const gy = baseY - span * 0.9 + impactT * span * (0.95 + (gd % 3) * 0.22);
+            ctx.globalAlpha = impactFade * 0.92;
+            ctx.strokeStyle = gd % 2 === 0 ? '#38bdf8' : '#facc15';
             ctx.lineWidth = 2.4;
             ctx.beginPath();
-            ctx.moveTo(sx, sy);
-            ctx.lineTo(sx + Math.cos(ang) * 14, sy + Math.sin(ang) * 14);
+            ctx.moveTo(gx, gy - 12);
+            ctx.lineTo(gx, gy + 4);
             ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(gx, gy + 4, 2.1, 0, Math.PI * 2);
+            ctx.fill();
           }
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'basilisk_poison_swamp': {
-        // ☠️🐍 บึงพิษอเวจี (บาซิลิสก์): บึงพิษสีม่วงเข้มขนาดใหญ่แผ่ใต้เท้าเป้าหมาย พร้อมฟองพิษสีม่วงเข้มลอยเดือดแตกกระจายและไอกรดพิษ
-        const feetY = se.y + span * 0.56;
-        const spreadT = Math.min(1, progress / 0.28);
+        // ☠️🐍 เนตรมรณะพิษอเวจี (V2 Cel-Shaded — บาซิลิสก์): ม่านอเวจีม่วงเข้ม + วงรูนพิษใต้เท้า + ลำแสงหมอกพิษกวาดแนวนอน
+        // + บึงพิษอเวจีเดือดฟองและคลื่นกรดกระเซ็น + เส้น Impact-Frame 14 แฉก + ลูกแก้วพิษคู่ (2-Stack Poison) & รอยร้าวเกราะม่วงแดง (-30% DEF)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const feetY = se.y + span * 0.52;
+        const spreadT = Math.min(1, progress / 0.24);
         const spread = 1 - Math.pow(1 - spreadT, 3);
         const fadeOut = progress > 0.76 ? Math.max(0, 1 - (progress - 0.76) / 0.24) : 1;
-        const poolRx = span * 1.58 * spread;
-        const poolRy = span * 0.44 * spread;
+        const poolRx = span * 1.66 * spread;
+        const poolRy = span * 0.45 * spread;
+
+        const inkOutline = '#0f0518';
+        const sludgeIndigo = '#1e1036';
+        const abyssalViolet = '#3b0764';
+        const royalPurple = '#7e22ce';
+        const brightViolet = '#a855f7';
+        const venomLime = '#84cc16';
+        const acidChartreuse = '#bef264';
+        const paleChartreuse = '#ecfccb';
+        const shatterCrimson = '#e11d48';
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // 1) แอ่งบึงพิษสีม่วงเข้มขนาดใหญ่ใต้เท้า (3 ชั้นซ้อนให้ดูลึกและหนืดเป็นโคลนพิษ)
+        // 1) Darkened abyssal-violet elemental-surge wash
+        const domainFade = progress < 0.78 ? Math.min(1, progress * 5.2) : Math.max(0, (1 - progress) / 0.22);
+        const domainGrad = ctx.createRadialGradient(se.x, se.y, span * 0.1, se.x, se.y, span * 1.55);
+        domainGrad.addColorStop(0, 'rgba(132, 204, 22, 0.2)');
+        domainGrad.addColorStop(0.38, 'rgba(88, 28, 135, 0.34)');
+        domainGrad.addColorStop(0.75, 'rgba(30, 16, 54, 0.28)');
+        domainGrad.addColorStop(1, 'rgba(15, 5, 24, 0)');
+        ctx.globalAlpha = domainFade;
+        ctx.fillStyle = domainGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, span * 1.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2) แอ่งบึงพิษอเวจี Cel-Shaded ขอบหมึกหนา + วงรูนพิษเรืองแสงบนพื้น (feetY)
         if (poolRx > 4) {
-          // เงาขอบบึงด้านนอก
-          ctx.globalAlpha = fadeOut * 0.9;
-          const swampGrad = ctx.createRadialGradient(se.x, feetY, poolRy * 0.15, se.x, feetY, poolRx);
-          swampGrad.addColorStop(0, '#581c87');
-          swampGrad.addColorStop(0.52, '#3b0764');
-          swampGrad.addColorStop(0.84, '#2e1065');
-          swampGrad.addColorStop(1, 'rgba(24, 5, 48, 0)');
-          ctx.fillStyle = swampGrad;
-          ctx.beginPath();
-          ctx.ellipse(se.x, feetY, poolRx, poolRy, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.save();
+          ctx.translate(se.x, feetY);
 
-          // แอ่งย่อยขอบบึงไม่สมมาตรให้ดูเป็นบึงพิษธรรมชาติ
+          // แอ่งย่อยขอบบึงไม่สมมาตร (ขอบหมึกหนา + โคลนพิษม่วงเข้ม)
           const lobes: ReadonlyArray<{ ox: number; oy: number; rx: number; ry: number }> = [
-            { ox: -0.78, oy: 0.08, rx: 0.52, ry: 0.24 },
-            { ox: 0.76, oy: -0.05, rx: 0.54, ry: 0.25 },
-            { ox: -0.25, oy: 0.24, rx: 0.46, ry: 0.19 },
-            { ox: 0.34, oy: 0.22, rx: 0.42, ry: 0.18 },
+            { ox: -0.78, oy: 0.08, rx: 0.54, ry: 0.26 },
+            { ox: 0.78, oy: -0.05, rx: 0.56, ry: 0.26 },
+            { ox: -0.26, oy: 0.24, rx: 0.48, ry: 0.2 },
+            { ox: 0.34, oy: 0.22, rx: 0.44, ry: 0.19 },
           ];
-          ctx.fillStyle = 'rgba(59, 7, 100, 0.82)';
+          ctx.globalAlpha = fadeOut * 0.96;
           for (const lobe of lobes) {
+            ctx.fillStyle = sludgeIndigo;
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = 4.2;
             ctx.beginPath();
-            ctx.ellipse(
-              se.x + lobe.ox * poolRx * 0.72,
-              feetY + lobe.oy * poolRy * 0.9,
-              poolRx * lobe.rx,
-              poolRy * lobe.ry,
-              0,
-              0,
-              Math.PI * 2
-            );
+            ctx.ellipse(lobe.ox * poolRx * 0.72, lobe.oy * poolRy * 0.9, poolRx * lobe.rx, poolRy * lobe.ry, 0, 0, Math.PI * 2);
             ctx.fill();
+            ctx.stroke();
           }
 
-          // ขอบเรืองแสงพิษสีม่วงสด + ริ้วพิษวนในบึง
-          ctx.globalAlpha = fadeOut * 0.78;
-          ctx.strokeStyle = '#a855f7';
+          // แอ่งบึงหลักขอบหมึกหนา
+          const swampGrad = ctx.createRadialGradient(0, 0, poolRy * 0.12, 0, 0, poolRx);
+          swampGrad.addColorStop(0, royalPurple);
+          swampGrad.addColorStop(0.54, abyssalViolet);
+          swampGrad.addColorStop(0.88, sludgeIndigo);
+          swampGrad.addColorStop(1, inkOutline);
+          ctx.fillStyle = swampGrad;
+          ctx.strokeStyle = inkOutline;
+          ctx.lineWidth = 5.0;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, poolRx, poolRy, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // ขอบกรดสีเขียวมะนาวเรืองแสงรอบบึง
+          ctx.strokeStyle = venomLime;
           ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.ellipse(se.x, feetY, poolRx * 0.92, poolRy * 0.88, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, poolRx * 0.93, poolRy * 0.9, 0, 0, Math.PI * 2);
           ctx.stroke();
 
-          // วงคลื่นน้ำพิษกระเพื่อมเดือดกลางบึง
-          const rippleP = (progress * 2.2) % 1;
-          ctx.globalAlpha = fadeOut * (1 - rippleP) * 0.7;
-          ctx.strokeStyle = '#c084fc';
-          ctx.lineWidth = 2;
+          // วงรูนพิษอเวจีหมุนบนผิวบึง (Venomous Rune Sigil)
+          ctx.globalAlpha = fadeOut * 0.86;
+          ctx.strokeStyle = acidChartreuse;
+          ctx.lineWidth = 2.0;
+          ctx.setLineDash([9, 6]);
           ctx.beginPath();
-          ctx.ellipse(se.x, feetY, poolRx * (0.28 + rippleP * 0.62), poolRy * (0.28 + rippleP * 0.62), 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, poolRx * 0.72, poolRy * 0.72, progress * 1.2, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.setLineDash([]);
+
+          for (let r = 0; r < 6; r++) {
+            const ang = (r / 6) * Math.PI * 2 + progress * 1.1;
+            const x1 = Math.cos(ang) * poolRx * 0.45;
+            const y1 = Math.sin(ang) * poolRy * 0.45;
+            const x2 = Math.cos(ang) * poolRx * 0.9;
+            const y2 = Math.sin(ang) * poolRy * 0.9;
+            ctx.strokeStyle = r % 2 === 0 ? acidChartreuse : brightViolet;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+
+          // คลื่นกรดกระแทกแผ่ออกจากศูนย์กลางบึง (Acidic Shockwaves)
+          for (let w = 0; w < 2; w++) {
+            const rippleP = (progress * 2.1 + w * 0.5) % 1;
+            ctx.globalAlpha = fadeOut * (1 - rippleP) * 0.88;
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = 5.4 * (1 - rippleP) + 1.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, poolRx * (0.24 + rippleP * 0.84), poolRy * (0.24 + rippleP * 0.84), 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = w === 0 ? acidChartreuse : brightViolet;
+            ctx.lineWidth = 2.6 * (1 - rippleP) + 0.8;
+            ctx.stroke();
+          }
+
+          // โค้งน้ำพิษกระเซ็นพุ่งขึ้นจากขอบบึง (Cel-shaded Splash Arcs)
+          for (let sp = 0; sp < 4; sp++) {
+            const side = sp % 2 === 0 ? -1 : 1;
+            const spP = Math.min(1, Math.max(0, (progress - sp * 0.08) / 0.58));
+            if (spP <= 0 || spP >= 1) continue;
+            const spFade = Math.sin(spP * Math.PI);
+            const sx = side * poolRx * (0.38 + (sp >> 1) * 0.34);
+            const sy = (sp >> 1 === 0 ? -1 : 1) * poolRy * 0.22;
+            const splashH = span * (0.34 + (sp % 2) * 0.14) * spFade;
+
+            ctx.globalAlpha = fadeOut * spFade * 0.92;
+            ctx.fillStyle = sp % 2 === 0 ? royalPurple : venomLime;
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(sx - 10, sy);
+            ctx.quadraticCurveTo(sx + side * 8, sy - splashH * 1.15, sx + side * 22, sy - splashH * 0.35);
+            ctx.quadraticCurveTo(sx + side * 6, sy - splashH * 0.55, sx + 10, sy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
         }
 
-        // 2) ฟองพิษสีม่วงเข้ม 14 ฟอง ผุดเดือดบนผิวบึงและลอยสูงขึ้นมาจากใต้เท้า
-        for (let i = 0; i < 14; i++) {
-          const cycleDelay = (i % 7) * 0.085;
-          if (progress < cycleDelay) continue;
-          const localP = ((progress - cycleDelay) * 1.45) % 1;
-          const isFloatingBubble = i % 2 === 0;
-          const bxBase = se.x + Math.sin(se.seed * 13 + i * 2.35) * poolRx * 0.76;
-          const byBase = feetY + Math.cos(se.seed * 17 + i * 3.1) * poolRy * 0.56;
+        // 3) ลำแสงหมอกพิษกวาดแนวนอน (Sweeping Horizontal Toxic-Cloud Beam) + เนตรมรณะวาบ
+        if (progress < 0.62) {
+          const beamP = progress / 0.62;
+          const beamFade = beamP < 0.25 ? beamP / 0.25 : Math.max(0, 1 - (beamP - 0.25) / 0.75);
+          const beamY = se.y - span * 0.06;
+          const beamHalfW = span * (1.25 + beamP * 0.55);
+          const beamH = span * (0.32 - beamP * 0.1);
 
-          if (isFloatingBubble) {
-            // ฟองพิษลอยสูงขึ้นมาจากใต้เท้าพร้อมโคลงเคลงเล็กน้อย
-            const riseH = span * (0.85 + (i % 3) * 0.34) * localP;
-            const bx = bxBase + Math.sin(localP * Math.PI * 3 + i) * 7;
-            const by = byBase - riseH;
-            const br = (5.5 + (i % 4) * 2.4) * (localP < 0.82 ? 0.65 + localP * 0.55 : Math.max(0.2, 1 - (localP - 0.82) / 0.18));
-            const bAlpha = fadeOut * (localP < 0.82 ? 0.92 : Math.max(0, 1 - (localP - 0.82) / 0.18));
+          ctx.save();
+          ctx.globalAlpha = beamFade * 0.94;
+          for (let r = 0; r < 3; r++) {
+            const yOff = (r - 1) * beamH * 0.52;
+            const waveAmp = (r === 1 ? 8 : 13) * (1 - beamP * 0.4);
+            const x0 = se.x - dir * beamHalfW;
+            const x1 = se.x + dir * beamHalfW;
 
-            ctx.globalAlpha = bAlpha;
-            const bGrad = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.3, br * 0.1, bx, by, br);
-            bGrad.addColorStop(0, '#c084fc');
-            bGrad.addColorStop(0.45, '#6b21a8');
-            bGrad.addColorStop(1, '#2e1065');
-            ctx.fillStyle = bGrad;
-            ctx.strokeStyle = '#d8b4fe';
-            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = r === 1 ? 15 : 10;
             ctx.beginPath();
-            ctx.arc(bx, by, Math.max(1.5, br), 0, Math.PI * 2);
+            ctx.moveTo(x0, beamY + yOff);
+            ctx.bezierCurveTo(
+              se.x - dir * beamHalfW * 0.35,
+              beamY + yOff - waveAmp,
+              se.x + dir * beamHalfW * 0.35,
+              beamY + yOff + waveAmp,
+              x1,
+              beamY + yOff
+            );
+            ctx.stroke();
+
+            ctx.strokeStyle = r === 1 ? venomLime : royalPurple;
+            ctx.lineWidth = r === 1 ? 8.5 : 5.4;
+            ctx.stroke();
+
+            ctx.strokeStyle = r === 1 ? paleChartreuse : acidChartreuse;
+            ctx.lineWidth = r === 1 ? 3.2 : 1.8;
+            ctx.stroke();
+          }
+
+          // เนตรมรณะบาซิลิสก์ (Stylized Slit-Eye Gaze Flare) วาบกลางลำแสงช่วงต้น
+          if (progress < 0.38) {
+            const eyeT = progress / 0.38;
+            const eyeFade = Math.sin(eyeT * Math.PI);
+            const eyeRx = span * 0.38 * (0.75 + eyeT * 0.35);
+            const eyeRy = eyeRx * 0.46;
+            ctx.save();
+            ctx.translate(se.x, beamY);
+            ctx.globalAlpha = eyeFade * 0.92;
+            ctx.fillStyle = acidChartreuse;
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(-eyeRx, 0);
+            ctx.quadraticCurveTo(0, -eyeRy * 1.45, eyeRx, 0);
+            ctx.quadraticCurveTo(0, eyeRy * 1.45, -eyeRx, 0);
+            ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // จุดแสงสะท้อนมันวาวบนฟองพิษ
-            ctx.fillStyle = 'rgba(243, 232, 255, 0.85)';
+            // รูม่านตาขีดแนวตั้งสีดำ-ม่วง
+            ctx.fillStyle = inkOutline;
             ctx.beginPath();
-            ctx.arc(bx - br * 0.32, by - br * 0.32, Math.max(1, br * 0.28), 0, Math.PI * 2);
+            ctx.ellipse(0, 0, eyeRx * 0.12, eyeRy * 0.82, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // วงฟองแตกตอนลอยถึงจุดสูงสุด
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-eyeRx * 0.22, -eyeRy * 0.22, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // 4) เส้น Impact-Frame 14 แฉก + แฟลชกรดพิษจังหวะปะทุ (0.12 -> 0.50)
+        if (progress >= 0.12 && progress <= 0.52) {
+          const impT = (progress - 0.12) / 0.4;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = (1 - impT) * 0.85;
+          const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.65 + impT * 0.72));
+          flashGrad.addColorStop(0, 'rgba(236, 252, 203, 0.92)');
+          flashGrad.addColorStop(0.35, 'rgba(132, 204, 22, 0.6)');
+          flashGrad.addColorStop(0.7, 'rgba(126, 34, 206, 0.34)');
+          flashGrad.addColorStop(1, 'rgba(59, 7, 100, 0)');
+          ctx.fillStyle = flashGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, span * (0.65 + impT * 0.72), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let ray = 0; ray < 14; ray++) {
+            const ang = (ray / 14) * Math.PI * 2 + 0.08;
+            const innerR = span * (0.24 + impT * 0.32);
+            const outerR = span * (0.88 + impT * 0.86) * (ray % 2 === 0 ? 1.08 : 0.84);
+            ctx.strokeStyle = ray % 3 === 0 ? paleChartreuse : ray % 2 === 0 ? acidChartreuse : brightViolet;
+            ctx.lineWidth = ray % 2 === 0 ? 3.2 : 1.9;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+            ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 5) ฟองพิษ Cel-Shaded 14 ฟอง ผุดเดือดและลอยขึ้นพร้อมไฮไลต์สีเขียวอ่อน-ขาว
+        for (let i = 0; i < 14; i++) {
+          const cycleDelay = (i % 7) * 0.08;
+          if (progress < cycleDelay) continue;
+          const localP = ((progress - cycleDelay) * 1.42) % 1;
+          const isFloatingBubble = i % 2 === 0;
+          const bxBase = se.x + Math.sin(se.seed * 13 + i * 2.35) * poolRx * 0.78;
+          const byBase = feetY + Math.cos(se.seed * 17 + i * 3.1) * poolRy * 0.56;
+
+          if (isFloatingBubble) {
+            const riseH = span * (0.88 + (i % 3) * 0.34) * localP;
+            const bx = bxBase + Math.sin(localP * Math.PI * 3 + i) * 8;
+            const by = byBase - riseH;
+            const br = (6.0 + (i % 4) * 2.5) * (localP < 0.82 ? 0.65 + localP * 0.55 : Math.max(0.2, 1 - (localP - 0.82) / 0.18));
+            const bAlpha = fadeOut * (localP < 0.82 ? 0.96 : Math.max(0, 1 - (localP - 0.82) / 0.18));
+            const isLimeBubble = i % 4 === 0;
+
+            ctx.globalAlpha = bAlpha;
+            ctx.fillStyle = isLimeBubble ? venomLime : royalPurple;
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(bx, by, Math.max(1.8, br), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // เงาเสี้ยวในฟองแบบ Cel-Shaded
+            ctx.fillStyle = isLimeBubble ? acidChartreuse : brightViolet;
+            ctx.beginPath();
+            ctx.arc(bx - br * 0.16, by - br * 0.16, Math.max(1.2, br * 0.62), 0, Math.PI * 2);
+            ctx.fill();
+
+            // จุดแสงสะท้อนมันวาวสีขาว-เขียวอ่อน
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(bx - br * 0.34, by - br * 0.34, Math.max(1.2, br * 0.28), 0, Math.PI * 2);
+            ctx.fill();
+
             if (localP >= 0.82) {
               const popT = (localP - 0.82) / 0.18;
-              ctx.globalAlpha = fadeOut * (1 - popT) * 0.85;
-              ctx.strokeStyle = '#e9d5ff';
-              ctx.lineWidth = 1.8;
+              ctx.globalAlpha = fadeOut * (1 - popT) * 0.9;
+              ctx.strokeStyle = paleChartreuse;
+              ctx.lineWidth = 2.0;
               ctx.beginPath();
-              ctx.arc(bx, by, br * (1.2 + popT * 1.4), 0, Math.PI * 2);
+              ctx.arc(bx, by, br * (1.2 + popT * 1.45), 0, Math.PI * 2);
               ctx.stroke();
             }
           } else {
-            // ฟองเดือดปุดๆ บนผิวบึงพิษใต้เท้า (พองตัวแล้วแตกเป็นวงกรด)
-            const br = (6 + (i % 3) * 3.2) * Math.sin(Math.min(1, localP / 0.72) * Math.PI * 0.5);
+            const br = (6.5 + (i % 3) * 3.4) * Math.sin(Math.min(1, localP / 0.72) * Math.PI * 0.5);
             if (localP < 0.72) {
-              ctx.globalAlpha = fadeOut * 0.9;
-              ctx.fillStyle = '#4c1d95';
-              ctx.strokeStyle = '#a855f7';
-              ctx.lineWidth = 1.8;
+              ctx.globalAlpha = fadeOut * 0.95;
+              ctx.fillStyle = i % 3 === 0 ? venomLime : '#581c87';
+              ctx.strokeStyle = inkOutline;
+              ctx.lineWidth = 2.2;
               ctx.beginPath();
-              ctx.arc(bxBase, byBase - br * 0.25, Math.max(1.5, br), Math.PI, Math.PI * 2);
+              ctx.arc(bxBase, byBase - br * 0.22, Math.max(1.8, br), Math.PI, Math.PI * 2);
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
 
-              ctx.fillStyle = 'rgba(216, 180, 254, 0.75)';
+              ctx.fillStyle = paleChartreuse;
               ctx.beginPath();
-              ctx.arc(bxBase - br * 0.25, byBase - br * 0.55, Math.max(1, br * 0.22), 0, Math.PI * 2);
+              ctx.arc(bxBase - br * 0.26, byBase - br * 0.52, Math.max(1.2, br * 0.24), 0, Math.PI * 2);
               ctx.fill();
             } else {
               const popT = (localP - 0.72) / 0.28;
-              ctx.globalAlpha = fadeOut * (1 - popT) * 0.85;
-              ctx.strokeStyle = '#c084fc';
-              ctx.lineWidth = 2;
+              ctx.globalAlpha = fadeOut * (1 - popT) * 0.88;
+              ctx.strokeStyle = acidChartreuse;
+              ctx.lineWidth = 2.2;
               ctx.beginPath();
-              ctx.ellipse(bxBase, byBase, br * (0.9 + popT * 1.2), br * 0.38 * (0.9 + popT * 1.2), 0, 0, Math.PI * 2);
+              ctx.ellipse(bxBase, byBase, br * (0.95 + popT * 1.25), br * 0.38 * (0.95 + popT * 1.25), 0, 0, Math.PI * 2);
               ctx.stroke();
             }
           }
         }
 
-        // 3) ไอหมอกพิษสีม่วงเข้มลอยคลุ้งขึ้นจากบึง
-        for (let m = 0; m < 4; m++) {
-          const mp = (progress * 1.15 + m * 0.23) % 1;
-          const mx = se.x + (m - 1.5) * poolRx * 0.42 + Math.sin(mp * Math.PI * 2 + m) * 10;
-          const my = feetY - mp * span * 0.95;
-          const mr = span * (0.24 + mp * 0.22);
-          ctx.globalAlpha = fadeOut * Math.sin(mp * Math.PI) * 0.34;
-          const mistGrad = ctx.createRadialGradient(mx, my, 2, mx, my, mr);
-          mistGrad.addColorStop(0, '#7e22ce');
-          mistGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
-          ctx.fillStyle = mistGrad;
-          ctx.beginPath();
-          ctx.arc(mx, my, mr, 0, Math.PI * 2);
-          ctx.fill();
+        // 6) ลูกแก้วพิษคู่ลอยเหนือจุดปะทะ (Twin Poison-Orb Motes: สื่อ 90% 2-Stack Poison)
+        //    + รอยร้าวเกราะสีม่วง-แดง (Crimson-Violet Armor-Crack Glints: สื่อ -30% DEF Shatter)
+        if (progress >= 0.2) {
+          const debuffP = (progress - 0.2) / 0.8;
+          const debuffFade = debuffP < 0.2 ? debuffP / 0.2 : debuffP > 0.75 ? Math.max(0, (1 - debuffP) / 0.25) : 1;
+
+          // 6a) Twin Poison-Orb Motes (2 ลูกแก้วพิษโคจรคู่เหนือศีรษะ)
+          const orbCenterY = se.y - span * 0.62;
+          ctx.save();
+          ctx.globalAlpha = debuffFade * 0.96;
+          for (let o = 0; o < 2; o++) {
+            const ang = debuffP * Math.PI * 2.4 + o * Math.PI;
+            const ox = se.x + Math.cos(ang) * (span * 0.34);
+            const oy = orbCenterY + Math.sin(ang) * (span * 0.11);
+            const or = 8.2;
+
+            // หางโค้งเรืองแสง
+            ctx.strokeStyle = o === 0 ? venomLime : brightViolet;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.arc(se.x, orbCenterY, span * 0.34, ang - 0.65, ang);
+            ctx.stroke();
+
+            // ลูกแก้วพิษขอบหมึกหนา
+            ctx.fillStyle = o === 0 ? venomLime : royalPurple;
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(ox, oy, or, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = o === 0 ? paleChartreuse : '#e9d5ff';
+            ctx.beginPath();
+            ctx.arc(ox - 2.4, oy - 2.4, or * 0.38, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // 6b) รอยร้าวเกราะแตกสีม่วง-แดง (Crimson-Violet Armor-Crack Glints) ด้านข้างเป้าหมาย
+          ctx.save();
+          ctx.globalAlpha = debuffFade * 0.92;
+          for (const side of [-1, 1]) {
+            const cx = se.x + side * span * 0.56;
+            const cy = se.y - span * 0.08 + (side > 0 ? 6 : -6);
+            ctx.strokeStyle = inkOutline;
+            ctx.lineWidth = 5.0;
+            ctx.beginPath();
+            ctx.moveTo(cx - side * 8, cy - 18);
+            ctx.lineTo(cx + side * 4, cy - 4);
+            ctx.lineTo(cx - side * 5, cy + 5);
+            ctx.lineTo(cx + side * 7, cy + 19);
+            ctx.stroke();
+
+            ctx.strokeStyle = shatterCrimson;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'cerberus_black_hellfire': {
-        // 🔥🖤 เพลิงทมิฬทาร์ทารัส (เซอร์เบอรัส): ระเบิดลูกไฟเพลิงสีดำทมิฬขอบแดง-ม่วงอเวจี ลุกโชนเผาผลาญเป้าหมายพร้อมเถ้าถ่านเพลิงดำ
-        const burstT = Math.min(1, progress / 0.25);
+        // 🔥🖤 เพลิงทมิฬทาร์ทารัส (V2 Cel-Shaded — เซอร์เบอรัส): ม่านทาร์ทารัสทมิฬ-แดง + วงรูนคำสาปอเวจีใต้เท้า
+        // + ลูกไฟแกนดำทมิฬพุ่งสเมียร์ + เปลวเพลิงสามเศียรขอบแดง-ม่วง-ส้ม + คลื่นกระแทกหยัก & Impact-Frame 14 แฉก + เปลววิญญาณคำสาป (Curse 80%)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseY = se.y + se.height * 0.44;
+        const burstT = Math.min(1, progress / 0.22);
         const expand = 1 - Math.pow(1 - burstT, 3);
-        const fade = progress > 0.62 ? Math.max(0, 1 - (progress - 0.62) / 0.38) : 1;
+        const fade = progress > 0.64 ? Math.max(0, 1 - (progress - 0.64) / 0.36) : 1;
+
+        const obsidianBlack = '#050208';
+        const deepVoid = '#14041f';
+        const infernalCrimson = '#dc2626';
+        const brightCrimson = '#ef4444';
+        const curseViolet = '#9333ea';
+        const brightViolet = '#c084fc';
+        const emberOrange = '#f97316';
+        const paleMagenta = '#f5d0fe';
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // 1) วงรัศมีเพลิงทมิฬชั้นนอก (แดงเลือด-ม่วงเข้ม)
-        const auraR = span * (0.72 + expand * 0.62);
-        ctx.globalAlpha = fade * 0.88;
-        const auraGrad = ctx.createRadialGradient(se.x, se.y, auraR * 0.12, se.x, se.y, auraR);
-        auraGrad.addColorStop(0, '#09030d');
-        auraGrad.addColorStop(0.45, '#1e052b');
-        auraGrad.addColorStop(0.75, 'rgba(220, 38, 38, 0.72)');
+        // 1) Darkened obsidian-crimson hellfire domain wash
+        const auraR = span * (0.85 + expand * 0.68);
+        ctx.globalAlpha = fade * 0.92;
+        const auraGrad = ctx.createRadialGradient(se.x, se.y, auraR * 0.1, se.x, se.y, auraR);
+        auraGrad.addColorStop(0, 'rgba(5, 2, 8, 0.92)');
+        auraGrad.addColorStop(0.42, 'rgba(20, 4, 31, 0.78)');
+        auraGrad.addColorStop(0.72, 'rgba(220, 38, 38, 0.58)');
+        auraGrad.addColorStop(0.9, 'rgba(147, 51, 234, 0.24)');
         auraGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
         ctx.fillStyle = auraGrad;
         ctx.beginPath();
         ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2) ลิ้นเปลวเพลิงสีดำทมิฬ 7 แฉก พุ่งลุกโชนขึ้นรอบตัวเป้าหมายพร้อมขอบสีแดงเพลิง-ม่วง
-        for (let i = 0; i < 7; i++) {
-          const offsetAngle = ((i - 3) / 3) * 0.55;
-          const fx = se.x + (i - 3) * span * 0.24;
-          const baseFlameY = se.y + span * 0.34;
-          const flameH = span * (0.95 + (i === 3 ? 0.52 : i % 2 === 0 ? 0.22 : 0.36)) * expand;
-          const flameW = span * (i === 3 ? 0.34 : 0.22);
-          const sway = Math.sin(progress * 14 + i * 1.9 + se.seed) * 8;
+        // 2) วงรูนคำสาปอเวจีบนพื้น (Infernal Rune & Dark-Violet Curse Ring)
+        ctx.save();
+        ctx.translate(se.x, baseY);
+        const sigilRx = span * (0.86 + expand * 0.36);
+        const sigilRy = sigilRx * 0.3;
+        ctx.globalAlpha = fade * 0.94;
+        ctx.fillStyle = 'rgba(20, 4, 31, 0.55)';
+        ctx.strokeStyle = obsidianBlack;
+        ctx.lineWidth = 4.8;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigilRx, sigilRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = curseViolet;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigilRx * 0.96, sigilRy * 0.96, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = brightCrimson;
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigilRx * 0.7, sigilRy * 0.7, -progress * 1.3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let r = 0; r < 6; r++) {
+          const ang = (r / 6) * Math.PI * 2 + progress * 1.1;
+          ctx.strokeStyle = r % 2 === 0 ? brightCrimson : brightViolet;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * sigilRx * 0.44, Math.sin(ang) * sigilRy * 0.44);
+          ctx.lineTo(Math.cos(ang) * sigilRx * 0.94, Math.sin(ang) * sigilRy * 0.94);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3) รอยพุ่งสเมียร์ของลูกไฟแกนดำทมิฬ (Streaking Black-Core Fireball Smear ช่วงต้น 0.00 -> 0.34)
+        if (progress < 0.34) {
+          const streakT = progress / 0.34;
+          const streakFade = 1 - streakT;
+          const tailX = se.x - dir * span * (1.25 - streakT * 0.35);
+          const tailY = se.y - span * (0.95 - streakT * 0.25);
 
           ctx.save();
-          ctx.translate(fx, baseFlameY);
-          ctx.rotate(offsetAngle * 0.35);
-          ctx.globalAlpha = fade * 0.96;
+          ctx.globalAlpha = streakFade * 0.95;
+          // ริ้วสเมียร์ขอบแดง-ม่วง
+          ctx.strokeStyle = obsidianBlack;
+          ctx.lineWidth = 22 * streakFade + 4;
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.quadraticCurveTo(se.x - dir * span * 0.45, se.y - span * 0.55, se.x, se.y);
+          ctx.stroke();
 
-          // ขอบเพลิงแดง-ม่วงอเวจี
-          ctx.strokeStyle = i % 2 === 0 ? '#ef4444' : '#a855f7';
-          ctx.lineWidth = i === 3 ? 3.5 : 2.4;
+          ctx.strokeStyle = infernalCrimson;
+          ctx.lineWidth = 14 * streakFade + 3;
+          ctx.stroke();
+
+          ctx.strokeStyle = curseViolet;
+          ctx.lineWidth = 7.5 * streakFade + 2;
+          ctx.stroke();
+
+          ctx.strokeStyle = paleMagenta;
+          ctx.lineWidth = 2.6 * streakFade + 1;
+          ctx.stroke();
+
+          // ลูกไฟแกนดำทมิฬตอนกระแทก (Black-Core Hellfire Orb)
+          const orbR = span * (0.34 - streakT * 0.12);
+          ctx.fillStyle = obsidianBlack;
+          ctx.strokeStyle = emberOrange;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, Math.max(4, orbR), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = brightCrimson;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, Math.max(4, orbR + 3.5), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4) เปลวเพลิงทมิฬสามเศียร (Triple-Headed Infernal Flare Silhouettes) + ลิ้นไฟทมิฬ 7 แฉก Cel-Shaded
+        const flameConfigs: ReadonlyArray<{ ox: number; hMult: number; wMult: number; rot: number; isHead: boolean }> = [
+          { ox: -0.78, hMult: 0.88, wMult: 0.22, rot: -0.28, isHead: false },
+          { ox: -0.46, hMult: 1.24, wMult: 0.3, rot: -0.18, isHead: true },  // เศียรซ้าย
+          { ox: -0.2, hMult: 0.96, wMult: 0.22, rot: -0.08, isHead: false },
+          { ox: 0.0, hMult: 1.54, wMult: 0.38, rot: 0.0, isHead: true },     // เศียรกลาง (สูงสุด)
+          { ox: 0.2, hMult: 0.96, wMult: 0.22, rot: 0.08, isHead: false },
+          { ox: 0.46, hMult: 1.24, wMult: 0.3, rot: 0.18, isHead: true },    // เศียรขวา
+          { ox: 0.78, hMult: 0.88, wMult: 0.22, rot: 0.28, isHead: false },
+        ];
+
+        for (let i = 0; i < flameConfigs.length; i++) {
+          const cfg = flameConfigs[i];
+          const fx = se.x + cfg.ox * span * 0.85;
+          const flameH = span * cfg.hMult * expand;
+          const flameW = span * cfg.wMult;
+          const sway = Math.sin(progress * 15 + i * 1.9 + se.seed) * (cfg.isHead ? 10 : 7);
+
+          ctx.save();
+          ctx.translate(fx, baseY - 2);
+          ctx.rotate(cfg.rot);
+          ctx.globalAlpha = fade * 0.97;
+
+          // ขอบเพลิงชั้นนอก (ส้มถ่านไฟ / แดงนรก / ม่วงคำสาป)
+          ctx.strokeStyle = cfg.isHead ? brightCrimson : i % 2 === 0 ? emberOrange : curseViolet;
+          ctx.lineWidth = cfg.isHead ? 6.2 : 4.0;
           const flameGrad = ctx.createLinearGradient(0, 0, 0, -flameH);
-          flameGrad.addColorStop(0, '#050208');
-          flameGrad.addColorStop(0.65, '#1a0426');
-          flameGrad.addColorStop(1, '#581c87');
+          flameGrad.addColorStop(0, obsidianBlack);
+          flameGrad.addColorStop(0.58, deepVoid);
+          flameGrad.addColorStop(0.88, '#4c1d95');
+          flameGrad.addColorStop(1, infernalCrimson);
           ctx.fillStyle = flameGrad;
 
           ctx.beginPath();
-          ctx.moveTo(-flameW * 0.55, 0);
-          ctx.quadraticCurveTo(-flameW * 0.72, -flameH * 0.45, sway, -flameH);
-          ctx.quadraticCurveTo(flameW * 0.72, -flameH * 0.45, flameW * 0.55, 0);
+          ctx.moveTo(-flameW * 0.56, 0);
+          ctx.quadraticCurveTo(-flameW * 0.78, -flameH * 0.42, sway, -flameH);
+          ctx.quadraticCurveTo(flameW * 0.78, -flameH * 0.42, flameW * 0.56, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // ขอบไฮไลต์คมชั้นในสำหรับ 3 เศียรหลัก
+          if (cfg.isHead) {
+            ctx.strokeStyle = i === 3 ? emberOrange : brightViolet;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-flameW * 0.34, -flameH * 0.14);
+            ctx.quadraticCurveTo(-flameW * 0.42, -flameH * 0.5, sway * 0.85, -flameH * 0.88);
+            ctx.quadraticCurveTo(flameW * 0.42, -flameH * 0.5, flameW * 0.34, -flameH * 0.14);
+            ctx.stroke();
+
+            // ดวงตาสีแดง-ม่วงเรืองแสงคู่เล็กในเงาสามเศียรเซอร์เบอรัส
+            if (progress < 0.58) {
+              const eyeY = -flameH * 0.48;
+              ctx.fillStyle = i === 3 ? '#ffffff' : paleMagenta;
+              for (const es of [-1, 1]) {
+                ctx.beginPath();
+                ctx.moveTo(es * 2, eyeY);
+                ctx.lineTo(es * (flameW * 0.24), eyeY - 3.5);
+                ctx.lineTo(es * (flameW * 0.16), eyeY + 2.5);
+                ctx.closePath();
+                ctx.fill();
+              }
+            }
+          }
+          ctx.restore();
+        }
+
+        // 5) แฟลชระเบิด + เส้น Impact-Frame 14 แฉก + วงคลื่นกระแทกหยักแดง-ม่วง (0.00 -> 0.54)
+        if (progress < 0.54) {
+          const ringT = progress / 0.54;
+
+          // 5a) Impact-Frame 14 แฉก + แฟลชอเวจี
+          if (ringT < 0.65) {
+            const flashT = ringT / 0.65;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = (1 - flashT) * 0.9;
+            const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.65 + flashT * 0.78));
+            flashGrad.addColorStop(0, 'rgba(245, 208, 254, 0.95)');
+            flashGrad.addColorStop(0.32, 'rgba(239, 68, 68, 0.72)');
+            flashGrad.addColorStop(0.68, 'rgba(147, 51, 234, 0.4)');
+            flashGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+            ctx.fillStyle = flashGrad;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, span * (0.65 + flashT * 0.78), 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let ray = 0; ray < 14; ray++) {
+              const ang = (ray / 14) * Math.PI * 2 + 0.15;
+              const innerR = span * (0.24 + flashT * 0.32);
+              const outerR = span * (0.92 + flashT * 0.88) * (ray % 2 === 0 ? 1.1 : 0.84);
+              ctx.strokeStyle = ray % 3 === 0 ? paleMagenta : ray % 2 === 0 ? brightCrimson : brightViolet;
+              ctx.lineWidth = ray % 2 === 0 ? 3.2 : 1.9;
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // 5b) วงคลื่นกระแทกหยัก (Jagged Crimson-Violet Shockwave Rings)
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          ctx.globalAlpha = (1 - ringT) * 0.94;
+          const jaggedPts = 16;
+          const rOuter = span * (0.36 + ringT * 1.18);
+          ctx.beginPath();
+          for (let j = 0; j <= jaggedPts; j++) {
+            const ang = (j / jaggedPts) * Math.PI * 2 + ringT * 0.4;
+            const rad = rOuter * (j % 2 === 0 ? 1.08 : 0.88);
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad;
+            if (j === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = obsidianBlack;
+          ctx.lineWidth = 7.5 * (1 - ringT * 0.45);
+          ctx.stroke();
+          ctx.strokeStyle = brightCrimson;
+          ctx.lineWidth = 3.8 * (1 - ringT * 0.45);
+          ctx.stroke();
+
+          ctx.strokeStyle = brightViolet;
+          ctx.lineWidth = 2.4 * (1 - ringT * 0.45);
+          ctx.beginPath();
+          ctx.arc(0, 0, span * (0.24 + ringT * 0.86), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6) สะเก็ดเถ้าถ่านเพลิงทมิฬ & เปลววิญญาณคำสาปสีม่วงบานเย็น (Lingering Dark-Magenta Soul-Flames: Curse 80%)
+        for (let e = 0; e < 12; e++) {
+          const ang = (Math.PI * 2 * e) / 12 + se.seed;
+          const dist = span * (0.36 + (e % 3) * 0.3) * Math.min(1, progress * 1.35);
+          const ex = se.x + Math.cos(ang) * dist;
+          const ey = se.y + Math.sin(ang) * dist - progress * 28;
+          const er = (5.2 + (e % 3) * 2.2) * (1 - progress * 0.42);
+          const rot = ang + progress * 4.2;
+
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(rot);
+          ctx.globalAlpha = fade * 0.96;
+          ctx.fillStyle = e % 3 === 0 ? obsidianBlack : e % 3 === 1 ? emberOrange : brightViolet;
+          ctx.strokeStyle = e % 3 === 0 ? brightCrimson : obsidianBlack;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(er, 0);
+          ctx.lineTo(0, -er * 0.55);
+          ctx.lineTo(-er, 0);
+          ctx.lineTo(0, er * 0.55);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
           ctx.restore();
         }
 
-        // 3) วงคลื่นกระแทกเพลิงดำ-แดงแผ่กระจายออกตอนลูกไฟปะทะ
-        if (progress < 0.65) {
-          const ringT = progress / 0.65;
-          ctx.globalAlpha = (1 - ringT) * 0.92;
-          ctx.strokeStyle = '#ef4444';
-          ctx.lineWidth = 4 * (1 - ringT * 0.5);
-          ctx.beginPath();
-          ctx.arc(se.x, se.y, span * (0.35 + ringT * 1.15), 0, Math.PI * 2);
-          ctx.stroke();
+        // เปลววิญญาณคำสาปสีม่วงเข้ม-บานเย็น 3 ดวงลอยขึ้นด้านข้าง (สื่อ Curse ถาวร 3%/เทิร์น)
+        if (progress >= 0.24) {
+          const curseP = (progress - 0.24) / 0.76;
+          const curseFade = curseP < 0.2 ? curseP / 0.2 : Math.max(0, 1 - (curseP - 0.2) / 0.8);
+          for (let s = 0; s < 3; s++) {
+            const side = s === 0 ? -1 : s === 1 ? 1 : 0;
+            const sx = se.x + side * span * 0.62 + Math.sin(curseP * Math.PI * 3 + s * 2) * 8;
+            const sy = (s === 2 ? se.y - span * 0.55 : baseY - span * 0.25) - curseP * span * 0.55;
+            const sr = 7.5 + (s === 2 ? 2.5 : 0);
 
-          ctx.strokeStyle = '#c084fc';
-          ctx.lineWidth = 2.2 * (1 - ringT * 0.5);
-          ctx.beginPath();
-          ctx.arc(se.x, se.y, span * (0.22 + ringT * 0.88), 0, Math.PI * 2);
-          ctx.stroke();
-        }
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.globalAlpha = curseFade * 0.94;
+            ctx.fillStyle = obsidianBlack;
+            ctx.strokeStyle = brightViolet;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(0, -sr * 1.45);
+            ctx.quadraticCurveTo(sr, -sr * 0.2, 0, sr * 0.85);
+            ctx.quadraticCurveTo(-sr, -sr * 0.2, 0, -sr * 1.45);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
 
-        // 4) สะเก็ดเถ้าถ่านเพลิงทมิฬ-แดง 10 ดวงกระเด็นกระจาย
-        for (let e = 0; e < 10; e++) {
-          const ang = (Math.PI * 2 * e) / 10 + se.seed;
-          const dist = span * (0.35 + (e % 3) * 0.28) * Math.min(1, progress * 1.35);
-          const ex = se.x + Math.cos(ang) * dist;
-          const ey = se.y + Math.sin(ang) * dist - progress * 24;
-          const er = (3.4 + (e % 3) * 1.6) * (1 - progress * 0.5);
-          ctx.globalAlpha = fade * 0.94;
-          ctx.fillStyle = e % 3 === 0 ? '#09030d' : e % 3 === 1 ? '#ef4444' : '#c084fc';
-          ctx.strokeStyle = '#fca5a5';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(ex, ey, Math.max(1.2, er), 0, Math.PI * 2);
-          ctx.fill();
-          if (e % 3 === 0) ctx.stroke();
+            ctx.fillStyle = paleMagenta;
+            ctx.beginPath();
+            ctx.arc(0, 0, sr * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
         }
 
         ctx.restore();
         break;
       }
       case 'solar_sky_ascend': {
-        // ☀️🦅 ยิงลำแสงสุริยะขึ้นสู่ท้องฟ้า (เฟสเปิดฉาก พญากริฟฟอนสุริยัน)
+        // ☀️🦅 ยิงลำแสงสุริยะขึ้นสู่ท้องฟ้า (V2 Cel-Shaded — เฟสเปิดฉาก พญากริฟฟอนสุริยัน)
         const shootT = Math.min(1, progress / 0.36);
         const easeShoot = 1 - Math.pow(1 - shootT, 3);
         const fade = progress > 0.65 ? Math.max(0, 1 - (progress - 0.65) / 0.35) : 1;
-        const startY = se.y + span * 0.25;
-        const topY = startY - (startY + 24) * easeShoot;
+        const startY = se.y + span * 0.28;
+        const topY = startY - (startY + 28) * easeShoot;
+        const bronzeInk = '#451a03';
+        const amberOrange = '#f59e0b';
+        const solarGold = '#fbbf24';
+        const brightGold = '#fde047';
+        const haloCyan = '#67e8f9';
 
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // วงแหวนสุริยะใต้ตัวผู้ร่าย
-        ctx.globalAlpha = fade * 0.9;
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 3.2;
+        // 1) วงรูนสุริยะขอบคมใต้ตัวผู้ร่าย
+        ctx.save();
+        ctx.translate(se.x, se.y + span * 0.44);
+        const sigRx = span * (0.8 + progress * 0.42);
+        const sigRy = sigRx * 0.28;
+        ctx.globalAlpha = fade * 0.94;
+        ctx.strokeStyle = bronzeInk;
+        ctx.lineWidth = 5.4;
         ctx.beginPath();
-        ctx.ellipse(se.x, se.y + span * 0.45, span * (0.75 + progress * 0.45), span * 0.22, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, sigRx, sigRy, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        // ลำแสงสุริยะพุ่งตรงขึ้นฟ้า 3 ชั้น
-        const pillarW = span * (0.65 + Math.sin(progress * Math.PI) * 0.35);
-        ctx.globalAlpha = fade * 0.48;
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = pillarW;
+        ctx.strokeStyle = solarGold;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        ctx.strokeStyle = haloCyan;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigRx * 0.7, sigRy * 0.7, progress * 1.4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 2) ลำแสงสุริยะ Cel-Shaded พุ่งตรงขึ้นฟ้าพร้อมขอบสีทอง-ฟ้าฮาโล
+        const pillarW = span * (0.68 + Math.sin(progress * Math.PI) * 0.34);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = fade * 0.45;
+        ctx.strokeStyle = amberOrange;
+        ctx.lineWidth = pillarW * 1.25;
         ctx.beginPath();
         ctx.moveTo(se.x, startY);
         ctx.lineTo(se.x, topY);
         ctx.stroke();
 
-        ctx.globalAlpha = fade * 0.88;
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = pillarW * 0.52;
+        ctx.globalAlpha = fade * 0.9;
+        ctx.strokeStyle = brightGold;
+        ctx.lineWidth = pillarW * 0.62;
         ctx.beginPath();
         ctx.moveTo(se.x, startY);
         ctx.lineTo(se.x, topY);
@@ -4807,156 +5915,361 @@ export class ArenaCanvasController {
 
         ctx.globalAlpha = fade;
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(6, pillarW * 0.22);
+        ctx.lineWidth = Math.max(7, pillarW * 0.26);
         ctx.beginPath();
         ctx.moveTo(se.x, startY);
         ctx.lineTo(se.x, topY);
         ctx.stroke();
 
+        // เส้นขอบฟ้าฮาโลบางๆ ขนาบลำแสง
+        for (const side of [-1, 1]) {
+          ctx.globalAlpha = fade * 0.62;
+          ctx.strokeStyle = haloCyan;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x + side * pillarW * 0.42, startY);
+          ctx.lineTo(se.x + side * pillarW * 0.42, topY);
+          ctx.stroke();
+        }
+
         // แสงแฟลร์สุริยะเบ่งบานที่ปลายยอดบนท้องฟ้า
-        if (shootT > 0.6) {
-          const flareT = (shootT - 0.6) / 0.4;
-          const flareR = span * (0.8 + flareT * 0.9);
-          ctx.globalAlpha = fade * 0.95;
+        if (shootT > 0.55) {
+          const flareT = (shootT - 0.55) / 0.45;
+          const flareR = span * (0.85 + flareT * 0.95);
+          ctx.globalAlpha = fade * 0.96;
           const flareGrad = ctx.createRadialGradient(se.x, 12, 4, se.x, 12, flareR);
           flareGrad.addColorStop(0, '#ffffff');
           flareGrad.addColorStop(0.35, '#fef08a');
-          flareGrad.addColorStop(0.75, 'rgba(245, 158, 11, 0.5)');
+          flareGrad.addColorStop(0.72, 'rgba(245, 158, 11, 0.52)');
           flareGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
           ctx.fillStyle = flareGrad;
           ctx.beginPath();
           ctx.arc(se.x, 12, flareR, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
 
-        // ละอองขนนกแสงทองลอยพุ่งขึ้นไปตามลำแสง
+        // 3) ขนนกแสงสุริยะ Cel-Shaded ลอยพุ่งหมุนเกลียวขึ้นตามลำแสง
         for (let i = 0; i < 8; i++) {
-          const frac = (progress * 1.6 + i * 0.12) % 1;
-          const px = se.x + Math.sin(i * 2.4 + progress * 10) * pillarW * 0.55;
-          const py = startY - frac * (startY + 10);
-          ctx.globalAlpha = fade * Math.sin(frac * Math.PI) * 0.92;
-          ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#fde047';
+          const frac = (progress * 1.55 + i * 0.125) % 1;
+          const px = se.x + Math.sin(i * 2.4 + progress * 10) * pillarW * 0.58;
+          const py = startY - frac * (startY + 14);
+          const rot = Math.sin(progress * 8 + i) * 0.6 - Math.PI * 0.5;
+          const fLen = 10 + (i % 3) * 3;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(rot);
+          ctx.globalAlpha = fade * Math.sin(frac * Math.PI) * 0.95;
+          ctx.fillStyle = i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? brightGold : solarGold;
+          ctx.strokeStyle = bronzeInk;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.arc(px, py, 3.2 + (i % 2) * 1.8, 0, Math.PI * 2);
+          ctx.moveTo(fLen, 0);
+          ctx.quadraticCurveTo(0, -fLen * 0.42, -fLen, 0);
+          ctx.quadraticCurveTo(0, fLen * 0.42, fLen, 0);
+          ctx.closePath();
           ctx.fill();
+          ctx.stroke();
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'solar_diagonal_judgement': {
-        // ☀️⚡ แสงสุริยะพิพากษา (พญากริฟฟอนสุริยัน): ยิงแสงบีมขนาดมหึมาลงมาในแนวเฉียงจากฟ้า + แสงสว่างวาบทั้งสนาม โดนศัตรูทุกตัว
+        // ☀️⚡ แสงสุริยะพิพากษา (V2 Cel-Shaded — พญากริฟฟอนสุริยัน): วงรูนสุริยะใต้เท้า + ลำแสงพิพากษาแนวเฉียงมหึมา ×3.6
+        // + เส้น Impact-Frame 14 แฉก & คลื่นกระแทกพื้น + ขนนกสุริยะ & ผลึกสลายบัพ (85% Purge) + แสงแฟลร์ตาบอด (2-Turn Blind)
         const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
         const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
         const dir = se.dirX >= 0 ? 1 : -1;
         const targetX = se.x;
-        const targetY = se.y + span * 0.34;
-        const skyX = targetX - dir * Math.max(190, span * 2.8);
-        const skyY = -24;
+        const targetY = se.y + span * 0.36;
+        const skyX = targetX - dir * Math.max(195, span * 2.85);
+        const skyY = -26;
+
+        const bronzeInk = '#451a03';
+        const deepAmber = '#b45309';
+        const amberOrange = '#f59e0b';
+        const solarGold = '#fbbf24';
+        const brightGold = '#fde047';
+        const creamWhite = '#fefce8';
+        const haloCyan = '#67e8f9';
 
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // 1) เฟสเล็งแสงเฉียงจากดวงอาทิตย์ด้านบน (0.00 -> 0.22)
-        if (progress < 0.28) {
-          const lockT = Math.min(1, progress / 0.22);
-          ctx.globalAlpha = lockT * 0.85;
-          ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 4 + lockT * 6;
+        // 1) วงรูนสุริยะทองคำบนพื้นใต้ศัตรู (Glowing Golden Solar Rune Sigil)
+        const sigilFade = progress < 0.8 ? Math.min(1, progress * 5.2) : Math.max(0, (1 - progress) / 0.2);
+        ctx.save();
+        ctx.translate(targetX, targetY + 4);
+        const sigRx = span * (0.82 + Math.sin(progress * Math.PI) * 0.24);
+        const sigRy = sigRx * 0.29;
+        ctx.globalAlpha = sigilFade * 0.94;
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.strokeStyle = bronzeInk;
+        ctx.lineWidth = 5.0;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigRx, sigRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = brightGold;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigRx * 0.95, sigRy * 0.95, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = haloCyan;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigRx * 0.68, sigRy * 0.68, progress * 1.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // แฉกสุริยะ 8 ทิศบนวงรูนพื้น
+        for (let r = 0; r < 8; r++) {
+          const ang = (r / 8) * Math.PI * 2 + progress * 0.9;
+          ctx.strokeStyle = r % 2 === 0 ? brightGold : amberOrange;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * sigRx * 0.45, Math.sin(ang) * sigRy * 0.45);
+          ctx.lineTo(Math.cos(ang) * sigRx * 0.96, Math.sin(ang) * sigRy * 0.96);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2) เฟสเล็งแสงเฉียงจากดวงอาทิตย์ด้านบน (0.00 -> 0.24)
+        if (progress < 0.26) {
+          const lockT = Math.min(1, progress / 0.2);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = lockT * 0.9;
+          ctx.strokeStyle = amberOrange;
+          ctx.lineWidth = 8 + lockT * 8;
           ctx.beginPath();
           ctx.moveTo(skyX, skyY);
           ctx.lineTo(skyX + (targetX - skyX) * lockT, skyY + (targetY - skyY) * lockT);
           ctx.stroke();
 
           ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 3.2;
           ctx.stroke();
+          ctx.restore();
         }
 
-        // 2) เฟสยิงแสงบีมแนวเฉียงขนาดยักษ์ + แสงสว่างวาบทั้งสนาม (0.20 -> 1.00)
-        if (progress >= 0.18) {
-          const beamP = (progress - 0.18) / 0.82;
-          const beamEnv = beamP < 0.18 ? beamP / 0.18 : Math.max(0, 1 - (beamP - 0.18) / 0.82);
+        // 3) เฟสยิงแสงบีมแนวเฉียงขนาดยักษ์ + แฟลชขาว-ทอง + Impact-Frame 14 แฉก + คลื่นกระแทกพื้น (0.16 -> 1.00)
+        if (progress >= 0.16) {
+          const beamP = (progress - 0.16) / 0.84;
+          const beamEnv = beamP < 0.16 ? beamP / 0.16 : Math.max(0, 1 - (beamP - 0.16) / 0.84);
 
-          // แสงสว่างวาบสีขาวทองทั้งหน้าจอตอนลำแสงกระแทก (คุมความโปร่งแสงให้พอดีแม้โดน 3 ตัวพร้อมกัน)
-          if (beamP < 0.32) {
-            const flashT = beamP < 0.1 ? beamP / 0.1 : Math.max(0, 1 - (beamP - 0.1) / 0.22);
-            ctx.fillStyle = `rgba(255, 251, 235, ${(flashT * 0.26).toFixed(3)})`;
+          // แสงสว่างวาบสีขาวครีมทองทั้งหน้าจอตอนลำแสงกระแทก
+          if (beamP < 0.3) {
+            const flashT = beamP < 0.09 ? beamP / 0.09 : Math.max(0, 1 - (beamP - 0.09) / 0.21);
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = `rgba(255, 251, 235, ${(flashT * 0.24).toFixed(3)})`;
             ctx.fillRect(0, 0, cw, ch);
+            ctx.restore();
           }
 
           if (beamEnv > 0.02) {
-            const beamW = (46 + Math.sin(beamP * Math.PI) * 20) * (0.35 + beamEnv * 0.65);
+            const beamW = (52 + Math.sin(beamP * Math.PI) * 22) * (0.35 + beamEnv * 0.65);
 
-            // รัศมีสุริยะชั้นนอกสีทองอำพัน
-            ctx.globalAlpha = beamEnv * 0.45;
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = beamW * 1.45;
+            // ขอบหมึกน้ำตาลทองเข้มให้ลำแสงดูคมชัดสไตล์ Cel-Shaded
+            ctx.save();
+            ctx.globalAlpha = beamEnv * 0.72;
+            ctx.strokeStyle = deepAmber;
+            ctx.lineWidth = beamW * 1.18;
+            ctx.beginPath();
+            ctx.moveTo(skyX, skyY);
+            ctx.lineTo(targetX, targetY);
+            ctx.stroke();
+            ctx.restore();
+
+            // แกนลำแสงสว่างจ้าแบบ additive
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+
+            ctx.globalAlpha = beamEnv * 0.46;
+            ctx.strokeStyle = amberOrange;
+            ctx.lineWidth = beamW * 1.55;
             ctx.beginPath();
             ctx.moveTo(skyX, skyY);
             ctx.lineTo(targetX, targetY);
             ctx.stroke();
 
-            // ลำแสงบีมหลักสีเหลืองทองเจิดจ้า
-            ctx.globalAlpha = beamEnv * 0.9;
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = beamW * 0.72;
+            ctx.globalAlpha = beamEnv * 0.94;
+            ctx.strokeStyle = brightGold;
+            ctx.lineWidth = beamW * 0.76;
             ctx.beginPath();
             ctx.moveTo(skyX, skyY);
             ctx.lineTo(targetX, targetY);
             ctx.stroke();
 
-            // แกนลำแสงสีขาวสว่างจ้า
             ctx.globalAlpha = beamEnv;
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = Math.max(7, beamW * 0.3);
+            ctx.lineWidth = Math.max(8, beamW * 0.34);
             ctx.beginPath();
             ctx.moveTo(skyX, skyY);
             ctx.lineTo(targetX, targetY);
             ctx.stroke();
 
-            // ลำแสงเส้นย่อยขนานแนวเฉียงเพิ่มความอลังการ
+            // ริ้วสเมียร์ขนานแนวเฉียงสีทอง-ฟ้าฮาโล
             for (const offset of [-1, 1]) {
-              ctx.globalAlpha = beamEnv * 0.65;
-              ctx.strokeStyle = '#fef9c3';
-              ctx.lineWidth = 3 * beamEnv;
+              ctx.globalAlpha = beamEnv * 0.75;
+              ctx.strokeStyle = offset < 0 ? haloCyan : creamWhite;
+              ctx.lineWidth = 3.4 * beamEnv;
               ctx.beginPath();
-              ctx.moveTo(skyX + offset * 28, skyY);
-              ctx.lineTo(targetX + offset * 20, targetY);
+              ctx.moveTo(skyX + offset * 32, skyY);
+              ctx.lineTo(targetX + offset * 24, targetY);
               ctx.stroke();
             }
 
-            // ระเบิดแสงแฉกสุริยะ 8 ทิศ + วงคลื่นแสง ณ จุดปะทะ
-            const burstR = span * (0.65 + beamP * 0.95);
-            ctx.globalAlpha = beamEnv * 0.95;
+            // ระเบิดแสงสุริยะ + เส้น Impact-Frame 14 แฉก ณ จุดปะทะ
+            const burstR = span * (0.7 + beamP * 1.0);
+            ctx.globalAlpha = beamEnv * 0.96;
             const impactGrad = ctx.createRadialGradient(targetX, targetY, 4, targetX, targetY, burstR);
             impactGrad.addColorStop(0, '#ffffff');
-            impactGrad.addColorStop(0.35, '#fef08a');
-            impactGrad.addColorStop(0.7, 'rgba(245, 158, 11, 0.55)');
+            impactGrad.addColorStop(0.32, '#fef08a');
+            impactGrad.addColorStop(0.68, 'rgba(245, 158, 11, 0.56)');
             impactGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
             ctx.fillStyle = impactGrad;
             ctx.beginPath();
             ctx.arc(targetX, targetY, burstR, 0, Math.PI * 2);
             ctx.fill();
 
-            // ดาวแฉกแสงพิพากษา
+            if (beamP < 0.55) {
+              const rayFade = 1 - beamP / 0.55;
+              ctx.globalAlpha = rayFade * 0.92;
+              for (let ray = 0; ray < 14; ray++) {
+                const ang = (ray / 14) * Math.PI * 2 + 0.1;
+                const innerR = span * (0.22 + beamP * 0.38);
+                const outerR = span * (0.98 + beamP * 0.95) * (ray % 2 === 0 ? 1.12 : 0.82);
+                ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? brightGold : haloCyan;
+                ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
+                ctx.beginPath();
+                ctx.moveTo(targetX + Math.cos(ang) * innerR, targetY + Math.sin(ang) * innerR);
+                ctx.lineTo(targetX + Math.cos(ang) * outerR, targetY + Math.sin(ang) * outerR);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+
+            // 4) คลื่นกระแทกพื้น Heavy-Crush 2 ชั้นขอบหมึกคม
+            ctx.save();
+            ctx.translate(targetX, targetY + 6);
+            const swRx = span * (0.5 + beamP * 1.35);
+            const swRy = swRx * 0.26;
+            ctx.globalAlpha = beamEnv * 0.94;
+            ctx.strokeStyle = bronzeInk;
+            ctx.lineWidth = 7.5 * beamEnv + 1.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, swRx, swRy, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = brightGold;
+            ctx.lineWidth = 3.8 * beamEnv + 0.8;
+            ctx.stroke();
+
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 3.2 * beamEnv;
-            for (let k = 0; k < 4; k++) {
-              const ang = (Math.PI / 4) * k + beamP * 0.4;
-              const rayLen = span * (0.75 + (k % 2 === 0 ? 0.55 : 0.25)) * beamEnv;
+            ctx.lineWidth = 2.0 * beamEnv;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, swRx * 0.72, swRy * 0.72, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // 5) ขนนกสุริยะ Cel-Shaded 8 ชิ้น + ผลึกสลายบัพปริซึม 8 ชิ้น (85% Purge All Buffs)
+            for (let f = 0; f < 8; f++) {
+              const ang = (f / 8) * Math.PI * 2 + 0.25;
+              const dist = span * (0.28 + beamP * (0.95 + (f % 3) * 0.26));
+              const fx = targetX + Math.cos(ang) * dist;
+              const fy = targetY - span * 0.2 + Math.sin(ang) * dist * 0.72 - Math.sin(beamP * Math.PI) * 20;
+              const rot = ang + beamP * 3.4 * (f % 2 === 0 ? 1 : -1);
+              const fSize = (10 + (f % 3) * 3) * (0.55 + beamEnv * 0.45);
+
+              ctx.save();
+              ctx.translate(fx, fy);
+              ctx.rotate(rot);
+              ctx.globalAlpha = beamEnv * 0.96;
+              ctx.fillStyle = f % 3 === 0 ? creamWhite : f % 2 === 0 ? brightGold : solarGold;
+              ctx.strokeStyle = bronzeInk;
+              ctx.lineWidth = 1.8;
               ctx.beginPath();
-              ctx.moveTo(targetX - Math.cos(ang) * rayLen, targetY - Math.sin(ang) * rayLen);
-              ctx.lineTo(targetX + Math.cos(ang) * rayLen, targetY + Math.sin(ang) * rayLen);
+              ctx.moveTo(fSize, 0);
+              ctx.quadraticCurveTo(0, -fSize * 0.45, -fSize, 0);
+              ctx.quadraticCurveTo(0, fSize * 0.45, fSize, 0);
+              ctx.closePath();
+              ctx.fill();
               ctx.stroke();
+              ctx.restore();
             }
 
-            // วงแหวนแสงกระแทกพื้น
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 3.5 * beamEnv;
+            // ผลึกปริซึมแตกกระจาย (Prismatic Dispel Shards)
+            for (let d = 0; d < 8; d++) {
+              const ang = (d / 8) * Math.PI * 2 + 0.65;
+              const dist = span * (0.2 + beamP * (0.82 + (d % 2) * 0.35));
+              const dx = targetX + Math.cos(ang) * dist;
+              const dy = se.y + Math.sin(ang) * dist * 0.85;
+              const dr = (6.2 + (d % 3) * 2.2) * (0.5 + beamEnv * 0.5);
+
+              ctx.save();
+              ctx.translate(dx, dy);
+              ctx.rotate(ang + beamP * 5.2);
+              ctx.globalAlpha = beamEnv * 0.95;
+              ctx.fillStyle = d % 3 === 0 ? haloCyan : d % 2 === 0 ? '#ffffff' : brightGold;
+              ctx.strokeStyle = bronzeInk;
+              ctx.lineWidth = 1.7;
+              ctx.beginPath();
+              ctx.moveTo(0, -dr);
+              ctx.lineTo(dr * 0.62, 0);
+              ctx.lineTo(0, dr);
+              ctx.lineTo(-dr * 0.62, 0);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          // 6) แสงแฟลร์ตาบอดขาว-ทองค้างเหนือเป้าหมาย (Dazzling White-Gold Blind Glare Flares: 2-Turn Blind)
+          if (beamP >= 0.18) {
+            const blindP = (beamP - 0.18) / 0.82;
+            const blindFade = blindP < 0.22 ? blindP / 0.22 : Math.max(0, 1 - (blindP - 0.22) / 0.78);
+            const glareY = se.y - span * 0.62;
+            const pulse = 0.88 + Math.sin(blindP * Math.PI * 5) * 0.16;
+
+            ctx.save();
+            ctx.translate(se.x, glareY);
+            ctx.globalAlpha = blindFade * 0.96;
+
+            // วงรัศมีพร่าตาบางๆ
+            ctx.strokeStyle = brightGold;
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.ellipse(targetX, targetY + 6, span * (0.45 + beamP * 1.25), span * (0.14 + beamP * 0.26), 0, 0, Math.PI * 2);
+            ctx.arc(0, 0, span * 0.24 * pulse, 0, Math.PI * 2);
             ctx.stroke();
+
+            // ดาวแฟลร์ 4 แฉกจ้าสีขาว-ทอง (สื่อสถานะตาบอด)
+            const starR = span * 0.42 * pulse;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = amberOrange;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(0, -starR);
+            ctx.lineTo(starR * 0.18, -starR * 0.18);
+            ctx.lineTo(starR, 0);
+            ctx.lineTo(starR * 0.18, starR * 0.18);
+            ctx.lineTo(0, starR);
+            ctx.lineTo(-starR * 0.18, starR * 0.18);
+            ctx.lineTo(-starR, 0);
+            ctx.lineTo(-starR * 0.18, -starR * 0.18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
           }
         }
 
@@ -5306,53 +6619,100 @@ export class ArenaCanvasController {
         break;
       }
       case 'kamaitachi_clone_split': {
-        // 🌪️🦊 แยกร่างเงาวายุ 2 ตัวออกจากร่างจริงของคามาอิตาจิ (เฟสเปิดฉากบนตัวผู้ร่าย)
-        const splitT = Math.min(1, progress / 0.55);
+        // 🌪️🦊 แยกร่างเงาวายุ 2 ตัว + เชฟรอนความเร็ว SPD +25% (V2 Cel-Shaded — เฟสเปิดฉากบนตัวผู้ร่าย คามาอิตาจิ)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const splitT = Math.min(1, progress / 0.52);
         const easeSplit = 1 - Math.pow(1 - splitT, 3);
-        const fade = progress > 0.65 ? Math.max(0, 1 - (progress - 0.65) / 0.35) : 1;
+        const fade = progress > 0.68 ? Math.max(0, 1 - (progress - 0.68) / 0.32) : 1;
+        const tealInk = '#042f2e';
+        const emeraldJade = '#10b981';
+        const mintCyan = '#5eead4';
+        const soulViolet = '#a855f7';
 
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // วงพายุหมุนใต้เท้าตอนแยกร่าง
-        ctx.globalAlpha = fade * 0.85;
-        ctx.strokeStyle = '#5eead4';
-        ctx.lineWidth = 3;
+        // 1) วงพายุหมุนขอบเข้มใต้เท้าตอนแยกร่าง
+        ctx.globalAlpha = fade * 0.92;
+        ctx.strokeStyle = tealInk;
+        ctx.lineWidth = 6.2;
         ctx.beginPath();
-        ctx.ellipse(se.x, se.y + span * 0.44, span * (0.65 + easeSplit * 0.75), span * 0.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(se.x, se.y + span * 0.44, span * (0.68 + easeSplit * 0.78), span * 0.21, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        // ร่างเงาสายลม 2 ตัวแยกซ้าย-ขวาพร้อมเคียววายุเรืองแสง
+        ctx.strokeStyle = mintCyan;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // 2) ร่างเงาวายุ 2 ตัว Cel-Shaded แยกซ้าย-ขวาพร้อมเส้นพุ่งสเมียร์และเคียวสายลม
         for (const side of [-1, 1]) {
-          const cx = se.x + side * span * (0.22 + easeSplit * 0.92);
+          const cx = se.x + side * span * (0.24 + easeSplit * 0.95);
           const cy = se.y - span * 0.08 * easeSplit + side * 8;
 
-          // เงาร่างโปร่งแสงสีเขียวมรกต-ฟ้าอมเขียว
-          ctx.globalAlpha = fade * 0.82;
-          const cloneGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, span * 0.52);
-          cloneGrad.addColorStop(0, '#ccfbf1');
-          cloneGrad.addColorStop(0.45, 'rgba(20, 184, 166, 0.78)');
-          cloneGrad.addColorStop(1, 'rgba(13, 148, 136, 0)');
+          // ริ้วสเมียร์ลมเชื่อมจากร่างจริงไปร่างเงา
+          ctx.globalAlpha = fade * 0.85;
+          ctx.strokeStyle = tealInk;
+          ctx.lineWidth = 8.5;
+          ctx.beginPath();
+          ctx.moveTo(se.x, se.y);
+          ctx.quadraticCurveTo((se.x + cx) * 0.5, cy - 16, cx, cy);
+          ctx.stroke();
+          ctx.strokeStyle = side > 0 ? mintCyan : emeraldJade;
+          ctx.lineWidth = 4.2;
+          ctx.stroke();
+
+          // ร่างเงาโปร่งแสงขอบหมึกหนา
+          ctx.globalAlpha = fade * 0.92;
+          const cloneGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, span * 0.54);
+          cloneGrad.addColorStop(0, '#f0fdfa');
+          cloneGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.82)');
+          cloneGrad.addColorStop(1, 'rgba(4, 47, 46, 0.65)');
           ctx.fillStyle = cloneGrad;
+          ctx.strokeStyle = tealInk;
+          ctx.lineWidth = 3.2;
           ctx.beginPath();
           ctx.ellipse(cx, cy, span * 0.34, span * 0.56, side * 0.16, 0, Math.PI * 2);
           ctx.fill();
-
-          // ขอบร่างเงา + ดวงตาวาว
-          ctx.strokeStyle = '#99f6e4';
-          ctx.lineWidth = 2.2;
           ctx.stroke();
 
+          // ขอบในสีมิ้นต์-ม่วงวิญญาณ
+          ctx.strokeStyle = side > 0 ? mintCyan : soulViolet;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          // แววตาคมขาว
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(cx + side * 4, cy - span * 0.2, 2.8, 0, Math.PI * 2);
+          ctx.arc(cx + dir * 5, cy - span * 0.2, 3.0, 0, Math.PI * 2);
           ctx.fill();
 
-          // คมเคียวสายลมโค้งข้างลำตัวเงา
-          ctx.strokeStyle = '#5eead4';
-          ctx.lineWidth = 3;
+          // คมเคียวสายลมโค้งขอบเข้มข้างลำตัวเงา
+          ctx.strokeStyle = tealInk;
+          ctx.lineWidth = 6.5;
           ctx.beginPath();
-          ctx.arc(cx + side * span * 0.14, cy, span * 0.38, side > 0 ? -0.9 : Math.PI - 0.9, side > 0 ? 0.7 : Math.PI + 0.7);
+          ctx.arc(cx + side * span * 0.14, cy, span * 0.39, side > 0 ? -0.9 : Math.PI - 0.9, side > 0 ? 0.7 : Math.PI + 0.7);
+          ctx.stroke();
+          ctx.strokeStyle = mintCyan;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+        }
+
+        // 3) เชฟรอนความเร็วสีมิ้นต์-ฟ้าพุ่งไปข้างหน้า (สื่อบัพ SPD +25% ให้ตนเอง)
+        for (let ch = 0; ch < 3; ch++) {
+          const chX = se.x + dir * (span * 0.25 + easeSplit * span * 0.65 + ch * 14);
+          const chY = se.y - span * 0.48 + (ch - 1) * 10;
+          ctx.globalAlpha = fade * (0.95 - ch * 0.2);
+          ctx.strokeStyle = tealInk;
+          ctx.lineWidth = 4.6;
+          ctx.beginPath();
+          ctx.moveTo(chX - dir * 7, chY - 7);
+          ctx.lineTo(chX + dir * 5, chY);
+          ctx.lineTo(chX - dir * 7, chY + 7);
+          ctx.stroke();
+          ctx.strokeStyle = ch === 0 ? '#ffffff' : mintCyan;
+          ctx.lineWidth = 2.4;
           ctx.stroke();
         }
 
@@ -5591,195 +6951,527 @@ export class ArenaCanvasController {
         break;
       }
       case 'phoenix_heatwave': {
-        // 🔥🦅 คลื่นความร้อนสูงเพลิงอมตะ (ฟีนิกซ์): พ่นคลื่นความร้อนและเปลวเพลิงสุริยะพัดโหมซัดใส่ศัตรูทุกตัว + ริ้วคลื่นความร้อน 4 ชั้น
+        // 🔥🦅 เพลิงอมตะชุบวิญญาณล้างกัลป์ (V2 Cel-Shaded — ฟีนิกซ์): วงรูนฟีนิกซ์บนพื้น + คลื่นความร้อนปีกเพลิงกวาดแนวนอน ×2.3
+        // + ริ้วบิดเบี้ยวความร้อน & Impact-Frame 14 แฉก + สะเก็ดเผาไหม้ (Burn) + คลื่นขนนกแสงทอง-มรกตฟื้นฟูและล้างดีบัพฝั่งพันธมิตร
         const dir = se.dirX >= 0 ? 1 : -1;
-        const sweepT = Math.min(1, progress / 0.45);
+        const baseY = se.y + span * 0.48;
+        const sweepT = Math.min(1, progress / 0.42);
         const easeSweep = 1 - Math.pow(1 - sweepT, 3);
-        const fade = progress > 0.68 ? Math.max(0, 1 - (progress - 0.68) / 0.32) : 1;
+        const fade = progress > 0.7 ? Math.max(0, 1 - (progress - 0.7) / 0.3) : 1;
 
-        const originX = se.x - dir * span * 2.35;
-        const frontX = originX + dir * span * 3.45 * easeSweep;
+        const originX = se.x - dir * span * 2.25;
+        const frontX = originX + dir * span * 3.35 * easeSweep;
+
+        const emberInk = '#431407';
+        const phoenixCrimson = '#dc2626';
+        const blazingOrange = '#ea580c';
+        const flameOrange = '#f97316';
+        const solarGold = '#fbbf24';
+        const brightYellow = '#fde047';
+        const heatWhite = '#fffbeb';
+        const healEmerald = '#34d399';
+        const pearlWhite = '#f8fafc';
 
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // 1) กรวยลำคลื่นความร้อนสูงแผ่กว้างพ่นซัดผ่านร่างเป้าหมาย
-        ctx.globalAlpha = fade * 0.88;
-        const coneGrad = ctx.createLinearGradient(originX, se.y, frontX, se.y);
-        coneGrad.addColorStop(0, 'rgba(255, 251, 235, 0.25)');
-        coneGrad.addColorStop(0.35, 'rgba(253, 224, 71, 0.72)');
-        coneGrad.addColorStop(0.72, 'rgba(249, 115, 22, 0.88)');
-        coneGrad.addColorStop(1, 'rgba(220, 38, 38, 0.15)');
-        ctx.fillStyle = coneGrad;
+        // 1) Crimson-gold hellfire domain wash + วงรูนฟีนิกซ์บนพื้น (baseY)
+        const domainFade = progress < 0.76 ? Math.min(1, progress * 5.0) : Math.max(0, (1 - progress) / 0.24);
+        const domainGrad = ctx.createRadialGradient(se.x, se.y, span * 0.1, se.x, se.y, span * 1.55);
+        domainGrad.addColorStop(0, 'rgba(253, 224, 71, 0.28)');
+        domainGrad.addColorStop(0.45, 'rgba(234, 88, 12, 0.3)');
+        domainGrad.addColorStop(0.8, 'rgba(185, 28, 28, 0.2)');
+        domainGrad.addColorStop(1, 'rgba(67, 20, 7, 0)');
+        ctx.globalAlpha = domainFade;
+        ctx.fillStyle = domainGrad;
         ctx.beginPath();
-        ctx.moveTo(originX, se.y - span * 0.22);
+        ctx.arc(se.x, se.y, span * 1.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(se.x, baseY);
+        const sigRx = span * (0.85 + Math.sin(progress * Math.PI) * 0.24);
+        const sigRy = sigRx * 0.28;
+        ctx.globalAlpha = domainFade * 0.92;
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.25)';
+        ctx.strokeStyle = emberInk;
+        ctx.lineWidth = 4.8;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigRx, sigRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = flameOrange;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigRx * 0.95, sigRy * 0.95, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = brightYellow;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sigRx * 0.68, sigRy * 0.68, progress * 1.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 2) กรวยคลื่นความร้อนสูง + ปีกเพลิงฟีนิกซ์ Cel-Shaded พัดโหมซัดผ่านแนวศัตรู
+        ctx.save();
+        ctx.globalAlpha = fade * 0.9;
+        const coneGrad = ctx.createLinearGradient(originX, se.y, frontX, se.y);
+        coneGrad.addColorStop(0, 'rgba(255, 251, 235, 0.18)');
+        coneGrad.addColorStop(0.32, 'rgba(253, 224, 71, 0.72)');
+        coneGrad.addColorStop(0.7, 'rgba(234, 88, 12, 0.88)');
+        coneGrad.addColorStop(1, 'rgba(220, 38, 38, 0.28)');
+        ctx.fillStyle = coneGrad;
+        ctx.strokeStyle = emberInk;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(originX, se.y - span * 0.2);
         ctx.quadraticCurveTo(
           (originX + frontX) * 0.5,
-          se.y - span * (0.95 + Math.sin(progress * 18) * 0.08),
+          se.y - span * (0.96 + Math.sin(progress * 18) * 0.08),
           frontX,
-          se.y - span * 1.15
+          se.y - span * 1.12
         );
-        ctx.quadraticCurveTo(frontX + dir * span * 0.32, se.y, frontX, se.y + span * 1.15);
+        ctx.quadraticCurveTo(frontX + dir * span * 0.34, se.y, frontX, se.y + span * 1.12);
         ctx.quadraticCurveTo(
           (originX + frontX) * 0.5,
-          se.y + span * (0.95 - Math.sin(progress * 18) * 0.08),
+          se.y + span * (0.96 - Math.sin(progress * 18) * 0.08),
           originX,
-          se.y + span * 0.22
+          se.y + span * 0.2
         );
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
 
-        // 2) คลื่นความร้อนโค้ง 4 ชั้น (Rolling Scorching Heatwave Arcs) พัดซัดทะลุผ่านเป้าหมายต่อเนื่อง
-        for (let w = 0; w < 4; w++) {
-          const wDelay = w * 0.13;
+        // ปีกเพลิงฟีนิกซ์คู่บน-ล่าง (Fiery Wing-Ribbons) โอบกวาดไปพร้อมลำคลื่น
+        for (const wingSign of [-1, 1]) {
+          const midX = (originX + frontX) * 0.52;
+          const midY = se.y + wingSign * span * 0.88;
+          const tipX = frontX - dir * span * 0.12;
+          const tipY = se.y + wingSign * span * 1.18;
+
+          ctx.strokeStyle = emberInk;
+          ctx.lineWidth = 11.5;
+          ctx.beginPath();
+          ctx.moveTo(originX, se.y + wingSign * span * 0.14);
+          ctx.quadraticCurveTo(midX, midY, tipX, tipY);
+          ctx.stroke();
+
+          ctx.strokeStyle = phoenixCrimson;
+          ctx.lineWidth = 7.2;
+          ctx.stroke();
+
+          ctx.strokeStyle = solarGold;
+          ctx.lineWidth = 3.4;
+          ctx.stroke();
+
+          ctx.strokeStyle = heatWhite;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3) คลื่นความร้อนโค้ง 3 ชั้นขอบหมึกหนา (Rolling Scorching Heatwave Arcs)
+        for (let w = 0; w < 3; w++) {
+          const wDelay = w * 0.14;
           if (progress < wDelay) continue;
           const wp = Math.min(1, (progress - wDelay) / 0.58);
-          const wx = se.x - dir * span * 1.25 + dir * span * 2.4 * wp;
-          const wr = span * (0.58 + wp * 0.75);
+          const wx = se.x - dir * span * 1.2 + dir * span * 2.35 * wp;
+          const wr = span * (0.58 + wp * 0.78);
           const wAlpha = fade * Math.sin(wp * Math.PI) * (w === 0 ? 0.98 : 0.86);
 
+          ctx.save();
           ctx.globalAlpha = wAlpha;
-          // ชั้นนอกสีส้มแดงร้อนจัด
-          ctx.strokeStyle = '#ea580c';
-          ctx.lineWidth = (12 - w * 1.5) * (1 - wp * 0.35);
+          ctx.strokeStyle = emberInk;
+          ctx.lineWidth = (15 - w * 2) * (1 - wp * 0.32);
           ctx.beginPath();
           ctx.arc(wx - dir * wr * 0.45, se.y, wr, dir > 0 ? -0.82 : Math.PI - 0.82, dir > 0 ? 0.82 : Math.PI + 0.82);
           ctx.stroke();
 
-          // ชั้นในสีเหลืองขาวแผดเผา
-          ctx.strokeStyle = w % 2 === 0 ? '#fffbeb' : '#fde047';
-          ctx.lineWidth = (4.5 - w * 0.5) * (1 - wp * 0.35);
+          ctx.strokeStyle = w === 0 ? blazingOrange : phoenixCrimson;
+          ctx.lineWidth = (9.5 - w * 1.4) * (1 - wp * 0.32);
           ctx.stroke();
+
+          ctx.strokeStyle = w % 2 === 0 ? heatWhite : brightYellow;
+          ctx.lineWidth = (3.8 - w * 0.5) * (1 - wp * 0.32);
+          ctx.stroke();
+          ctx.restore();
         }
 
-        // 3) ริ้วอากาศบิดเบี้ยวจากความร้อนสูง (Heat Shimmer Ribbons) ลอยพลิ้วรอบเป้าหมาย
-        ctx.globalAlpha = fade * 0.72;
+        // 4) แฟลชปะทุคลื่นความร้อน + เส้น Impact-Frame 14 แฉก + คลื่นกระแทกพื้น (0.14 -> 0.54)
+        if (progress >= 0.14 && progress <= 0.54) {
+          const impT = (progress - 0.14) / 0.4;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = (1 - impT) * 0.92;
+          const burstR = span * (0.65 + impT * 0.82);
+          const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR);
+          flashGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          flashGrad.addColorStop(0.35, 'rgba(253, 224, 71, 0.76)');
+          flashGrad.addColorStop(0.7, 'rgba(234, 88, 12, 0.44)');
+          flashGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = flashGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, burstR, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let ray = 0; ray < 14; ray++) {
+            const ang = (ray / 14) * Math.PI * 2 + 0.09;
+            const innerR = span * (0.24 + impT * 0.34);
+            const outerR = span * (0.94 + impT * 0.86) * (ray % 2 === 0 ? 1.1 : 0.84);
+            ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? brightYellow : flameOrange;
+            ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+            ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // คลื่นกระแทกพื้นร้อนระอุบน baseY
+          ctx.save();
+          ctx.translate(se.x, baseY);
+          const swRx = span * (0.5 + impT * 1.25);
+          const swRy = swRx * 0.27;
+          ctx.globalAlpha = (1 - impT) * 0.92;
+          ctx.strokeStyle = emberInk;
+          ctx.lineWidth = 6.8 * (1 - impT) + 1.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, swRx, swRy, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = brightYellow;
+          ctx.lineWidth = 3.2 * (1 - impT) + 0.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5) ริ้วอากาศบิดเบี้ยวจากความร้อนสูง + สะเก็ดเพลิง Burn Embers 10 ดวง
+        ctx.save();
+        ctx.globalAlpha = fade * 0.78;
         for (let h = 0; h < 3; h++) {
           const hx = se.x + (h - 1) * span * 0.48;
-          ctx.strokeStyle = h === 1 ? '#fef08a' : '#fb923c';
-          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = h === 1 ? brightYellow : flameOrange;
+          ctx.lineWidth = 2.8;
           ctx.beginPath();
           for (let s = 0; s <= 6; s++) {
             const frac = s / 6;
             const px = hx + Math.sin(progress * 20 + frac * 5 + h * 2) * 9;
-            const py = se.y + span * 0.55 - frac * span * 1.35;
+            const py = baseY - frac * span * 1.3;
             if (s === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
           ctx.stroke();
         }
+        ctx.restore();
 
-        // 4) สะเก็ดเพลิงฟีนิกซ์ 12 ดวงปลิวว่อนตามแรงคลื่นความร้อน
-        for (let e = 0; e < 12; e++) {
-          const ep = (progress * 1.35 + e * 0.08) % 1;
-          const ex = se.x - dir * span * 1.1 + dir * span * 2.4 * ep;
-          const ey = se.y + Math.sin(se.seed * 11 + e * 2.1) * span * 0.82 - ep * 22;
-          const er = (2.8 + (e % 3) * 1.7) * Math.sin(ep * Math.PI);
-          ctx.globalAlpha = fade * Math.sin(ep * Math.PI) * 0.95;
-          ctx.fillStyle = e % 3 === 0 ? '#ffffff' : e % 3 === 1 ? '#fde047' : '#f97316';
+        for (let e = 0; e < 10; e++) {
+          const ep = (progress * 1.32 + e * 0.1) % 1;
+          const ex = se.x - dir * span * 0.9 + dir * span * 2.1 * ep;
+          const ey = se.y + Math.sin(se.seed * 11 + e * 2.1) * span * 0.76 - ep * 26;
+          const er = (4.8 + (e % 3) * 1.8) * Math.sin(ep * Math.PI);
+          if (er < 1) continue;
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(ep * 4 + e);
+          ctx.globalAlpha = fade * Math.sin(ep * Math.PI) * 0.96;
+          ctx.fillStyle = e % 3 === 0 ? heatWhite : e % 3 === 1 ? brightYellow : flameOrange;
+          ctx.strokeStyle = emberInk;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.arc(ex, ey, Math.max(1.2, er), 0, Math.PI * 2);
+          ctx.moveTo(er, 0);
+          ctx.lineTo(0, -er * 0.55);
+          ctx.lineTo(-er, 0);
+          ctx.lineTo(0, er * 0.55);
+          ctx.closePath();
           ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6) คลื่นขนนกแสงทอง-ขาวมุก & ละอองชำระล้างสีมรกตโค้งกลับสู่ฝั่งพันธมิตร (-dir: สื่อฮีล 15% + ล้างดีบัพ)
+        if (progress >= 0.24) {
+          const healP = (progress - 0.24) / 0.76;
+          const healFade = healP < 0.2 ? healP / 0.2 : Math.max(0, 1 - (healP - 0.2) / 0.8);
+          const allyX = se.x - dir * span * 2.15;
+          const allyY = se.y - span * 0.24;
+
+          ctx.save();
+          ctx.globalAlpha = healFade * 0.92;
+          // ริ้วแสงฟื้นฟูสีขาวมุก-ทอง-มรกตอ่อน
+          ctx.strokeStyle = healEmerald;
+          ctx.lineWidth = 6.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * span * 0.35, se.y - span * 0.15);
+          ctx.quadraticCurveTo(se.x - dir * span * 1.2, se.y - span * 0.85, allyX, allyY);
+          ctx.stroke();
+
+          ctx.strokeStyle = pearlWhite;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+
+          // ขนนกฟีนิกซ์ฟื้นฟู 4 ชิ้น + ประกายชำระล้าง 4 แฉก
+          for (let pf = 0; pf < 4; pf++) {
+            const t = Math.min(1, Math.max(0, healP * 1.2 - pf * 0.18));
+            if (t <= 0.02 || t >= 0.99) continue;
+            const invT = 1 - t;
+            const p0x = se.x - dir * span * 0.35;
+            const p0y = se.y - span * 0.15;
+            const cx = se.x - dir * span * 1.2;
+            const cy = se.y - span * (0.85 - (pf % 2) * 0.24);
+            const fx = invT * invT * p0x + 2 * invT * t * cx + t * t * allyX;
+            const fy = invT * invT * p0y + 2 * invT * t * cy + t * t * allyY;
+            const fSize = 9.5;
+
+            ctx.save();
+            ctx.translate(fx, fy);
+            ctx.rotate(-dir * 0.4 + Math.sin(t * 8 + pf) * 0.3);
+            ctx.fillStyle = pf % 2 === 0 ? pearlWhite : solarGold;
+            ctx.strokeStyle = healEmerald;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(fSize, 0);
+            ctx.quadraticCurveTo(0, -fSize * 0.44, -fSize, 0);
+            ctx.quadraticCurveTo(0, fSize * 0.44, fSize, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'garuda_wind_blades': {
-        // 🌪️🦅 วายุสลาตันฉีกนภา (พญาครุฑ): ใบมีดลมคมกริบความเร็วสูง 3 เส้นพุ่งเฉือนผ่านร่างเป้าหมาย + รอยตัดสุญญากาศและประกายลมทอง-มรกต
+        // 🌪️🦅 วายุสลาตันฉีกนภา (พญาครุฑ SS Striker Ultimate — 3-Hit Sky-Rending Cyclone Slash + Guaranteed Crit + 90% Bleed)
         const dir = se.dirX >= 0 ? 1 : -1;
         const blades: ReadonlyArray<{ delay: number; angle: number; yOff: number; isFinisher?: boolean }> = [
-          { delay: 0.0, angle: -0.42, yOff: -0.26 },
-          { delay: 0.22, angle: 0.38, yOff: 0.24 },
+          { delay: 0.0, angle: -0.46, yOff: -0.24 },
+          { delay: 0.22, angle: 0.42, yOff: 0.22 },
           { delay: 0.44, angle: 0.0, yOff: 0.0, isFinisher: true },
         ];
 
+        const drawCritCrossStar = (cx: number, cy: number, rx: number, ry: number, rot: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(0, -ry);
+          ctx.lineTo(rx * 0.18, -ry * 0.18);
+          ctx.lineTo(rx, 0);
+          ctx.lineTo(rx * 0.18, ry * 0.18);
+          ctx.lineTo(0, ry);
+          ctx.lineTo(-rx * 0.18, ry * 0.18);
+          ctx.lineTo(-rx, 0);
+          ctx.lineTo(-rx * 0.18, -ry * 0.18);
+          ctx.closePath();
+          ctx.fillStyle = '#fde047';
+          ctx.fill();
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(0, -ry * 0.68);
+          ctx.lineTo(rx * 0.1, -ry * 0.1);
+          ctx.lineTo(rx * 0.68, 0);
+          ctx.lineTo(rx * 0.1, ry * 0.1);
+          ctx.lineTo(0, ry * 0.68);
+          ctx.lineTo(-rx * 0.1, ry * 0.1);
+          ctx.lineTo(-rx * 0.68, 0);
+          ctx.lineTo(-rx * 0.1, -ry * 0.1);
+          ctx.closePath();
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+        };
+
+        const drawBleedDroplet = (cx: number, cy: number, r: number, ang: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.moveTo(r * 1.45, 0);
+          ctx.quadraticCurveTo(0, -r * 0.82, -r * 0.72, 0);
+          ctx.quadraticCurveTo(0, r * 0.82, r * 1.45, 0);
+          ctx.closePath();
+          ctx.fillStyle = '#e11d48';
+          ctx.fill();
+          ctx.strokeStyle = '#450a0a';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(r * 0.2, -r * 0.18, Math.max(1, r * 0.22), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
 
         for (let b = 0; b < blades.length; b++) {
           const bl = blades[b];
           if (progress < bl.delay) continue;
           const lp = Math.min(1, (progress - bl.delay) / (1 - bl.delay));
-          const sweepT = Math.min(1, lp / 0.38);
+          const sweepT = Math.min(1, lp / 0.34);
           const easeSweep = 1 - Math.pow(1 - sweepT, 3);
-          const fade = lp < 0.25 ? lp / 0.25 : Math.max(0, 1 - (lp - 0.25) / 0.75);
+          const fade = lp < 0.22 ? lp / 0.22 : Math.max(0, 1 - (lp - 0.22) / 0.78);
           if (fade <= 0.02) continue;
 
           const cy = se.y + bl.yOff * span;
-          const travelLen = span * (bl.isFinisher ? 3.2 : 2.7);
-          const curDist = -travelLen * 0.55 + travelLen * easeSweep;
+          const travelLen = span * (bl.isFinisher ? 3.5 : 2.9);
+          const curDist = -travelLen * 0.54 + travelLen * easeSweep;
           const bx = se.x + Math.cos(bl.angle) * curDist * dir;
           const by = cy + Math.sin(bl.angle) * curDist;
 
-          // 1) เส้นรอยตัดสุญญากาศคมกริบยาวพาดผ่านเป้าหมาย (Razor Vacuum Slash Line)
+          // 1) Sky-tearing vacuum slash line + swirling emerald-cyan cyclone ribbons
           ctx.save();
           ctx.translate(se.x, cy);
           ctx.rotate(bl.angle * dir);
-          const lineLen = span * (bl.isFinisher ? 1.85 : 1.5) * easeSweep;
-          ctx.globalAlpha = fade * 0.65;
-          ctx.strokeStyle = bl.isFinisher ? '#fde047' : '#14b8a6';
-          ctx.lineWidth = (bl.isFinisher ? 12 : 8) * fade;
+          const lineLen = span * (bl.isFinisher ? 2.15 : 1.72) * easeSweep;
+
+          // Dark ink backing & emerald-cyan motion-smear ribbon
+          ctx.globalAlpha = fade * 0.88;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#064e3b';
+          ctx.lineWidth = (bl.isFinisher ? 16 : 11) * fade;
           ctx.beginPath();
           ctx.moveTo(-lineLen, 0);
           ctx.lineTo(lineLen, 0);
           ctx.stroke();
 
-          ctx.globalAlpha = fade;
+          ctx.strokeStyle = bl.isFinisher ? '#38bdf8' : '#10b981';
+          ctx.lineWidth = (bl.isFinisher ? 11 : 7.5) * fade;
+          ctx.stroke();
+
           ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = (bl.isFinisher ? 3.8 : 2.6) * fade;
+          ctx.lineWidth = (bl.isFinisher ? 4 : 2.6) * fade;
+          ctx.stroke();
+
+          // Swirling emerald-cyan cyclone ribbon weaving along the slash axis
+          ctx.globalAlpha = fade * 0.86;
+          ctx.strokeStyle = bl.isFinisher ? '#ccfbf1' : '#67e8f9';
+          ctx.lineWidth = bl.isFinisher ? 2.6 : 2;
+          ctx.beginPath();
+          const steps = 16;
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const sx = -lineLen * 0.88 + lineLen * 1.76 * t;
+            const sy = Math.sin(t * Math.PI * 3.5 - lp * 12) * (bl.isFinisher ? 16 : 11) * Math.sin(t * Math.PI);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
           ctx.stroke();
           ctx.restore();
 
-          // 2) ตัวใบมีดลมรูปจันทร์เสี้ยวคมกริบความเร็วสูง (High-Speed Crescent Wind Blade)
-          if (lp < 0.68) {
-            const bladeAlpha = (1 - lp / 0.68) * 0.98;
-            const bladeR = span * (bl.isFinisher ? 0.92 : 0.72);
+          // 2) Bold Cel-Shaded Razor Crescent Wind Blade with Thick Ink Outlines
+          if (lp < 0.66) {
+            const bladeAlpha = (1 - lp / 0.66) * 0.98;
+            const bladeR = span * (bl.isFinisher ? 1.06 : 0.82);
             ctx.save();
             ctx.translate(bx, by);
             ctx.rotate(bl.angle * dir);
             ctx.scale(dir, 1);
             ctx.globalAlpha = bladeAlpha;
 
-            // เงาใบมีดลมชั้นนอก (มรกต-ทอง)
-            const bladeGrad = ctx.createLinearGradient(-bladeR * 0.5, 0, bladeR * 0.6, 0);
-            bladeGrad.addColorStop(0, 'rgba(20, 184, 166, 0)');
-            bladeGrad.addColorStop(0.55, bl.isFinisher ? '#facc15' : '#2dd4bf');
+            const bladeGrad = ctx.createLinearGradient(-bladeR * 0.55, 0, bladeR * 0.62, 0);
+            bladeGrad.addColorStop(0, 'rgba(16, 185, 129, 0.12)');
+            bladeGrad.addColorStop(0.42, bl.isFinisher ? '#10b981' : '#059669');
+            bladeGrad.addColorStop(0.75, '#67e8f9');
             bladeGrad.addColorStop(1, '#ffffff');
             ctx.fillStyle = bladeGrad;
+            ctx.strokeStyle = '#064e3b';
+            ctx.lineWidth = bl.isFinisher ? 3.2 : 2.4;
+            ctx.lineJoin = 'round';
+
             ctx.beginPath();
-            ctx.moveTo(bladeR * 0.55, 0);
-            ctx.quadraticCurveTo(bladeR * 0.15, -bladeR * 0.78, -bladeR * 0.45, -bladeR * 0.88);
-            ctx.quadraticCurveTo(bladeR * 0.08, -bladeR * 0.32, bladeR * 0.12, 0);
-            ctx.quadraticCurveTo(bladeR * 0.08, bladeR * 0.32, -bladeR * 0.45, bladeR * 0.88);
-            ctx.quadraticCurveTo(bladeR * 0.15, bladeR * 0.78, bladeR * 0.55, 0);
+            ctx.moveTo(bladeR * 0.6, 0);
+            ctx.quadraticCurveTo(bladeR * 0.16, -bladeR * 0.82, -bladeR * 0.5, -bladeR * 0.92);
+            ctx.quadraticCurveTo(bladeR * 0.08, -bladeR * 0.34, bladeR * 0.14, 0);
+            ctx.quadraticCurveTo(bladeR * 0.08, bladeR * 0.34, -bladeR * 0.5, bladeR * 0.92);
+            ctx.quadraticCurveTo(bladeR * 0.16, bladeR * 0.82, bladeR * 0.6, 0);
             ctx.closePath();
             ctx.fill();
+            ctx.stroke();
 
-            // สันคมใบมีดสีขาวเจิดจ้า
+            // Pure-white razor-sharp leading edge highlight
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = bl.isFinisher ? 3.2 : 2.2;
+            ctx.lineWidth = bl.isFinisher ? 3.4 : 2.4;
             ctx.beginPath();
-            ctx.moveTo(-bladeR * 0.42, -bladeR * 0.85);
-            ctx.quadraticCurveTo(bladeR * 0.35, -bladeR * 0.42, bladeR * 0.55, 0);
-            ctx.quadraticCurveTo(bladeR * 0.35, bladeR * 0.42, -bladeR * 0.42, bladeR * 0.85);
+            ctx.moveTo(-bladeR * 0.44, -bladeR * 0.88);
+            ctx.quadraticCurveTo(bladeR * 0.38, -bladeR * 0.44, bladeR * 0.6, 0);
+            ctx.quadraticCurveTo(bladeR * 0.38, bladeR * 0.44, -bladeR * 0.44, bladeR * 0.88);
             ctx.stroke();
             ctx.restore();
           }
 
-          // 3) สะเก็ดลมและประกายคมมีดแตกกระจายตอนเฉือนผ่าน
-          for (let s = 0; s < 5; s++) {
-            const ang = bl.angle * dir + ((s - 2) / 2) * 0.7;
-            const dist = span * (0.35 + (s % 3) * 0.32) * lp;
-            const sx = se.x + Math.cos(ang) * dist * dir;
-            const sy = cy + Math.sin(ang) * dist;
-            ctx.globalAlpha = fade * 0.9;
-            ctx.strokeStyle = s % 2 === 0 ? '#ffffff' : bl.isFinisher ? '#fef08a' : '#5eead4';
-            ctx.lineWidth = 2;
+          // 3) Guaranteed-Critical Golden-White Cross-Star Burst + Finisher Radial Impact-Frame Lines
+          if (lp >= 0.14 && lp < 0.85) {
+            const critT = (lp - 0.14) / 0.71;
+            const critFade = Math.max(0, 1 - critT);
+
+            if (bl.isFinisher && critT < 0.36) {
+              const rayAlpha = Math.max(0, 1 - critT / 0.36);
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = rayAlpha * 0.92;
+              ctx.strokeStyle = '#fef08a';
+              ctx.lineWidth = 2.4;
+              for (let r = 0; r < 12; r++) {
+                const ang = (Math.PI * 2 * r) / 12 + 0.15;
+                const rIn = span * 0.22;
+                const rOut = span * (1.05 + (r % 3) * 0.28) * (0.7 + critT * 1.1);
+                ctx.beginPath();
+                ctx.moveTo(se.x + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+                ctx.lineTo(se.x + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+
+            // Golden-white critical shockwave ring
+            ctx.save();
+            ctx.globalAlpha = critFade * 0.88;
+            ctx.strokeStyle = bl.isFinisher ? '#fde047' : '#67e8f9';
+            ctx.lineWidth = (bl.isFinisher ? 3.8 : 2.6) * critFade + 0.6;
             ctx.beginPath();
-            ctx.moveTo(sx, sy);
-            ctx.lineTo(sx + Math.cos(ang) * 14 * dir, sy + Math.sin(ang) * 14);
+            ctx.arc(se.x, cy, span * (0.28 + critT * (bl.isFinisher ? 1.25 : 0.88)), 0, Math.PI * 2);
             ctx.stroke();
+            ctx.restore();
+
+            // Dazzling golden-white cross-star critical burst
+            ctx.save();
+            ctx.globalAlpha = critFade * 0.98;
+            const starSize = span * (bl.isFinisher ? 0.88 : 0.56) * (0.65 + critT * 0.55);
+            drawCritCrossStar(se.x, cy, starSize, starSize * 0.42, bl.angle * dir + critT * 0.4);
+            ctx.restore();
+          }
+
+          // 4) Stylized Non-Gory Ruby-Crimson Bleed Droplets + Wind Glint Streaks along Cut Vectors
+          for (let s = 0; s < 7; s++) {
+            const ang = bl.angle * dir + ((s - 3) / 3) * 0.62;
+            const dist = span * (0.34 + (s % 3) * 0.36) * lp * (bl.isFinisher ? 1.2 : 1);
+            const sx = se.x + Math.cos(ang) * dist * dir;
+            const sy = cy + Math.sin(ang) * dist + (s % 2 === 0 ? lp * lp * 14 : 0);
+            ctx.globalAlpha = fade * 0.95;
+            if (s % 2 === 0) {
+              drawBleedDroplet(sx, sy, bl.isFinisher ? 5.2 : 4.2, ang * dir);
+            } else {
+              ctx.strokeStyle = s % 3 === 0 ? '#ffffff' : '#fde047';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(sx + Math.cos(ang) * 16 * dir, sy + Math.sin(ang) * 16);
+              ctx.stroke();
+            }
           }
         }
 
@@ -5787,57 +7479,128 @@ export class ArenaCanvasController {
         break;
       }
       case 'behemoth_rockslide': {
-        // 🪨🌋 พสุธากัมปนาทถล่มโลกันตร์ (เบฮีมอธ): ก้อนหินขนาดใหญ่พร้อมหินกลางและเศษดินเล็กคละปะปน ถล่มลงมาจากเบื้องบน 3 ระลอก
-        const baseY = se.y + span * 0.54;
-        const waves: ReadonlyArray<{ delay: number; ox: number; size: number; rotDir: number }> = [
-          { delay: 0.0, ox: -0.28, size: 25, rotDir: 1 },
-          { delay: 0.24, ox: 0.3, size: 28, rotDir: -1 },
-          { delay: 0.48, ox: 0.0, size: 35, rotDir: 1 }, // ก้อนหินมหึมาปิดฉากตรงกลาง
+        // 🪨🌋 พสุธากัมปนาทถล่มโลกันตร์ (เบฮีมอธ SS Striker Ultimate — 3-Hit AoE Cataclysmic Volcanic Meteoric Boulder Barrage)
+        const baseY = se.y + span * 0.56;
+        const waves: ReadonlyArray<{
+          delay: number;
+          ox: number;
+          startOx: number;
+          size: number;
+          rotDir: number;
+          isClimax: boolean;
+        }> = [
+          { delay: 0.0, ox: -0.36, startOx: -0.95, size: 28, rotDir: 1, isClimax: false },
+          { delay: 0.22, ox: 0.36, startOx: 0.92, size: 32, rotDir: -1, isClimax: false },
+          { delay: 0.44, ox: 0.0, startOx: -0.22, size: 46, rotDir: 1, isClimax: true },
         ];
 
-        const drawJaggedRock = (cx: number, cy: number, r: number, rot: number, tone: 'dark' | 'mid' | 'dirt') => {
+        const drawVolcanicBoulder = (
+          cx: number,
+          cy: number,
+          r: number,
+          rot: number,
+          tone: 'basalt' | 'mid' | 'ochre'
+        ) => {
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(rot);
-          const fillCol = tone === 'dark' ? '#44403c' : tone === 'mid' ? '#78716c' : '#a16207';
-          const lightCol = tone === 'dark' ? '#78716c' : tone === 'mid' ? '#a8a29e' : '#ca8a04';
-          ctx.fillStyle = fillCol;
-          ctx.strokeStyle = tone === 'dirt' ? '#713f12' : '#1c1917';
-          ctx.lineWidth = r > 18 ? 2.6 : 1.5;
 
-          const sides = r > 18 ? 7 : 6;
-          ctx.beginPath();
+          const fillCol = tone === 'basalt' ? '#292524' : tone === 'mid' ? '#57534e' : '#a16207';
+          const bevelCol = tone === 'basalt' ? '#57534e' : tone === 'mid' ? '#a8a29e' : '#d97706';
+          const shadowCol = tone === 'basalt' ? '#1c1917' : '#292524';
+          const sides = r > 22 ? 8 : 6;
+          const pts: Array<{ x: number; y: number }> = [];
           for (let i = 0; i < sides; i++) {
             const ang = (Math.PI * 2 * i) / sides;
-            const jag = 0.78 + ((i * 37 + Math.round(r)) % 5) * 0.08;
-            const px = Math.cos(ang) * r * jag;
-            const py = Math.sin(ang) * r * jag * 0.9;
+            const jag = 0.76 + ((i * 41 + Math.round(r * 3)) % 5) * 0.085;
+            pts.push({ x: Math.cos(ang) * r * jag, y: Math.sin(ang) * r * jag * 0.88 });
+          }
+
+          ctx.beginPath();
+          pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          ctx.closePath();
+          ctx.fillStyle = fillCol;
+          ctx.fill();
+
+          // Lower shadow cel-plane
+          ctx.fillStyle = shadowCol;
+          ctx.beginPath();
+          ctx.moveTo(pts[Math.floor(sides * 0.35)].x, pts[Math.floor(sides * 0.35)].y);
+          for (let i = Math.floor(sides * 0.35) + 1; i < sides; i++) {
+            ctx.lineTo(pts[i].x, pts[i].y);
+          }
+          ctx.lineTo(0, r * 0.1);
+          ctx.closePath();
+          ctx.fill();
+
+          // Upper lit cel-bevel plane
+          if (r > 14) {
+            ctx.fillStyle = bevelCol;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.48, -r * 0.48);
+            ctx.lineTo(r * 0.22, -r * 0.64);
+            ctx.lineTo(r * 0.34, -r * 0.14);
+            ctx.lineTo(-r * 0.28, -r * 0.04);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Thick dynamic ink outline
+          ctx.beginPath();
+          pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          ctx.closePath();
+          ctx.strokeStyle = '#0c0a09';
+          ctx.lineWidth = r > 22 ? 3.2 : 1.8;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          // Glowing volcanic crimson & molten amber magma fractures on colossal boulders
+          if (r > 20) {
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.42, -r * 0.22);
+            ctx.lineTo(-r * 0.05, r * 0.04);
+            ctx.lineTo(r * 0.38, r * 0.32);
+            ctx.moveTo(-r * 0.05, r * 0.04);
+            ctx.lineTo(r * 0.22, -r * 0.34);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.1;
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.18, -r * 0.06);
+            ctx.lineTo(-r * 0.05, r * 0.04);
+            ctx.lineTo(r * 0.12, -r * 0.16);
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        const drawFourPointStar = (cx: number, cy: number, r: number, fill: string, stroke: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const ang = (Math.PI * i) / 4;
+            const rad = i % 2 === 0 ? r : r * 0.34;
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad;
             if (i === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
+          ctx.fillStyle = fill;
           ctx.fill();
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.4;
           ctx.stroke();
-
-          // สันหินรับแสง + รอยแยกแมกมาอำพันสำหรับก้อนหินใหญ่
-          if (r > 18) {
-            ctx.fillStyle = lightCol;
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.45, -r * 0.5);
-            ctx.lineTo(r * 0.15, -r * 0.62);
-            ctx.lineTo(r * 0.28, -r * 0.12);
-            ctx.lineTo(-r * 0.3, -r * 0.05);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.35, -r * 0.15);
-            ctx.lineTo(0, r * 0.05);
-            ctx.lineTo(r * 0.32, r * 0.34);
-            ctx.stroke();
-          }
           ctx.restore();
         };
 
@@ -5848,83 +7611,244 @@ export class ArenaCanvasController {
           const wv = waves[w];
           if (progress < wv.delay) continue;
           const lp = Math.min(1, (progress - wv.delay) / (1 - wv.delay));
-          const fallT = Math.min(1, lp / 0.34);
-          const easeFall = fallT * fallT; // เร่งความเร็วตามแรงโน้มถ่วงตอนตกลงมา
-          const fade = lp > 0.72 ? Math.max(0, 1 - (lp - 0.72) / 0.28) : 1;
+          const fallT = Math.min(1, lp / 0.32);
+          const easeFall = fallT * fallT * (0.4 + 0.6 * fallT);
+          const fade = lp > 0.74 ? Math.max(0, 1 - (lp - 0.74) / 0.26) : 1;
 
+          const startX = se.x + wv.startOx * span;
           const landX = se.x + wv.ox * span;
-          const startY = -48;
-          const curY = startY + (baseY - wv.size * 0.45 - startY) * easeFall;
+          const startY = -62;
+          const curX = startX + (landX - startX) * easeFall;
+          const curY = startY + (baseY - wv.size * 0.42 - startY) * easeFall;
 
-          // 1) ก้อนหินขนาดใหญ่หลักตกลงมาจากเบื้องบน
-          if (lp < 0.78) {
-            ctx.globalAlpha = fade * 0.98;
-            // เส้นลมแหวกอากาศด้านหลังก้อนหินขณะร่วง
-            if (fallT < 1) {
-              ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
-              ctx.lineWidth = 3;
+          // 1) Sweeping downward-angled volcanic motion-smear trail + colossal jagged basalt boulder
+          if (lp < 0.72) {
+            const dx = landX - startX;
+            const dy = baseY - startY;
+            const len = Math.max(1, Math.hypot(dx, dy));
+            const ux = dx / len;
+            const uy = dy / len;
+
+            if (fallT < 0.98) {
+              const tailLen = wv.size * (wv.isClimax ? 3.8 : 2.9);
+              const px = -uy;
+              const py = ux;
+
+              // Outer volcanic crimson-amber smear cone
+              ctx.save();
+              ctx.globalAlpha = fade * 0.85;
+              const smearGrad = ctx.createLinearGradient(curX, curY, curX - ux * tailLen, curY - uy * tailLen);
+              smearGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+              smearGrad.addColorStop(0.28, 'rgba(251, 191, 36, 0.85)');
+              smearGrad.addColorStop(0.65, 'rgba(220, 38, 38, 0.62)');
+              smearGrad.addColorStop(1, 'rgba(124, 45, 18, 0)');
+              ctx.fillStyle = smearGrad;
               ctx.beginPath();
-              ctx.moveTo(landX - wv.size * 0.5, curY - wv.size * 1.6);
-              ctx.lineTo(landX - wv.size * 0.5, curY - wv.size * 0.3);
-              ctx.moveTo(landX + wv.size * 0.5, curY - wv.size * 1.4);
-              ctx.lineTo(landX + wv.size * 0.5, curY - wv.size * 0.2);
+              ctx.moveTo(curX + px * wv.size * 0.92, curY + py * wv.size * 0.92);
+              ctx.lineTo(curX - ux * tailLen, curY - uy * tailLen);
+              ctx.lineTo(curX - px * wv.size * 0.92, curY - py * wv.size * 0.92);
+              ctx.closePath();
+              ctx.fill();
+
+              // Crisp cel-shaded air-tear speed streaks flanking meteor
+              ctx.strokeStyle = '#fef3c7';
+              ctx.lineWidth = wv.isClimax ? 2.6 : 1.8;
+              ctx.beginPath();
+              ctx.moveTo(curX + px * wv.size * 0.68, curY + py * wv.size * 0.68);
+              ctx.lineTo(curX + px * wv.size * 0.42 - ux * tailLen * 0.78, curY + py * wv.size * 0.42 - uy * tailLen * 0.78);
+              ctx.moveTo(curX - px * wv.size * 0.68, curY - py * wv.size * 0.68);
+              ctx.lineTo(curX - px * wv.size * 0.42 - ux * tailLen * 0.72, curY - py * wv.size * 0.42 - uy * tailLen * 0.72);
               ctx.stroke();
+              ctx.restore();
             }
-            drawJaggedRock(landX, curY, wv.size, easeFall * 2.4 * wv.rotDir + w, 'dark');
-          }
 
-          // 2) หินขนาดกลาง 2 ก้อน + เศษดินเล็ก 8 ก้อน คละปะปนตกลงมาพร้อมกัน
-          for (let k = 0; k < 10; k++) {
-            const isMed = k < 2;
-            const subDelay = (k % 4) * 0.045;
-            if (lp < subDelay) continue;
-            const subFallT = Math.min(1, (lp - subDelay) / (isMed ? 0.38 : 0.44));
-            const sx = se.x + ((k - 4.5) / 4.5) * span * 1.15 + Math.sin(se.seed * 7 + k * 2.1 + w) * 14;
-            const sy = -28 - (k % 3) * 28 + (baseY + 4 + (k % 3) * 28) * (subFallT * subFallT);
-            const r = isMed ? 11 + (k % 2) * 4 : 3.5 + (k % 4) * 1.4;
-            ctx.globalAlpha = fade * (subFallT >= 1 ? Math.max(0, 1 - (lp - subDelay - 0.38) * 2.2) : 0.92);
+            ctx.globalAlpha = fade * (lp > 0.46 ? Math.max(0, 1 - (lp - 0.46) / 0.26) : 0.98);
             if (ctx.globalAlpha > 0.04) {
-              drawJaggedRock(sx, sy, r, subFallT * 5 * (k % 2 === 0 ? 1 : -1) + k, isMed ? 'mid' : 'dirt');
+              drawVolcanicBoulder(curX, curY, wv.size, easeFall * 2.2 * wv.rotDir + w * 1.1, 'basalt');
             }
           }
 
-          // 3) ฝุ่นดินระเบิดฟุ้ง + คลื่นกระแทกแผ่นดินไหวตอนก้อนหินใหญ่ตกกระแทกพื้น (fallT >= 0.92)
-          if (lp >= 0.32) {
-            const impT = Math.min(1, (lp - 0.32) / 0.68);
-            const impFade = Math.max(0, 1 - impT);
+          // 2) Accompanying cascading basalt & ochre debris chunks
+          for (let k = 0; k < 8; k++) {
+            const isMed = k < 3;
+            const subDelay = (k % 4) * 0.04;
+            if (lp < subDelay) continue;
+            const subFallT = Math.min(1, (lp - subDelay) / (isMed ? 0.36 : 0.42));
+            const subEase = subFallT * subFallT;
+            const sx =
+              startX +
+              (landX - startX) * subEase +
+              ((k - 3.5) / 3.5) * span * 0.95 +
+              Math.sin(se.seed * 7 + k * 2.3 + w) * 12;
+            const sy = -34 - (k % 3) * 26 + (baseY + 4 + (k % 3) * 26) * subEase;
+            const r = isMed ? 11 + (k % 2) * 5 : 4 + (k % 3) * 1.8;
+            ctx.globalAlpha = fade * (subFallT >= 1 ? Math.max(0, 1 - (lp - subDelay - 0.36) * 2.4) : 0.92);
+            if (ctx.globalAlpha > 0.04) {
+              drawVolcanicBoulder(sx, sy, r, subFallT * 5 * (k % 2 === 0 ? 1 : -1) + k, isMed ? 'mid' : 'ochre');
+            }
+          }
 
-            // วงคลื่นกระแทกพื้นสีทองอำพัน
-            ctx.globalAlpha = impFade * 0.9;
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 4 * impFade;
+          // 3) Cataclysmic Ground Impact: Seismic Fissures, Shockwave Rings, Radial Impact-Frame Lines, Dust, Armor-Break Shards & Stun Stars
+          if (lp >= 0.3) {
+            const impT = Math.min(1, (lp - 0.3) / 0.7);
+            const impFade = Math.max(0, 1 - impT);
+            const scaleBoost = wv.isClimax ? 1.38 : 1;
+
+            // Blinding pure-white impact core flash + radial JRPG impact-frame lines at slam climax
+            if (impT < 0.32) {
+              const flashAlpha = Math.max(0, 1 - impT / 0.32);
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = flashAlpha * (wv.isClimax ? 0.96 : 0.75);
+              const flashGrad = ctx.createRadialGradient(landX, baseY - 6, 2, landX, baseY - 6, span * 1.15 * scaleBoost);
+              flashGrad.addColorStop(0, '#ffffff');
+              flashGrad.addColorStop(0.28, '#fef08a');
+              flashGrad.addColorStop(0.58, 'rgba(249, 115, 22, 0.75)');
+              flashGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+              ctx.fillStyle = flashGrad;
+              ctx.beginPath();
+              ctx.arc(landX, baseY - 6, span * 1.15 * scaleBoost, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Sharp radial JRPG impact-frame spikes
+              const rayCount = wv.isClimax ? 14 : 8;
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = wv.isClimax ? 3 : 2;
+              for (let rIdx = 0; rIdx < rayCount; rIdx++) {
+                const ang = -Math.PI * (0.04 + (rIdx / (rayCount - 1)) * 0.92);
+                const rIn = span * 0.22 * scaleBoost;
+                const rOut = span * (0.85 + (rIdx % 3) * 0.28) * scaleBoost * (0.65 + impT * 1.2);
+                ctx.beginPath();
+                ctx.moveTo(landX + Math.cos(ang) * rIn, baseY - 6 + Math.sin(ang) * rIn);
+                ctx.lineTo(landX + Math.cos(ang) * rOut, baseY - 6 + Math.sin(ang) * rOut);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+
+            // Massive jagged seismic magma-crimson ground fissures
+            ctx.save();
+            ctx.globalAlpha = impFade * 0.96;
+            const fisSpan = span * (0.68 + impT * 0.75) * scaleBoost;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0c0a09';
+            ctx.lineWidth = 6.2 * impFade + 1.4;
             ctx.beginPath();
-            ctx.ellipse(landX, baseY, span * (0.4 + impT * 1.25), span * (0.14 + impT * 0.28), 0, 0, Math.PI * 2);
+            ctx.moveTo(landX - fisSpan, baseY + 5);
+            ctx.lineTo(landX - fisSpan * 0.55, baseY - 4);
+            ctx.lineTo(landX - fisSpan * 0.2, baseY + 6);
+            ctx.lineTo(landX, baseY - 2);
+            ctx.lineTo(landX + fisSpan * 0.26, baseY + 7);
+            ctx.lineTo(landX + fisSpan * 0.62, baseY - 3);
+            ctx.lineTo(landX + fisSpan, baseY + 4);
             ctx.stroke();
 
-            // กลุ่มฝุ่นดินหนาทึบพวยพุ่งซ้าย-ขวา
-            ctx.globalAlpha = impFade * 0.65;
-            ctx.fillStyle = '#a8a29e';
-            for (const ox of [-0.75, -0.25, 0.25, 0.75]) {
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 3.6 * impFade + 0.8;
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 1.6 * impFade + 0.4;
+            ctx.stroke();
+            ctx.restore();
+
+            // Double ground-level shockwave rings (outer molten amber-orange + inner blazing white-gold)
+            ctx.save();
+            ctx.globalAlpha = impFade * 0.92;
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = (wv.isClimax ? 5.5 : 4) * impFade + 1;
+            ctx.beginPath();
+            ctx.ellipse(
+              landX,
+              baseY,
+              span * (0.42 + impT * 1.38) * scaleBoost,
+              span * (0.14 + impT * 0.3) * scaleBoost,
+              0,
+              0,
+              Math.PI * 2
+            );
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2.2 * impFade + 0.5;
+            ctx.beginPath();
+            ctx.ellipse(
+              landX,
+              baseY,
+              span * (0.28 + impT * 0.95) * scaleBoost,
+              span * (0.09 + impT * 0.2) * scaleBoost,
+              0,
+              0,
+              Math.PI * 2
+            );
+            ctx.stroke();
+            ctx.restore();
+
+            // Billowing cel-shaded ochre-brown & charcoal dust clouds with dark ink outlines
+            ctx.save();
+            for (let cIdx = 0; cIdx < 6; cIdx++) {
+              const dir = cIdx < 3 ? -1 : 1;
+              const tier = cIdx % 3;
+              const cx = landX + dir * span * (0.3 + tier * 0.34 + impT * 0.65) * scaleBoost;
+              const cy = baseY - 4 - tier * 7 - impT * (20 + tier * 10);
+              const cr = span * (0.16 + (2 - tier) * 0.05 + impT * 0.16) * (wv.isClimax ? 1.15 : 0.92);
+              ctx.globalAlpha = impFade * 0.72;
+              ctx.fillStyle = tier === 0 ? '#57534e' : tier === 1 ? '#a16207' : '#d6b37c';
+              ctx.strokeStyle = '#1c1917';
+              ctx.lineWidth = 2;
               ctx.beginPath();
-              ctx.arc(
-                landX + ox * span * (0.65 + impT * 0.75),
-                baseY - 4 - impT * 24,
-                span * (0.2 + impT * 0.22),
-                0,
-                Math.PI * 2
-              );
+              ctx.arc(cx, cy, cr, 0, Math.PI * 2);
               ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Flying basalt & glowing armor-break crimson-amber shards arcing outward
+            for (let d = 0; d < 8; d++) {
+              const ang = -Math.PI * (0.08 + (d / 7) * 0.84);
+              const dist = span * (0.38 + (d % 3) * 0.34) * impT * scaleBoost;
+              const dx = landX + Math.cos(ang) * dist * 1.25;
+              const dy = baseY + Math.sin(ang) * dist * 1.08 + impT * impT * 36;
+              ctx.globalAlpha = impFade * 0.96;
+              if (d % 3 === 0) {
+                // Glowing amber-crimson armor-break diamond shard
+                ctx.save();
+                ctx.translate(dx, dy);
+                ctx.rotate(impT * 5 + d);
+                ctx.fillStyle = d % 2 === 0 ? '#f97316' : '#ef4444';
+                ctx.strokeStyle = '#450a0a';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(0, -6);
+                ctx.lineTo(4.5, 0);
+                ctx.lineTo(0, 6);
+                ctx.lineTo(-4.5, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+              } else {
+                drawVolcanicBoulder(dx, dy, 4.2 + (d % 3) * 1.6, impT * 6 + d, d % 2 === 0 ? 'basalt' : 'ochre');
+              }
             }
 
-            // เศษหินกระเด็นแตกออกจากจุดตกกระแทก 6 ชิ้น
-            for (let d = 0; d < 6; d++) {
-              const ang = -Math.PI * (0.1 + (d / 5) * 0.8);
-              const dist = span * (0.35 + (d % 3) * 0.32) * impT;
-              const dx = landX + Math.cos(ang) * dist * 1.3;
-              const dy = baseY + Math.sin(ang) * dist * 1.1 + impT * impT * 30;
-              ctx.globalAlpha = impFade * 0.95;
-              ctx.fillStyle = d % 2 === 0 ? '#57534e' : '#b45309';
-              ctx.fillRect(dx - 3, dy - 3, 6, 5);
+            // Dizzying golden star-burst glints lingering near impact zone (signifying Stun!)
+            if (wv.isClimax || w === 1) {
+              const starCount = wv.isClimax ? 5 : 3;
+              for (let s = 0; s < starCount; s++) {
+                const sAng = (Math.PI * 2 * s) / starCount + impT * 2.2;
+                const sx = landX + Math.cos(sAng) * span * (0.34 + impT * 0.38);
+                const sy = baseY - span * 0.38 + Math.sin(sAng) * 14 - impT * 12;
+                ctx.globalAlpha = impFade * 0.98;
+                drawFourPointStar(
+                  sx,
+                  sy,
+                  (s % 2 === 0 ? 7.5 : 5.5) * (0.75 + impFade * 0.35),
+                  s % 2 === 0 ? '#fde047' : '#ffffff',
+                  '#78350f'
+                );
+              }
             }
           }
         }
@@ -5933,169 +7857,300 @@ export class ArenaCanvasController {
         break;
       }
       case 'fenrir_glacial_jaws': {
-        // ❄️🐺 เขี้ยวรัตติกาลกลืนเหมันต์ (เฟนริร์): ไอหมอกเหมันต์ล่องลอยทั่วฉาก -> เขี้ยวหมาป่าน้ำแข็งสีน้ำเงินขนาดมหึมากัดขย้ำเป้าหมาย
+        // ❄️🐺 เขี้ยวรัตติกาลกลืนเหมันต์ (เฟนริร์ SS Striker Single-Target Ultimate — Abyssal Glacial Jaws + Piercing Blizzard Beam + Freeze Rune Cage)
         const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
         const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
-        const mistFadeIn = Math.min(1, progress / 0.22);
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseY = se.y + span * 0.54;
+        const mistFadeIn = Math.min(1, progress / 0.2);
         const mistFadeOut = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
         const mistAlpha = mistFadeIn * mistFadeOut;
 
-        // 1) ไอหมอกน้ำแข็งล่องลอยทั่วฉาก (0.00 -> 1.00 หนาสุดช่วง 0.00 -> 0.45)
+        // 1) Abyssal Midnight-Blue Tide Darkness + Swirling Frosty Mist
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         if (mistAlpha > 0.01) {
-          // ม่านไอเย็นสีฟ้าหมอกจางๆ ทั่วสนาม
-          const veilGrad = ctx.createRadialGradient(se.x, se.y, span * 0.4, cw * 0.5, ch * 0.5, Math.max(cw, ch) * 0.75);
-          veilGrad.addColorStop(0, `rgba(186, 230, 253, ${(mistAlpha * 0.14).toFixed(3)})`);
-          veilGrad.addColorStop(0.55, `rgba(14, 116, 144, ${(mistAlpha * 0.26).toFixed(3)})`);
-          veilGrad.addColorStop(1, `rgba(8, 47, 73, ${(mistAlpha * 0.42).toFixed(3)})`);
+          const veilGrad = ctx.createRadialGradient(se.x, se.y, span * 0.35, cw * 0.5, ch * 0.5, Math.max(cw, ch) * 0.76);
+          veilGrad.addColorStop(0, `rgba(103, 232, 249, ${(mistAlpha * 0.14).toFixed(3)})`);
+          veilGrad.addColorStop(0.5, `rgba(12, 74, 110, ${(mistAlpha * 0.34).toFixed(3)})`);
+          veilGrad.addColorStop(1, `rgba(4, 18, 42, ${(mistAlpha * 0.56).toFixed(3)})`);
           ctx.fillStyle = veilGrad;
           ctx.fillRect(0, 0, cw, ch);
 
-          // กลุ่มไอหมอกล่องลอย 12 ก้อนเคลื่อนที่ช้าๆ ผ่านสนามรบ
-          for (let m = 0; m < 12; m++) {
-            const driftX = ((m / 11) * cw + progress * (m % 2 === 0 ? 75 : -60) + cw) % (cw + 120) - 60;
-            const driftY = ch * (0.16 + ((m * 37) % 72) / 100) + Math.sin(progress * 5 + m) * 14;
-            const mr = 52 + (m % 4) * 26;
+          for (let m = 0; m < 10; m++) {
+            const driftX = ((m / 9) * cw + progress * (m % 2 === 0 ? 84 : -68) + cw) % (cw + 120) - 60;
+            const driftY = ch * (0.14 + ((m * 37) % 72) / 100) + Math.sin(progress * 5 + m) * 14;
+            const mr = 48 + (m % 4) * 24;
             const fogGrad = ctx.createRadialGradient(driftX, driftY, 6, driftX, driftY, mr);
-            fogGrad.addColorStop(0, `rgba(224, 242, 254, ${(mistAlpha * 0.34).toFixed(3)})`);
-            fogGrad.addColorStop(0.6, `rgba(125, 211, 252, ${(mistAlpha * 0.16).toFixed(3)})`);
+            fogGrad.addColorStop(0, `rgba(224, 242, 254, ${(mistAlpha * 0.36).toFixed(3)})`);
+            fogGrad.addColorStop(0.58, `rgba(56, 189, 248, ${(mistAlpha * 0.16).toFixed(3)})`);
             fogGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
             ctx.fillStyle = fogGrad;
             ctx.beginPath();
-            ctx.ellipse(driftX, driftY, mr * 1.45, mr * 0.72, 0, 0, Math.PI * 2);
+            ctx.ellipse(driftX, driftY, mr * 1.48, mr * 0.68, 0, 0, Math.PI * 2);
             ctx.fill();
           }
         }
         ctx.restore();
 
-        // ดวงตาหมาป่าสีฟ้าน้ำแข็งวาวขึ้นในหมอกก่อนเขี้ยวจะงับ (0.16 -> 0.46)
-        if (progress >= 0.14 && progress < 0.48) {
-          const eyeT = Math.sin(((progress - 0.14) / 0.34) * Math.PI);
+        // Intricate Frozen Rune Circle flat beneath victim's feet
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        const runeAlpha = Math.min(1, progress / 0.22) * mistFadeOut;
+        ctx.globalAlpha = runeAlpha * 0.92;
+        const rRx = span * 1.05;
+        const rRy = span * 0.26;
+        ctx.strokeStyle = '#061a30';
+        ctx.lineWidth = 4.6;
+        ctx.beginPath();
+        ctx.ellipse(se.x, baseY, rRx, rRy, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([14, 6]);
+        ctx.lineDashOffset = -progress * 70;
+        ctx.beginPath();
+        ctx.ellipse(se.x, baseY, rRx, rRy, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 6-point snowflake rune inside ground circle
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 1.5;
+        for (let k = 0; k < 3; k++) {
+          const a = (Math.PI * k) / 3 + progress * 0.8;
+          ctx.beginPath();
+          ctx.moveTo(se.x - Math.cos(a) * rRx * 0.78, baseY - Math.sin(a) * rRy * 0.78);
+          ctx.lineTo(se.x + Math.cos(a) * rRx * 0.78, baseY + Math.sin(a) * rRy * 0.78);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Piercing Arctic-Cyan Wolf Eyes flaring in the abyssal fog before the jaws clamp (0.12 -> 0.44)
+        if (progress >= 0.12 && progress < 0.46) {
+          const eyeT = Math.sin(((progress - 0.12) / 0.34) * Math.PI);
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = eyeT * 0.92;
+          ctx.globalAlpha = eyeT * 0.96;
           for (const side of [-1, 1]) {
-            const ex = se.x + side * span * 0.44;
-            const ey = se.y - span * 0.68;
+            const ex = se.x + side * span * 0.46;
+            const ey = se.y - span * 0.72;
             ctx.fillStyle = '#38bdf8';
             ctx.beginPath();
-            ctx.ellipse(ex, ey, 11, 4.5, side * -0.22, 0, Math.PI * 2);
+            ctx.ellipse(ex, ey, 13, 5, side * -0.24, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.ellipse(ex, ey, 5, 2.2, side * -0.22, 0, Math.PI * 2);
+            ctx.ellipse(ex, ey, 6, 2.4, side * -0.24, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
         }
 
-        // 2) รูปเขี้ยวขนาดใหญ่สีน้ำเงินน้ำแข็งกัดขย้ำเป้าหมาย (0.36 -> 1.00)
-        if (progress >= 0.36) {
-          const jawP = (progress - 0.36) / 0.64;
-          const snapT = Math.min(1, jawP / 0.28);
-          const easeSnap = snapT * snapT * snapT; // งับลงมาอย่างรุนแรงฉับพลัน
-          const jawFade = jawP > 0.65 ? Math.max(0, 1 - (jawP - 0.65) / 0.35) : 1;
-          const jawScale = Math.max(1.18, se.width / 80);
-          const jawSpan = span * 1.15 * jawScale;
-          const openGap = jawSpan * 0.96 * (1 - easeSnap) + 2;
+        // 2) Colossal Cel-Shaded Glacial Wolf Fangs Clamping Shut with Thick Ink Outlines & Motion Smears (0.32 -> 1.00)
+        if (progress >= 0.32) {
+          const jawP = (progress - 0.32) / 0.68;
+          const snapT = Math.min(1, jawP / 0.26);
+          const easeSnap = snapT * snapT * snapT;
+          const jawFade = jawP > 0.66 ? Math.max(0, 1 - (jawP - 0.66) / 0.34) : 1;
+          const jawScale = Math.max(1.24, se.width / 76);
+          const jawSpan = span * 1.2 * jawScale;
+          const openGap = jawSpan * 1.02 * (1 - easeSnap) + 2;
 
           ctx.save();
           ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = jawFade * 0.97;
+          ctx.globalAlpha = jawFade * 0.98;
 
-          // วาดกรามบน (-1) และกรามล่าง (+1) พร้อมเขี้ยวยักษ์ 5 ซี่ต่อกราม
           const fangLayout: ReadonlyArray<{ fx: number; len: number; halfW: number }> = [
-            { fx: -0.78, len: 0.72, halfW: 0.16 },
-            { fx: -0.44, len: 1.04, halfW: 0.22 }, // เขี้ยวหลักซ้ายขนาดมหึมา
-            { fx: 0.0, len: 0.64, halfW: 0.15 },
-            { fx: 0.44, len: 1.04, halfW: 0.22 }, // เขี้ยวหลักขวาขนาดมหึมา
-            { fx: 0.78, len: 0.72, halfW: 0.16 },
+            { fx: -0.82, len: 0.76, halfW: 0.16 },
+            { fx: -0.46, len: 1.12, halfW: 0.24 },
+            { fx: 0.0, len: 0.68, halfW: 0.16 },
+            { fx: 0.46, len: 1.12, halfW: 0.24 },
+            { fx: 0.82, len: 0.76, halfW: 0.16 },
           ];
 
           for (const sign of [-1, 1]) {
-            // แนวสันกรามน้ำแข็งโค้งเชื่อมต่อเขี้ยวทุกซี่
-            const gumY = se.y + sign * (openGap + jawSpan * 0.24);
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 7 * jawFade;
+            const gumY = se.y + sign * (openGap + jawSpan * 0.26);
+
+            // Dynamic vertical clamp motion-smear streaks while fangs slam shut
+            if (snapT < 0.95) {
+              ctx.save();
+              ctx.globalAlpha = jawFade * (1 - snapT * 0.5) * 0.65;
+              ctx.strokeStyle = '#67e8f9';
+              ctx.lineWidth = 3;
+              for (const ox of [-0.62, -0.22, 0.22, 0.62]) {
+                ctx.beginPath();
+                ctx.moveTo(se.x + ox * jawSpan, gumY + sign * 42);
+                ctx.lineTo(se.x + ox * jawSpan, gumY);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+
+            // Cel-shaded icy jaw ridge with thick dark ink outline
+            ctx.strokeStyle = '#061a30';
+            ctx.lineWidth = 10 * jawFade;
+            ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(se.x - jawSpan * 0.96, gumY + sign * 10);
-            ctx.quadraticCurveTo(se.x, gumY - sign * 14, se.x + jawSpan * 0.96, gumY + sign * 10);
+            ctx.moveTo(se.x - jawSpan * 1.02, gumY + sign * 12);
+            ctx.quadraticCurveTo(se.x, gumY - sign * 16, se.x + jawSpan * 1.02, gumY + sign * 12);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 5.4 * jawFade;
             ctx.stroke();
 
             for (const f of fangLayout) {
               const bx = se.x + f.fx * jawSpan;
-              const by = se.y + sign * (openGap + jawSpan * 0.16);
-              const tipY = by - sign * (f.len * jawSpan * 0.72);
-              const hw = f.halfW * jawSpan * 0.56;
+              const by = se.y + sign * (openGap + jawSpan * 0.18);
+              const tipY = by - sign * (f.len * jawSpan * 0.76);
+              const hw = f.halfW * jawSpan * 0.58;
 
               const fangGrad = ctx.createLinearGradient(bx, by, bx, tipY);
-              fangGrad.addColorStop(0, '#0c4a6e');
-              fangGrad.addColorStop(0.35, '#0284c7');
-              fangGrad.addColorStop(0.75, '#38bdf8');
-              fangGrad.addColorStop(1, '#f0f9ff');
+              fangGrad.addColorStop(0, '#082f49');
+              fangGrad.addColorStop(0.32, '#0284c7');
+              fangGrad.addColorStop(0.7, '#22d3ee');
+              fangGrad.addColorStop(1, '#ffffff');
               ctx.fillStyle = fangGrad;
-              ctx.strokeStyle = '#e0f2fe';
-              ctx.lineWidth = 2.4;
+              ctx.strokeStyle = '#061a30';
+              ctx.lineWidth = 2.8;
+              ctx.lineJoin = 'round';
 
               ctx.beginPath();
               ctx.moveTo(bx - hw, by);
-              ctx.quadraticCurveTo(bx - hw * 0.35, (by + tipY) * 0.5, bx, tipY);
-              ctx.quadraticCurveTo(bx + hw * 0.35, (by + tipY) * 0.5, bx + hw, by);
+              ctx.quadraticCurveTo(bx - hw * 0.34, (by + tipY) * 0.5, bx, tipY);
+              ctx.quadraticCurveTo(bx + hw * 0.34, (by + tipY) * 0.5, bx + hw, by);
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
 
-              // สันผลึกสะท้อนแสงกลางเขี้ยว
-              ctx.fillStyle = 'rgba(240, 249, 255, 0.5)';
+              // Crisp faceted white crystal highlight plane on left half of each fang
+              ctx.fillStyle = 'rgba(248, 250, 252, 0.62)';
               ctx.beginPath();
-              ctx.moveTo(bx - hw * 0.45, by);
+              ctx.moveTo(bx - hw * 0.52, by - sign * 2);
               ctx.lineTo(bx, tipY);
-              ctx.lineTo(bx, by);
+              ctx.lineTo(bx, by - sign * 2);
               ctx.closePath();
               ctx.fill();
             }
           }
           ctx.restore();
 
-          // 3) แรงระเบิดเกล็ดน้ำแข็งและวงคลื่นเยือกแข็งตอนเขี้ยวงับประสานกัน (jawP >= 0.26)
-          if (jawP >= 0.25) {
-            const impT = Math.min(1, (jawP - 0.25) / 0.75);
+          // 3) Climax: Piercing Cyan-White Blizzard Beam + Glacial Explosion + Radial Impact-Frame Lines + Rising Ice-Cage Spires
+          if (jawP >= 0.24) {
+            const impT = Math.min(1, (jawP - 0.24) / 0.76);
             const impFade = Math.max(0, 1 - impT);
+
+            // Piercing horizontal cyan-white blizzard execution beam bursting through the bite point
+            if (impT < 0.65) {
+              const beamFade = Math.max(0, 1 - impT / 0.65);
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = beamFade * 0.95;
+              const bLen = span * (2.4 + impT * 1.4);
+              const bH = span * (0.34 * beamFade + 0.08);
+              const bGrad = ctx.createLinearGradient(se.x - dir * bLen * 0.5, se.y, se.x + dir * bLen * 0.7, se.y);
+              bGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+              bGrad.addColorStop(0.32, '#22d3ee');
+              bGrad.addColorStop(0.55, '#ffffff');
+              bGrad.addColorStop(1, 'rgba(103, 232, 249, 0)');
+              ctx.fillStyle = bGrad;
+              ctx.beginPath();
+              ctx.ellipse(se.x + dir * span * 0.15, se.y, bLen * 0.6, bH, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+
+            // Blinding pure-white bite flash + 14 radial JRPG impact-frame lines
+            if (impT < 0.36) {
+              const rayA = Math.max(0, 1 - impT / 0.36);
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = rayA * 0.96;
+              const biteFlash = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (1.1 + impT * 0.65));
+              biteFlash.addColorStop(0, '#ffffff');
+              biteFlash.addColorStop(0.32, '#67e8f9');
+              biteFlash.addColorStop(0.68, 'rgba(2, 132, 199, 0.55)');
+              biteFlash.addColorStop(1, 'rgba(8, 47, 73, 0)');
+              ctx.fillStyle = biteFlash;
+              ctx.beginPath();
+              ctx.arc(se.x, se.y, span * (1.1 + impT * 0.65), 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.6;
+              for (let r = 0; r < 14; r++) {
+                const ang = (Math.PI * 2 * r) / 14 + 0.12;
+                const rIn = span * 0.24;
+                const rOut = span * (1.05 + (r % 3) * 0.34) * (0.7 + impT * 1.15);
+                ctx.beginPath();
+                ctx.moveTo(se.x + Math.cos(ang) * rIn, se.y + Math.sin(ang) * rIn);
+                ctx.lineTo(se.x + Math.cos(ang) * rOut, se.y + Math.sin(ang) * rOut);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+
+            // Double radial frost shockwave rings
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
-
-            // วงคลื่นเยือกแข็งแตกกระจาย
-            ctx.globalAlpha = impFade * 0.96;
-            ctx.strokeStyle = '#7dd3fc';
-            ctx.lineWidth = 4.5 * impFade;
+            ctx.globalAlpha = impFade * 0.95;
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 4.6 * impFade + 0.6;
             ctx.beginPath();
-            ctx.arc(se.x, se.y, span * (0.45 + impT * 1.25), 0, Math.PI * 2);
+            ctx.arc(se.x, se.y, span * (0.42 + impT * 1.38), 0, Math.PI * 2);
             ctx.stroke();
 
-            // แสงแฟลชสีฟ้าน้ำแข็งตรงจุดเขี้ยวกัด
-            const biteFlash = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.85 + impT * 0.55));
-            biteFlash.addColorStop(0, '#ffffff');
-            biteFlash.addColorStop(0.35, '#7dd3fc');
-            biteFlash.addColorStop(0.72, 'rgba(2, 132, 199, 0.55)');
-            biteFlash.addColorStop(1, 'rgba(2, 132, 199, 0)');
-            ctx.fillStyle = biteFlash;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2 * impFade + 0.4;
             ctx.beginPath();
-            ctx.arc(se.x, se.y, span * (0.85 + impT * 0.55), 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(se.x, se.y, span * (0.26 + impT * 0.96), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
 
-            // เกล็ดคริสตัลน้ำแข็ง 14 ชิ้นแตกกระจายรอบทิศ
+            // Rising jagged ice-cage freeze crystal spires encasing victim at ground level (85% Freeze Telegraph!)
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            const cageGrow = Math.min(1, impT / 0.28);
+            ctx.globalAlpha = impFade * 0.94;
+            for (const cIdx of [-2, -1, 1, 2]) {
+              const cx = se.x + cIdx * span * 0.32;
+              const h = span * (Math.abs(cIdx) === 1 ? 0.78 : 0.56) * cageGrow;
+              const w = span * 0.14;
+              ctx.fillStyle = Math.abs(cIdx) === 1 ? 'rgba(103, 232, 249, 0.82)' : 'rgba(56, 189, 248, 0.78)';
+              ctx.strokeStyle = '#061a30';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(cx - w, baseY + 4);
+              ctx.lineTo(cx + cIdx * 4, baseY - h);
+              ctx.lineTo(cx + w, baseY + 4);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(cx - w * 0.4, baseY);
+              ctx.lineTo(cx + cIdx * 3, baseY - h * 0.86);
+              ctx.stroke();
+            }
+
+            // Shattered prismatic crystal shards flying outward with crisp dark outlines
             for (let s = 0; s < 14; s++) {
               const ang = (Math.PI * 2 * s) / 14 + se.seed;
-              const dist = span * (0.38 + (s % 3) * 0.34) * impT;
-              const sx = se.x + Math.cos(ang) * dist * 1.25;
+              const dist = span * (0.4 + (s % 3) * 0.36) * impT;
+              const sx = se.x + Math.cos(ang) * dist * 1.28;
               const sy = se.y + Math.sin(ang) * dist * 1.15;
-              const sz = (5 + (s % 3) * 2.4) * impFade;
-              ctx.globalAlpha = impFade * 0.95;
-              ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#38bdf8';
+              const sz = (5.5 + (s % 3) * 2.5) * (0.45 + impFade * 0.55);
+              ctx.globalAlpha = impFade * 0.96;
               ctx.save();
               ctx.translate(sx, sy);
-              ctx.rotate(ang + impT * 3);
+              ctx.rotate(ang + impT * 3.4);
+              ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#67e8f9' : '#38bdf8';
+              ctx.strokeStyle = '#061a30';
+              ctx.lineWidth = 1.4;
               ctx.beginPath();
               ctx.moveTo(0, -sz);
               ctx.lineTo(sz * 0.5, 0);
@@ -6103,6 +8158,7 @@ export class ArenaCanvasController {
               ctx.lineTo(-sz * 0.5, 0);
               ctx.closePath();
               ctx.fill();
+              ctx.stroke();
               ctx.restore();
             }
             ctx.restore();
@@ -6111,52 +8167,72 @@ export class ArenaCanvasController {
         break;
       }
       case 'tsuchigumo_stone_web_fangs': {
-        // 🕷️🪨 ค่ายกลใยศิลาเขี้ยวอสูรสูบธรณี (ซึจิกุโมะ):
-        // Act 1 (0.00-0.45): กางค่ายกลใยแมงมุมศิลา 8 แฉก + ผลึกศิลาตรึงร่าง
-        // Act 2 (0.34-0.78): เขี้ยวแมงมุมอสูรยักษ์คู่งับขย้ำ + ระเบิดหินเจาะเกราะ
-        // Act 3 (0.56-1.00): พลังธรณีสีทอง-มรกตไหลสูบย้อนกลับสู่ซึจิกุโมะ
+        // 🕷️🪨 ค่ายกลใยศิลาเขี้ยวอสูรสูบธรณี (V2 Cel-Shaded — ซึจิกุโมะ):
+        // Act 1 (0.00-0.44): กางค่ายกลใยศิลาขอบหมึกหนา 8 แฉก + หมุดศิลาตรึงร่าง (Root 2 เทิร์น)
+        // Act 2 (0.30-0.84): เส้นสเมียร์งับ + เขี้ยวอสูรศิลาคู่ยักษ์มีรอยแยกแมกมาอำพันงับขย้ำ ×4.3 + Impact-Frame 14 แฉก & เศษเกราะแตกแดง-อำพัน (-30% DEF)
+        // Act 3 (0.48-1.00): สายใยสูบธรณีสีมรกต-ทองอำพันโค้งกลับหาซึจิกุโมะพร้อมลูกแก้วดูดเลือด (Lifesteal 20%)
+        const dir = se.dirX >= 0 ? 1 : -1;
         const webScale = Math.max(1.12, se.width / 82);
-        const webR = span * 1.18 * webScale;
-        const webDeploy = Math.min(1, progress / 0.24);
-        const webFade = progress > 0.76 ? Math.max(0, 1 - (progress - 0.76) / 0.24) : 1;
+        const webR = span * 1.2 * webScale;
+        const baseY = se.y + span * 0.44;
+        const webDeploy = Math.min(1, progress / 0.22);
+        const webFade = progress > 0.78 ? Math.max(0, 1 - (progress - 0.78) / 0.22) : 1;
 
-        // 1) ค่ายกลใยศิลา 8 แฉก + หินผาตรึงจุดตัด
+        const earthInk = '#1c1917';
+        const graniteSlate = '#57534e';
+        const lightGranite = '#a8a29e';
+        const moltenAmber = '#f59e0b';
+        const brightAmber = '#fde68a';
+        const armorCrimson = '#e11d48';
+        const deepEmerald = '#065f46';
+        const siphonEmerald = '#10b981';
+        const brightMint = '#6ee7b7';
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // 1) ค่ายกลใยศิลา 8 แฉก Cel-Shaded + หมุดศิลาตรึงจุดตัด (2-Turn Root)
         if (webFade > 0.01) {
           ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = webFade * 0.94;
+          ctx.globalAlpha = webFade * 0.96;
 
-          // ออร่าพื้นดินแตกร้าวสีน้ำตาลหิน-อำพันใต้ค่ายกล
-          const groundGrad = ctx.createRadialGradient(se.x, se.y, 6, se.x, se.y, webR * webDeploy * 1.08);
-          groundGrad.addColorStop(0, 'rgba(41, 37, 36, 0.72)');
-          groundGrad.addColorStop(0.55, 'rgba(180, 83, 9, 0.34)');
-          groundGrad.addColorStop(1, 'rgba(180, 83, 9, 0)');
+          // ม่านพื้นดินแตกร้าวสีน้ำตาลหิน-อำพันใต้ค่ายกล
+          const groundGrad = ctx.createRadialGradient(se.x, se.y, 6, se.x, se.y, webR * webDeploy * 1.15);
+          groundGrad.addColorStop(0, 'rgba(28, 25, 23, 0.74)');
+          groundGrad.addColorStop(0.55, 'rgba(180, 83, 9, 0.36)');
+          groundGrad.addColorStop(1, 'rgba(28, 25, 23, 0)');
           ctx.fillStyle = groundGrad;
           ctx.beginPath();
-          ctx.ellipse(se.x, se.y + span * 0.12, webR * webDeploy * 1.12, webR * webDeploy * 0.88, 0, 0, Math.PI * 2);
+          ctx.ellipse(se.x, se.y + span * 0.12, webR * webDeploy * 1.15, webR * webDeploy * 0.9, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // ซี่ใยศิลา 8 แฉก (8 Radial Spokes)
+          // ซี่ใยศิลา 8 แฉกขอบหมึกหนา (8 Radial Petrified Stone Cords)
           const spokes = 8;
-          ctx.strokeStyle = '#fde68a';
-          ctx.lineWidth = 2.4;
           for (let i = 0; i < spokes; i++) {
             const ang = (Math.PI * 2 * i) / spokes + Math.PI / 8;
             const ex = se.x + Math.cos(ang) * webR * webDeploy;
             const ey = se.y + Math.sin(ang) * webR * 0.86 * webDeploy;
+
+            ctx.strokeStyle = earthInk;
+            ctx.lineWidth = 6.2;
             ctx.beginPath();
             ctx.moveTo(se.x, se.y);
             ctx.lineTo(ex, ey);
             ctx.stroke();
+
+            ctx.strokeStyle = i % 2 === 0 ? lightGranite : brightAmber;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
           }
 
-          // วงใยซ้อน 3 ชั้น (Concentric Stone-Silk Rings)
+          // วงใยศิลาซ้อน 3 ชั้นขอบหมึกหนา
           const ringFracs = [0.34, 0.64, 0.94];
           for (let rIdx = 0; rIdx < ringFracs.length; rIdx++) {
             const rFrac = ringFracs[rIdx] * webDeploy;
             if (rFrac <= 0.05) continue;
-            ctx.strokeStyle = rIdx === 2 ? '#f59e0b' : '#fef3c7';
-            ctx.lineWidth = rIdx === 2 ? 3.0 : 1.9;
+
             ctx.beginPath();
             for (let i = 0; i <= spokes; i++) {
               const ang = (Math.PI * 2 * (i % spokes)) / spokes + Math.PI / 8;
@@ -6166,165 +8242,295 @@ export class ArenaCanvasController {
               else ctx.lineTo(rx, ry);
             }
             ctx.closePath();
+
+            ctx.strokeStyle = earthInk;
+            ctx.lineWidth = rIdx === 2 ? 6.8 : 4.6;
+            ctx.stroke();
+
+            ctx.strokeStyle = rIdx === 2 ? moltenAmber : brightAmber;
+            ctx.lineWidth = rIdx === 2 ? 3.2 : 2.0;
             ctx.stroke();
           }
 
-          // แท่งศิลา-อำพันตรึงขอบค่ายกล 8 จุด (Petrified Stone Nodes)
-          if (progress >= 0.14) {
-            const stoneT = Math.min(1, (progress - 0.14) / 0.16);
+          // แท่งศิลา-อำพันตรึงขอบค่ายกล 8 จุด (Petrified Stone Anchor Spikes)
+          if (progress >= 0.12) {
+            const stoneT = Math.min(1, (progress - 0.12) / 0.15);
             for (let i = 0; i < spokes; i++) {
               const ang = (Math.PI * 2 * i) / spokes + Math.PI / 8;
               const nx = se.x + Math.cos(ang) * webR * 0.94 * webDeploy;
               const ny = se.y + Math.sin(ang) * webR * 0.86 * 0.94 * webDeploy;
-              const sz = 7.5 * stoneT;
-              ctx.fillStyle = i % 2 === 0 ? '#78716c' : '#d97706';
-              ctx.strokeStyle = '#fef3c7';
-              ctx.lineWidth = 1.4;
+              const sz = 9.2 * stoneT;
+              ctx.fillStyle = i % 2 === 0 ? graniteSlate : moltenAmber;
+              ctx.strokeStyle = earthInk;
+              ctx.lineWidth = 2.2;
               ctx.beginPath();
-              ctx.moveTo(nx, ny - sz * 1.35);
+              ctx.moveTo(nx, ny - sz * 1.45);
               ctx.lineTo(nx + sz * 0.85, ny);
               ctx.lineTo(nx, ny + sz * 0.9);
               ctx.lineTo(nx - sz * 0.85, ny);
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
+
+              ctx.fillStyle = brightAmber;
+              ctx.beginPath();
+              ctx.arc(nx, ny - sz * 0.25, sz * 0.22, 0, Math.PI * 2);
+              ctx.fill();
             }
           }
           ctx.restore();
         }
 
-        // 2) เขี้ยวแมงมุมอสูรยักษ์คู่ (Colossal Curved Demon Spider Fangs — 0.34 -> 0.82)
-        if (progress >= 0.34 && progress <= 0.86) {
-          const biteP = (progress - 0.34) / 0.52;
-          const snapT = Math.min(1, biteP / 0.26);
+        // 2) เขี้ยวอสูรศิลาคู่ยักษ์งับขย้ำ ×4.3 + เส้นสเมียร์งับ + Impact-Frame 14 แฉก & เศษเกราะแตก (-30% DEF) (0.30 -> 0.86)
+        if (progress >= 0.3 && progress <= 0.88) {
+          const biteP = (progress - 0.3) / 0.58;
+          const snapT = Math.min(1, biteP / 0.24);
           const easeSnap = snapT * snapT * snapT;
           const fangFade = biteP > 0.62 ? Math.max(0, 1 - (biteP - 0.62) / 0.38) : 1;
-          const fSpan = span * 1.15 * webScale;
-          const openSpread = fSpan * 0.72 * (1 - easeSnap);
+          const fSpan = span * 1.18 * webScale;
+          const openSpread = fSpan * 0.76 * (1 - easeSnap);
 
+          // 2a) เส้นสเมียร์งับขากรรไกร (Fang Motion-Smear Arcs ช่วงงับเข้า)
+          if (biteP < 0.36) {
+            const smFade = 1 - biteP / 0.36;
+            ctx.save();
+            ctx.globalAlpha = smFade * 0.92;
+            for (const side of [-1, 1]) {
+              ctx.strokeStyle = earthInk;
+              ctx.lineWidth = 10.5;
+              ctx.beginPath();
+              ctx.arc(se.x, se.y, fSpan * 0.72, side < 0 ? Math.PI * 0.72 : -Math.PI * 0.28, side < 0 ? Math.PI * 1.28 : Math.PI * 0.28);
+              ctx.stroke();
+
+              ctx.strokeStyle = moltenAmber;
+              ctx.lineWidth = 5.5;
+              ctx.stroke();
+
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.0;
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // 2b) เขี้ยวแมงมุมอสูรศิลาคู่บน-ล่าง Cel-Shaded พร้อมรอยแยกแมกมาอำพัน
           ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
           ctx.globalAlpha = fangFade * 0.98;
-
-          // เขี้ยวแมงมุมโค้งเข้าหากันซ้าย-ขวา (Upper Curved Chelicerae Fangs) + เขี้ยวล่างรองรับ
           for (const side of [-1, 1]) {
-            const baseX = se.x + side * (fSpan * 0.52 + openSpread * 0.55);
-            const baseY = se.y - fSpan * 0.62 - openSpread * 0.28;
-            const tipX = se.x + side * (8 + openSpread * 0.35);
-            const tipY = se.y + fSpan * 0.26 - openSpread * 0.12;
-            const ctrlOutX = se.x + side * (fSpan * 0.82 + openSpread * 0.35);
+            const baseX = se.x + side * (fSpan * 0.54 + openSpread * 0.55);
+            const baseY = se.y - fSpan * 0.64 - openSpread * 0.28;
+            const tipX = se.x + side * (6 + openSpread * 0.34);
+            const tipY = se.y + fSpan * 0.28 - openSpread * 0.12;
+            const ctrlOutX = se.x + side * (fSpan * 0.86 + openSpread * 0.35);
             const ctrlOutY = se.y - fSpan * 0.08;
             const ctrlInX = se.x + side * (fSpan * 0.38 + openSpread * 0.35);
             const ctrlInY = se.y - fSpan * 0.16;
 
             const fangGrad = ctx.createLinearGradient(baseX, baseY, tipX, tipY);
             fangGrad.addColorStop(0, '#292524');
-            fangGrad.addColorStop(0.5, '#b45309');
-            fangGrad.addColorStop(0.85, '#f59e0b');
-            fangGrad.addColorStop(1, '#fffbeb');
+            fangGrad.addColorStop(0.45, graniteSlate);
+            fangGrad.addColorStop(0.8, moltenAmber);
+            fangGrad.addColorStop(1, '#ffffff');
 
             ctx.fillStyle = fangGrad;
-            ctx.strokeStyle = '#fef3c7';
-            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = earthInk;
+            ctx.lineWidth = 4.0;
             ctx.beginPath();
-            ctx.moveTo(baseX - side * 14, baseY);
+            ctx.moveTo(baseX - side * 15, baseY);
             ctx.quadraticCurveTo(ctrlOutX, ctrlOutY, tipX, tipY);
-            ctx.quadraticCurveTo(ctrlInX, ctrlInY, baseX + side * 12, baseY + 14);
+            ctx.quadraticCurveTo(ctrlInX, ctrlInY, baseX + side * 13, baseY + 15);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // เขี้ยวคู่ล่างงับสวนขึ้น (Lower Pincer Fangs)
-            const lbX = se.x + side * (fSpan * 0.42 + openSpread * 0.4);
-            const lbY = se.y + fSpan * 0.62 + openSpread * 0.22;
-            const ltX = se.x + side * (12 + openSpread * 0.3);
-            const ltY = se.y - fSpan * 0.06 + openSpread * 0.12;
-            ctx.fillStyle = '#44403c';
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 2;
+            // รอยแยกแมกมาสีส้มอำพัน-ขาวตามแนวเขี้ยวศิลา
+            ctx.strokeStyle = brightAmber;
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.moveTo(lbX - side * 9, lbY);
-            ctx.quadraticCurveTo(se.x + side * fSpan * 0.6, se.y + fSpan * 0.22, ltX, ltY);
-            ctx.quadraticCurveTo(se.x + side * fSpan * 0.28, se.y + fSpan * 0.26, lbX + side * 9, lbY - 8);
+            ctx.moveTo(baseX - side * 2, baseY + 10);
+            ctx.quadraticCurveTo(se.x + side * (fSpan * 0.6 + openSpread * 0.32), se.y - fSpan * 0.1, tipX, tipY);
+            ctx.stroke();
+
+            // เขี้ยวคู่ล่างงับสวนขึ้น (Lower Pincer Fangs)
+            const lbX = se.x + side * (fSpan * 0.44 + openSpread * 0.4);
+            const lbY = se.y + fSpan * 0.64 + openSpread * 0.22;
+            const ltX = se.x + side * (10 + openSpread * 0.3);
+            const ltY = se.y - fSpan * 0.06 + openSpread * 0.12;
+            ctx.fillStyle = graniteSlate;
+            ctx.strokeStyle = earthInk;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(lbX - side * 10, lbY);
+            ctx.quadraticCurveTo(se.x + side * fSpan * 0.62, se.y + fSpan * 0.22, ltX, ltY);
+            ctx.quadraticCurveTo(se.x + side * fSpan * 0.28, se.y + fSpan * 0.26, lbX + side * 10, lbY - 8);
             ctx.closePath();
             ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = moltenAmber;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(lbX, lbY - 6);
+            ctx.quadraticCurveTo(se.x + side * fSpan * 0.45, se.y + fSpan * 0.22, ltX, ltY);
             ctx.stroke();
           }
           ctx.restore();
 
-          // แรงปะทะหินแตก + คลื่นเจาะเกราะสีส้มอำพันตอนเขี้ยวงับประสาน (biteP >= 0.24)
-          if (biteP >= 0.24) {
-            const impT = Math.min(1, (biteP - 0.24) / 0.76);
+          // 2c) แรงปะทะหินแตก + Impact-Frame 14 แฉก + คลื่นกระแทกพื้น + เศษหิน & เกราะแตก (-30% DEF)
+          if (biteP >= 0.22) {
+            const impT = Math.min(1, (biteP - 0.22) / 0.78);
             const impFade = Math.max(0, 1 - impT);
+
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = impFade * 0.95;
-
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 4.5 * impFade;
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, span * (0.35 + impT * 1.25), 0, Math.PI * 2);
-            ctx.stroke();
-
-            const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.75 + impT * 0.45));
+            ctx.globalAlpha = impFade * 0.96;
+            const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.78 + impT * 0.52));
             flashGrad.addColorStop(0, '#ffffff');
-            flashGrad.addColorStop(0.35, '#fbbf24');
-            flashGrad.addColorStop(0.75, 'rgba(234, 88, 12, 0.5)');
+            flashGrad.addColorStop(0.32, '#fde68a');
+            flashGrad.addColorStop(0.68, 'rgba(245, 158, 11, 0.55)');
             flashGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
             ctx.fillStyle = flashGrad;
             ctx.beginPath();
-            ctx.arc(se.x, se.y, span * (0.75 + impT * 0.45), 0, Math.PI * 2);
+            ctx.arc(se.x, se.y, span * (0.78 + impT * 0.52), 0, Math.PI * 2);
             ctx.fill();
 
-            // เศษศิลาและสะเก็ดอำพัน 12 ชิ้นแตกกระจาย
+            if (impT < 0.58) {
+              const rayFade = 1 - impT / 0.58;
+              ctx.globalAlpha = rayFade * 0.94;
+              for (let ray = 0; ray < 14; ray++) {
+                const ang = (ray / 14) * Math.PI * 2 + 0.1;
+                const innerR = span * (0.24 + impT * 0.34);
+                const outerR = span * (0.98 + impT * 0.88) * (ray % 2 === 0 ? 1.1 : 0.84);
+                ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? brightAmber : armorCrimson;
+                ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
+                ctx.beginPath();
+                ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+                ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+
+            // คลื่นกระแทกพื้นขอบหมึกหนา
+            ctx.save();
+            ctx.globalAlpha = impFade * 0.94;
+            ctx.strokeStyle = earthInk;
+            ctx.lineWidth = 7.2 * impFade + 1.4;
+            ctx.beginPath();
+            ctx.ellipse(se.x, baseY, span * (0.45 + impT * 1.25), span * (0.14 + impT * 0.34), 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = moltenAmber;
+            ctx.lineWidth = 3.4 * impFade + 0.8;
+            ctx.stroke();
+
+            // เศษศิลา & เศษเกราะแตกสีแดง-อำพัน Cel-Shaded 12 ชิ้น
             for (let s = 0; s < 12; s++) {
               const ang = (Math.PI * 2 * s) / 12 + se.seed;
-              const dist = span * (0.32 + (s % 3) * 0.36) * impT;
-              const sx = se.x + Math.cos(ang) * dist * 1.2;
-              const sy = se.y + Math.sin(ang) * dist * 1.1;
-              const sz = (5 + (s % 3) * 2.5) * impFade;
-              ctx.fillStyle = s % 3 === 0 ? '#fef3c7' : s % 3 === 1 ? '#f59e0b' : '#a8a29e';
+              const dist = span * (0.3 + (s % 3) * 0.36) * impT;
+              const sx = se.x + Math.cos(ang) * dist * 1.22;
+              const sy = se.y + Math.sin(ang) * dist * 1.05 - Math.sin(impT * Math.PI) * 18;
+              const sz = (6.8 + (s % 3) * 2.4) * (0.5 + impFade * 0.5);
               ctx.save();
               ctx.translate(sx, sy);
-              ctx.rotate(ang + impT * 4);
-              ctx.fillRect(-sz * 0.6, -sz * 0.45, sz * 1.2, sz * 0.9);
+              ctx.rotate(ang + impT * 4.5);
+              ctx.fillStyle = s % 3 === 0 ? armorCrimson : s % 3 === 1 ? moltenAmber : graniteSlate;
+              ctx.strokeStyle = earthInk;
+              ctx.lineWidth = 1.9;
+              ctx.beginPath();
+              ctx.moveTo(sz, 0);
+              ctx.lineTo(sz * 0.2, -sz * 0.58);
+              ctx.lineTo(-sz, -sz * 0.2);
+              ctx.lineTo(-sz * 0.35, sz * 0.58);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
               ctx.restore();
+            }
+
+            // รอยร้าวเกราะแตกสีแดง-อำพันด้านข้างเป้าหมาย (-30% DEF)
+            for (const side of [-1, 1]) {
+              const cx = se.x + side * span * 0.62;
+              const cy = se.y - span * 0.08;
+              ctx.strokeStyle = earthInk;
+              ctx.lineWidth = 5.0;
+              ctx.beginPath();
+              ctx.moveTo(cx - side * 7, cy - 17);
+              ctx.lineTo(cx + side * 4, cy - 3);
+              ctx.lineTo(cx - side * 4, cy + 5);
+              ctx.lineTo(cx + side * 6, cy + 18);
+              ctx.stroke();
+
+              ctx.strokeStyle = armorCrimson;
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+
+              ctx.strokeStyle = brightAmber;
+              ctx.lineWidth = 1.1;
+              ctx.stroke();
             }
             ctx.restore();
           }
         }
 
-        // 3) สูบธรณี — ลูกแก้วและสายใยพลังงานธรณีไหลย้อนกลับหาซึจิกุโมะ (0.56 -> 1.00)
-        if (progress >= 0.56) {
-          const drainT = (progress - 0.56) / 0.44;
-          const drainFade = Math.sin(drainT * Math.PI);
-          const pullDir = -se.dirX; // ไหลย้อนกลับฝั่งผู้ร่าย
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = drainFade * 0.92;
+        // 3) สายใยสูบธรณีสีมรกต-ทองอำพันโค้งกลับสู่ซึจิกุโมะ (-dir: Lifesteal 20% HP) (0.48 -> 1.00)
+        if (progress >= 0.48) {
+          const drainT = (progress - 0.48) / 0.52;
+          const drainFade = drainT < 0.22 ? drainT / 0.22 : Math.max(0, 1 - (drainT - 0.22) / 0.78);
+          const endX = se.x - dir * span * 2.28;
+          const endY = se.y - span * 0.2;
 
-          for (let d = 0; d < 6; d++) {
-            const laneOffset = (d - 2.5) * 18;
-            const travel = span * (0.2 + drainT * 2.15 + (d % 3) * 0.18);
-            const ox = se.x + pullDir * travel;
-            const oy = se.y + laneOffset * (1 - drainT * 0.65) + Math.sin(drainT * 8 + d) * 10;
+          for (let s = 0; s < 3; s++) {
+            const startX = se.x + (s - 1) * 12;
+            const startY = se.y + (s - 1) * 14;
+            const ctrlX = se.x - dir * span * (1.05 + s * 0.14);
+            const ctrlY = se.y - span * (0.62 - s * 0.42);
+            const targetEndY = endY + (s - 1) * 14;
 
-            // เส้นสายพลังงานสูบธรณี
-            ctx.strokeStyle = d % 2 === 0 ? '#fbbf24' : '#34d399';
-            ctx.lineWidth = 2.6 * drainFade;
+            ctx.save();
+            ctx.globalAlpha = drainFade * (s === 1 ? 0.94 : 0.78);
+            ctx.strokeStyle = deepEmerald;
+            ctx.lineWidth = s === 1 ? 7.6 : 5.2;
             ctx.beginPath();
-            ctx.moveTo(se.x + pullDir * Math.max(0, travel - 46), oy + 4);
-            ctx.lineTo(ox, oy);
+            ctx.moveTo(startX, startY);
+            ctx.quadraticCurveTo(ctrlX, ctrlY, endX, targetEndY);
             ctx.stroke();
 
-            // ลูกแก้วพลังชีวิตธรณี
-            ctx.fillStyle = d % 2 === 0 ? '#fef3c7' : '#6ee7b7';
-            ctx.beginPath();
-            ctx.arc(ox, oy, 4.8 * drainFade, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.strokeStyle = s === 1 ? moltenAmber : siphonEmerald;
+            ctx.lineWidth = s === 1 ? 4.0 : 2.8;
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+
+            // ลูกแก้วพลังชีวิตธรณีไหลตามสายใยกลับไปหาผู้ร่าย
+            for (let orb = 0; orb < 2; orb++) {
+              const t = Math.min(1, Math.max(0, drainT * 1.24 - orb * 0.28 - s * 0.07));
+              if (t <= 0.02 || t >= 0.99) continue;
+              const invT = 1 - t;
+              const ox = invT * invT * startX + 2 * invT * t * ctrlX + t * t * endX;
+              const oy = invT * invT * startY + 2 * invT * t * ctrlY + t * t * targetEndY;
+              const orbR = (s === 1 ? 6.0 : 4.6) * (0.65 + Math.sin(t * Math.PI) * 0.5);
+
+              ctx.fillStyle = s === 1 ? moltenAmber : brightMint;
+              ctx.strokeStyle = earthInk;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.arc(ox, oy, orbR, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(ox - orbR * 0.25, oy - orbR * 0.25, orbR * 0.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
           }
-          ctx.restore();
         }
+
+        ctx.restore();
         break;
       }
       case 'ziz_spiral_cyclone': {
@@ -7110,39 +9316,100 @@ export class ArenaCanvasController {
         break;
       }
       case 'kraken_tentacle_frenzy': {
-        // 🦑🌊 หมึกทมิฬหนวดอสูรฉุดลงเหวลึก (คราเคน): เป้าหมายเดี่ยว หนวดปลาหมึกยักษ์โหมกระหน่ำฟาดไม่ยั้ง 5 ครั้ง (ครั้งละ 1 hit)
-        const baseR = Math.max(66, span * 1.15);
+        // 🦑🌊 หมึกทมิฬหนวดอสูรฉุดลงเหวลึก (V2 Cel-Shaded — คราเคน): วังวนหมึกดำ & วงรูนเหวลึก + หนวดเงาตรึงข้อเท้า (Root 2 เทิร์น)
+        // + หนวดคราเคนม่วงเข้มปุ่มดูดฟ้าเรืองแสงฟาด 5 ครั้งพร้อมสเมียร์น้ำและหมึกดำกระเซ็น ×4.2 + Impact-Frame 14 แฉกฮิต 5
+        // + ม่านหมึกดำตาบอด (Blind) & ละอองดูด SP ฟ้า-ม่วง (-20 SP)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(68, span * 1.18);
         const poolFade = progress > 0.84 ? Math.max(0, 1 - (progress - 0.84) / 0.16) : Math.min(1, progress / 0.12);
-
-        ctx.save();
-
-        // 1) วังวนหมึกดำก้นเหวสมุทรใต้เท้าเป้าหมายที่เป็นจุดผุดของหนวดคราเคน
         const poolY = se.y + baseR * 0.44;
-        const poolRx = baseR * 1.12;
-        const poolRy = baseR * 0.34;
-        const poolGrad = ctx.createRadialGradient(se.x, poolY, 6, se.x, poolY, poolRx);
-        poolGrad.addColorStop(0, `rgba(12, 10, 36, ${0.86 * poolFade})`);
-        poolGrad.addColorStop(0.58, `rgba(30, 27, 75, ${0.65 * poolFade})`);
-        poolGrad.addColorStop(0.86, `rgba(3, 105, 161, ${0.42 * poolFade})`);
-        poolGrad.addColorStop(1, 'rgba(3, 105, 161, 0)');
-        ctx.fillStyle = poolGrad;
-        ctx.beginPath();
-        ctx.ellipse(se.x, poolY, poolRx, poolRy, 0, 0, Math.PI * 2);
-        ctx.fill();
+        const poolRx = baseR * 1.18;
+        const poolRy = baseR * 0.35;
 
-        // วงคลื่นน้ำวนหมึกสีฟ้าอมครามหมุนรอบปากเหว
+        const pitchInk = '#050814';
+        const midnightIndigo = '#1e1b4b';
+        const octopusViolet = '#581c87';
+        const brightViolet = '#a855f7';
+        const bioCyan = '#22d3ee';
+        const brightAqua = '#a5f3fc';
+
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = poolFade * 0.6;
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.2;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // 1) วังวนหมึกดำก้นเหวสมุทร Cel-Shaded + วงรูนดีบัพเหวลึกใต้เท้า (Boiling Black-Ink Whirlpool + Abyssal Rune Sigil)
+        ctx.save();
+        ctx.translate(se.x, poolY);
+        ctx.globalAlpha = poolFade * 0.96;
+        const poolGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, poolRx);
+        poolGrad.addColorStop(0, pitchInk);
+        poolGrad.addColorStop(0.55, midnightIndigo);
+        poolGrad.addColorStop(0.86, octopusViolet);
+        poolGrad.addColorStop(1, pitchInk);
+        ctx.fillStyle = poolGrad;
+        ctx.strokeStyle = pitchInk;
+        ctx.lineWidth = 5.0;
         ctx.beginPath();
-        ctx.ellipse(se.x, poolY, poolRx * (0.72 + Math.sin(progress * Math.PI * 6) * 0.08), poolRy * 0.72, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, poolRx, poolRy, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
+
+        // ขอบน้ำวนเรืองแสงชีวภาพสีฟ้าอควา
+        ctx.strokeStyle = bioCyan;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, poolRx * (0.92 + Math.sin(progress * Math.PI * 6) * 0.04), poolRy * 0.9, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // วงรูนอเวจีเหวลึกด้านใน
+        ctx.strokeStyle = brightViolet;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, poolRx * 0.66, poolRy * 0.66, -progress * 1.6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // บ่วงหนวดเงาพันรัดข้อเท้าจากปากเหว (Grasping Shadow-Tentacle Coils: 2-Turn Root)
+        const coilT = Math.min(1, progress / 0.22);
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = octopusViolet;
+          ctx.strokeStyle = pitchInk;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(side * poolRx * 0.64, 4);
+          ctx.quadraticCurveTo(side * poolRx * 0.36, -18 * coilT, side * poolRx * 0.14, -5);
+          ctx.quadraticCurveTo(side * poolRx * 0.32, 2, side * poolRx * 0.52, 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = bioCyan;
+          ctx.beginPath();
+          ctx.arc(side * poolRx * 0.34, -5 * coilT, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
 
-        // 2) ลำดับหนวดปลาหมึกยักษ์โหมฟาดไม่ยั้ง 5 ครั้ง (ซ้ายบน → ขวาบน → กวาดซ้าย → กวาดขวา → ทุบมหึมาปิดท้าย)
-        const slams: Array<{
+        // ฟองอากาศน้ำลึกผุดขึ้นรอบปากเหว
+        for (let b = 0; b < 6; b++) {
+          const bp = (progress * 1.4 + b * 0.16) % 1;
+          const bx = se.x + Math.sin(b * 2.4 + se.seed) * poolRx * 0.72;
+          const by = poolY - bp * baseR * 0.95;
+          const br = 3.2 + (b % 3) * 1.5;
+          ctx.globalAlpha = poolFade * Math.sin(bp * Math.PI) * 0.85;
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.35)';
+          ctx.strokeStyle = brightAqua;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 2) ลำดับหนวดคราเคนม่วงเข้มปุ่มดูดฟ้าเรืองแสงโหมฟาด 5 ครั้ง (ซ้ายบน → ขวาบน → ซ้ายล่าง → ขวาล่าง → ทุบปิดท้าย)
+        const slams: ReadonlyArray<{
           start: number;
           end: number;
           origX: number;
@@ -7152,42 +9419,55 @@ export class ArenaCanvasController {
           scale: number;
           suckerSide: 1 | -1;
         }> = [
-          // ครั้งที่ 1: ฟาดเฉียงจากซ้ายบนลงกลางตัว
           { start: 0.0, end: 0.32, origX: -1.48, origY: -1.05, ctrlX: -0.78, ctrlY: -1.25, scale: 1.0, suckerSide: 1 },
-          // ครั้งที่ 2: ฟาดเฉียงจากขวาบนสลับฝั่ง
           { start: 0.17, end: 0.49, origX: 1.48, origY: -1.02, ctrlX: 0.78, ctrlY: -1.22, scale: 1.02, suckerSide: -1 },
-          // ครั้งที่ 3: เหวี่ยงฟาดขวางจากซ้ายล่าง
           { start: 0.34, end: 0.66, origX: -1.58, origY: 0.32, ctrlX: -0.82, ctrlY: -0.58, scale: 1.06, suckerSide: 1 },
-          // ครั้งที่ 4: เหวี่ยงฟาดขวางจากขวาล่าง
           { start: 0.51, end: 0.83, origX: 1.58, origY: 0.28, ctrlX: 0.82, ctrlY: -0.56, scale: 1.08, suckerSide: -1 },
-          // ครั้งที่ 5: ฟาดทุบเต็มแรงจากด้านบนปิดท้าย
-          { start: 0.68, end: 1.0, origX: -0.45, origY: -1.62, ctrlX: 0.65, ctrlY: -1.12, scale: 1.28, suckerSide: -1 },
+          { start: 0.68, end: 1.0, origX: -0.42, origY: -1.66, ctrlX: 0.68, ctrlY: -1.14, scale: 1.3, suckerSide: -1 },
         ];
 
         for (let i = 0; i < slams.length; i++) {
           const sl = slams[i];
           if (progress < sl.start) continue;
           const lp = Math.min(1, (progress - sl.start) / (sl.end - sl.start));
-          // จังหวะเหวี่ยงฟาดไว (0..0.32) → กดกระแทกค้าง (0.32..0.55) → สะบัดกลับ/จางหาย (0.55..1)
-          const whipT = Math.min(1, lp / 0.32);
+          const whipT = Math.min(1, lp / 0.3);
           const easeWhip = 1 - Math.pow(1 - whipT, 3);
           const alpha = lp < 0.58 ? 1 : Math.max(0, 1 - (lp - 0.58) / 0.42);
           if (alpha <= 0.01) continue;
 
           const ox = se.x + sl.origX * baseR;
           const oy = se.y + sl.origY * baseR;
-          // ปลายหนวดพุ่งผ่านจุดกลางเป้าหมายเล็กน้อยตอนฟาดลงเพื่อความหนักหน่วง
           const overshotX = se.x + (se.x - ox) * 0.14;
           const overshotY = se.y + (se.y - oy) * 0.14;
           const tipX = ox + (overshotX - ox) * easeWhip;
           const tipY = oy + (overshotY - oy) * easeWhip;
-
-          // จุดโค้งสะบัดของลำหนวด (งอขึ้นตอนเงื้อ แล้วสะบัดลงตอนฟาดกระแทก)
-          const snapBend = Math.sin(whipT * Math.PI) * 0.35;
+          const snapBend = Math.sin(whipT * Math.PI) * 0.38;
           const cx = se.x + sl.ctrlX * baseR;
           const cy = se.y + (sl.ctrlY - snapBend) * baseR;
 
-          // 2a) วาดลำตัวหนวดปลาหมึกยักษ์แบบเรียวลง (Tapered Tentacle Polygon)
+          // 2a) เส้นสเมียร์แส้น้ำฟาด (Dynamic Water-Whip Motion Smear ช่วงฟาด)
+          if (lp < 0.38) {
+            const smFade = 1 - lp / 0.38;
+            ctx.save();
+            ctx.globalAlpha = smFade * 0.88;
+            ctx.strokeStyle = pitchInk;
+            ctx.lineWidth = 11 * sl.scale;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.quadraticCurveTo(cx, cy - 16, tipX, tipY);
+            ctx.stroke();
+
+            ctx.strokeStyle = bioCyan;
+            ctx.lineWidth = 5.5 * sl.scale;
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.0 * sl.scale;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 2b) ลำตัวหนวดคราเคน Cel-Shaded ขอบหมึกหนา + ปุ่มดูดสีฟ้าเรืองแสง
           const segs = 12;
           const leftPts: Array<{ x: number; y: number }> = [];
           const rightPts: Array<{ x: number; y: number }> = [];
@@ -7203,91 +9483,178 @@ export class ArenaCanvasController {
             const dLen = Math.hypot(dx, dy) || 1;
             const nx = -dy / dLen;
             const ny = dx / dLen;
-            // โคนหนวดหนา ปลายหนวดเรียวแหลม
-            const w = Math.max(2.2, (16.5 * (1 - t * 0.84)) * sl.scale);
+            const w = Math.max(2.4, 17.5 * (1 - t * 0.84) * sl.scale);
             leftPts.push({ x: px + nx * w, y: py + ny * w });
             rightPts.push({ x: px - nx * w, y: py - ny * w });
             spinePts.push({ x: px, y: py, nx, ny, w });
           }
 
           ctx.save();
-          ctx.globalAlpha = alpha * 0.96;
+          ctx.globalAlpha = alpha * 0.98;
           const tentGrad = ctx.createLinearGradient(ox, oy, tipX, tipY);
-          tentGrad.addColorStop(0, '#0f172a');
-          tentGrad.addColorStop(0.45, '#312e81');
-          tentGrad.addColorStop(0.82, '#0369a1');
-          tentGrad.addColorStop(1, '#38bdf8');
+          tentGrad.addColorStop(0, pitchInk);
+          tentGrad.addColorStop(0.4, octopusViolet);
+          tentGrad.addColorStop(0.82, '#312e81');
+          tentGrad.addColorStop(1, bioCyan);
           ctx.fillStyle = tentGrad;
+          ctx.strokeStyle = pitchInk;
+          ctx.lineWidth = 3.8 * sl.scale;
           ctx.beginPath();
           ctx.moveTo(leftPts[0].x, leftPts[0].y);
           for (let s = 1; s <= segs; s++) ctx.lineTo(leftPts[s].x, leftPts[s].y);
           for (let s = segs; s >= 0; s--) ctx.lineTo(rightPts[s].x, rightPts[s].y);
           ctx.closePath();
           ctx.fill();
-
-          // ขอบเรืองแสงออร่าน้ำลึกตามแนวหนวด
-          ctx.strokeStyle = '#7dd3fc';
-          ctx.lineWidth = 2.0 * sl.scale;
           ctx.stroke();
 
-          // 2b) ปุ่มดูดหนวดปลาหมึก (Suction Cups) เรียงตามแนวด้านในของหนวด
+          // ขอบเรืองแสงชีวภาพบางๆ ด้านบนลำหนวด
+          ctx.strokeStyle = brightAqua;
+          ctx.lineWidth = 1.6 * sl.scale;
+          ctx.beginPath();
+          ctx.moveTo(leftPts[1].x, leftPts[1].y);
+          for (let s = 2; s <= segs - 1; s++) ctx.lineTo(leftPts[s].x, leftPts[s].y);
+          ctx.stroke();
+
+          // ปุ่มดูดเรืองแสงสีฟ้า-อควา (Bioluminescent Cyan Suction Cups)
           for (let s = 2; s <= segs - 1; s += 2) {
             const sp = spinePts[s];
             const cupX = sp.x + sp.nx * sp.w * 0.72 * sl.suckerSide;
             const cupY = sp.y + sp.ny * sp.w * 0.72 * sl.suckerSide;
-            const cupR = Math.max(2.2, sp.w * 0.36);
-            ctx.fillStyle = '#bae6fd';
+            const cupR = Math.max(2.6, sp.w * 0.38);
+            ctx.fillStyle = bioCyan;
+            ctx.strokeStyle = pitchInk;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.arc(cupX, cupY, cupR, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#1e3a8a';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(cupX, cupY, cupR * 0.48, 0, Math.PI * 2);
+            ctx.arc(cupX - cupR * 0.2, cupY - cupR * 0.2, cupR * 0.36, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
 
-          // 2c) เอฟเฟกต์แรงกระแทก + หมึกดำและละอองน้ำทะเลสาดกระจายทุกครั้งที่ฟาดโดน (5 ครั้ง = 5 ระลอก)
-          if (lp >= 0.24) {
-            const impP = Math.min(1, (lp - 0.24) / 0.76);
+          // 2c) แรงกระแทก + หยดหมึกดำมันวาวกระเซ็นทุกฮิต + Impact-Frame 14 แฉกฮิตที่ 5 ปิดท้าย
+          if (lp >= 0.22) {
+            const impP = Math.min(1, (lp - 0.22) / 0.78);
             const impFade = 1 - impP;
+            const isFinisher = i === 4;
 
-            // แสงปะทะสีฟ้า-ขาว + วงคลื่นน้ำกระแทก
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
-            const flashR = baseR * (0.32 + impP * 0.65) * sl.scale;
+            const flashR = baseR * (isFinisher ? 0.55 + impP * 0.95 : 0.32 + impP * 0.62) * sl.scale;
             const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, flashR);
-            fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * impFade})`);
-            fGrad.addColorStop(0.45, `rgba(56, 189, 248, ${0.6 * impFade})`);
-            fGrad.addColorStop(1, 'rgba(3, 105, 161, 0)');
+            fGrad.addColorStop(0, `rgba(255, 255, 255, ${(isFinisher ? 0.98 : 0.88) * impFade})`);
+            fGrad.addColorStop(0.4, `rgba(34, 211, 238, ${(isFinisher ? 0.78 : 0.58) * impFade})`);
+            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
             ctx.fillStyle = fGrad;
             ctx.beginPath();
             ctx.arc(se.x, se.y, flashR, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.globalAlpha = impFade * 0.85;
-            ctx.strokeStyle = i === 4 ? '#e0f2fe' : '#38bdf8';
-            ctx.lineWidth = (i === 4 ? 4.2 : 2.6) * (1 - impP * 0.5);
+            // เส้น Impact-Frame 14 แฉกในจังหวะทุบปิดท้าย (Hit 5)
+            if (isFinisher && impP < 0.62) {
+              const rayFade = 1 - impP / 0.62;
+              ctx.globalAlpha = rayFade * 0.95;
+              for (let ray = 0; ray < 14; ray++) {
+                const ang = (ray / 14) * Math.PI * 2 + 0.13;
+                const innerR = baseR * (0.24 + impP * 0.34);
+                const outerR = baseR * (1.02 + impP * 0.92) * (ray % 2 === 0 ? 1.12 : 0.84);
+                ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? bioCyan : brightViolet;
+                ctx.lineWidth = ray % 2 === 0 ? 3.5 : 2.0;
+                ctx.beginPath();
+                ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+                ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+
+            // วงคลื่นกระแทกขอบหมึกดำ
+            ctx.save();
+            ctx.globalAlpha = impFade * 0.92;
+            ctx.strokeStyle = pitchInk;
+            ctx.lineWidth = (isFinisher ? 7.8 : 4.4) * (1 - impP * 0.45);
             ctx.beginPath();
-            ctx.arc(se.x, se.y, baseR * (0.22 + impP * (i === 4 ? 1.05 : 0.72)), 0, Math.PI * 2);
+            if (isFinisher) {
+              ctx.ellipse(se.x, poolY, baseR * (0.45 + impP * 1.45), baseR * (0.14 + impP * 0.42), 0, 0, Math.PI * 2);
+            } else {
+              ctx.arc(se.x, se.y, baseR * (0.22 + impP * 0.72), 0, Math.PI * 2);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = isFinisher ? brightAqua : bioCyan;
+            ctx.lineWidth = (isFinisher ? 3.8 : 2.2) * (1 - impP * 0.45);
             ctx.stroke();
             ctx.restore();
 
-            // หยดหมึกดำและละอองน้ำพุ่งกระจายรอบจุดฟาด
+            // หยดหมึกดำมันวาว & หยดน้ำทะเลกระเซ็น
             for (let d = 0; d < 6; d++) {
               const ang = (Math.PI * 2 * d) / 6 + i * 0.75;
-              const dist = baseR * (0.18 + impP * (0.75 + (d % 2) * 0.28)) * sl.scale;
+              const dist = baseR * (0.2 + impP * (0.82 + (d % 2) * 0.3)) * sl.scale;
               const dx = se.x + Math.cos(ang) * dist;
               const dy = se.y + Math.sin(ang) * dist;
-              const dr = (3.4 + (d % 3) * 1.4) * (1 - impP * 0.45);
+              const dr = (4.8 + (d % 3) * 1.8) * (1 - impP * 0.42);
               ctx.save();
-              ctx.globalAlpha = impFade * 0.9;
-              ctx.fillStyle = d % 2 === 0 ? '#0f172a' : '#7dd3fc';
+              ctx.globalAlpha = impFade * 0.95;
+              ctx.fillStyle = d % 2 === 0 ? pitchInk : bioCyan;
+              ctx.strokeStyle = d % 2 === 0 ? brightViolet : pitchInk;
+              ctx.lineWidth = 1.6;
               ctx.beginPath();
-              ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+              ctx.arc(dx, dy, Math.max(1.5, dr), 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              // แสงสะท้อนมันวาวบนหยดหมึกดำ
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(dx - dr * 0.28, dy - dr * 0.28, Math.max(0.9, dr * 0.28), 0, Math.PI * 2);
               ctx.fill();
               ctx.restore();
             }
+          }
+        }
+
+        // 3) ม่านหมึกดำตาบอด (Lingering Dark-Ink Blind Mist เหนือศีรษะ) + ละอองดูด SP ฟ้า-ม่วง (-20 SP)
+        if (progress >= 0.25) {
+          const debuffP = (progress - 0.25) / 0.75;
+          const debuffFade = debuffP < 0.2 ? debuffP / 0.2 : Math.max(0, 1 - (debuffP - 0.2) / 0.8);
+
+          // 3a) หมอกหมึกดำพร่าตา (Dark-Ink Blind Cloud)
+          ctx.save();
+          ctx.globalAlpha = debuffFade * 0.88;
+          for (let c = 0; c < 3; c++) {
+            const cx = se.x + (c - 1) * 18 + Math.sin(debuffP * 6 + c) * 6;
+            const cy = se.y - baseR * 0.54 + (c === 1 ? -6 : 4);
+            const cr = c === 1 ? 15 : 11;
+            ctx.fillStyle = pitchInk;
+            ctx.strokeStyle = brightViolet;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 3b) ละอองดูด SP สีฟ้า-ม่วงไหลลงเหวและย้อนกลับ (-20 SP Drain Wisps)
+          for (let w = 0; w < 5; w++) {
+            const wp = Math.min(1, debuffP * 1.15 + (w % 3) * 0.08);
+            const wx = se.x - dir * baseR * (0.2 + wp * 1.15) + Math.sin(wp * 8 + w) * 8;
+            const wy = se.y + (w - 2) * 12 + wp * 34;
+            const wr = 4.8 * (1 - wp * 0.42);
+            ctx.save();
+            ctx.globalAlpha = debuffFade * 0.92;
+            ctx.fillStyle = w % 2 === 0 ? bioCyan : brightViolet;
+            ctx.strokeStyle = pitchInk;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(wx, wy, Math.max(1.5, wr), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
           }
         }
 
@@ -7587,68 +9954,106 @@ export class ArenaCanvasController {
         break;
       }
       case 'azure_dragon_sky_bolt': {
-        // 🐉⚡ มหาทัณฑ์สวรรค์อัสนีบาตมังกรศักดิ์สิทธิ์ (มังกรฟ้า): เป้าหมายเดี่ยว สายฟ้าสีฟ้าขนาดมหึมาผ่าลงมาจากฟากฟ้า 1 HIT รุนแรง
-        const baseR = Math.max(70, span * 1.2);
+        // 🐉⚡ มหาทัณฑ์สวรรค์อัสนีบาตมังกรศักดิ์สิทธิ์ (V2 Cel-Shaded — มังกรฟ้า): ม่านฟ้าครามรัตติกาล + เสาสายฟ้ามังกรฟ้าผ่าดิ่ง ×3.5
+        // + สายฟ้าชิ่งฟ้า-ทองพุ่งเฉียงด้านข้าง ×1.2 + Impact-Frame 14 แฉก & คลื่นกระแทกพื้น + คลื่นบัพฟ้า-ทอง (เชฟรอน SPD +20% & ดาวคริ CRI +15%)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(72, span * 1.22);
         const skyTop = 0;
-        const groundY = se.y + baseR * 0.34;
-        const pillarH = Math.max(180, groundY - skyTop);
+        const groundY = se.y + baseR * 0.36;
+        const pillarH = Math.max(190, groundY - skyTop);
+
+        const indigoInk = '#081b38';
+        const deepAzure = '#0284c7';
+        const celestialAzure = '#0ea5e9';
+        const electricCyan = '#38bdf8';
+        const brightCyan = '#bae6fd';
+        const sacredGold = '#fde047';
+        const paleGold = '#fef08a';
 
         ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // 1) ม่านพายุสีครามมืดคลุมฉากชั่วขณะเพื่อให้สายฟ้าสีฟ้าตัดเด่นสะใจ
+        // 1) ม่านพายุฟ้าครามรัตติกาล (Celestial-Indigo Domain Contrast)
         const dimAlpha =
-          progress < 0.14
-            ? (progress / 0.14) * 0.42
-            : progress < 0.65
+          progress < 0.12
+            ? (progress / 0.12) * 0.42
+            : progress < 0.66
               ? 0.42
-              : Math.max(0, 0.42 * (1 - (progress - 0.65) / 0.35));
+              : Math.max(0, 0.42 * (1 - (progress - 0.66) / 0.34));
         if (dimAlpha > 0.01) {
           const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
           const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
-          ctx.fillStyle = `rgba(2, 16, 40, ${dimAlpha})`;
+          ctx.fillStyle = `rgba(4, 15, 38, ${dimAlpha.toFixed(3)})`;
           ctx.fillRect(0, 0, cw, ch);
         }
 
-        // 2) จุดรวมประจุอัสนีสีฟ้าบนฟากฟ้าเหนือเป้าหมาย (0.00..0.32)
-        if (progress < 0.45) {
-          const chargeT = progress < 0.2 ? progress / 0.2 : Math.max(0, 1 - (progress - 0.2) / 0.25);
-          const stormY = Math.max(24, se.y - baseR * 2.4);
+        // 2) จุดรวมประจุอัสนี & วงรูนสวรรค์บนฟากฟ้า (0.00..0.44)
+        if (progress < 0.46) {
+          const chargeT = progress < 0.18 ? progress / 0.18 : Math.max(0, 1 - (progress - 0.18) / 0.28);
+          const stormY = Math.max(24, se.y - baseR * 2.35);
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          const cGrad = ctx.createRadialGradient(se.x, stormY, 4, se.x, stormY, baseR * 1.45);
-          cGrad.addColorStop(0, `rgba(224, 242, 254, ${0.95 * chargeT})`);
-          cGrad.addColorStop(0.45, `rgba(56, 189, 248, ${0.72 * chargeT})`);
+          const cGrad = ctx.createRadialGradient(se.x, stormY, 4, se.x, stormY, baseR * 1.5);
+          cGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * chargeT})`);
+          cGrad.addColorStop(0.38, `rgba(56, 189, 248, ${0.78 * chargeT})`);
+          cGrad.addColorStop(0.75, `rgba(253, 224, 71, ${0.32 * chargeT})`);
           cGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
           ctx.fillStyle = cGrad;
           ctx.beginPath();
-          ctx.ellipse(se.x, stormY, baseR * 1.45, baseR * 0.48, 0, 0, Math.PI * 2);
+          ctx.ellipse(se.x, stormY, baseR * 1.5, baseR * 0.48, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
-        // 3) สายฟ้าสีฟ้าขนาดมหึมาผ่าตรงดิ่งลงมากระแทกเป้าหมายอย่างรุนแรง (0.18..0.88)
-        if (progress >= 0.18 && progress <= 0.92) {
-          const bp = (progress - 0.18) / 0.74;
-          const strikeDrop = Math.min(1, bp / 0.14); // พุ่งผ่าลงมาถึงพื้นในพริบตา
-          const boltFade = bp < 0.52 ? 1 : Math.max(0, 1 - (bp - 0.52) / 0.48);
-          const flicker = 0.86 + 0.14 * Math.sin(progress * 95);
+        // 3) เสาสายฟ้ามังกรฟ้าศักดิ์สิทธิ์ผ่าตรงดิ่ง Cel-Shaded (0.15..0.90)
+        if (progress >= 0.15 && progress <= 0.92) {
+          const bp = (progress - 0.15) / 0.77;
+          const strikeDrop = Math.min(1, bp / 0.12);
+          const boltFade = bp < 0.54 ? 1 : Math.max(0, 1 - (bp - 0.54) / 0.46);
+          const flicker = 0.88 + 0.12 * Math.sin(progress * 96);
           const boltEndY = skyTop + pillarH * strikeDrop;
 
+          // 3a) ลำแสงออร่าสายฟ้าชั้นนอก (Outer Glow Pillar)
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-
-          // 3a) ลำแสงออร่าสายฟ้าสีน้ำเงินฟ้าหนาจัด (Outer Colossal Glow Beam)
-          const beamW = Math.max(52, baseR * 0.85) * (0.7 + 0.3 * boltFade);
+          const beamW = Math.max(56, baseR * 0.9) * (0.68 + 0.32 * boltFade);
           const bGrad = ctx.createLinearGradient(se.x - beamW, 0, se.x + beamW, 0);
           bGrad.addColorStop(0, 'rgba(2, 132, 199, 0)');
-          bGrad.addColorStop(0.28, `rgba(14, 165, 233, ${0.58 * boltFade * flicker})`);
-          bGrad.addColorStop(0.5, `rgba(186, 230, 253, ${0.92 * boltFade * flicker})`);
-          bGrad.addColorStop(0.72, `rgba(14, 165, 233, ${0.58 * boltFade * flicker})`);
+          bGrad.addColorStop(0.26, `rgba(14, 165, 233, ${0.58 * boltFade * flicker})`);
+          bGrad.addColorStop(0.5, `rgba(224, 242, 254, ${0.94 * boltFade * flicker})`);
+          bGrad.addColorStop(0.74, `rgba(14, 165, 233, ${0.58 * boltFade * flicker})`);
           bGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
           ctx.fillStyle = bGrad;
           ctx.fillRect(se.x - beamW, skyTop, beamW * 2, boltEndY - skyTop);
+          ctx.restore();
 
-          // 3b) แกนสายฟ้าซิกแซกหลักขนาดใหญ่ (Main Jagged Azure Trunk + White Core)
+          // 3b) เงาโค้งลำตัวมังกรศักดิ์สิทธิ์พันรอบเสาสายฟ้า (Sacred Dragon Silhouette Coils)
+          ctx.save();
+          ctx.globalAlpha = boltFade * 0.92;
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = 14 * (0.65 + 0.35 * boltFade);
+          ctx.beginPath();
+          for (let s = 0; s <= 12; s++) {
+            const frac = s / 12;
+            const py = skyTop + (boltEndY - skyTop) * frac;
+            const px = se.x + Math.sin(frac * Math.PI * 2.5 + progress * 10) * baseR * 0.46 * Math.sin(frac * Math.PI);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = 8.2 * (0.65 + 0.35 * boltFade);
+          ctx.stroke();
+
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 2.8 * (0.65 + 0.35 * boltFade);
+          ctx.stroke();
+          ctx.restore();
+
+          // 3c) แกนสายฟ้าซิกแซกหลัก Cel-Shaded ขอบครามเข้ม + ฟ้า + แกนขาวจ้า
           const segs = 14;
           const jitterPhase = Math.floor(progress * 32);
           const pts: Array<{ x: number; y: number }> = [];
@@ -7656,104 +10061,239 @@ export class ArenaCanvasController {
             const t = i / segs;
             const py = skyTop + (boltEndY - skyTop) * t;
             const edgeDamp = i === 0 || i === segs ? 0 : 1;
-            const jig = Math.sin(i * 4.7 + jitterPhase * 2.3) * 24 * edgeDamp;
+            const jig = Math.sin(i * 4.7 + jitterPhase * 2.3) * 22 * edgeDamp;
             pts.push({ x: se.x + jig, y: py });
           }
 
-          // ชั้นนอกสีฟ้าสดเรืองแสง
+          ctx.save();
           ctx.globalAlpha = boltFade * flicker;
-          ctx.shadowColor = '#0ea5e9';
-          ctx.shadowBlur = 28;
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = Math.max(20, baseR * 0.3) * (0.65 + 0.35 * boltFade);
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = Math.max(26, baseR * 0.38) * (0.65 + 0.35 * boltFade);
           ctx.beginPath();
           pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
           ctx.stroke();
 
-          // แกนกลางสีขาวฟ้าสว่างจ้า
-          ctx.shadowColor = '#e0f2fe';
-          ctx.shadowBlur = 14;
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = Math.max(17, baseR * 0.25) * (0.65 + 0.35 * boltFade);
+          ctx.stroke();
+
           ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = Math.max(9, baseR * 0.13) * (0.65 + 0.35 * boltFade);
-          ctx.beginPath();
-          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.lineWidth = Math.max(8, baseR * 0.12) * (0.65 + 0.35 * boltFade);
           ctx.stroke();
 
-          // 3c) กิ่งสายฟ้าสีฟ้าแตกแขนง 4 เส้นออกจากลำสายฟ้าหลัก
-          ctx.shadowBlur = 12;
+          // กิ่งสายฟ้าแตกแขนง 4 เส้นสีฟ้า-ทอง
           for (let br = 0; br < 4; br++) {
             const anchorIdx = Math.min(segs - 2, 3 + br * 3);
             const anchor = pts[anchorIdx];
             if (!anchor) continue;
             const side = br % 2 === 0 ? -1 : 1;
             const brLen = baseR * (0.85 + (br % 2) * 0.35);
-            ctx.globalAlpha = boltFade * 0.85;
-            ctx.strokeStyle = '#7dd3fc';
-            ctx.lineWidth = 4.2 * boltFade;
+            ctx.strokeStyle = indigoInk;
+            ctx.lineWidth = 6.5 * boltFade;
             ctx.beginPath();
             ctx.moveTo(anchor.x, anchor.y);
             ctx.lineTo(anchor.x + side * brLen * 0.48, anchor.y + brLen * 0.34);
             ctx.lineTo(anchor.x + side * brLen * 0.82, anchor.y + brLen * 0.62);
-            ctx.lineTo(anchor.x + side * brLen * 1.05, anchor.y + brLen * 0.95);
+            ctx.lineTo(anchor.x + side * brLen * 1.05, anchor.y + brLen * 0.92);
+            ctx.stroke();
+
+            ctx.strokeStyle = br % 2 === 0 ? brightCyan : sacredGold;
+            ctx.lineWidth = 3.2 * boltFade;
             ctx.stroke();
           }
-
           ctx.restore();
         }
 
-        // 4) แรงระเบิดสายฟ้ากระแทกพื้นและคลื่นอัสนีแผ่กระจาย ณ จุดปะทะ (0.24..1.00)
-        if (progress >= 0.24) {
-          const impP = (progress - 0.24) / 0.76;
+        // 4) แรงระเบิดจุดผ่า + เส้น Impact-Frame 14 แฉก + สายฟ้าชิ่งด้านข้าง (AoE Ricochet ×1.2) (0.20..1.00)
+        if (progress >= 0.2) {
+          const impP = (progress - 0.2) / 0.8;
           const impFade = 1 - impP;
 
+          // 4a) แฟลชขาว-ฟ้า + เส้น Impact-Frame 14 แฉก
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-
-          // แสงวาบจุดฟ้าผ่ากลางตัวเป้าหมาย
-          const flashR = baseR * (0.55 + impP * 1.15);
+          const flashR = baseR * (0.6 + impP * 1.25);
           const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, flashR);
           fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * impFade})`);
-          fGrad.addColorStop(0.35, `rgba(56, 189, 248, ${0.8 * impFade})`);
-          fGrad.addColorStop(0.7, `rgba(2, 132, 199, ${0.42 * impFade})`);
+          fGrad.addColorStop(0.32, `rgba(56, 189, 248, ${0.84 * impFade})`);
+          fGrad.addColorStop(0.68, `rgba(2, 132, 199, ${0.44 * impFade})`);
           fGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
           ctx.fillStyle = fGrad;
           ctx.beginPath();
           ctx.arc(se.x, se.y, flashR, 0, Math.PI * 2);
           ctx.fill();
 
-          // วงคลื่นช็อกเวฟสายฟ้า 2 ชั้นแผ่ไปตามพื้น
+          if (impP < 0.52) {
+            const rayFade = 1 - impP / 0.52;
+            ctx.globalAlpha = rayFade * 0.95;
+            for (let ray = 0; ray < 14; ray++) {
+              const ang = (ray / 14) * Math.PI * 2 + 0.12;
+              const innerR = baseR * (0.24 + impP * 0.36);
+              const outerR = baseR * (1.02 + impP * 0.92) * (ray % 2 === 0 ? 1.12 : 0.84);
+              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? electricCyan : sacredGold;
+              ctx.lineWidth = ray % 2 === 0 ? 3.5 : 2.0;
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // 4b) คลื่นช็อกเวฟพื้น Heavy-Crush 2 ชั้นขอบครามเข้ม
           for (let ring = 0; ring < 2; ring++) {
-            const rP = Math.max(0, Math.min(1, impP * 1.2 - ring * 0.14));
+            const rP = Math.max(0, Math.min(1, impP * 1.24 - ring * 0.14));
             if (rP <= 0) continue;
-            const rx = baseR * (0.35 + rP * (1.35 + ring * 0.25));
-            const ry = rx * 0.36;
-            ctx.globalAlpha = (1 - rP) * (ring === 0 ? 0.95 : 0.72);
-            ctx.strokeStyle = ring === 0 ? '#e0f2fe' : '#38bdf8';
-            ctx.lineWidth = (ring === 0 ? 5.2 : 3.2) * (1 - rP * 0.55);
+            const rx = baseR * (0.4 + rP * (1.55 + ring * 0.28));
+            const ry = rx * 0.34;
+            ctx.globalAlpha = (1 - rP) * 0.95;
+            ctx.strokeStyle = indigoInk;
+            ctx.lineWidth = (ring === 0 ? 8.2 : 5.2) * (1 - rP * 0.45);
             ctx.beginPath();
             ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
             ctx.stroke();
-          }
 
-          // กระแสไฟสีฟ้าแลบไต่พื้น + ประกายอัสนีพุ่งขึ้น 6 เส้น
-          for (let a = 0; a < 6; a++) {
-            const ang = (Math.PI * 2 * a) / 6 + 0.3;
-            const d1 = baseR * (0.2 + impP * 0.4);
-            const d2 = baseR * (0.55 + impP * 0.95);
-            const midX = se.x + Math.cos(ang) * ((d1 + d2) * 0.5) + Math.sin(progress * 45 + a) * 10;
-            const midY = se.y + Math.sin(ang) * ((d1 + d2) * 0.5) * 0.55 - 8;
-            ctx.globalAlpha = impFade * 0.92;
-            ctx.strokeStyle = a % 2 === 0 ? '#ffffff' : '#38bdf8';
-            ctx.lineWidth = 2.8 * impFade;
-            ctx.beginPath();
-            ctx.moveTo(se.x + Math.cos(ang) * d1, se.y + Math.sin(ang) * d1 * 0.55);
-            ctx.lineTo(midX, midY);
-            ctx.lineTo(se.x + Math.cos(ang) * d2, se.y + Math.sin(ang) * d2 * 0.55);
+            ctx.strokeStyle = ring === 0 ? electricCyan : sacredGold;
+            ctx.lineWidth = (ring === 0 ? 4.0 : 2.5) * (1 - rP * 0.45);
             ctx.stroke();
           }
 
+          // 4c) สายฟ้าชิ่งฟ้า-ทองพุ่งชิ่งซ้าย-ขวา (Chain-Lightning Ricochet ×1.2)
+          if (impP < 0.72) {
+            const chainFade = 1 - impP / 0.72;
+            const chainReach = baseR * (0.85 + impP * 1.45);
+            for (const side of [-1, 1]) {
+              const p1x = se.x + side * chainReach * 0.38;
+              const p1y = se.y - 16 + Math.sin(progress * 42 + side) * 10;
+              const p2x = se.x + side * chainReach * 0.74;
+              const p2y = se.y + 12 - Math.sin(progress * 38) * 10;
+              const endX = se.x + side * chainReach;
+              const endY = se.y - 4;
+
+              ctx.save();
+              ctx.globalAlpha = chainFade * 0.96;
+              ctx.strokeStyle = indigoInk;
+              ctx.lineWidth = 7.4 * chainFade + 1.4;
+              ctx.beginPath();
+              ctx.moveTo(se.x, se.y);
+              ctx.lineTo(p1x, p1y);
+              ctx.lineTo(p2x, p2y);
+              ctx.lineTo(endX, endY);
+              ctx.stroke();
+
+              ctx.strokeStyle = side > 0 ? electricCyan : sacredGold;
+              ctx.lineWidth = 3.8 * chainFade + 0.8;
+              ctx.stroke();
+
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.6 * chainFade + 0.5;
+              ctx.stroke();
+
+              // ประกายจุดชิ่งที่ปลายสายฟ้า
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(endX, endY, 4.5 * chainFade + 1.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          // 4d) ขนนกสวรรค์เรืองแสงปลิวกระจาย (Sacred Feathers)
+          for (let f = 0; f < 6; f++) {
+            const ang = (f / 6) * Math.PI * 2 + 0.4;
+            const dist = baseR * (0.3 + impP * (0.95 + (f % 2) * 0.25));
+            const fx = se.x + Math.cos(ang) * dist;
+            const fy = se.y + Math.sin(ang) * dist * 0.72 - Math.sin(impP * Math.PI) * 18;
+            const fSz = 8.5 * (0.55 + impFade * 0.45);
+            ctx.save();
+            ctx.translate(fx, fy);
+            ctx.rotate(ang + impP * 3.2);
+            ctx.globalAlpha = impFade * 0.95;
+            ctx.fillStyle = f % 2 === 0 ? '#ffffff' : brightCyan;
+            ctx.strokeStyle = deepAzure;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(fSz, 0);
+            ctx.quadraticCurveTo(0, -fSz * 0.42, -fSz, 0);
+            ctx.quadraticCurveTo(0, fSz * 0.42, fSz, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 5) คลื่นบัพฟ้า-ทองโค้งกลับสู่ฝั่งพันธมิตร (-dir: เชฟรอนความเร็ว SPD +20% & ดาวคริติคอล 4 แฉก CRI +15%)
+        if (progress >= 0.28) {
+          const buffP = (progress - 0.28) / 0.72;
+          const buffFade = buffP < 0.2 ? buffP / 0.2 : Math.max(0, 1 - (buffP - 0.2) / 0.8);
+          const allyX = se.x - dir * baseR * 2.1;
+          const allyY = se.y - baseR * 0.22;
+
+          ctx.save();
+          ctx.globalAlpha = buffFade * 0.94;
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = 8.5;
+          ctx.beginPath();
+          ctx.moveTo(se.x - dir * baseR * 0.3, se.y - baseR * 0.14);
+          ctx.quadraticCurveTo(se.x - dir * baseR * 1.15, se.y - baseR * 0.82, allyX, allyY);
+          ctx.stroke();
+
+          ctx.strokeStyle = celestialAzure;
+          ctx.lineWidth = 4.8;
+          ctx.stroke();
+
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          // เชฟรอนความเร็ว (SPD +20%) & ดาวคริติคอล 4 แฉก (CRI +15%) ไหลไปตามคลื่นบัพ
+          for (let b = 0; b < 3; b++) {
+            const t = Math.min(1, Math.max(0, buffP * 1.18 - b * 0.2));
+            if (t <= 0.02 || t >= 0.99) continue;
+            const invT = 1 - t;
+            const p0x = se.x - dir * baseR * 0.3;
+            const p0y = se.y - baseR * 0.14;
+            const cx = se.x - dir * baseR * 1.15;
+            const cy = se.y - baseR * 0.82;
+            const bx = invT * invT * p0x + 2 * invT * t * cx + t * t * allyX;
+            const by = invT * invT * p0y + 2 * invT * t * cy + t * t * allyY;
+
+            ctx.save();
+            ctx.translate(bx, by);
+            if (b % 2 === 0) {
+              // เชฟรอนความเร็วสีฟ้า-ขาว
+              ctx.strokeStyle = indigoInk;
+              ctx.lineWidth = 4.2;
+              ctx.beginPath();
+              ctx.moveTo(dir * 6, -7);
+              ctx.lineTo(-dir * 4, 0);
+              ctx.lineTo(dir * 6, 7);
+              ctx.stroke();
+              ctx.strokeStyle = brightCyan;
+              ctx.lineWidth = 2.2;
+              ctx.stroke();
+            } else {
+              // ดาวคริติคอล 4 แฉกสีทอง-ขาว
+              const sr = 9.0;
+              ctx.fillStyle = sacredGold;
+              ctx.strokeStyle = indigoInk;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(0, -sr);
+              ctx.lineTo(sr * 0.22, -sr * 0.22);
+              ctx.lineTo(sr, 0);
+              ctx.lineTo(sr * 0.22, sr * 0.22);
+              ctx.lineTo(0, sr);
+              ctx.lineTo(-sr * 0.22, sr * 0.22);
+              ctx.lineTo(-sr, 0);
+              ctx.lineTo(-sr * 0.22, -sr * 0.22);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
           ctx.restore();
         }
 
@@ -13558,46 +16098,94 @@ export class ArenaCanvasController {
         break;
       }
       case 'nine_tails_fan_aura': {
-        // 🦊🔥 เก้าหางสะกดวิญญาณ (ฝั่งผู้ร่าย): หางทั้ง 9 แผ่กางพร้อมเปลวไฟวิญญาณสีฟ้าม่วง (ไม่มีข้อความ ไม่มี UI)
-        const baseR = Math.max(70, span * 1.22);
+        // 🦊🔥 เก้าหางสะกดวิญญาณ (V2 Cel-Shaded — ฝั่งผู้ร่าย): พัดหางจิ้งจอกวิญญาณ 9 หางขอบหมึกหนาแผ่กางอลังการ
+        // พร้อมเปลวไฟวิญญาณฟ้า-ม่วง-ลาเวนเดอร์ และลูกไฟวิญญาณที่ปลายหางทั้ง 9
+        const baseR = Math.max(74, span * 1.25);
         const fade = progress > 0.82 ? Math.max(0, 1 - (progress - 0.82) / 0.18) : Math.min(1, progress / 0.14);
         const fan = Math.min(1, progress / 0.22);
+        const indigoInk = '#0f0728';
+        const mysticCyan = '#38bdf8';
+        const spiritViolet = '#9333ea';
+        const lavenderPink = '#e879f9';
+        const paleLavender = '#f5d0fe';
 
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // หางวิญญาณทั้ง 9 เส้นแผ่กางเป็นพัดรอบตัวพญาจิ้งจอก
+        // 1) วงรูนวิญญาณสีคราม-ม่วงใต้เท้าผู้ร่าย
+        ctx.save();
+        ctx.translate(se.x, se.y + baseR * 0.36);
+        const gRx = baseR * (0.85 + fan * 0.25);
+        const gRy = gRx * 0.28;
+        ctx.globalAlpha = fade * 0.9;
+        ctx.fillStyle = 'rgba(15, 7, 40, 0.45)';
+        ctx.strokeStyle = indigoInk;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, gRx, gRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = mysticCyan;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        ctx.strokeStyle = lavenderPink;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, gRx * 0.72, gRy * 0.72, progress * 1.4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 2) หางจิ้งจอกวิญญาณ Cel-Shaded ทั้ง 9 หางแผ่กางเป็นพัดหลังตัวผู้ร่าย
         for (let t = 0; t < 9; t++) {
           const ratio = (t - 4) / 4; // -1..+1
-          const ang = -Math.PI * 0.5 + ratio * 1.38 * fan + Math.sin(progress * 8 + t) * 0.06;
-          const tailLen = baseR * (1.42 - Math.abs(ratio) * 0.22) * (0.4 + 0.6 * fan);
+          const ang = -Math.PI * 0.5 + ratio * 1.42 * fan + Math.sin(progress * 8.5 + t) * 0.06;
+          const tailLen = baseR * (1.48 - Math.abs(ratio) * 0.22) * (0.38 + 0.62 * fan);
           const tx = se.x + Math.cos(ang) * tailLen;
           const ty = se.y + Math.sin(ang) * tailLen;
-          const ctrlAng = ang + (ratio >= 0 ? 0.26 : -0.26);
+          const ctrlAng = ang + (ratio >= 0 ? 0.28 : -0.28);
           const cx = se.x + Math.cos(ctrlAng) * tailLen * 0.58;
           const cy = se.y + Math.sin(ctrlAng) * tailLen * 0.58;
+          const isCyan = t % 2 === 0;
+          const baseW = 14.5 * (1 - Math.abs(ratio) * 0.18);
 
-          ctx.globalAlpha = fade * 0.86;
-          ctx.strokeStyle = t % 2 === 0 ? '#38bdf8' : '#a855f7';
-          ctx.lineWidth = 10 * (1 - Math.abs(ratio) * 0.2);
-          ctx.lineCap = 'round';
+          ctx.globalAlpha = fade * 0.95;
+          // ขอบหมึกครามเข้ม
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = baseW + 4.5;
           ctx.beginPath();
           ctx.moveTo(se.x, se.y + 8);
           ctx.quadraticCurveTo(cx, cy, tx, ty);
           ctx.stroke();
 
-          ctx.strokeStyle = '#f5d0fe';
-          ctx.lineWidth = 3.6;
+          // ตัวหางสีฟ้าวิญญาณสลับม่วงวิญญาณ
+          ctx.strokeStyle = isCyan ? mysticCyan : spiritViolet;
+          ctx.lineWidth = baseW;
           ctx.stroke();
 
-          // ลูกไฟวิญญาณสีฟ้าม่วงลอยที่ปลายหางทั้ง 9
-          const orbGrad = ctx.createRadialGradient(tx, ty, 2, tx, ty, 16);
-          orbGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * fade})`);
-          orbGrad.addColorStop(0.45, t % 2 === 0 ? `rgba(56, 189, 248, ${0.8 * fade})` : `rgba(168, 85, 247, ${0.8 * fade})`);
-          orbGrad.addColorStop(1, 'rgba(126, 34, 206, 0)');
-          ctx.fillStyle = orbGrad;
+          // ขอบเปลวลาเวนเดอร์-ขาวด้านใน
+          ctx.strokeStyle = isCyan ? '#bae6fd' : paleLavender;
+          ctx.lineWidth = baseW * 0.38;
+          ctx.stroke();
+
+          // ลูกไฟวิญญาณ Cel-Shaded ที่ปลายหางทั้ง 9
+          const orbR = 10.5 - Math.abs(ratio) * 1.8;
+          ctx.fillStyle = isCyan ? mysticCyan : lavenderPink;
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.arc(tx, ty, 16, 0, Math.PI * 2);
+          ctx.arc(tx, ty, orbR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(tx - orbR * 0.2, ty - orbR * 0.2, orbR * 0.45, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -13605,302 +16193,646 @@ export class ArenaCanvasController {
         break;
       }
       case 'nine_tails_foxfire_barrage': {
-        // 🦊💙💜 เก้าหางสะกดวิญญาณ (ฝั่งเป้าหมาย): โจมตีต่อเนื่องรวดเร็ว 8 จังหวะ (ลูกไฟ กระสุนพลัง คลื่นวิญญาณ) + จังหวะที่ 9 วงแหวนเวทมหึมาระเบิดคลื่นวิญญาณสีฟ้าม่วง + อักขระสะกดวิญญาณ (ครบ 9 HIT ไม่มีข้อความ ไม่มี UI)
-        const baseR = Math.max(68, span * 1.18);
-        const groundY = se.y + baseR * 0.38;
+        // 🦊💙💜 เก้าหางสะกดวิญญาณ (V2 Cel-Shaded — ฝั่งเป้าหมาย): ม่านวิญญาณคราม-ม่วง + 8 ฮิตลูกไฟจิ้งจอกโค้งสเมียร์พร้อมประกายเจาะเกราะ 25%
+        // + ฮิตที่ 9 วงแหวนเวทสะกดวิญญาณ 9 แฉกมหึมาระเบิด ×4.3 & Impact-Frame 14 แฉก + อักขระสะกดวิญญาณ & ละอองดูด SP (-30 SP)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(70, span * 1.2);
+        const groundY = se.y + baseR * 0.4;
+        const indigoInk = '#0f0728';
+        const midnightIndigo = '#1e1b4b';
+        const mysticCyan = '#38bdf8';
+        const brightCyan = '#7dd3fc';
+        const spiritViolet = '#9333ea';
+        const brightViolet = '#c084fc';
+        const lavenderPink = '#e879f9';
+        const paleLavender = '#f5d0fe';
 
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // === HITS 1..8: 8 จังหวะโจมตีต่อเนื่องรวดเร็วจากหางทั้ง 8 เส้น (0.00..0.74) ===
+        // 1) Darkened indigo-violet elemental-surge wash
+        const washFade = progress < 0.82 ? Math.min(1, progress * 5.0) : Math.max(0, (1 - progress) / 0.18);
+        const washGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.12, se.x, se.y, baseR * 1.55);
+        washGrad.addColorStop(0, 'rgba(56, 189, 248, 0.2)');
+        washGrad.addColorStop(0.45, 'rgba(147, 51, 234, 0.28)');
+        washGrad.addColorStop(0.8, 'rgba(30, 27, 75, 0.3)');
+        washGrad.addColorStop(1, 'rgba(15, 7, 40, 0)');
+        ctx.globalAlpha = washFade;
+        ctx.fillStyle = washGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * 1.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2) HITS 1..8: ลูกไฟวิญญาณ 8 ลูกโค้งพุ่งสเมียร์ต่อเนื่อง + ประกายเจาะเกราะขาว-ฟ้า (25% Pierce)
         for (let h = 0; h < 8; h++) {
-          const hStart = h * 0.075;
-          const hDur = 0.18;
+          const hStart = h * 0.072;
+          const hDur = 0.2;
           if (progress < hStart || progress > hStart + hDur) continue;
           const lp = (progress - hStart) / hDur;
-          const flyT = Math.min(1, lp / 0.42);
+          const flyT = Math.min(1, lp / 0.44);
           const fAlpha = lp < 0.48 ? 1 : Math.max(0, 1 - (lp - 0.48) / 0.52);
 
-          const ang = (Math.PI * 2 * h) / 8 + 0.35;
-          const sx = se.x + Math.cos(ang) * baseR * 1.7;
-          const sy = se.y + Math.sin(ang) * baseR * 1.25;
-          const ox = se.x + Math.cos(ang + 1.2) * 14;
-          const oy = se.y + Math.sin(ang + 1.2) * 10;
-          const px = sx + (ox - sx) * flyT;
-          const py = sy + (oy - sy) * flyT;
+          // โค้งพุ่งมาจากทิศทางฝั่งผู้ร่าย (-dir) กระจายมุมสูง-ต่ำสลับกัน
+          const arcSign = h % 2 === 0 ? -1 : 1;
+          const sx = se.x - dir * baseR * (1.75 + (h % 3) * 0.22);
+          const sy = se.y + arcSign * baseR * (0.45 + (h % 4) * 0.24);
+          const ctrlX = se.x - dir * baseR * 0.72;
+          const ctrlY = se.y + arcSign * baseR * (1.05 - (h % 3) * 0.22);
+          const ox = se.x + Math.cos(h * 1.45) * 18;
+          const oy = se.y + Math.sin(h * 1.45) * 16;
+
+          const invT = 1 - flyT;
+          const px = invT * invT * sx + 2 * invT * flyT * ctrlX + flyT * flyT * ox;
+          const py = invT * invT * sy + 2 * invT * flyT * ctrlY + flyT * flyT * oy;
+
+          const prevT = Math.max(0, flyT - 0.26);
+          const invP = 1 - prevT;
+          const tx = invP * invP * sx + 2 * invP * prevT * ctrlX + prevT * prevT * ox;
+          const ty = invP * invP * sy + 2 * invP * prevT * ctrlY + prevT * prevT * oy;
           const isBlue = h % 2 === 0;
 
-          // หางลำแสงกระสุนไฟวิญญาณ
-          ctx.globalAlpha = fAlpha * 0.92;
-          ctx.strokeStyle = isBlue ? '#38bdf8' : '#c084fc';
-          ctx.lineWidth = 4.6;
-          ctx.lineCap = 'round';
+          // หางสเมียร์ไฟจิ้งจอก Cel-Shaded ขอบครามเข้ม
+          ctx.globalAlpha = fAlpha * 0.94;
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = 10.5;
           ctx.beginPath();
-          ctx.moveTo(px - Math.cos(ang) * 28, py - Math.sin(ang) * 20);
+          ctx.moveTo(tx, ty);
           ctx.lineTo(px, py);
           ctx.stroke();
 
-          // ลูกไฟวิญญาณสีฟ้าม่วง
+          ctx.strokeStyle = isBlue ? mysticCyan : lavenderPink;
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          // ลูกไฟวิญญาณ Cel-Shaded
+          const orbR = 8.2 * fAlpha;
+          ctx.fillStyle = isBlue ? brightCyan : paleLavender;
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(2, orbR), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(px, py, 6.2 * fAlpha, 0, Math.PI * 2);
+          ctx.arc(px - 1.5, py - 1.5, Math.max(1.2, orbR * 0.42), 0, Math.PI * 2);
           ctx.fill();
 
-          // แสงปะทะและวงระเบิดพลังชัดเจนทุก Hit (1..8)
+          // แรงปะทะ + ประกายเจาะเกราะขาว-ฟ้า (Armor-Piercing Glint Sparks) ทุก Hit 1..8
           if (lp >= 0.36) {
             const ip = (lp - 0.36) / 0.64;
             const iFade = 1 - ip;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
             const bR = baseR * (0.28 + ip * 0.56);
             const g = ctx.createRadialGradient(ox, oy, 2, ox, oy, bR);
-            g.addColorStop(0, `rgba(255, 255, 255, ${0.95 * iFade})`);
-            g.addColorStop(0.45, isBlue ? `rgba(56, 189, 248, ${0.78 * iFade})` : `rgba(168, 85, 247, ${0.78 * iFade})`);
+            g.addColorStop(0, `rgba(255, 255, 255, ${0.96 * iFade})`);
+            g.addColorStop(0.42, isBlue ? `rgba(56, 189, 248, ${0.8 * iFade})` : `rgba(192, 132, 252, ${0.8 * iFade})`);
             g.addColorStop(1, 'rgba(88, 28, 135, 0)');
             ctx.fillStyle = g;
             ctx.beginPath();
             ctx.arc(ox, oy, bR, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.globalAlpha = iFade * 0.9;
-            ctx.strokeStyle = isBlue ? '#7dd3fc' : '#e879f9';
-            ctx.lineWidth = 2.8 * iFade;
+            // ดาวแฉกเจาะเกราะคมสีขาว-ฟ้า (25% Armor Pierce)
+            const starR = baseR * (0.26 + ip * 0.42);
+            ctx.globalAlpha = iFade * 0.96;
+            ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(ox, oy, baseR * (0.18 + ip * 0.65), 0, Math.PI * 2);
+            ctx.moveTo(ox, oy - starR);
+            ctx.lineTo(ox + starR * 0.14, oy - starR * 0.14);
+            ctx.lineTo(ox + starR, oy);
+            ctx.lineTo(ox + starR * 0.14, oy + starR * 0.14);
+            ctx.lineTo(ox, oy + starR);
+            ctx.lineTo(ox - starR * 0.14, oy + starR * 0.14);
+            ctx.lineTo(ox - starR, oy);
+            ctx.lineTo(ox - starR * 0.14, oy - starR * 0.14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            ctx.globalAlpha = iFade * 0.92;
+            ctx.strokeStyle = indigoInk;
+            ctx.lineWidth = 4.2 * iFade + 1;
+            ctx.beginPath();
+            ctx.arc(ox, oy, baseR * (0.18 + ip * 0.62), 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = isBlue ? brightCyan : lavenderPink;
+            ctx.lineWidth = 2.2 * iFade + 0.6;
             ctx.stroke();
           }
         }
 
-        // === HIT 9 FINALE: วงแหวนเวทเก้าหางมหึมา → คลื่นวิญญาณสีฟ้าม่วงระเบิดรุนแรง + อักขระสะกดวิญญาณเหนือเป้าหมาย (0.64..1.00) ===
-        if (progress >= 0.64) {
-          const fp = (progress - 0.64) / 0.36;
+        // 3) HIT 9 FINALE (0.60..1.00): วงแหวนเวทสะกดวิญญาณ 9 แฉกมหึมา + ระเบิดคลื่นวิญญาณ ×4.3 + Impact-Frame 14 แฉก + ดูด SP
+        if (progress >= 0.6) {
+          const fp = (progress - 0.6) / 0.4;
           const ef = 1 - fp;
-          const openM = Math.min(1, fp / 0.25);
+          const openM = Math.min(1, fp / 0.22);
 
-          // วงแหวนเวท 9 แฉกขนาดมหึมา
+          // 3a) วงแหวนเวทสะกดวิญญาณ 9 แฉก Cel-Shaded บนพื้น (Soul-Sealing Mandala)
           ctx.save();
           ctx.translate(se.x, groundY);
-          ctx.scale(1, 0.38);
-          ctx.rotate(progress * 3.2);
-          const mR = baseR * 1.55 * openM;
+          ctx.scale(1, 0.36);
+          ctx.rotate(progress * 2.8);
+          const mR = baseR * 1.62 * openM;
           ctx.globalAlpha = ef * 0.96;
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 4.2;
+
+          ctx.fillStyle = 'rgba(30, 27, 75, 0.5)';
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = 7.5;
           ctx.beginPath();
           ctx.arc(0, 0, mR, 0, Math.PI * 2);
+          ctx.fill();
           ctx.stroke();
 
-          ctx.strokeStyle = '#c084fc';
+          ctx.strokeStyle = mysticCyan;
+          ctx.lineWidth = 3.8;
+          ctx.stroke();
+
+          ctx.strokeStyle = lavenderPink;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([10, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, mR * 0.72, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // ดาว 9 แฉกสะกดวิญญาณ
+          ctx.strokeStyle = brightViolet;
           ctx.lineWidth = 2.6;
           for (let v = 0; v < 9; v++) {
-            const a = (Math.PI * 2 * v) / 9;
+            const a1 = (Math.PI * 2 * v) / 9;
+            const a2 = (Math.PI * 2 * ((v + 4) % 9)) / 9;
             ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(Math.cos(a) * mR, Math.sin(a) * mR);
+            ctx.moveTo(Math.cos(a1) * mR * 0.94, Math.sin(a1) * mR * 0.94);
+            ctx.lineTo(Math.cos(a2) * mR * 0.94, Math.sin(a2) * mR * 0.94);
             ctx.stroke();
           }
           ctx.restore();
 
-          // คลื่นวิญญาณสีฟ้าม่วงระเบิดรุนแรง (Hit 9)
-          const novaR = baseR * (0.62 + fp * 1.72);
+          // 3b) คลื่นวิญญาณระเบิดรุนแรง + เส้น Impact-Frame 14 แฉก
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const novaR = baseR * (0.65 + fp * 1.78);
           const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
           nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * ef})`);
-          nGrad.addColorStop(0.32, `rgba(56, 189, 248, ${0.86 * ef})`);
-          nGrad.addColorStop(0.66, `rgba(168, 85, 247, ${0.58 * ef})`);
-          nGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          nGrad.addColorStop(0.32, `rgba(56, 189, 248, ${0.88 * ef})`);
+          nGrad.addColorStop(0.66, `rgba(147, 51, 234, ${0.62 * ef})`);
+          nGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
           ctx.fillStyle = nGrad;
           ctx.beginPath();
           ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
           ctx.fill();
 
-          for (let r = 0; r < 3; r++) {
-            const rp = Math.max(0, Math.min(1, fp * 1.3 - r * 0.15));
+          if (fp < 0.62) {
+            const rayFade = 1 - fp / 0.62;
+            ctx.globalAlpha = rayFade * 0.94;
+            for (let ray = 0; ray < 14; ray++) {
+              const ang = (ray / 14) * Math.PI * 2 + 0.14;
+              const innerR = baseR * (0.22 + fp * 0.36);
+              const outerR = baseR * (1.02 + fp * 0.92) * (ray % 2 === 0 ? 1.12 : 0.84);
+              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? mysticCyan : lavenderPink;
+              ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // 3c) คลื่นกระแทกพื้น Heavy-Crush 2 ชั้นขอบหมึกคราม
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, fp * 1.25 - r * 0.16));
             if (rp <= 0) continue;
-            const rx = baseR * (0.45 + rp * (2.0 + r * 0.3));
-            const ry = rx * 0.36;
-            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.72);
-            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#38bdf8' : '#c084fc';
-            ctx.lineWidth = (r === 0 ? 5.6 : 3.2) * (1 - rp * 0.55);
+            const rx = baseR * (0.48 + rp * (1.95 + r * 0.32));
+            const ry = rx * 0.34;
+            ctx.globalAlpha = (1 - rp) * 0.94;
+            ctx.strokeStyle = indigoInk;
+            ctx.lineWidth = (r === 0 ? 8.2 : 5.4) * (1 - rp * 0.45);
             ctx.beginPath();
             ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
             ctx.stroke();
+
+            ctx.strokeStyle = r === 0 ? mysticCyan : lavenderPink;
+            ctx.lineWidth = (r === 0 ? 4.2 : 2.6) * (1 - rp * 0.45);
+            ctx.stroke();
           }
 
-          // อักขระสะกดวิญญาณเรขาคณิตส่องประกายเหนือเป้าหมาย (ไม่มีข้อความ)
-          const sigY = se.y - baseR * 0.96;
-          const sigR = baseR * 0.42;
+          // 3d) อักขระสะกดวิญญาณเรขาคณิตขอบหมึกหนาเหนือเป้าหมาย + เศษผลึกเวทแตกกระจาย
+          const sigY = se.y - baseR * 0.92;
+          const sigR = baseR * 0.42 * (0.85 + Math.sin(fp * Math.PI) * 0.18);
+          ctx.save();
+          ctx.translate(se.x, sigY);
           ctx.globalAlpha = ef * 0.98;
-          ctx.strokeStyle = '#f5d0fe';
-          ctx.lineWidth = 2.8;
+          ctx.fillStyle = 'rgba(30, 27, 75, 0.55)';
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = 5.4;
           ctx.beginPath();
-          ctx.arc(se.x, sigY, sigR, 0, Math.PI * 2);
+          ctx.arc(0, 0, sigR, 0, Math.PI * 2);
+          ctx.fill();
           ctx.stroke();
-          ctx.strokeStyle = '#38bdf8';
+
+          ctx.strokeStyle = paleLavender;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          ctx.strokeStyle = mysticCyan;
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.moveTo(se.x, sigY - sigR * 1.15);
-          ctx.lineTo(se.x + sigR * 0.85, sigY);
-          ctx.lineTo(se.x, sigY + sigR * 1.15);
-          ctx.lineTo(se.x - sigR * 0.85, sigY);
+          ctx.moveTo(0, -sigR * 1.18);
+          ctx.lineTo(sigR * 0.85, 0);
+          ctx.lineTo(0, sigR * 1.18);
+          ctx.lineTo(-sigR * 0.85, 0);
           ctx.closePath();
           ctx.stroke();
+          ctx.restore();
+
+          // เศษอักขระเวทแตกกระจาย (Shattering Arcane Mandala Shards)
+          for (let sh = 0; sh < 8; sh++) {
+            const ang = (sh / 8) * Math.PI * 2 + 0.4;
+            const dist = baseR * (0.28 + fp * (1.0 + (sh % 2) * 0.3));
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = se.y + Math.sin(ang) * dist * 0.78;
+            const sr = (6.8 + (sh % 3) * 2.2) * (0.5 + ef * 0.5);
+
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(ang + fp * 4.8);
+            ctx.globalAlpha = ef * 0.96;
+            ctx.fillStyle = sh % 3 === 0 ? '#ffffff' : sh % 2 === 0 ? mysticCyan : lavenderPink;
+            ctx.strokeStyle = indigoInk;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(0, -sr);
+            ctx.lineTo(sr * 0.58, 0);
+            ctx.lineTo(0, sr);
+            ctx.lineTo(-sr * 0.58, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 3e) ละอองวิญญาณดูด SP สีม่วง-ฟ้าไหลออกจากเป้าหมาย (-30 SP Drain Wisps)
+          for (let w = 0; w < 6; w++) {
+            const wp = Math.min(1, fp * 1.2 + (w % 3) * 0.08);
+            const wx = se.x - dir * baseR * (0.25 + wp * (1.25 + (w % 2) * 0.35));
+            const wy = se.y + ((w - 2.5) * 14) + wp * 26 - Math.sin(wp * Math.PI) * 18;
+            const wr = 5.4 * (1 - wp * 0.45);
+
+            ctx.save();
+            ctx.globalAlpha = ef * 0.94;
+            ctx.strokeStyle = w % 2 === 0 ? mysticCyan : brightViolet;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(wx + dir * 18, wy - 6);
+            ctx.lineTo(wx, wy);
+            ctx.stroke();
+
+            ctx.fillStyle = w % 2 === 0 ? brightCyan : paleLavender;
+            ctx.strokeStyle = midnightIndigo;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(wx, wy, Math.max(1.8, wr), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
         }
 
         ctx.restore();
         break;
       }
       case 'fafnir_molten_metal_quake': {
-        // 🐉🔥⚙️ เพลิงโลหะทลายปฐพี (ฟาฟเนียร์): กระแทกพื้นแตกร้าว (Hit 1) → เสาโลหะหลอมเหลวและเปลวไฟสีแดงทองพุ่งทะลุพื้น (Hit 2) → คลื่นระเบิดเพลิงโลหะทำลายล้างพร้อมเศษโลหะและสะเก็ดไฟ (Hit 3)
-        const baseR = Math.max(70, span * 1.2);
-        const groundY = se.y + baseR * 0.4;
-        const masterFade = progress > 0.86 ? Math.max(0, 1 - (progress - 0.86) / 0.14) : 1;
+        // 🐉🔥⚙️ เพลิงโลหะทลายปฐพี (V2 Cel-Shaded — ฟาฟเนียร์): ม่านเตาหลอมทมิฬ + รอยแยกแมกมาโลหะทอง-แดง & วงรูนหลอมเหลว (Hit 1)
+        // → เสาโลหะหลอมเหลวขอบเหล็กกล้าพุ่งทะลุพื้นพร้อมน้ำโลหะกระเซ็น (Hit 2) → ระเบิดเพลิงโลหะมหึมา ×3.6 + Impact-Frame 14 แฉก + เศษโลหะปลิว + รอยร้าวเกราะแตก & ดาวสตันทอง (Hit 3)
+        const baseR = Math.max(72, span * 1.22);
+        const groundY = se.y + baseR * 0.42;
+        const masterFade = progress > 0.84 ? Math.max(0, 1 - (progress - 0.84) / 0.16) : 1;
+
+        const ironInk = '#18181b';
+        const forgedSlate = '#334155';
+        const forgeCrimson = '#dc2626';
+        const moltenOrange = '#f97316';
+        const moltenGold = '#fbbf24';
+        const brightYellow = '#fde047';
+        const liquidWhite = '#fefce8';
 
         ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // === ACT 1: กระแทกพื้นจนแผ่นดินแตกร้าวพร้อมลาวาโลหะหลอมเหลว (HIT 1: 0.00..0.92) ===
-        const crackOpen = Math.min(1, progress / 0.22);
-        const crackRx = baseR * 1.48 * crackOpen;
-        const crackRy = crackRx * 0.36;
-
-        // แอ่งโลหะหลอมเหลวใต้รอยแตก
-        const mGrad = ctx.createRadialGradient(se.x, groundY, 4, se.x, groundY, crackRx);
-        mGrad.addColorStop(0, `rgba(254, 240, 138, ${0.82 * masterFade})`);
-        mGrad.addColorStop(0.45, `rgba(234, 88, 12, ${0.65 * masterFade})`);
-        mGrad.addColorStop(0.82, `rgba(127, 29, 29, ${0.42 * masterFade})`);
-        mGrad.addColorStop(1, 'rgba(69, 10, 10, 0)');
-        ctx.fillStyle = mGrad;
+        // 0) Darkened soot-and-ember hellfire domain wash
+        const washGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.12, se.x, se.y, baseR * 1.65);
+        washGrad.addColorStop(0, 'rgba(251, 191, 36, 0.24)');
+        washGrad.addColorStop(0.45, 'rgba(220, 38, 38, 0.28)');
+        washGrad.addColorStop(0.8, 'rgba(24, 24, 27, 0.34)');
+        washGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
+        ctx.globalAlpha = masterFade;
+        ctx.fillStyle = washGrad;
         ctx.beginPath();
-        ctx.ellipse(se.x, groundY, crackRx, crackRy, 0, 0, Math.PI * 2);
+        ctx.arc(se.x, se.y, baseR * 1.65, 0, Math.PI * 2);
         ctx.fill();
 
-        // รอยแตกร้าว 8 แฉกเรืองแสงเพลิงทอง
-        for (let cr = 0; cr < 8; cr++) {
-          const ang = (Math.PI * 2 * cr) / 8 + 0.2;
-          const len = crackRx * (0.72 + (cr % 2) * 0.24);
-          const mx = se.x + Math.cos(ang + 0.1) * len * 0.52;
-          const my = groundY + Math.sin(ang + 0.1) * len * 0.52 * 0.36;
-          const ex = se.x + Math.cos(ang) * len;
-          const ey = groundY + Math.sin(ang) * len * 0.36;
+        // === ACT 1: กระแทกพื้นแตกร้าวพร้อมลาวาโลหะหลอมเหลว & วงรูนเตาหลอมบนพื้น (HIT 1: 0.00..0.95) ===
+        const crackOpen = Math.min(1, progress / 0.2);
+        const crackRx = baseR * 1.54 * crackOpen;
+        const crackRy = crackRx * 0.34;
 
-          ctx.strokeStyle = '#450a0a';
-          ctx.lineWidth = 4.2 * masterFade;
+        if (crackRx > 4) {
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.globalAlpha = masterFade * 0.96;
+
+          // แอ่งโลหะหลอมเหลวขอบเหล็กกล้าเข้ม
+          const mGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, crackRx);
+          mGrad.addColorStop(0, liquidWhite);
+          mGrad.addColorStop(0.35, moltenGold);
+          mGrad.addColorStop(0.7, forgeCrimson);
+          mGrad.addColorStop(0.95, forgedSlate);
+          mGrad.addColorStop(1, ironInk);
+          ctx.fillStyle = mGrad;
+          ctx.strokeStyle = ironInk;
+          ctx.lineWidth = 5.2;
           ctx.beginPath();
-          ctx.moveTo(se.x, groundY);
-          ctx.lineTo(mx, my);
-          ctx.lineTo(ex, ey);
+          ctx.ellipse(0, 0, crackRx, crackRy, 0, 0, Math.PI * 2);
+          ctx.fill();
           ctx.stroke();
 
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 2.0 * masterFade;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // แสงกระแทกปฐพี Hit 1 (0.08..0.36)
-        if (progress >= 0.08 && progress <= 0.38) {
-          const p1 = (progress - 0.08) / 0.3;
-          const f1 = 1 - p1;
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = f1 * 0.94;
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 4.6 * f1;
+          // วงรูนดีบัพโลหะหลอมเหลวบนพื้น (Etched Molten Debuff Sigil)
+          ctx.strokeStyle = brightYellow;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([10, 6]);
           ctx.beginPath();
-          ctx.ellipse(se.x, groundY, baseR * (0.35 + p1 * 1.45), baseR * (0.12 + p1 * 0.52), 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, crackRx * 0.74, crackRy * 0.74, progress * 0.8, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.restore();
-        }
+          ctx.setLineDash([]);
 
-        // === ACT 2: เสาโลหะหลอมเหลวพุ่งทะลุขึ้นจากใต้พื้นพร้อมเปลวไฟสีแดงทอง (HIT 2: 0.28..0.72) ===
-        if (progress >= 0.28 && progress <= 0.76) {
-          const h2p = (progress - 0.28) / 0.48;
-          const riseT = Math.min(1, h2p / 0.24);
-          const easeRise = 1 - Math.pow(1 - riseT, 3);
-          const f2 = h2p < 0.56 ? 1 : Math.max(0, 1 - (h2p - 0.56) / 0.44);
+          // รอยแตกร้าวแมกมา 8 แฉกขอบเหล็กเข้มแกนขาว-ทอง
+          for (let cr = 0; cr < 8; cr++) {
+            const ang = (Math.PI * 2 * cr) / 8 + 0.2;
+            const len = crackRx * (0.76 + (cr % 2) * 0.26);
+            const mx = Math.cos(ang + 0.12) * len * 0.52;
+            const my = Math.sin(ang + 0.12) * len * 0.52 * 0.34;
+            const ex = Math.cos(ang) * len;
+            const ey = Math.sin(ang) * len * 0.34;
 
-          const pillars: Array<{ dx: number; w: number; h: number }> = [
-            { dx: -0.58, w: 0.34, h: 1.55 },
-            { dx: 0.0, w: 0.46, h: 1.95 },
-            { dx: 0.58, w: 0.34, h: 1.55 },
-          ];
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          for (const pl of pillars) {
-            const px = se.x + pl.dx * baseR;
-            const pw = pl.w * baseR;
-            const ph = pl.h * baseR * easeRise;
-            const pGrad = ctx.createLinearGradient(px, groundY, px, groundY - ph);
-            pGrad.addColorStop(0, `rgba(220, 38, 38, ${0.92 * f2})`);
-            pGrad.addColorStop(0.45, `rgba(249, 115, 22, ${0.95 * f2})`);
-            pGrad.addColorStop(0.82, `rgba(253, 224, 71, ${0.96 * f2})`);
-            pGrad.addColorStop(1, `rgba(255, 255, 255, ${0.85 * f2})`);
-            ctx.fillStyle = pGrad;
+            ctx.strokeStyle = ironInk;
+            ctx.lineWidth = 6.2;
             ctx.beginPath();
-            ctx.moveTo(px - pw * 0.55, groundY);
-            ctx.lineTo(px - pw * 0.32, groundY - ph * 0.8);
-            ctx.lineTo(px, groundY - ph);
-            ctx.lineTo(px + pw * 0.32, groundY - ph * 0.8);
-            ctx.lineTo(px + pw * 0.55, groundY);
-            ctx.closePath();
-            ctx.fill();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(mx, my);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
 
-            // แกนโลหะหลอมเหลวขาวจัดตรงกลางเสา
-            ctx.fillStyle = `rgba(255, 255, 255, ${0.8 * f2})`;
-            ctx.fillRect(px - pw * 0.14, groundY - ph * 0.88, pw * 0.28, ph * 0.88);
+            ctx.strokeStyle = moltenOrange;
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+
+            ctx.strokeStyle = liquidWhite;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
           }
           ctx.restore();
         }
 
-        // === ACT 3: คลื่นระเบิดเพลิงโลหะขนาดมหึมาทำลายล้าง + เศษโลหะและสะเก็ดไฟกระจายทั่วพื้นที่ (HIT 3: 0.58..1.00) ===
-        if (progress >= 0.58) {
-          const h3p = (progress - 0.58) / 0.42;
+        // คลื่นกระแทกปฐพี Hit 1 (0.06..0.34)
+        if (progress >= 0.06 && progress <= 0.36) {
+          const p1 = (progress - 0.06) / 0.3;
+          const f1 = 1 - p1;
+          ctx.save();
+          ctx.globalAlpha = f1 * 0.94;
+          ctx.strokeStyle = ironInk;
+          ctx.lineWidth = 7.2 * f1 + 1.4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.38 + p1 * 1.48), baseR * (0.12 + p1 * 0.5), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = brightYellow;
+          ctx.lineWidth = 3.4 * f1 + 0.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // === ACT 2: เสาโลหะหลอมเหลว Cel-Shaded พุ่งทะลุพื้นพร้อมขอบเหล็กหลอม & น้ำโลหะกระเซ็น (HIT 2: 0.26..0.76) ===
+        if (progress >= 0.26 && progress <= 0.76) {
+          const h2p = (progress - 0.26) / 0.5;
+          const riseT = Math.min(1, h2p / 0.22);
+          const easeRise = 1 - Math.pow(1 - riseT, 3);
+          const f2 = h2p < 0.58 ? 1 : Math.max(0, 1 - (h2p - 0.58) / 0.42);
+
+          const pillars: ReadonlyArray<{ dx: number; w: number; h: number }> = [
+            { dx: -0.62, w: 0.38, h: 1.58 },
+            { dx: 0.0, w: 0.52, h: 2.02 },
+            { dx: 0.62, w: 0.38, h: 1.58 },
+          ];
+          for (const pl of pillars) {
+            const px = se.x + pl.dx * baseR;
+            const pw = pl.w * baseR;
+            const ph = pl.h * baseR * easeRise;
+
+            ctx.save();
+            ctx.globalAlpha = f2 * 0.98;
+            // ตัวเสาโลหะหลอมเหลวขอบหมึกหนา (Dark Forged-Iron Outline)
+            const pGrad = ctx.createLinearGradient(px, groundY, px, groundY - ph);
+            pGrad.addColorStop(0, forgeCrimson);
+            pGrad.addColorStop(0.42, moltenOrange);
+            pGrad.addColorStop(0.78, brightYellow);
+            pGrad.addColorStop(1, liquidWhite);
+            ctx.fillStyle = pGrad;
+            ctx.strokeStyle = ironInk;
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.moveTo(px - pw * 0.56, groundY + 2);
+            ctx.lineTo(px - pw * 0.42, groundY - ph * 0.45);
+            ctx.lineTo(px - pw * 0.26, groundY - ph * 0.84);
+            ctx.lineTo(px, groundY - ph);
+            ctx.lineTo(px + pw * 0.26, groundY - ph * 0.84);
+            ctx.lineTo(px + pw * 0.42, groundY - ph * 0.45);
+            ctx.lineTo(px + pw * 0.56, groundY + 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // แกนโลหะหลอมเหลวสีขาว-เหลืองจัดตรงกลางเสา
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(px - pw * 0.16, groundY);
+            ctx.lineTo(px - pw * 0.09, groundY - ph * 0.86);
+            ctx.lineTo(px, groundY - ph * 0.96);
+            ctx.lineTo(px + pw * 0.09, groundY - ph * 0.86);
+            ctx.lineTo(px + pw * 0.16, groundY);
+            ctx.closePath();
+            ctx.fill();
+
+            // ก้อนเปลือกเหล็กหลอมสีเทาเข้มปะทุรอบฐานเสา (Forged-Iron Crust Shards)
+            for (const side of [-1, 1]) {
+              ctx.fillStyle = forgedSlate;
+              ctx.strokeStyle = ironInk;
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.moveTo(px + side * pw * 0.32, groundY + 4);
+              ctx.lineTo(px + side * pw * 0.68, groundY - 12 * easeRise);
+              ctx.lineTo(px + side * pw * 0.78, groundY + 6);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+
+            // เส้นสเมียร์พุ่งขึ้นด้านข้างเสา (Upward Motion Smears)
+            ctx.strokeStyle = brightYellow;
+            ctx.lineWidth = 2.2;
+            for (const side of [-1, 1]) {
+              ctx.beginPath();
+              ctx.moveTo(px + side * pw * 0.62, groundY - ph * 0.12);
+              ctx.lineTo(px + side * pw * 0.52, groundY - ph * 0.72);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+
+        // === ACT 3: ระเบิดเพลิงโลหะมหึมา ×3.6 + Impact-Frame 14 แฉก + เศษโลหะหลอมปลิว + ดีบัพเกราะแตก & ดาวสตัน (HIT 3: 0.56..1.00) ===
+        if (progress >= 0.56) {
+          const h3p = (progress - 0.56) / 0.44;
           const ef = 1 - h3p;
 
+          // 3a) แฟลชระเบิดเพลิงโลหะ + เส้น Impact-Frame 14 แฉก
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-
-          // โดมระเบิดเพลิงโลหะมหึมาสีขาว-ทอง-แดงเพลิง
-          const novaR = baseR * (0.65 + h3p * 1.82);
+          const novaR = baseR * (0.68 + h3p * 1.85);
           const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
           nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * ef})`);
-          nGrad.addColorStop(0.3, `rgba(254, 240, 138, ${0.9 * ef})`);
-          nGrad.addColorStop(0.62, `rgba(249, 115, 22, ${0.65 * ef})`);
-          nGrad.addColorStop(0.85, `rgba(220, 38, 38, ${0.38 * ef})`);
+          nGrad.addColorStop(0.28, `rgba(254, 240, 138, ${0.92 * ef})`);
+          nGrad.addColorStop(0.6, `rgba(249, 115, 22, ${0.68 * ef})`);
+          nGrad.addColorStop(0.84, `rgba(220, 38, 38, ${0.4 * ef})`);
           nGrad.addColorStop(1, 'rgba(153, 27, 27, 0)');
           ctx.fillStyle = nGrad;
           ctx.beginPath();
           ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
           ctx.fill();
 
-          // คลื่นช็อกเวฟเพลิงโลหะ 3 ชั้นแผ่ทำลายล้างทั่วสนาม
-          for (let r = 0; r < 3; r++) {
-            const rp = Math.max(0, Math.min(1, h3p * 1.3 - r * 0.15));
+          if (h3p < 0.6) {
+            const rayFade = 1 - h3p / 0.6;
+            ctx.globalAlpha = rayFade * 0.95;
+            for (let ray = 0; ray < 14; ray++) {
+              const ang = (ray / 14) * Math.PI * 2 + 0.11;
+              const innerR = baseR * (0.24 + h3p * 0.36);
+              const outerR = baseR * (1.05 + h3p * 0.94) * (ray % 2 === 0 ? 1.12 : 0.84);
+              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? brightYellow : moltenOrange;
+              ctx.lineWidth = ray % 2 === 0 ? 3.6 : 2.1;
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // 3b) คลื่นช็อกเวฟพื้น Heavy-Crush 2 ชั้นขอบเหล็กกล้าเข้ม
+          for (let r = 0; r < 2; r++) {
+            const rp = Math.max(0, Math.min(1, h3p * 1.28 - r * 0.15));
             if (rp <= 0) continue;
-            const rx = baseR * (0.48 + rp * (2.15 + r * 0.32));
-            const ry = rx * 0.36;
-            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.74);
-            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fde047' : '#ef4444';
-            ctx.lineWidth = (r === 0 ? 6.0 : 3.4) * (1 - rp * 0.55);
+            const rx = baseR * (0.5 + rp * (2.15 + r * 0.32));
+            const ry = rx * 0.34;
+            ctx.globalAlpha = (1 - rp) * 0.95;
+            ctx.strokeStyle = ironInk;
+            ctx.lineWidth = (r === 0 ? 8.4 : 5.4) * (1 - rp * 0.45);
             ctx.beginPath();
             ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
             ctx.stroke();
+
+            ctx.strokeStyle = r === 0 ? brightYellow : forgeCrimson;
+            ctx.lineWidth = (r === 0 ? 4.2 : 2.6) * (1 - rp * 0.45);
+            ctx.stroke();
           }
 
-          // เศษโลหะร้อนแดงและสะเก็ดไฟ 14 ชิ้นพุ่งกระจายทั่วพื้นที่
+          // 3c) เศษโลหะหลอมเหลว & สะเก็ดเตาหลอม Cel-Shaded 14 ชิ้นปลิวกระจาย
           for (let sh = 0; sh < 14; sh++) {
             const ang = (Math.PI * 2 * sh) / 14 + 0.18;
-            const dist = baseR * (0.28 + h3p * (1.55 + (sh % 3) * 0.28));
+            const dist = baseR * (0.28 + h3p * (1.52 + (sh % 3) * 0.28));
             const sx = se.x + Math.cos(ang) * dist;
-            const sy = se.y + Math.sin(ang) * dist * 0.74 - h3p * 24;
-            const sz = (5.0 + (sh % 3) * 2.2) * (1 - h3p * 0.4);
+            const sy = se.y + Math.sin(ang) * dist * 0.72 - Math.sin(h3p * Math.PI) * 26;
+            const sz = (7.2 + (sh % 3) * 2.6) * (0.55 + ef * 0.45);
+
             ctx.save();
             ctx.translate(sx, sy);
-            ctx.rotate(ang + h3p * 6);
-            ctx.globalAlpha = ef * 0.96;
-            ctx.fillStyle = sh % 3 === 0 ? '#ffffff' : sh % 3 === 1 ? '#fde047' : '#f97316';
-            ctx.fillRect(-sz, -sz * 0.45, sz * 2, sz * 0.9);
+            ctx.rotate(ang + h3p * 5.8 * (sh % 2 === 0 ? 1 : -1));
+            ctx.globalAlpha = ef * 0.98;
+            ctx.fillStyle = sh % 3 === 0 ? forgedSlate : sh % 3 === 1 ? brightYellow : moltenOrange;
+            ctx.strokeStyle = sh % 3 === 0 ? moltenOrange : ironInk;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(sz, 0);
+            ctx.lineTo(sz * 0.2, -sz * 0.55);
+            ctx.lineTo(-sz, -sz * 0.25);
+            ctx.lineTo(-sz * 0.4, sz * 0.55);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
             ctx.restore();
           }
 
+          // 3d) รอยร้าวเกราะแตกสีส้ม-แดง (-30% DEF) + ดาวสตันสีทอง 3 ดวงเหนือเป้าหมาย (1-Turn Stun)
+          ctx.save();
+          ctx.globalAlpha = ef * 0.95;
+          for (const side of [-1, 1]) {
+            const cx = se.x + side * baseR * 0.58;
+            const cy = se.y - baseR * 0.08;
+            ctx.strokeStyle = ironInk;
+            ctx.lineWidth = 5.2;
+            ctx.beginPath();
+            ctx.moveTo(cx - side * 8, cy - 18);
+            ctx.lineTo(cx + side * 5, cy - 3);
+            ctx.lineTo(cx - side * 5, cy + 5);
+            ctx.lineTo(cx + side * 7, cy + 19);
+            ctx.stroke();
+
+            ctx.strokeStyle = forgeCrimson;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+
+            ctx.strokeStyle = brightYellow;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+
+          // ดาวสตันทอง 3 ดวงโคจรเหนือเป้าหมาย
+          const stunY = se.y - baseR * 0.72;
+          for (let st = 0; st < 3; st++) {
+            const stAng = h3p * Math.PI * 3.2 + (st * Math.PI * 2) / 3;
+            const stx = se.x + Math.cos(stAng) * baseR * 0.42;
+            const sty = stunY + Math.sin(stAng) * baseR * 0.13;
+            const sr = 8.5;
+            ctx.save();
+            ctx.translate(stx, sty);
+            ctx.fillStyle = brightYellow;
+            ctx.strokeStyle = ironInk;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(0, -sr);
+            ctx.lineTo(sr * 0.26, -sr * 0.26);
+            ctx.lineTo(sr, 0);
+            ctx.lineTo(sr * 0.26, sr * 0.26);
+            ctx.lineTo(0, sr);
+            ctx.lineTo(-sr * 0.26, sr * 0.26);
+            ctx.lineTo(-sr, 0);
+            ctx.lineTo(-sr * 0.26, -sr * 0.26);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
           ctx.restore();
         }
 
@@ -14123,174 +17055,266 @@ export class ArenaCanvasController {
         break;
       }
       case 'kamaitachi_soul_scythes': {
-        // 🌪️⚔️ สามคมเคียววายุสะบั้นวิญญาณ (คามาอิตาจิ): เคียววายุฟันเฉียงฉีกอากาศ (Hit 1) → คมเคียวสองทิศฟันไขว้กากบาท & พายุใบมีด (Hit 2) → เคียววายุยักษ์พระจันทร์เสี้ยวฉีกพื้นพร้อมวิญญาณแตกสลาย (Hit 3)
-        const baseR = Math.max(70, span * 1.2);
-        const groundY = se.y + baseR * 0.4;
+        // 🌪️⚔️ สามคมเคียววายุสะบั้นวิญญาณ (V2 Cel-Shaded — คามาอิตาจิ): เคียววายุฟันเฉียงฉีกอากาศ (Hit 1)
+        // → คมเคียวสองทิศฟันไขว้กากบาท X & พายุใบมีด (Hit 2) → เคียววายุยักษ์พระจันทร์เสี้ยวฉีกพื้น + Impact-Frame 14 แฉก
+        // + เศษผลึกวิญญาณฟ้า-ม่วงแตกสลาย & หยดเลือดไหลแดงทับทิม (Bleed 2 เทิร์น) (Hit 3, ×4.3)
+        const baseR = Math.max(72, span * 1.22);
+        const groundY = se.y + baseR * 0.42;
 
-        // ฟังก์ชันวาดคมเคียววายุโค้งเฉียบคมสีเขียวมรกต-ฟ้าเงิน
+        const tealInk = '#042f2e';
+        const emeraldJade = '#10b981';
+        const mintCyan = '#5eead4';
+        const brightCyan = '#7dd3fc';
+        const soulViolet = '#a855f7';
+        const bleedCrimson = '#e11d48';
+
+        // ฟังก์ชันวาดคมเคียววายุ Cel-Shaded ขอบหมึกคมสีเขียวมรกต-มิ้นต์-แกนขาวจ้า
         const drawWindScytheArc = (
           cx: number,
           cy: number,
           angle: number,
-          dir: 1 | -1,
+          sDir: 1 | -1,
           len: number,
           thick: number,
           swipeT: number,
           alpha: number
         ) => {
-          const x0 = -len * 0.5 * dir;
-          const x1 = x0 + len * swipeT * dir;
+          const x0 = -len * 0.5 * sDir;
+          const x1 = x0 + len * swipeT * sDir;
           const xm = (x0 + x1) * 0.5;
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(angle);
           ctx.globalAlpha = alpha;
-          ctx.shadowColor = '#10b981';
-          ctx.shadowBlur = 18;
+          ctx.lineJoin = 'round';
 
           const grad = ctx.createLinearGradient(x0, 0, x1, 0);
-          grad.addColorStop(0, 'rgba(16, 185, 129, 0.06)');
-          grad.addColorStop(0.32, 'rgba(16, 185, 129, 0.95)');
-          grad.addColorStop(0.72, 'rgba(125, 211, 252, 0.98)');
-          grad.addColorStop(1, 'rgba(255, 255, 255, 0.35)');
+          grad.addColorStop(0, 'rgba(4, 47, 46, 0.35)');
+          grad.addColorStop(0.28, emeraldJade);
+          grad.addColorStop(0.72, mintCyan);
+          grad.addColorStop(1, '#ffffff');
           ctx.fillStyle = grad;
+          ctx.strokeStyle = tealInk;
+          ctx.lineWidth = 3.6;
           ctx.beginPath();
           ctx.moveTo(x0, 0);
-          ctx.quadraticCurveTo(xm, -thick * 1.45, x1, 0);
-          ctx.quadraticCurveTo(xm, thick * 0.42, x0, 0);
+          ctx.quadraticCurveTo(xm, -thick * 1.48, x1, 0);
+          ctx.quadraticCurveTo(xm, thick * 0.44, x0, 0);
           ctx.closePath();
           ctx.fill();
+          ctx.stroke();
 
-          // แกนคมสีขาว-ฟ้าเงินสว่างจ้า
+          // แกนคมสีขาวจ้า
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.moveTo(x0 + (x1 - x0) * 0.1, 0);
-          ctx.quadraticCurveTo(xm, -thick * 0.55, x1, 0);
-          ctx.quadraticCurveTo(xm, thick * 0.14, x0 + (x1 - x0) * 0.1, 0);
+          ctx.moveTo(x0 + (x1 - x0) * 0.12, 0);
+          ctx.quadraticCurveTo(xm, -thick * 0.58, x1, 0);
+          ctx.quadraticCurveTo(xm, thick * 0.14, x0 + (x1 - x0) * 0.12, 0);
           ctx.closePath();
           ctx.fill();
           ctx.restore();
         };
 
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        // === HIT 1 (0.00..0.36): เคียวสายลมขนาดใหญ่ฟันเฉียงฉีกอากาศ ===
+        // 0) Darkened emerald-indigo wild-roar wash
+        const washFade = progress < 0.82 ? Math.min(1, progress * 5.0) : Math.max(0, (1 - progress) / 0.18);
+        const washGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.1, se.x, se.y, baseR * 1.55);
+        washGrad.addColorStop(0, 'rgba(94, 234, 212, 0.18)');
+        washGrad.addColorStop(0.48, 'rgba(16, 185, 129, 0.24)');
+        washGrad.addColorStop(0.82, 'rgba(4, 47, 46, 0.34)');
+        washGrad.addColorStop(1, 'rgba(4, 47, 46, 0)');
+        ctx.globalAlpha = washFade;
+        ctx.fillStyle = washGrad;
+        ctx.beginPath();
+        ctx.arc(se.x, se.y, baseR * 1.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        // === HIT 1 (0.00..0.38): เคียวสายลมขนาดใหญ่ฟันเฉียงฉีกอากาศ ===
         if (progress < 0.38) {
           const lp = progress / 0.38;
-          const sw = 1 - Math.pow(1 - Math.min(1, lp / 0.32), 3);
+          const sw = 1 - Math.pow(1 - Math.min(1, lp / 0.3), 3);
           const f1 = lp < 0.55 ? 1 : Math.max(0, 1 - (lp - 0.55) / 0.45);
 
-          drawWindScytheArc(se.x, se.y, -0.58, 1, baseR * 2.35, 24, sw, f1 * 0.98);
+          drawWindScytheArc(se.x, se.y, -0.58, 1, baseR * 2.4, 26, sw, f1 * 0.98);
 
-          if (lp >= 0.22) {
-            const ip = (lp - 0.22) / 0.78;
-            const g1 = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, baseR * (0.38 + ip * 0.7));
-            g1.addColorStop(0, `rgba(255, 255, 255, ${0.95 * (1 - ip)})`);
-            g1.addColorStop(0.45, `rgba(16, 185, 129, ${0.75 * (1 - ip)})`);
+          if (lp >= 0.2) {
+            const ip = (lp - 0.2) / 0.8;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const g1 = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, baseR * (0.4 + ip * 0.72));
+            g1.addColorStop(0, `rgba(255, 255, 255, ${0.96 * (1 - ip)})`);
+            g1.addColorStop(0.45, `rgba(16, 185, 129, ${0.78 * (1 - ip)})`);
             g1.addColorStop(1, 'rgba(56, 189, 248, 0)');
             ctx.fillStyle = g1;
             ctx.beginPath();
-            ctx.arc(se.x, se.y, baseR * (0.38 + ip * 0.7), 0, Math.PI * 2);
+            ctx.arc(se.x, se.y, baseR * (0.4 + ip * 0.72), 0, Math.PI * 2);
             ctx.fill();
+            ctx.restore();
           }
         }
 
-        // === HIT 2 (0.30..0.68): คมเคียววายุสองทิศฟันไขว้กากบาท + พายุใบมีดตัดผ่านรอบทิศ ===
-        if (progress >= 0.3 && progress <= 0.7) {
-          const lp = (progress - 0.3) / 0.4;
-          const sw = 1 - Math.pow(1 - Math.min(1, lp / 0.28), 3);
+        // === HIT 2 (0.28..0.70): คมเคียววายุสองทิศฟันไขว้กากบาท X + พายุใบมีดตัดผ่านรอบทิศ ===
+        if (progress >= 0.28 && progress <= 0.7) {
+          const lp = (progress - 0.28) / 0.42;
+          const sw = 1 - Math.pow(1 - Math.min(1, lp / 0.26), 3);
           const f2 = lp < 0.58 ? 1 : Math.max(0, 1 - (lp - 0.58) / 0.42);
 
-          // ฟันไขว้กากบาท X สองทิศทางพร้อมกัน
-          drawWindScytheArc(se.x, se.y, 0.68, 1, baseR * 2.25, 22, sw, f2 * 0.98);
-          drawWindScytheArc(se.x, se.y, -0.68, -1, baseR * 2.25, 22, sw, f2 * 0.98);
+          drawWindScytheArc(se.x, se.y, 0.68, 1, baseR * 2.32, 24, sw, f2 * 0.98);
+          drawWindScytheArc(se.x, se.y, -0.68, -1, baseR * 2.32, 24, sw, f2 * 0.98);
 
-          // พายุใบมีดหมุนเฉือน 5 วง + ใบไม้ปลิวว่อน
+          // พายุใบมีดหมุนเฉือน 5 วงขอบเข้ม
           for (let k = 0; k < 5; k++) {
             const ryPos = groundY - k * baseR * 0.36;
-            const rxRad = baseR * (0.65 + k * 0.16);
+            const rxRad = baseR * (0.68 + k * 0.16);
             const rot = lp * 13 + k * 1.4;
-            ctx.globalAlpha = f2 * 0.75;
-            ctx.strokeStyle = k % 2 === 0 ? '#34d399' : '#7dd3fc';
-            ctx.lineWidth = 3.6 * f2;
+            ctx.globalAlpha = f2 * 0.88;
+            ctx.strokeStyle = tealInk;
+            ctx.lineWidth = 6.2 * f2;
             ctx.beginPath();
             ctx.ellipse(se.x, ryPos, rxRad, rxRad * 0.3, 0, rot, rot + Math.PI * 1.3);
+            ctx.stroke();
+
+            ctx.strokeStyle = k % 2 === 0 ? mintCyan : brightCyan;
+            ctx.lineWidth = 3.0 * f2;
             ctx.stroke();
           }
         }
 
-        // === HIT 3 FINALE (0.60..1.00): เคียววายุยักษ์พระจันทร์เสี้ยวฉีกพื้นสนามรบ + วิญญาณแตกสลาย ===
-        if (progress >= 0.6) {
-          const lp = (progress - 0.6) / 0.4;
-          const sw = 1 - Math.pow(1 - Math.min(1, lp / 0.26), 3);
+        // === HIT 3 FINALE (0.58..1.00): เคียววายุยักษ์พระจันทร์เสี้ยวฉีกพื้น + Impact-Frame 14 แฉก + ผลึกวิญญาณฟ้า-ม่วง + เลือดไหล ===
+        if (progress >= 0.58) {
+          const lp = (progress - 0.58) / 0.42;
+          const sw = 1 - Math.pow(1 - Math.min(1, lp / 0.24), 3);
           const ef = 1 - lp;
 
-          // คลื่นพลังเคียววายุรูปพระจันทร์เสี้ยวขนาดยักษ์ฟันปิดฉาก
+          // 3a) เคียววายุยักษ์พระจันทร์เสี้ยว Cel-Shaded ขอบหมึกหนา
           ctx.save();
           ctx.translate(se.x, se.y);
           ctx.rotate(-0.32 + lp * 0.48);
-          const cresR = baseR * (1.28 + lp * 0.65);
+          const cresR = baseR * (1.32 + lp * 0.65);
           ctx.globalAlpha = Math.min(1, ef * 1.35);
-          ctx.shadowColor = '#10b981';
-          ctx.shadowBlur = 24;
-          const cGrad = ctx.createRadialGradient(0, 0, cresR * 0.45, 0, 0, cresR * 1.15);
-          cGrad.addColorStop(0, 'rgba(16, 185, 129, 0)');
-          cGrad.addColorStop(0.55, 'rgba(16, 185, 129, 0.88)');
-          cGrad.addColorStop(0.82, 'rgba(125, 211, 252, 0.98)');
-          cGrad.addColorStop(1, 'rgba(255, 255, 255, 0.98)');
+          const cGrad = ctx.createRadialGradient(0, 0, cresR * 0.42, 0, 0, cresR * 1.15);
+          cGrad.addColorStop(0, 'rgba(16, 185, 129, 0.15)');
+          cGrad.addColorStop(0.55, emeraldJade);
+          cGrad.addColorStop(0.84, mintCyan);
+          cGrad.addColorStop(1, '#ffffff');
           ctx.fillStyle = cGrad;
+          ctx.strokeStyle = tealInk;
+          ctx.lineWidth = 4.2;
           ctx.beginPath();
           ctx.arc(0, 0, cresR * sw, -Math.PI * 0.68, Math.PI * 0.68, false);
           ctx.arc(-cresR * 0.34, 0, cresR * 0.88 * sw, Math.PI * 0.58, -Math.PI * 0.58, true);
           ctx.closePath();
           ctx.fill();
+          ctx.stroke();
           ctx.restore();
 
-          // รอยฉีกกระชากพื้นสนามรบเรืองแสงเขียวมรกต-ฟ้าเงิน
+          // 3b) แฟลชขาว-มรกต + เส้น Impact-Frame 14 แฉก
+          if (lp < 0.62) {
+            const rayFade = 1 - lp / 0.62;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = rayFade * 0.94;
+            for (let ray = 0; ray < 14; ray++) {
+              const ang = (ray / 14) * Math.PI * 2 + 0.08;
+              const innerR = baseR * (0.24 + lp * 0.36);
+              const outerR = baseR * (1.05 + lp * 0.92) * (ray % 2 === 0 ? 1.12 : 0.84);
+              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? mintCyan : soulViolet;
+              ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
+              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // 3c) รอยฉีกกระชากพื้นสนามรบ + คลื่นช็อกเวฟพื้น 2 ชั้นขอบหมึกหนา
           ctx.globalAlpha = ef * 0.96;
-          ctx.strokeStyle = '#34d399';
-          ctx.lineWidth = 6.5 * ef;
+          ctx.strokeStyle = tealInk;
+          ctx.lineWidth = 10.5 * ef + 1.5;
           ctx.beginPath();
-          ctx.moveTo(se.x - baseR * (1.1 + lp * 0.7), groundY);
-          ctx.lineTo(se.x + baseR * (1.1 + lp * 0.7), groundY);
+          ctx.moveTo(se.x - baseR * (1.15 + lp * 0.72), groundY);
+          ctx.lineTo(se.x + baseR * (1.15 + lp * 0.72), groundY);
+          ctx.stroke();
+
+          ctx.strokeStyle = mintCyan;
+          ctx.lineWidth = 5.2 * ef + 0.8;
           ctx.stroke();
 
           ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2.6 * ef;
+          ctx.lineWidth = 2.2 * ef;
           ctx.stroke();
 
-          // คลื่นช็อกเวฟวายุ 2 ชั้น
           for (let r = 0; r < 2; r++) {
-            const rp = Math.max(0, Math.min(1, lp * 1.3 - r * 0.16));
+            const rp = Math.max(0, Math.min(1, lp * 1.28 - r * 0.16));
             if (rp <= 0) continue;
-            const rx = baseR * (0.45 + rp * (2.0 + r * 0.3));
-            const ry = rx * 0.35;
-            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.72);
-            ctx.strokeStyle = r === 0 ? '#e0f2fe' : '#10b981';
-            ctx.lineWidth = (r === 0 ? 5.2 : 3.0) * (1 - rp * 0.55);
+            const rx = baseR * (0.46 + rp * (2.02 + r * 0.3));
+            const ry = rx * 0.34;
+            ctx.globalAlpha = (1 - rp) * 0.94;
+            ctx.strokeStyle = tealInk;
+            ctx.lineWidth = (r === 0 ? 7.8 : 4.8) * (1 - rp * 0.45);
             ctx.beginPath();
             ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
             ctx.stroke();
+
+            ctx.strokeStyle = r === 0 ? brightCyan : emeraldJade;
+            ctx.lineWidth = (r === 0 ? 3.8 : 2.4) * (1 - rp * 0.45);
+            ctx.stroke();
           }
 
-          // เอฟเฟกต์วิญญาณแตกสลาย: เศษผลึกวิญญาณสีฟ้าเงิน-มรกต 12 ชิ้นแตกกระจายออกรอบทิศ
+          // 3d) เศษผลึกวิญญาณสีฟ้า-ม่วงแตกสลาย 12 ชิ้น (Shattering Cyan-Violet Spirit Shards)
           for (let sh = 0; sh < 12; sh++) {
             const ang = (Math.PI * 2 * sh) / 12 + 0.15;
-            const dist = baseR * (0.25 + lp * (1.48 + (sh % 3) * 0.26));
+            const dist = baseR * (0.26 + lp * (1.5 + (sh % 3) * 0.26));
             const sx = se.x + Math.cos(ang) * dist;
-            const sy = se.y + Math.sin(ang) * dist * 0.78 - lp * 22;
-            const sz = (6.5 + (sh % 3) * 2.5) * (1 - lp * 0.4);
+            const sy = se.y + Math.sin(ang) * dist * 0.76 - lp * 22;
+            const sz = (7.2 + (sh % 3) * 2.5) * (0.55 + ef * 0.45);
             ctx.save();
             ctx.translate(sx, sy);
-            ctx.rotate(ang + lp * 4.5);
-            ctx.globalAlpha = ef * 0.95;
-            ctx.fillStyle = sh % 3 === 0 ? '#ffffff' : sh % 3 === 1 ? '#7dd3fc' : '#34d399';
+            ctx.rotate(ang + lp * 4.8);
+            ctx.globalAlpha = ef * 0.96;
+            ctx.fillStyle = sh % 3 === 0 ? soulViolet : sh % 3 === 1 ? brightCyan : mintCyan;
+            ctx.strokeStyle = tealInk;
+            ctx.lineWidth = 1.8;
             ctx.beginPath();
             ctx.moveTo(sz, 0);
             ctx.lineTo(-sz * 0.4, -sz * 0.65);
             ctx.lineTo(-sz * 0.85, sz * 0.35);
             ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 3e) หยดเลือดไหลแดงทับทิม Cel-Shaded กระเซ็นตามรอยฟัน (Stylized Ruby-Crimson Bleed Droplets: 2-Turn Bleed)
+          for (let bl = 0; bl < 6; bl++) {
+            const bAng = -0.75 + bl * 0.32 + (bl % 2 === 0 ? 0 : Math.PI);
+            const bDist = baseR * (0.3 + lp * (1.05 + (bl % 2) * 0.25));
+            const bx = se.x + Math.cos(bAng) * bDist;
+            const by = se.y + Math.sin(bAng) * bDist * 0.7 + lp * 16;
+            const br = (5.2 + (bl % 2) * 1.8) * (0.55 + ef * 0.45);
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(bAng);
+            ctx.globalAlpha = ef * 0.96;
+            ctx.fillStyle = bleedCrimson;
+            ctx.strokeStyle = '#4c0519';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(br * 1.3, 0);
+            ctx.quadraticCurveTo(0, -br * 0.72, -br, 0);
+            ctx.quadraticCurveTo(0, br * 0.72, br * 1.3, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(br * 0.2, -br * 0.18, br * 0.22, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           }
@@ -49361,6 +52385,94 @@ export class ArenaCanvasController {
         p.alphaDecay = 0.024;
         p.life = 0;
         p.maxLife = 38;
+        p.blendMode = 'lighter';
+      }
+    } else if (statusType === 'debuff_def') {
+      // 2D Cel-Shaded DEF Down Burst: crimson-magenta fracture ring + downward armor flecks + rust-orange sparks
+      const footY = center.y + center.height * 0.4;
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = footY;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(12, center.width * 0.22);
+        ring.radiusEnd = Math.max(46, center.width * 0.74);
+        ring.color = '#be185d';
+        ring.lineWidth = 2.4;
+        ring.alpha = 0.9;
+        ring.alphaDecay = 0.028;
+        ring.life = 0;
+        ring.maxLife = 32;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 12; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.68);
+        p.y = center.y + (Math.random() - 0.45) * (center.height * 0.55);
+        p.vx = (Math.random() - 0.5) * 0.9;
+        p.vy = 0.75 + Math.random() * 1.25;
+        p.radius = 2.4 + Math.random() * 2.2;
+        p.color = i % 3 === 0 ? '#ea580c' : i % 3 === 1 ? '#64748b' : '#be185d';
+        p.alpha = 0.9;
+        p.alphaDecay = 0.026;
+        p.life = 0;
+        p.maxLife = 34;
+        p.blendMode = 'source-over';
+      }
+    } else if (statusType === 'bleed') {
+      // 2D Cel-Shaded Bleed Burst: crimson ground ripple + falling glossy crimson droplets + pale-rose wound glints
+      const footY = center.y + center.height * 0.42;
+      const ring = this.allocParticle();
+      if (ring) {
+        ring.type = 'ground_halo';
+        ring.x = center.x;
+        ring.y = footY;
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.radius = Math.max(10, center.width * 0.2);
+        ring.radiusEnd = Math.max(44, center.width * 0.72);
+        ring.color = '#dc2626';
+        ring.lineWidth = 2.4;
+        ring.alpha = 0.9;
+        ring.alphaDecay = 0.028;
+        ring.life = 0;
+        ring.maxLife = 32;
+        ring.blendMode = 'lighter';
+      }
+      for (let i = 0; i < 14; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'circle';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.68);
+        p.y = center.y + (Math.random() - 0.4) * (center.height * 0.55);
+        p.vx = (Math.random() - 0.5) * 1.1;
+        p.vy = 0.7 + Math.random() * 1.3;
+        p.radius = 2.4 + Math.random() * 2.4;
+        p.color = i % 3 === 0 ? '#dc2626' : i % 3 === 1 ? '#e11d48' : '#991b1b';
+        p.alpha = 0.92;
+        p.alphaDecay = 0.026;
+        p.life = 0;
+        p.maxLife = 34;
+        p.blendMode = 'source-over';
+      }
+      for (let i = 0; i < 6; i++) {
+        const p = this.allocParticle();
+        if (!p) break;
+        p.type = 'spark';
+        p.x = center.x + (Math.random() - 0.5) * (center.width * 0.6);
+        p.y = center.y + (Math.random() - 0.5) * (center.height * 0.5);
+        p.vx = (Math.random() - 0.5) * 1.2;
+        p.vy = 0.3 + Math.random() * 0.6;
+        p.radius = 2.5 + Math.random() * 1.8;
+        p.color = i % 2 === 0 ? '#fecdd3' : '#f43f5e';
+        p.alpha = 0.95;
+        p.alphaDecay = 0.03;
+        p.life = 0;
+        p.maxLife = 28;
         p.blendMode = 'lighter';
       }
     } else {

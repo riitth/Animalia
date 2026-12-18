@@ -4498,6 +4498,8 @@ export function getCombatFxClassForStatus(statusType: string): string | null {
       return 'fx-bee-swarm';
     case 'ant_swarm':
       return 'fx-ant-swarm';
+    case 'spirit_orb':
+      return 'fx-spirit-orb';
     case 'buff_atk':
     case 'buff_cri':
     case 'buff_ab':
@@ -4983,7 +4985,7 @@ const SIGNATURE_KEYWORD_PROFILES: Array<[RegExp, Partial<ActionVfxProfile>]> = [
   [/พายุ|วาตภัย|ลม|เฉือน|มีด/, { archetype: 'beam_wave', beamKind: 'tornado', renderProjectileStyle: 'crescent_blade' }],
   [/ห่าเข็มพิษ/, { archetype: 'multi_strike', hitCount: 3, projectileStyle: 'poison_needle', renderProjectileStyle: 'poison_needle', specialImpact: 'manticore_venom_whip', colorOverride: { primary: '#9333ea', secondary: '#c084fc', glow: '#faf5ff' } }],
   [/ลูกไฟ|กระสุน|ศร|เข็มพิษ|ขนหนาม|ฝูงค้างคาว/, { archetype: 'projectile', projectileCount: 3 }],
-  [/พสุธากัมปนาท/, { archetype: 'multi_strike', hitCount: 3, beamKind: 'quake_fissure', renderBeamKind: 'quake_fissure', specialImpact: 'behemoth_rockslide', colorOverride: { primary: '#b45309', secondary: '#fde68a', glow: '#fffbeb' } }],
+  [/พสุธากัมปนาท/, { archetype: 'multi_strike', hitCount: 3, beamKind: 'quake_fissure', renderBeamKind: 'quake_fissure', specialImpact: 'behemoth_rockslide', colorOverride: { primary: '#ea580c', secondary: '#fbbf24', glow: '#ffffff' } }],
   [/ถล่ม|แผ่นดิน|พสุธา|พุ่งชน|อุ้งตีน|บดกระดูก|ภูเขา/, { archetype: 'heavy_impact', renderBeamKind: 'quake_fissure' }],
   [/เพลิงทมิฬทาร์ทารัส|เพลิงทมิฬ/, { archetype: 'multi_strike', hitCount: 3, projectileStyle: 'fireball', renderProjectileStyle: 'fireball', specialImpact: 'cerberus_black_hellfire', colorOverride: { primary: '#14041d', secondary: '#ef4444', glow: '#a855f7' } }],
   [/เนตรมรณะ|พิษอเวจี/, { archetype: 'beam_wave', beamKind: 'toxic_cloud', renderBeamKind: 'toxic_cloud', specialImpact: 'basilisk_poison_swamp', colorOverride: { primary: '#7e22ce', secondary: '#c084fc', glow: '#f3e8ff' } }],
@@ -5394,6 +5396,16 @@ export type PersistentStatusKey =
   | 'raging_thunder'
   | 'bee_swarm'
   | 'ant_swarm'
+  | 'spirit_orb'
+  | 'stat_up_offense'
+  | 'stat_up_defense'
+  | 'stat_up_speed'
+  | 'stat_down_defense'
+  | 'stat_down_generic'
+  | 'item_buff_fury'
+  | 'item_buff_ironbark'
+  | 'item_buff_zephyr'
+  | 'item_buff_purity'
   | 'item_buff'
   | 'campaign_enrage';
 
@@ -5524,11 +5536,35 @@ function mapEffectTypeToPersistentKey(type: string): PersistentStatusKey | null 
       return 'bee_swarm';
     case 'ant_swarm':
       return 'ant_swarm';
+    case 'spirit_orb':
+      return 'spirit_orb';
+    case 'buff_atk':
+    case 'buff_cri':
+    case 'buff_ab':
+    case 'buff_hit':
+      return 'stat_up_offense';
+    case 'buff_def':
+    case 'buff_block':
+      return 'stat_up_defense';
+    case 'buff_spd':
+    case 'buff_flee':
+      return 'stat_up_speed';
+    case 'debuff_def':
+      return 'stat_down_defense';
+    case 'debuff_atk':
+    case 'debuff_spd':
+    case 'debuff_cri':
+    case 'debuff_hit':
+    case 'debuff':
+      return 'stat_down_generic';
     case 'item_buff_fury':
+      return 'item_buff_fury';
     case 'item_buff_ironbark':
+      return 'item_buff_ironbark';
     case 'item_buff_zephyr':
+      return 'item_buff_zephyr';
     case 'item_buff_purity':
-      return 'item_buff';
+      return 'item_buff_purity';
     case 'campaign_enrage':
       return 'campaign_enrage';
     default:
@@ -5544,14 +5580,16 @@ export function resolvePersistentStatusVisuals(
   overlayKeys: PersistentStatusKey[];
   beeStacks: number;
   antStacks: number;
+  spiritOrbStacks: number;
   signature: string;
 } {
   if (isKo || !effects || effects.length === 0) {
-    return { bodyStatus: null, overlayKeys: [], beeStacks: 0, antStacks: 0, signature: '' };
+    return { bodyStatus: null, overlayKeys: [], beeStacks: 0, antStacks: 0, spiritOrbStacks: 0, signature: '' };
   }
   const activeSet = new Set<PersistentStatusKey>();
   let beeStacks = 0;
   let antStacks = 0;
+  let spiritOrbStacks = 0;
   for (const ef of effects) {
     if (ef.duration <= 0) continue;
     const mapped = mapEffectTypeToPersistentKey(ef.type);
@@ -5560,10 +5598,12 @@ export function resolvePersistentStatusVisuals(
       beeStacks = Math.max(beeStacks, Math.min(3, Math.max(1, ef.stacks ?? 1)));
     } else if (ef.type === 'ant_swarm') {
       antStacks = Math.max(antStacks, Math.min(3, Math.max(1, ef.stacks ?? 1)));
+    } else if (ef.type === 'spirit_orb') {
+      spiritOrbStacks = Math.max(spiritOrbStacks, Math.min(4, Math.max(1, ef.stacks ?? 1)));
     }
   }
   if (activeSet.size === 0) {
-    return { bodyStatus: null, overlayKeys: [], beeStacks: 0, antStacks: 0, signature: '' };
+    return { bodyStatus: null, overlayKeys: [], beeStacks: 0, antStacks: 0, spiritOrbStacks: 0, signature: '' };
   }
 
   const bodyStatus = PERSISTENT_BODY_PRIORITY.find(k => activeSet.has(k)) || null;
@@ -5581,6 +5621,16 @@ export function resolvePersistentStatusVisuals(
   if (activeSet.has('regen')) overlayKeys.push('regen');
   if (activeSet.has('bee_swarm')) overlayKeys.push('bee_swarm');
   if (activeSet.has('ant_swarm')) overlayKeys.push('ant_swarm');
+  if (activeSet.has('spirit_orb')) overlayKeys.push('spirit_orb');
+  if (activeSet.has('stat_up_offense')) overlayKeys.push('stat_up_offense');
+  if (activeSet.has('stat_up_defense')) overlayKeys.push('stat_up_defense');
+  if (activeSet.has('stat_up_speed')) overlayKeys.push('stat_up_speed');
+  if (activeSet.has('stat_down_defense')) overlayKeys.push('stat_down_defense');
+  if (activeSet.has('stat_down_generic')) overlayKeys.push('stat_down_generic');
+  if (activeSet.has('item_buff_fury')) overlayKeys.push('item_buff_fury');
+  if (activeSet.has('item_buff_ironbark')) overlayKeys.push('item_buff_ironbark');
+  if (activeSet.has('item_buff_zephyr')) overlayKeys.push('item_buff_zephyr');
+  if (activeSet.has('item_buff_purity')) overlayKeys.push('item_buff_purity');
   if (activeSet.has('item_buff')) overlayKeys.push('item_buff');
   if (activeSet.has('campaign_enrage')) overlayKeys.push('campaign_enrage');
   if (primaryCc) overlayKeys.push(primaryCc);
@@ -5592,13 +5642,14 @@ export function resolvePersistentStatusVisuals(
     overlayKeys,
     beeStacks,
     antStacks,
-    signature: `${bodyStatus || ''}|${overlayKeys.join(',')}|b${beeStacks}|a${antStacks}`,
+    spiritOrbStacks,
+    signature: `${bodyStatus || ''}|${overlayKeys.join(',')}|b${beeStacks}|a${antStacks}|s${spiritOrbStacks}`,
   };
 }
 
 function renderSingleStatusLoopMarkup(
   key: PersistentStatusKey,
-  counts?: { beeStacks?: number; antStacks?: number }
+  counts?: { beeStacks?: number; antStacks?: number; spiritOrbStacks?: number }
 ): string {
   switch (key) {
     case 'freeze':
@@ -6136,9 +6187,35 @@ function renderSingleStatusLoopMarkup(
     case 'bleed':
       return `
         <div class="status-loop-fx status-loop-bleed" aria-hidden="true">
-          <span class="sl-drop d1"></span>
-          <span class="sl-drop d2"></span>
-          <span class="sl-drop d3"></span>
+          <!-- Small subtle elliptical crimson impact ripples on ground plane where droplets land -->
+          <svg class="sl-bleed-ripple-svg" viewBox="0 0 124 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse class="sl-bleed-rip r1" cx="26" cy="24" rx="14" ry="4.5" stroke="#dc2626" stroke-width="1.6"/>
+            <ellipse class="sl-bleed-rip r2" cx="98" cy="25" rx="13" ry="4.2" stroke="#e11d48" stroke-width="1.6"/>
+            <ellipse class="sl-bleed-rip r3" cx="44" cy="28" rx="10" ry="3.4" stroke="#f87171" stroke-width="1.4"/>
+          </svg>
+
+          <!-- 2 delicate sharp glowing slash-cut wound arcs pulsing like a heartbeat along outer edges (center open) -->
+          <svg class="sl-bleed-wound-svg" viewBox="0 0 124 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="sl-bleed-wound w1">
+              <path d="M10 38 Q18 28 28 24 Q20 33 10 38 Z" fill="#dc2626" stroke="#450a0a" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M13 35 Q19 29 25 26" stroke="#fecdd3" stroke-width="1.1" stroke-linecap="round"/>
+            </g>
+            <g class="sl-bleed-wound w2">
+              <path d="M98 46 Q108 52 115 62 Q105 56 98 46 Z" fill="#be123c" stroke="#450a0a" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M101 49 Q107 53 112 59" stroke="#fecdd3" stroke-width="1.1" stroke-linecap="round"/>
+            </g>
+          </svg>
+
+          <!-- Stylized glossy cel-shaded crimson droplets falling steadily along outer flanks -->
+          <svg class="sl-bleed-drop d1" viewBox="0 0 16 22" fill="none"><path d="M8 2 C11 8 14 11.5 14 15 C14 18.5 11.3 20.5 8 20.5 C4.7 20.5 2 18.5 2 15 C2 11.5 5 8 8 2 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2"/><path d="M8 10 C11 12.5 12.5 14.5 12.5 16 C12.5 18.2 10.6 19.5 8 19.5" fill="#991b1b" opacity="0.65"/><path d="M6 12 C5.3 13.5 5.3 15.6 6.3 17" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg class="sl-bleed-drop d2" viewBox="0 0 16 22" fill="none"><path d="M8 2 C11 8 14 11.5 14 15 C14 18.5 11.3 20.5 8 20.5 C4.7 20.5 2 18.5 2 15 C2 11.5 5 8 8 2 Z" fill="#e11d48" stroke="#450a0a" stroke-width="2"/><path d="M6 12 C5.3 13.5 5.3 15.6 6.3 17" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg class="sl-bleed-drop d3" viewBox="0 0 16 22" fill="none"><path d="M8 2 C11 8 14 11.5 14 15 C14 18.5 11.3 20.5 8 20.5 C4.7 20.5 2 18.5 2 15 C2 11.5 5 8 8 2 Z" fill="#b91c1c" stroke="#450a0a" stroke-width="2"/><path d="M6 12 C5.3 13.5 5.3 15.6 6.3 17" stroke="#fecdd3" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg class="sl-bleed-drop d4" viewBox="0 0 16 22" fill="none"><path d="M8 2 C11 8 14 11.5 14 15 C14 18.5 11.3 20.5 8 20.5 C4.7 20.5 2 18.5 2 15 C2 11.5 5 8 8 2 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2"/><path d="M6 12 C5.3 13.5 5.3 15.6 6.3 17" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg>
+
+          <!-- Tiny stray scarlet mist specks drifting downward -->
+          <span class="sl-bleed-speck s1"></span>
+          <span class="sl-bleed-speck s2"></span>
+          <span class="sl-bleed-speck s3"></span>
         </div>
       `;
     case 'curse':
@@ -7042,10 +7119,31 @@ function renderSingleStatusLoopMarkup(
     case 'regen':
       return `
         <div class="status-loop-fx status-loop-regen" aria-hidden="true">
+          <!-- Soft gently rotating elliptical emerald & gold vitality ring pressed flat on ground plane -->
+          <svg class="sl-regen-ground-svg" viewBox="0 0 126 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="63" cy="25" rx="50" ry="11"
+                     fill="rgba(16, 185, 129, 0.16)" stroke="rgba(52, 211, 153, 0.78)" stroke-width="2" stroke-dasharray="18 8 6 8" class="sl-regen-ring-spin"/>
+            <ellipse cx="63" cy="25" rx="36" ry="7.4"
+                     stroke="rgba(254, 240, 138, 0.78)" stroke-width="1.4" stroke-dasharray="12 10" class="sl-regen-ring-gold"/>
+          </svg>
+
+          <!-- Delicate ascending ribbons of pale-green healing mist along outer flanks (center open) -->
+          <span class="sl-regen-ribbon r1"></span>
+          <span class="sl-regen-ribbon r2"></span>
+
+          <!-- Tiny glowing 2D cel-shaded plus-sign ("+") emblems floating peacefully upward -->
+          <svg class="sl-regen-plus p1" viewBox="0 0 20 20" fill="none"><path d="M8 2 H12 V8 H18 V12 H12 V18 H8 V12 H2 V8 H8 Z" fill="#4ade80" stroke="#064e3b" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 4.5 H10.5 V15.5 H9.5 Z M4.5 9.5 H15.5 V10.5 H4.5 Z" fill="#ffffff" opacity="0.88"/></svg>
+          <svg class="sl-regen-plus p2" viewBox="0 0 20 20" fill="none"><path d="M8 2 H12 V8 H18 V12 H12 V18 H8 V12 H2 V8 H8 Z" fill="#bef264" stroke="#065f46" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 4.5 H10.5 V15.5 H9.5 Z M4.5 9.5 H15.5 V10.5 H4.5 Z" fill="#ffffff" opacity="0.9"/></svg>
+          <svg class="sl-regen-plus p3" viewBox="0 0 20 20" fill="none"><path d="M8 2 H12 V8 H18 V12 H12 V18 H8 V12 H2 V8 H8 Z" fill="#fde047" stroke="#065f46" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 4.5 H10.5 V15.5 H9.5 Z M4.5 9.5 H15.5 V10.5 H4.5 Z" fill="#ffffff" opacity="0.9"/></svg>
+
+          <!-- Stylized miniature golden-green spirit leaves floating upward -->
+          <svg class="sl-regen-leaf l1" viewBox="0 0 20 20" fill="none"><path d="M16 4 C9 4 4 9 4 16 C11 16 16 11 16 4 Z" fill="#34d399" stroke="#064e3b" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 14 L14 6" stroke="#fef08a" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <svg class="sl-regen-leaf l2" viewBox="0 0 20 20" fill="none"><path d="M16 4 C9 4 4 9 4 16 C11 16 16 11 16 4 Z" fill="#a3e635" stroke="#064e3b" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 14 L14 6" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/></svg>
+
+          <!-- Dewy light-orb motes rising gently -->
           <span class="sl-regen-mote m1"></span>
           <span class="sl-regen-mote m2"></span>
           <span class="sl-regen-mote m3"></span>
-          <span class="sl-regen-mote m4"></span>
         </div>
       `;
     case 'wine_mist':
@@ -7169,30 +7267,463 @@ function renderSingleStatusLoopMarkup(
     case 'raging_thunder':
       return `
         <div class="status-loop-fx status-loop-raging-thunder" aria-hidden="true">
-          <div class="sl-rthunder-arc a1"></div>
-          <div class="sl-rthunder-arc a2"></div>
-          <span class="sl-rthunder-spark s1"></span>
-          <span class="sl-rthunder-spark s2"></span>
+          <div class="sl-rthunder-cloud-wrap">
+            <!-- Dense turbulent cel-shaded dark storm clouds billowing overhead (lower body completely open) -->
+            <svg class="sl-rthunder-svg" viewBox="0 0 132 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Back dark storm billows -->
+              <path d="M14 36 C6 34 4 24 12 20 C14 11 26 7 37 12 C44 4 62 3 72 10 C82 4 98 7 104 17 C115 16 124 23 122 33 C121 41 112 44 102 43 H26 C18 44 13 40 14 36 Z"
+                    fill="#1e1b4b" stroke="#090d16" stroke-width="2.8" stroke-linejoin="round"/>
+              <!-- Mid churning slate-black & storm-violet billows -->
+              <path d="M18 37 C14 32 16 24 24 22 C28 14 42 12 52 17 C60 11 76 11 84 18 C94 14 108 18 111 28 C116 32 113 40 104 41 H28 C21 41 18 39 18 37 Z"
+                    fill="#334155" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- Chaotic pulsing inner storm illumination -->
+              <ellipse class="sl-rthunder-glow" cx="66" cy="27" rx="34" ry="11" fill="rgba(167, 139, 250, 0.45)"/>
+              <path d="M28 21 C34 16 44 16 50 19 M60 16 C68 13 78 14 84 19" stroke="rgba(148, 163, 184, 0.55)" stroke-width="1.8" stroke-linecap="round"/>
+
+              <!-- Erratic crackling lightning arcs inside & beneath the churning clouds -->
+              <g class="sl-rthunder-bolt b1">
+                <polyline points="24,30 36,21 44,29 58,18" stroke="#090d16" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="miter"/>
+                <polyline points="24,30 36,21 44,29 58,18" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="miter"/>
+                <polyline points="24,30 36,21 44,29 58,18" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="miter"/>
+              </g>
+              <g class="sl-rthunder-bolt b2">
+                <polyline points="72,19 84,28 94,20 108,31" stroke="#090d16" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="miter"/>
+                <polyline points="72,19 84,28 94,20 108,31" stroke="#fde047" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="miter"/>
+                <polyline points="72,19 84,28 94,20 108,31" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="miter"/>
+              </g>
+              <g class="sl-rthunder-bolt b3">
+                <polyline points="56,36 64,45 59,51 67,56" stroke="#090d16" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="miter"/>
+                <polyline points="56,36 64,45 59,51 67,56" stroke="#c084fc" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="miter"/>
+                <polyline points="56,36 64,45 59,51 67,56" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="miter"/>
+              </g>
+            </svg>
+
+            <!-- Tiny static sparks & charged motes dripping loosely from cloud undersides -->
+            <span class="sl-rthunder-drip d1"></span>
+            <span class="sl-rthunder-drip d2"></span>
+            <span class="sl-rthunder-drip d3"></span>
+            <span class="sl-rthunder-drip d4"></span>
+          </div>
         </div>
       `;
     case 'bee_swarm': {
       const n = Math.min(3, Math.max(1, counts?.beeStacks || 1));
-      const dots = Array.from({ length: n }, (_, i) => `<span class="sl-bee-orbit o${i + 1}"><span class="sl-bee-dot"></span></span>`).join('');
+      const bees = Array.from({ length: n }, (_, i) => `
+        <span class="sl-bee-unit b${i + 1}">
+          <svg viewBox="0 0 34 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Rapidly fluttering translucent white-blur wings -->
+            <g class="sl-bee-wings">
+              <ellipse cx="16" cy="7.5" rx="6.2" ry="4" transform="rotate(-18 16 7.5)"
+                       fill="rgba(255, 255, 255, 0.85)" stroke="#334155" stroke-width="1.4"/>
+              <ellipse cx="20.5" cy="8.5" rx="4.6" ry="3.1" transform="rotate(14 20.5 8.5)"
+                       fill="rgba(224, 242, 254, 0.78)" stroke="#475569" stroke-width="1.2"/>
+            </g>
+            <!-- Sharp glowing venomous neon-lime stinger -->
+            <polygon points="7,16 1,18.2 7.5,19.4" fill="#a3e635" stroke="#18181b" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="2" cy="18.2" r="1.4" fill="#bef264"/>
+            <!-- Bold wasp-amber yellow & charcoal-black striped body -->
+            <ellipse cx="16.5" cy="16.5" rx="9.2" ry="5.6" fill="#facc15" stroke="#18181b" stroke-width="2.1"/>
+            <path d="M12.5 11.4 C11.5 14.8, 11.5 18.2, 12.6 21.6" stroke="#18181b" stroke-width="2.6"/>
+            <path d="M17.2 11.1 C16.4 14.8, 16.4 18.4, 17.3 21.9" stroke="#18181b" stroke-width="2.6"/>
+            <path d="M11 13.6 C14.5 12.2, 19.5 12.2, 22.5 13.8" stroke="#fef9c3" stroke-width="1.2" stroke-linecap="round"/>
+            <!-- Feisty head, glowing eye & antennae -->
+            <circle cx="25.5" cy="15.2" r="4.2" fill="#18181b"/>
+            <circle cx="26.8" cy="14.4" r="1.4" fill="#a3e635"/>
+            <path d="M27.4 11.4 C29 9, 31 8.5, 32.5 9.6" stroke="#18181b" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+      `).join('');
       return `
         <div class="status-loop-fx status-loop-bee-swarm" data-stacks="${n}" aria-hidden="true">
-          ${dots}
+          <!-- Delicate curling translucent figure-eight & elliptical motion trails (center open) -->
+          <svg class="sl-bee-trail-svg" viewBox="0 0 134 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse class="sl-bee-trail-lime" cx="67" cy="54" rx="58" ry="38" transform="rotate(-12 67 54)"
+                     stroke="rgba(163, 230, 53, 0.52)" stroke-width="1.8" stroke-dasharray="14 10 6 10" stroke-linecap="round"/>
+            <ellipse class="sl-bee-trail-violet" cx="67" cy="58" rx="54" ry="34" transform="rotate(14 67 58)"
+                     stroke="rgba(168, 85, 247, 0.44)" stroke-width="1.5" stroke-dasharray="10 12" stroke-linecap="round"/>
+          </svg>
+
+          <!-- 1 to 3 buzzing cel-shaded poison bees -->
+          ${bees}
+
+          <!-- Tiny drifting droplets of toxic green-violet venom & sting-flare glints -->
+          <span class="sl-bee-venom v1"></span>
+          <span class="sl-bee-venom v2"></span>
+          <span class="sl-bee-venom v3"></span>
+          <svg class="sl-bee-glint g1" viewBox="0 0 16 16" fill="none"><path d="M8 1 L10 6 L15 8 L10 10 L8 15 L6 10 L1 8 L6 6 Z" fill="#bef264" stroke="#4d7c0f" stroke-width="1.1"/></svg>
+          <svg class="sl-bee-glint g2" viewBox="0 0 16 16" fill="none"><path d="M8 1 L10 6 L15 8 L10 10 L8 15 L6 10 L1 8 L6 6 Z" fill="#fef08a" stroke="#a855f7" stroke-width="1.1"/></svg>
         </div>
       `;
     }
     case 'ant_swarm': {
       const n = Math.min(3, Math.max(1, counts?.antStacks || 1));
-      const dots = Array.from({ length: n }, (_, i) => `<span class="sl-ant-orbit o${i + 1}"><span class="sl-ant-dot"></span></span>`).join('');
+      const ants = Array.from({ length: n }, (_, i) => `
+        <span class="sl-ant-unit a${i + 1}">
+          <svg viewBox="0 0 34 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Legs -->
+            <g stroke="#3b1a08" stroke-width="1.6" stroke-linecap="round">
+              <path d="M12 14 L8 19 M17 15 L16 20 M21 14 L25 19"/>
+            </g>
+            <!-- Glowing crystal-pink / astral-cyan psychic abdomen -->
+            <ellipse cx="9.5" cy="11.5" rx="6.8" ry="4.8" fill="#f472b6" stroke="#3b1a08" stroke-width="1.9"/>
+            <ellipse cx="9" cy="11" rx="3.8" ry="2.4" fill="#67e8f9" opacity="0.82"/>
+            <path d="M6.5 9.2 C8 8, 10.5 8, 12 9" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+            <!-- Polished amber-bronze thorax -->
+            <ellipse cx="18.2" cy="12" rx="4.2" ry="3.4" fill="#d97706" stroke="#3b1a08" stroke-width="1.9"/>
+            <path d="M16.5 10.4 C17.8 9.6, 19.2 9.6, 20 10.3" stroke="#fef3c7" stroke-width="1.1" stroke-linecap="round"/>
+            <!-- Head + mandibles -->
+            <circle cx="24.5" cy="11.2" r="3.8" fill="#b45309" stroke="#3b1a08" stroke-width="1.9"/>
+            <circle cx="25.6" cy="10.4" r="1.1" fill="#67e8f9"/>
+            <path d="M27.8 12.6 L30.4 13.6" stroke="#3b1a08" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Delicate glowing telepathic antennae -->
+            <path d="M25.8 7.8 C27.2 4.4, 29.8 3.6, 32 4.8" stroke="#f9a8d4" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="32" cy="4.8" r="1.4" fill="#67e8f9"/>
+            <path d="M24.2 7.6 C24.8 4.6, 26.8 3.4, 28.6 3.8" stroke="#a5f3fc" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </span>
+      `).join('');
       return `
         <div class="status-loop-fx status-loop-ant-swarm" data-stacks="${n}" aria-hidden="true">
-          ${dots}
+          <!-- Thin elliptical psychic-earth rune ring & delicate telepathic links on ground plane -->
+          <svg class="sl-ant-ground-svg" viewBox="0 0 128 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="64" cy="28" rx="52" ry="12"
+                     fill="rgba(180, 83, 9, 0.14)" stroke="rgba(217, 119, 6, 0.65)" stroke-width="1.8" stroke-dasharray="14 7 6 7"/>
+            <ellipse class="sl-ant-rune-dash" cx="64" cy="28" rx="44" ry="9.5"
+                     stroke="rgba(244, 114, 182, 0.72)" stroke-width="1.4" stroke-dasharray="10 8" stroke-linecap="round"/>
+            <!-- Subtle pulsing telepathic arcs toward character perimeter -->
+            <path class="sl-ant-telepathy" d="M20 26 C30 16, 40 16, 48 21 M108 26 C98 16, 88 16, 80 21"
+                  stroke="#67e8f9" stroke-width="1.4" stroke-dasharray="4 3" stroke-linecap="round"/>
+          </svg>
+
+          <!-- 1 to 3 stylized fantasy guardian ants patrolling along the ground ellipse -->
+          <div class="sl-ant-patrol-plane">
+            ${ants}
+          </div>
+
+          <!-- Pastel-emerald healing motes & soft magenta-cyan psychic sparkles rising gently -->
+          <span class="sl-ant-mote heal m1"></span>
+          <span class="sl-ant-mote heal m2"></span>
+          <span class="sl-ant-mote psy m3"></span>
+          <span class="sl-ant-mote psy m4"></span>
         </div>
       `;
     }
+    case 'spirit_orb': {
+      const n = Math.min(4, Math.max(1, counts?.spiritOrbStacks || 1));
+      const isFullCharge = n >= 4;
+      const orbNodes = Array.from({ length: n }, (_, i) => `
+        <span class="sl-sorb-orb o${i + 1}">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer swirling astral-cyan & psychic-violet flame halo -->
+            <path d="M14 2 C21 2 26 7 25 14 C24 21 19 26 13 25 C6 24 2 19 3 12 C4 6 8 2 14 2 Z"
+                  fill="rgba(192, 132, 252, 0.36)" stroke="#312e81" stroke-width="1.6"/>
+            <path d="M5 12 C6 6 12 4 19 6 C23 8 24 14 21 19"
+                  stroke="#67e8f9" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M23 16 C21 22 15 24 9 21 C5 19 4 14 7 9"
+                  stroke="#f0abfc" stroke-width="1.9" stroke-linecap="round"/>
+            <!-- Luminous pearl-white orb core -->
+            <circle cx="14" cy="14" r="6.4" fill="#e0f2fe" stroke="#4f46e5" stroke-width="1.6"/>
+            <circle cx="14" cy="14" r="4.2" fill="#ffffff"/>
+            <!-- Crisp pure-white specular shine dot -->
+            <circle cx="11.8" cy="11.6" r="1.7" fill="#ffffff"/>
+          </svg>
+        </span>
+      `).join('');
+      return `
+        <div class="status-loop-fx status-loop-spirit-orb${isFullCharge ? ' is-full-charge' : ''}" data-stacks="${n}" aria-hidden="true">
+          <div class="sl-sorb-plane">
+            <!-- Inclined elliptical orbit path + curved glowing ribbon trails + full-charge tether arcs -->
+            <svg class="sl-sorb-track-svg" viewBox="0 0 134 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse class="sl-sorb-ribbon-cyan" cx="67" cy="55" rx="58" ry="30"
+                       stroke="rgba(103, 232, 249, 0.78)" stroke-width="2.2" stroke-dasharray="26 12 10 12" stroke-linecap="round"/>
+              <ellipse class="sl-sorb-ribbon-violet" cx="67" cy="55" rx="55" ry="27"
+                       stroke="rgba(192, 132, 252, 0.72)" stroke-width="1.8" stroke-dasharray="18 14" stroke-linecap="round"/>
+              ${
+                isFullCharge
+                  ? `
+                    <!-- Subtle crackling energy tether arcs linking all 4 orbs at full charge -->
+                    <g class="sl-sorb-tethers" stroke="#e0f2fe" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="12,55 34,34 45,38 67,25"/>
+                      <polyline points="67,25 90,34 99,31 122,55"/>
+                      <polyline points="122,55 100,76 89,72 67,85"/>
+                      <polyline points="67,85 44,76 35,79 12,55"/>
+                    </g>
+                  `
+                  : ''
+              }
+            </svg>
+
+            ${orbNodes}
+
+            <!-- Tiny drifting star-shaped spirit motes & crisp white glint sparkles -->
+            <svg class="sl-sorb-star st1" viewBox="0 0 16 16" fill="none"><path d="M8 1 L10 6 L15 8 L10 10 L8 15 L6 10 L1 8 L6 6 Z" fill="#ffffff" stroke="#67e8f9" stroke-width="1"/></svg>
+            <svg class="sl-sorb-star st2" viewBox="0 0 16 16" fill="none"><path d="M8 1 L10 6 L15 8 L10 10 L8 15 L6 10 L1 8 L6 6 Z" fill="#f5d0fe" stroke="#a855f7" stroke-width="1"/></svg>
+            <svg class="sl-sorb-star st3" viewBox="0 0 16 16" fill="none"><path d="M8 1 L10 6 L15 8 L10 10 L8 15 L6 10 L1 8 L6 6 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1"/></svg>
+          </div>
+        </div>
+      `;
+    }
+    case 'stat_up_offense':
+      return `
+        <div class="status-loop-fx status-loop-stat-offense" aria-hidden="true">
+          <!-- Subtle pulsing elliptical crimson-gold anchor ring pressed flat onto ground plane -->
+          <svg class="sl-stat-off-base-svg" viewBox="0 0 124 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="62" cy="23" rx="48" ry="10"
+                     fill="rgba(239, 68, 68, 0.14)" stroke="rgba(249, 115, 22, 0.8)" stroke-width="1.9" stroke-dasharray="16 8 6 8" class="sl-stat-off-ring"/>
+            <ellipse cx="62" cy="23" rx="34" ry="6.5"
+                     stroke="rgba(254, 240, 138, 0.78)" stroke-width="1.3"/>
+          </svg>
+
+          <!-- Sleek upward-flowing ribbons of fiery crimson-orange & gold along outer flanks (center open) -->
+          <span class="sl-stat-off-ribbon r1"></span>
+          <span class="sl-stat-off-ribbon r2"></span>
+
+          <!-- Crisp minimalist glowing upward chevron arrows ("▲") drifting steadily upward -->
+          <svg class="sl-stat-off-chev c1" viewBox="0 0 22 18" fill="none"><polygon points="11,2 20,15 15.2,15 11,9 6.8,15 2,15" fill="#fbbf24" stroke="#7c2d12" stroke-width="1.9" stroke-linejoin="round"/><polyline points="7,12 11,6.2 15,12" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="sl-stat-off-chev c2" viewBox="0 0 22 18" fill="none"><polygon points="11,2 20,15 15.2,15 11,9 6.8,15 2,15" fill="#f97316" stroke="#7c2d12" stroke-width="1.9" stroke-linejoin="round"/><polyline points="7,12 11,6.2 15,12" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="sl-stat-off-chev c3" viewBox="0 0 22 18" fill="none"><polygon points="11,2 20,15 15.2,15 11,9 6.8,15 2,15" fill="#ef4444" stroke="#450a0a" stroke-width="1.9" stroke-linejoin="round"/><polyline points="7,12 11,6.2 15,12" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+          <!-- Tiny ascending golden power sparks -->
+          <span class="sl-stat-off-spark sp1"></span>
+          <span class="sl-stat-off-spark sp2"></span>
+          <span class="sl-stat-off-spark sp3"></span>
+        </div>
+      `;
+    case 'stat_up_defense':
+      return `
+        <div class="status-loop-fx status-loop-stat-defense" aria-hidden="true">
+          <!-- Sturdy softly pulsing elliptical steel-blue anchor ring pressed flat onto ground plane -->
+          <svg class="sl-stat-def-base-svg" viewBox="0 0 124 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="62" cy="23" rx="48" ry="10"
+                     fill="rgba(30, 64, 175, 0.14)" stroke="rgba(56, 189, 248, 0.82)" stroke-width="2" stroke-dasharray="18 7 6 7" class="sl-stat-off-ring"/>
+            <ellipse cx="62" cy="23" rx="34" ry="6.5"
+                     stroke="rgba(226, 232, 240, 0.78)" stroke-width="1.3"/>
+          </svg>
+
+          <!-- Sleek upward-flowing ribbons of cool steel-blue & pale-cyan along outer flanks (center open) -->
+          <span class="sl-stat-def-ribbon r1"></span>
+          <span class="sl-stat-def-ribbon r2"></span>
+
+          <!-- Minimalist glowing shield-emblems paired with upward chevron arrows ("▲") -->
+          <svg class="sl-stat-def-shield s1" viewBox="0 0 22 24" fill="none"><path d="M11 2 L19 5.5 V12.5 C19 17.5 15.5 20.6 11 22.5 C6.5 20.6 3 17.5 3 12.5 V5.5 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2" stroke-linejoin="round"/><path d="M6 7 L11 5 L16 7 V11 H6 Z" fill="#e0f2fe" opacity="0.72"/><polyline points="8,14 11,10.5 14,14" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="sl-stat-def-shield s2" viewBox="0 0 22 24" fill="none"><path d="M11 2 L19 5.5 V12.5 C19 17.5 15.5 20.6 11 22.5 C6.5 20.6 3 17.5 3 12.5 V5.5 Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/><path d="M6 7 L11 5 L16 7 V11 H6 Z" fill="#f1f5f9" opacity="0.75"/><polyline points="8,14 11,10.5 14,14" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="sl-stat-def-chev c1" viewBox="0 0 20 16" fill="none"><polygon points="10,2 18,14 13.8,14 10,8.5 6.2,14 2,14" fill="#bae6fd" stroke="#0c4a6e" stroke-width="1.8" stroke-linejoin="round"/></svg>
+
+          <!-- Faint silver-white fortification sparks -->
+          <span class="sl-stat-def-spark sp1"></span>
+          <span class="sl-stat-def-spark sp2"></span>
+          <span class="sl-stat-def-spark sp3"></span>
+        </div>
+      `;
+    case 'stat_up_speed':
+      return `
+        <div class="status-loop-fx status-loop-stat-speed" aria-hidden="true">
+          <!-- Swift thin elliptical wind-ring skimming lightly on ground plane -->
+          <svg class="sl-stat-spd-base-svg" viewBox="0 0 124 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="62" cy="22" rx="48" ry="9.5"
+                     stroke="rgba(56, 189, 248, 0.85)" stroke-width="1.8" stroke-dasharray="22 8 8 8" class="sl-stat-spd-ring"/>
+            <ellipse cx="62" cy="22" rx="34" ry="6"
+                     stroke="rgba(190, 242, 100, 0.85)" stroke-width="1.4" stroke-dasharray="14 10" class="sl-stat-spd-ring-rev"/>
+          </svg>
+
+          <!-- Sleek horizontal & upward-swept kinetic speed lines rushing swiftly backward (center open) -->
+          <span class="sl-stat-spd-streak st1"></span>
+          <span class="sl-stat-spd-streak st2"></span>
+          <span class="sl-stat-spd-streak st3"></span>
+          <span class="sl-stat-spd-streak st4"></span>
+
+          <!-- Minimalist glowing double-chevron arrows ("»") & stylized breeze-wing glint near ankle/back -->
+          <svg class="sl-stat-spd-dbl d1" viewBox="0 0 26 18" fill="none"><path d="M3 3 L11 9 L3 15 M13 3 L21 9 L13 15" stroke="#0c4a6e" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3 L11 9 L3 15 M13 3 L21 9 L13 15" stroke="#bef264" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 4.5 L10 9 M15 4.5 L20 9" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/></svg>
+          <svg class="sl-stat-spd-dbl d2" viewBox="0 0 26 18" fill="none"><path d="M3 3 L11 9 L3 15 M13 3 L21 9 L13 15" stroke="#0c4a6e" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3 L11 9 L3 15 M13 3 L21 9 L13 15" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 4.5 L10 9 M15 4.5 L20 9" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/></svg>
+
+          <!-- Bright lime-cyan motion sparks trailing backward -->
+          <span class="sl-stat-spd-spark sp1"></span>
+          <span class="sl-stat-spd-spark sp2"></span>
+          <span class="sl-stat-spd-spark sp3"></span>
+        </div>
+      `;
+    case 'stat_down_defense':
+      return `
+        <div class="status-loop-fx status-loop-stat-down-def" aria-hidden="true">
+          <!-- Faint elliptical fractured ring pressed flat onto ground plane with dull glowing cracks -->
+          <svg class="sl-stat-ddef-base-svg" viewBox="0 0 124 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="62" cy="23" rx="48" ry="10"
+                     fill="rgba(88, 28, 135, 0.14)" stroke="rgba(190, 24, 93, 0.72)" stroke-width="1.9" stroke-dasharray="12 6 4 6"/>
+            <g stroke="#ea580c" stroke-width="1.4" stroke-linecap="round">
+              <polyline points="24,23 34,20 40,25"/>
+              <polyline points="100,23 90,20 84,25"/>
+            </g>
+          </svg>
+
+          <!-- Subtle downward-pulling muted violet-crimson aura wisps along outer flanks (center open) -->
+          <span class="sl-stat-ddef-wisp w1"></span>
+          <span class="sl-stat-ddef-wisp w2"></span>
+
+          <!-- Minimalist glowing cracked-shield emblem hovering near upper-outer flank -->
+          <svg class="sl-stat-ddef-shield" viewBox="0 0 28 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.5 3 L4 6.5 V15 C4 20.5 7.5 24.5 12.5 27 L11.5 20 L14 16 L10.5 12 L13 7.5 Z"
+                  fill="#475569" stroke="#1e1b2e" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M15.5 3 L24 6.5 V15 C24 20.5 20.5 24.5 15.5 27 L16.5 20 L14 16 L17.5 12 L15 7.5 Z"
+                  fill="#334155" stroke="#1e1b2e" stroke-width="2" stroke-linejoin="round"/>
+            <polyline points="14,2 14.5,7.5 12,12 15.5,16 13,20.5 14,28"
+                      stroke="#ea580c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="14,3 14.5,7.5 12,12 15.5,16 13,20.5 14,26"
+                      stroke="#fed7aa" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <!-- Small downward-pointing chevron arrows ("▼") drifting slowly downward -->
+          <svg class="sl-stat-ddef-chev c1" viewBox="0 0 20 16" fill="none"><polygon points="10,14 2,2 6.2,2 10,7.5 13.8,2 18,2" fill="#be185d" stroke="#1e1b2e" stroke-width="1.8" stroke-linejoin="round"/><polyline points="6.5,4.2 10,9.5 13.5,4.2" stroke="#fed7aa" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <svg class="sl-stat-ddef-chev c2" viewBox="0 0 20 16" fill="none"><polygon points="10,14 2,2 6.2,2 10,7.5 13.8,2 18,2" fill="#ea580c" stroke="#1e1b2e" stroke-width="1.8" stroke-linejoin="round"/><polyline points="6.5,4.2 10,9.5 13.5,4.2" stroke="#fed7aa" stroke-width="1.1" stroke-linecap="round"/></svg>
+
+          <!-- Tiny angular shattered armor-plate flecks drifting downward -->
+          <span class="sl-stat-ddef-fleck f1"></span>
+          <span class="sl-stat-ddef-fleck f2"></span>
+          <span class="sl-stat-ddef-fleck f3"></span>
+        </div>
+      `;
+    case 'stat_down_generic':
+      return `
+        <div class="status-loop-fx status-loop-stat-down-generic" aria-hidden="true">
+          <!-- Dim sluggishly pulsing elliptical maroon-gray anchor ring pressed flat on ground plane -->
+          <svg class="sl-stat-dgen-base-svg" viewBox="0 0 124 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="62" cy="23" rx="48" ry="10"
+                     fill="rgba(76, 5, 25, 0.22)" stroke="rgba(136, 19, 55, 0.78)" stroke-width="2" stroke-dasharray="14 8 6 8" class="sl-stat-dgen-ring"/>
+            <ellipse cx="62" cy="23" rx="34" ry="6.5"
+                     stroke="rgba(148, 163, 184, 0.58)" stroke-width="1.3"/>
+          </svg>
+
+          <!-- Dull heavy ribbons of dark-crimson & charcoal-slate sinking downward along outer flanks (center open) -->
+          <span class="sl-stat-dgen-ribbon r1"></span>
+          <span class="sl-stat-dgen-ribbon r2"></span>
+
+          <!-- Crisp minimalist downward-pointing chevron arrows ("▼") drifting steadily downward -->
+          <svg class="sl-stat-dgen-chev c1" viewBox="0 0 20 16" fill="none"><polygon points="10,14 2,2 6.2,2 10,7.5 13.8,2 18,2" fill="#9f1239" stroke="#1e293b" stroke-width="1.9" stroke-linejoin="round"/><polyline points="6.5,4.2 10,9.4 13.5,4.2" stroke="#fda4af" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <svg class="sl-stat-dgen-chev c2" viewBox="0 0 20 16" fill="none"><polygon points="10,14 2,2 6.2,2 10,7.5 13.8,2 18,2" fill="#881337" stroke="#1e293b" stroke-width="1.9" stroke-linejoin="round"/><polyline points="6.5,4.2 10,9.4 13.5,4.2" stroke="#fecdd3" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <svg class="sl-stat-dgen-chev c3" viewBox="0 0 20 16" fill="none"><polygon points="10,14 2,2 6.2,2 10,7.5 13.8,2 18,2" fill="#475569" stroke="#0f172a" stroke-width="1.9" stroke-linejoin="round"/><polyline points="6.5,4.2 10,9.4 13.5,4.2" stroke="#fda4af" stroke-width="1.1" stroke-linecap="round"/></svg>
+
+          <!-- Faint fading ash-red weakness motes -->
+          <span class="sl-stat-dgen-mote m1"></span>
+          <span class="sl-stat-dgen-mote m2"></span>
+          <span class="sl-stat-dgen-mote m3"></span>
+        </div>
+      `;
+    case 'item_buff_fury':
+      return `
+        <div class="status-loop-fx status-loop-item-fury" aria-hidden="true">
+          <!-- Clean pulsing elliptical crimson-gold anchor ring pressed flat onto ground plane -->
+          <svg class="sl-item-fury-base-svg" viewBox="0 0 124 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="62" cy="23" rx="48" ry="10"
+                     fill="rgba(249, 115, 22, 0.14)" stroke="rgba(251, 146, 60, 0.88)" stroke-width="2" stroke-dasharray="16 7 6 7" class="sl-stat-off-ring"/>
+            <ellipse cx="62" cy="23" rx="34" ry="6.5"
+                     stroke="rgba(254, 240, 138, 0.85)" stroke-width="1.4"/>
+          </svg>
+
+          <!-- Vibrant upward-flowing ribbons of scarlet-orange & warm amber-gold along outer flanks (center open) -->
+          <span class="sl-item-fury-ribbon r1"></span>
+          <span class="sl-item-fury-ribbon r2"></span>
+
+          <!-- Rising effervescent glowing potion-spark bubbles (beneficial tonic boost) -->
+          <svg class="sl-item-fury-bub b1" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" fill="rgba(251, 146, 60, 0.78)" stroke="#9a3412" stroke-width="1.9"/><path d="M6.2 7.5 A4.8 4.8 0 0 1 12.2 5.4" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.8" cy="11.2" r="1.1" fill="#ffffff"/></svg>
+          <svg class="sl-item-fury-bub b2" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" fill="rgba(251, 191, 36, 0.82)" stroke="#9a3412" stroke-width="1.9"/><path d="M6.2 7.5 A4.8 4.8 0 0 1 12.2 5.4" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.8" cy="11.2" r="1.1" fill="#ffffff"/></svg>
+          <svg class="sl-item-fury-bub b3" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" fill="rgba(239, 68, 68, 0.76)" stroke="#7c2d12" stroke-width="1.9"/><path d="M6.2 7.5 A4.8 4.8 0 0 1 12.2 5.4" stroke="#fef3c7" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <svg class="sl-item-fury-bub b4" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" fill="rgba(253, 224, 71, 0.82)" stroke="#b45309" stroke-width="1.8"/><path d="M6.2 7.5 A4.8 4.8 0 0 1 12.2 5.4" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/></svg>
+
+          <!-- Subtle minimalist glowing red-gold upward chevrons ("▲") -->
+          <svg class="sl-item-fury-chev c1" viewBox="0 0 20 16" fill="none"><polygon points="10,2 18,14 13.8,14 10,8.5 6.2,14 2,14" fill="#fbbf24" stroke="#9a3412" stroke-width="1.7" stroke-linejoin="round"/><polyline points="6.8,11 10,6.2 13.2,11" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <svg class="sl-item-fury-chev c2" viewBox="0 0 20 16" fill="none"><polygon points="10,2 18,14 13.8,14 10,8.5 6.2,14 2,14" fill="#fb923c" stroke="#9a3412" stroke-width="1.7" stroke-linejoin="round"/><polyline points="6.8,11 10,6.2 13.2,11" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/></svg>
+        </div>
+      `;
+    case 'item_buff_ironbark':
+      return `
+        <div class="status-loop-fx status-loop-item-ironbark" aria-hidden="true">
+          <!-- Finely etched elliptical tree-ring rune circle glowing in moss-green & warm amber -->
+          <svg class="sl-item-ibark-base-svg" viewBox="0 0 124 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="62" cy="23" rx="49" ry="10.5"
+                     fill="rgba(69, 26, 3, 0.2)" stroke="#3b1a08" stroke-width="2.6"/>
+            <ellipse cx="62" cy="23" rx="48" ry="10"
+                     stroke="#34d399" stroke-width="1.8" stroke-dasharray="16 6 5 6" class="sl-stat-off-ring"/>
+            <ellipse cx="62" cy="23" rx="35" ry="6.8"
+                     stroke="rgba(251, 191, 36, 0.8)" stroke-width="1.3"/>
+            <ellipse cx="62" cy="23" rx="22" ry="4"
+                     stroke="rgba(167, 243, 208, 0.65)" stroke-width="1"/>
+          </svg>
+
+          <!-- Sleek iron-infused wood-bark armor plates floating along outer flanks (center open) -->
+          <svg class="sl-item-ibark-plate p1" viewBox="0 0 26 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3 L23 9 L20 35 L11 41 L3 32 L5 10 Z"
+                  fill="rgba(120, 53, 15, 0.84)" stroke="#291509" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M12 5 L21 10 L18.5 33 L12 38 Z" fill="rgba(148, 163, 184, 0.34)"/>
+            <path d="M9 11 L11 21 L9 32 M15 12 L14 25" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+            <path d="M13 6 L19 10" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <svg class="sl-item-ibark-plate p2" viewBox="0 0 26 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3 L23 9 L20 35 L11 41 L3 32 L5 10 Z"
+                  fill="rgba(120, 53, 15, 0.84)" stroke="#291509" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M12 5 L21 10 L18.5 33 L12 38 Z" fill="rgba(148, 163, 184, 0.34)"/>
+            <path d="M9 11 L11 21 L9 32 M15 12 L14 25" stroke="#34d399" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+            <path d="M13 6 L19 10" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Delicate ascending herbal-tonic sparkle bubbles & glowing emerald-gold leaves -->
+          <svg class="sl-item-ibark-bub b1" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" fill="rgba(52, 211, 153, 0.78)" stroke="#064e3b" stroke-width="1.7"/><path d="M5.5 7 A4 4 0 0 1 11 5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg class="sl-item-ibark-bub b2" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" fill="rgba(251, 191, 36, 0.78)" stroke="#78350f" stroke-width="1.7"/><path d="M5.5 7 A4 4 0 0 1 11 5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg class="sl-item-ibark-leaf l1" viewBox="0 0 20 20" fill="none"><path d="M16 4 C9 4 4 9 4 16 C11 16 16 11 16 4 Z" fill="#34d399" stroke="#064e3b" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 14 L14 6" stroke="#fde047" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <svg class="sl-item-ibark-leaf l2" viewBox="0 0 20 20" fill="none"><path d="M16 4 C9 4 4 9 4 16 C11 16 16 11 16 4 Z" fill="#d97706" stroke="#451a03" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 14 L14 6" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      `;
+    case 'item_buff_zephyr':
+      return `
+        <div class="status-loop-fx status-loop-item-zephyr" aria-hidden="true">
+          <!-- Clean nimble elliptical wind-ring skimming smoothly on ground plane -->
+          <svg class="sl-item-zeph-base-svg" viewBox="0 0 124 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="62" cy="23" rx="49" ry="10"
+                     fill="rgba(56, 189, 248, 0.1)" stroke="rgba(103, 232, 249, 0.85)" stroke-width="1.9" stroke-dasharray="22 8 8 8" class="sl-stat-spd-ring"/>
+            <ellipse cx="62" cy="23" rx="35" ry="6.5"
+                     stroke="rgba(110, 231, 183, 0.82)" stroke-width="1.4" stroke-dasharray="14 10" class="sl-stat-spd-ring-rev"/>
+          </svg>
+
+          <!-- Graceful translucent sky-cyan & mint-white wind ribbons along outer flanks (center open) -->
+          <svg class="sl-item-zeph-ribbon r1" viewBox="0 0 30 64" fill="none"><path d="M18 60 C6 48, 26 36, 12 22 C4 14, 16 8, 22 4" stroke="#0284c7" stroke-width="4.2" stroke-linecap="round" opacity="0.45"/><path d="M18 60 C6 48, 26 36, 12 22 C4 14, 16 8, 22 4" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round"/><path d="M14 48 C18 40, 12 28, 16 14" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <svg class="sl-item-zeph-ribbon r2" viewBox="0 0 30 64" fill="none"><path d="M18 60 C6 48, 26 36, 12 22 C4 14, 16 8, 22 4" stroke="#059669" stroke-width="4.2" stroke-linecap="round" opacity="0.42"/><path d="M18 60 C6 48, 26 36, 12 22 C4 14, 16 8, 22 4" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round"/><path d="M14 48 C18 40, 12 28, 16 14" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/></svg>
+
+          <!-- Rising effervescent wind-potion bubbles -->
+          <svg class="sl-item-zeph-bub b1" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" fill="rgba(103, 232, 249, 0.78)" stroke="#0369a1" stroke-width="1.6"/><path d="M5.5 7 A4 4 0 0 1 11 5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg class="sl-item-zeph-bub b2" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" fill="rgba(110, 231, 183, 0.8)" stroke="#047857" stroke-width="1.6"/><path d="M5.5 7 A4 4 0 0 1 11 5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg class="sl-item-zeph-bub b3" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" fill="rgba(224, 242, 254, 0.84)" stroke="#0284c7" stroke-width="1.5"/><path d="M5.5 7 A4 4 0 0 1 11 5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg>
+
+          <!-- Delicate drifting breeze-feather motes & minimalist pale-cyan double-chevron ("»") -->
+          <svg class="sl-item-zeph-feather f1" viewBox="0 0 22 14" fill="none"><path d="M2 10 C8 3, 15 2, 20 5 C15 9, 9 11, 2 10 Z" fill="#a7f3d0" stroke="#047857" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 9.5 C10 6.5, 14 5.5, 18 5.2" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <svg class="sl-item-zeph-dbl" viewBox="0 0 26 18" fill="none"><path d="M3 3 L11 9 L3 15 M13 3 L21 9 L13 15" stroke="#0369a1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3 L11 9 L3 15 M13 3 L21 9 L13 15" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      `;
+    case 'item_buff_purity':
+      return `
+        <div class="status-loop-fx status-loop-item-purity" aria-hidden="true">
+          <!-- Delicate finely etched elliptical sacred-lotus & celestial filigree ring flat on ground plane -->
+          <svg class="sl-item-pur-base-svg" viewBox="0 0 128 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="64" cy="24" rx="50" ry="10.5"
+                     fill="rgba(224, 242, 254, 0.14)" stroke="rgba(254, 240, 138, 0.85)" stroke-width="1.8" stroke-dasharray="16 6 4 6" class="sl-stat-off-ring"/>
+            <ellipse cx="64" cy="24" rx="36" ry="7"
+                     stroke="rgba(248, 250, 252, 0.9)" stroke-width="1.4"/>
+            <!-- Minimalist sacred-lotus petal accents along ring -->
+            <path d="M22 24 Q28 18 34 24 Q28 30 22 24 Z M94 24 Q100 18 106 24 Q100 30 94 24 Z M58 34 Q64 28 70 34 Q64 38 58 34 Z"
+                  fill="rgba(255, 255, 255, 0.78)" stroke="#eab308" stroke-width="1.2"/>
+          </svg>
+
+          <!-- Ultra-clean translucent ribbons of pearl-white & whisper-soft sky-blue purifying light (center open) -->
+          <span class="sl-item-pur-ribbon r1"></span>
+          <span class="sl-item-pur-ribbon r2"></span>
+
+          <!-- Tiny floating crystal-clear dewdrop motes -->
+          <svg class="sl-item-pur-dew d1" viewBox="0 0 16 20" fill="none"><path d="M8 2 C11 7 13 10.5 13 13.5 C13 16.5 10.8 18.5 8 18.5 C5.2 18.5 3 16.5 3 13.5 C3 10.5 5 7 8 2 Z" fill="rgba(224, 242, 254, 0.85)" stroke="#94a3b8" stroke-width="1.5"/><path d="M6.2 11 C5.6 12.5 5.6 14 6.4 15" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <svg class="sl-item-pur-dew d2" viewBox="0 0 16 20" fill="none"><path d="M8 2 C11 7 13 10.5 13 13.5 C13 16.5 10.8 18.5 8 18.5 C5.2 18.5 3 16.5 3 13.5 C3 10.5 5 7 8 2 Z" fill="rgba(254, 249, 195, 0.86)" stroke="#ca8a04" stroke-width="1.5"/><path d="M6.2 11 C5.6 12.5 5.6 14 6.4 15" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/></svg>
+
+          <!-- Crisp pure-white four-point diamond sparkles drifting gently upward -->
+          <svg class="sl-item-pur-star s1" viewBox="0 0 18 18" fill="none"><path d="M9 1 L11.2 6.8 L17 9 L11.2 11.2 L9 17 L6.8 11.2 L1 9 L6.8 6.8 Z" fill="#ffffff" stroke="#eab308" stroke-width="1.1"/></svg>
+          <svg class="sl-item-pur-star s2" viewBox="0 0 18 18" fill="none"><path d="M9 1 L11.2 6.8 L17 9 L11.2 11.2 L9 17 L6.8 11.2 L1 9 L6.8 6.8 Z" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.1"/></svg>
+          <svg class="sl-item-pur-star s3" viewBox="0 0 18 18" fill="none"><path d="M9 1 L11.2 6.8 L17 9 L11.2 11.2 L9 17 L6.8 11.2 L1 9 L6.8 6.8 Z" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.1"/></svg>
+        </div>
+      `;
     case 'item_buff':
       return `
         <div class="status-loop-fx status-loop-item-buff" aria-hidden="true">
@@ -7203,7 +7734,48 @@ function renderSingleStatusLoopMarkup(
     case 'campaign_enrage':
       return `
         <div class="status-loop-fx status-loop-enrage" aria-hidden="true">
-          <div class="sl-enrage-ring"></div>
+          <!-- Wide intimidating elliptical ground-fissure pressure ring with glowing magma-crimson cracks -->
+          <svg class="sl-enrage-base-svg" viewBox="0 0 136 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse class="sl-enrage-shock" cx="68" cy="27" rx="60" ry="13.5"
+                     stroke="rgba(239, 68, 68, 0.85)" stroke-width="2"/>
+            <ellipse cx="68" cy="27" rx="54" ry="12"
+                     fill="rgba(30, 10, 36, 0.56)" stroke="#090614" stroke-width="3.2"/>
+            <ellipse cx="68" cy="27" rx="52" ry="11"
+                     stroke="#dc2626" stroke-width="2.2" stroke-dasharray="16 6 8 6"/>
+            <!-- Glowing magma-crimson ground fissures -->
+            <g class="sl-enrage-cracks" stroke="#fb923c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20,27 32,24 38,29"/>
+              <polyline points="116,27 104,24 98,29"/>
+              <polyline points="54,36 62,32 72,35 80,31"/>
+              <polyline points="52,18 66,21 82,18"/>
+            </g>
+          </svg>
+
+          <!-- Massive jagged billowing flames of deep crimson-red & abyssal dark-violet along wide outer contours (center open) -->
+          <svg class="sl-enrage-pillar p1" viewBox="0 0 42 92" fill="none"><path d="M22 4 C29 22 38 34 36 58 C34 78 26 88 18 88 C8 88 3 76 5 56 C7 38 14 28 11 14 C15 18 18 11 22 4 Z" fill="#1e0a24" stroke="#090614" stroke-width="2.6" stroke-linejoin="round"/><path d="M21 16 C27 30 32 42 30 62 C29 77 24 84 18 84 C11 84 8 74 9 60 C10 46 15 34 21 16 Z" fill="#991b1b"/><path d="M20 34 C25 46 27 56 26 70 C25 79 21 82 17 82 C13 82 11 75 12 65 C13 54 16 44 20 34 Z" fill="#ef4444"/><path d="M19 52 C22 60 23 68 22 76 C21 80 18 81 16 79 C14 76 15 65 19 52 Z" fill="#fb923c"/></svg>
+          <svg class="sl-enrage-pillar p2" viewBox="0 0 42 92" fill="none"><path d="M22 4 C29 22 38 34 36 58 C34 78 26 88 18 88 C8 88 3 76 5 56 C7 38 14 28 11 14 C15 18 18 11 22 4 Z" fill="#1e0a24" stroke="#090614" stroke-width="2.6" stroke-linejoin="round"/><path d="M21 16 C27 30 32 42 30 62 C29 77 24 84 18 84 C11 84 8 74 9 60 C10 46 15 34 21 16 Z" fill="#991b1b"/><path d="M20 34 C25 46 27 56 26 70 C25 79 21 82 17 82 C13 82 11 75 12 65 C13 54 16 44 20 34 Z" fill="#ef4444"/><path d="M19 52 C22 60 23 68 22 76 C21 80 18 81 16 79 C14 76 15 65 19 52 Z" fill="#fb923c"/></svg>
+
+          <!-- Jagged crackling scarlet-white lightning snapping around shoulders & base rim -->
+          <svg class="sl-enrage-bolt-svg" viewBox="0 0 132 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="sl-enrage-bolt b1">
+              <polyline points="14,34 6,52 18,62 9,82 22,96" stroke="#450a0a" stroke-width="4.6" stroke-linecap="round"/>
+              <polyline points="14,34 6,52 18,62 9,82 22,96" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>
+              <polyline points="14,34 6,52 18,62 9,82 22,96" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+            <g class="sl-enrage-bolt b2">
+              <polyline points="118,30 126,48 114,60 123,80 109,96" stroke="#450a0a" stroke-width="4.6" stroke-linecap="round"/>
+              <polyline points="118,30 126,48 114,60 123,80 109,96" stroke="#f97316" stroke-width="2.6" stroke-linecap="round"/>
+              <polyline points="118,30 126,48 114,60 123,80 109,96" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+          </svg>
+
+          <!-- Violent rising embers & swirling dark ash motes -->
+          <span class="sl-enrage-ember e1"></span>
+          <span class="sl-enrage-ember e2"></span>
+          <span class="sl-enrage-ember e3"></span>
+          <span class="sl-enrage-ember e4"></span>
+          <span class="sl-enrage-ash a1"></span>
+          <span class="sl-enrage-ash a2"></span>
         </div>
       `;
   }
@@ -7216,7 +7788,13 @@ export function renderPersistentStatusLayerHtml(
   const resolved = resolvePersistentStatusVisuals(effects, isKo);
   if (resolved.overlayKeys.length === 0) return '';
   return resolved.overlayKeys
-    .map(k => renderSingleStatusLoopMarkup(k, { beeStacks: resolved.beeStacks, antStacks: resolved.antStacks }))
+    .map(k =>
+      renderSingleStatusLoopMarkup(k, {
+        beeStacks: resolved.beeStacks,
+        antStacks: resolved.antStacks,
+        spiritOrbStacks: resolved.spiritOrbStacks,
+      })
+    )
     .join('');
 }
 
@@ -7240,7 +7818,13 @@ export function syncUnitStatusVisuals(
     host.innerHTML =
       resolved.overlayKeys.length > 0
         ? resolved.overlayKeys
-            .map(k => renderSingleStatusLoopMarkup(k, { beeStacks: resolved.beeStacks, antStacks: resolved.antStacks }))
+            .map(k =>
+              renderSingleStatusLoopMarkup(k, {
+                beeStacks: resolved.beeStacks,
+                antStacks: resolved.antStacks,
+                spiritOrbStacks: resolved.spiritOrbStacks,
+              })
+            )
             .join('')
         : '';
   }

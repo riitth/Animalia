@@ -507,10 +507,9 @@ const STATUS_VFX_CATALOG: readonly StatusVfxEntry[] = [
     category: 'stance_special',
     kind: 'buff',
     effectSummary: 'สะสม 1–4 ลูก (+5% ATK/ลูก ครบ 4 ลูกรอระเบิดพลังจิต)',
-    upgradeNote: 'สร้าง Trigger FX + Persistent Loop ใหม่ (ปัจจุบันแสดงเฉพาะจิ้งจอกเก้าหางผ่าน renderFoxSpiritOrbsHtml)',
+    upgradeNote: '✅ อัปเกรดแล้ว: วงโคจรเอียงลูกแก้ววิญญาณ 1–4 ลูก + เส้นพลังงานเชื่อมเรโซแนนซ์เมื่อครบ 4 ลูก (แสดงได้ทุกตัวละคร)',
     defaultDuration: 99,
     maxStacks: 4,
-    preferHeroId: 'nine_tailed_fox',
     canvasFx: { kind: 'buff', theme: 'sp' },
   },
 
@@ -1254,7 +1253,9 @@ export function bindAdminStatusVfxTesterEvents(
         state.stackedIds = [id];
       }
       const entry = STATUS_VFX_CATALOG.find((s) => s.id === id);
-      if (entry?.maxStacks && state.stackCount > entry.maxStacks) {
+      if (entry?.id === 'spirit_orb') {
+        state.stackCount = 4;
+      } else if (entry?.maxStacks && state.stackCount > entry.maxStacks) {
         state.stackCount = entry.maxStacks;
       }
       onStateChange();
