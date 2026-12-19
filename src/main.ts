@@ -429,12 +429,14 @@ battleViewState.manualTargetMode = state.manualTargetMode;
 const MANUAL_TARGET_TIMEOUT_MS = 15_000;
 let activeManualTargetResolve: ((slot: number | null) => void) | null = null;
 let activeManualTargetCleanup: (() => void) | null = null;
+let activeManualTargetReapply: (() => void) | null = null;
 
 function cancelActiveManualTargetPrompt(fallbackSlot: number | null = null) {
   const resolveFn = activeManualTargetResolve;
   const cleanupFn = activeManualTargetCleanup;
   activeManualTargetResolve = null;
   activeManualTargetCleanup = null;
+  activeManualTargetReapply = null;
   cleanupFn?.();
   resolveFn?.(fallbackSlot);
 }
@@ -448,80 +450,161 @@ function waitForManualTargetSelection(prep: PreparedAtbAction, epoch: number): P
       return;
     }
 
-    const cleanups: Array<() => void> = [];
+    const hudCleanups: Array<() => void> = [];
+    let cellCleanups: Array<() => void> = [];
     let settled = false;
     let rafId: number | null = null;
+
+    const clearCellOverlays = () => {
+      for (const fn of cellCleanups) fn();
+      cellCleanups = [];
+    };
+
+    const cleanupAll = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      clearCellOverlays();
+      for (const fn of hudCleanups) fn();
+      hudCleanups.length = 0;
+    };
 
     const finish = (slot: number | null) => {
       if (settled) return;
       settled = true;
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      for (const fn of cleanups) fn();
+      cleanupAll();
       activeManualTargetResolve = null;
       activeManualTargetCleanup = null;
+      activeManualTargetReapply = null;
       resolve(slot);
     };
 
-    activeManualTargetResolve = finish;
-    activeManualTargetCleanup = () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
+    const legalSet = new Set(prep.legalEnemySlots);
+
+    // ฟังก์ชันผูกไฮไลต์ + เป้าเล็ง + click listener บนช่องกริด (เรียกซ้ำอัตโนมัติหาก updateArena2v2UI สร้าง DOM ใหม่)
+    const applyGridTargetOverlay = () => {
+      if (settled) return;
+      clearCellOverlays();
+      const liveStage = document.getElementById('arena-stage');
+      if (!liveStage) return;
+
+      // 1. Highlight ready ally
+      const actorCell = liveStage.querySelector<HTMLElement>(
+        `.tactical-grid-board.side-player .tactical-grid-cell[data-slot="${prep.actorSlot}"]`
+      );
+      if (actorCell) {
+        actorCell.classList.add('is-manual-actor');
+        cellCleanups.push(() => actorCell.classList.remove('is-manual-actor'));
       }
-      for (const fn of cleanups) fn();
+
+      // 2. Highlight legal enemy targets & attach click/tap listeners (and block propagation on locked/untargetable cells)
+      // วางปุ่มไอคอนเป้า (🎯) ในเลเยอร์บนสุดของ #arena-stage เพื่อให้คลิกเลือกศัตรูแถวหลังได้เสมอโดยไม่ถูกตัวแถวหน้าบัง
+      const reticleLayer = document.createElement('div');
+      reticleLayer.className = 'manual-target-reticle-layer';
+      liveStage.appendChild(reticleLayer);
+      cellCleanups.push(() => reticleLayer.remove());
+
+      const reticleBindings: Array<{ cell: HTMLElement; reticle: HTMLButtonElement }> = [];
+      const positionReticles = () => {
+        const stageRect = liveStage.getBoundingClientRect();
+        if (stageRect.width <= 0 || stageRect.height <= 0) return;
+        for (const { cell, reticle } of reticleBindings) {
+          const unitBox = cell.querySelector<HTMLElement>('.arena-unit-box') || cell;
+          const rect = unitBox.getBoundingClientRect();
+          const cx = rect.left - stageRect.left + rect.width * 0.5;
+          const topY = Math.max(4, rect.top - stageRect.top - 10);
+          reticle.style.left = `${cx.toFixed(1)}px`;
+          reticle.style.top = `${topY.toFixed(1)}px`;
+        }
+      };
+
+      const enemyCells = liveStage.querySelectorAll<HTMLElement>(
+        '.tactical-grid-board.side-enemy .tactical-grid-cell[data-slot]'
+      );
+      enemyCells.forEach(cell => {
+        const slotAttr = Number(cell.dataset.slot);
+        if (!Number.isFinite(slotAttr)) return;
+        if (legalSet.has(slotAttr)) {
+          cell.classList.add('is-manual-legal-target');
+
+          const onPick = (e: Event) => {
+            e.preventDefault();
+            e.stopPropagation();
+            audioManager.playSfx('sfx_ui_click');
+            finish(slotAttr);
+          };
+
+          const reticle = document.createElement('button');
+          reticle.type = 'button';
+          reticle.className = 'manual-target-reticle is-clickable-reticle';
+          reticle.textContent = '🎯';
+          reticle.title = 'แตะเพื่อเลือกโจมตีเป้าหมายนี้';
+          reticle.setAttribute('aria-label', 'เลือกโจมตีเป้าหมายนี้');
+
+          const onReticleEnter = () => cell.classList.add('is-reticle-hovered');
+          const onReticleLeave = () => cell.classList.remove('is-reticle-hovered');
+
+          reticle.addEventListener('click', onPick);
+          reticle.addEventListener('mouseenter', onReticleEnter);
+          reticle.addEventListener('mouseleave', onReticleLeave);
+          reticleLayer.appendChild(reticle);
+          reticleBindings.push({ cell, reticle });
+
+          cell.addEventListener('click', onPick, true);
+          cellCleanups.push(() => {
+            cell.removeEventListener('click', onPick, true);
+            cell.classList.remove('is-manual-legal-target', 'is-reticle-hovered');
+            reticle.removeEventListener('click', onPick);
+            reticle.removeEventListener('mouseenter', onReticleEnter);
+            reticle.removeEventListener('mouseleave', onReticleLeave);
+            reticle.remove();
+          });
+        } else {
+          const lockedReason = prep.lockedReasonBySlot[slotAttr];
+          if (lockedReason) {
+            cell.classList.add('is-manual-locked-target');
+            const lockBadge = document.createElement('div');
+            lockBadge.className = 'manual-lock-badge';
+            lockBadge.textContent = lockedReason;
+            cell.appendChild(lockBadge);
+
+            const onLockedClick = (e: Event) => {
+              e.preventDefault();
+              e.stopPropagation();
+              showToast(`ไม่สามารถโจมตีเป้าหมายนี้ได้ (${lockedReason})`, 'info');
+            };
+            cell.addEventListener('click', onLockedClick, true);
+            cellCleanups.push(() => {
+              cell.removeEventListener('click', onLockedClick, true);
+              cell.classList.remove('is-manual-locked-target');
+              lockBadge.remove();
+            });
+          } else {
+            // ช่องว่างหรือศัตรูที่หมดสภาพ: กันไม่ให้คลิกทะลุไป trigger updateArenaUI โดยไม่จำเป็น
+            const onNonLegalClick = (e: Event) => {
+              e.preventDefault();
+              e.stopPropagation();
+            };
+            cell.addEventListener('click', onNonLegalClick, true);
+            cellCleanups.push(() => {
+              cell.removeEventListener('click', onNonLegalClick, true);
+            });
+          }
+        }
+      });
+
+      positionReticles();
+      const onResize = () => positionReticles();
+      window.addEventListener('resize', onResize);
+      cellCleanups.push(() => window.removeEventListener('resize', onResize));
     };
 
-    // 1. Highlight ready ally
-    const actorCell = stage.querySelector<HTMLElement>(
-      `.tactical-grid-board.side-player .tactical-grid-cell[data-slot="${prep.actorSlot}"]`
-    );
-    if (actorCell) {
-      actorCell.classList.add('is-manual-actor');
-      cleanups.push(() => actorCell.classList.remove('is-manual-actor'));
-    }
+    activeManualTargetResolve = finish;
+    activeManualTargetCleanup = cleanupAll;
+    activeManualTargetReapply = applyGridTargetOverlay;
 
-    // 2. Highlight legal enemy targets & attach click/tap listeners
-    const legalSet = new Set(prep.legalEnemySlots);
-    const enemyCells = stage.querySelectorAll<HTMLElement>(
-      '.tactical-grid-board.side-enemy .tactical-grid-cell[data-slot]'
-    );
-    enemyCells.forEach(cell => {
-      const slotAttr = Number(cell.dataset.slot);
-      if (!Number.isFinite(slotAttr)) return;
-      if (legalSet.has(slotAttr)) {
-        cell.classList.add('is-manual-legal-target');
-        const reticle = document.createElement('div');
-        reticle.className = 'manual-target-reticle';
-        reticle.textContent = '🎯';
-        cell.appendChild(reticle);
-
-        const onPick = (e: Event) => {
-          e.preventDefault();
-          e.stopPropagation();
-          audioManager.playSfx('sfx_ui_click');
-          finish(slotAttr);
-        };
-        cell.addEventListener('click', onPick, true);
-        cleanups.push(() => {
-          cell.removeEventListener('click', onPick, true);
-          cell.classList.remove('is-manual-legal-target');
-          reticle.remove();
-        });
-      } else if (prep.lockedReasonBySlot[slotAttr]) {
-        cell.classList.add('is-manual-locked-target');
-        const lockBadge = document.createElement('div');
-        lockBadge.className = 'manual-lock-badge';
-        lockBadge.textContent = prep.lockedReasonBySlot[slotAttr];
-        cell.appendChild(lockBadge);
-        cleanups.push(() => {
-          cell.classList.remove('is-manual-locked-target');
-          lockBadge.remove();
-        });
-      }
-    });
+    applyGridTargetOverlay();
 
     // 3. Slim, unobtrusive 15s countdown bar at top-center of arena-stage
     const hudEl = document.createElement('div');
@@ -539,7 +622,7 @@ function waitForManualTargetSelection(prep: PreparedAtbAction, epoch: number): P
       </div>
     `;
     stage.appendChild(hudEl);
-    cleanups.push(() => hudEl.remove());
+    hudCleanups.push(() => hudEl.remove());
 
     const autoNowBtn = hudEl.querySelector<HTMLButtonElement>('#btn-manual-auto-now');
     const secText = hudEl.querySelector<HTMLElement>('#manual-target-sec');
@@ -551,7 +634,7 @@ function waitForManualTargetSelection(prep: PreparedAtbAction, epoch: number): P
       finish(null);
     };
     autoNowBtn?.addEventListener('click', onAutoNow);
-    cleanups.push(() => autoNowBtn?.removeEventListener('click', onAutoNow));
+    hudCleanups.push(() => autoNowBtn?.removeEventListener('click', onAutoNow));
 
     const startTime = performance.now();
     const tickTimer = (now: number) => {
@@ -3875,6 +3958,8 @@ function updateArena2v2UI() {
   const arenaField = document.getElementById('arena-field-grid');
   if (arenaField) {
     arenaField.innerHTML = render2v2GridArenaHtml(party, enemies, currentActingFighterId, battleViewState);
+    // คงเป้าเล็งและ click listener ของโหมดเลือกเป้าเองไว้ หากกำลังรอผู้เล่นเลือกเป้าหมายอยู่
+    activeManualTargetReapply?.();
   }
 
   const bannerArea = document.getElementById('banner-area');

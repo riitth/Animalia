@@ -32627,25 +32627,46 @@ html[data-gfx-lite-ui="true"] *::after {
   filter: drop-shadow(0 0 10px rgba(248, 113, 113, 0.85));
   transition: transform 0.14s ease, filter 0.14s ease;
 }
-.tactical-grid-cell.is-manual-legal-target:hover .arena-unit {
+.tactical-grid-cell.is-manual-legal-target:hover .arena-unit,
+.tactical-grid-cell.is-manual-legal-target.is-reticle-hovered .arena-unit {
   transform: scale(1.06);
   filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.98));
+}
+.manual-target-reticle-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  overflow: visible;
 }
 .manual-target-reticle {
   position: absolute;
   top: -8px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 50;
-  pointer-events: none;
+  z-index: 125;
+  pointer-events: auto;
+  cursor: pointer;
+  appearance: none;
   font-size: 18px;
   line-height: 1;
-  padding: 2px 6px;
+  padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(220, 38, 38, 0.86);
+  background: rgba(220, 38, 38, 0.9);
   border: 1.5px solid #fef08a;
   box-shadow: 0 2px 10px rgba(220, 38, 38, 0.55);
   animation: manualReticlePulse 0.9s ease-in-out infinite;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+.manual-target-reticle.is-clickable-reticle:hover {
+  animation: none;
+  transform: translateX(-50%) scale(1.22);
+  background: rgba(239, 68, 68, 1);
+  border-color: #ffffff;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.95), 0 3px 12px rgba(220, 38, 38, 0.75);
+}
+.manual-target-reticle.is-clickable-reticle:active {
+  transform: translateX(-50%) scale(1.08);
 }
 @keyframes manualReticlePulse {
   0%, 100% { transform: translateX(-50%) scale(1); }
