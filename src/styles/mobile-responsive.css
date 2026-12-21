@@ -7234,15 +7234,15 @@ body.is-mobile-landscape .sb-tile-icon {
     animation: none !important;
   }
 
-  /* 5. Compact Frosted-Glass Sub-Controls Capsule pinned Bottom-Left next to Ultimate Orb */
+  /* 5. Compact Frosted-Glass Sub-Controls Capsule pinned Bottom-Right corner */
   .battle-bottom-hud .battle-sub-controls-bar {
     position: fixed !important;
-    left: calc(80px + env(safe-area-inset-left, 0px));
-    right: auto !important;
+    left: auto !important;
+    right: calc(10px + env(safe-area-inset-right, 0px)) !important;
     bottom: calc(6px + env(safe-area-inset-bottom, 0px));
     z-index: 46;
     width: auto !important;
-    max-width: calc(100vw - 92px);
+    max-width: calc(100vw - 92px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     padding: 4px 10px !important;
     gap: 6px !important;
     min-height: 28px;
@@ -7256,13 +7256,15 @@ body.is-mobile-landscape .sb-tile-icon {
     display: flex !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
+    justify-content: flex-end !important;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
   .battle-bottom-hud.mode-2v2-dual .battle-sub-controls-bar {
-    left: calc(144px + env(safe-area-inset-left, 0px));
-    max-width: calc(100vw - 156px);
+    left: auto !important;
+    right: calc(10px + env(safe-area-inset-right, 0px)) !important;
+    max-width: calc(100vw - 156px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   }
 
   .battle-bottom-hud .battle-sub-controls-bar::-webkit-scrollbar {
@@ -7307,13 +7309,15 @@ body.is-mobile-landscape .sb-tile-icon {
   }
 
   body:not(.is-mobile-landscape) .battle-bottom-hud .battle-sub-controls-bar {
-    left: calc(86px + env(safe-area-inset-left, 0px));
-    max-width: calc(100vw - 98px);
+    left: auto !important;
+    right: calc(12px + env(safe-area-inset-right, 0px)) !important;
+    max-width: calc(100vw - 98px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   }
 
   body:not(.is-mobile-landscape) .battle-bottom-hud.mode-2v2-dual .battle-sub-controls-bar {
-    left: calc(156px + env(safe-area-inset-left, 0px));
-    max-width: calc(100vw - 168px);
+    left: auto !important;
+    right: calc(12px + env(safe-area-inset-right, 0px)) !important;
+    max-width: calc(100vw - 168px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   }
 }
 
