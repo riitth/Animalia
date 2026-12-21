@@ -31737,6 +31737,59 @@ html[data-gfx-lite-ui="true"] *::after {
   -webkit-backdrop-filter: none !important;
 }
 
+/* Low VFX Mode — ลดภาระ GPU ในฉาก 4v4 และมือถือสเปกต่ำ (ปิด drop-shadow, ลดแอนิเมชัน SVG/Idle โดยคงความชัดเจนของการเล่น) */
+html[data-gfx-vfx="low"] .unit-sprite-img,
+html[data-gfx-vfx="low"] .arena-unit-box.has-pixel-sprite.active-turn .unit-sprite-img,
+html[data-gfx-vfx="low"] .arena-unit-box.has-pixel-sprite.cast-stance-lift .unit-sprite-img,
+html[data-gfx-vfx="low"] .arena-unit-box.has-pixel-sprite.cast-windup-aura .unit-sprite-img,
+html[data-gfx-vfx="low"] .arena-unit-box.has-pixel-sprite .unit-sprite-img {
+  filter: none !important;
+  transition: none !important;
+}
+html[data-gfx-vfx="low"] .arena-unit-box.is-ko .unit-sprite-img,
+html[data-gfx-vfx="low"] .arena-unit-box.is-ko .arena-unit-sprite {
+  filter: grayscale(0.85) opacity(0.45) !important;
+}
+html[data-gfx-vfx="low"] .unit-sprite-img.pose-idle,
+html[data-gfx-vfx="low"] .arena-unit-box.unit-size-s .unit-sprite-img.pose-idle,
+html[data-gfx-vfx="low"] .arena-unit-box.unit-size-m .unit-sprite-img.pose-idle,
+html[data-gfx-vfx="low"] .arena-unit-box.unit-size-l .unit-sprite-img.pose-idle {
+  animation: none !important;
+}
+html[data-gfx-vfx="low"] .arena-unit-box .unit-sprite-frame {
+  will-change: auto !important;
+}
+/* หยุดแอนิเมชันวนลูปบนเอฟเฟกต์สถานะ SVG (ยังคงแสดงสัญลักษณ์ให้รู้ว่าติดสถานะอะไร) */
+html[data-gfx-vfx="low"] .status-loop-fx,
+html[data-gfx-vfx="low"] .status-loop-fx *,
+html[data-gfx-vfx="low"] .status-loop-fx::before,
+html[data-gfx-vfx="low"] .status-loop-fx::after {
+  animation: none !important;
+  filter: none !important;
+}
+/* ลด filter/animation ฟุ่มเฟือยของเอฟเฟกต์บัพ-ดีบัพและเงาแผง UI ระหว่างต่อสู้ 4v4 */
+html[data-gfx-vfx="low"] .fx-buff-rise .unit-sprite-img,
+html[data-gfx-vfx="low"] .fx-debuff-fall .unit-sprite-img,
+html[data-gfx-vfx="low"] .t-badge-sprite-img,
+html[data-gfx-vfx="low"] .member-avatar-sprite-img,
+html[data-gfx-vfx="low"] .target-avatar-sprite-img,
+html[data-gfx-vfx="low"] .vital-sprite-img {
+  filter: none !important;
+}
+html[data-gfx-vfx="low"] .arena-unit-box.is-manual-actor .arena-unit,
+html[data-gfx-vfx="low"] .arena-unit-box.is-manual-legal-target .arena-unit {
+  filter: none !important;
+}
+html[data-gfx-vfx="low"] .tactical-grid-cell.is-manual-legal-target .arena-unit {
+  filter: none !important;
+}
+html[data-gfx-vfx="low"] .tactical-grid-cell.is-manual-actor .arena-unit {
+  filter: none !important;
+}
+html[data-gfx-vfx="low"] .manual-target-reticle {
+  animation: none !important;
+}
+
 .animalia-fps-badge {
   position: fixed;
   top: 8px;

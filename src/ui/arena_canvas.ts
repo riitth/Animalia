@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Arena Canvas 2D + GPU Composite Particle Engine
  * ระบบเรนเดอร์สนามต่อสู้และเอฟเฟกต์อนุภาค (Canvas 2D + Additive Blending FX)
  * เสริมความอลังการของฉากต่อสู้ MMORPG โดยคงโครงสร้าง 5-Phase Combat Choreography เดิมไว้ 100%
@@ -3299,6 +3299,7 @@ export class ArenaCanvasController {
     ctx.lineJoin = 'round';
 
     const span = Math.max(36, se.width * 0.48);
+    const lowVfx = graphicsManager.getSettings().vfxQuality === 'low';
 
     switch (se.style) {
       case 'fang_bite': {
@@ -9247,7 +9248,7 @@ export class ArenaCanvasController {
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = fadeAlpha * 0.92;
             ctx.shadowColor = '#38bdf8';
-            ctx.shadowBlur = 16;
+            ctx.shadowBlur = (lowVfx ? 0 : 16);
             const gGrad = ctx.createLinearGradient(xStart, yBase, xEnd, yBase);
             gGrad.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
             gGrad.addColorStop(0.28, 'rgba(56, 189, 248, 0.95)');
@@ -9732,7 +9733,7 @@ export class ArenaCanvasController {
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = eyeAlpha * 0.95;
             ctx.shadowColor = '#facc15';
-            ctx.shadowBlur = 14;
+            ctx.shadowBlur = (lowVfx ? 0 : 14);
             ctx.fillStyle = '#fef08a';
             for (const dir of [-1, 1]) {
               ctx.save();
@@ -9811,7 +9812,7 @@ export class ArenaCanvasController {
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = clawFade * 0.95;
             ctx.shadowColor = '#22c55e';
-            ctx.shadowBlur = 14;
+            ctx.shadowBlur = (lowVfx ? 0 : 14);
             const cGrad = ctx.createLinearGradient(xStart, yBase, xEnd, yBase);
             cGrad.addColorStop(0, 'rgba(34, 197, 94, 0.1)');
             cGrad.addColorStop(0.35, 'rgba(74, 222, 128, 0.95)');
@@ -10685,7 +10686,7 @@ export class ArenaCanvasController {
           // สายฟ้าขนาดเล็ก-คมกริบ: ชั้นนอกสีเหลืองทองเรืองแสง
           ctx.globalAlpha = fade * flicker;
           ctx.shadowColor = '#facc15';
-          ctx.shadowBlur = 14;
+          ctx.shadowBlur = (lowVfx ? 0 : 14);
           ctx.strokeStyle = '#fde047';
           ctx.lineWidth = (b === 2 ? 7.2 : 5.8) * (0.6 + 0.4 * fade);
           ctx.beginPath();
@@ -10693,7 +10694,7 @@ export class ArenaCanvasController {
           ctx.stroke();
 
           // แกนกลางสีขาวสว่างเรียวเล็ก
-          ctx.shadowBlur = 6;
+          ctx.shadowBlur = (lowVfx ? 0 : 6);
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = (b === 2 ? 2.8 : 2.2) * (0.6 + 0.4 * fade);
           ctx.beginPath();
@@ -11027,7 +11028,7 @@ export class ArenaCanvasController {
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
             ctx.shadowColor = '#ef4444';
-            ctx.shadowBlur = 22;
+            ctx.shadowBlur = (lowVfx ? 0 : 22);
             for (const dir of [-1, 1]) {
               const ex = cloudCenterX + dir * eyeGap;
               ctx.save();
@@ -11116,7 +11117,7 @@ export class ArenaCanvasController {
 
             ctx.globalAlpha = bFade * 0.94;
             ctx.shadowColor = '#a855f7';
-            ctx.shadowBlur = 16;
+            ctx.shadowBlur = (lowVfx ? 0 : 16);
             ctx.strokeStyle = '#c084fc';
             ctx.lineWidth = b === 1 || b === 2 ? 6.5 : 4.2;
             ctx.beginPath();
@@ -11448,7 +11449,7 @@ export class ArenaCanvasController {
 
           ctx.globalAlpha = boltFade * flicker;
           ctx.shadowColor = '#facc15';
-          ctx.shadowBlur = 24;
+          ctx.shadowBlur = (lowVfx ? 0 : 24);
           ctx.strokeStyle = '#fde047';
           ctx.lineWidth = Math.max(15, baseR * 0.22) * (0.65 + 0.35 * boltFade);
           ctx.lineCap = 'round';
@@ -11458,7 +11459,7 @@ export class ArenaCanvasController {
           ctx.stroke();
 
           ctx.shadowColor = '#ffffff';
-          ctx.shadowBlur = 12;
+          ctx.shadowBlur = (lowVfx ? 0 : 12);
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = Math.max(7, baseR * 0.1) * (0.65 + 0.35 * boltFade);
           ctx.beginPath();
@@ -12100,7 +12101,7 @@ export class ArenaCanvasController {
             ctx.rotate(ang);
             ctx.globalAlpha = f1 * 0.95;
             ctx.shadowColor = '#fde047';
-            ctx.shadowBlur = 16;
+            ctx.shadowBlur = (lowVfx ? 0 : 16);
 
             // เงาออร่าลมทอง
             const wGrad = ctx.createLinearGradient(x0, 0, x1, 0);
@@ -12176,7 +12177,7 @@ export class ArenaCanvasController {
             const jit = Math.floor(progress * 36) + b * 19;
             ctx.globalAlpha = bFade * 0.95;
             ctx.shadowColor = '#fde047';
-            ctx.shadowBlur = 14;
+            ctx.shadowBlur = (lowVfx ? 0 : 14);
             ctx.strokeStyle = '#fef08a';
             ctx.lineWidth = b === 2 ? 7.5 : 5.2;
             ctx.beginPath();
@@ -12249,7 +12250,7 @@ export class ArenaCanvasController {
               ctx.scale(side, 1);
               ctx.globalAlpha = f3 * 0.92;
               ctx.shadowColor = '#fde047';
-              ctx.shadowBlur = 18;
+              ctx.shadowBlur = (lowVfx ? 0 : 18);
 
               // ขนปีกสวรรค์ 4 ชั้นเรียงสยายออกอย่างสง่างาม
               for (let fl = 0; fl < 4; fl++) {
@@ -12499,7 +12500,7 @@ export class ArenaCanvasController {
             const jit = Math.floor(progress * 34) + b * 17;
             ctx.globalAlpha = f2 * 0.95;
             ctx.shadowColor = b === 0 ? '#a855f7' : '#eab308';
-            ctx.shadowBlur = 16;
+            ctx.shadowBlur = (lowVfx ? 0 : 16);
             ctx.strokeStyle = b === 0 ? '#c084fc' : '#fde047';
             ctx.lineWidth = 6.2 * f2;
             ctx.lineCap = 'round';
@@ -12565,7 +12566,7 @@ export class ArenaCanvasController {
 
           ctx.globalAlpha = f3 * flicker;
           ctx.shadowColor = '#eab308';
-          ctx.shadowBlur = 24;
+          ctx.shadowBlur = (lowVfx ? 0 : 24);
           ctx.strokeStyle = '#facc15';
           ctx.lineWidth = Math.max(18, baseR * 0.26) * (0.65 + 0.35 * f3);
           ctx.lineCap = 'round';
@@ -12575,7 +12576,7 @@ export class ArenaCanvasController {
           ctx.stroke();
 
           ctx.shadowColor = '#ffffff';
-          ctx.shadowBlur = 12;
+          ctx.shadowBlur = (lowVfx ? 0 : 12);
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = Math.max(8, baseR * 0.12) * (0.65 + 0.35 * f3);
           ctx.beginPath();
@@ -12646,7 +12647,7 @@ export class ArenaCanvasController {
           ctx.rotate(flap);
           ctx.globalAlpha = fade * 0.94;
           ctx.shadowColor = '#38bdf8';
-          ctx.shadowBlur = 18;
+          ctx.shadowBlur = (lowVfx ? 0 : 18);
 
           for (let fl = 0; fl < 4; fl++) {
             const len = wSpan * (1.0 - fl * 0.14);
@@ -12714,7 +12715,7 @@ export class ArenaCanvasController {
             ctx.rotate(ang);
             ctx.globalAlpha = f1 * 0.95;
             ctx.shadowColor = '#38bdf8';
-            ctx.shadowBlur = 12;
+            ctx.shadowBlur = (lowVfx ? 0 : 12);
             ctx.fillStyle = sh % 2 === 0 ? '#ffffff' : '#7dd3fc';
             ctx.beginPath();
             ctx.moveTo(22, 0);
@@ -13427,7 +13428,7 @@ export class ArenaCanvasController {
 
           ctx.globalCompositeOperation = 'lighter';
           ctx.shadowColor = '#f43f5e';
-          ctx.shadowBlur = 20;
+          ctx.shadowBlur = (lowVfx ? 0 : 20);
           ctx.strokeStyle = '#c084fc';
           ctx.lineWidth = 5.5;
           ctx.beginPath();
@@ -13472,7 +13473,7 @@ export class ArenaCanvasController {
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
             ctx.shadowColor = '#ef4444';
-            ctx.shadowBlur = 20;
+            ctx.shadowBlur = (lowVfx ? 0 : 20);
             ctx.globalAlpha = eyeAlpha * 0.98;
             for (const dir of [-1, 1]) {
               ctx.save();
@@ -13578,7 +13579,7 @@ export class ArenaCanvasController {
           ctx.rotate(flap);
           ctx.globalAlpha = fade * 0.96;
           ctx.shadowColor = '#f59e0b';
-          ctx.shadowBlur = 18;
+          ctx.shadowBlur = (lowVfx ? 0 : 18);
 
           for (let fl = 0; fl < 5; fl++) {
             const len = wSpan * (1.0 - fl * 0.12);
@@ -13633,7 +13634,7 @@ export class ArenaCanvasController {
             ctx.rotate(ang);
             ctx.globalAlpha = f1 * 0.96;
             ctx.shadowColor = '#facc15';
-            ctx.shadowBlur = 12;
+            ctx.shadowBlur = (lowVfx ? 0 : 12);
 
             // หางแสงทองของขนนก
             ctx.strokeStyle = 'rgba(254, 240, 138, 0.65)';
@@ -14691,7 +14692,7 @@ export class ArenaCanvasController {
           const jit = Math.floor(progress * 34);
           ctx.globalAlpha = bFade * 0.96;
           ctx.shadowColor = '#facc15';
-          ctx.shadowBlur = 18;
+          ctx.shadowBlur = (lowVfx ? 0 : 18);
           ctx.strokeStyle = '#fde047';
           ctx.lineWidth = 10 * bFade;
           ctx.lineCap = 'round';
@@ -14887,7 +14888,7 @@ export class ArenaCanvasController {
           ctx.scale(side, 1);
           ctx.globalAlpha = fade * 0.96;
           ctx.shadowColor = '#bae6fd';
-          ctx.shadowBlur = 18;
+          ctx.shadowBlur = (lowVfx ? 0 : 18);
           for (let fl = 0; fl < 5; fl++) {
             const len = wSpan * (1.0 - fl * 0.12);
             const yUp = -wH * (0.65 - fl * 0.22);
@@ -15309,7 +15310,7 @@ export class ArenaCanvasController {
           const dropY = potY - potR * 0.55 - dp * baseR * 1.25;
           ctx.globalAlpha = fade * 0.98;
           ctx.shadowColor = '#facc15';
-          ctx.shadowBlur = 16;
+          ctx.shadowBlur = (lowVfx ? 0 : 16);
           ctx.fillStyle = '#fef08a';
           ctx.beginPath();
           ctx.moveTo(cx, dropY - 14);
@@ -15562,7 +15563,7 @@ export class ArenaCanvasController {
         ctx.save();
         ctx.globalAlpha = fade * 0.96;
         ctx.shadowColor = '#fde047';
-        ctx.shadowBlur = 18;
+        ctx.shadowBlur = (lowVfx ? 0 : 18);
         const hGrad = ctx.createLinearGradient(cx, baseY, cx, tipY);
         hGrad.addColorStop(0, '#f59e0b');
         hGrad.addColorStop(0.45, '#fef08a');
@@ -15933,7 +15934,7 @@ export class ArenaCanvasController {
         ctx.translate(cx, cy);
         ctx.globalAlpha = fade * 0.98;
         ctx.shadowColor = '#fde047';
-        ctx.shadowBlur = 16;
+        ctx.shadowBlur = (lowVfx ? 0 : 16);
 
         // เสาหลักสีทองและฐานตราชั่ง
         ctx.strokeStyle = '#fde047';
@@ -16990,7 +16991,7 @@ export class ArenaCanvasController {
           ctx.save();
           ctx.globalAlpha = Math.min(1, ef * 1.45);
           ctx.shadowColor = '#f59e0b';
-          ctx.shadowBlur = 20;
+          ctx.shadowBlur = (lowVfx ? 0 : 20);
           const spGrad = ctx.createLinearGradient(se.x, spearTopY, se.x, spearTipY);
           spGrad.addColorStop(0, 'rgba(180, 83, 9, 0.2)');
           spGrad.addColorStop(0.5, '#d97706');
@@ -17341,7 +17342,7 @@ export class ArenaCanvasController {
           ctx.rotate(ang);
           ctx.globalAlpha = alpha;
           ctx.shadowColor = '#ef4444';
-          ctx.shadowBlur = 20;
+          ctx.shadowBlur = (lowVfx ? 0 : 20);
 
           // หางเพลิงแดงส้มพุ่งตามหลังหมัด
           const tGrad = ctx.createLinearGradient(size * 0.5, 0, -size * 3.2, 0);
@@ -22598,7 +22599,7 @@ export class ArenaCanvasController {
           ctx.globalAlpha = envelope * 0.96;
           ctx.strokeStyle = '#ffffff';
           ctx.shadowColor = '#fbbf24';
-          ctx.shadowBlur = 12;
+          ctx.shadowBlur = (lowVfx ? 0 : 12);
           ctx.lineWidth = 4.2;
           ctx.beginPath();
           ctx.moveTo(se.x + dir * baseR * 0.14, se.y - baseR * 0.16);
