@@ -79,6 +79,7 @@ import {
   getStatusAtbPushbackPct,
   estimateActiveStartOfTurnDotPct,
   rollElementStatusResistance,
+  applyElementalWardAilmentDmgReduction,
   type BlockResolutionResult,
   canDefenderBlock,
   resolveBlockAndPierce,
@@ -651,6 +652,13 @@ function applyEffectToTargetCore(
   }
   const elemResistMsg = rollElementStatusResistance(target, effect.type);
   if (elemResistMsg) return elemResistMsg;
+  if (hasStatus(target, 'elemental_ward') && isNegativeStatusType(effect.type, effect.value)) {
+    const wardRule = (skillsData.statusRules as any).elemental_ward;
+    const statusResistPct = wardRule?.statusResistPct ?? 0.3;
+    if (Math.random() < statusResistPct) {
+      return `เกราะสลายธาตุ ต้านทานสถานะ [${effect.type}]!`;
+    }
+  }
   if (effect.type === 'cleanse') {
     const count = effect.count ?? 1;
     const removed: string[] = [];
@@ -789,7 +797,7 @@ function applyEffectToTargetCore(
     if (hasStatus(target, 'vulnerable')) {
       return `เปราะบาง: ป้องกันการสร้างเกราะ!`;
     }
-    if (target.effects.some(e => ['golden_bell_shield', 'elemental_ward', 'iron_body'].includes(e.type))) {
+    if (target.effects.some(e => ['golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'].includes(e.type))) {
       return `ไม่สามารถทับซ้อนกับเกราะวิชาป้องกันได้!`;
     }
     const val = effect.value ?? 0.15;
@@ -994,7 +1002,7 @@ function applyEffectToTargetCore(
   }
 
   if (effect.type === 'energy_coat') {
-    if (target.effects.some(e => ['golden_bell_shield', 'elemental_ward', 'iron_body'].includes(e.type))) {
+    if (target.effects.some(e => ['golden_bell_shield', 'elemental_ward', 'iron_body', 'iron_fortress'].includes(e.type))) {
       return `ไม่สามารถทับซ้อนกับเกราะวิชาป้องกันได้!`;
     }
     const ex = target.effects.find(e => e.type === 'energy_coat');
@@ -1027,10 +1035,13 @@ function applyEffectToTargetCore(
     if (hasActiveExclusiveShield(target)) {
       return `ไม่สามารถทับซ้อนกับสกิลเกราะตนเองและเกราะอื่นๆ ได้!`;
     }
-    const ratio = effect.value ?? (skillsData.statusRules as any).elemental_ward?.elemDmgRedPct ?? 0.10;
-    const dur = Math.min(2, effect.duration ?? 2);
+    const wardRule = (skillsData.statusRules as any).elemental_ward;
+    const ratio = effect.value ?? wardRule?.elemDmgRedPct ?? 0.4;
+    const dur = effect.duration ?? wardRule?.duration ?? 3;
+    const resistPct = Math.round((wardRule?.statusResistPct ?? 0.3) * 100);
+    const ailmentPct = Math.round((wardRule?.ailmentDmgRedPct ?? 0.3) * 100);
     target.effects.push({ type: 'elemental_ward', value: ratio, duration: dur });
-    return `กางเกราะสลายธาตุ 💠 (ลดดาเมจธาตุ -${Math.round(ratio * 100)}% นาน ${dur} เทิร์น)`;
+    return `กางเกราะสลายธาตุ 💠 (ลดดาเมจธาตุ -${Math.round(ratio * 100)}%, ต้านทานสถานะ ${resistPct}%, ลดดาเมจพิษ/สับสน/เลือดไหล -${ailmentPct}% นาน ${dur} เทิร์น)`;
   }
 
   if (effect.type === 'iron_body') {
@@ -1044,16 +1055,42 @@ function applyEffectToTargetCore(
   }
 
   if (effect.type === 'iron_fortress') {
-    const ratio = effect.value ?? (skillsData.statusRules as any).iron_fortress?.dmgRedPct ?? 0.15;
-    const dur = effect.duration ?? 2;
-    const ex = target.effects.find(e => e.type === 'iron_fortress');
+    if (hasActiveExclusiveShield(target)) {
+      return `ไม่สามารถทับซ้อนกับสกิลเกราะและการป้องกันอื่นๆ ได้!`;
+    }
+    const fortRule = (skillsData.statusRules as any).iron_fortress;
+    const ratio = effect.value ?? fortRule?.dmgRedPct ?? 0.15;
+    const dur = effect.duration ?? fortRule?.duration ?? 3;
+    target.effects.push({ type: 'iron_fortress', value: ratio, duration: dur });
+    return `ค่ายกลปราการเหล็ก 🏰 (ลดดาเมจที่ได้รับ -${Math.round(ratio * 100)}% นาน ${dur} เทิร์น)`;
+  }
+
+  if (effect.type === 'shadow_clone') {
+    if (hasStatus(target, 'counter_stance')) {
+      return `ไม่สามารถใช้เงามายาทับซ้อนกับกระบวนท่าสวนกลับได้!`;
+    }
+    const dur = effect.duration ?? 6;
+    const ex = target.effects.find(e => e.type === 'shadow_clone');
     if (ex) {
       ex.duration = Math.max(ex.duration, dur);
-      ex.value = ratio;
     } else {
-      target.effects.push({ type: 'iron_fortress', value: ratio, duration: dur });
+      target.effects.push({ type: 'shadow_clone', duration: dur, stacks: 0 });
     }
-    return `ค่ายกลปราการเหล็ก 🏰 (ลดดาเมจที่ได้รับ -${Math.round(ratio * 100)}% นาน ${dur} เทิร์น)`;
+    return `เงามายา 👥 (นาน ${dur} เทิร์น, โจมตีเสริม +10%/ครั้ง สูงสุด 5 ชั้น)`;
+  }
+
+  if (effect.type === 'counter_stance') {
+    if (hasStatus(target, 'shadow_clone')) {
+      return `ไม่สามารถใช้กระบวนท่าสวนกลับทับซ้อนกับเงามายาได้!`;
+    }
+    const dur = effect.duration ?? 4;
+    const ex = target.effects.find(e => e.type === 'counter_stance');
+    if (ex) {
+      ex.duration = Math.max(ex.duration, dur);
+    } else {
+      target.effects.push({ type: 'counter_stance', duration: dur });
+    }
+    return `กระบวนท่าสวนกลับ ⚔️ (นาน ${dur} เทิร์น)`;
   }
 
   if (effect.type === 'burn') {
@@ -2642,7 +2679,7 @@ export class TeamBattleSession {
     // 2.5 ตรวจสอบสถานะสับสน (Confusion)
     if (hasStatus(f, 'confusion')) {
       if (Math.random() < 0.60) {
-        const selfDmg = Math.round(f.baseStats.maxHp * 0.12);
+        const selfDmg = applyElementalWardAilmentDmgReduction(f, Math.round(f.baseStats.maxHp * 0.12));
         this.applyDamageToTarget(f, selfDmg);
         this.recordEvent({
           turn: this.round,
@@ -2685,7 +2722,7 @@ export class TeamBattleSession {
     // 2.7 เลือดไหลจากการเคลื่อนไหว (Bleed Action Damage)
     if (hasStatus(f, 'bleed')) {
       const bleedBaseHp = f.baseStats.maxHp >= 1_000_000 ? 50_000 : f.baseStats.maxHp;
-      const bAct = Math.round(bleedBaseHp * skillsData.statusRules.bleed.actionDamageHpPct);
+      const bAct = applyElementalWardAilmentDmgReduction(f, Math.round(bleedBaseHp * skillsData.statusRules.bleed.actionDamageHpPct));
       this.applyDamageToTarget(f, bAct);
       this.recordEvent({
         turn: this.round,
@@ -2801,8 +2838,9 @@ export class TeamBattleSession {
       for (const slotId of f.skillSlots) {
         const sk = SKILL_MAP.get(slotId);
         if (!sk) continue;
-        // ป้องกันการร่ายวิชาลับเงามายาซ้ำซ้อน หากร่างเงายังมีชีวิตอยู่
-        if (sk.id === 'secret_l' && hasStatus(f, 'shadow_clone')) continue;
+        // ป้องกันการร่ายวิชาลับเงามายาและกระบวนท่าสวนกลับซ้ำหรือทับซ้อนกัน
+        if (sk.id === 'secret_l' && (hasStatus(f, 'shadow_clone') || hasStatus(f, 'counter_stance'))) continue;
+        if (sk.id === 'secret_m2' && (hasStatus(f, 'counter_stance') || hasStatus(f, 'shadow_clone'))) continue;
         // ป้องกันการร่ายสกิลเกราะทับซ้อนกับเกราะตนเองและเกราะอื่นๆ
         if ((sk.id === 'defense_s' || sk.id === 'defense_m1' || sk.id === 'defense_l') && hasActiveExclusiveShield(f)) continue;
         if (sk.damageMult === 0 && sk.effects.every((e: any) => e.type === 'shield') && hasActiveExclusiveShield(f)) continue;
@@ -2816,7 +2854,8 @@ export class TeamBattleSession {
         for (const slotId of f.skillSlots) {
           const sk = SKILL_MAP.get(slotId);
           if (!sk) continue;
-          if (sk.id === 'secret_l' && hasStatus(f, 'shadow_clone')) continue;
+          if (sk.id === 'secret_l' && (hasStatus(f, 'shadow_clone') || hasStatus(f, 'counter_stance'))) continue;
+          if (sk.id === 'secret_m2' && (hasStatus(f, 'counter_stance') || hasStatus(f, 'shadow_clone'))) continue;
           if ((sk.id === 'defense_s' || sk.id === 'defense_m1' || sk.id === 'defense_l') && hasActiveExclusiveShield(f)) continue;
           if (sk.damageMult === 0 && sk.effects.every((e: any) => e.type === 'shield') && hasActiveExclusiveShield(f)) continue;
           eligibleSkills.push({ sk, spCost: Math.min(f.sp, getSkillSpCost(sk.tier, sk.id)) });
@@ -3002,7 +3041,7 @@ export class TeamBattleSession {
           const stacks = ef.stacks ?? 1;
           const poisonRule = skillsData.statusRules.poison as { hpLossPctPerTurn: number; maxHpLossPctPerTurn?: number };
           const poisonPct = Math.min(poisonRule.maxHpLossPctPerTurn ?? 0.08, poisonRule.hpLossPctPerTurn * stacks);
-          dotDmg += dotBaseHp * poisonPct * venomDotMult;
+          dotDmg += applyElementalWardAilmentDmgReduction(f, dotBaseHp * poisonPct * venomDotMult);
           if (!dotSources.includes('พิษ')) dotSources.push('พิษ');
         } else if (ef.type === 'curse') {
           dotDmg += dotBaseHp * skillsData.statusRules.curse.hpLossPctPerTurn * venomDotMult;
@@ -3750,7 +3789,7 @@ export class TeamBattleSession {
       const maxBleedHits = (skillsData.statusRules.bleed as { maxOnHitPerCycle?: number }).maxOnHitPerCycle ?? 2;
       if ((def.bleedOnHitCountThisCycle ?? 0) < maxBleedHits) {
         def.bleedOnHitCountThisCycle = (def.bleedOnHitCountThisCycle ?? 0) + 1;
-        const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
+        const bHit = applyElementalWardAilmentDmgReduction(def, Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct));
         this.applyDamageToTarget(def, bHit);
         appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
       }
@@ -4283,7 +4322,7 @@ export class TeamBattleSession {
         const maxBleedHits = (skillsData.statusRules.bleed as { maxOnHitPerCycle?: number }).maxOnHitPerCycle ?? 2;
         if ((def.bleedOnHitCountThisCycle ?? 0) < maxBleedHits) {
           def.bleedOnHitCountThisCycle = (def.bleedOnHitCountThisCycle ?? 0) + 1;
-          const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
+          const bHit = applyElementalWardAilmentDmgReduction(def, Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct));
           this.applyDamageToTarget(def, bHit);
           appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
         }
@@ -5267,7 +5306,7 @@ export class TeamBattleSession {
           const maxBleedHits = (skillsData.statusRules.bleed as { maxOnHitPerCycle?: number }).maxOnHitPerCycle ?? 2;
           if ((def.bleedOnHitCountThisCycle ?? 0) < maxBleedHits) {
             def.bleedOnHitCountThisCycle = (def.bleedOnHitCountThisCycle ?? 0) + 1;
-            const bHit = Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct);
+            const bHit = applyElementalWardAilmentDmgReduction(def, Math.round(def.baseStats.maxHp * skillsData.statusRules.bleed.onHitDamageHpPct));
             this.applyDamageToTarget(def, bHit);
             appliedEffects.push(`🩸 ติดเลือดไหลซ้ำ -${bHit} HP`);
           }

@@ -1369,17 +1369,25 @@ export class ResearchManager {
     };
   }
 
-  public claimAllReady(now: Date = new Date()): { claimedCount: number; messages: string[] } {
+  public claimAllReady(now: Date = new Date()): {
+    claimedCount: number;
+    messages: string[];
+    results: ResearchClaimRewards[];
+  } {
     const prog = this.ensureReset(now);
     const unlocked = this.getUnlockedSlotCount();
     const messages: string[] = [];
+    const results: ResearchClaimRewards[] = [];
     for (let i = 0; i < unlocked; i++) {
       if (this.isSlotReady(prog.activeSlots[i], now)) {
         const res = this.claimResearchSlot(i, { now });
-        if (res.success) messages.push(res.message);
+        if (res.success) {
+          messages.push(res.message);
+          if (res.rewards) results.push(res.rewards);
+        }
       }
     }
-    return { claimedCount: messages.length, messages };
+    return { claimedCount: messages.length, messages, results };
   }
 
   public countClaimableMilestones(now: Date = new Date()): number {

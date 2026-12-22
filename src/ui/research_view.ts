@@ -20,6 +20,7 @@ import {
   PET_RESEARCH_TRACK_CONFIG,
   REBIRTH_TIER_CONFIG,
   type PetResearchTrackMode,
+  type ResearchClaimRewards,
 } from '../engine/research_manager';
 import {
   getResearchItemDef,
@@ -62,6 +63,206 @@ let isTargetPickerOpen: boolean = false;
 let isResearcherModalOpen: boolean = false;
 let activeItemPickerSlot: ItemPickerSlotKind = null;
 let targetSearchText: string = '';
+
+type ResearchSummaryTone = 'success' | 'info' | 'warn' | 'danger';
+interface ResearchSummaryEntry {
+  heroId?: string;
+  heroName: string;
+  badgeText: string;
+  tone: ResearchSummaryTone;
+  headline: string;
+  detailRows: Array<{ label: string; value: string; accent?: ResearchSummaryTone }>;
+  bonusChips?: string[];
+}
+interface ResearchSummaryModalData {
+  title: string;
+  subtitle?: string;
+  tone: ResearchSummaryTone;
+  entries: ResearchSummaryEntry[];
+}
+let activeSummaryModal: ResearchSummaryModalData | null = null;
+
+function buildSummaryEntryFromRewards(rewards: ResearchClaimRewards): ResearchSummaryEntry {
+  const up = rewards.upgradeOutcome;
+  if (up) {
+    const cfg = PET_RESEARCH_TRACK_CONFIG[up.mode];
+    const badgeText = cfg?.shortLabel || cfg?.label || up.mode;
+    const rows: Array<{ label: string; value: string; accent?: ResearchSummaryTone }> = [];
+    const bonusChips: string[] = [];
+
+    if (up.outcome === 'success') {
+      if (up.mode === 'rebirth') {
+        const nextMaxLv = getHeroMaxLevel(rewards.targetHeroId);
+        rows.push({ label: 'ขั้นจุติ', value: `✦${up.oldLevel ?? 0} → ✦${up.newLevel ?? 1}`, accent: 'success' });
+        rows.push({ label: 'เพดานเลเวล', value: `Lv.${nextMaxLv}` });
+        rows.push({ label: 'เลเวลปัจจุบัน', value: 'เริ่มต้นที่ Lv.1' });
+        return {
+          heroId: rewards.targetHeroId,
+          heroName: rewards.targetHeroName,
+          badgeText,
+          tone: 'success',
+          headline: `จุติกำเนิดใหม่สำเร็จ (✦${up.newLevel ?? 1})`,
+          detailRows: rows,
+          bonusChips: ['+45 EXP นักวิจัย'],
+        };
+      }
+      if (up.mode === 'nature_reroll' && up.newNatureId) {
+        const oldDef = up.oldNatureId ? getPetNatureDef(up.oldNatureId) : null;
+        const newDef = getPetNatureDef(up.newNatureId);
+        if (oldDef) rows.push({ label: 'นิสัยเดิม', value: `${oldDef.icon} ${oldDef.name}` });
+        rows.push({ label: 'นิสัยใหม่', value: `${newDef.icon} ${newDef.name}`, accent: 'success' });
+        rows.push({ label: 'จุดเด่น', value: `+ ${newDef.upsideText}`, accent: 'success' });
+        rows.push({ label: 'จุดด้อย', value: `- ${newDef.downsideText}`, accent: 'warn' });
+        return {
+          heroId: rewards.targetHeroId,
+          heroName: rewards.targetHeroName,
+          badgeText,
+          tone: 'success',
+          headline: `เปลี่ยนนิสัยเป็น ${newDef.icon} ${newDef.name}`,
+          detailRows: rows,
+          bonusChips: ['+45 EXP นักวิจัย'],
+        };
+      }
+      rows.push({ label: 'ระดับ', value: `Lv.${up.oldLevel ?? 1} → Lv.${up.newLevel ?? 2}`, accent: 'success' });
+      if (up.mode === 'ability_potential') {
+        rows.push({ label: 'ศักยภาพ Ability', value: `+${(up.newLevel ?? 1) * 6}%`, accent: 'success' });
+      }
+      return {
+        heroId: rewards.targetHeroId,
+        heroName: rewards.targetHeroName,
+        badgeText,
+        tone: 'success',
+        headline: `${cfg.label}สำเร็จ`,
+        detailRows: rows,
+        bonusChips: ['+45 EXP นักวิจัย'],
+      };
+    }
+
+    if (up.outcome === 'fail_protected') {
+      rows.push({ label: 'ระดับปัจจุบัน', value: `คงเดิมที่ Lv.${up.newLevel ?? up.oldLevel ?? 1}`, accent: 'info' });
+      bonusChips.push('🛡️ บัตรประกันทำงาน (80%)');
+      return {
+        heroId: rewards.targetHeroId,
+        heroName: rewards.targetHeroName,
+        badgeText,
+        tone: 'info',
+        headline: 'ล้มเหลว แต่ป้องกันการลดระดับได้',
+        detailRows: rows,
+        bonusChips,
+      };
+    }
+
+    if (up.outcome === 'fail_downgrade') {
+      rows.push({ label: 'ระดับ', value: `Lv.${up.oldLevel ?? 2} → Lv.${up.newLevel ?? 1}`, accent: 'danger' });
+      return {
+        heroId: rewards.targetHeroId,
+        heroName: rewards.targetHeroName,
+        badgeText,
+        tone: 'danger',
+        headline: 'วิจัยล้มเหลว (ลดระดับลง)',
+        detailRows: rows,
+      };
+    }
+
+    // fail_stay
+    rows.push({
+      label: 'ผลลัพธ์',
+      value: up.mode === 'nature_reroll' ? 'นิสัยยังคงเดิม' : `ระดับคงเดิม (Lv.${up.newLevel ?? up.oldLevel ?? 1})`,
+      accent: 'warn',
+    });
+    return {
+      heroId: rewards.targetHeroId,
+      heroName: rewards.targetHeroName,
+      badgeText,
+      tone: 'warn',
+      headline: 'วิจัยไม่สำเร็จในรอบนี้',
+      detailRows: rows,
+    };
+  }
+
+  // Species Research (RP)
+  const rows: Array<{ label: string; value: string; accent?: ResearchSummaryTone }> = [
+    { label: 'แต้มวิจัยที่ได้', value: `+${rewards.rpGained.toLocaleString()} RP`, accent: 'success' },
+    { label: 'ความคืบหน้าสะสม', value: `${rewards.newRp.toLocaleString()} RP • Lv.${rewards.newLevel}${rewards.leveledUp ? ' (เลื่อนระดับ!)' : ''}`, accent: rewards.leveledUp ? 'success' : undefined },
+  ];
+  const bonusChips: string[] = [];
+  if (rewards.eurekaTriggered && rewards.eurekaText) {
+    bonusChips.push(`🌟 ค้นพบพิเศษ: ${rewards.eurekaText}`);
+  }
+  return {
+    heroId: rewards.targetHeroId,
+    heroName: rewards.targetHeroName,
+    badgeText: 'วิจัยสายพันธุ์',
+    tone: 'success',
+    headline: rewards.leveledUp ? `เลื่อนเป็นระดับวิจัย Lv.${rewards.newLevel}!` : `ได้รับ +${rewards.rpGained.toLocaleString()} RP`,
+    detailRows: rows,
+    bonusChips: bonusChips.length > 0 ? bonusChips : undefined,
+  };
+}
+
+function renderResearchSummaryModalHtml(): string {
+  if (!activeSummaryModal) return '';
+  const data = activeSummaryModal;
+  const toneIcon =
+    data.tone === 'success' ? '✨'
+      : data.tone === 'danger' ? '📉'
+        : data.tone === 'warn' ? '⚠️'
+          : '🛡️';
+
+  const entriesHtml = data.entries.map((entry) => {
+    const avatarHtml = entry.heroId
+      ? `<span class="res-sum-avatar">${renderPetAvatar(entry.heroId, 'res-sum-avatar-img')}</span>`
+      : '';
+    const rowsHtml = entry.detailRows.map((row) => `
+      <div class="res-sum-row">
+        <span class="res-sum-row-label">${escapeHtml(row.label)}</span>
+        <span class="res-sum-row-val${row.accent ? ` is-${row.accent}` : ''}">${escapeHtml(row.value)}</span>
+      </div>
+    `).join('');
+    const chipsHtml = entry.bonusChips && entry.bonusChips.length > 0
+      ? `<div class="res-sum-chips">${entry.bonusChips.map((c) => `<span class="res-sum-chip">${escapeHtml(c)}</span>`).join('')}</div>`
+      : '';
+    return `
+      <article class="res-sum-entry is-${entry.tone}">
+        <div class="res-sum-entry-head">
+          ${avatarHtml}
+          <div class="res-sum-entry-title">
+            <div class="res-sum-entry-meta">
+              <span class="res-sum-hero">${escapeHtml(entry.heroName)}</span>
+              <span class="res-sum-badge is-${entry.tone}">${escapeHtml(entry.badgeText)}</span>
+            </div>
+            <div class="res-sum-headline">${escapeHtml(entry.headline)}</div>
+          </div>
+        </div>
+        ${rowsHtml ? `<div class="res-sum-rows">${rowsHtml}</div>` : ''}
+        ${chipsHtml}
+      </article>
+    `;
+  }).join('');
+
+  return `
+    <div class="res-modal-backdrop res-summary-backdrop" id="res-summary-modal-backdrop" role="dialog" aria-modal="true" aria-label="${escapeHtml(data.title)}">
+      <div class="res-summary-card is-${data.tone}">
+        <div class="res-summary-head">
+          <div class="res-summary-title-group">
+            <span class="res-summary-icon" aria-hidden="true">${toneIcon}</span>
+            <div>
+              <h3>${escapeHtml(data.title)}</h3>
+              ${data.subtitle ? `<p>${escapeHtml(data.subtitle)}</p>` : ''}
+            </div>
+          </div>
+          <button type="button" class="res-modal-close" id="btn-res-summary-close" aria-label="ปิดหน้าต่าง">✕</button>
+        </div>
+        <div class="res-summary-body">
+          ${entriesHtml}
+        </div>
+        <div class="res-summary-foot">
+          <button type="button" class="btn btn-gold res-summary-ok-btn" id="btn-res-summary-ok">ตกลง</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
 
 function escapeHtml(text: string): string {
   return String(text ?? '')
@@ -1336,6 +1537,7 @@ export function renderResearchViewHtml(now: Date = new Date()): string {
       ${renderTargetPickerModalHtml(now)}
       ${selectedTargetHeroId ? renderResearcherModalHtml(selectedTargetHeroId, busyIds) : ''}
       ${activeMenuTab !== 'species' ? renderItemPickerModalHtml(getCurrentTrackMode()) : ''}
+      ${renderResearchSummaryModalHtml()}
 
       ${
         prog.pendingNatureResult
@@ -1408,10 +1610,32 @@ export function bindResearchViewEvents(
   container.querySelector('#btn-res-go-campaign')?.addEventListener('click', onGoCampaign);
   container.querySelector('#btn-res-guide')?.addEventListener('click', () => openFeatureGuideModal('research'));
 
+  // ปิดหน้าต่างสรุปผลการวิจัย
+  const closeSummaryModal = () => {
+    activeSummaryModal = null;
+    rerenderResearchInPlace(container, onUpdate, onGoCampaign, onGoToShop);
+  };
+  container.querySelector('#btn-res-summary-close')?.addEventListener('click', closeSummaryModal);
+  container.querySelector('#btn-res-summary-ok')?.addEventListener('click', closeSummaryModal);
+  const summaryBackdrop = container.querySelector('#res-summary-modal-backdrop');
+  summaryBackdrop?.addEventListener('click', (e) => {
+    if (e.target === summaryBackdrop) closeSummaryModal();
+  });
+
   container.querySelector('#btn-res-claim-all')?.addEventListener('click', () => {
     const res = researchManager.claimAllReady();
     if (res.claimedCount > 0) {
-      showToast(res.messages[0] || `🔬 รับผลวิจัยทั้งหมด ${res.claimedCount} ห้องสำเร็จ!`, 'success');
+      const entries = res.results.map(buildSummaryEntryFromRewards);
+      const hasSuccess = entries.some((en) => en.tone === 'success');
+      const hasDanger = entries.some((en) => en.tone === 'danger');
+      activeSummaryModal = {
+        title: `สรุปผลการวิจัยทั้งหมด (${res.claimedCount} ห้อง)`,
+        subtitle: 'ตรวจสอบผลลัพธ์ของทุกโครงการที่เสร็จสิ้นในรอบนี้',
+        tone: hasSuccess ? 'success' : hasDanger ? 'danger' : 'info',
+        entries,
+      };
+    } else {
+      showToast('ยังไม่มีห้องวิจัยที่เสร็จสิ้นพร้อมรับผล', 'info');
     }
     onUpdate();
   });
@@ -1667,14 +1891,17 @@ export function bindResearchViewEvents(
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.resClaimSlot);
       const res = researchManager.claimResearchSlot(idx);
-      const outcome = res.rewards?.upgradeOutcome?.outcome;
-      const toastKind =
-        !res.success || outcome === 'fail_downgrade'
-          ? 'error'
-          : outcome === 'fail_stay' || outcome === 'fail_protected'
-            ? 'info'
-            : 'success';
-      showToast(res.message, toastKind);
+      if (res.success && res.rewards) {
+        const entry = buildSummaryEntryFromRewards(res.rewards);
+        activeSummaryModal = {
+          title: entry.tone === 'success' ? 'สรุปผลการวิจัยสำเร็จ' : 'สรุปผลการวิจัย',
+          subtitle: entry.badgeText,
+          tone: entry.tone,
+          entries: [entry],
+        };
+      } else {
+        showToast(res.message, 'error');
+      }
       onUpdate();
     });
   });
@@ -1685,20 +1912,93 @@ export function bindResearchViewEvents(
       const lv = Number(lvStr) as 1 | 2 | 3 | 4 | 5;
       if (!hid || !lv) return;
       const res = researchManager.claimSpeciesMilestone(hid, lv);
-      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        const heroMeta = HERO_MAP.get(hid);
+        const parts = (res.rewardsSummary || '').split(' • ').filter(Boolean);
+        activeSummaryModal = {
+          title: `รางวัลระดับวิจัย Lv.${lv}`,
+          subtitle: heroMeta?.name || hid,
+          tone: 'success',
+          entries: [
+            {
+              heroId: hid,
+              heroName: heroMeta?.name || hid,
+              badgeText: `สายพันธุ์ Lv.${lv}`,
+              tone: 'success',
+              headline: 'รับรางวัลความก้าวหน้าสายพันธุ์สำเร็จ',
+              detailRows: [],
+              bonusChips: parts,
+            },
+          ],
+        };
+      } else {
+        showToast(res.message, 'error');
+      }
       onUpdate();
     });
   });
 
   container.querySelector('#btn-nature-keep-old')?.addEventListener('click', () => {
+    const prog = researchManager.ensureReset();
+    const pn = prog.pendingNatureResult;
     const res = researchManager.resolvePendingNatureChoice(false);
-    showToast(res.message, res.success ? 'info' : 'error');
+    if (res.success && pn) {
+      const heroMeta = HERO_MAP.get(pn.heroId);
+      const oldDef = getPetNatureDef(pn.oldNatureId);
+      activeSummaryModal = {
+        title: 'สรุปผลการปรับนิสัย',
+        subtitle: heroMeta?.name || pn.heroId,
+        tone: 'info',
+        entries: [
+          {
+            heroId: pn.heroId,
+            heroName: heroMeta?.name || pn.heroId,
+            badgeText: 'คงนิสัยเดิม',
+            tone: 'info',
+            headline: `เลือกเก็บนิสัย ${oldDef.icon} ${oldDef.name}`,
+            detailRows: [
+              { label: 'จุดเด่น', value: `+ ${oldDef.upsideText}`, accent: 'success' },
+              { label: 'จุดด้อย', value: `- ${oldDef.downsideText}`, accent: 'warn' },
+            ],
+          },
+        ],
+      };
+    } else {
+      showToast(res.message, res.success ? 'info' : 'error');
+    }
     onUpdate();
   });
 
   container.querySelector('#btn-nature-accept-new')?.addEventListener('click', () => {
+    const prog = researchManager.ensureReset();
+    const pn = prog.pendingNatureResult;
     const res = researchManager.resolvePendingNatureChoice(true);
-    showToast(res.message, res.success ? 'success' : 'error');
+    if (res.success && pn) {
+      const heroMeta = HERO_MAP.get(pn.heroId);
+      const oldDef = getPetNatureDef(pn.oldNatureId);
+      const newDef = getPetNatureDef(pn.newNatureId);
+      activeSummaryModal = {
+        title: 'สรุปผลการปรับนิสัย',
+        subtitle: heroMeta?.name || pn.heroId,
+        tone: 'success',
+        entries: [
+          {
+            heroId: pn.heroId,
+            heroName: heroMeta?.name || pn.heroId,
+            badgeText: 'เปลี่ยนนิสัยแล้ว',
+            tone: 'success',
+            headline: `เปลี่ยนเป็น ${newDef.icon} ${newDef.name}`,
+            detailRows: [
+              { label: 'นิสัยเดิม', value: `${oldDef.icon} ${oldDef.name}` },
+              { label: 'จุดเด่นใหม่', value: `+ ${newDef.upsideText}`, accent: 'success' },
+              { label: 'จุดด้อยใหม่', value: `- ${newDef.downsideText}`, accent: 'warn' },
+            ],
+          },
+        ],
+      };
+    } else {
+      showToast(res.message, res.success ? 'success' : 'error');
+    }
     onUpdate();
   });
 }

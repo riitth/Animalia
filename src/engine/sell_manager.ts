@@ -12,8 +12,8 @@ import { saveManager, type PlayerSaveData, type Rarity } from './save_manager';
 import { storageManager } from './storage_manager';
 import type { AccessoryItem, AccessoryRarity } from './equipment_manager';
 import { getAllHeroes } from './combat';
-import { BATTLE_ITEM_MAP, type BattleItemId } from './battle_items';
-import { RESEARCH_ITEM_MAP, type ResearchItemId } from './research_items';
+import { BATTLE_ITEMS, type BattleItemId } from './battle_items';
+import { RESEARCH_ITEMS, type ResearchItemId } from './research_items';
 
 export interface SellQuote {
   sellable: boolean;
@@ -189,14 +189,14 @@ export function getConsumableSellQuote(consumableId: string, save?: PlayerSaveDa
     else if (consumableId === 'normal_eggs') owned = inv.normalEggs || 0;
   } else if (consumableId.startsWith('battle_')) {
     const subId = consumableId.slice('battle_'.length) as BattleItemId;
-    const def = BATTLE_ITEM_MAP[subId];
+    const def = BATTLE_ITEMS[subId];
     if (def && def.goldPrice > 0) {
       unitPrice = Math.max(1, Math.round(def.goldPrice * 0.3));
       owned = inv.battleItems?.[subId] || 0;
     }
   } else if (consumableId.startsWith('research_')) {
     const subId = consumableId.slice('research_'.length) as ResearchItemId;
-    const def = RESEARCH_ITEM_MAP[subId];
+    const def = RESEARCH_ITEMS[subId];
     if (def) {
       if (def.currency !== 'gold') {
         return { sellable: false, unitPrice: 0, maxQuantity: 0, reason: 'ไอเทมพรีเมียมไม่สามารถขายเป็นทองได้' };
