@@ -33394,3 +33394,165 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
   font-weight: 800;
   border-radius: 12px;
 }
+
+/* ============================================================================
+ * Wand Workshop Compact Polish & Summary Modal (ลดการกินพื้นที่ สบายตา)
+ * ============================================================================ */
+.wand-workshop-wrap {
+  gap: 8px !important;
+}
+.wand-top-strip {
+  padding: 6px 10px !important;
+  gap: 8px !important;
+  border-radius: 10px !important;
+}
+.wts-materials {
+  gap: 5px !important;
+}
+.wts-pill {
+  font-size: 0.72rem !important;
+  padding: 2px 8px !important;
+}
+.wts-auto-toggle {
+  font-size: 0.74rem !important;
+}
+.wand-split-layout {
+  grid-template-columns: 176px minmax(0, 1fr) !important;
+  gap: 9px !important;
+}
+.wand-master-list {
+  padding: 6px !important;
+  gap: 4px !important;
+  border-radius: 12px !important;
+}
+.wml-items {
+  gap: 4px !important;
+}
+.wand-list-item {
+  padding: 5px 7px !important;
+  gap: 7px !important;
+  border-radius: 9px !important;
+}
+.wml-icon-wrap {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+}
+.wml-icon-img {
+  width: 24px !important;
+  height: 24px !important;
+}
+.wml-name {
+  font-size: 0.74rem !important;
+}
+.wml-tag {
+  font-size: 0.62rem !important;
+  padding: 0 5px !important;
+}
+.wand-detail-pane {
+  padding: 11px 13px !important;
+  gap: 8px !important;
+  border-radius: 13px !important;
+}
+.wd-header {
+  gap: 10px !important;
+  align-items: center !important;
+}
+.wd-hero-icon {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 12px !important;
+}
+.wd-hero-icon-img {
+  width: 38px !important;
+  height: 38px !important;
+}
+.wd-name {
+  font-size: 0.96rem !important;
+}
+.wd-desc {
+  margin-top: 2px !important;
+  font-size: 0.74rem !important;
+  line-height: 1.38 !important;
+}
+.wd-stats-card {
+  padding: 6px 10px !important;
+  font-size: 0.74rem !important;
+  border-radius: 9px !important;
+}
+.wd-materials-section {
+  gap: 5px !important;
+}
+.wd-mat-head {
+  font-size: 0.75rem !important;
+}
+.wd-cost-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+@media (max-width: 900px) {
+  .wd-cost-grid {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+  }
+}
+.wd-mat-tile {
+  padding: 5px 7px !important;
+  gap: 5px !important;
+  border-radius: 8px !important;
+}
+.wd-mat-label {
+  font-size: 0.66rem !important;
+}
+.wd-mat-val {
+  font-size: 0.76rem !important;
+}
+.wd-mat-sub {
+  font-size: 0.62rem !important;
+}
+.wd-mat-q {
+  opacity: 0.4;
+  transition: opacity 0.14s ease;
+}
+.wd-mat-tile:hover .wd-mat-q {
+  opacity: 1;
+}
+.wand-source-hint,
+.wand-source-drawer {
+  padding: 6px 9px !important;
+  font-size: 0.72rem !important;
+  border-radius: 9px !important;
+}
+.wd-actions {
+  margin-top: 2px;
+}
+.wand-summary-backdrop {
+  z-index: 10060;
+}
+.wand-sum-icon {
+  background: color-mix(in srgb, var(--wand-accent, #f59e0b) 16%, #ffffff) !important;
+  border: 1.5px solid color-mix(in srgb, var(--wand-accent, #f59e0b) 40%, #e5d8c5);
+}
+.wand-sum-icon-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.wand-sum-foot {
+  gap: 10px;
+}
+.wand-sum-equip-btn {
+  padding: 8px 16px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  border-radius: 12px;
+}
+
+.pvp-shop-card.is-tracked-highlight {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 8px 20px rgba(245, 158, 11, 0.22) !important;
+  animation: wandTrackedPulse 1.3s ease-in-out infinite;
+}
+@keyframes wandTrackedPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.015); }
+}

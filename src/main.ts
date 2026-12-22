@@ -127,7 +127,7 @@ import {
 } from './ui/boss_rush_view';
 import { bossRushManager, BOSS_RUSH_MAX_ROUNDS, type BossRushRunResult } from './engine/boss_rush_manager';
 import { pvpManager, type PvpBattleContext, type PvpBattleResult, type PvpMode } from './engine/pvp_manager';
-import { renderPvpViewHtml, bindPvpEvents, renderPvpResultModalHtml } from './ui/pvp_view';
+import { renderPvpViewHtml, bindPvpEvents, renderPvpResultModalHtml, focusPvpShopItem } from './ui/pvp_view';
 import { injectBattleMvpPanelIntoModal } from './ui/battle_mvp_panel';
 import type { PvpOpponentRecord } from './engine/save_manager';
 import {
@@ -7128,10 +7128,27 @@ registerWorkshopShopNavigateHandler((shopTab, catalogId) => {
   renderApp();
 });
 
-registerWandNavigateHandler((targetTab) => {
+registerWandNavigateHandler((targetTab, payload) => {
   state.screen = 'core_loop';
-  state.currentTab = targetTab as NavTab;
+  if (targetTab === 'shop') {
+    focusShopTabAndItem(payload?.shopTab || 'supply', payload?.shopItemId);
+    state.currentTab = 'shop';
+  } else if (targetTab === 'pvp') {
+    if (payload?.pvpItemId) {
+      focusPvpShopItem(payload.pvpItemId);
+    }
+    state.currentTab = 'pvp';
+  } else if (targetTab === 'workshop_salvage') {
+    state.currentTab = workshopTabToNavTab('salvage');
+  } else {
+    state.currentTab = targetTab as NavTab;
+  }
   renderApp();
+  if (targetTab === 'pvp' && payload?.pvpItemId) {
+    window.setTimeout(() => {
+      document.querySelector(`[data-pvp-shop-id="${payload.pvpItemId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+  }
 });
 
 // Start application

@@ -38,6 +38,9 @@ interface WandMaterialSourceEntry {
   note: string;
   targetTab: string;
   ctaLabel: string;
+  shopTab?: 'supply' | 'premium' | 'black_market' | 'bundles';
+  shopItemId?: string;
+  pvpItemId?: string;
 }
 
 interface WandMaterialGuide {
@@ -56,9 +59,72 @@ let selectedWandId: WandId | null = null;
 let activeInspectMaterialId: string | null = null;
 
 /** Handler กลางสำหรับนำทางไปยังแท็บหลักของเกม (ใช้ได้ทั้งจากหน้า Workshop และ Quick Modal) */
-let globalWandNavigateHandler: ((targetTab: string) => void) | null = null;
+export interface WandNavigatePayload {
+  shopTab?: 'supply' | 'premium' | 'black_market' | 'bundles';
+  shopItemId?: string;
+  pvpItemId?: string;
+}
+let globalWandNavigateHandler: ((targetTab: string, payload?: WandNavigatePayload) => void) | null = null;
 
-export function registerWandNavigateHandler(handler: (targetTab: string) => void): void {
+interface WandSummaryModalData {
+  wandId: WandId;
+  title: string;
+  badgeText: string;
+  headline: string;
+  rows: Array<{ label: string; value: string; accent?: 'success' | 'info' | 'warn' }>;
+  canQuickEquip?: boolean;
+}
+let activeWandSummary: WandSummaryModalData | null = null;
+
+function renderWandSummaryModalHtml(): string {
+  if (!activeWandSummary) return '';
+  const data = activeWandSummary;
+  const def = WAND_LIST.find((w) => w.id === data.wandId);
+  if (!def) return '';
+  const rowsHtml = data.rows
+    .map(
+      (r) => `
+      <div class="res-sum-row">
+        <span class="res-sum-row-label">${r.label}</span>
+        <span class="res-sum-row-val${r.accent ? ` is-${r.accent}` : ''}">${r.value}</span>
+      </div>
+    `
+    )
+    .join('');
+
+  return `
+    <div class="res-modal-backdrop wand-summary-backdrop" id="wand-summary-modal-backdrop" role="dialog" aria-modal="true" aria-label="${data.title}">
+      <div class="res-summary-card is-success wand-summary-card" style="--wand-accent:${def.accentColor};">
+        <div class="res-summary-head">
+          <div class="res-summary-title-group">
+            <span class="res-summary-icon wand-sum-icon">${renderWandIconHtml(def.id, 'wand-sum-icon-img')}</span>
+            <div>
+              <h3>${data.title}</h3>
+              <p>${def.name}</p>
+            </div>
+          </div>
+          <button type="button" class="res-modal-close" id="btn-wand-summary-close" aria-label="ปิดหน้าต่าง">✕</button>
+        </div>
+        <div class="res-summary-body">
+          <div class="res-sum-entry is-success">
+            <div class="res-sum-entry-meta">
+              <span class="res-sum-badge is-success">${data.badgeText}</span>
+              <span class="res-sum-hero">${def.commandName}</span>
+            </div>
+            <div class="res-sum-headline">${data.headline}</div>
+            <div class="res-sum-rows">${rowsHtml}</div>
+          </div>
+        </div>
+        <div class="res-summary-foot wand-sum-foot">
+          ${data.canQuickEquip ? `<button type="button" class="btn btn-outline wand-sum-equip-btn" id="btn-wand-summary-equip" data-wand-id="${def.id}">🪄 สวมใส่ออกรบ</button>` : ''}
+          <button type="button" class="btn btn-gold res-summary-ok-btn" id="btn-wand-summary-ok">ตกลง</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+export function registerWandNavigateHandler(handler: (targetTab: string, payload?: WandNavigatePayload) => void): void {
   globalWandNavigateHandler = handler;
 }
 
@@ -107,6 +173,8 @@ function getWandMaterialGuide(matId: string): WandMaterialGuide | null {
           note: 'แลกซื้อด้วยทองคำได้ทุกวัน',
           targetTab: 'shop',
           ctaLabel: 'ไปร้านค้า',
+          shopTab: 'supply',
+          shopItemId: 'supply_wand_core',
         },
         {
           icon: '⚔️',
@@ -114,6 +182,7 @@ function getWandMaterialGuide(matId: string): WandMaterialGuide | null {
           note: 'แลกด้วยเหรียญสังเวียนจากการประลอง 3v3',
           targetTab: 'pvp',
           ctaLabel: 'ไป PvP',
+          pvpItemId: 'pvp_shop_wand_core',
         },
       ],
     };
@@ -133,6 +202,8 @@ function getWandMaterialGuide(matId: string): WandMaterialGuide | null {
           note: 'แลกซื้อด้วยคริสตัลในแท็บพรีเมียม',
           targetTab: 'shop',
           ctaLabel: 'ไปร้านค้า',
+          shopTab: 'premium',
+          shopItemId: 'prem_conductor_crystal',
         },
         {
           icon: '⚔️',
@@ -140,6 +211,7 @@ function getWandMaterialGuide(matId: string): WandMaterialGuide | null {
           note: 'แลกซื้อด้วยเหรียญสังเวียน PvP',
           targetTab: 'pvp',
           ctaLabel: 'ไป PvP',
+          pvpItemId: 'pvp_shop_conductor_crystal',
         },
         {
           icon: '🗼',
@@ -166,6 +238,8 @@ function getWandMaterialGuide(matId: string): WandMaterialGuide | null {
           note: 'ซื้อไว้เร่งเวลาหลอมไม้กายสิทธิ์ -2 ชม./ชิ้น',
           targetTab: 'shop',
           ctaLabel: 'ไปร้านค้า',
+          shopTab: 'supply',
+          shopItemId: 'supply_research_magnifier',
         },
         {
           icon: '📋',
@@ -275,6 +349,7 @@ function getWandMaterialGuide(matId: string): WandMaterialGuide | null {
           note: 'มีหีบ/ศิลาธาตุหมุนเวียนให้แลกซื้อ',
           targetTab: 'shop',
           ctaLabel: 'ไปร้านค้า',
+          shopTab: 'black_market',
         },
         {
           icon: '🧭',
@@ -330,6 +405,9 @@ function renderMaterialSourceDrawerHtml(): string {
                   type="button"
                   class="wsp-go-btn"
                   data-wand-goto-tab="${src.targetTab}"
+                  ${src.shopTab ? `data-wand-shop-tab="${src.shopTab}"` : ''}
+                  ${src.shopItemId ? `data-wand-shop-item="${src.shopItemId}"` : ''}
+                  ${src.pvpItemId ? `data-wand-pvp-item="${src.pvpItemId}"` : ''}
                   title="นำทางไปยัง ${src.label}"
                 >
                   ${src.ctaLabel} ›
@@ -697,6 +775,7 @@ export function renderWandWorkshopHtml(): string {
           ${detailPanelHtml}
         </section>
       </div>
+      ${renderWandSummaryModalHtml()}
     </div>
   `;
 }
@@ -704,15 +783,15 @@ export function renderWandWorkshopHtml(): string {
 export function bindWandWorkshopEvents(
   container: HTMLElement,
   onUpdate: () => void,
-  onNavigateAppTab?: (targetTab: string) => void
+  onNavigateAppTab?: (targetTab: string, payload?: WandNavigatePayload) => void
 ): void {
-  const navigateTo = (targetTab: string) => {
+  const navigateTo = (targetTab: string, payload?: WandNavigatePayload) => {
     if (!targetTab) return;
     audioManager.playSfx('sfx_ui_click');
     if (onNavigateAppTab) {
-      onNavigateAppTab(targetTab);
+      onNavigateAppTab(targetTab, payload);
     } else if (globalWandNavigateHandler) {
-      globalWandNavigateHandler(targetTab);
+      globalWandNavigateHandler(targetTab, payload);
     }
   };
 
@@ -749,8 +828,13 @@ export function bindWandWorkshopEvents(
     btn.addEventListener('click', () => {
       const tab = btn.dataset.wandGotoTab;
       if (!tab) return;
+      const payload: WandNavigatePayload = {
+        shopTab: btn.dataset.wandShopTab as WandNavigatePayload['shopTab'],
+        shopItemId: btn.dataset.wandShopItem || undefined,
+        pvpItemId: btn.dataset.wandPvpItem || undefined,
+      };
       activeInspectMaterialId = null;
-      navigateTo(tab);
+      navigateTo(tab, payload);
     });
   });
 
@@ -759,12 +843,48 @@ export function bindWandWorkshopEvents(
     onUpdate();
   });
 
+  const closeWandSummary = () => {
+    activeWandSummary = null;
+    onUpdate();
+  };
+  container.querySelector('#btn-wand-summary-close')?.addEventListener('click', closeWandSummary);
+  container.querySelector('#btn-wand-summary-ok')?.addEventListener('click', closeWandSummary);
+  const wandSumBackdrop = container.querySelector('#wand-summary-modal-backdrop');
+  wandSumBackdrop?.addEventListener('click', (e) => {
+    if (e.target === wandSumBackdrop) closeWandSummary();
+  });
+  container.querySelector<HTMLButtonElement>('#btn-wand-summary-equip')?.addEventListener('click', (e) => {
+    const wid = (e.currentTarget as HTMLButtonElement).dataset.wandId as WandId | undefined;
+    if (wid) {
+      const eqRes = wandManager.equipWand(wid);
+      showToast(eqRes.message, eqRes.success ? 'success' : 'error');
+    }
+    activeWandSummary = null;
+    onUpdate();
+  });
+
   container.querySelectorAll<HTMLButtonElement>('[data-wand-craft]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.wandCraft as WandId;
       if (!id) return;
       const res = wandManager.craftWand(id);
-      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        const hrs = Math.round(getWandCraftDurationMs(id) / (60 * 60 * 1000));
+        const st = getWandScaledStats(id, 1);
+        activeWandSummary = {
+          wandId: id,
+          title: 'เริ่มหลอมสร้างไม้กายสิทธิ์',
+          badgeText: '🔥 กำลังหลอม',
+          headline: `นำเข้าเตาหลอมเรียบร้อยแล้ว (ใช้เวลา ${hrs} ชม.)`,
+          rows: [
+            { label: 'ระยะเวลาหลอม', value: `${hrs} ชั่วโมง`, accent: 'info' },
+            { label: 'พลังเมื่อเสร็จ (Lv.1)', value: st.summaryText },
+            { label: 'เร่งเวลาได้', value: 'ใช้แว่นขยายนักวิจัย (-2 ชม./ชิ้น)' },
+          ],
+        };
+      } else {
+        showToast(res.message, 'error');
+      }
       onUpdate();
     });
   });
@@ -773,8 +893,24 @@ export function bindWandWorkshopEvents(
     btn.addEventListener('click', () => {
       const id = btn.dataset.wandUpgrade as WandId;
       if (!id) return;
+      const oldLv = wandManager.getWandLevel(id);
       const res = wandManager.upgradeWand(id);
-      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        const newLv = wandManager.getWandLevel(id);
+        const st = getWandScaledStats(id, Math.max(1, newLv));
+        activeWandSummary = {
+          wandId: id,
+          title: 'อัปเกรดไม้กายสิทธิ์สำเร็จ!',
+          badgeText: `Lv.${oldLv} → Lv.${newLv}`,
+          headline: `เสริมพลังไม้กายสิทธิ์เป็น Lv.${newLv} เรียบร้อย`,
+          rows: [
+            { label: 'ระดับ', value: `Lv.${oldLv} → Lv.${newLv}`, accent: 'success' },
+            { label: 'พลังปัจจุบัน', value: st.summaryText, accent: 'success' },
+          ],
+        };
+      } else {
+        showToast(res.message, 'error');
+      }
       onUpdate();
     });
   });
@@ -800,7 +936,23 @@ export function bindWandWorkshopEvents(
   container.querySelectorAll<HTMLButtonElement>('[data-wand-claim]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const res = wandManager.claimCraftedWand();
-      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success && res.wandId) {
+        const st = getWandScaledStats(res.wandId, 1);
+        const isAlreadyEq = wandManager.getEquippedWand()?.wandId === res.wandId;
+        activeWandSummary = {
+          wandId: res.wandId,
+          title: 'หลอมสร้างไม้กายสิทธิ์สำเร็จ!',
+          badgeText: '✨ ได้รับ Lv.1',
+          headline: 'ไม้กายสิทธิ์ถูกเพิ่มเข้าสู่คลังพร้อมใช้งานแล้ว',
+          rows: [
+            { label: 'ระดับเริ่มต้น', value: `Lv.1 / ${WAND_MAX_LEVEL}`, accent: 'success' },
+            { label: 'พลังของไม้กายสิทธิ์', value: st.summaryText, accent: 'success' },
+          ],
+          canQuickEquip: !isAlreadyEq,
+        };
+      } else {
+        showToast(res.message, 'error');
+      }
       onUpdate();
     });
   });
@@ -876,9 +1028,9 @@ export function openWandQuickModal(onChanged?: () => void): void {
         mount();
         onChanged?.();
       },
-      (targetTab) => {
+      (targetTab, payload) => {
         backdrop.remove();
-        globalWandNavigateHandler?.(targetTab);
+        globalWandNavigateHandler?.(targetTab, payload);
       }
     );
   };

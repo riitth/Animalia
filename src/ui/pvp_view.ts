@@ -46,6 +46,12 @@ const SLOT_META: ReadonlyArray<{ key: PvpSlotKey; label: string; shortLabel: str
 ];
 
 let activePvpSubTab: PvpSubTab = 'ranked';
+let highlightedPvpShopItemId: string | null = null;
+
+export function focusPvpShopItem(itemId?: string): void {
+  activePvpSubTab = 'shop';
+  highlightedPvpShopItemId = itemId || null;
+}
 let friendCodeInputCache = '';
 
 // State สำหรับหน้าต่างจัดทีม 3v3 ภายในลานประลอง
@@ -669,8 +675,9 @@ export function renderPvpViewHtml(): string {
           const bought = prog.weeklyShopPurchased[item.id] || 0;
           const soldOut = bought >= item.weeklyLimit;
           const canBuy = !soldOut && medals >= item.medalCost;
+          const isTracked = highlightedPvpShopItemId === item.id;
           return `
-            <div class="pvp-shop-card${soldOut ? ' is-soldout' : ''}">
+            <div class="pvp-shop-card${soldOut ? ' is-soldout' : ''}${isTracked ? ' is-tracked-highlight' : ''}" data-pvp-shop-id="${item.id}">
               <div class="psc-top">
                 <span class="psc-icon">${renderResourceIconHtml(item.resourceIconId, item.icon, 'pvp-shop-res-img')}</span>
                 <div class="psc-info">
