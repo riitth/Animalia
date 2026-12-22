@@ -38,6 +38,18 @@ import { getPetSpriteSet } from './pet_sprites';
 import { showToast } from './toast';
 import { openWorkshopModal } from './workshop_modal';
 import { openOmniShardConverterModal } from './dungeon_view';
+import {
+  getAccessorySellQuote,
+  getMaterialSellQuote,
+  getConsumableSellQuote,
+  getHeroShardSellQuote,
+  sellAccessory,
+  batchSellAccessories,
+  sellMaterial,
+  sellConsumable,
+  sellHeroShard,
+  type SellQuote,
+} from '../engine/sell_manager';
 
 export type OmniShardRarity = 'SS' | 'S' | 'A' | 'B';
 
@@ -433,8 +445,14 @@ function renderAccessoriesGridHtml(): string {
     `;
   }).join('');
 
+  const sellableRankB = items.filter(i => i.rarity === 'B' && getAccessorySellQuote(i, save).sellable);
+  const sellableRankBTotal = sellableRankB.reduce((sum, i) => sum + getAccessorySellQuote(i, save).unitPrice, 0);
+  const batchSellHtml = sellableRankB.length > 0
+    ? ` <button type="button" class="btn btn-xs btn-sell-batch" id="btn-batch-sell-b" title="ขายเครื่องประดับเกรด B ที่ไม่ล็อกและไม่สวมใส่ทั้งหมด">🪙 ขายเกรด B (${sellableRankB.length} ชิ้น • +${sellableRankBTotal.toLocaleString()})</button>`
+    : '';
+
   return renderSplitPaneShellHtml({
-    countLabel: `💍 เครื่องประดับ: <strong>${items.length}</strong> ชิ้น`,
+    countLabel: `💍 เครื่องประดับ: <strong>${items.length}</strong> ชิ้น${batchSellHtml}`,
     emptyIcon: '💍',
     emptyTitle: 'ไม่พบเครื่องประดับ',
     emptyDesc: 'ลองปรับตัวกรอง หรือค้นหาด้วยคำอื่น',
@@ -444,12 +462,51 @@ function renderAccessoriesGridHtml(): string {
   });
 }
 
+function renderSellBoxHtml(opts: {
+  itemType: 'material' | 'consumable' | 'shard';
+  itemId: string;
+  itemName: string;
+  quote: SellQuote;
+}): string {
+  const { itemType, itemId, itemName, quote } = opts;
+  if (!quote.sellable || quote.maxQuantity <= 0) {
+    return `
+      <div class="inv-sell-box is-disabled">
+        <span class="inv-sell-disabled-note">🚫 ${quote.reason || 'ไม่สามารถขายไอเทมนี้ได้'}</span>
+      </div>
+    `;
+  }
+  const initQty = 1;
+  return `
+    <div class="inv-sell-box" data-sell-type="${itemType}" data-sell-id="${itemId}" data-sell-name="${itemName}" data-unit-price="${quote.unitPrice}" data-max-qty="${quote.maxQuantity}">
+      <div class="inv-sell-header">
+        <span class="inv-sell-title">🪙 ขายออกรับทอง</span>
+        <span class="inv-sell-unit">${quote.unitPrice.toLocaleString()} 🪙 / ชิ้น</span>
+      </div>
+      <div class="inv-sell-controls">
+        <div class="inv-sell-qty-group">
+          <button type="button" class="btn-sell-step" data-step="-1" title="ลด 1">-1</button>
+          <input type="number" class="inv-sell-qty-input" min="1" max="${quote.maxQuantity}" value="${initQty}" inputmode="numeric" aria-label="จำนวนที่ต้องการขาย" />
+          <button type="button" class="btn-sell-step" data-step="+1" title="เพิ่ม 1">+1</button>
+          <button type="button" class="btn-sell-step" data-step="+10" title="เพิ่ม 10">+10</button>
+          <button type="button" class="btn-sell-step" data-step="half" title="ขาย 50%">50%</button>
+          <button type="button" class="btn-sell-step" data-step="max" title="ขายทั้งหมด">หมด</button>
+        </div>
+        <button type="button" class="btn btn-xs btn-sell-confirm" data-sell-action="confirm">
+          🪙 ขาย (<span class="inv-sell-total">${quote.unitPrice.toLocaleString()}</span>)
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 function renderAccessoryDetailPaneHtml(item: AccessoryItem): string {
   const totalStats = getAccessoryTotalStats(item);
   const equipped = storageManager.getEquippedHero(item.instanceId);
   const setConfig = item.setId ? ACCESSORY_SETS[item.setId] : null;
   const enhanceMult = 1 + (item.enhanceLevel * 0.08);
   const slotName = item.slotType === 'bracelet' ? 'กำไล' : item.slotType === 'necklace' ? 'สร้อยคอ' : 'แหวน';
+  const sellQuote = getAccessorySellQuote(item);
 
   return `
     <div class="inventory-detail-card is-inline-detail rarity-${item.rarity.toLowerCase()}">
@@ -534,6 +591,18 @@ function renderAccessoryDetailPaneHtml(item: AccessoryItem): string {
         <button type="button" class="btn btn-xs btn-outline" id="btn-toggle-lock-detail" data-instance-id="${item.instanceId}">
           ${item.isLocked ? '🔓 ปลดล็อก' : '🔒 ล็อก'}
         </button>
+        <button
+          type="button"
+          class="btn btn-xs btn-sell-confirm"
+          id="btn-sell-accessory-detail"
+          data-instance-id="${item.instanceId}"
+          data-sell-price="${sellQuote.unitPrice}"
+          data-item-name="${item.name}"
+          data-item-rarity="${item.rarity}"
+          ${!sellQuote.sellable ? `disabled title="${sellQuote.reason || 'ไม่สามารถขายได้'}"` : `title="ขายออกรับทองสด (ไม่ได้วัตถุดิบคืน)"`}
+        >
+          ${sellQuote.sellable ? `🪙 ขาย (+${sellQuote.unitPrice.toLocaleString()})` : '🪙 ขายไม่ได้'}
+        </button>
       </div>
     </div>
   `;
@@ -610,6 +679,12 @@ function renderMaterialDetailPaneHtml(m: StorageMaterialItem): string {
       <div class="detail-inline-body">
         <div class="detail-desc detail-desc-compact">${m.description}${usageText ? ` • <strong>ใช้สำหรับ:</strong> ${usageText}` : ''}</div>
         ${m.id.startsWith('bp_') ? renderBlueprintRecipePreviewHtml(m.id) : ''}
+        ${renderSellBoxHtml({
+          itemType: 'material',
+          itemId: m.id,
+          itemName: m.name,
+          quote: getMaterialSellQuote(m.id),
+        })}
         ${renderObtainSourcesSectionHtml(sources)}
       </div>
 
@@ -841,6 +916,13 @@ function renderShardDetailPaneHtml(sh: StorageShardItem): string {
           `}
         </div>
 
+        ${renderSellBoxHtml({
+          itemType: 'shard',
+          itemId: sh.heroId,
+          itemName: `เศษ ${sh.heroName}`,
+          quote: getHeroShardSellQuote(sh.heroId),
+        })}
+
         ${renderObtainSourcesSectionHtml(sh.obtainSources || storageManager.getShardSources(sh.heroId))}
       </div>
     </div>
@@ -913,6 +995,12 @@ function renderConsumableDetailPaneHtml(c: StorageConsumableItem): string {
 
       <div class="detail-inline-body">
         <div class="detail-desc detail-desc-compact">${c.description}${usageText ? ` • <strong>ใช้สำหรับ:</strong> ${usageText}` : ''}</div>
+        ${renderSellBoxHtml({
+          itemType: 'consumable',
+          itemId: c.id,
+          itemName: c.name,
+          quote: getConsumableSellQuote(c.id),
+        })}
         ${renderObtainSourcesSectionHtml(c.obtainSources || storageManager.getConsumableSources(c.id))}
       </div>
     </div>
@@ -1246,6 +1334,110 @@ export function bindInventoryEvents(container: HTMLElement, onRerender: () => vo
       openWorkshopModal(container, null, () => {
         onRerender();
       }, 'craft', recipeId);
+    });
+  });
+
+  // 13. ระบบขายของออกจากคลัง (Sell Accessory / Batch Sell Rank B / Sell Stackables)
+  const sellAccBtn = container.querySelector<HTMLButtonElement>('#btn-sell-accessory-detail');
+  sellAccBtn?.addEventListener('click', () => {
+    const id = sellAccBtn.dataset.instanceId;
+    if (!id) return;
+    const rarity = sellAccBtn.dataset.itemRarity || 'B';
+    const name = sellAccBtn.dataset.itemName || 'เครื่องประดับ';
+    const price = Number(sellAccBtn.dataset.sellPrice || 0);
+    if ((rarity === 'S' || rarity === 'SS' || price >= 1000) && !window.confirm(`ยืนยันขาย "${name}" (${rarity}) รับ +${price.toLocaleString()} 🪙?\n(จะไม่ได้รับวัตถุดิบคืนเหมือนการย่อยสลาย)`)) {
+      return;
+    }
+    const res = sellAccessory(id);
+    if (res.success) {
+      showToast(res.message, 'success');
+      state.selectedAccessoryId = null;
+      onRerender();
+    } else {
+      showToast(`⚠️ ${res.message}`, 'error');
+    }
+  });
+
+  const batchSellBBtn = container.querySelector<HTMLButtonElement>('#btn-batch-sell-b');
+  batchSellBBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const save = saveManager.getData();
+    const filtered = storageManager.getFilteredAccessories({
+      slot: state.slotFilter,
+      rarity: state.rarityFilter,
+      sortBy: state.sortBy,
+      searchQuery: state.searchQuery,
+      onlyEquipped: state.onlyEquipped,
+      onlyLocked: state.onlyLocked,
+    }, save);
+    const ids = filtered.filter(i => i.rarity === 'B' && getAccessorySellQuote(i, save).sellable).map(i => i.instanceId);
+    if (ids.length === 0) return;
+    const total = ids.reduce((sum, id) => sum + getAccessorySellQuote(save.inventory.accessories[id], save).unitPrice, 0);
+    if (!window.confirm(`ยืนยันขายเครื่องประดับเกรด B ที่ไม่ล็อกและไม่สวมใส่ทั้งหมด ${ids.length} ชิ้น?\nรับทองรวม +${total.toLocaleString()} 🪙`)) {
+      return;
+    }
+    const res = batchSellAccessories(ids);
+    if (res.success) {
+      showToast(res.message, 'success');
+      state.selectedAccessoryId = null;
+      onRerender();
+    } else {
+      showToast(`⚠️ ${res.message}`, 'error');
+    }
+  });
+
+  container.querySelectorAll<HTMLElement>('.inv-sell-box[data-sell-type]').forEach(box => {
+    const sellType = box.dataset.sellType as 'material' | 'consumable' | 'shard';
+    const sellId = box.dataset.sellId || '';
+    const sellName = box.dataset.sellName || sellId;
+    const unitPrice = Number(box.dataset.unitPrice || 0);
+    const maxQty = Math.max(1, Number(box.dataset.maxQty || 1));
+    const input = box.querySelector<HTMLInputElement>('.inv-sell-qty-input');
+    const totalSpan = box.querySelector<HTMLElement>('.inv-sell-total');
+    const confirmBtn = box.querySelector<HTMLButtonElement>('[data-sell-action="confirm"]');
+
+    const syncQty = (raw: number) => {
+      const clamped = Math.max(1, Math.min(maxQty, Math.floor(Number.isFinite(raw) ? raw : 1)));
+      if (input) input.value = String(clamped);
+      if (totalSpan) totalSpan.textContent = (clamped * unitPrice).toLocaleString();
+      return clamped;
+    };
+
+    input?.addEventListener('input', () => {
+      syncQty(Number(input.value));
+    });
+
+    box.querySelectorAll<HTMLButtonElement>('.btn-sell-step').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cur = Number(input?.value || 1);
+        const step = btn.dataset.step;
+        if (step === '-1') syncQty(cur - 1);
+        else if (step === '+1') syncQty(cur + 1);
+        else if (step === '+10') syncQty(cur + 10);
+        else if (step === 'half') syncQty(Math.max(1, Math.floor(maxQty / 2)));
+        else if (step === 'max') syncQty(maxQty);
+      });
+    });
+
+    confirmBtn?.addEventListener('click', () => {
+      const qty = syncQty(Number(input?.value || 1));
+      const totalGold = qty * unitPrice;
+      const isRareBp = sellType === 'material' && (sellId.startsWith('bp_') && !sellId.endsWith('_b'));
+      if ((isRareBp || totalGold >= 2000) && !window.confirm(`ยืนยันขาย "${sellName}" จำนวน ${qty.toLocaleString()} ชิ้น รับ +${totalGold.toLocaleString()} 🪙?`)) {
+        return;
+      }
+      const res =
+        sellType === 'material'
+          ? sellMaterial(sellId, qty)
+          : sellType === 'consumable'
+            ? sellConsumable(sellId, qty)
+            : sellHeroShard(sellId, qty);
+      if (res.success) {
+        showToast(res.message, 'success');
+        onRerender();
+      } else {
+        showToast(`⚠️ ${res.message}`, 'error');
+      }
     });
   });
 }
