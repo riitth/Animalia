@@ -92,7 +92,8 @@ function buildSummaryEntryFromRewards(rewards: ResearchClaimRewards): ResearchSu
 
     if (up.outcome === 'success') {
       if (up.mode === 'rebirth') {
-        const nextMaxLv = getHeroMaxLevel(rewards.targetHeroId);
+        const ownedHero = saveManager.getData().ownedHeroes[rewards.targetHeroId];
+        const nextMaxLv = getHeroMaxLevel(up.newLevel ?? 1, ownedHero?.stars || 1);
         rows.push({ label: 'ขั้นจุติ', value: `✦${up.oldLevel ?? 0} → ✦${up.newLevel ?? 1}`, accent: 'success' });
         rows.push({ label: 'เพดานเลเวล', value: `Lv.${nextMaxLv}` });
         rows.push({ label: 'เลเวลปัจจุบัน', value: 'เริ่มต้นที่ Lv.1' });
