@@ -8446,6 +8446,8 @@ body.is-mobile-landscape .growth-confirm-modal.is-compact-growth .growth-modal-a
 .tower-settlement-modal-footer,
 .tower-result-actions {
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -8454,6 +8456,11 @@ body.is-mobile-landscape .growth-confirm-modal.is-compact-growth .growth-modal-a
   background: #f7ebd8;
   border-top: 1.5px solid #dfc6a6;
   color: #3d281c !important;
+}
+
+.tower-result-body .battle-mvp-panel {
+  flex-shrink: 0;
+  margin: 4px 0 2px;
 }
 
 .tsm-status-hint {

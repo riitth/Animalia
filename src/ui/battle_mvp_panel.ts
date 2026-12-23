@@ -225,6 +225,14 @@ export function injectBattleMvpPanelIntoModal(
   const panelEl = wrap.firstElementChild as HTMLElement | null;
   if (!panelEl) return;
 
+  // สำหรับ Modal ที่มีส่วนเนื้อหาเลื่อนได้แยกจากแถบปุ่มด้านล่าง (เช่น หอคอยท้าทาย)
+  // ให้นำสรุปผลสัตว์เลี้ยงไปวางไว้ด้านในส่วน scrollable body เพื่อไม่ให้ดันหรือบดบังปุ่มดำเนินการ
+  const scrollableBody = modalEl.querySelector('.tower-result-body') as HTMLElement | null;
+  if (scrollableBody) {
+    scrollableBody.appendChild(panelEl);
+    return;
+  }
+
   const footerTarget =
     modalEl.querySelector('.modal-footer-actions') ||
     modalEl.querySelector('.result-actions') ||
