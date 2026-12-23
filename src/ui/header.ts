@@ -68,6 +68,7 @@ export const NAV_TAB_LIST = [
   'quests',
   'shop',
   'heroes',
+  'presets',
   'inventory',
   'codex',
   'skill_board',
@@ -99,6 +100,7 @@ const NAV_TAB_BACK_LABELS: Record<NavTab, { icon: string; label: string }> = {
   quests: { icon: '📋', label: 'ภารกิจ' },
   shop: { icon: '🛒', label: 'ร้านค้า' },
   heroes: { icon: '🐾', label: 'สัตว์เลี้ยง' },
+  presets: { icon: '🗂️', label: 'พรีเซ็ต' },
   inventory: { icon: '🎒', label: 'กระเป๋า' },
   codex: { icon: '📖', label: 'สมุดภาพ' },
   skill_board: { icon: '📜', label: 'กระดานสกิล' },
@@ -577,6 +579,16 @@ function buildSidebarNavGroups(): SidebarNavGroup[] {
           label: 'กระดานสกิล',
           ...skillBoardBadge,
         },
+        (() => {
+          const totalPresets = saveManager.getTeamPresets().length;
+          return {
+            id: 'presets' as NavTab,
+            icon: '🗂️',
+            label: 'จัดการพรีเซ็ต',
+            title: 'จัดการพรีเซ็ตทีม (2v2 / 3v3 / 4v4)',
+            badge: totalPresets > 0 ? `${totalPresets} ทีม` : 'ว่าง',
+          };
+        })(),
         {
           id: 'incubator',
           icon: '🥚',
@@ -1080,9 +1092,11 @@ export function renderMobileBottomNavHtml(currentTab: NavTab): string {
     currentTab === 'town' || currentTab === 'campaign' || currentTab === 'dungeon' || currentTab === 'tower' || currentTab === 'boss_rush' || currentTab === 'pvp';
   const isPetsTabActive =
     currentTab === 'heroes' ||
+    currentTab === 'presets' ||
     currentTab === 'incubator' ||
     currentTab === 'expedition' ||
     currentTab === 'research';
+  const teamPresetCount = saveManager.getTeamPresets().length;
 
   const brNotif = bossRushManager.getNotificationSummary();
   const adventureAlertCount =
@@ -1223,6 +1237,18 @@ export function renderMobileBottomNavHtml(currentTab: NavTab): string {
           <button
             type="button"
             role="menuitem"
+            class="mobile-craft-submenu-item${currentTab === 'presets' ? ' active' : ''}"
+            data-tab="presets"
+          >
+            <span class="mobile-craft-submenu-main">
+              <span class="mobile-craft-submenu-icon" aria-hidden="true">🗂️</span>
+              <span class="mobile-craft-submenu-label">พรีเซ็ต</span>
+            </span>
+            <span class="mobile-craft-submenu-meta">${teamPresetCount > 0 ? `${teamPresetCount} ทีม` : 'จัดการทีม'}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
             class="mobile-craft-submenu-item${currentTab === 'incubator' ? ' active' : ''}"
             data-tab="incubator"
           >
@@ -1261,7 +1287,7 @@ export function renderMobileBottomNavHtml(currentTab: NavTab): string {
           type="button"
           class="mobile-bottom-nav-btn mobile-nav-craft-btn${isPetsTabActive ? ' active' : ''}"
           id="btn-mobile-bottom-pets"
-          title="สัตว์เลี้ยง / ฟักไข่ / ศูนย์สำรวจ"
+          title="สัตว์เลี้ยง / พรีเซ็ต / ฟักไข่ / ศูนย์สำรวจ"
           aria-haspopup="menu"
           aria-expanded="false"
           aria-controls="mobile-pets-submenu-popover"

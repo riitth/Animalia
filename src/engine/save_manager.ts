@@ -3232,6 +3232,65 @@ export class SaveManager {
     return { success: true };
   }
 
+  public saveCustomTeamPreset(
+    mode: TeamPresetMode,
+    slotIndex: number,
+    customName: string,
+    slots: TeamPresetSlot[],
+    battleStance?: 'aggressive' | 'balanced' | 'defensive' | 'control'
+  ): { success: boolean; preset?: TeamPreset; error?: string } {
+    if (slotIndex < 1 || slotIndex > MAX_TEAM_PRESETS) {
+      return { success: false, error: `ช่องพรีเซ็ตต้องอยู่ระหว่าง 1–${MAX_TEAM_PRESETS}` };
+    }
+    const requiredCount = mode === '2v2' ? 2 : mode === '3v3' ? 3 : 4;
+    if (!Array.isArray(slots) || slots.length !== requiredCount) {
+      return { success: false, error: `โหมด ${mode} ต้องเลือกตัวละครให้ครบ ${requiredCount} ตัว` };
+    }
+    const seen = new Set<string>();
+    for (const s of slots) {
+      if (!s.heroId || !this.data.ownedHeroes[s.heroId]) {
+        return { success: false, error: 'กรุณาเลือกสัตว์เลี้ยงที่ครอบครองให้ครบทุกช่อง' };
+      }
+      if (seen.has(s.heroId)) {
+        return { success: false, error: 'ไม่สามารถเลือกสัตว์เลี้ยงซ้ำตัวกันในทีมเดียวได้' };
+      }
+      seen.add(s.heroId);
+    }
+    const roleCheck = validateTeamRoleLimit(slots.map(s => s.heroId));
+    if (!roleCheck.valid) {
+      return { success: false, error: roleCheck.error || 'เกินจำนวนสายการต่อสู้ที่กำหนดต่อทีม' };
+    }
+
+    const key = this.makeTeamPresetKey(mode, slotIndex);
+    const cleanedName = (customName || '').trim().slice(0, 24);
+    const autoName =
+      cleanedName ||
+      slots
+        .slice(0, 2)
+        .map(s => (heroesData.heroes as Array<{ id: string; name?: string }>).find(h => h.id === s.heroId)?.name || s.heroId)
+        .join('+')
+        .slice(0, 18) ||
+      `ทีม ${mode} #${slotIndex}`;
+
+    const preset: TeamPreset = {
+      id: key,
+      slotIndex,
+      mode,
+      name: autoName,
+      slots: slots.map((s, idx) => ({
+        heroId: s.heroId,
+        row: s.row || 'front',
+        col: typeof s.col === 'number' ? s.col : idx % 3,
+      })),
+      battleStance: battleStance || this.getBattleStance(),
+      updatedAt: Date.now(),
+    };
+    if (!this.data.teamPresets) this.data.teamPresets = {};
+    this.data.teamPresets[key] = preset;
+    this.save();
+    return { success: true, preset };
+  }
+
   public deleteTeamPreset(mode: TeamPresetMode, slotIndex: number): boolean {
     const key = this.makeTeamPresetKey(mode, slotIndex);
     if (!this.data.teamPresets || !this.data.teamPresets[key]) return false;

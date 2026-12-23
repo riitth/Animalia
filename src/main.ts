@@ -91,6 +91,7 @@ import {
   bindResearchViewEvents,
   formatResearchDurationMs,
 } from './ui/research_view';
+import { renderPresetsViewHtml, bindPresetsViewEvents } from './ui/presets_view';
 import { researchManager } from './engine/research_manager';
 import { isSkillWeakAgainstHero } from './engine/skill_board_manager';
 import { renderElementsViewHtml, bindElementsViewEvents } from './ui/elements_view';
@@ -2296,6 +2297,9 @@ function renderApp() {
         }
       );
       startResearchTimer();
+    } else if (state.currentTab === 'presets') {
+      content.innerHTML = renderPresetsViewHtml();
+      bindPresetsViewEvents(content, () => renderApp());
     } else if (state.currentTab === 'sandbox') {
       renderSetupScreen(content);
     } else if (state.currentTab === 'admin') {

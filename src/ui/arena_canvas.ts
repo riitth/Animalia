@@ -3325,489 +3325,424 @@ export class ArenaCanvasController {
         break;
       }
       case 'hydra_nine_bite': {
-        // ไฮดราพฤกษาเก้าเศียร (V2 Cel-Shaded): เก้าเศียรพฤกษากลืนปฐพี — วงรูนพฤกษาโบราณ + เถาวัลย์หนามตรึงร่าง (Root)
-        // + 9 รอยเขี้ยวกัดขอบหมึกหนาและเส้นสเมียร์งับ + คลื่นกระแทกพื้น & เส้น Impact-Frame + สายดูดเลือดมรกต-ทองโค้งกลับหาผู้ใช้
+        // 🌿🐉 เก้าเศียรพฤกษากลืนปฐพี (ไฮดราพฤกษา — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Wild Roar Domain (Primeval Forest-Emerald & Sunlit-Lime Flames Around Cracked Earth)
+        // Stage 02: Nature Rune Sigil (Ornate Flat Sunlit-Lime Circular Botanical Rune Sigil + Perimeter Flames)
+        // Stage 03: Vine Snare Beam (Horizontal Sunlit-Gold Core Beam Wrapped with Twin Thick Thorny Vines)
+        // Stage 04: Nine-Headed Bark Bite (9 Woody Bark Hydra Dragon Heads Lunging with Glowing Lime Jaws)
+        // Stage 05: Heavy Crush Impact (Vertical Sunlit-Gold & Emerald Pillar + Blinding Core + Cracked Slabs)
+        // Stage 06: Root Bind & Life Siphon (Tangled Thorny Woody Root Snare + Braided Emerald-Gold Siphon Stream)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const baseY = se.y + se.height * 0.44;
-        const spreadX = Math.max(48, se.width * 0.6);
-        const spreadY = Math.max(48, se.height * 0.54);
-        const inkOutline = '#1c1917';
-        const barkUmber = '#291509';
-        const deepEmerald = '#064e3b';
-        const midEmerald = '#059669';
-        const jadeGreen = '#10b981';
-        const venomLime = '#84cc16';
-        const brightMint = '#4ade80';
-        const amberGold = '#fbbf24';
+        const baseR = Math.max(74, span * 1.24);
+        const skyTop = Math.max(0, se.y - baseR * 2.5);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+        const barkInk = '#1a120b';
+        const barkDark = '#4a3520';
+        const barkMid = '#735737';
+        const vineOlive = '#5b7236';
+        const emerald = '#10b981';
+        const brightLime = '#a3e635';
+        const paleLime = '#ecfccb';
         const sunlitGold = '#fde047';
+        const amberGold = '#f59e0b';
+
+        // Helper: Woody Bark-Textured Hydra Dragon Head (Stage 04)
+        const drawBarkHydraHead = (hx: number, hy: number, scale: number, faceDir: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(hx, hy);
+          ctx.scale(faceDir * scale, scale);
+          ctx.globalAlpha = alpha;
+
+          // Curved woody serpentine neck trailing behind
+          ctx.strokeStyle = barkInk;
+          ctx.lineWidth = 17;
+          ctx.beginPath();
+          ctx.moveTo(-64, 14);
+          ctx.quadraticCurveTo(-34, -8, -8, 2);
+          ctx.stroke();
+          ctx.strokeStyle = barkMid;
+          ctx.lineWidth = 11;
+          ctx.stroke();
+          ctx.strokeStyle = vineOlive;
+          ctx.lineWidth = 5;
+          ctx.stroke();
+
+          // Glowing lime-green mouth interior
+          ctx.fillStyle = brightLime;
+          ctx.beginPath();
+          ctx.moveTo(-10, 2);
+          ctx.lineTo(36, -16);
+          ctx.lineTo(32, 20);
+          ctx.closePath();
+          ctx.fill();
+
+          // Upper bark-crested skull & snout
+          ctx.fillStyle = barkMid;
+          ctx.strokeStyle = barkInk;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-26, -12);
+          ctx.lineTo(-14, -26);
+          ctx.lineTo(8, -22);
+          ctx.lineTo(38, -12);
+          ctx.lineTo(34, -2);
+          ctx.lineTo(-8, -2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Lower bark jaw
+          ctx.fillStyle = barkDark;
+          ctx.beginPath();
+          ctx.moveTo(-12, 10);
+          ctx.lineTo(30, 12);
+          ctx.lineTo(32, 22);
+          ctx.lineTo(8, 26);
+          ctx.lineTo(-20, 18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing lime eye + sharp ivory fangs
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(4, -12, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = paleLime;
+          for (const fx of [8, 19, 29]) {
+            ctx.beginPath();
+            ctx.moveTo(fx - 3.5, -2);
+            ctx.lineTo(fx, 9);
+            ctx.lineTo(fx + 3.5, -2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(fx - 3.5, 13);
+            ctx.lineTo(fx, 3);
+            ctx.lineTo(fx + 3.5, 13);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        };
+
+        // Helper: Stylized emerald leaf
+        const drawLeaf = (lx: number, ly: number, sz: number, rot: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = brightLime;
+          ctx.strokeStyle = barkInk;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(sz, 0);
+          ctx.quadraticCurveTo(0, -sz * 0.55, -sz, 0);
+          ctx.quadraticCurveTo(0, sz * 0.55, sz, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        };
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) Wild-roar forest-gold domain wash + วงรูนพฤกษาโบราณบนพื้น (baseY)
-        const auraFade = progress < 0.8 ? Math.min(1, progress * 5.2) : Math.max(0, (1 - progress) / 0.2);
-        const domainGrad = ctx.createRadialGradient(se.x, se.y, span * 0.08, se.x, se.y, span * 1.38);
-        domainGrad.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
-        domainGrad.addColorStop(0.42, 'rgba(16, 185, 129, 0.26)');
-        domainGrad.addColorStop(0.76, 'rgba(6, 78, 59, 0.2)');
-        domainGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
-        ctx.globalAlpha = auraFade;
-        ctx.fillStyle = domainGrad;
-        ctx.beginPath();
-        ctx.arc(se.x, se.y, span * 1.38, 0, Math.PI * 2);
-        ctx.fill();
-
-        // วงรูนพฤกษาโบราณหมุนช้าๆ ที่พื้นใต้เป้าหมาย
-        ctx.save();
-        ctx.translate(se.x, baseY);
-        const sigilRx = span * (0.78 + Math.sin(progress * Math.PI) * 0.14);
-        const sigilRy = sigilRx * 0.3;
-        ctx.globalAlpha = auraFade * 0.92;
-        ctx.fillStyle = 'rgba(6, 78, 59, 0.36)';
-        ctx.strokeStyle = inkOutline;
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigilRx, sigilRy, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = jadeGreen;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigilRx * 0.96, sigilRy * 0.96, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = sunlitGold;
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigilRx * 0.72, sigilRy * 0.72, progress * 0.9, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // แฉกรูนเถาวัลย์ 8 ทิศบนพื้น
-        for (let r = 0; r < 8; r++) {
-          const ang = (r / 8) * Math.PI * 2 + progress * 1.1;
-          const x1 = Math.cos(ang) * sigilRx * 0.56;
-          const y1 = Math.sin(ang) * sigilRy * 0.56;
-          const x2 = Math.cos(ang) * sigilRx * 0.98;
-          const y2 = Math.sin(ang) * sigilRy * 0.98;
-          ctx.strokeStyle = r % 2 === 0 ? amberGold : brightMint;
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // 2) เถาวัลย์หนามพลังงานพันรัดรอบเป้าหมาย + บ่วงรากไม้ตรึงข้อเท้า (Root 80% 2 เทิร์น)
-        const vineBindP = Math.min(1, progress / 0.24);
-        const vineFade = progress < 0.78 ? 1 : Math.max(0, (1 - progress) / 0.22);
-        ctx.save();
-        ctx.globalAlpha = vineFade * 0.95;
-        for (let v = 0; v < 3; v++) {
-          const yOff = (v - 1) * (se.height * 0.26);
-          const wrapRx = se.width * (0.58 + v * 0.06) * (0.72 + vineBindP * 0.28);
-          const wrapRy = wrapRx * 0.28;
-          const tilt = (v - 1) * 0.22 * dir;
-          const startAng = Math.PI * 0.05;
-          const endAng = startAng + Math.PI * (0.95 + vineBindP * 0.95);
+        // ============================================================
+        // STAGE 01: WILD ROAR DOMAIN (0.00..0.24)
+        // ============================================================
+        if (progress < 0.26) {
+          const p = progress / 0.26;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
 
           ctx.save();
-          ctx.translate(se.x, se.y + yOff);
-          ctx.rotate(tilt);
+          ctx.translate(se.x, groundY);
+          ctx.globalAlpha = fade;
 
-          // ขอบหมึกหนาเปลือกไม้
-          ctx.strokeStyle = barkUmber;
-          ctx.lineWidth = 10.5;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, wrapRx, wrapRy, 0, startAng, endAng);
-          ctx.stroke();
-
-          // เนื้อเถาวัลย์เขียวมรกต
-          ctx.strokeStyle = v === 1 ? jadeGreen : midEmerald;
-          ctx.lineWidth = 6.2;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, wrapRx, wrapRy, 0, startAng, endAng);
-          ctx.stroke();
-
-          // ไฮไลต์สีเขียวมะนาวพิษ
-          ctx.strokeStyle = v === 1 ? sunlitGold : venomLime;
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.ellipse(0, -1.5, wrapRx * 0.98, wrapRy * 0.96, 0, startAng + 0.15, endAng - 0.15);
-          ctx.stroke();
-
-          // หนามเถาวัลย์แหลมคมตามแนวโค้ง
-          for (let th = 0; th < 5; th++) {
-            const ta = startAng + ((th + 0.5) / 5) * (endAng - startAng);
-            const tx = Math.cos(ta) * wrapRx;
-            const ty = Math.sin(ta) * wrapRy;
-            const nx = Math.cos(ta) * 11;
-            const ny = Math.sin(ta) * 7 - 5;
-            ctx.fillStyle = th % 2 === 0 ? venomLime : brightMint;
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = 1.8;
+          // Ring of primeval forest-emerald & sunlit-lime energy flames
+          for (let f = 0; f < 12; f++) {
+            const a = (Math.PI * 2 * f) / 12 + p * 0.9;
+            const fx = Math.cos(a) * baseR * 0.96;
+            const fy = Math.sin(a) * baseR * 0.32;
+            const fh = baseR * (0.44 + (f % 3) * 0.18);
+            const sway = Math.sin(p * 12 + f) * 9;
+            const fg = ctx.createLinearGradient(fx, fy, fx + sway, fy - fh);
+            fg.addColorStop(0, paleLime);
+            fg.addColorStop(0.45, brightLime);
+            fg.addColorStop(1, 'rgba(16, 185, 129, 0.35)');
+            ctx.fillStyle = fg;
             ctx.beginPath();
-            ctx.moveTo(tx - 3.2, ty + 1.5);
-            ctx.lineTo(tx + nx, ty + ny);
-            ctx.lineTo(tx + 3.2, ty - 1.5);
+            ctx.moveTo(fx - 12, fy);
+            ctx.quadraticCurveTo(fx - 5, fy - fh * 0.55, fx + sway, fy - fh);
+            ctx.quadraticCurveTo(fx + 10, fy - fh * 0.48, fx + 12, fy);
             ctx.closePath();
             ctx.fill();
-            ctx.stroke();
           }
           ctx.restore();
         }
 
-        // บ่วงรากไม้ตรึงพื้น (Root Snare Anchor) บริเวณข้อเท้าเป้าหมาย
-        const rootPulse = 0.85 + Math.sin(progress * Math.PI * 6) * 0.15;
-        ctx.save();
-        ctx.translate(se.x, baseY - 4);
-        for (const side of [-1, 1]) {
-          ctx.fillStyle = deepEmerald;
-          ctx.strokeStyle = inkOutline;
-          ctx.lineWidth = 2.6;
+        // ============================================================
+        // STAGE 02: NATURE RUNE SIGIL (0.16..0.38)
+        // ============================================================
+        if (progress >= 0.16 && progress <= 0.4) {
+          const p = (progress - 0.16) / 0.24;
+          const fade = p < 0.2 ? p / 0.2 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
+          ctx.save();
+          ctx.translate(se.x, groundY + 2);
+          ctx.scale(1, 0.36);
+          ctx.rotate(p * 0.8);
+          ctx.globalAlpha = fade;
+
+          ctx.fillStyle = 'rgba(12, 34, 22, 0.55)';
           ctx.beginPath();
-          ctx.moveTo(side * sigilRx * 0.62, 6);
-          ctx.quadraticCurveTo(side * sigilRx * 0.36, -16 * vineBindP, side * sigilRx * 0.14, -4);
-          ctx.quadraticCurveTo(side * sigilRx * 0.32, 2, side * sigilRx * 0.52, 10);
-          ctx.closePath();
+          ctx.arc(0, 0, baseR * 1.12, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
-
-          // แสงทองอำพันล็อกราก
-          ctx.strokeStyle = sunlitGold;
-          ctx.lineWidth = 2.0 * rootPulse;
-          ctx.beginPath();
-          ctx.moveTo(side * sigilRx * 0.54, 4);
-          ctx.quadraticCurveTo(side * sigilRx * 0.34, -10 * vineBindP, side * sigilRx * 0.18, -3);
-          ctx.stroke();
-        }
-        ctx.restore();
-        ctx.restore();
-
-        // 3) รอยเขี้ยวกัดขย้ำ 9 เศียรต่อเนื่อง (Cel-shaded fangs + impact smear + glowing bite scars)
-        const biteSlots: ReadonlyArray<{ ox: number; oy: number; rot: number }> = [
-          { ox: -0.58, oy: -0.52, rot: -0.34 },
-          { ox: 0.56, oy: -0.46, rot: 0.3 },
-          { ox: 0.0, oy: -0.62, rot: 0.06 },
-          { ox: -0.64, oy: 0.04, rot: -0.2 },
-          { ox: 0.62, oy: 0.08, rot: 0.24 },
-          { ox: -0.44, oy: 0.52, rot: 0.34 },
-          { ox: 0.46, oy: 0.48, rot: -0.32 },
-          { ox: 0.02, oy: 0.46, rot: 0.12 },
-          { ox: 0.0, oy: -0.02, rot: -0.08 }, // เศียรที่ 9 กลางลำตัว (ปิดฉากมหึมา)
-        ];
-
-        for (let i = 0; i < biteSlots.length; i++) {
-          const slot = biteSlots[i];
-          const startP = i * 0.068; // 9 เศียรไล่งับต่อเนื่องตั้งแต่ 0.00 -> 0.544
-          if (progress < startP) continue;
-          const localP = Math.min(1, (progress - startP) / (1 - startP));
-          const isFinalHead = i === 8;
-          const biteRadius = isFinalHead ? 30 : 18.5;
-          const bx = se.x + slot.ox * spreadX;
-          const by = se.y + slot.oy * spreadY;
-          const localFade = localP < 0.72 ? 1 : Math.max(0, 1 - (localP - 0.72) / 0.28);
 
           ctx.save();
-          ctx.translate(bx, by);
-          ctx.rotate(slot.rot);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = paleLime;
+          ctx.lineWidth = 4.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 1.12, 0, Math.PI * 2);
+          ctx.stroke();
 
-          // 3a) เส้นสเมียร์งับขากรรไกร (Fang-impact smear arcs)
-          if (localP < 0.36) {
-            const smearT = localP / 0.36;
-            const jawSpread = (1 - Math.min(1, localP / 0.16)) * biteRadius * 1.05;
-            ctx.globalAlpha = (1 - smearT) * 0.92;
-            for (const sign of [-1, 1]) {
-              ctx.strokeStyle = inkOutline;
-              ctx.lineWidth = isFinalHead ? 9.5 : 6.2;
-              ctx.beginPath();
-              ctx.arc(0, sign * (jawSpread + biteRadius * 0.32), biteRadius * 0.92, sign < 0 ? 0.18 * Math.PI : 1.18 * Math.PI, sign < 0 ? 0.82 * Math.PI : 1.82 * Math.PI);
-              ctx.stroke();
+          ctx.strokeStyle = brightLime;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.86, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.38, 0, Math.PI * 2);
+          ctx.stroke();
 
-              ctx.strokeStyle = isFinalHead ? sunlitGold : brightMint;
-              ctx.lineWidth = isFinalHead ? 5.2 : 3.4;
-              ctx.stroke();
-
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = isFinalHead ? 2.2 : 1.4;
-              ctx.stroke();
-            }
-          }
-
-          // 3b) เขี้ยวไฮดรา Cel-Shaded บน-ล่างงับลงมาพร้อมไฮไลต์ขาว
-          if (localP < 0.44) {
-            const snapT = Math.min(1, localP / 0.16);
-            const jawGap = Math.max(1.2, (1 - snapT) * biteRadius * 1.12);
-            ctx.globalAlpha = Math.min(1, (1 - localP / 0.44) * 1.4);
-            const fangOffsets = isFinalHead
-              ? [-biteRadius * 0.68, -biteRadius * 0.24, biteRadius * 0.24, biteRadius * 0.68]
-              : [-biteRadius * 0.56, 0, biteRadius * 0.56];
-            for (const sign of [-1, 1]) {
-              for (const fx of fangOffsets) {
-                const isOuter = Math.abs(fx) > biteRadius * 0.4;
-                const fangLen = isOuter ? biteRadius * 0.82 : biteRadius * 0.58;
-                const fBaseY = sign * (jawGap + 3.5);
-                const fTipY = sign * (jawGap - fangLen);
-                const halfW = isFinalHead ? (isOuter ? 6.2 : 4.8) : (isOuter ? 4.3 : 3.5);
-
-                // ตัวเขี้ยวขอบหมึกหนา
-                ctx.fillStyle = isFinalHead ? '#ecfdf5' : '#dcfce7';
-                ctx.strokeStyle = inkOutline;
-                ctx.lineWidth = isFinalHead ? 2.8 : 2.1;
-                ctx.beginPath();
-                ctx.moveTo(fx - halfW, fBaseY);
-                ctx.lineTo(fx, fTipY);
-                ctx.lineTo(fx + halfW, fBaseY);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-
-                // เงาโคนเขี้ยวสีมรกตเข้ม
-                ctx.fillStyle = isFinalHead ? jadeGreen : midEmerald;
-                ctx.beginPath();
-                ctx.moveTo(fx - halfW * 0.65, fBaseY);
-                ctx.lineTo(fx - halfW * 0.1, fBaseY - sign * fangLen * 0.46);
-                ctx.lineTo(fx + halfW * 0.65, fBaseY);
-                ctx.closePath();
-                ctx.fill();
-
-                // ไฮไลต์ขาวคมที่ปลายเขี้ยว
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = isFinalHead ? 1.8 : 1.2;
-                ctx.beginPath();
-                ctx.moveTo(fx + halfW * 0.18, fBaseY - sign * fangLen * 0.25);
-                ctx.lineTo(fx, fTipY + sign * 2);
-                ctx.stroke();
-              }
-            }
-          }
-
-          // 3c) รอยแผลกัดเรืองแสง 2 โค้ง + รอยเจาะเขี้ยว (Puncture marks) ค้างให้เห็นครบ 9 แผล
-          ctx.globalAlpha = localFade * (isFinalHead ? 0.98 : 0.9);
-          for (const sign of [-1, 1]) {
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = isFinalHead ? 6.5 : 4.4;
+          for (let i = 0; i < 8; i++) {
+            const a1 = (Math.PI * 2 * i) / 8;
+            const a2 = (Math.PI * 2 * ((i + 3) % 8)) / 8;
             ctx.beginPath();
-            ctx.arc(0, sign * (biteRadius * 0.42), biteRadius * 0.74, sign < 0 ? 0.2 * Math.PI : 1.2 * Math.PI, sign < 0 ? 0.8 * Math.PI : 1.8 * Math.PI);
-            ctx.stroke();
-
-            ctx.strokeStyle = isFinalHead ? sunlitGold : brightMint;
-            ctx.lineWidth = isFinalHead ? 3.4 : 2.2;
+            ctx.moveTo(Math.cos(a1) * baseR * 0.84, Math.sin(a1) * baseR * 0.84);
+            ctx.lineTo(Math.cos(a2) * baseR * 0.84, Math.sin(a2) * baseR * 0.84);
             ctx.stroke();
           }
-
-          const punctures = isFinalHead
-            ? [
-                [-biteRadius * 0.58, -biteRadius * 0.28],
-                [-biteRadius * 0.2, -biteRadius * 0.36],
-                [biteRadius * 0.2, -biteRadius * 0.36],
-                [biteRadius * 0.58, -biteRadius * 0.28],
-                [-biteRadius * 0.54, biteRadius * 0.28],
-                [0, biteRadius * 0.38],
-                [biteRadius * 0.54, biteRadius * 0.28],
-              ]
-            : [
-                [-biteRadius * 0.48, -biteRadius * 0.26],
-                [0, -biteRadius * 0.34],
-                [biteRadius * 0.48, -biteRadius * 0.26],
-                [-biteRadius * 0.44, biteRadius * 0.26],
-                [biteRadius * 0.44, biteRadius * 0.26],
-              ];
-          for (const [px, py] of punctures) {
-            ctx.fillStyle = inkOutline;
-            ctx.beginPath();
-            ctx.arc(px, py, isFinalHead ? 4.4 : 3.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = isFinalHead ? amberGold : '#ef4444';
-            ctx.beginPath();
-            ctx.arc(px, py, isFinalHead ? 2.9 : 2.1, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(px - 0.5, py - 0.5, isFinalHead ? 1.3 : 0.9, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          // 3d) แฟลชขาว-มรกตตอนงับโดนแต่ละแผล
-          if (localP < 0.28) {
-            const burstT = localP / 0.28;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = (1 - burstT) * (isFinalHead ? 0.95 : 0.72);
-            ctx.strokeStyle = isFinalHead ? sunlitGold : brightMint;
-            ctx.lineWidth = isFinalHead ? 3.5 : 2.1;
-            ctx.beginPath();
-            ctx.arc(0, 0, biteRadius * (0.4 + burstT * 1.1), 0, Math.PI * 2);
-            ctx.stroke();
-
-            // แฉกแฟลช 4 ทิศที่จุดงับ
-            const starR = biteRadius * (0.6 + burstT * 0.85);
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.moveTo(0, -starR);
-            ctx.lineTo(starR * 0.16, -starR * 0.16);
-            ctx.lineTo(starR, 0);
-            ctx.lineTo(starR * 0.16, starR * 0.16);
-            ctx.lineTo(0, starR);
-            ctx.lineTo(-starR * 0.16, starR * 0.16);
-            ctx.lineTo(-starR, 0);
-            ctx.lineTo(-starR * 0.16, -starR * 0.16);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-          }
-
+          ctx.restore();
           ctx.restore();
         }
 
-        // 4) Heavy-Crush Climax (เมื่อเศียรที่ 9 งับปิดฉาก): Impact-Frame 14 แฉก + คลื่นกระแทกพื้น + เศษใบไม้และหนามปลิว
-        if (progress >= 0.52) {
-          const climaxP = Math.min(1, (progress - 0.52) / 0.48);
-          const climaxFade = 1 - climaxP;
+        // ============================================================
+        // STAGE 03: VINE SNARE BEAM (0.30..0.52)
+        // ============================================================
+        if (progress >= 0.3 && progress <= 0.54) {
+          const p = (progress - 0.3) / 0.24;
+          const shoot = clamp01(p / 0.34);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
 
-          // 4a) แสงแฟลชและเส้น Impact-Frame 14 แฉก
-          if (climaxP < 0.42) {
-            const flashT = climaxP / 0.42;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = (1 - flashT) * 0.9;
-            const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.75 + flashT * 0.75));
-            flashGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-            flashGrad.addColorStop(0.32, 'rgba(253, 224, 71, 0.72)');
-            flashGrad.addColorStop(0.68, 'rgba(16, 185, 129, 0.35)');
-            flashGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
-            ctx.fillStyle = flashGrad;
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, span * (0.75 + flashT * 0.75), 0, Math.PI * 2);
-            ctx.fill();
+          const x0 = se.x - dir * baseR * 1.85;
+          const x1 = x0 + dir * baseR * 3.55 * shoot;
+          const by = se.y - baseR * 0.06;
 
-            for (let ray = 0; ray < 14; ray++) {
-              const ang = (ray / 14) * Math.PI * 2 + 0.12;
-              const innerR = span * (0.28 + flashT * 0.35);
-              const outerR = span * (0.95 + flashT * 0.85) * (ray % 2 === 0 ? 1.08 : 0.84);
-              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? sunlitGold : brightMint;
-              ctx.lineWidth = ray % 2 === 0 ? 3.2 : 1.9;
-              ctx.beginPath();
-              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-
-          // 4b) คลื่นกระแทกพื้น Heavy-Crush 2 ชั้นบน baseY
           ctx.save();
-          ctx.translate(se.x, baseY);
-          const swRx = span * (0.55 + climaxP * 1.15);
-          const swRy = swRx * 0.28;
-          ctx.globalAlpha = climaxFade * 0.92;
-          ctx.strokeStyle = inkOutline;
-          ctx.lineWidth = 7.5 * climaxFade + 1.5;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, swRx, swRy, 0, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.globalAlpha = fade;
 
+          // Blazing horizontal sunlit-gold & lime core beam
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
           ctx.strokeStyle = sunlitGold;
-          ctx.lineWidth = 3.8 * climaxFade + 0.8;
-          ctx.stroke();
-
-          ctx.strokeStyle = brightMint;
-          ctx.lineWidth = 2.4 * climaxFade + 0.6;
+          ctx.lineWidth = baseR * 0.44;
           ctx.beginPath();
-          ctx.ellipse(0, 0, swRx * 0.72, swRy * 0.72, 0, 0, Math.PI * 2);
+          ctx.moveTo(x0, by);
+          ctx.lineTo(x1, by);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = baseR * 0.18;
           ctx.stroke();
           ctx.restore();
 
-          // 4c) เศษใบไม้และหนามพฤกษา Cel-Shaded ปลิวกระจาย
-          for (let sh = 0; sh < 12; sh++) {
-            const ang = (sh / 12) * Math.PI * 2 + 0.35;
-            const dist = span * (0.25 + climaxP * (0.85 + (sh % 3) * 0.25));
-            const sx = se.x + Math.cos(ang) * dist;
-            const sy = se.y + Math.sin(ang) * dist * 0.78 - Math.sin(climaxP * Math.PI) * 18;
-            const rot = ang + climaxP * 4.5 * (sh % 2 === 0 ? 1 : -1);
-            const size = (sh % 3 === 0 ? 9.5 : 6.8) * (0.55 + climaxFade * 0.45);
-
-            ctx.save();
-            ctx.translate(sx, sy);
-            ctx.rotate(rot);
-            ctx.globalAlpha = climaxFade * 0.95;
-            ctx.fillStyle = sh % 3 === 0 ? sunlitGold : sh % 2 === 0 ? brightMint : venomLime;
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = 1.8;
+          // Twin thick thorny woody-olive vines spiraling tightly along the beam
+          for (let v = 0; v < 2; v++) {
+            const pts: Array<[number, number]> = [];
+            for (let k = 0; k <= 18; k++) {
+              const f = k / 18;
+              const px = x0 + (x1 - x0) * f;
+              const py = by + Math.sin(f * Math.PI * 3.6 - p * 10 + v * Math.PI) * (14 + f * 24);
+              pts.push([px, py]);
+            }
+            ctx.strokeStyle = barkInk;
+            ctx.lineWidth = 12;
             ctx.beginPath();
-            ctx.moveTo(size, 0);
-            ctx.quadraticCurveTo(0, -size * 0.55, -size, 0);
-            ctx.quadraticCurveTo(0, size * 0.55, size, 0);
-            ctx.closePath();
-            ctx.fill();
+            pts.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
             ctx.stroke();
-            ctx.restore();
+            ctx.strokeStyle = vineOlive;
+            ctx.lineWidth = 7.2;
+            ctx.stroke();
+
+            // Protruding sharp woody thorns along the vine
+            for (let k = 3; k < pts.length - 1; k += 3) {
+              const [px, py] = pts[k];
+              const s = k % 2 === 0 ? -1 : 1;
+              ctx.fillStyle = barkMid;
+              ctx.strokeStyle = barkInk;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(px - 4, py);
+              ctx.lineTo(px + dir * 4, py + s * 13);
+              ctx.lineTo(px + 4, py);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 04: NINE-HEADED BARK BITE (0.46..0.72)
+        // ============================================================
+        if (progress >= 0.46 && progress <= 0.74) {
+          const p = (progress - 0.46) / 0.28;
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
+
+          const headCoords: Array<[number, number, number, number]> = [
+            [-0.45, -0.78, 0.72, 0.0],
+            [0.05, -0.82, 0.78, 0.04],
+            [0.48, -0.58, 0.64, 0.08],
+            [-0.58, -0.22, 0.84, 0.12],
+            [0.02, -0.18, 0.88, 0.16],
+            [0.54, -0.02, 0.68, 0.2],
+            [-0.42, 0.38, 0.78, 0.24],
+            [0.14, 0.36, 0.76, 0.28],
+            [0.42, 0.24, 0.66, 0.32],
+          ];
+          for (let i = 0; i < headCoords.length; i++) {
+            const [ox, oy, sc, delay] = headCoords[i];
+            const lp = clamp01((p - delay) / 0.35);
+            if (lp <= 0) continue;
+            const lunge = 1 - Math.pow(1 - lp, 3);
+            const hx = se.x + (ox - dir * 0.65 * (1 - lunge)) * baseR;
+            const hy = se.y + oy * baseR;
+            drawBarkHydraHead(hx, hy, (baseR / 108) * sc, dir, fade * clamp01(lp * 2));
+          }
+
+          // Flying emerald leaves around the 9-head frenzy
+          for (let lf = 0; lf < 6; lf++) {
+            drawLeaf(
+              se.x + Math.cos(lf * 1.4 + p * 4) * baseR * 0.95,
+              se.y + Math.sin(lf * 2.1) * baseR * 0.65 - p * 18,
+              8.5,
+              lf + p * 5,
+              fade
+            );
           }
         }
 
-        // 5) สายพลังงานดูดเลือดมรกต-ทอง (Lifesteal 25% HP) โค้งกลับไปทางผู้ใช้ (-dir)
-        if (progress >= 0.22) {
-          const drainP = Math.min(1, (progress - 0.22) / 0.78);
-          const drainFade = drainP < 0.72 ? Math.min(1, drainP * 4.5) : Math.max(0, (1 - drainP) / 0.28);
-          const endX = se.x - dir * span * 2.25;
-          const endY = se.y - span * 0.22;
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH IMPACT (0.64..0.86)
+        // ============================================================
+        if (progress >= 0.64 && progress <= 0.88) {
+          const p = (progress - 0.64) / 0.24;
+          const fade = p < 0.6 ? 1 : clamp01(1 - (p - 0.6) / 0.4);
 
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Colossal vertical sunlit-gold & emerald pillar
+          const pilW = baseR * 0.4;
+          const pGrad = ctx.createLinearGradient(se.x - pilW, 0, se.x + pilW, 0);
+          pGrad.addColorStop(0, 'rgba(16, 185, 129, 0)');
+          pGrad.addColorStop(0.24, amberGold);
+          pGrad.addColorStop(0.5, '#ffffff');
+          pGrad.addColorStop(0.76, amberGold);
+          pGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(se.x - pilW, skyTop, pilW * 2, groundY - skyTop);
+
+          // Blinding white-gold impact core + radial gold & emerald spikes
+          const cg = ctx.createRadialGradient(se.x, groundY - baseR * 0.1, 4, se.x, groundY - baseR * 0.1, baseR * (0.85 + p * 0.55));
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.32, sunlitGold);
+          cg.addColorStop(0.65, 'rgba(16, 185, 129, 0.62)');
+          cg.addColorStop(1, 'rgba(6, 78, 59, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - baseR * 0.1, baseR * (0.85 + p * 0.55), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let i = 0; i < 14; i++) {
+            const a = -Math.PI + (Math.PI * i) / 13;
+            ctx.strokeStyle = i % 2 === 0 ? sunlitGold : emerald;
+            ctx.lineWidth = i % 2 === 0 ? 3.4 : 2.2;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * baseR * 0.25, groundY + Math.sin(a) * baseR * 0.25);
+            ctx.lineTo(se.x + Math.cos(a) * baseR * (1.08 + p * 0.65), groundY + Math.sin(a) * baseR * (1.08 + p * 0.65));
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06: ROOT BIND & LIFE SIPHON (0.76..1.00)
+        // ============================================================
+        if (progress >= 0.76) {
+          const p = (progress - 0.76) / 0.24;
+          const sIn = clamp01(p / 0.24);
+          const sOut = p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          const alpha6 = sIn * sOut;
+
+          // 6a) Tangled thorny woody root-snare vines erupting from target base (80% 2-Turn Root)
+          ctx.save();
+          ctx.globalAlpha = alpha6;
+          const rootCurves: Array<[number, number, number, number]> = [
+            [-0.65, 0.08, -0.35, -0.32],
+            [0.65, 0.08, 0.42, -0.28],
+            [-0.12, 0.06, 0.48, -0.82],
+            [0.24, 0.06, -0.42, -0.58],
+          ];
+          for (const [ox, oy, tx, ty] of rootCurves) {
+            ctx.strokeStyle = barkInk;
+            ctx.lineWidth = 11;
+            ctx.beginPath();
+            ctx.moveTo(se.x + ox * baseR, groundY + oy * baseR);
+            ctx.quadraticCurveTo(se.x + (ox + tx) * 0.5 * baseR, groundY - baseR * 0.24, se.x + tx * baseR, groundY + ty * baseR);
+            ctx.stroke();
+            ctx.strokeStyle = barkMid;
+            ctx.lineWidth = 6.5;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 6b) Braided golden-amber & emerald-green lifesteal energy stream arcing back to caster (-dir)
+          const endX = se.x - dir * baseR * 2.25;
+          const endY = se.y - baseR * 0.42;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha6 * 0.96;
           for (let s = 0; s < 3; s++) {
-            const ctrlX = se.x - dir * span * (1.05 + s * 0.16);
-            const ctrlY = se.y - span * (0.58 - s * 0.38);
-            const startX = se.x + (s - 1) * 14;
-            const startY = se.y + (s - 1) * 12;
-
-            ctx.save();
-            ctx.globalAlpha = drainFade * (s === 1 ? 0.92 : 0.74);
-
-            // ขอบเข้มให้เส้นดูดเลือดคมชัดแบบ Cel-Shaded
-            ctx.strokeStyle = deepEmerald;
-            ctx.lineWidth = s === 1 ? 7.2 : 5.0;
+            ctx.strokeStyle = s === 0 ? sunlitGold : s === 1 ? emerald : brightLime;
+            ctx.lineWidth = s === 0 ? 6.8 : 4.8;
             ctx.beginPath();
-            ctx.moveTo(startX, startY);
-            ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY + (s - 1) * 14);
-            ctx.stroke();
-
-            // ริ้วดูดเลือดสีเขียวมรกต-ทองอำพัน
-            ctx.strokeStyle = s === 1 ? sunlitGold : brightMint;
-            ctx.lineWidth = s === 1 ? 3.8 : 2.6;
-            ctx.stroke();
-
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.3;
-            ctx.stroke();
-
-            // ลูกแก้วพลังชีวิต (Life-drain orbs) ไหลตามแนวโค้งกลับไปหาผู้ใช้
-            for (let orb = 0; orb < 2; orb++) {
-              const t = Math.min(1, Math.max(0, (drainP * 1.25 - orb * 0.28 - s * 0.08)));
-              if (t <= 0.02 || t >= 0.99) continue;
-              const invT = 1 - t;
-              const ox = invT * invT * startX + 2 * invT * t * ctrlX + t * t * endX;
-              const oy = invT * invT * startY + 2 * invT * t * ctrlY + t * t * (endY + (s - 1) * 14);
-              const orbR = (s === 1 ? 6.2 : 4.6) * (0.65 + Math.sin(t * Math.PI) * 0.55);
-
-              ctx.fillStyle = s === 1 ? amberGold : jadeGreen;
-              ctx.strokeStyle = inkOutline;
-              ctx.lineWidth = 1.8;
-              ctx.beginPath();
-              ctx.arc(ox, oy, orbR, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
-
-              ctx.fillStyle = '#ffffff';
-              ctx.beginPath();
-              ctx.arc(ox - orbR * 0.25, oy - orbR * 0.25, orbR * 0.42, 0, Math.PI * 2);
-              ctx.fill();
+            for (let k = 0; k <= 20; k++) {
+              const f = k / 20;
+              const bx = se.x + (endX - se.x) * f;
+              const by = groundY - baseR * 0.25 + (endY - (groundY - baseR * 0.25)) * f - Math.sin(f * Math.PI) * baseR * 0.28;
+              const wave = Math.sin(f * Math.PI * 3.2 - p * 10 + s * 2.1) * (8 + f * 20);
+              if (k === 0) ctx.moveTo(bx, by + wave);
+              else ctx.lineTo(bx, by + wave);
             }
-            ctx.restore();
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Floating emerald leaves drifting along the life-siphon stream
+          for (let lf = 0; lf < 5; lf++) {
+            const f = (p * 1.2 + lf * 0.2) % 1;
+            drawLeaf(se.x + (endX - se.x) * f, groundY - baseR * 0.35 - f * baseR * 0.5 + Math.sin(lf * 3) * 14, 8, lf + p * 4, alpha6);
           }
         }
 
@@ -4547,737 +4482,1285 @@ export class ArenaCanvasController {
         break;
       }
       case 'leviathan_mega_tsunami': {
-        // 🌊🐋 มหาสึนามิกลืนสมุทร (เลเวียธาน SS Striker Ultimate — Cataclysmic Abyssal Tsunami Sweep + Buff Dispel Shards + SP Drain)
+        // 🌊🐋 มหาสึนามิกลืนสมุทร (เลเวียธาน — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Ocean Vortex Domain (Cel-Shaded Deep-Ocean Whirlpool + White Foam Arms + Orbiting Spray)
+        // Stage 02: Abyssal Rune Sigil (Intricate Flat Glowing Electric-Cyan Octagram Water Rune Circle + Rim Swirls)
+        // Stage 03: Tsunami Rising Wave (Towering Hokusai-Style Curling Turquoise-Navy Wave + Claw-Like White Foam Crest)
+        // Stage 04: Cataclysmic Tsunami Sweep (Colossal Forward-Rushing Barrel Tsunami Wall + Roaring Foam Plumes)
+        // Stage 05: Heavy Crush Impact (Massive Jagged Water-Crown Splash Explosion + Shockwave Crater + Radial Speed Lines)
+        // Stage 06: Dispel Shatter & SP Drain (Rippling Water + Faceted Cyan Crystal Shatter Burst + Rising Helix SP Stream)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const baseY = se.y + span * 0.62;
-        const scale = Math.max(1.25, se.width / 78);
-        const waveW = span * 2.55 * scale;
-        const maxWaveH = span * 2.18 * scale;
+        const baseR = Math.max(76, span * 1.28);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const riseT = Math.min(1, progress / 0.42);
-        const easeRise = 1 - Math.pow(1 - riseT, 3);
-        const crashT = Math.max(0, Math.min(1, (progress - 0.34) / 0.36));
-        const easeCrash = crashT * crashT * (3 - 2 * crashT);
-        const surgeX = se.x - dir * waveW * (0.58 - easeRise * 0.44 - easeCrash * 0.25);
-        const curH = maxWaveH * easeRise * (1 - Math.max(0, (progress - 0.68) / 0.32) * 0.56);
+        const abyssInk = '#041322';
+        const deepNavy = '#0c2d57';
+        const cobaltBlue = '#1d4ed8';
+        const oceanTeal = '#0e7490';
+        const luminousTurq = '#22d3ee';
+        const electricCyan = '#67e8f9';
+        const foamWhite = '#f0f9ff';
 
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
+        // Helper: Cel-shaded curling tsunami wave
+        const drawCurlingWave = (
+          cx: number,
+          cy: number,
+          w: number,
+          h: number,
+          curlAmt: number,
+          sweepShift: number,
+          alpha: number,
+          isSweep: boolean
+        ) => {
+          ctx.save();
+          ctx.translate(cx + dir * sweepShift, cy);
+          ctx.scale(dir, 1);
 
-        // 1) Back Abyssal Swell Layer (Deep Abyssal Navy + Seafoam-Teal Shadow + Thick Ink Outline)
-        ctx.globalAlpha = envelope * 0.86;
-        const backGrad = ctx.createLinearGradient(surgeX, baseY - curH * 1.08, surgeX, baseY + 12);
-        backGrad.addColorStop(0, '#0284c7');
-        backGrad.addColorStop(0.45, '#1e3a8a');
-        backGrad.addColorStop(1, '#082f49');
-        ctx.fillStyle = backGrad;
-        ctx.strokeStyle = '#041526';
-        ctx.lineWidth = 3.2;
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(surgeX - dir * waveW * 0.72, baseY + 10);
-        ctx.quadraticCurveTo(
-          surgeX - dir * waveW * 0.16,
-          baseY - curH * 1.16,
-          surgeX + dir * waveW * (0.2 + easeCrash * 0.28),
-          baseY - curH * (0.88 - easeCrash * 0.48)
-        );
-        ctx.quadraticCurveTo(
-          surgeX + dir * waveW * (0.38 + easeCrash * 0.26),
-          baseY - curH * (0.28 - easeCrash * 0.18),
-          surgeX + dir * waveW * 0.65,
-          baseY + 10
-        );
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 2) Main Curling Cel-Shaded Tsunami Wall (Cobalt-Blue -> Luminous Turquoise-Cyan + Crisp Foam Motion-Smears)
-        const crestTipX = surgeX + dir * waveW * (0.28 + easeCrash * 0.36);
-        const crestTipY = baseY - curH * (0.76 - easeCrash * 0.68);
-        const archPeakX = surgeX + dir * waveW * (0.04 + easeCrash * 0.18);
-        const archPeakY = baseY - curH * (1.08 - easeCrash * 0.22);
-
-        ctx.globalAlpha = envelope * 0.98;
-        const mainGrad = ctx.createLinearGradient(surgeX, baseY - curH, surgeX, baseY + 10);
-        mainGrad.addColorStop(0, '#67e8f9');
-        mainGrad.addColorStop(0.24, '#06b6d4');
-        mainGrad.addColorStop(0.58, '#1d4ed8');
-        mainGrad.addColorStop(1, '#082f49');
-        ctx.fillStyle = mainGrad;
-        ctx.strokeStyle = '#041526';
-        ctx.lineWidth = 3.4;
-
-        ctx.beginPath();
-        ctx.moveTo(surgeX - dir * waveW * 0.58, baseY + 10);
-        ctx.bezierCurveTo(
-          surgeX - dir * waveW * 0.44,
-          baseY - curH * 0.56,
-          surgeX - dir * waveW * 0.18,
-          baseY - curH * 1.12,
-          archPeakX,
-          archPeakY
-        );
-        ctx.bezierCurveTo(
-          archPeakX + dir * waveW * 0.26,
-          archPeakY + curH * 0.04,
-          crestTipX + dir * waveW * 0.12,
-          crestTipY - curH * 0.14,
-          crestTipX,
-          crestTipY
-        );
-        ctx.bezierCurveTo(
-          crestTipX - dir * waveW * 0.15,
-          crestTipY + curH * 0.12,
-          surgeX + dir * waveW * 0.04,
-          baseY - curH * 0.34,
-          surgeX + dir * waveW * 0.3,
-          baseY + 10
-        );
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Translucent seafoam-teal hollow barrel shadow + swirling hydro-vortex rings inside barrel
-        ctx.save();
-        ctx.globalAlpha = envelope * 0.85;
-        const vortexX = surgeX + dir * waveW * 0.1;
-        const vortexY = baseY - curH * 0.42;
-        ctx.strokeStyle = '#22d3ee';
-        ctx.lineWidth = 2.6;
-        ctx.setLineDash([14, 8]);
-        ctx.lineDashOffset = -progress * 90;
-        ctx.beginPath();
-        ctx.ellipse(vortexX, vortexY, span * 0.55 * scale, span * 0.26 * scale, dir * -0.32, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([10, 10]);
-        ctx.lineDashOffset = progress * 75;
-        ctx.beginPath();
-        ctx.ellipse(vortexX, vortexY, span * 0.36 * scale, span * 0.16 * scale, dir * -0.32, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-
-        // Hydrodynamic current arcs & crisp white foam motion-smears sweeping along wave face
-        ctx.lineCap = 'round';
-        for (let s = 0; s < 4; s++) {
-          const frac = 0.18 + s * 0.2;
-          ctx.globalAlpha = envelope * (s === 0 ? 0.95 : 0.78);
-          ctx.strokeStyle = s % 2 === 0 ? '#ffffff' : '#67e8f9';
-          ctx.lineWidth = s === 0 ? 3.2 : 2.1;
+          // 1) Back Abyssal Swell Shadow
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha * 0.88;
+          const backG = ctx.createLinearGradient(0, -h * 1.05, 0, h * 0.1);
+          backG.addColorStop(0, '#0284c7');
+          backG.addColorStop(0.42, '#1e3a8a');
+          backG.addColorStop(1, '#061c36');
+          ctx.fillStyle = backG;
+          ctx.strokeStyle = abyssInk;
+          ctx.lineWidth = 3.2;
+          ctx.lineJoin = 'round';
           ctx.beginPath();
-          ctx.moveTo(surgeX - dir * waveW * (0.48 - s * 0.08), baseY - curH * frac * 0.36);
-          ctx.quadraticCurveTo(
-            surgeX - dir * waveW * (0.04 - s * 0.06),
-            baseY - curH * (0.64 + frac * 0.34),
-            crestTipX - dir * waveW * (0.06 + s * 0.04),
-            crestTipY + curH * (0.03 + s * 0.07)
-          );
-          ctx.stroke();
-        }
-
-        // 3) Foaming White Crest Ribbons & Jagged Cel-Shaded Seafoam Claws (with thick ink outlines)
-        ctx.globalAlpha = envelope * 0.98;
-        for (let f = 0; f < 7; f++) {
-          const t = f / 6;
-          const fx = archPeakX + (crestTipX - archPeakX) * t + dir * (f % 2 === 0 ? 7 : -3);
-          const fy = archPeakY + (crestTipY - archPeakY) * t + (f % 2 === 0 ? -5 : 4);
-          const fr = (7.5 + (6 - f) * 1.45) * scale * (0.72 + easeRise * 0.42);
-          ctx.fillStyle = f % 2 === 0 ? '#ffffff' : '#e0f2fe';
-          ctx.strokeStyle = '#0c4a6e';
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+          ctx.moveTo(-w * 0.92, 10);
+          ctx.bezierCurveTo(-w * 0.62, -h * 0.72, -w * 0.14, -h * 1.12, w * (0.24 + curlAmt * 0.22), -h * (0.86 - curlAmt * 0.14));
+          ctx.bezierCurveTo(w * (0.58 + curlAmt * 0.2), -h * (0.52 - curlAmt * 0.18), w * 0.68, -h * 0.1, w * 0.82, 10);
+          ctx.closePath();
           ctx.fill();
           ctx.stroke();
-        }
 
-        // 4) Climax Crash: Blinding Impact-Frame Radial Lines, Explosive Splash Shockwaves & Cel-Shaded Geysers
-        if (crashT > 0.1) {
-          const splashT = Math.min(1, (crashT - 0.1) / 0.9);
-          const splashFade = Math.max(0, 1 - splashT);
-          const impactX = se.x + dir * span * 0.14;
+          // 2) Main Curling Cel-Shaded Ocean Wave Body (Deep Navy -> Vibrant Cobalt -> Luminous Turquoise)
+          ctx.globalAlpha = alpha * 0.98;
+          const crestPeakX = w * (0.08 + curlAmt * 0.14);
+          const crestPeakY = -h * (1.06 - curlAmt * 0.12);
+          const lipTipX = w * (0.44 + curlAmt * 0.28);
+          const lipTipY = -h * (0.64 - curlAmt * 0.34);
 
-          // Blinding pure-white & turquoise impact-frame flash + radial JRPG impact lines
-          if (splashT < 0.34) {
-            const flashA = Math.max(0, 1 - splashT / 0.34);
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = flashA * 0.94;
-            const fg = ctx.createRadialGradient(impactX, baseY - 10, 2, impactX, baseY - 10, span * 1.45 * scale);
-            fg.addColorStop(0, '#ffffff');
-            fg.addColorStop(0.32, '#67e8f9');
-            fg.addColorStop(0.65, 'rgba(29, 78, 216, 0.55)');
-            fg.addColorStop(1, 'rgba(8, 47, 73, 0)');
-            ctx.fillStyle = fg;
+          const bodyG = ctx.createLinearGradient(-w * 0.4, -h, w * 0.4, 12);
+          bodyG.addColorStop(0, '#a5f3fc');
+          bodyG.addColorStop(0.24, '#06b6d4');
+          bodyG.addColorStop(0.56, '#1d4ed8');
+          bodyG.addColorStop(1, '#082647');
+          ctx.fillStyle = bodyG;
+          ctx.strokeStyle = abyssInk;
+          ctx.lineWidth = 3.4;
+
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.78, 10);
+          ctx.bezierCurveTo(-w * 0.54, -h * 0.56, -w * 0.26, -h * 1.08, crestPeakX, crestPeakY);
+          ctx.bezierCurveTo(
+            crestPeakX + w * 0.3,
+            crestPeakY + h * 0.02,
+            lipTipX + w * 0.14,
+            lipTipY - h * 0.18,
+            lipTipX,
+            lipTipY
+          );
+          // Hollow curling barrel undercut
+          ctx.bezierCurveTo(
+            lipTipX - w * (isSweep ? 0.18 : 0.22),
+            lipTipY + h * 0.06,
+            w * 0.04,
+            -h * (isSweep ? 0.48 : 0.56),
+            w * (isSweep ? 0.14 : 0.06),
+            -h * 0.22
+          );
+          ctx.bezierCurveTo(w * 0.26, -h * 0.02, w * 0.52, -h * 0.04, w * 0.76, 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 3) Translucent Turquoise Inner Barrel Glow & Hydrodynamic Current Ribbons
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.78;
+          const innerG = ctx.createRadialGradient(w * 0.06, -h * 0.46, 4, w * 0.06, -h * 0.46, w * 0.46);
+          innerG.addColorStop(0, 'rgba(103, 232, 249, 0.85)');
+          innerG.addColorStop(0.55, 'rgba(14, 116, 144, 0.45)');
+          innerG.addColorStop(1, 'rgba(8, 38, 71, 0)');
+          ctx.fillStyle = innerG;
+          ctx.beginPath();
+          ctx.ellipse(w * 0.06, -h * 0.48, w * 0.36, h * 0.32, -0.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.lineCap = 'round';
+          for (let s = 0; s < 5; s++) {
+            const frac = 0.16 + s * 0.18;
+            ctx.strokeStyle = s % 2 === 0 ? '#e0f2fe' : '#67e8f9';
+            ctx.lineWidth = s === 0 ? 3.1 : 1.9;
+            ctx.globalAlpha = alpha * (0.85 - s * 0.1);
             ctx.beginPath();
-            ctx.arc(impactX, baseY - 10, span * 1.45 * scale, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.6;
-            for (let r = 0; r < 12; r++) {
-              const ang = -Math.PI * (0.04 + (r / 11) * 0.92);
-              const rIn = span * 0.24;
-              const rOut = span * (0.95 + (r % 3) * 0.32) * (0.7 + splashT * 1.2);
-              ctx.beginPath();
-              ctx.moveTo(impactX + Math.cos(ang) * rIn, baseY - 10 + Math.sin(ang) * rIn);
-              ctx.lineTo(impactX + Math.cos(ang) * rOut, baseY - 10 + Math.sin(ang) * rOut);
-              ctx.stroke();
-            }
-            ctx.restore();
+            ctx.moveTo(-w * (0.64 - s * 0.08), -h * frac * 0.25);
+            ctx.bezierCurveTo(
+              -w * (0.18 - s * 0.05),
+              -h * (0.58 + frac * 0.28),
+              crestPeakX + w * 0.14,
+              crestPeakY + h * (0.06 + s * 0.08),
+              lipTipX - w * (0.05 + s * 0.04),
+              lipTipY + h * (0.02 + s * 0.06)
+            );
+            ctx.stroke();
           }
+          ctx.restore();
 
-          // Double explosive splash shockwave rings
-          ctx.globalAlpha = envelope * (1 - splashT * 0.5) * 0.95;
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 4.6 * (1 - splashT * 0.45);
-          ctx.beginPath();
-          ctx.ellipse(impactX, baseY, span * (0.5 + splashT * 1.55), span * (0.15 + splashT * 0.32), 0, 0, Math.PI * 2);
-          ctx.stroke();
+          // 4) Jagged Cel-Shaded White Foam Crest & Claw Tips along Wave Lip
+          ctx.globalAlpha = alpha * 0.98;
+          const crestCount = isSweep ? 11 : 9;
+          for (let f = 0; f < crestCount; f++) {
+            const t = f / (crestCount - 1);
+            const fx = (-w * 0.28) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (crestPeakX + w * 0.12) + t * t * lipTipX;
+            const fy = (-h * 0.72) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (crestPeakY - h * 0.06) + t * t * lipTipY;
+            const fr = (6.5 + Math.sin(t * Math.PI) * 7.5 + (f % 2 === 0 ? 2.5 : -1)) * (isSweep ? 1.15 : 1);
+            ctx.fillStyle = f % 2 === 0 ? '#ffffff' : foamWhite;
+            ctx.strokeStyle = oceanTeal;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
 
-          ctx.strokeStyle = '#22d3ee';
-          ctx.lineWidth = 3.2 * (1 - splashT * 0.4);
-          ctx.beginPath();
-          ctx.ellipse(impactX, baseY + 3, span * (0.3 + splashT * 1.18), span * (0.1 + splashT * 0.22), 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // Cel-shaded towering foam geysers with crisp dark outlines
-          for (let g = 0; g < 5; g++) {
-            const gx = impactX + (g - 2) * span * 0.36;
-            const gh = span * (0.68 + (g === 2 ? 0.52 : g % 2 === 0 ? 0.18 : 0.32)) * Math.sin(splashT * Math.PI);
-            if (gh > 5) {
-              ctx.globalAlpha = envelope * 0.92;
-              ctx.fillStyle = g % 2 === 0 ? '#e0f2fe' : '#67e8f9';
-              ctx.strokeStyle = '#0c4a6e';
-              ctx.lineWidth = 2.2;
+            // Sharp Hokusai foam claw spikes projecting forward/upward
+            if (f >= 2 && f <= crestCount - 1) {
+              const clawAng = -0.95 + t * 1.55;
+              const clawLen = fr * (1.45 + (f % 3) * 0.35);
+              ctx.fillStyle = '#ffffff';
               ctx.beginPath();
-              ctx.moveTo(gx - 12, baseY);
-              ctx.quadraticCurveTo(gx, baseY - gh * 1.22, gx + 12, baseY);
+              ctx.moveTo(fx + Math.cos(clawAng - 0.35) * fr * 0.55, fy + Math.sin(clawAng - 0.35) * fr * 0.55);
+              ctx.lineTo(fx + Math.cos(clawAng) * clawLen, fy + Math.sin(clawAng) * clawLen);
+              ctx.lineTo(fx + Math.cos(clawAng + 0.35) * fr * 0.55, fy + Math.sin(clawAng + 0.35) * fr * 0.55);
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
             }
           }
 
-          // 5) Shattering Crystalline Buff-Dispel Shards bursting outward (Prismatic Glints)
-          for (let sh = 0; sh < 10; sh++) {
-            const ang = -Math.PI * (0.06 + (sh / 9) * 0.88);
-            const dist = span * (0.35 + (sh % 3) * 0.36) * splashT * 1.35;
-            const sx = impactX + Math.cos(ang) * dist * 1.25;
-            const sy = baseY - span * 0.28 + Math.sin(ang) * dist * 1.05;
-            ctx.save();
-            ctx.globalAlpha = envelope * splashFade * 0.98;
-            ctx.translate(sx, sy);
-            ctx.rotate(splashT * 6 + sh);
-            const sr = 5.5 + (sh % 3) * 2.2;
-            ctx.fillStyle = sh % 3 === 0 ? '#ffffff' : sh % 3 === 1 ? '#67e8f9' : '#f0abfc';
+          // 5) Churning Base White-Foam Wall along Wave Foot
+          const baseFoamCount = isSweep ? 8 : 6;
+          for (let bf = 0; bf < baseFoamCount; bf++) {
+            const bt = bf / (baseFoamCount - 1);
+            const bfx = -w * 0.65 + bt * w * 1.32;
+            const bfy = 6 - Math.sin(bt * Math.PI) * 8 + (bf % 2 === 0 ? -3 : 2);
+            const bfr = (8 + (bf % 3) * 3.5) * (isSweep ? 1.15 : 0.92);
+            ctx.fillStyle = bf % 2 === 0 ? '#ffffff' : '#e0f2fe';
             ctx.strokeStyle = '#0c4a6e';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.9;
             ctx.beginPath();
-            ctx.moveTo(0, -sr);
-            ctx.lineTo(sr * 0.55, 0);
-            ctx.lineTo(0, sr);
-            ctx.lineTo(-sr * 0.55, 0);
+            ctx.arc(bfx, bfy, bfr, Math.PI, Math.PI * 2);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-            ctx.restore();
           }
 
-          // 6) Cascading Downward-Drifting Azure-Violet SP-Drain Droplets & Sparks
+          // 6) Flying Sea Spray Droplets around Crest
           for (let sp = 0; sp < 10; sp++) {
-            const sx = impactX + ((sp - 4.5) / 4.5) * span * 1.35;
-            const sy = baseY - span * 0.95 + splashT * span * (1.05 + (sp % 3) * 0.25);
-            ctx.save();
-            ctx.globalAlpha = envelope * splashFade * 0.94;
-            ctx.fillStyle = sp % 2 === 0 ? '#38bdf8' : '#a855f7';
-            ctx.strokeStyle = '#1e1b4b';
-            ctx.lineWidth = 1.3;
+            const ang = -Math.PI * (0.1 + (sp / 9) * 0.85);
+            const dist = w * (0.14 + (sp % 3) * 0.14);
+            const sx = lipTipX + Math.cos(ang) * dist;
+            const sy = lipTipY + Math.sin(ang) * dist * 0.85;
+            ctx.fillStyle = sp % 2 === 0 ? '#ffffff' : electricCyan;
             ctx.beginPath();
-            ctx.arc(sx, sy, 3.6 + (sp % 2) * 1.6, 0, Math.PI * 2);
+            ctx.arc(sx, sy, 2.2 + (sp % 3) * 1.1, 0, Math.PI * 2);
             ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(sx - 1, sy - 1, 1.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
           }
+
+          ctx.restore();
+        };
+
+        ctx.save();
+
+        // === STAGE 01: OCEAN VORTEX DOMAIN (0.00 - 0.30) ===
+        const st1In = clamp01(progress / 0.08);
+        const st1Out = 1 - clamp01((progress - 0.22) / 0.1);
+        const st1A = st1In * st1Out * envelope;
+        if (st1A > 0.01) {
+          const spin = progress * 7.8;
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.36);
+
+          // Deep abyssal whirlpool base depression
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st1A * 0.92;
+          const vRad = baseR * 1.48 * (0.72 + st1In * 0.28);
+          const bgV = ctx.createRadialGradient(0, 0, vRad * 0.06, 0, 0, vRad);
+          bgV.addColorStop(0, '#020b18');
+          bgV.addColorStop(0.24, '#082f49');
+          bgV.addColorStop(0.58, 'rgba(14, 116, 144, 0.72)');
+          bgV.addColorStop(1, 'rgba(6, 28, 54, 0)');
+          ctx.fillStyle = bgV;
+          ctx.beginPath();
+          ctx.arc(0, 0, vRad, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 7 Spiraling Cel-Shaded Whirlpool Water Arms
+          ctx.lineCap = 'round';
+          for (let arm = 0; arm < 7; arm++) {
+            const baseAng = (arm / 7) * Math.PI * 2 + spin;
+            const isFoam = arm % 2 === 0;
+            ctx.strokeStyle = isFoam ? '#e0f2fe' : arm % 3 === 0 ? luminousTurq : '#38bdf8';
+            ctx.lineWidth = isFoam ? 8.5 : 12.5;
+            ctx.globalAlpha = st1A * (isFoam ? 0.92 : 0.78);
+            ctx.beginPath();
+            for (let step = 0; step <= 18; step++) {
+              const t = step / 18;
+              const r = vRad * (0.14 + t * 0.84);
+              const a = baseAng + t * 2.55;
+              const px = Math.cos(a) * r;
+              const py = Math.sin(a) * r;
+              if (step === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Dark abyssal ink contrast ridge inside spiral
+            ctx.strokeStyle = deepNavy;
+            ctx.lineWidth = 3.2;
+            ctx.globalAlpha = st1A * 0.8;
+            ctx.beginPath();
+            for (let step = 2; step <= 16; step++) {
+              const t = step / 18;
+              const r = vRad * (0.12 + t * 0.8);
+              const a = baseAng + 0.22 + t * 2.55;
+              const px = Math.cos(a) * r;
+              const py = Math.sin(a) * r;
+              if (step === 2) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+
+          // Dark Swirling Abyssal Eye at Center
+          ctx.globalAlpha = st1A * 0.96;
+          ctx.fillStyle = '#020914';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, vRad * 0.16, vRad * 0.12, spin * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          // Orbiting Glowing Spray Beads
+          for (let d = 0; d < 14; d++) {
+            const da = (d / 14) * Math.PI * 2 + spin * 1.15;
+            const dr = vRad * (0.48 + (d % 4) * 0.14);
+            ctx.fillStyle = d % 2 === 0 ? '#ffffff' : electricCyan;
+            ctx.globalAlpha = st1A * 0.9;
+            ctx.beginPath();
+            ctx.arc(Math.cos(da) * dr, Math.sin(da) * dr, 3.2 + (d % 3) * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
         }
 
-        // 7) Pure-white & turquoise ocean spray beads scattering wide
-        const sprayP = Math.min(1, progress * 1.25);
-        for (let i = 0; i < 16; i++) {
-          const ang = -Math.PI * (0.06 + (i / 15) * 0.88);
-          const dist = span * (0.48 + (i % 4) * 0.34) * sprayP;
-          const px = se.x + Math.cos(ang) * dist * 1.4 + dir * sprayP * 26;
-          const py = baseY - span * 0.26 + Math.sin(ang) * dist * 1.18 + sprayP * sprayP * 34;
-          const pr = (3.4 + (i % 3) * 2.2) * (1 - sprayP * 0.45);
-          ctx.globalAlpha = envelope * (1 - sprayP * 0.62) * 0.95;
-          ctx.fillStyle = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#67e8f9' : '#38bdf8';
+        // === STAGE 02: ABYSSAL RUNE SIGIL (0.12 - 0.44) ===
+        const st2In = clamp01((progress - 0.12) / 0.08);
+        const st2Out = 1 - clamp01((progress - 0.34) / 0.1);
+        const st2A = st2In * st2Out * envelope;
+        if (st2A > 0.01) {
+          const sigilR = baseR * 1.32 * (0.84 + st2In * 0.16);
+          const rot = progress * 2.2;
+
+          // Soft vertical cyan light aura curtains rising from rune rim
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st2A * 0.34;
+          const auraG = ctx.createLinearGradient(se.x, groundY - baseR * 1.05, se.x, groundY + 10);
+          auraG.addColorStop(0, 'rgba(103, 232, 249, 0)');
+          auraG.addColorStop(0.55, 'rgba(56, 189, 248, 0.45)');
+          auraG.addColorStop(1, 'rgba(103, 232, 249, 0.85)');
+          ctx.fillStyle = auraG;
+          ctx.fillRect(se.x - sigilR * 0.88, groundY - baseR * 1.05, sigilR * 1.76, baseR * 1.12);
+          ctx.restore();
+
+          // Flat perspective-squashed ornate cyan water magic circle
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.34);
+
+          // Swirling dark-teal water ripple ring around rim
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st2A * 0.72;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4.5;
+          for (let w = 0; w < 4; w++) {
+            const wa = rot * 1.6 + (w * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, sigilR * 1.1, wa, wa + 1.05);
+            ctx.stroke();
+          }
+
+          ctx.rotate(rot);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st2A * 0.96;
+          ctx.strokeStyle = electricCyan;
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 10;
+
+          // Outer double rune circles
+          ctx.lineWidth = 3.2;
           ctx.beginPath();
-          ctx.arc(px, py, Math.max(1.3, pr), 0, Math.PI * 2);
+          ctx.arc(0, 0, sigilR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.84, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 8-Pointed Interlocking Octagram Star
+          ctx.lineWidth = 2.4;
+          for (let sq = 0; sq < 2; sq++) {
+            ctx.beginPath();
+            for (let k = 0; k < 4; k++) {
+              const a = (k * Math.PI) / 2 + sq * (Math.PI / 4);
+              const px = Math.cos(a) * sigilR * 0.84;
+              const py = Math.sin(a) * sigilR * 0.84;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+
+          // 8 Outer Medallion Nodes + Abyssal Rune Ticks
+          for (let n = 0; n < 8; n++) {
+            const a = (n / 8) * Math.PI * 2;
+            const nx = Math.cos(a) * sigilR * 0.92;
+            const ny = Math.sin(a) * sigilR * 0.92;
+            ctx.fillStyle = '#082f49';
+            ctx.beginPath();
+            ctx.arc(nx, ny, sigilR * 0.085, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Outer sharp diamond tip
+            const tipX = Math.cos(a) * sigilR * 1.09;
+            const tipY = Math.sin(a) * sigilR * 1.09;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a - 0.08) * sigilR, Math.sin(a - 0.08) * sigilR);
+            ctx.lineTo(tipX, tipY);
+            ctx.lineTo(Math.cos(a + 0.08) * sigilR, Math.sin(a + 0.08) * sigilR);
+            ctx.stroke();
+
+            // Inner rune ticks between medallions
+            const ma = a + Math.PI / 8;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ma) * sigilR * 0.86, Math.sin(ma) * sigilR * 0.86);
+            ctx.lineTo(Math.cos(ma) * sigilR * 0.98, Math.sin(ma) * sigilR * 0.98);
+            ctx.stroke();
+          }
+
+          // Inner concentric rings & glowing core droplet
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.42, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.22, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.09, 0, Math.PI * 2);
           ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.restore();
+        }
+
+        // === STAGE 03: TSUNAMI RISING WAVE (0.24 - 0.56) ===
+        const st3T = clamp01((progress - 0.24) / 0.24);
+        const st3Out = 1 - clamp01((progress - 0.48) / 0.09);
+        const st3A = clamp01((progress - 0.24) / 0.06) * st3Out * envelope;
+        if (st3A > 0.01) {
+          const easeRise = 1 - Math.pow(1 - st3T, 3);
+          const waveW = baseR * (1.28 + easeRise * 0.36);
+          const waveH = baseR * (0.42 + easeRise * 1.38);
+          drawCurlingWave(
+            se.x - dir * baseR * 0.42,
+            groundY,
+            waveW,
+            waveH,
+            easeRise * 0.45,
+            easeRise * baseR * 0.26,
+            st3A,
+            false
+          );
+        }
+
+        // === STAGE 04: CATACLYSMIC TSUNAMI SWEEP (0.42 - 0.74) ===
+        const st4T = clamp01((progress - 0.42) / 0.24);
+        const st4Out = 1 - clamp01((progress - 0.65) / 0.09);
+        const st4A = clamp01((progress - 0.42) / 0.06) * st4Out * envelope;
+        if (st4A > 0.01) {
+          const easeSweep = st4T * st4T * (3 - 2 * st4T);
+          const sweepW = baseR * (1.65 + easeSweep * 0.38);
+          const sweepH = baseR * (1.72 - easeSweep * 0.28);
+          drawCurlingWave(
+            se.x - dir * baseR * 0.36,
+            groundY,
+            sweepW,
+            sweepH,
+            0.35 + easeSweep * 0.62,
+            easeSweep * baseR * 0.62,
+            st4A,
+            true
+          );
+        }
+
+        // === STAGE 05: HEAVY CRUSH IMPACT (0.58 - 0.88) ===
+        const st5T = clamp01((progress - 0.58) / 0.28);
+        const st5In = clamp01((progress - 0.58) / 0.05);
+        const st5Out = 1 - clamp01((progress - 0.78) / 0.1);
+        const st5A = st5In * st5Out * envelope;
+        if (st5A > 0.01) {
+          const easeImp = 1 - Math.pow(1 - st5T, 3);
+
+          // Ground dark crater shockwave ring + white pressure ripples
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st5A * 0.92;
+          ctx.strokeStyle = abyssInk;
+          ctx.lineWidth = 6.5 * (1 - st5T * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.52 + easeImp * 1.02), baseR * (0.16 + easeImp * 0.28), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 4.2 * (1 - st5T * 0.35);
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY - 2, baseR * (0.44 + easeImp * 0.96), baseR * (0.13 + easeImp * 0.25), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Radial JRPG Impact-Frame Speed Lines
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2;
+          ctx.globalAlpha = st5A * (1 - st5T * 0.55) * 0.75;
+          for (let r = 0; r < 14; r++) {
+            const ang = -Math.PI * (0.04 + (r / 13) * 0.92);
+            const rIn = baseR * (0.38 + easeImp * 0.25);
+            const rOut = baseR * (1.25 + (r % 3) * 0.35) * (0.75 + easeImp * 0.45);
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(ang) * rIn, groundY - 8 + Math.sin(ang) * rIn);
+            ctx.lineTo(se.x + Math.cos(ang) * rOut, groundY - 8 + Math.sin(ang) * rOut);
+            ctx.stroke();
+          }
+
+          // Colossal Jagged Cel-Shaded Water-Crown Splash Spikes (14 Spikes)
+          for (let sp = 0; sp < 14; sp++) {
+            const frac = sp / 13;
+            const ang = -Math.PI * (0.05 + frac * 0.9);
+            const heightBias = Math.sin(frac * Math.PI);
+            const len = baseR * (0.58 + heightBias * 1.12 + (sp % 3) * 0.22) * (0.45 + easeImp * 0.72);
+            const halfW = (9 + heightBias * 9) * (1 - st5T * 0.25);
+            const tipX = se.x + Math.cos(ang) * len;
+            const tipY = groundY - 6 + Math.sin(ang) * len;
+            const perpX = -Math.sin(ang) * halfW;
+            const perpY = Math.cos(ang) * halfW;
+
+            // Outer cyan-cobalt water spike
+            ctx.globalAlpha = st5A * 0.95;
+            ctx.fillStyle = sp % 2 === 0 ? '#bae6fd' : '#38bdf8';
+            ctx.strokeStyle = '#082f49';
+            ctx.lineWidth = 2.3;
+            ctx.beginPath();
+            ctx.moveTo(se.x + perpX, groundY - 4 + perpY * 0.35);
+            ctx.lineTo(tipX, tipY);
+            ctx.lineTo(se.x - perpX, groundY - 4 - perpY * 0.35);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner pure-white foam highlight spike
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(se.x + perpX * 0.48, groundY - 5);
+            ctx.lineTo(se.x + Math.cos(ang) * len * 0.76, groundY - 6 + Math.sin(ang) * len * 0.76);
+            ctx.lineTo(se.x - perpX * 0.48, groundY - 5);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Blinding Aqua-White Core Climax Flash
+          ctx.globalCompositeOperation = 'lighter';
+          const flashR = baseR * (0.95 + easeImp * 0.55);
+          ctx.globalAlpha = st5A * (1 - st5T * 0.45) * 0.96;
+          const coreG = ctx.createRadialGradient(se.x, groundY - 14, 3, se.x, groundY - 14, flashR);
+          coreG.addColorStop(0, '#ffffff');
+          coreG.addColorStop(0.28, '#a5f3fc');
+          coreG.addColorStop(0.62, 'rgba(14, 165, 233, 0.55)');
+          coreG.addColorStop(1, 'rgba(8, 47, 73, 0)');
+          ctx.fillStyle = coreG;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - 14, flashR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Flying White Splash Droplets
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st5A * 0.94;
+          for (let d = 0; d < 14; d++) {
+            const da = -Math.PI * (0.08 + (d / 13) * 0.84);
+            const dist = baseR * (0.72 + (d % 4) * 0.28) * (0.4 + easeImp * 0.9);
+            const dx = se.x + Math.cos(da) * dist;
+            const dy = groundY - 10 + Math.sin(da) * dist;
+            ctx.fillStyle = d % 2 === 0 ? '#ffffff' : electricCyan;
+            ctx.beginPath();
+            ctx.arc(dx, dy, 2.8 + (d % 3) * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 06: DISPEL SHATTER & SP DRAIN (0.72 - 1.00) ===
+        const st6T = clamp01((progress - 0.72) / 0.28);
+        const st6In = clamp01((progress - 0.72) / 0.06);
+        const st6A = st6In * (1 - clamp01((progress - 0.92) / 0.08)) * envelope;
+        if (st6A > 0.01) {
+          const ease6 = 1 - Math.pow(1 - st6T, 2);
+
+          // 1) Rippling Ocean Water Floor at Ground Plane
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st6A * 0.86;
+          const poolG = ctx.createRadialGradient(se.x, groundY, 4, se.x, groundY, baseR * 1.42);
+          poolG.addColorStop(0, 'rgba(14, 116, 144, 0.75)');
+          poolG.addColorStop(0.6, 'rgba(12, 74, 110, 0.55)');
+          poolG.addColorStop(1, 'rgba(4, 19, 34, 0)');
+          ctx.fillStyle = poolG;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 1.42, baseR * 0.36, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let r = 0; r < 3; r++) {
+            const rr = baseR * (0.42 + r * 0.32 + ease6 * 0.24);
+            ctx.strokeStyle = r === 0 ? '#bae6fd' : '#38bdf8';
+            ctx.lineWidth = 2.4 - r * 0.5;
+            ctx.globalAlpha = st6A * (0.85 - r * 0.22);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, rr, rr * 0.27, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // 2) Left/Upper-Left: Faceted Prismatic Cyan Buff-Dispel Crystal Shatter Burst
+          const dispX = se.x - dir * baseR * 0.44;
+          const dispY = groundY - baseR * 0.82;
+
+          // Central aqua star glint flash
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st6A * (1 - st6T * 0.35) * 0.95;
+          const starG = ctx.createRadialGradient(dispX, dispY, 1, dispX, dispY, baseR * 0.38);
+          starG.addColorStop(0, '#ffffff');
+          starG.addColorStop(0.45, '#67e8f9');
+          starG.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = starG;
+          ctx.beginPath();
+          ctx.arc(dispX, dispY, baseR * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 4-point sharp dispel star rays
+          ctx.fillStyle = '#ffffff';
+          for (let s = 0; s < 4; s++) {
+            const sa = (s * Math.PI) / 2 + st6T * 0.5;
+            const sl = baseR * (0.28 + (s % 2) * 0.08);
+            ctx.beginPath();
+            ctx.moveTo(dispX + Math.cos(sa) * sl, dispY + Math.sin(sa) * sl);
+            ctx.lineTo(dispX + Math.cos(sa + 0.25) * 4, dispY + Math.sin(sa + 0.25) * 4);
+            ctx.lineTo(dispX - Math.cos(sa) * sl, dispY - Math.sin(sa) * sl);
+            ctx.lineTo(dispX - Math.cos(sa + 0.25) * 4, dispY - Math.sin(sa + 0.25) * 4);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // 12 Faceted Cel-Shaded Crystalline Dispel Shards Exploding Outward
+          for (let sh = 0; sh < 12; sh++) {
+            const ang = (sh / 12) * Math.PI * 2 + 0.22;
+            const dist = baseR * (0.14 + (sh % 3) * 0.14 + ease6 * (0.36 + (sh % 2) * 0.14));
+            const sx = dispX + Math.cos(ang) * dist;
+            const sy = dispY + Math.sin(ang) * dist * 0.92;
+            const sz = 6.5 + (sh % 3) * 3.8;
+
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(ang + st6T * 1.4);
+            ctx.globalAlpha = st6A * 0.96;
+
+            // Main crystal polygon
+            ctx.fillStyle = sh % 3 === 0 ? '#e0f2fe' : sh % 3 === 1 ? '#67e8f9' : '#38bdf8';
+            ctx.strokeStyle = '#0c4a6e';
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.moveTo(sz, 0);
+            ctx.lineTo(sz * 0.25, -sz * 0.58);
+            ctx.lineTo(-sz * 0.85, -sz * 0.28);
+            ctx.lineTo(-sz * 0.65, sz * 0.45);
+            ctx.lineTo(sz * 0.28, sz * 0.56);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner bright specular facet highlight
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(sz * 0.82, 0);
+            ctx.lineTo(sz * 0.18, -sz * 0.42);
+            ctx.lineTo(-sz * 0.35, -sz * 0.08);
+            ctx.lineTo(sz * 0.15, sz * 0.16);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 3) Right: Rising Swirling Helix SP-Drain Hydro-Energy Column
+          const drainX = se.x + dir * baseR * 0.42;
+          const drainH = baseR * (1.28 + ease6 * 0.32);
+
+          // White splash crown at the base of the drain column
+          ctx.globalAlpha = st6A * 0.92;
+          ctx.fillStyle = '#e0f2fe';
+          ctx.strokeStyle = '#0c4a6e';
+          ctx.lineWidth = 1.8;
+          for (let c = 0; c < 6; c++) {
+            const ca = -Math.PI * (0.12 + (c / 5) * 0.76);
+            const cl = 14 + (c % 2) * 8;
+            ctx.beginPath();
+            ctx.moveTo(drainX - 8 + c * 3.2, groundY);
+            ctx.lineTo(drainX + Math.cos(ca) * cl * 1.4, groundY + Math.sin(ca) * cl);
+            ctx.lineTo(drainX - 2 + c * 3.2, groundY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Twisting triple-ribbon luminous cyan-blue SP-drain vortex rising upward
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          for (let strand = 0; strand < 3; strand++) {
+            const phase = strand * ((Math.PI * 2) / 3) - progress * 12;
+            ctx.strokeStyle = strand === 0 ? '#ffffff' : strand === 1 ? electricCyan : '#38bdf8';
+            ctx.lineWidth = strand === 0 ? 3.2 : 5.6;
+            ctx.globalAlpha = st6A * (strand === 0 ? 0.95 : 0.78);
+            ctx.beginPath();
+            for (let step = 0; step <= 20; step++) {
+              const t = step / 20;
+              const y = groundY - t * drainH;
+              const sway = Math.sin(t * 5.2 + phase) * (10 + t * 14);
+              const curveX = drainX + sway + dir * t * t * baseR * 0.16;
+              if (step === 0) ctx.moveTo(curveX, y);
+              else ctx.lineTo(curveX, y);
+            }
+            ctx.stroke();
+          }
+
+          // Rising SP-drain mana spark droplets
+          for (let p = 0; p < 8; p++) {
+            const pt = (st6T * 1.4 + p / 8) % 1;
+            const py = groundY - pt * drainH;
+            const px = drainX + Math.sin(pt * 6.5 + p * 1.7) * (12 + pt * 12) + dir * pt * pt * baseR * 0.14;
+            ctx.fillStyle = p % 2 === 0 ? '#ffffff' : '#67e8f9';
+            ctx.globalAlpha = st6A * (1 - pt * 0.65) * 0.95;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.6 + (p % 2) * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'thunderbird_sky_bolt': {
-        // ⚡🦅 มหาอัสนีบาตผ่าพิภพ (ธันเดอร์เบิร์ด SS Striker Ultimate — Cataclysmic Thunderbird Sky-Bolt Judgment + Stun Stars + Gauge Drain)
-        const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
-        const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
-        const baseY = se.y + span * 0.54;
+        // ⚡🦅 มหาอัสนีบาตผ่าพิภพ (ธันเดอร์เบิร์ด — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Elemental Surge Domain (Swirling Dark Storm Vortex + Crackling Electric-Cyan Ground Ring)
+        // Stage 02: Thunder Rune Sigil (Ornate Flat Golden-Cyan Thunder Magic Circle + Center Bolt + Rim Arcs)
+        // Stage 03: Thunderbird Sky Bolt (Vertical Sky-Bolt + Majestic Feathered Electric-Blue & Gold Thunderbird Wings)
+        // Stage 04: Branching Lightning Burst (Central Gold-White Bolt Spidering into 8 Jagged Ground Lightning Branches)
+        // Stage 05: Heavy Crush Shockwave (Vertical Gold-Blue Pillar + Cyan-Gold Hemisphere Dome + Spiky Burst + Debris)
+        // Stage 06: Stun & Gauge Drain (Golden Floor Sigil + 4-Star Double Stun Halo + Twin Cyan-Gold Spiral Wisps)
+        const baseR = Math.max(74, span * 1.24);
+        const skyTop = Math.max(0, se.y - baseR * 2.55);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const drawThunderStar = (cx: number, cy: number, r: number, fill: string, stroke: string) => {
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.beginPath();
-          for (let i = 0; i < 8; i++) {
-            const ang = (Math.PI * i) / 4;
-            const rad = i % 2 === 0 ? r : r * 0.34;
-            const px = Math.cos(ang) * rad;
-            const py = Math.sin(ang) * rad;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+        const stormInk = '#080e24';
+        const electricCyan = '#38bdf8';
+        const brightCyan = '#bae6fd';
+        const thunderGold = '#facc15';
+        const paleGold = '#fef08a';
+
+        // Helper: Jagged lightning polyline
+        const drawBoltLine = (
+          x0: number,
+          y0: number,
+          x1: number,
+          y1: number,
+          segs: number,
+          jag: number,
+          w: number,
+          col: string,
+          seedOff: number,
+          alpha: number
+        ) => {
+          const pts: Array<[number, number]> = [];
+          const dx = x1 - x0;
+          const dy = y1 - y0;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          const tick = Math.floor(progress * 26) + seedOff;
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const damp = i === 0 || i === segs ? 0 : 1;
+            const off = Math.sin(i * 5.1 + tick * 2.9) * jag * damp;
+            pts.push([x0 + dx * t + nx * off, y0 + dy * t + ny * off]);
           }
-          ctx.closePath();
-          ctx.fillStyle = fill;
-          ctx.fill();
-          ctx.strokeStyle = stroke;
-          ctx.lineWidth = 1.5;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = stormInk;
+          ctx.lineWidth = w * 1.55;
+          ctx.beginPath();
+          pts.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+          ctx.stroke();
+
+          ctx.strokeStyle = col;
+          ctx.lineWidth = w;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(1.4, w * 0.44);
           ctx.stroke();
           ctx.restore();
         };
 
-        // 1) Deep Darkened Eclipse-Indigo Atmosphere + Cel-Shaded Storm Cloud Bank
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        const dimIn = Math.min(1, progress / 0.2);
-        const dimOut = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
-        const dimAlpha = dimIn * dimOut * 0.36;
-        if (dimAlpha > 0.005) {
-          ctx.fillStyle = `rgba(9, 10, 32, ${dimAlpha.toFixed(3)})`;
-          ctx.fillRect(0, 0, cw, ch);
-        }
-
-        if (progress < 0.82) {
-          const cloudAlpha = Math.min(1, progress / 0.16) * (progress > 0.6 ? Math.max(0, 1 - (progress - 0.6) / 0.22) : 1) * 0.82;
-          const cloudGrad = ctx.createRadialGradient(se.x, 12, 8, se.x, 18, span * 2.4);
-          cloudGrad.addColorStop(0, `rgba(17, 24, 54, ${cloudAlpha.toFixed(3)})`);
-          cloudGrad.addColorStop(0.55, `rgba(49, 46, 129, ${(cloudAlpha * 0.68).toFixed(3)})`);
-          cloudGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
-          ctx.fillStyle = cloudGrad;
-          ctx.beginPath();
-          ctx.ellipse(se.x, 18, span * 2.45, Math.max(52, span * 0.92), 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // 2) Glowing Cyan-Gold Thunder Rune Sigil on the Ground (Charge Phase 0..0.34)
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        if (progress < 0.42) {
-          const chargeT = Math.min(1, progress / 0.26);
-          const chargeFade = progress > 0.28 ? Math.max(0, 1 - (progress - 0.28) / 0.14) : chargeT;
-          ctx.globalAlpha = chargeFade * 0.94;
-          const rx = span * (1.12 - chargeT * 0.34);
-          const ry = span * 0.26;
-
-          ctx.strokeStyle = '#090d16';
-          ctx.lineWidth = 4.6;
-          ctx.beginPath();
-          ctx.ellipse(se.x, baseY, rx, ry, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 2.6;
-          ctx.setLineDash([14, 7]);
-          ctx.lineDashOffset = -progress * 80;
-          ctx.beginPath();
-          ctx.ellipse(se.x, baseY, rx, ry, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.setLineDash([]);
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(se.x, baseY - ry * 0.95);
-          ctx.lineTo(se.x + rx * 0.72, baseY);
-          ctx.lineTo(se.x, baseY + ry * 0.95);
-          ctx.lineTo(se.x - rx * 0.72, baseY);
-          ctx.closePath();
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // 3) Colossal Vertical Thunderbird-Shaped Lightning Bolt + Sweeping Wing-Like Lightning Smears
-        ctx.save();
-        if (progress >= 0.22) {
-          const strikeP = (progress - 0.22) / 0.78;
-          const isPrimaryStrike = strikeP < 0.4;
-          const isAftershock = strikeP >= 0.46 && strikeP < 0.64;
-          const boltIntensity = isPrimaryStrike
-            ? Math.sin(Math.min(1, strikeP / 0.4) * Math.PI)
-            : isAftershock
-            ? Math.sin(((strikeP - 0.46) / 0.18) * Math.PI) * 0.88
-            : Math.max(0, 1 - strikeP) * 0.28;
-
-          // Full-stage blinding white-gold flash at climax strike
-          if (strikeP < 0.14 || (strikeP >= 0.46 && strikeP < 0.53)) {
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const flashAlpha = strikeP < 0.14 ? (1 - strikeP / 0.14) * 0.3 : 0.16;
-            ctx.fillStyle = `rgba(254, 249, 195, ${flashAlpha.toFixed(3)})`;
-            ctx.fillRect(0, 0, cw, ch);
-            ctx.restore();
-          }
-
-          if (boltIntensity > 0.04) {
-            const segs = 11;
-            const jitterTick = Math.floor(progress * 28);
-            const pts: Array<{ x: number; y: number }> = [];
-            for (let i = 0; i <= segs; i++) {
-              const t = i / segs;
-              const py = -12 + (baseY + 12) * t;
-              const jitter =
-                i === 0 || i === segs
-                  ? 0
-                  : Math.sin(se.seed * 19 + i * 7.3 + jitterTick * 3.1) * (22 + (1 - Math.abs(t - 0.5) * 2) * 20);
-              pts.push({ x: se.x + jitter, y: py });
-            }
-
-            // Sweeping Thunderbird Wing-Like Lightning Smears flaring from upper sky-bolt
-            const wingOrigin = pts[3];
-            const wingSpan = span * (isPrimaryStrike ? 2.15 : 1.65) * (0.75 + boltIntensity * 0.35);
-            ctx.save();
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.globalAlpha = boltIntensity * 0.92;
-            for (const side of [-1, 1]) {
-              ctx.beginPath();
-              ctx.moveTo(wingOrigin.x, wingOrigin.y + 12);
-              ctx.quadraticCurveTo(
-                wingOrigin.x + side * wingSpan * 0.52,
-                wingOrigin.y - span * 0.58,
-                wingOrigin.x + side * wingSpan,
-                wingOrigin.y - span * 0.28
-              );
-              ctx.lineTo(wingOrigin.x + side * wingSpan * 0.72, wingOrigin.y + span * 0.04);
-              ctx.lineTo(wingOrigin.x + side * wingSpan * 0.86, wingOrigin.y + span * 0.22);
-              ctx.quadraticCurveTo(
-                wingOrigin.x + side * wingSpan * 0.36,
-                wingOrigin.y + span * 0.18,
-                wingOrigin.x,
-                wingOrigin.y + 26
-              );
-              ctx.closePath();
-              ctx.fillStyle = side === -1 ? 'rgba(56, 189, 248, 0.78)' : 'rgba(250, 204, 21, 0.78)';
-              ctx.fill();
-              ctx.strokeStyle = '#090d16';
-              ctx.lineWidth = 2.6;
-              ctx.lineJoin = 'round';
-              ctx.stroke();
-
-              // Pure-white feather-lightning ridge inside wing
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              ctx.moveTo(wingOrigin.x + side * 8, wingOrigin.y + 10);
-              ctx.quadraticCurveTo(
-                wingOrigin.x + side * wingSpan * 0.48,
-                wingOrigin.y - span * 0.38,
-                wingOrigin.x + side * wingSpan * 0.88,
-                wingOrigin.y - span * 0.22
-              );
-              ctx.stroke();
-            }
-            ctx.restore();
-
-            const drawPath = () => {
-              ctx.beginPath();
-              ctx.moveTo(pts[0].x, pts[0].y);
-              for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-              ctx.stroke();
-            };
-
-            // Violet static outer rim + thick ink border + electric cyan + regal thunder-gold + pure-white plasma core
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'miter';
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = boltIntensity * 0.44;
-            ctx.strokeStyle = '#a855f7';
-            ctx.lineWidth = (isPrimaryStrike ? 58 : 40) * boltIntensity;
-            drawPath();
-
-            ctx.globalAlpha = boltIntensity * 0.65;
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = (isPrimaryStrike ? 38 : 26) * boltIntensity;
-            drawPath();
-
-            ctx.globalAlpha = boltIntensity * 0.96;
-            ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = (isPrimaryStrike ? 22 : 15) * boltIntensity;
-            drawPath();
-
-            ctx.globalAlpha = boltIntensity;
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = (isPrimaryStrike ? 10 : 6.5) * boltIntensity;
-            drawPath();
-
-            // 6 Jagged Forked Cel-Shaded Thunder Arcs branching outward
-            for (let b = 0; b < 6; b++) {
-              const pIdx = 2 + (b % 7);
-              const origin = pts[Math.min(pts.length - 2, pIdx)];
-              const bDir = b % 2 === 0 ? -1 : 1;
-              const bLen = span * (0.82 + (b % 3) * 0.34);
-              const midX = origin.x + bDir * bLen * 0.52;
-              const midY = origin.y + bLen * 0.34;
-              const endX = origin.x + bDir * bLen;
-              const endY = origin.y + bLen * 0.8;
-
-              ctx.globalAlpha = boltIntensity * 0.88;
-              ctx.strokeStyle = b % 3 === 0 ? '#a855f7' : b % 3 === 1 ? '#38bdf8' : '#fde047';
-              ctx.lineWidth = 4.6 * boltIntensity;
-              ctx.beginPath();
-              ctx.moveTo(origin.x, origin.y);
-              ctx.lineTo(midX, midY);
-              ctx.lineTo(endX, endY);
-              ctx.stroke();
-
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = 1.8 * boltIntensity;
-              ctx.stroke();
-            }
-          }
-
-          // 4) Heavy-Crush Ground Shockwave Rings + Radial Impact-Frame Lines + Stun Stars + Gauge-Drain Streaks
-          const impactT = Math.min(1, strikeP * 1.32);
-          const impactFade = Math.max(0, 1 - impactT);
-
-          // Radial JRPG impact-frame lines at strike climax
-          if (impactT < 0.36) {
-            const rayA = Math.max(0, 1 - impactT / 0.36);
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = rayA * 0.94;
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.8;
-            for (let r = 0; r < 14; r++) {
-              const ang = -Math.PI * (0.04 + (r / 13) * 0.92);
-              const rIn = span * 0.24;
-              const rOut = span * (1.05 + (r % 3) * 0.34) * (0.72 + impactT * 1.15);
-              ctx.beginPath();
-              ctx.moveTo(se.x + Math.cos(ang) * rIn, baseY - 6 + Math.sin(ang) * rIn);
-              ctx.lineTo(se.x + Math.cos(ang) * rOut, baseY - 6 + Math.sin(ang) * rOut);
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-
-          // Plasma core glow & double heavy-crush ground shockwave rings
+        // Helper: 5-point golden stun star
+        const drawStunStar = (sx: number, sy: number, r: number, alpha: number) => {
           ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = (1 - impactT * 0.68) * 0.96;
-          const coreGrad = ctx.createRadialGradient(se.x, baseY, 4, se.x, baseY, span * (0.95 + impactT * 0.72));
-          coreGrad.addColorStop(0, '#ffffff');
-          coreGrad.addColorStop(0.3, '#fef08a');
-          coreGrad.addColorStop(0.62, 'rgba(56, 189, 248, 0.58)');
-          coreGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
-          ctx.fillStyle = coreGrad;
+          ctx.translate(sx, sy);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = paleGold;
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.ellipse(se.x, baseY, span * (1.05 + impactT * 0.8), span * (0.36 + impactT * 0.26), 0, 0, Math.PI * 2);
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + (Math.PI * i) / 5;
+            const rad = i % 2 === 0 ? r : r * 0.42;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
           ctx.fill();
-
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 4.4 * (1 - impactT * 0.45);
-          ctx.beginPath();
-          ctx.ellipse(se.x, baseY, span * (0.48 + impactT * 1.42), span * (0.15 + impactT * 0.32), 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 2.8 * (1 - impactT * 0.4);
-          ctx.beginPath();
-          ctx.ellipse(se.x, baseY + 2, span * (0.3 + impactT * 1.05), span * (0.1 + impactT * 0.22), 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
+        };
 
-          // Golden Stun Star-Burst Glints (85% Stun Telegraph)
+        // Helper: Ornate flat Golden-Cyan Thunder Rune Sigil (Stage 02 & 06)
+        const drawThunderSigil = (sx: number, sy: number, rad: number, showCenterBolt: boolean, rot: number, alpha: number) => {
           ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          for (let st = 0; st < 5; st++) {
-            const sAng = (Math.PI * 2 * st) / 5 + impactT * 2.4;
-            const sx = se.x + Math.cos(sAng) * span * (0.42 + impactT * 0.42);
-            const sy = baseY - span * 0.44 + Math.sin(sAng) * 14 - impactT * 10;
-            ctx.globalAlpha = impactFade * 0.98;
-            drawThunderStar(sx, sy, st % 2 === 0 ? 7.8 : 5.6, st % 2 === 0 ? '#fde047' : '#ffffff', '#78350f');
+          ctx.translate(sx, sy);
+          ctx.scale(1, 0.36);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = thunderGold;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.34, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 4 compass tips & rune ticks
+          for (let i = 0; i < 12; i++) {
+            const a = (Math.PI * 2 * i) / 12;
+            ctx.strokeStyle = i % 3 === 0 ? paleGold : electricCyan;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * rad * 0.8, Math.sin(a) * rad * 0.8);
+            ctx.lineTo(Math.cos(a) * rad * 0.96, Math.sin(a) * rad * 0.96);
+            ctx.stroke();
           }
 
-          // Downward-drifting Azure-Gold Ultimate Gauge-Drain Streaks (-25 Gauge Telegraph)
-          for (let gd = 0; gd < 8; gd++) {
-            const gx = se.x + ((gd - 3.5) / 3.5) * span * 1.18;
-            const gy = baseY - span * 0.9 + impactT * span * (0.95 + (gd % 3) * 0.22);
-            ctx.globalAlpha = impactFade * 0.92;
-            ctx.strokeStyle = gd % 2 === 0 ? '#38bdf8' : '#facc15';
-            ctx.lineWidth = 2.4;
-            ctx.beginPath();
-            ctx.moveTo(gx, gy - 12);
-            ctx.lineTo(gx, gy + 4);
-            ctx.stroke();
+          if (showCenterBolt) {
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(gx, gy + 4, 2.1, 0, Math.PI * 2);
+            ctx.moveTo(rad * 0.08, -rad * 0.24);
+            ctx.lineTo(-rad * 0.14, rad * 0.02);
+            ctx.lineTo(0, rad * 0.02);
+            ctx.lineTo(-rad * 0.08, rad * 0.26);
+            ctx.lineTo(rad * 0.14, -rad * 0.02);
+            ctx.lineTo(0, -rad * 0.02);
+            ctx.closePath();
             ctx.fill();
           }
           ctx.restore();
+          ctx.restore();
+        };
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // Subtle eclipse-indigo storm dim
+        const dimAlpha = progress < 0.1 ? (progress / 0.1) * 0.34 : progress < 0.78 ? 0.34 : clamp01(1 - (progress - 0.78) / 0.22) * 0.34;
+        if (dimAlpha > 0.01) {
+          const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
+          const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
+          ctx.fillStyle = `rgba(9, 11, 30, ${dimAlpha.toFixed(3)})`;
+          ctx.fillRect(0, 0, cw, ch);
+        }
+
+        // ============================================================
+        // STAGE 01: ELEMENTAL SURGE DOMAIN (0.00..0.24)
+        // ============================================================
+        if (progress < 0.26) {
+          const p = progress / 0.26;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Swirling dark storm-indigo vortex clouds overhead
+          const skyY = se.y - baseR * 1.48;
+          const cGrad = ctx.createRadialGradient(se.x, skyY, baseR * 0.14, se.x, skyY, baseR * 1.35);
+          cGrad.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
+          cGrad.addColorStop(0.55, 'rgba(49, 46, 129, 0.65)');
+          cGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = cGrad;
+          ctx.beginPath();
+          ctx.ellipse(se.x, skyY, baseR * 1.42, baseR * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crackling electric-cyan circular static ring on ground
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 1.02, baseR * 0.3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+
+          // Rim static arcs
+          drawBoltLine(se.x - baseR * 0.96, groundY, se.x - baseR * 1.18, groundY - baseR * 0.42, 5, 10, 3.0, brightCyan, 1, fade * 0.85);
+          drawBoltLine(se.x + baseR * 0.96, groundY, se.x + baseR * 1.18, groundY - baseR * 0.42, 5, 10, 3.0, brightCyan, 4, fade * 0.85);
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 02: THUNDER RUNE SIGIL (0.16..0.38)
+        // ============================================================
+        if (progress >= 0.16 && progress <= 0.4) {
+          const p = (progress - 0.16) / 0.24;
+          const fade = p < 0.2 ? p / 0.2 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
+          drawThunderSigil(se.x, groundY + 2, baseR * 1.12, true, p * 0.8, fade);
+          drawBoltLine(se.x - baseR * 0.88, groundY, se.x - baseR * 1.25, se.y - baseR * 0.65, 6, 12, 3.2, brightCyan, 2, fade * 0.85);
+          drawBoltLine(se.x + baseR * 0.88, groundY, se.x + baseR * 1.25, se.y - baseR * 0.65, 6, 12, 3.2, brightCyan, 6, fade * 0.85);
+        }
+
+        // ============================================================
+        // STAGE 03: THUNDERBIRD SKY BOLT (0.30..0.52)
+        // ============================================================
+        if (progress >= 0.3 && progress <= 0.54) {
+          const p = (progress - 0.3) / 0.24;
+          const drop = clamp01(p / 0.25);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
+          const curBotY = skyTop + (groundY - skyTop) * drop;
+
+          // Colossal vertical jagged electric-cyan & gold sky bolt
+          drawBoltLine(se.x, skyTop, se.x, curBotY, 11, 16, 16, electricCyan, 3, fade);
+
+          // Majestic outspread electric-blue & golden-rimmed feathered Thunderbird wings flaring mid-bolt
+          const wingY = se.y - baseR * 0.35;
+          ctx.save();
+          ctx.translate(se.x, wingY);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade * 0.96;
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.scale(side, 1);
+            // Layered electric-blue & gold feathered wing sweep
+            const wGrad = ctx.createLinearGradient(0, 0, baseR * 1.25, -baseR * 0.92);
+            wGrad.addColorStop(0, '#ffffff');
+            wGrad.addColorStop(0.35, brightCyan);
+            wGrad.addColorStop(0.75, electricCyan);
+            wGrad.addColorStop(1, 'rgba(250, 204, 21, 0.85)');
+            ctx.fillStyle = wGrad;
+            ctx.strokeStyle = thunderGold;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(8, 12);
+            ctx.quadraticCurveTo(baseR * 0.55, -baseR * 0.35, baseR * 1.22, -baseR * 0.98);
+            ctx.lineTo(baseR * 0.96, -baseR * 0.56);
+            ctx.lineTo(baseR * 1.28, -baseR * 0.62);
+            ctx.lineTo(baseR * 0.88, -baseR * 0.28);
+            ctx.lineTo(baseR * 1.12, -baseR * 0.22);
+            ctx.lineTo(baseR * 0.72, 2);
+            ctx.quadraticCurveTo(baseR * 0.38, 18, 8, 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // Ground lightning arcs radiating across cracked floor
+          if (drop > 0.75) {
+            drawBoltLine(se.x, groundY, se.x - baseR * 1.32, groundY + 12, 6, 12, 4.4, brightCyan, 7, fade);
+            drawBoltLine(se.x, groundY, se.x + baseR * 1.32, groundY + 12, 6, 12, 4.4, brightCyan, 9, fade);
+          }
+        }
+
+        // ============================================================
+        // STAGE 04: BRANCHING LIGHTNING BURST (0.46..0.68)
+        // ============================================================
+        if (progress >= 0.46 && progress <= 0.7) {
+          const p = (progress - 0.46) / 0.24;
+          const fade = p < 0.64 ? 1 : clamp01(1 - (p - 0.64) / 0.36);
+
+          // Main gold-rimmed vertical bolt
+          drawBoltLine(se.x, skyTop, se.x, groundY, 10, 18, 18, thunderGold, 5, fade);
+
+          // 8 Spidering jagged cyan-white branching lightning arcs radiating from ground impact
+          for (let b = 0; b < 8; b++) {
+            const ang = -Math.PI + 0.14 + (b * (Math.PI - 0.28)) / 7;
+            const len = baseR * (1.28 + (b % 2) * 0.34);
+            drawBoltLine(
+              se.x,
+              groundY - 4,
+              se.x + Math.cos(ang) * len,
+              groundY + Math.sin(ang) * len * 0.85,
+              6,
+              15,
+              5.2,
+              b % 2 === 0 ? electricCyan : paleGold,
+              12 + b * 5,
+              fade
+            );
+          }
+        }
+
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH SHOCKWAVE (0.62..0.84)
+        // ============================================================
+        if (progress >= 0.62 && progress <= 0.86) {
+          const p = (progress - 0.62) / 0.24;
+          const fade = p < 0.6 ? 1 : clamp01(1 - (p - 0.6) / 0.4);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Colossal vertical gold-white & electric-blue lightning pillar
+          const pilW = baseR * 0.4;
+          const pGrad = ctx.createLinearGradient(se.x - pilW, 0, se.x + pilW, 0);
+          pGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          pGrad.addColorStop(0.24, electricCyan);
+          pGrad.addColorStop(0.5, '#ffffff');
+          pGrad.addColorStop(0.76, thunderGold);
+          pGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(se.x - pilW, skyTop, pilW * 2, groundY - skyTop);
+
+          // Translucent cyan-gold shockwave hemisphere dome
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.88)';
+          ctx.lineWidth = 4.4 * (1 - p * 0.4);
+          ctx.beginPath();
+          ctx.arc(se.x, groundY, baseR * (0.82 + p * 0.56), Math.PI, 0, false);
+          ctx.stroke();
+
+          // Blazing golden spiky impact burst
+          const spikes = 16;
+          ctx.fillStyle = paleGold;
+          ctx.beginPath();
+          for (let i = 0; i <= spikes; i++) {
+            const a = -Math.PI + (Math.PI * i) / spikes;
+            const r = i % 2 === 0 ? baseR * (1.02 + p * 0.44) : baseR * 0.34;
+            const px = se.x + Math.cos(a) * r;
+            const py = groundY + Math.sin(a) * r * 0.92;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06: STUN & GAUGE DRAIN (0.76..1.00)
+        // ============================================================
+        if (progress >= 0.76) {
+          const p = (progress - 0.76) / 0.24;
+          const sIn = clamp01(p / 0.24);
+          const sOut = p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          const alpha6 = sIn * sOut;
+
+          // Ornate flat glowing golden thunder rune sigil
+          drawThunderSigil(se.x, groundY + 2, baseR * 1.04, false, -p * 0.9, alpha6);
+
+          // Twin intertwining electric-cyan & golden-amber Gauge-Drain spiral wisps (-25 Gauge)
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha6 * 0.95;
+          for (let strand = 0; strand < 2; strand++) {
+            ctx.strokeStyle = strand === 0 ? electricCyan : thunderGold;
+            ctx.lineWidth = 5.2;
+            ctx.beginPath();
+            for (let k = 0; k <= 20; k++) {
+              const f = k / 20;
+              const sx = se.x + Math.sin(f * Math.PI * 2.8 + p * 8 + strand * Math.PI) * baseR * (0.18 + f * 0.22);
+              const sy = groundY - f * baseR * 1.58;
+              if (k === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+
+          // Double-orbit golden stun halo + 4 orbiting 5-point stars (85% Stun)
+          const stunY = groundY - baseR * 0.42;
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(se.x, stunY, baseR * 0.72, baseR * 0.22, 0.1, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.68)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(se.x, stunY, baseR * 0.64, baseR * 0.2, -0.14, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          for (let st = 0; st < 4; st++) {
+            const ang = p * Math.PI * 2.8 + (st * Math.PI * 2) / 4;
+            const stx = se.x + Math.cos(ang) * baseR * 0.7;
+            const sty = stunY + Math.sin(ang) * baseR * 0.21;
+            drawStunStar(stx, sty, st % 2 === 0 ? 10 : 8, alpha6);
+          }
         }
 
         ctx.restore();
         break;
       }
       case 'basilisk_poison_swamp': {
-        // ☠️🐍 เนตรมรณะพิษอเวจี (V2 Cel-Shaded — บาซิลิสก์): ม่านอเวจีม่วงเข้ม + วงรูนพิษใต้เท้า + ลำแสงหมอกพิษกวาดแนวนอน
-        // + บึงพิษอเวจีเดือดฟองและคลื่นกรดกระเซ็น + เส้น Impact-Frame 14 แฉก + ลูกแก้วพิษคู่ (2-Stack Poison) & รอยร้าวเกราะม่วงแดง (-30% DEF)
+        // ☠️🐍 เนตรมรณะพิษอเวจี (บาซิลิสก์ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Elemental Surge Domain (Abyssal Dark-Purple Flames Rimmed with Acid-Lime + Violet Smoke)
+        // Stage 02: Venom Rune Sigil (Ornate Flat Chartreuse-Lime Magic Rune Circle + Perimeter Venom Flames)
+        // Stage 03: Toxic Cloud Beam (Horizontal Acid-Lime Core Beam Wrapped with Intertwining Toxic-Purple Tendrils)
+        // Stage 04: Basilisk Poison Swamp (Boiling Violet-Green Swamp Pool + Acid-Lime Splash Crown + Glossy Bubbles)
+        // Stage 05: Heavy Crush Impact (Vertical Acid-Lime & Violet Pillar + White-Lime Core + Radial Impact Spikes)
+        // Stage 06: Poison & DEF Shatter Sigil (Neon-Lime Rune Circle + Twin Poison Skulls + Acid-Cracked Armor Plate)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const feetY = se.y + span * 0.52;
-        const spreadT = Math.min(1, progress / 0.24);
-        const spread = 1 - Math.pow(1 - spreadT, 3);
-        const fadeOut = progress > 0.76 ? Math.max(0, 1 - (progress - 0.76) / 0.24) : 1;
-        const poolRx = span * 1.66 * spread;
-        const poolRy = span * 0.45 * spread;
+        const baseR = Math.max(74, span * 1.24);
+        const skyTop = Math.max(0, se.y - baseR * 2.5);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const inkOutline = '#0f0518';
+        const inkOutline = '#0d0514';
         const sludgeIndigo = '#1e1036';
-        const abyssalViolet = '#3b0764';
         const royalPurple = '#7e22ce';
         const brightViolet = '#a855f7';
         const venomLime = '#84cc16';
         const acidChartreuse = '#bef264';
-        const paleChartreuse = '#ecfccb';
-        const shatterCrimson = '#e11d48';
+        const paleLime = '#ecfccb';
+
+        // Helper: Ornate flat circular Venom Rune Sigil (Stage 02 & 06)
+        const drawVenomSigil = (sx: number, sy: number, rad: number, primaryCol: string, rot: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(1, 0.36);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+
+          ctx.fillStyle = 'rgba(18, 8, 34, 0.58)';
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = primaryCol;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = paleLime;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.34, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = primaryCol;
+          ctx.lineWidth = 2.0;
+          for (let i = 0; i < 8; i++) {
+            const a1 = (Math.PI * 2 * i) / 8;
+            const a2 = (Math.PI * 2 * ((i + 3) % 8)) / 8;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * rad * 0.76, Math.sin(a1) * rad * 0.76);
+            ctx.lineTo(Math.cos(a2) * rad * 0.76, Math.sin(a2) * rad * 0.76);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * rad * 0.82, Math.sin(a1) * rad * 0.82);
+            ctx.lineTo(Math.cos(a1) * rad * 0.96, Math.sin(a1) * rad * 0.96);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.restore();
+        };
+
+        // Helper: Stylized glowing lime poison skull icon (Stage 06)
+        const drawPoisonSkull = (kx: number, ky: number, r: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(kx, ky);
+          ctx.globalAlpha = alpha;
+          // Soft purple aura behind skull
+          ctx.fillStyle = 'rgba(126, 34, 206, 0.45)';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.1, r * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Skull cranium + jaw
+          ctx.fillStyle = acidChartreuse;
+          ctx.strokeStyle = inkOutline;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.12, r * 0.85, Math.PI * 0.82, Math.PI * 2.18);
+          ctx.lineTo(r * 0.46, r * 0.72);
+          ctx.lineTo(-r * 0.46, r * 0.72);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Hollow eyes & nose
+          ctx.fillStyle = inkOutline;
+          ctx.beginPath();
+          ctx.arc(-r * 0.3, -r * 0.12, r * 0.22, 0, Math.PI * 2);
+          ctx.arc(r * 0.3, -r * 0.12, r * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.08);
+          ctx.lineTo(r * 0.12, r * 0.28);
+          ctx.lineTo(-r * 0.12, r * 0.28);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // Helper: Cracked dark-iron armor breastplate veined with neon-lime acid cracks (Stage 06)
+        const drawAcidCrackedArmor = (ax: number, ay: number, r: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#334155';
+          ctx.strokeStyle = inkOutline;
+          ctx.lineWidth = 2.4;
+          // Torso breastplate silhouette
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.78, -r * 0.65);
+          ctx.lineTo(-r * 0.25, -r * 0.45);
+          ctx.lineTo(r * 0.25, -r * 0.45);
+          ctx.lineTo(r * 0.78, -r * 0.65);
+          ctx.lineTo(r * 0.62, r * 0.58);
+          ctx.lineTo(0, r * 0.92);
+          ctx.lineTo(-r * 0.62, r * 0.58);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Blazing neon-lime acid corrosion fracture lines across armor
+          ctx.strokeStyle = acidChartreuse;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.44);
+          ctx.lineTo(-r * 0.12, 0);
+          ctx.lineTo(r * 0.18, r * 0.36);
+          ctx.lineTo(-r * 0.06, r * 0.85);
+          ctx.moveTo(-r * 0.12, 0);
+          ctx.lineTo(-r * 0.52, r * 0.14);
+          ctx.moveTo(-r * 0.12, 0);
+          ctx.lineTo(r * 0.48, -r * 0.16);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.restore();
+        };
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) Darkened abyssal-violet elemental-surge wash
-        const domainFade = progress < 0.78 ? Math.min(1, progress * 5.2) : Math.max(0, (1 - progress) / 0.22);
-        const domainGrad = ctx.createRadialGradient(se.x, se.y, span * 0.1, se.x, se.y, span * 1.55);
-        domainGrad.addColorStop(0, 'rgba(132, 204, 22, 0.2)');
-        domainGrad.addColorStop(0.38, 'rgba(88, 28, 135, 0.34)');
-        domainGrad.addColorStop(0.75, 'rgba(30, 16, 54, 0.28)');
-        domainGrad.addColorStop(1, 'rgba(15, 5, 24, 0)');
-        ctx.globalAlpha = domainFade;
-        ctx.fillStyle = domainGrad;
-        ctx.beginPath();
-        ctx.arc(se.x, se.y, span * 1.55, 0, Math.PI * 2);
-        ctx.fill();
+        // ============================================================
+        // STAGE 01: ELEMENTAL SURGE DOMAIN (0.00..0.24)
+        // ============================================================
+        if (progress < 0.26) {
+          const p = progress / 0.26;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
 
-        // 2) แอ่งบึงพิษอเวจี Cel-Shaded ขอบหมึกหนา + วงรูนพิษเรืองแสงบนพื้น (feetY)
-        if (poolRx > 4) {
           ctx.save();
-          ctx.translate(se.x, feetY);
+          ctx.translate(se.x, groundY);
+          ctx.globalAlpha = fade;
 
-          // แอ่งย่อยขอบบึงไม่สมมาตร (ขอบหมึกหนา + โคลนพิษม่วงเข้ม)
-          const lobes: ReadonlyArray<{ ox: number; oy: number; rx: number; ry: number }> = [
-            { ox: -0.78, oy: 0.08, rx: 0.54, ry: 0.26 },
-            { ox: 0.78, oy: -0.05, rx: 0.56, ry: 0.26 },
-            { ox: -0.26, oy: 0.24, rx: 0.48, ry: 0.2 },
-            { ox: 0.34, oy: 0.22, rx: 0.44, ry: 0.19 },
-          ];
-          ctx.globalAlpha = fadeOut * 0.96;
-          for (const lobe of lobes) {
+          // Rising toxic dark-purple smoke wisps
+          for (let s = -2; s <= 2; s++) {
+            ctx.fillStyle = 'rgba(46, 16, 74, 0.56)';
+            ctx.beginPath();
+            ctx.ellipse(s * baseR * 0.36, -baseR * (0.65 + p * 0.24), baseR * 0.3, baseR * 0.18, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Ring of jagged dark-purple flames rimmed with acid-lime green
+          for (let f = 0; f < 12; f++) {
+            const a = (Math.PI * 2 * f) / 12 + p * 0.8;
+            const fx = Math.cos(a) * baseR * 0.96;
+            const fy = Math.sin(a) * baseR * 0.32;
+            const fh = baseR * (0.44 + (f % 3) * 0.18);
+            const sway = Math.sin(p * 12 + f) * 9;
             ctx.fillStyle = sludgeIndigo;
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = 4.2;
+            ctx.strokeStyle = f % 2 === 0 ? venomLime : brightViolet;
+            ctx.lineWidth = 2.8;
             ctx.beginPath();
-            ctx.ellipse(lobe.ox * poolRx * 0.72, lobe.oy * poolRy * 0.9, poolRx * lobe.rx, poolRy * lobe.ry, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-          }
-
-          // แอ่งบึงหลักขอบหมึกหนา
-          const swampGrad = ctx.createRadialGradient(0, 0, poolRy * 0.12, 0, 0, poolRx);
-          swampGrad.addColorStop(0, royalPurple);
-          swampGrad.addColorStop(0.54, abyssalViolet);
-          swampGrad.addColorStop(0.88, sludgeIndigo);
-          swampGrad.addColorStop(1, inkOutline);
-          ctx.fillStyle = swampGrad;
-          ctx.strokeStyle = inkOutline;
-          ctx.lineWidth = 5.0;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, poolRx, poolRy, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // ขอบกรดสีเขียวมะนาวเรืองแสงรอบบึง
-          ctx.strokeStyle = venomLime;
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, poolRx * 0.93, poolRy * 0.9, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // วงรูนพิษอเวจีหมุนบนผิวบึง (Venomous Rune Sigil)
-          ctx.globalAlpha = fadeOut * 0.86;
-          ctx.strokeStyle = acidChartreuse;
-          ctx.lineWidth = 2.0;
-          ctx.setLineDash([9, 6]);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, poolRx * 0.72, poolRy * 0.72, progress * 1.2, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          for (let r = 0; r < 6; r++) {
-            const ang = (r / 6) * Math.PI * 2 + progress * 1.1;
-            const x1 = Math.cos(ang) * poolRx * 0.45;
-            const y1 = Math.sin(ang) * poolRy * 0.45;
-            const x2 = Math.cos(ang) * poolRx * 0.9;
-            const y2 = Math.sin(ang) * poolRy * 0.9;
-            ctx.strokeStyle = r % 2 === 0 ? acidChartreuse : brightViolet;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.stroke();
-          }
-
-          // คลื่นกรดกระแทกแผ่ออกจากศูนย์กลางบึง (Acidic Shockwaves)
-          for (let w = 0; w < 2; w++) {
-            const rippleP = (progress * 2.1 + w * 0.5) % 1;
-            ctx.globalAlpha = fadeOut * (1 - rippleP) * 0.88;
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = 5.4 * (1 - rippleP) + 1.2;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, poolRx * (0.24 + rippleP * 0.84), poolRy * (0.24 + rippleP * 0.84), 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.strokeStyle = w === 0 ? acidChartreuse : brightViolet;
-            ctx.lineWidth = 2.6 * (1 - rippleP) + 0.8;
-            ctx.stroke();
-          }
-
-          // โค้งน้ำพิษกระเซ็นพุ่งขึ้นจากขอบบึง (Cel-shaded Splash Arcs)
-          for (let sp = 0; sp < 4; sp++) {
-            const side = sp % 2 === 0 ? -1 : 1;
-            const spP = Math.min(1, Math.max(0, (progress - sp * 0.08) / 0.58));
-            if (spP <= 0 || spP >= 1) continue;
-            const spFade = Math.sin(spP * Math.PI);
-            const sx = side * poolRx * (0.38 + (sp >> 1) * 0.34);
-            const sy = (sp >> 1 === 0 ? -1 : 1) * poolRy * 0.22;
-            const splashH = span * (0.34 + (sp % 2) * 0.14) * spFade;
-
-            ctx.globalAlpha = fadeOut * spFade * 0.92;
-            ctx.fillStyle = sp % 2 === 0 ? royalPurple : venomLime;
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = 2.4;
-            ctx.beginPath();
-            ctx.moveTo(sx - 10, sy);
-            ctx.quadraticCurveTo(sx + side * 8, sy - splashH * 1.15, sx + side * 22, sy - splashH * 0.35);
-            ctx.quadraticCurveTo(sx + side * 6, sy - splashH * 0.55, sx + 10, sy);
+            ctx.moveTo(fx - 12, fy);
+            ctx.quadraticCurveTo(fx - 5, fy - fh * 0.55, fx + sway, fy - fh);
+            ctx.quadraticCurveTo(fx + 10, fy - fh * 0.48, fx + 12, fy);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
@@ -5285,567 +5768,614 @@ export class ArenaCanvasController {
           ctx.restore();
         }
 
-        // 3) ลำแสงหมอกพิษกวาดแนวนอน (Sweeping Horizontal Toxic-Cloud Beam) + เนตรมรณะวาบ
-        if (progress < 0.62) {
-          const beamP = progress / 0.62;
-          const beamFade = beamP < 0.25 ? beamP / 0.25 : Math.max(0, 1 - (beamP - 0.25) / 0.75);
-          const beamY = se.y - span * 0.06;
-          const beamHalfW = span * (1.25 + beamP * 0.55);
-          const beamH = span * (0.32 - beamP * 0.1);
+        // ============================================================
+        // STAGE 02: VENOM RUNE SIGIL (0.16..0.38)
+        // ============================================================
+        if (progress >= 0.16 && progress <= 0.4) {
+          const p = (progress - 0.16) / 0.24;
+          const fade = p < 0.2 ? p / 0.2 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
+          drawVenomSigil(se.x, groundY + 2, baseR * 1.12, acidChartreuse, p * 0.8, fade);
+
+          // Perimeter licking green venom flames
+          ctx.save();
+          ctx.globalAlpha = fade * 0.86;
+          for (let f = 0; f < 8; f++) {
+            const a = (Math.PI * 2 * f) / 8;
+            const fx = se.x + Math.cos(a) * baseR * 1.05;
+            const fy = groundY + Math.sin(a) * baseR * 0.36;
+            ctx.fillStyle = venomLime;
+            ctx.beginPath();
+            ctx.moveTo(fx - 8, fy);
+            ctx.quadraticCurveTo(fx, fy - baseR * 0.32, fx + 8, fy);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 03: TOXIC CLOUD BEAM (0.30..0.54)
+        // ============================================================
+        if (progress >= 0.3 && progress <= 0.56) {
+          const p = (progress - 0.3) / 0.26;
+          const shoot = clamp01(p / 0.32);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
+
+          const x0 = se.x - dir * baseR * 1.85;
+          const x1 = x0 + dir * baseR * 3.55 * shoot;
+          const by = se.y - baseR * 0.08;
 
           ctx.save();
-          ctx.globalAlpha = beamFade * 0.94;
-          for (let r = 0; r < 3; r++) {
-            const yOff = (r - 1) * beamH * 0.52;
-            const waveAmp = (r === 1 ? 8 : 13) * (1 - beamP * 0.4);
-            const x0 = se.x - dir * beamHalfW;
-            const x1 = se.x + dir * beamHalfW;
+          ctx.globalAlpha = fade;
 
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = r === 1 ? 15 : 10;
-            ctx.beginPath();
-            ctx.moveTo(x0, beamY + yOff);
-            ctx.bezierCurveTo(
-              se.x - dir * beamHalfW * 0.35,
-              beamY + yOff - waveAmp,
-              se.x + dir * beamHalfW * 0.35,
-              beamY + yOff + waveAmp,
-              x1,
-              beamY + yOff
-            );
-            ctx.stroke();
-
-            ctx.strokeStyle = r === 1 ? venomLime : royalPurple;
-            ctx.lineWidth = r === 1 ? 8.5 : 5.4;
-            ctx.stroke();
-
-            ctx.strokeStyle = r === 1 ? paleChartreuse : acidChartreuse;
-            ctx.lineWidth = r === 1 ? 3.2 : 1.8;
-            ctx.stroke();
-          }
-
-          // เนตรมรณะบาซิลิสก์ (Stylized Slit-Eye Gaze Flare) วาบกลางลำแสงช่วงต้น
-          if (progress < 0.38) {
-            const eyeT = progress / 0.38;
-            const eyeFade = Math.sin(eyeT * Math.PI);
-            const eyeRx = span * 0.38 * (0.75 + eyeT * 0.35);
-            const eyeRy = eyeRx * 0.46;
-            ctx.save();
-            ctx.translate(se.x, beamY);
-            ctx.globalAlpha = eyeFade * 0.92;
-            ctx.fillStyle = acidChartreuse;
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = 3.2;
-            ctx.beginPath();
-            ctx.moveTo(-eyeRx, 0);
-            ctx.quadraticCurveTo(0, -eyeRy * 1.45, eyeRx, 0);
-            ctx.quadraticCurveTo(0, eyeRy * 1.45, -eyeRx, 0);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // รูม่านตาขีดแนวตั้งสีดำ-ม่วง
-            ctx.fillStyle = inkOutline;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, eyeRx * 0.12, eyeRy * 0.82, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(-eyeRx * 0.22, -eyeRy * 0.22, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-          ctx.restore();
-        }
-
-        // 4) เส้น Impact-Frame 14 แฉก + แฟลชกรดพิษจังหวะปะทุ (0.12 -> 0.50)
-        if (progress >= 0.12 && progress <= 0.52) {
-          const impT = (progress - 0.12) / 0.4;
+          // Blazing horizontal acid-lime core beam
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = (1 - impT) * 0.85;
-          const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.65 + impT * 0.72));
-          flashGrad.addColorStop(0, 'rgba(236, 252, 203, 0.92)');
-          flashGrad.addColorStop(0.35, 'rgba(132, 204, 22, 0.6)');
-          flashGrad.addColorStop(0.7, 'rgba(126, 34, 206, 0.34)');
-          flashGrad.addColorStop(1, 'rgba(59, 7, 100, 0)');
-          ctx.fillStyle = flashGrad;
+          ctx.strokeStyle = venomLime;
+          ctx.lineWidth = baseR * 0.52;
           ctx.beginPath();
-          ctx.arc(se.x, se.y, span * (0.65 + impT * 0.72), 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(x0, by);
+          ctx.lineTo(x1, by);
+          ctx.stroke();
 
-          for (let ray = 0; ray < 14; ray++) {
-            const ang = (ray / 14) * Math.PI * 2 + 0.08;
-            const innerR = span * (0.24 + impT * 0.32);
-            const outerR = span * (0.88 + impT * 0.86) * (ray % 2 === 0 ? 1.08 : 0.84);
-            ctx.strokeStyle = ray % 3 === 0 ? paleChartreuse : ray % 2 === 0 ? acidChartreuse : brightViolet;
-            ctx.lineWidth = ray % 2 === 0 ? 3.2 : 1.9;
+          ctx.strokeStyle = paleLime;
+          ctx.lineWidth = baseR * 0.22;
+          ctx.stroke();
+          ctx.restore();
+
+          // Thick intertwining toxic-purple miasma cloud tendrils coiling along beam
+          for (let t = 0; t < 3; t++) {
+            ctx.strokeStyle = t === 1 ? brightViolet : royalPurple;
+            ctx.lineWidth = 10 - t * 2;
             ctx.beginPath();
-            ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-            ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+            for (let k = 0; k <= 18; k++) {
+              const f = k / 18;
+              const px = x0 + (x1 - x0) * f;
+              const py = by + Math.sin(f * Math.PI * 3.8 - p * 12 + t * 2.1) * (16 + f * 26);
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
             ctx.stroke();
           }
           ctx.restore();
         }
 
-        // 5) ฟองพิษ Cel-Shaded 14 ฟอง ผุดเดือดและลอยขึ้นพร้อมไฮไลต์สีเขียวอ่อน-ขาว
-        for (let i = 0; i < 14; i++) {
-          const cycleDelay = (i % 7) * 0.08;
-          if (progress < cycleDelay) continue;
-          const localP = ((progress - cycleDelay) * 1.42) % 1;
-          const isFloatingBubble = i % 2 === 0;
-          const bxBase = se.x + Math.sin(se.seed * 13 + i * 2.35) * poolRx * 0.78;
-          const byBase = feetY + Math.cos(se.seed * 17 + i * 3.1) * poolRy * 0.56;
+        // ============================================================
+        // STAGE 04: BASILISK POISON SWAMP (0.46..0.70)
+        // ============================================================
+        if (progress >= 0.46 && progress <= 0.72) {
+          const p = (progress - 0.46) / 0.26;
+          const er = 1 - Math.pow(1 - clamp01(p / 0.36), 3);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
 
-          if (isFloatingBubble) {
-            const riseH = span * (0.88 + (i % 3) * 0.34) * localP;
-            const bx = bxBase + Math.sin(localP * Math.PI * 3 + i) * 8;
-            const by = byBase - riseH;
-            const br = (6.0 + (i % 4) * 2.5) * (localP < 0.82 ? 0.65 + localP * 0.55 : Math.max(0.2, 1 - (localP - 0.82) / 0.18));
-            const bAlpha = fadeOut * (localP < 0.82 ? 0.96 : Math.max(0, 1 - (localP - 0.82) / 0.18));
-            const isLimeBubble = i % 4 === 0;
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.globalAlpha = fade;
 
-            ctx.globalAlpha = bAlpha;
-            ctx.fillStyle = isLimeBubble ? venomLime : royalPurple;
+          // Boiling deep-violet swamp pool
+          const swGrad = ctx.createRadialGradient(0, 0, baseR * 0.1, 0, 0, baseR * 1.15);
+          swGrad.addColorStop(0, venomLime);
+          swGrad.addColorStop(0.45, royalPurple);
+          swGrad.addColorStop(0.85, sludgeIndigo);
+          swGrad.addColorStop(1, inkOutline);
+          ctx.fillStyle = swGrad;
+          ctx.strokeStyle = inkOutline;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, baseR * 1.15 * er, baseR * 0.35 * er, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Splashing acid-lime liquid crown jets erupting upward
+          ctx.fillStyle = venomLime;
+          ctx.strokeStyle = inkOutline;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 0.56, 0);
+          ctx.quadraticCurveTo(-baseR * 0.75, -baseR * 0.68 * er, -baseR * 0.52, -baseR * 0.92 * er);
+          ctx.lineTo(-baseR * 0.25, -baseR * 0.35 * er);
+          ctx.lineTo(0, -baseR * 0.96 * er);
+          ctx.lineTo(baseR * 0.25, -baseR * 0.35 * er);
+          ctx.quadraticCurveTo(baseR * 0.75, -baseR * 0.68 * er, baseR * 0.56, -baseR * 0.88 * er);
+          ctx.lineTo(baseR * 0.56, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Glossy rising neon-green toxic bubbles with white specular dots
+          for (let b = 0; b < 9; b++) {
+            const bx = (b - 4) * baseR * 0.24 + Math.sin(p * 8 + b) * 6;
+            const by = -baseR * (0.28 + ((b * 0.17 + p * 0.8) % 1) * 0.95);
+            const br = 5.5 + (b % 3) * 3;
+            ctx.fillStyle = venomLime;
             ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = 2.2;
+            ctx.lineWidth = 1.8;
             ctx.beginPath();
-            ctx.arc(bx, by, Math.max(1.8, br), 0, Math.PI * 2);
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
-
-            // เงาเสี้ยวในฟองแบบ Cel-Shaded
-            ctx.fillStyle = isLimeBubble ? acidChartreuse : brightViolet;
-            ctx.beginPath();
-            ctx.arc(bx - br * 0.16, by - br * 0.16, Math.max(1.2, br * 0.62), 0, Math.PI * 2);
-            ctx.fill();
-
-            // จุดแสงสะท้อนมันวาวสีขาว-เขียวอ่อน
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(bx - br * 0.34, by - br * 0.34, Math.max(1.2, br * 0.28), 0, Math.PI * 2);
+            ctx.arc(bx - br * 0.3, by - br * 0.3, br * 0.3, 0, Math.PI * 2);
             ctx.fill();
-
-            if (localP >= 0.82) {
-              const popT = (localP - 0.82) / 0.18;
-              ctx.globalAlpha = fadeOut * (1 - popT) * 0.9;
-              ctx.strokeStyle = paleChartreuse;
-              ctx.lineWidth = 2.0;
-              ctx.beginPath();
-              ctx.arc(bx, by, br * (1.2 + popT * 1.45), 0, Math.PI * 2);
-              ctx.stroke();
-            }
-          } else {
-            const br = (6.5 + (i % 3) * 3.4) * Math.sin(Math.min(1, localP / 0.72) * Math.PI * 0.5);
-            if (localP < 0.72) {
-              ctx.globalAlpha = fadeOut * 0.95;
-              ctx.fillStyle = i % 3 === 0 ? venomLime : '#581c87';
-              ctx.strokeStyle = inkOutline;
-              ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              ctx.arc(bxBase, byBase - br * 0.22, Math.max(1.8, br), Math.PI, Math.PI * 2);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-
-              ctx.fillStyle = paleChartreuse;
-              ctx.beginPath();
-              ctx.arc(bxBase - br * 0.26, byBase - br * 0.52, Math.max(1.2, br * 0.24), 0, Math.PI * 2);
-              ctx.fill();
-            } else {
-              const popT = (localP - 0.72) / 0.28;
-              ctx.globalAlpha = fadeOut * (1 - popT) * 0.88;
-              ctx.strokeStyle = acidChartreuse;
-              ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              ctx.ellipse(bxBase, byBase, br * (0.95 + popT * 1.25), br * 0.38 * (0.95 + popT * 1.25), 0, 0, Math.PI * 2);
-              ctx.stroke();
-            }
           }
+          ctx.restore();
         }
 
-        // 6) ลูกแก้วพิษคู่ลอยเหนือจุดปะทะ (Twin Poison-Orb Motes: สื่อ 90% 2-Stack Poison)
-        //    + รอยร้าวเกราะสีม่วง-แดง (Crimson-Violet Armor-Crack Glints: สื่อ -30% DEF Shatter)
-        if (progress >= 0.2) {
-          const debuffP = (progress - 0.2) / 0.8;
-          const debuffFade = debuffP < 0.2 ? debuffP / 0.2 : debuffP > 0.75 ? Math.max(0, (1 - debuffP) / 0.25) : 1;
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH IMPACT (0.62..0.84)
+        // ============================================================
+        if (progress >= 0.62 && progress <= 0.86) {
+          const p = (progress - 0.62) / 0.24;
+          const fade = p < 0.6 ? 1 : clamp01(1 - (p - 0.6) / 0.4);
 
-          // 6a) Twin Poison-Orb Motes (2 ลูกแก้วพิษโคจรคู่เหนือศีรษะ)
-          const orbCenterY = se.y - span * 0.62;
           ctx.save();
-          ctx.globalAlpha = debuffFade * 0.96;
-          for (let o = 0; o < 2; o++) {
-            const ang = debuffP * Math.PI * 2.4 + o * Math.PI;
-            const ox = se.x + Math.cos(ang) * (span * 0.34);
-            const oy = orbCenterY + Math.sin(ang) * (span * 0.11);
-            const or = 8.2;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
 
-            // หางโค้งเรืองแสง
-            ctx.strokeStyle = o === 0 ? venomLime : brightViolet;
-            ctx.lineWidth = 3.2;
+          // Colossal vertical acid-lime & deep-violet toxic pillar
+          const pilW = baseR * 0.4;
+          const pGrad = ctx.createLinearGradient(se.x - pilW, 0, se.x + pilW, 0);
+          pGrad.addColorStop(0, 'rgba(126, 34, 206, 0)');
+          pGrad.addColorStop(0.24, royalPurple);
+          pGrad.addColorStop(0.5, acidChartreuse);
+          pGrad.addColorStop(0.76, royalPurple);
+          pGrad.addColorStop(1, 'rgba(126, 34, 206, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(se.x - pilW, skyTop, pilW * 2, groundY - skyTop);
+
+          // Blinding white-lime impact core + radial toxic-violet & chartreuse spikes
+          const cg = ctx.createRadialGradient(se.x, groundY - baseR * 0.1, 4, se.x, groundY - baseR * 0.1, baseR * (0.85 + p * 0.55));
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.32, paleLime);
+          cg.addColorStop(0.65, 'rgba(132, 204, 22, 0.7)');
+          cg.addColorStop(1, 'rgba(126, 34, 206, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - baseR * 0.1, baseR * (0.85 + p * 0.55), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let i = 0; i < 14; i++) {
+            const a = -Math.PI + (Math.PI * i) / 13;
+            ctx.strokeStyle = i % 2 === 0 ? acidChartreuse : brightViolet;
+            ctx.lineWidth = i % 2 === 0 ? 3.4 : 2.2;
             ctx.beginPath();
-            ctx.arc(se.x, orbCenterY, span * 0.34, ang - 0.65, ang);
-            ctx.stroke();
-
-            // ลูกแก้วพิษขอบหมึกหนา
-            ctx.fillStyle = o === 0 ? venomLime : royalPurple;
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = 2.4;
-            ctx.beginPath();
-            ctx.arc(ox, oy, or, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = o === 0 ? paleChartreuse : '#e9d5ff';
-            ctx.beginPath();
-            ctx.arc(ox - 2.4, oy - 2.4, or * 0.38, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-
-          // 6b) รอยร้าวเกราะแตกสีม่วง-แดง (Crimson-Violet Armor-Crack Glints) ด้านข้างเป้าหมาย
-          ctx.save();
-          ctx.globalAlpha = debuffFade * 0.92;
-          for (const side of [-1, 1]) {
-            const cx = se.x + side * span * 0.56;
-            const cy = se.y - span * 0.08 + (side > 0 ? 6 : -6);
-            ctx.strokeStyle = inkOutline;
-            ctx.lineWidth = 5.0;
-            ctx.beginPath();
-            ctx.moveTo(cx - side * 8, cy - 18);
-            ctx.lineTo(cx + side * 4, cy - 4);
-            ctx.lineTo(cx - side * 5, cy + 5);
-            ctx.lineTo(cx + side * 7, cy + 19);
-            ctx.stroke();
-
-            ctx.strokeStyle = shatterCrimson;
-            ctx.lineWidth = 2.6;
-            ctx.stroke();
-
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.1;
+            ctx.moveTo(se.x + Math.cos(a) * baseR * 0.25, groundY + Math.sin(a) * baseR * 0.25);
+            ctx.lineTo(se.x + Math.cos(a) * baseR * (1.08 + p * 0.65), groundY + Math.sin(a) * baseR * (1.08 + p * 0.65));
             ctx.stroke();
           }
           ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06: POISON & DEF SHATTER SIGIL (0.76..1.00)
+        // ============================================================
+        if (progress >= 0.76) {
+          const p = (progress - 0.76) / 0.24;
+          const sIn = clamp01(p / 0.24);
+          const sOut = p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          const alpha6 = sIn * sOut;
+
+          // Ornate flat glowing neon-lime circular venom rune sigil
+          drawVenomSigil(se.x, groundY + 2, baseR * 1.06, venomLime, -p * 1.0, alpha6);
+
+          // Twin floating glowing lime-green poison skulls on left (2-Stack Poison)
+          drawPoisonSkull(se.x - baseR * 0.64, se.y - baseR * 0.18 - p * 12, 13, alpha6);
+          drawPoisonSkull(se.x - baseR * 0.42, se.y - baseR * 0.52 - p * 16, 15, alpha6);
+
+          // Acid-cracked dark-iron armor breastplate on right (-30% DEF Shatter)
+          drawAcidCrackedArmor(se.x + baseR * 0.48, se.y - baseR * 0.22 - p * 8, baseR * 0.38, alpha6);
         }
 
         ctx.restore();
         break;
       }
       case 'cerberus_black_hellfire': {
-        // 🔥🖤 เพลิงทมิฬทาร์ทารัส (V2 Cel-Shaded — เซอร์เบอรัส): ม่านทาร์ทารัสทมิฬ-แดง + วงรูนคำสาปอเวจีใต้เท้า
-        // + ลูกไฟแกนดำทมิฬพุ่งสเมียร์ + เปลวเพลิงสามเศียรขอบแดง-ม่วง-ส้ม + คลื่นกระแทกหยัก & Impact-Frame 14 แฉก + เปลววิญญาณคำสาป (Curse 80%)
+        // 🔥🖤 เพลิงทมิฬทาร์ทารัส (เซอร์เบอรัส — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Tartarus Hellfire Domain (Obsidian-Black Flames Rimmed with Crimson & Ember + Smoke)
+        // Stage 02: Tartarus Rune Sigil (Ornate Flat Infernal Crimson Magic Rune Circle + Perimeter Hellfire)
+        // Stage 03: 3x Black Fireballs Barrage (3 Streaking Pitch-Black Core Orbs with Crimson-Violet Flame Tails)
+        // Stage 04: Cerberus Hellfire Explosion (Roaring Dark-Obsidian Cerberus Hound Heads + Crimson Firecloud)
+        // Stage 05: Heavy Crush Impact (Vertical Crimson-Violet Pillar + Blinding White-Magenta Core + Cracked Slabs)
+        // Stage 06: Curse Debuff Sigil (Glowing Curse-Magenta Magic Circle + Rising Abyssal Violet Soul Flames)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const baseY = se.y + se.height * 0.44;
-        const burstT = Math.min(1, progress / 0.22);
-        const expand = 1 - Math.pow(1 - burstT, 3);
-        const fade = progress > 0.64 ? Math.max(0, 1 - (progress - 0.64) / 0.36) : 1;
+        const baseR = Math.max(74, span * 1.24);
+        const skyTop = Math.max(0, se.y - baseR * 2.5);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const obsidianBlack = '#050208';
-        const deepVoid = '#14041f';
+        const obsidianBlack = '#06030a';
+        const deepVoid = '#1a0726';
         const infernalCrimson = '#dc2626';
-        const brightCrimson = '#ef4444';
+        const brightCrimson = '#f87171';
         const curseViolet = '#9333ea';
-        const brightViolet = '#c084fc';
+        const curseMagenta = '#d946ef';
         const emberOrange = '#f97316';
-        const paleMagenta = '#f5d0fe';
+        const hotYellow = '#fef08a';
+
+        // Helper: Ornate flat circular Tartarus / Curse magic rune sigil
+        const drawInfernalSigil = (
+          sx: number,
+          sy: number,
+          rad: number,
+          primaryCol: string,
+          secondaryCol: string,
+          rot: number,
+          alpha: number
+        ) => {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(1, 0.36);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+
+          ctx.fillStyle = 'rgba(10, 3, 18, 0.62)';
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = primaryCol;
+          ctx.lineWidth = 4.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = secondaryCol;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.34, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Inner octagram star + rune ticks
+          ctx.strokeStyle = primaryCol;
+          ctx.lineWidth = 2.2;
+          for (let i = 0; i < 8; i++) {
+            const a1 = (Math.PI * 2 * i) / 8;
+            const a2 = (Math.PI * 2 * ((i + 3) % 8)) / 8;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * rad * 0.76, Math.sin(a1) * rad * 0.76);
+            ctx.lineTo(Math.cos(a2) * rad * 0.76, Math.sin(a2) * rad * 0.76);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * rad * 0.82, Math.sin(a1) * rad * 0.82);
+            ctx.lineTo(Math.cos(a1) * rad * 0.96, Math.sin(a1) * rad * 0.96);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.restore();
+        };
+
+        // Helper: Roaring dark-obsidian Cerberus hound head (Stage 04)
+        const drawCerberusHead = (hx: number, hy: number, scale: number, faceDir: -1 | 1, alpha: number) => {
+          ctx.save();
+          ctx.translate(hx, hy);
+          ctx.scale(faceDir * scale, scale);
+          ctx.globalAlpha = alpha;
+
+          // Blazing fiery mouth interior
+          ctx.fillStyle = hotYellow;
+          ctx.beginPath();
+          ctx.moveTo(-14, 2);
+          ctx.lineTo(44, -22);
+          ctx.lineTo(42, 24);
+          ctx.closePath();
+          ctx.fill();
+
+          // Upper obsidian hound skull & snout
+          ctx.fillStyle = deepVoid;
+          ctx.strokeStyle = infernalCrimson;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-42, -14);
+          ctx.lineTo(-22, -40);
+          ctx.lineTo(-6, -24);
+          ctx.lineTo(26, -26);
+          ctx.lineTo(48, -14);
+          ctx.lineTo(42, -2);
+          ctx.lineTo(4, -4);
+          ctx.lineTo(-24, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Lower jaw
+          ctx.beginPath();
+          ctx.moveTo(-16, 12);
+          ctx.lineTo(40, 14);
+          ctx.lineTo(44, 26);
+          ctx.lineTo(18, 34);
+          ctx.lineTo(-26, 26);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing fierce crimson-gold eye + sharp ivory fangs
+          ctx.fillStyle = hotYellow;
+          ctx.beginPath();
+          ctx.moveTo(-2, -16);
+          ctx.lineTo(14, -14);
+          ctx.lineTo(8, -8);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#fef9c3';
+          for (const fx of [12, 24, 36]) {
+            ctx.beginPath();
+            ctx.moveTo(fx - 4, -3);
+            ctx.lineTo(fx, 11);
+            ctx.lineTo(fx + 4, -3);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(fx - 4, 15);
+            ctx.lineTo(fx, 3);
+            ctx.lineTo(fx + 4, 15);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        };
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) Darkened obsidian-crimson hellfire domain wash
-        const auraR = span * (0.85 + expand * 0.68);
-        ctx.globalAlpha = fade * 0.92;
-        const auraGrad = ctx.createRadialGradient(se.x, se.y, auraR * 0.1, se.x, se.y, auraR);
-        auraGrad.addColorStop(0, 'rgba(5, 2, 8, 0.92)');
-        auraGrad.addColorStop(0.42, 'rgba(20, 4, 31, 0.78)');
-        auraGrad.addColorStop(0.72, 'rgba(220, 38, 38, 0.58)');
-        auraGrad.addColorStop(0.9, 'rgba(147, 51, 234, 0.24)');
-        auraGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
-        ctx.fillStyle = auraGrad;
-        ctx.beginPath();
-        ctx.arc(se.x, se.y, auraR, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 2) วงรูนคำสาปอเวจีบนพื้น (Infernal Rune & Dark-Violet Curse Ring)
-        ctx.save();
-        ctx.translate(se.x, baseY);
-        const sigilRx = span * (0.86 + expand * 0.36);
-        const sigilRy = sigilRx * 0.3;
-        ctx.globalAlpha = fade * 0.94;
-        ctx.fillStyle = 'rgba(20, 4, 31, 0.55)';
-        ctx.strokeStyle = obsidianBlack;
-        ctx.lineWidth = 4.8;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigilRx, sigilRy, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = curseViolet;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigilRx * 0.96, sigilRy * 0.96, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = brightCrimson;
-        ctx.lineWidth = 2.0;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigilRx * 0.7, sigilRy * 0.7, -progress * 1.3, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        for (let r = 0; r < 6; r++) {
-          const ang = (r / 6) * Math.PI * 2 + progress * 1.1;
-          ctx.strokeStyle = r % 2 === 0 ? brightCrimson : brightViolet;
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(ang) * sigilRx * 0.44, Math.sin(ang) * sigilRy * 0.44);
-          ctx.lineTo(Math.cos(ang) * sigilRx * 0.94, Math.sin(ang) * sigilRy * 0.94);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // 3) รอยพุ่งสเมียร์ของลูกไฟแกนดำทมิฬ (Streaking Black-Core Fireball Smear ช่วงต้น 0.00 -> 0.34)
-        if (progress < 0.34) {
-          const streakT = progress / 0.34;
-          const streakFade = 1 - streakT;
-          const tailX = se.x - dir * span * (1.25 - streakT * 0.35);
-          const tailY = se.y - span * (0.95 - streakT * 0.25);
+        // ============================================================
+        // STAGE 01: TARTARUS HELLFIRE DOMAIN (0.00..0.24)
+        // ============================================================
+        if (progress < 0.26) {
+          const p = progress / 0.26;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
 
           ctx.save();
-          ctx.globalAlpha = streakFade * 0.95;
-          // ริ้วสเมียร์ขอบแดง-ม่วง
-          ctx.strokeStyle = obsidianBlack;
-          ctx.lineWidth = 22 * streakFade + 4;
-          ctx.beginPath();
-          ctx.moveTo(tailX, tailY);
-          ctx.quadraticCurveTo(se.x - dir * span * 0.45, se.y - span * 0.55, se.x, se.y);
-          ctx.stroke();
+          ctx.translate(se.x, groundY);
+          ctx.globalAlpha = fade;
 
-          ctx.strokeStyle = infernalCrimson;
-          ctx.lineWidth = 14 * streakFade + 3;
-          ctx.stroke();
-
-          ctx.strokeStyle = curseViolet;
-          ctx.lineWidth = 7.5 * streakFade + 2;
-          ctx.stroke();
-
-          ctx.strokeStyle = paleMagenta;
-          ctx.lineWidth = 2.6 * streakFade + 1;
-          ctx.stroke();
-
-          // ลูกไฟแกนดำทมิฬตอนกระแทก (Black-Core Hellfire Orb)
-          const orbR = span * (0.34 - streakT * 0.12);
-          ctx.fillStyle = obsidianBlack;
-          ctx.strokeStyle = emberOrange;
-          ctx.lineWidth = 3.2;
-          ctx.beginPath();
-          ctx.arc(se.x, se.y, Math.max(4, orbR), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.strokeStyle = brightCrimson;
-          ctx.lineWidth = 2.0;
-          ctx.beginPath();
-          ctx.arc(se.x, se.y, Math.max(4, orbR + 3.5), 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 4) เปลวเพลิงทมิฬสามเศียร (Triple-Headed Infernal Flare Silhouettes) + ลิ้นไฟทมิฬ 7 แฉก Cel-Shaded
-        const flameConfigs: ReadonlyArray<{ ox: number; hMult: number; wMult: number; rot: number; isHead: boolean }> = [
-          { ox: -0.78, hMult: 0.88, wMult: 0.22, rot: -0.28, isHead: false },
-          { ox: -0.46, hMult: 1.24, wMult: 0.3, rot: -0.18, isHead: true },  // เศียรซ้าย
-          { ox: -0.2, hMult: 0.96, wMult: 0.22, rot: -0.08, isHead: false },
-          { ox: 0.0, hMult: 1.54, wMult: 0.38, rot: 0.0, isHead: true },     // เศียรกลาง (สูงสุด)
-          { ox: 0.2, hMult: 0.96, wMult: 0.22, rot: 0.08, isHead: false },
-          { ox: 0.46, hMult: 1.24, wMult: 0.3, rot: 0.18, isHead: true },    // เศียรขวา
-          { ox: 0.78, hMult: 0.88, wMult: 0.22, rot: 0.28, isHead: false },
-        ];
-
-        for (let i = 0; i < flameConfigs.length; i++) {
-          const cfg = flameConfigs[i];
-          const fx = se.x + cfg.ox * span * 0.85;
-          const flameH = span * cfg.hMult * expand;
-          const flameW = span * cfg.wMult;
-          const sway = Math.sin(progress * 15 + i * 1.9 + se.seed) * (cfg.isHead ? 10 : 7);
-
-          ctx.save();
-          ctx.translate(fx, baseY - 2);
-          ctx.rotate(cfg.rot);
-          ctx.globalAlpha = fade * 0.97;
-
-          // ขอบเพลิงชั้นนอก (ส้มถ่านไฟ / แดงนรก / ม่วงคำสาป)
-          ctx.strokeStyle = cfg.isHead ? brightCrimson : i % 2 === 0 ? emberOrange : curseViolet;
-          ctx.lineWidth = cfg.isHead ? 6.2 : 4.0;
-          const flameGrad = ctx.createLinearGradient(0, 0, 0, -flameH);
-          flameGrad.addColorStop(0, obsidianBlack);
-          flameGrad.addColorStop(0.58, deepVoid);
-          flameGrad.addColorStop(0.88, '#4c1d95');
-          flameGrad.addColorStop(1, infernalCrimson);
-          ctx.fillStyle = flameGrad;
-
-          ctx.beginPath();
-          ctx.moveTo(-flameW * 0.56, 0);
-          ctx.quadraticCurveTo(-flameW * 0.78, -flameH * 0.42, sway, -flameH);
-          ctx.quadraticCurveTo(flameW * 0.78, -flameH * 0.42, flameW * 0.56, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // ขอบไฮไลต์คมชั้นในสำหรับ 3 เศียรหลัก
-          if (cfg.isHead) {
-            ctx.strokeStyle = i === 3 ? emberOrange : brightViolet;
-            ctx.lineWidth = 2.4;
+          // Charcoal smoke wisps rising behind ring
+          for (let s = -2; s <= 2; s++) {
+            ctx.fillStyle = 'rgba(20, 12, 22, 0.56)';
             ctx.beginPath();
-            ctx.moveTo(-flameW * 0.34, -flameH * 0.14);
-            ctx.quadraticCurveTo(-flameW * 0.42, -flameH * 0.5, sway * 0.85, -flameH * 0.88);
-            ctx.quadraticCurveTo(flameW * 0.42, -flameH * 0.5, flameW * 0.34, -flameH * 0.14);
-            ctx.stroke();
-
-            // ดวงตาสีแดง-ม่วงเรืองแสงคู่เล็กในเงาสามเศียรเซอร์เบอรัส
-            if (progress < 0.58) {
-              const eyeY = -flameH * 0.48;
-              ctx.fillStyle = i === 3 ? '#ffffff' : paleMagenta;
-              for (const es of [-1, 1]) {
-                ctx.beginPath();
-                ctx.moveTo(es * 2, eyeY);
-                ctx.lineTo(es * (flameW * 0.24), eyeY - 3.5);
-                ctx.lineTo(es * (flameW * 0.16), eyeY + 2.5);
-                ctx.closePath();
-                ctx.fill();
-              }
-            }
-          }
-          ctx.restore();
-        }
-
-        // 5) แฟลชระเบิด + เส้น Impact-Frame 14 แฉก + วงคลื่นกระแทกหยักแดง-ม่วง (0.00 -> 0.54)
-        if (progress < 0.54) {
-          const ringT = progress / 0.54;
-
-          // 5a) Impact-Frame 14 แฉก + แฟลชอเวจี
-          if (ringT < 0.65) {
-            const flashT = ringT / 0.65;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = (1 - flashT) * 0.9;
-            const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.65 + flashT * 0.78));
-            flashGrad.addColorStop(0, 'rgba(245, 208, 254, 0.95)');
-            flashGrad.addColorStop(0.32, 'rgba(239, 68, 68, 0.72)');
-            flashGrad.addColorStop(0.68, 'rgba(147, 51, 234, 0.4)');
-            flashGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
-            ctx.fillStyle = flashGrad;
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, span * (0.65 + flashT * 0.78), 0, Math.PI * 2);
+            ctx.ellipse(s * baseR * 0.36, -baseR * (0.65 + p * 0.25), baseR * 0.28, baseR * 0.18, 0, 0, Math.PI * 2);
             ctx.fill();
-
-            for (let ray = 0; ray < 14; ray++) {
-              const ang = (ray / 14) * Math.PI * 2 + 0.15;
-              const innerR = span * (0.24 + flashT * 0.32);
-              const outerR = span * (0.92 + flashT * 0.88) * (ray % 2 === 0 ? 1.1 : 0.84);
-              ctx.strokeStyle = ray % 3 === 0 ? paleMagenta : ray % 2 === 0 ? brightCrimson : brightViolet;
-              ctx.lineWidth = ray % 2 === 0 ? 3.2 : 1.9;
-              ctx.beginPath();
-              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
-              ctx.stroke();
-            }
-            ctx.restore();
           }
 
-          // 5b) วงคลื่นกระแทกหยัก (Jagged Crimson-Violet Shockwave Rings)
-          ctx.save();
-          ctx.translate(se.x, se.y);
-          ctx.globalAlpha = (1 - ringT) * 0.94;
-          const jaggedPts = 16;
-          const rOuter = span * (0.36 + ringT * 1.18);
-          ctx.beginPath();
-          for (let j = 0; j <= jaggedPts; j++) {
-            const ang = (j / jaggedPts) * Math.PI * 2 + ringT * 0.4;
-            const rad = rOuter * (j % 2 === 0 ? 1.08 : 0.88);
-            const px = Math.cos(ang) * rad;
-            const py = Math.sin(ang) * rad;
-            if (j === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          ctx.strokeStyle = obsidianBlack;
-          ctx.lineWidth = 7.5 * (1 - ringT * 0.45);
-          ctx.stroke();
-          ctx.strokeStyle = brightCrimson;
-          ctx.lineWidth = 3.8 * (1 - ringT * 0.45);
-          ctx.stroke();
-
-          ctx.strokeStyle = brightViolet;
-          ctx.lineWidth = 2.4 * (1 - ringT * 0.45);
-          ctx.beginPath();
-          ctx.arc(0, 0, span * (0.24 + ringT * 0.86), 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 6) สะเก็ดเถ้าถ่านเพลิงทมิฬ & เปลววิญญาณคำสาปสีม่วงบานเย็น (Lingering Dark-Magenta Soul-Flames: Curse 80%)
-        for (let e = 0; e < 12; e++) {
-          const ang = (Math.PI * 2 * e) / 12 + se.seed;
-          const dist = span * (0.36 + (e % 3) * 0.3) * Math.min(1, progress * 1.35);
-          const ex = se.x + Math.cos(ang) * dist;
-          const ey = se.y + Math.sin(ang) * dist - progress * 28;
-          const er = (5.2 + (e % 3) * 2.2) * (1 - progress * 0.42);
-          const rot = ang + progress * 4.2;
-
-          ctx.save();
-          ctx.translate(ex, ey);
-          ctx.rotate(rot);
-          ctx.globalAlpha = fade * 0.96;
-          ctx.fillStyle = e % 3 === 0 ? obsidianBlack : e % 3 === 1 ? emberOrange : brightViolet;
-          ctx.strokeStyle = e % 3 === 0 ? brightCrimson : obsidianBlack;
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(er, 0);
-          ctx.lineTo(0, -er * 0.55);
-          ctx.lineTo(-er, 0);
-          ctx.lineTo(0, er * 0.55);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // เปลววิญญาณคำสาปสีม่วงเข้ม-บานเย็น 3 ดวงลอยขึ้นด้านข้าง (สื่อ Curse ถาวร 3%/เทิร์น)
-        if (progress >= 0.24) {
-          const curseP = (progress - 0.24) / 0.76;
-          const curseFade = curseP < 0.2 ? curseP / 0.2 : Math.max(0, 1 - (curseP - 0.2) / 0.8);
-          for (let s = 0; s < 3; s++) {
-            const side = s === 0 ? -1 : s === 1 ? 1 : 0;
-            const sx = se.x + side * span * 0.62 + Math.sin(curseP * Math.PI * 3 + s * 2) * 8;
-            const sy = (s === 2 ? se.y - span * 0.55 : baseY - span * 0.25) - curseP * span * 0.55;
-            const sr = 7.5 + (s === 2 ? 2.5 : 0);
-
-            ctx.save();
-            ctx.translate(sx, sy);
-            ctx.globalAlpha = curseFade * 0.94;
+          // Ring of jagged obsidian-black flames rimmed with crimson-orange
+          for (let f = 0; f < 12; f++) {
+            const a = (Math.PI * 2 * f) / 12 + p * 0.8;
+            const fx = Math.cos(a) * baseR * 0.96;
+            const fy = Math.sin(a) * baseR * 0.32;
+            const fh = baseR * (0.44 + (f % 3) * 0.18);
+            const sway = Math.sin(p * 12 + f) * 9;
             ctx.fillStyle = obsidianBlack;
-            ctx.strokeStyle = brightViolet;
-            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = f % 2 === 0 ? infernalCrimson : emberOrange;
+            ctx.lineWidth = 3.0;
             ctx.beginPath();
-            ctx.moveTo(0, -sr * 1.45);
-            ctx.quadraticCurveTo(sr, -sr * 0.2, 0, sr * 0.85);
-            ctx.quadraticCurveTo(-sr, -sr * 0.2, 0, -sr * 1.45);
+            ctx.moveTo(fx - 12, fy);
+            ctx.quadraticCurveTo(fx - 6, fy - fh * 0.55, fx + sway, fy - fh);
+            ctx.quadraticCurveTo(fx + 10, fy - fh * 0.5, fx + 12, fy);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
+          }
+          ctx.restore();
+        }
 
-            ctx.fillStyle = paleMagenta;
+        // ============================================================
+        // STAGE 02: TARTARUS RUNE SIGIL (0.16..0.38)
+        // ============================================================
+        if (progress >= 0.16 && progress <= 0.4) {
+          const p = (progress - 0.16) / 0.24;
+          const fade = p < 0.2 ? p / 0.2 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
+          drawInfernalSigil(se.x, groundY + 2, baseR * 1.12, infernalCrimson, emberOrange, p * 0.8, fade);
+
+          // Perimeter licking crimson-black hellfire tongues
+          ctx.save();
+          ctx.globalAlpha = fade * 0.85;
+          for (let f = 0; f < 8; f++) {
+            const a = (Math.PI * 2 * f) / 8;
+            const fx = se.x + Math.cos(a) * baseR * 1.05;
+            const fy = groundY + Math.sin(a) * baseR * 0.36;
+            ctx.fillStyle = infernalCrimson;
             ctx.beginPath();
-            ctx.arc(0, 0, sr * 0.28, 0, Math.PI * 2);
+            ctx.moveTo(fx - 8, fy);
+            ctx.quadraticCurveTo(fx, fy - baseR * 0.32, fx + 8, fy);
+            ctx.closePath();
             ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 03: 3x BLACK FIREBALLS BARRAGE (0.30..0.54)
+        // ============================================================
+        if (progress >= 0.3 && progress <= 0.56) {
+          const p = (progress - 0.3) / 0.26;
+          const fade = p < 0.68 ? 1 : clamp01(1 - (p - 0.68) / 0.32);
+
+          const orbs = [
+            { sx: -0.65, sy: -1.65, tx: -0.35, ty: -0.15, r: 0.28, delay: 0.0 },
+            { sx: 0.45, sy: -1.95, tx: -0.12, ty: 0.22, r: 0.38, delay: 0.12 },
+            { sx: 1.08, sy: -1.45, tx: 0.52, ty: 0.12, r: 0.26, delay: 0.22 },
+          ];
+          for (const o of orbs) {
+            const op = clamp01((p - o.delay) / 0.62);
+            if (op <= 0) continue;
+            const ox = se.x + (o.sx + (o.tx - o.sx) * op) * baseR;
+            const oy = se.y + (o.sy + (o.ty - o.sy) * op) * baseR;
+            const tailX = ox + baseR * 0.95;
+            const tailY = oy - baseR * 1.08;
+            const rad = baseR * o.r;
+
+            // Crimson-to-violet trailing flame tail
+            ctx.save();
+            ctx.globalAlpha = fade;
+            const tGrad = ctx.createLinearGradient(ox, oy, tailX, tailY);
+            tGrad.addColorStop(0, hotYellow);
+            tGrad.addColorStop(0.32, emberOrange);
+            tGrad.addColorStop(0.68, infernalCrimson);
+            tGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+            ctx.fillStyle = tGrad;
+            ctx.beginPath();
+            ctx.moveTo(ox - rad * 0.7, oy - rad * 0.7);
+            ctx.quadraticCurveTo((ox + tailX) * 0.5 - 12, (oy + tailY) * 0.5 - 16, tailX, tailY);
+            ctx.quadraticCurveTo((ox + tailX) * 0.5 + 16, (oy + tailY) * 0.5 + 10, ox + rad * 0.7, oy + rad * 0.7);
+            ctx.closePath();
+            ctx.fill();
+
+            // Pitch-black core orb rimmed with blazing orange-yellow fire
+            ctx.fillStyle = obsidianBlack;
+            ctx.strokeStyle = emberOrange;
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = hotYellow;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.arc(ox, oy, rad * 1.08, 0, Math.PI * 2);
+            ctx.stroke();
             ctx.restore();
           }
+        }
+
+        // ============================================================
+        // STAGE 04: CERBERUS HELLFIRE EXPLOSION (0.48..0.72)
+        // ============================================================
+        if (progress >= 0.48 && progress <= 0.74) {
+          const p = (progress - 0.48) / 0.26;
+          const exp = 1 - Math.pow(1 - clamp01(p / 0.34), 3);
+          const fade = p < 0.64 ? 1 : clamp01(1 - (p - 0.64) / 0.36);
+
+          ctx.save();
+          ctx.globalAlpha = fade;
+          // Billowing crimson-violet volcanic explosion cloud behind Cerberus heads
+          const puffs: Array<[number, number, number, string]> = [
+            [0, -0.78, 0.52, '#581c87'],
+            [-0.42, -0.45, 0.42, infernalCrimson],
+            [0.42, -0.45, 0.42, infernalCrimson],
+            [0, -0.42, 0.46, emberOrange],
+            [0, -0.18, 0.34, hotYellow],
+          ];
+          for (const [px, py, r, col] of puffs) {
+            ctx.fillStyle = col;
+            ctx.strokeStyle = obsidianBlack;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(se.x + px * baseR * exp, se.y + py * baseR * exp, r * baseR * exp, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Roaring twin dark-obsidian Cerberus hound heads lunging outward left & right
+          const hScale = (baseR / 105) * (0.85 + exp * 0.22);
+          drawCerberusHead(se.x - baseR * 0.44 * exp, se.y + baseR * 0.04, hScale, -1, fade);
+          drawCerberusHead(se.x + baseR * 0.44 * exp, se.y + baseR * 0.04, hScale, 1, fade);
+
+          // Central roaring flame flash
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const cg = ctx.createRadialGradient(se.x, se.y + baseR * 0.14, 3, se.x, se.y + baseR * 0.14, baseR * 0.55);
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.45, hotYellow);
+          cg.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y + baseR * 0.14, baseR * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH IMPACT (0.64..0.86)
+        // ============================================================
+        if (progress >= 0.64 && progress <= 0.88) {
+          const p = (progress - 0.64) / 0.24;
+          const fade = p < 0.6 ? 1 : clamp01(1 - (p - 0.6) / 0.4);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Colossal vertical crimson-violet-black hellfire pillar
+          const pilW = baseR * 0.42;
+          const pGrad = ctx.createLinearGradient(se.x - pilW, 0, se.x + pilW, 0);
+          pGrad.addColorStop(0, 'rgba(147, 51, 234, 0)');
+          pGrad.addColorStop(0.24, curseViolet);
+          pGrad.addColorStop(0.5, brightCrimson);
+          pGrad.addColorStop(0.76, curseViolet);
+          pGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(se.x - pilW, skyTop, pilW * 2, groundY - skyTop);
+
+          // Blinding white-magenta impact core + radial crimson-violet spikes
+          const cg = ctx.createRadialGradient(se.x, groundY - baseR * 0.12, 4, se.x, groundY - baseR * 0.12, baseR * (0.85 + p * 0.55));
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.32, '#f5d0fe');
+          cg.addColorStop(0.65, 'rgba(220, 38, 38, 0.72)');
+          cg.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - baseR * 0.12, baseR * (0.85 + p * 0.55), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = brightCrimson;
+          ctx.lineWidth = 3.4;
+          for (let i = 0; i < 14; i++) {
+            const a = -Math.PI + (Math.PI * i) / 13;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * baseR * 0.25, groundY + Math.sin(a) * baseR * 0.25);
+            ctx.lineTo(se.x + Math.cos(a) * baseR * (1.1 + p * 0.65), groundY + Math.sin(a) * baseR * (1.1 + p * 0.65));
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06: CURSE DEBUFF SIGIL (0.76..1.00)
+        // ============================================================
+        if (progress >= 0.76) {
+          const p = (progress - 0.76) / 0.24;
+          const sIn = clamp01(p / 0.26);
+          const sOut = p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          const alpha6 = sIn * sOut;
+
+          // Ornate flat glowing curse-magenta & deep-violet magic circle on ground
+          drawInfernalSigil(se.x, groundY + 2, baseR * 1.1, curseMagenta, curseViolet, -p * 1.0, alpha6);
+
+          // Rising abyssal violet-black soul flames around sigil rim
+          ctx.save();
+          ctx.globalAlpha = alpha6 * 0.94;
+          for (let f = 0; f < 10; f++) {
+            const a = (Math.PI * 2 * f) / 10 + p * 1.1;
+            const fx = se.x + Math.cos(a) * baseR * 0.98;
+            const fy = groundY + Math.sin(a) * baseR * 0.34;
+            const fh = baseR * (0.42 + (f % 3) * 0.16);
+            ctx.fillStyle = obsidianBlack;
+            ctx.strokeStyle = f % 2 === 0 ? curseMagenta : curseViolet;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(fx - 9, fy);
+            ctx.quadraticCurveTo(fx - 4, fy - fh * 0.55, fx + Math.sin(p * 12 + f) * 8, fy - fh);
+            ctx.quadraticCurveTo(fx + 9, fy - fh * 0.48, fx + 9, fy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
         }
 
         ctx.restore();
@@ -5978,300 +6508,403 @@ export class ArenaCanvasController {
         break;
       }
       case 'solar_diagonal_judgement': {
-        // ☀️⚡ แสงสุริยะพิพากษา (V2 Cel-Shaded — พญากริฟฟอนสุริยัน): วงรูนสุริยะใต้เท้า + ลำแสงพิพากษาแนวเฉียงมหึมา ×3.6
-        // + เส้น Impact-Frame 14 แฉก & คลื่นกระแทกพื้น + ขนนกสุริยะ & ผลึกสลายบัพ (85% Purge) + แสงแฟลร์ตาบอด (2-Turn Blind)
-        const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
-        const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
+        // ☀️⚡ แสงสุริยะพิพากษา (6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Radiant Feathers Domain (Diagonal Sunbeams + Drifting Sacred Feathers + Gold Mist Ring)
+        // Stage 02: Solar Rune Sigil (Ornate Flat 12-Pointed Golden Solar Sun Mandala on Ground)
+        // Stage 03: Solar Sky Ascend (Ascending Golden Pillar + 12 Shattering Prismatic Dispel Crystal Shards)
+        // Stage 04: Diagonal Solar Judgment (Colossal Diagonal Blinding Sun Beam + Swirling Plasma Ribbons)
+        // Stage 05: Heavy Crush Impact (Pillar Slam + Translucent Hemisphere Dome + Upper Halo Ring + Spiky Crown)
+        // Stage 06: Blinding Solar Flare (Blinding White-Gold Cross-Flare Starburst + Lens Halo + Sacred Feathers)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const targetX = se.x;
-        const targetY = se.y + span * 0.36;
-        const skyX = targetX - dir * Math.max(195, span * 2.85);
-        const skyY = -26;
+        const baseR = Math.max(74, span * 1.24);
+        const skyTop = Math.max(0, se.y - baseR * 2.55);
+        const groundY = se.y + baseR * 0.42;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
         const bronzeInk = '#451a03';
-        const deepAmber = '#b45309';
         const amberOrange = '#f59e0b';
         const solarGold = '#fbbf24';
         const brightGold = '#fde047';
         const creamWhite = '#fefce8';
-        const haloCyan = '#67e8f9';
+
+        // Helper: Radiant golden-white sacred feather
+        const drawSolarFeather = (fx: number, fy: number, sz: number, rot: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+          const fg = ctx.createLinearGradient(-sz, 0, sz, 0);
+          fg.addColorStop(0, solarGold);
+          fg.addColorStop(0.55, creamWhite);
+          fg.addColorStop(1, '#ffffff');
+          ctx.fillStyle = fg;
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(sz, 0);
+          ctx.quadraticCurveTo(sz * 0.15, -sz * 0.46, -sz, 0);
+          ctx.quadraticCurveTo(sz * 0.15, sz * 0.46, sz, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(-sz * 0.85, 0);
+          ctx.lineTo(sz * 0.82, 0);
+          ctx.stroke();
+          ctx.restore();
+        };
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) วงรูนสุริยะทองคำบนพื้นใต้ศัตรู (Glowing Golden Solar Rune Sigil)
-        const sigilFade = progress < 0.8 ? Math.min(1, progress * 5.2) : Math.max(0, (1 - progress) / 0.2);
-        ctx.save();
-        ctx.translate(targetX, targetY + 4);
-        const sigRx = span * (0.82 + Math.sin(progress * Math.PI) * 0.24);
-        const sigRy = sigRx * 0.29;
-        ctx.globalAlpha = sigilFade * 0.94;
-        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
-        ctx.strokeStyle = bronzeInk;
-        ctx.lineWidth = 5.0;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigRx, sigRy, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = brightGold;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigRx * 0.95, sigRy * 0.95, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = haloCyan;
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigRx * 0.68, sigRy * 0.68, progress * 1.2, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // แฉกสุริยะ 8 ทิศบนวงรูนพื้น
-        for (let r = 0; r < 8; r++) {
-          const ang = (r / 8) * Math.PI * 2 + progress * 0.9;
-          ctx.strokeStyle = r % 2 === 0 ? brightGold : amberOrange;
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(ang) * sigRx * 0.45, Math.sin(ang) * sigRy * 0.45);
-          ctx.lineTo(Math.cos(ang) * sigRx * 0.96, Math.sin(ang) * sigRy * 0.96);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // 2) เฟสเล็งแสงเฉียงจากดวงอาทิตย์ด้านบน (0.00 -> 0.24)
+        // ============================================================
+        // STAGE 01: RADIANT FEATHERS DOMAIN (0.00..0.24)
+        // ============================================================
         if (progress < 0.26) {
-          const lockT = Math.min(1, progress / 0.2);
+          const p = progress / 0.26;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
+          ctx.save();
+          ctx.globalAlpha = fade;
+
+          // Diagonal golden heavenly sunbeams streaming from upper-left
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = lockT * 0.9;
-          ctx.strokeStyle = amberOrange;
-          ctx.lineWidth = 8 + lockT * 8;
-          ctx.beginPath();
-          ctx.moveTo(skyX, skyY);
-          ctx.lineTo(skyX + (targetX - skyX) * lockT, skyY + (targetY - skyY) * lockT);
-          ctx.stroke();
+          for (let b = 0; b < 3; b++) {
+            const bx = se.x - baseR * (1.25 - b * 0.38);
+            const rayG = ctx.createLinearGradient(bx, skyTop, bx + baseR * 0.95, groundY);
+            rayG.addColorStop(0, 'rgba(255, 251, 235, 0.55)');
+            rayG.addColorStop(0.55, 'rgba(253, 224, 71, 0.25)');
+            rayG.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            ctx.fillStyle = rayG;
+            ctx.beginPath();
+            ctx.moveTo(bx - 16, skyTop);
+            ctx.lineTo(bx + 26, skyTop);
+            ctx.lineTo(bx + baseR * 1.15, groundY);
+            ctx.lineTo(bx + baseR * 0.65, groundY);
+            ctx.closePath();
+            ctx.fill();
+          }
 
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 3.2;
+          // Swirling warm gold-flame mist ring on floor
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 0.92, baseR * 0.26, 0, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.6)';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY - baseR * 0.16, baseR * 0.84, baseR * 0.24, 0, p * 4, p * 4 + Math.PI * 1.6);
+          ctx.stroke();
+          ctx.restore();
+
+          // 7 Drifting sacred golden-white feathers
+          for (let f = 0; f < 7; f++) {
+            const fx = se.x + Math.sin(f * 2.0 + p * 3.5) * baseR * 0.78;
+            const fy = se.y - baseR * 1.05 + ((f * 0.15 + p * 0.85) % 1) * baseR * 1.38;
+            drawSolarFeather(fx, fy, 11 + (f % 3) * 2.5, Math.sin(f + p * 4) * 0.75, fade * 0.96);
+          }
+
           ctx.restore();
         }
 
-        // 3) เฟสยิงแสงบีมแนวเฉียงขนาดยักษ์ + แฟลชขาว-ทอง + Impact-Frame 14 แฉก + คลื่นกระแทกพื้น (0.16 -> 1.00)
-        if (progress >= 0.16) {
-          const beamP = (progress - 0.16) / 0.84;
-          const beamEnv = beamP < 0.16 ? beamP / 0.16 : Math.max(0, 1 - (beamP - 0.16) / 0.84);
+        // ============================================================
+        // STAGE 02: SOLAR RUNE SIGIL (0.16..0.38)
+        // ============================================================
+        if (progress >= 0.16 && progress <= 0.4) {
+          const p = (progress - 0.16) / 0.24;
+          const fade = p < 0.2 ? p / 0.2 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
 
-          // แสงสว่างวาบสีขาวครีมทองทั้งหน้าจอตอนลำแสงกระแทก
-          if (beamP < 0.3) {
-            const flashT = beamP < 0.09 ? beamP / 0.09 : Math.max(0, 1 - (beamP - 0.09) / 0.21);
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.fillStyle = `rgba(255, 251, 235, ${(flashT * 0.24).toFixed(3)})`;
-            ctx.fillRect(0, 0, cw, ch);
-            ctx.restore();
-          }
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.36);
+          ctx.rotate(p * 0.8);
+          ctx.globalAlpha = fade;
 
-          if (beamEnv > 0.02) {
-            const beamW = (52 + Math.sin(beamP * Math.PI) * 22) * (0.35 + beamEnv * 0.65);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const sigR = baseR * (0.96 + clamp01(p * 2) * 0.16);
+          // Outer & inner golden rune bands
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 4.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigR, 0, Math.PI * 2);
+          ctx.stroke();
 
-            // ขอบหมึกน้ำตาลทองเข้มให้ลำแสงดูคมชัดสไตล์ Cel-Shaded
-            ctx.save();
-            ctx.globalAlpha = beamEnv * 0.72;
-            ctx.strokeStyle = deepAmber;
-            ctx.lineWidth = beamW * 1.18;
+          ctx.strokeStyle = creamWhite;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigR * 0.76, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = solarGold;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigR * 0.44, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 12-pointed solar compass sun rays around rim & inner star
+          for (let i = 0; i < 12; i++) {
+            const a = (Math.PI * 2 * i) / 12;
+            const isMajor = i % 3 === 0;
+            const tipR = sigR * (isMajor ? 1.26 : 1.12);
+            ctx.fillStyle = isMajor ? '#ffffff' : brightGold;
             ctx.beginPath();
-            ctx.moveTo(skyX, skyY);
-            ctx.lineTo(targetX, targetY);
-            ctx.stroke();
-            ctx.restore();
-
-            // แกนลำแสงสว่างจ้าแบบ additive
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-
-            ctx.globalAlpha = beamEnv * 0.46;
-            ctx.strokeStyle = amberOrange;
-            ctx.lineWidth = beamW * 1.55;
-            ctx.beginPath();
-            ctx.moveTo(skyX, skyY);
-            ctx.lineTo(targetX, targetY);
-            ctx.stroke();
-
-            ctx.globalAlpha = beamEnv * 0.94;
-            ctx.strokeStyle = brightGold;
-            ctx.lineWidth = beamW * 0.76;
-            ctx.beginPath();
-            ctx.moveTo(skyX, skyY);
-            ctx.lineTo(targetX, targetY);
-            ctx.stroke();
-
-            ctx.globalAlpha = beamEnv;
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = Math.max(8, beamW * 0.34);
-            ctx.beginPath();
-            ctx.moveTo(skyX, skyY);
-            ctx.lineTo(targetX, targetY);
-            ctx.stroke();
-
-            // ริ้วสเมียร์ขนานแนวเฉียงสีทอง-ฟ้าฮาโล
-            for (const offset of [-1, 1]) {
-              ctx.globalAlpha = beamEnv * 0.75;
-              ctx.strokeStyle = offset < 0 ? haloCyan : creamWhite;
-              ctx.lineWidth = 3.4 * beamEnv;
-              ctx.beginPath();
-              ctx.moveTo(skyX + offset * 32, skyY);
-              ctx.lineTo(targetX + offset * 24, targetY);
-              ctx.stroke();
-            }
-
-            // ระเบิดแสงสุริยะ + เส้น Impact-Frame 14 แฉก ณ จุดปะทะ
-            const burstR = span * (0.7 + beamP * 1.0);
-            ctx.globalAlpha = beamEnv * 0.96;
-            const impactGrad = ctx.createRadialGradient(targetX, targetY, 4, targetX, targetY, burstR);
-            impactGrad.addColorStop(0, '#ffffff');
-            impactGrad.addColorStop(0.32, '#fef08a');
-            impactGrad.addColorStop(0.68, 'rgba(245, 158, 11, 0.56)');
-            impactGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-            ctx.fillStyle = impactGrad;
-            ctx.beginPath();
-            ctx.arc(targetX, targetY, burstR, 0, Math.PI * 2);
+            ctx.moveTo(Math.cos(a) * tipR, Math.sin(a) * tipR);
+            ctx.lineTo(Math.cos(a + 0.11) * sigR * 0.96, Math.sin(a + 0.11) * sigR * 0.96);
+            ctx.lineTo(Math.cos(a - 0.11) * sigR * 0.96, Math.sin(a - 0.11) * sigR * 0.96);
+            ctx.closePath();
             ctx.fill();
 
-            if (beamP < 0.55) {
-              const rayFade = 1 - beamP / 0.55;
-              ctx.globalAlpha = rayFade * 0.92;
-              for (let ray = 0; ray < 14; ray++) {
-                const ang = (ray / 14) * Math.PI * 2 + 0.1;
-                const innerR = span * (0.22 + beamP * 0.38);
-                const outerR = span * (0.98 + beamP * 0.95) * (ray % 2 === 0 ? 1.12 : 0.82);
-                ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? brightGold : haloCyan;
-                ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
-                ctx.beginPath();
-                ctx.moveTo(targetX + Math.cos(ang) * innerR, targetY + Math.sin(ang) * innerR);
-                ctx.lineTo(targetX + Math.cos(ang) * outerR, targetY + Math.sin(ang) * outerR);
-                ctx.stroke();
-              }
-            }
-            ctx.restore();
-
-            // 4) คลื่นกระแทกพื้น Heavy-Crush 2 ชั้นขอบหมึกคม
-            ctx.save();
-            ctx.translate(targetX, targetY + 6);
-            const swRx = span * (0.5 + beamP * 1.35);
-            const swRy = swRx * 0.26;
-            ctx.globalAlpha = beamEnv * 0.94;
-            ctx.strokeStyle = bronzeInk;
-            ctx.lineWidth = 7.5 * beamEnv + 1.5;
+            // Inner sun triangular ray
             ctx.beginPath();
-            ctx.ellipse(0, 0, swRx, swRy, 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.strokeStyle = brightGold;
-            ctx.lineWidth = 3.8 * beamEnv + 0.8;
-            ctx.stroke();
-
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.0 * beamEnv;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, swRx * 0.72, swRy * 0.72, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-
-            // 5) ขนนกสุริยะ Cel-Shaded 8 ชิ้น + ผลึกสลายบัพปริซึม 8 ชิ้น (85% Purge All Buffs)
-            for (let f = 0; f < 8; f++) {
-              const ang = (f / 8) * Math.PI * 2 + 0.25;
-              const dist = span * (0.28 + beamP * (0.95 + (f % 3) * 0.26));
-              const fx = targetX + Math.cos(ang) * dist;
-              const fy = targetY - span * 0.2 + Math.sin(ang) * dist * 0.72 - Math.sin(beamP * Math.PI) * 20;
-              const rot = ang + beamP * 3.4 * (f % 2 === 0 ? 1 : -1);
-              const fSize = (10 + (f % 3) * 3) * (0.55 + beamEnv * 0.45);
-
-              ctx.save();
-              ctx.translate(fx, fy);
-              ctx.rotate(rot);
-              ctx.globalAlpha = beamEnv * 0.96;
-              ctx.fillStyle = f % 3 === 0 ? creamWhite : f % 2 === 0 ? brightGold : solarGold;
-              ctx.strokeStyle = bronzeInk;
-              ctx.lineWidth = 1.8;
-              ctx.beginPath();
-              ctx.moveTo(fSize, 0);
-              ctx.quadraticCurveTo(0, -fSize * 0.45, -fSize, 0);
-              ctx.quadraticCurveTo(0, fSize * 0.45, fSize, 0);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-              ctx.restore();
-            }
-
-            // ผลึกปริซึมแตกกระจาย (Prismatic Dispel Shards)
-            for (let d = 0; d < 8; d++) {
-              const ang = (d / 8) * Math.PI * 2 + 0.65;
-              const dist = span * (0.2 + beamP * (0.82 + (d % 2) * 0.35));
-              const dx = targetX + Math.cos(ang) * dist;
-              const dy = se.y + Math.sin(ang) * dist * 0.85;
-              const dr = (6.2 + (d % 3) * 2.2) * (0.5 + beamEnv * 0.5);
-
-              ctx.save();
-              ctx.translate(dx, dy);
-              ctx.rotate(ang + beamP * 5.2);
-              ctx.globalAlpha = beamEnv * 0.95;
-              ctx.fillStyle = d % 3 === 0 ? haloCyan : d % 2 === 0 ? '#ffffff' : brightGold;
-              ctx.strokeStyle = bronzeInk;
-              ctx.lineWidth = 1.7;
-              ctx.beginPath();
-              ctx.moveTo(0, -dr);
-              ctx.lineTo(dr * 0.62, 0);
-              ctx.lineTo(0, dr);
-              ctx.lineTo(-dr * 0.62, 0);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-              ctx.restore();
-            }
+            ctx.moveTo(Math.cos(a) * sigR * 0.72, Math.sin(a) * sigR * 0.72);
+            ctx.lineTo(Math.cos(a + 0.16) * sigR * 0.44, Math.sin(a + 0.16) * sigR * 0.44);
+            ctx.lineTo(Math.cos(a - 0.16) * sigR * 0.44, Math.sin(a - 0.16) * sigR * 0.44);
+            ctx.closePath();
+            ctx.fill();
           }
+          ctx.restore();
+          ctx.restore();
+        }
 
-          // 6) แสงแฟลร์ตาบอดขาว-ทองค้างเหนือเป้าหมาย (Dazzling White-Gold Blind Glare Flares: 2-Turn Blind)
-          if (beamP >= 0.18) {
-            const blindP = (beamP - 0.18) / 0.82;
-            const blindFade = blindP < 0.22 ? blindP / 0.22 : Math.max(0, 1 - (blindP - 0.22) / 0.78);
-            const glareY = se.y - span * 0.62;
-            const pulse = 0.88 + Math.sin(blindP * Math.PI * 5) * 0.16;
+        // ============================================================
+        // STAGE 03: SOLAR SKY ASCEND & BUFF PURGE SHARDS (0.30..0.52)
+        // ============================================================
+        if (progress >= 0.3 && progress <= 0.54) {
+          const p = (progress - 0.3) / 0.24;
+          const rise = clamp01(p / 0.3);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
 
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Ascending vertical golden-white light pillar
+          const pilW = baseR * 0.46;
+          const curTopY = groundY - (groundY - skyTop) * rise;
+          const pGrad = ctx.createLinearGradient(se.x - pilW, 0, se.x + pilW, 0);
+          pGrad.addColorStop(0, 'rgba(245, 158, 11, 0)');
+          pGrad.addColorStop(0.22, solarGold);
+          pGrad.addColorStop(0.5, '#ffffff');
+          pGrad.addColorStop(0.78, solarGold);
+          pGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(se.x - pilW, curTopY, pilW * 2, groundY - curTopY);
+
+          // Base radiant splash
+          const bg = ctx.createRadialGradient(se.x, groundY, 4, se.x, groundY, baseR * 0.95);
+          bg.addColorStop(0, '#ffffff');
+          bg.addColorStop(0.42, brightGold);
+          bg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 1.05, baseR * 0.38, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 12 Shattering faceted golden-white prismatic dispel crystal shards (85% Purge)
+          for (let sh = 0; sh < 12; sh++) {
+            const ang = -Math.PI + 0.16 + (sh * (Math.PI - 0.32)) / 11;
+            const dist = baseR * (0.35 + p * (1.18 + (sh % 3) * 0.25));
+            const sx = se.x + Math.cos(ang) * dist;
+            const sy = groundY + Math.sin(ang) * dist * 1.08;
+            const sz = (7 + (sh % 3) * 3) * (1 - p * 0.3);
             ctx.save();
-            ctx.translate(se.x, glareY);
-            ctx.globalAlpha = blindFade * 0.96;
-
-            // วงรัศมีพร่าตาบางๆ
-            ctx.strokeStyle = brightGold;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.arc(0, 0, span * 0.24 * pulse, 0, Math.PI * 2);
-            ctx.stroke();
-
-            // ดาวแฟลร์ 4 แฉกจ้าสีขาว-ทอง (สื่อสถานะตาบอด)
-            const starR = span * 0.42 * pulse;
-            ctx.fillStyle = '#ffffff';
+            ctx.translate(sx, sy);
+            ctx.rotate(ang + p * 4.5);
+            ctx.globalAlpha = fade;
+            ctx.fillStyle = sh % 2 === 0 ? creamWhite : brightGold;
             ctx.strokeStyle = amberOrange;
-            ctx.lineWidth = 2.4;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.moveTo(0, -starR);
-            ctx.lineTo(starR * 0.18, -starR * 0.18);
-            ctx.lineTo(starR, 0);
-            ctx.lineTo(starR * 0.18, starR * 0.18);
-            ctx.lineTo(0, starR);
-            ctx.lineTo(-starR * 0.18, starR * 0.18);
-            ctx.lineTo(-starR, 0);
-            ctx.lineTo(-starR * 0.18, -starR * 0.18);
+            ctx.moveTo(0, -sz);
+            ctx.lineTo(sz * 0.62, -sz * 0.12);
+            ctx.lineTo(sz * 0.2, sz * 0.95);
+            ctx.lineTo(-sz * 0.58, sz * 0.22);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
             ctx.restore();
           }
+        }
+
+        // ============================================================
+        // STAGE 04: DIAGONAL SOLAR JUDGMENT BEAM (0.46..0.68)
+        // ============================================================
+        if (progress >= 0.46 && progress <= 0.7) {
+          const p = (progress - 0.46) / 0.24;
+          const shoot = clamp01(p / 0.28);
+          const fade = p < 0.64 ? 1 : clamp01(1 - (p - 0.64) / 0.36);
+
+          const x0 = se.x + dir * baseR * 1.85;
+          const y0 = skyTop;
+          const x1 = x0 + (se.x - dir * baseR * 1.35 - x0) * shoot;
+          const y1 = y0 + (groundY + baseR * 0.25 - y0) * shoot;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          ctx.strokeStyle = amberOrange;
+          ctx.lineWidth = baseR * 0.88 * (0.7 + (1 - p) * 0.3);
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = baseR * 0.48 * (0.7 + (1 - p) * 0.3);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = baseR * 0.22 * (0.7 + (1 - p) * 0.3);
+          ctx.stroke();
+
+          // Swirling golden plasma ribbons curling along diagonal beam
+          ctx.strokeStyle = creamWhite;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          for (let k = 0; k <= 16; k++) {
+            const f = k / 16;
+            const bx = x0 + (x1 - x0) * f;
+            const by = y0 + (y1 - y0) * f;
+            const off = Math.sin(f * Math.PI * 4 - p * 12) * 26;
+            const px = bx + off * 0.65;
+            const py = by - off * 0.65;
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH IMPACT (0.62..0.84)
+        // ============================================================
+        if (progress >= 0.62 && progress <= 0.86) {
+          const p = (progress - 0.62) / 0.24;
+          const fade = p < 0.62 ? 1 : clamp01(1 - (p - 0.62) / 0.38);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Vertical golden pillar slamming into ground
+          const pilW = baseR * 0.34;
+          const pGrad = ctx.createLinearGradient(se.x - pilW, 0, se.x + pilW, 0);
+          pGrad.addColorStop(0, 'rgba(245, 158, 11, 0)');
+          pGrad.addColorStop(0.28, brightGold);
+          pGrad.addColorStop(0.5, '#ffffff');
+          pGrad.addColorStop(0.72, brightGold);
+          pGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(se.x - pilW, skyTop, pilW * 2, groundY - skyTop);
+
+          // Translucent golden shockwave hemisphere dome
+          const domeR = baseR * (0.85 + p * 0.58);
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)';
+          ctx.lineWidth = 4.0 * (1 - p * 0.4);
+          ctx.beginPath();
+          ctx.arc(se.x, groundY, domeR, Math.PI, 0, false);
+          ctx.stroke();
+
+          // Upper floating golden halo compression ring around pillar
+          ctx.strokeStyle = creamWhite;
+          ctx.lineWidth = 3.8;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY - baseR * 0.92, baseR * (0.58 + p * 0.25), baseR * 0.16, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Spiky golden-white impact crown burst
+          const spikes = 16;
+          ctx.fillStyle = brightGold;
+          ctx.beginPath();
+          for (let i = 0; i <= spikes; i++) {
+            const a = -Math.PI + (Math.PI * i) / spikes;
+            const r = i % 2 === 0 ? baseR * (0.95 + p * 0.42) : baseR * 0.34;
+            const px = se.x + Math.cos(a) * r;
+            const py = groundY + Math.sin(a) * r * 0.92;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Wide floor shockwave ring
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 5.2 * (1 - p * 0.45);
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.85 + p * 0.72), baseR * (0.26 + p * 0.22), 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06: BLINDING SOLAR FLARE (0.76..1.00)
+        // ============================================================
+        if (progress >= 0.76) {
+          const p = (progress - 0.76) / 0.24;
+          const bIn = clamp01(p / 0.24);
+          const bOut = p > 0.7 ? clamp01(1 - (p - 0.7) / 0.3) : 1;
+          const alpha6 = bIn * bOut;
+          const flareY = se.y - baseR * 0.18;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha6;
+
+          // Blinding pure-white & radiant-gold sun-glare core
+          const fR = baseR * (0.85 + Math.sin(p * Math.PI) * 0.22);
+          const fg = ctx.createRadialGradient(se.x, flareY, 4, se.x, flareY, fR);
+          fg.addColorStop(0, '#ffffff');
+          fg.addColorStop(0.28, creamWhite);
+          fg.addColorStop(0.58, 'rgba(253, 224, 71, 0.72)');
+          fg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(se.x, flareY, fR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Concentric thin golden lens-flare halo ring
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(se.x, flareY, baseR * 0.68, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 4 Long blinding cross-flare beams + 12 subtle radial sun-glare rays
+          for (let i = 0; i < 4; i++) {
+            const a = (Math.PI * i) / 2;
+            const len = baseR * 1.48;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * len, flareY + Math.sin(a) * len);
+            ctx.lineTo(se.x + Math.cos(a + 0.12) * 14, flareY + Math.sin(a + 0.12) * 14);
+            ctx.lineTo(se.x + Math.cos(a - 0.12) * 14, flareY + Math.sin(a - 0.12) * 14);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 2.0;
+          for (let r = 0; r < 12; r++) {
+            const a = (Math.PI * 2 * r) / 12 + 0.26;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * baseR * 0.2, flareY + Math.sin(a) * baseR * 0.2);
+            ctx.lineTo(se.x + Math.cos(a) * baseR * 0.96, flareY + Math.sin(a) * baseR * 0.96);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Drifting sacred feathers around blinding flare (2-Turn Blind)
+          drawSolarFeather(se.x - baseR * 0.68, flareY + baseR * 0.52 - p * 10, 12, 0.72, alpha6);
+          drawSolarFeather(se.x + baseR * 0.68, flareY - baseR * 0.56 - p * 8, 11, -0.58, alpha6);
+          drawSolarFeather(se.x + baseR * 0.58, flareY + baseR * 0.42 - p * 12, 10, 0.42, alpha6);
         }
 
         ctx.restore();
@@ -6620,14 +7253,15 @@ export class ArenaCanvasController {
         break;
       }
       case 'kamaitachi_clone_split': {
-        // 🌪️🦊 แยกร่างเงาวายุ 2 ตัว + เชฟรอนความเร็ว SPD +25% (V2 Cel-Shaded — เฟสเปิดฉากบนตัวผู้ร่าย คามาอิตาจิ)
+        // 🌪️🦊 สามคมเคียววายุสะบั้นวิญญาณ — Stage 01 (Wild Roar & Clone Split) + Stage 06 Left (Speed Buff Vortex & 5 Chevrons)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const splitT = Math.min(1, progress / 0.52);
-        const easeSplit = 1 - Math.pow(1 - splitT, 3);
-        const fade = progress > 0.68 ? Math.max(0, 1 - (progress - 0.68) / 0.32) : 1;
+        const baseR = Math.max(66, span * 1.15);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
         const tealInk = '#042f2e';
         const emeraldJade = '#10b981';
         const mintCyan = '#5eead4';
+        const skyCyan = '#38bdf8';
         const soulViolet = '#a855f7';
 
         ctx.save();
@@ -6635,86 +7269,201 @@ export class ArenaCanvasController {
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) วงพายุหมุนขอบเข้มใต้เท้าตอนแยกร่าง
-        ctx.globalAlpha = fade * 0.92;
-        ctx.strokeStyle = tealInk;
-        ctx.lineWidth = 6.2;
-        ctx.beginPath();
-        ctx.ellipse(se.x, se.y + span * 0.44, span * (0.68 + easeSplit * 0.78), span * 0.21, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        // === STAGE 01: WILD ROAR VORTEX PORTAL & DUAL ARROW CLONE SPLIT (0.00..0.68) ===
+        if (progress < 0.7) {
+          const p1 = progress / 0.7;
+          const easeOut = 1 - Math.pow(1 - clamp01(p1 / 0.45), 3);
+          const fade1 = p1 < 0.12 ? p1 / 0.12 : p1 > 0.68 ? clamp01(1 - (p1 - 0.68) / 0.32) : 1;
 
-        ctx.strokeStyle = mintCyan;
-        ctx.lineWidth = 2.8;
-        ctx.stroke();
+          // 1a) Subtle radial speed lines behind portal
+          ctx.save();
+          ctx.globalAlpha = fade1 * 0.28;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.6;
+          for (let i = 0; i < 10; i++) {
+            const ang = (i - 4.5) * 0.16;
+            const r0 = baseR * 0.55;
+            const r1 = baseR * 1.95;
+            ctx.beginPath();
+            ctx.moveTo(se.x + dir * Math.cos(ang) * r0, se.y + Math.sin(ang) * r0);
+            ctx.lineTo(se.x + dir * Math.cos(ang) * r1, se.y + Math.sin(ang) * r1);
+            ctx.stroke();
+          }
+          ctx.restore();
 
-        // 2) ร่างเงาวายุ 2 ตัว Cel-Shaded แยกซ้าย-ขวาพร้อมเส้นพุ่งสเมียร์และเคียวสายลม
-        for (const side of [-1, 1]) {
-          const cx = se.x + side * span * (0.24 + easeSplit * 0.95);
-          const cy = se.y - span * 0.08 * easeSplit + side * 8;
+          // 1b) Swirling Emerald & Violet Vortex Portal Ring
+          ctx.save();
+          ctx.translate(se.x - dir * baseR * 0.28, se.y);
+          ctx.globalAlpha = fade1 * 0.94;
+          const vRad = baseR * (0.58 + easeOut * 0.32);
 
-          // ริ้วสเมียร์ลมเชื่อมจากร่างจริงไปร่างเงา
-          ctx.globalAlpha = fade * 0.85;
-          ctx.strokeStyle = tealInk;
-          ctx.lineWidth = 8.5;
+          // Dark vortex center shadow
+          const darkCore = ctx.createRadialGradient(0, 0, vRad * 0.12, 0, 0, vRad * 1.15);
+          darkCore.addColorStop(0, 'rgba(2, 16, 18, 0.78)');
+          darkCore.addColorStop(0.62, 'rgba(16, 185, 129, 0.24)');
+          darkCore.addColorStop(1, 'rgba(4, 47, 46, 0)');
+          ctx.fillStyle = darkCore;
           ctx.beginPath();
-          ctx.moveTo(se.x, se.y);
-          ctx.quadraticCurveTo((se.x + cx) * 0.5, cy - 16, cx, cy);
-          ctx.stroke();
-          ctx.strokeStyle = side > 0 ? mintCyan : emeraldJade;
-          ctx.lineWidth = 4.2;
-          ctx.stroke();
-
-          // ร่างเงาโปร่งแสงขอบหมึกหนา
-          ctx.globalAlpha = fade * 0.92;
-          const cloneGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, span * 0.54);
-          cloneGrad.addColorStop(0, '#f0fdfa');
-          cloneGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.82)');
-          cloneGrad.addColorStop(1, 'rgba(4, 47, 46, 0.65)');
-          ctx.fillStyle = cloneGrad;
-          ctx.strokeStyle = tealInk;
-          ctx.lineWidth = 3.2;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, span * 0.34, span * 0.56, side * 0.16, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // ขอบในสีมิ้นต์-ม่วงวิญญาณ
-          ctx.strokeStyle = side > 0 ? mintCyan : soulViolet;
-          ctx.lineWidth = 1.8;
-          ctx.stroke();
-
-          // แววตาคมขาว
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(cx + dir * 5, cy - span * 0.2, 3.0, 0, Math.PI * 2);
+          ctx.arc(0, 0, vRad * 1.15, 0, Math.PI * 2);
           ctx.fill();
 
-          // คมเคียวสายลมโค้งขอบเข้มข้างลำตัวเงา
-          ctx.strokeStyle = tealInk;
-          ctx.lineWidth = 6.5;
-          ctx.beginPath();
-          ctx.arc(cx + side * span * 0.14, cy, span * 0.39, side > 0 ? -0.9 : Math.PI - 0.9, side > 0 ? 0.7 : Math.PI + 0.7);
-          ctx.stroke();
-          ctx.strokeStyle = mintCyan;
-          ctx.lineWidth = 3.0;
-          ctx.stroke();
+          // Swirling layered emerald, mint, and violet crescent rings
+          for (let ring = 0; ring < 6; ring++) {
+            const r = vRad * (0.55 + ring * 0.11);
+            const rot = p1 * 5.2 * (ring % 2 === 0 ? 1 : -0.8) + ring * 1.1;
+            ctx.strokeStyle = tealInk;
+            ctx.lineWidth = 7.5 - ring * 0.6;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 0.74, r, 0, rot, rot + Math.PI * 1.35);
+            ctx.stroke();
+
+            ctx.strokeStyle =
+              ring % 3 === 0 ? mintCyan : ring % 3 === 1 ? soulViolet : emeraldJade;
+            ctx.lineWidth = 3.8 - ring * 0.3;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 1c) Two Blazing High-Speed Arrow-Spear Wind Clones Splitting Outward
+          const beamAngles = [-0.28, 0.28];
+          for (let b = 0; b < 2; b++) {
+            const ang = dir > 0 ? beamAngles[b] : Math.PI - beamAngles[b];
+            const beamLen = baseR * (0.45 + easeOut * 1.72);
+            const startX = se.x - dir * baseR * 0.18;
+            const startY = se.y + (b === 0 ? -12 : 12);
+
+            ctx.save();
+            ctx.translate(startX, startY);
+            ctx.rotate(ang);
+            ctx.globalAlpha = fade1;
+
+            // Outer glowing trail aura
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const auraGrad = ctx.createLinearGradient(0, 0, beamLen, 0);
+            auraGrad.addColorStop(0, 'rgba(168, 85, 247, 0.12)');
+            auraGrad.addColorStop(0.45, b === 0 ? 'rgba(16, 185, 129, 0.65)' : 'rgba(56, 189, 248, 0.65)');
+            auraGrad.addColorStop(0.85, 'rgba(94, 234, 212, 0.92)');
+            auraGrad.addColorStop(1, 'rgba(255, 255, 255, 0.98)');
+            ctx.fillStyle = auraGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, -4);
+            ctx.lineTo(beamLen * 0.74, -14);
+            ctx.lineTo(beamLen * 0.72, -23);
+            ctx.lineTo(beamLen * 1.04, 0);
+            ctx.lineTo(beamLen * 0.72, 23);
+            ctx.lineTo(beamLen * 0.74, 14);
+            ctx.lineTo(0, 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // Crisp cel-shaded spearhead silhouette
+            const headGrad = ctx.createLinearGradient(beamLen * 0.15, 0, beamLen, 0);
+            headGrad.addColorStop(0, b === 0 ? emeraldJade : soulViolet);
+            headGrad.addColorStop(0.55, mintCyan);
+            headGrad.addColorStop(1, '#ffffff');
+            ctx.fillStyle = headGrad;
+            ctx.strokeStyle = tealInk;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(beamLen * 0.08, -3);
+            ctx.lineTo(beamLen * 0.76, -10);
+            ctx.lineTo(beamLen * 0.73, -18);
+            ctx.lineTo(beamLen, 0);
+            ctx.lineTo(beamLen * 0.73, 18);
+            ctx.lineTo(beamLen * 0.76, 10);
+            ctx.lineTo(beamLen * 0.08, 3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // White hot core needle
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(beamLen * 0.25, -1.5);
+            ctx.lineTo(beamLen * 0.95, 0);
+            ctx.lineTo(beamLen * 0.25, 1.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Spiraling wind-violet ribbon coiling around each spear beam
+            ctx.strokeStyle = b === 0 ? soulViolet : skyCyan;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            for (let t = 0; t <= 16; t++) {
+              const frac = t / 16;
+              const rx = beamLen * (0.1 + frac * 0.8);
+              const ry = Math.sin(frac * Math.PI * 3.5 - p1 * 12) * (10 + frac * 8);
+              if (t === 0) ctx.moveTo(rx, ry);
+              else ctx.lineTo(rx, ry);
+            }
+            ctx.stroke();
+
+            ctx.restore();
+          }
         }
 
-        // 3) เชฟรอนความเร็วสีมิ้นต์-ฟ้าพุ่งไปข้างหน้า (สื่อบัพ SPD +25% ให้ตนเอง)
-        for (let ch = 0; ch < 3; ch++) {
-          const chX = se.x + dir * (span * 0.25 + easeSplit * span * 0.65 + ch * 14);
-          const chY = se.y - span * 0.48 + (ch - 1) * 10;
-          ctx.globalAlpha = fade * (0.95 - ch * 0.2);
-          ctx.strokeStyle = tealInk;
-          ctx.lineWidth = 4.6;
-          ctx.beginPath();
-          ctx.moveTo(chX - dir * 7, chY - 7);
-          ctx.lineTo(chX + dir * 5, chY);
-          ctx.lineTo(chX - dir * 7, chY + 7);
-          ctx.stroke();
-          ctx.strokeStyle = ch === 0 ? '#ffffff' : mintCyan;
-          ctx.lineWidth = 2.4;
-          ctx.stroke();
+        // === STAGE 06 LEFT: SPEED BUFF MINI CYCLONE + 5 MINT-WHITE CHEVRONS (0.54..1.00) ===
+        if (progress >= 0.54) {
+          const sp = (progress - 0.54) / 0.46;
+          const sIn = clamp01(sp / 0.25);
+          const sOut = sp > 0.72 ? clamp01(1 - (sp - 0.72) / 0.28) : 1;
+          const sAlpha = sIn * sOut;
+
+          ctx.save();
+          ctx.globalAlpha = sAlpha;
+
+          // Swirling emerald-mint cyclone funnel rising from feet
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let r = 0; r < 5; r++) {
+            const ry = groundY - r * baseR * 0.16 - sp * 10;
+            const rx = baseR * (0.28 + r * 0.11);
+            const rot = sp * 8 + r * 1.1;
+            ctx.strokeStyle = r % 2 === 0 ? mintCyan : emeraldJade;
+            ctx.lineWidth = 4.2 - r * 0.5;
+            ctx.beginPath();
+            ctx.ellipse(se.x, ry, rx, rx * 0.3, 0, rot, rot + Math.PI * 1.45);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Row of 5 crisp forward Speed Chevrons (»»»»»)
+          for (let ch = 0; ch < 5; ch++) {
+            const chX = se.x + dir * (-baseR * 0.22 + ch * 12 + sp * 18);
+            const chY = se.y - baseR * 0.12;
+            const chAlpha = sAlpha * (0.28 + (ch / 4) * 0.72);
+            const isLead = ch === 4;
+            ctx.save();
+            ctx.globalAlpha = chAlpha;
+            ctx.fillStyle = isLead ? '#ffffff' : mintCyan;
+            ctx.strokeStyle = tealInk;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(chX - dir * 5, chY - 12);
+            ctx.lineTo(chX + dir * 2, chY - 12);
+            ctx.lineTo(chX + dir * 11, chY);
+            ctx.lineTo(chX + dir * 2, chY + 12);
+            ctx.lineTo(chX - dir * 5, chY + 12);
+            ctx.lineTo(chX + dir * 4, chY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Floating emerald & violet speed motes
+          for (let m = 0; m < 6; m++) {
+            const mx = se.x + Math.sin(m * 2.1 + sp * 5) * baseR * 0.45;
+            const my = groundY - baseR * (0.25 + ((m * 31) % 5) * 0.16 + sp * 0.45);
+            ctx.fillStyle = m % 2 === 0 ? '#6ee7b7' : '#c084fc';
+            ctx.beginPath();
+            ctx.arc(mx, my, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
         }
 
         ctx.restore();
@@ -6849,400 +7598,1162 @@ export class ArenaCanvasController {
         break;
       }
       case 'manticore_venom_whip': {
-        // 🦂💜 แส้เข็มพิษหางแมงป่อง (แมนติคอร์): แส้เข็มพิษสีม่วงพุ่งเสียบด้วยความเร็วสูงเข้าทะลวงเป้าหมาย + หยดพิษม่วงแตกกระจาย
+        // 🦂💜 ห่าเข็มพิษหางแมงป่องสังหาร (แมนติคอร์ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Venomous Rift & Lock-On (Dark Purple Toxic Rift + Smoke/Bubbles + 3 Glowing Crosshair Lock-On Sigils)
+        // Stage 02: Scorpion Needle Strikes (3 Articulated Segmented Purple Scorpion Tails + Coiling Neon-Lime Venom Wisps)
+        // Stage 03: Triple Needle Penetration (3 Diagonal Plunging Scorpion Tails Piercing Ground + Lime Starbursts + Cracks)
+        // Stage 04: Toxic Explosion Burst (Triple Simultaneous Purple-Lime Spiky Venom Detonations + Ground Ripple Rings)
+        // Stage 05: Heavy Crush & Venom Explosion (Massive Purple Cloud + Lime Shockwave Dome + Starburst + Rock Debris)
+        // Stage 06: Dual Poison & DEF Shatter Sigil (Ornate Violet-Lime Rune Sigil + 2 Acid Skulls + Shattered Violet Armor)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const strikeT = Math.min(1, progress / 0.34);
-        const easeStrike = 1 - Math.pow(1 - strikeT, 3);
-        const fade = progress > 0.55 ? Math.max(0, 1 - (progress - 0.55) / 0.45) : 1;
-        const tiltSign = (Math.floor(se.seed * 10) % 3) - 1; // -1, 0, +1 สลับมุมแทงแต่ละเส้น
+        const baseR = Math.max(76, span * 1.28);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const tailStartX = se.x - dir * span * 2.55;
-        const tailStartY = se.y + tiltSign * span * 0.72;
-        const tipTargetX = se.x + dir * span * 0.38;
-        const tipTargetY = se.y - tiltSign * span * 0.14;
-        const tipX = tailStartX + (tipTargetX - tailStartX) * easeStrike;
-        const tipY = tailStartY + (tipTargetY - tailStartY) * easeStrike;
+        const venomInk = '#12071f';
+        const chitinDark = '#3b0764';
+        const chitinMid = '#6b21a8';
+        const chitinLight = '#a855f7';
+        const neonPurple = '#c084fc';
+        const acidLime = '#84cc16';
+        const neonLime = '#bef264';
+        const limeCore = '#ecfccb';
 
-        // จุดดัดโค้งแบบแส้สะบัดความเร็วสูง (Whip S-curve)
-        const whipAmp = (1 - easeStrike * 0.65) * span * 0.52 * (tiltSign === 0 ? 1 : -tiltSign);
-        const ctrl1X = tailStartX + (tipX - tailStartX) * 0.35;
-        const ctrl1Y = tailStartY + (tipY - tailStartY) * 0.35 + whipAmp;
-        const ctrl2X = tailStartX + (tipX - tailStartX) * 0.72;
-        const ctrl2Y = tailStartY + (tipY - tailStartY) * 0.72 - whipAmp * 0.65;
+        // Helper: Cubic Bezier evaluator & tangent
+        const evalBezier = (
+          p0x: number,
+          p0y: number,
+          p1x: number,
+          p1y: number,
+          p2x: number,
+          p2y: number,
+          p3x: number,
+          p3y: number,
+          t: number
+        ) => {
+          const u = 1 - t;
+          const x = u * u * u * p0x + 3 * u * u * t * p1x + 3 * u * t * t * p2x + t * t * t * p3x;
+          const y = u * u * u * p0y + 3 * u * u * t * p1y + 3 * u * t * t * p2y + t * t * t * p3y;
+          const dx = 3 * u * u * (p1x - p0x) + 6 * u * t * (p2x - p1x) + 3 * t * t * (p3x - p2x);
+          const dy = 3 * u * u * (p1y - p0y) + 6 * u * t * (p2y - p1y) + 3 * t * t * (p3y - p2y);
+          return { x, y, ang: Math.atan2(dy, dx) };
+        };
 
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        // Helper: Articulated Segmented Purple Scorpion Tail + Coiling Neon-Lime Venom Wisp + Stinger Blade
+        const drawScorpionTail = (
+          p0x: number,
+          p0y: number,
+          p1x: number,
+          p1y: number,
+          p2x: number,
+          p2y: number,
+          p3x: number,
+          p3y: number,
+          segs: number,
+          widthScale: number,
+          alpha: number,
+          phaseShift: number
+        ) => {
+          ctx.save();
 
-        // 1) ตัวเส้นแส้พิษสีม่วง 3 ชั้น (ออร่าม่วงเข้ม -> เส้นแส้ม่วงสด -> แกนเข็มสีม่วงขาวเจิดจ้า)
-        ctx.globalAlpha = fade * 0.52;
-        ctx.strokeStyle = '#7e22ce';
-        ctx.lineWidth = 15 * fade;
-        ctx.beginPath();
-        ctx.moveTo(tailStartX, tailStartY);
-        ctx.bezierCurveTo(ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, tipX, tipY);
-        ctx.stroke();
-
-        ctx.globalAlpha = fade * 0.94;
-        ctx.strokeStyle = '#c084fc';
-        ctx.lineWidth = 6.5 * fade;
-        ctx.stroke();
-
-        ctx.globalAlpha = fade;
-        ctx.strokeStyle = '#faf5ff';
-        ctx.lineWidth = 2.6 * fade;
-        ctx.stroke();
-
-        // 2) ปลายเข็มเหล็กในแมงป่องแหลมคมพุ่งเสียบทะลุเป้าหมาย
-        const headAng = Math.atan2(tipY - ctrl2Y, tipX - ctrl2X);
-        ctx.save();
-        ctx.translate(tipX, tipY);
-        ctx.rotate(headAng);
-        ctx.globalAlpha = fade;
-        ctx.fillStyle = '#e9d5ff';
-        ctx.strokeStyle = '#9333ea';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(18, 0);
-        ctx.lineTo(-10, -7);
-        ctx.lineTo(-4, 0);
-        ctx.lineTo(-10, 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        // 3) วงคลื่นเจาะทะลวงความเร็วสูง + หยดพิษสีม่วง 8 หยดแตกกระจายตอนเข็มเสียบโดน (0.28 -> 1.0)
-        if (progress >= 0.26) {
-          const impT = (progress - 0.26) / 0.74;
-          const impFade = Math.max(0, 1 - impT);
-
-          // วงคลื่นโซนิคเจาะทะลวงแนวตั้ง
-          ctx.globalAlpha = impFade * 0.95;
-          ctx.strokeStyle = '#d8b4fe';
-          ctx.lineWidth = 3.5 * impFade;
+          // Back swirling neon-lime venom ribbon coiling around tail
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha * 0.78;
+          ctx.strokeStyle = acidLime;
+          ctx.lineWidth = 4.2 * widthScale;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.ellipse(se.x, se.y, span * (0.18 + impT * 0.42), span * (0.48 + impT * 0.72), headAng, 0, Math.PI * 2);
+          for (let i = 0; i <= 22; i++) {
+            const t = i / 22;
+            const pt = evalBezier(p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y, t);
+            const perpX = -Math.sin(pt.ang);
+            const perpY = Math.cos(pt.ang);
+            const coil = Math.sin(t * 11 + phaseShift) * (8 + t * 6) * widthScale;
+            const wx = pt.x + perpX * coil;
+            const wy = pt.y + perpY * coil;
+            if (i === 0) ctx.moveTo(wx, wy);
+            else ctx.lineTo(wx, wy);
+          }
           ctx.stroke();
 
-          // แฉกประกายเสียบทะลุ
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2.6 * impFade;
-          const flareLen = span * (0.55 + impT * 0.45);
-          ctx.beginPath();
-          ctx.moveTo(se.x - Math.cos(headAng) * flareLen, se.y - Math.sin(headAng) * flareLen);
-          ctx.lineTo(se.x + Math.cos(headAng) * flareLen, se.y + Math.sin(headAng) * flareLen);
-          ctx.stroke();
+          // Articulated purple chitin tail segments
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha * 0.98;
+          for (let s = 0; s < segs; s++) {
+            const t = (s / segs) * 0.88;
+            const pt = evalBezier(p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y, t);
+            const segLen = (8.5 + t * 5.5) * widthScale;
+            const segW = (4.8 + t * 4.2) * widthScale;
 
-          // หยดพิษสีม่วง 8 หยดกระเด็นรอบแผลเสียบ
-          for (let d = 0; d < 8; d++) {
-            const ang = (Math.PI * 2 * d) / 8 + se.seed;
-            const dist = span * (0.3 + (d % 3) * 0.28) * impT;
-            const dx = se.x + Math.cos(ang) * dist * 1.25;
-            const dy = se.y + Math.sin(ang) * dist * 1.15;
-            const dr = (3.2 + (d % 2) * 1.8) * impFade;
-            ctx.globalAlpha = impFade * 0.95;
-            ctx.fillStyle = d % 2 === 0 ? '#a855f7' : '#f3e8ff';
+            ctx.save();
+            ctx.translate(pt.x, pt.y);
+            ctx.rotate(pt.ang);
+
+            // Chitin armor plate polygon
+            ctx.fillStyle = s % 2 === 0 ? chitinMid : chitinDark;
+            ctx.strokeStyle = venomInk;
+            ctx.lineWidth = 2.0;
             ctx.beginPath();
-            ctx.arc(dx, dy, Math.max(1.2, dr), 0, Math.PI * 2);
+            ctx.moveTo(-segLen * 0.6, -segW * 0.65);
+            ctx.lineTo(segLen * 0.45, -segW);
+            ctx.lineTo(segLen * 0.75, 0);
+            ctx.lineTo(segLen * 0.45, segW);
+            ctx.lineTo(-segLen * 0.6, segW * 0.65);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Specular lavender highlight along upper ridge
+            ctx.fillStyle = neonPurple;
+            ctx.beginPath();
+            ctx.ellipse(0, -segW * 0.35, segLen * 0.38, segW * 0.24, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Razor-sharp Faceted Scorpion Stinger Blade at Tip
+          const tip = evalBezier(p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y, 1.0);
+          ctx.save();
+          ctx.translate(tip.x, tip.y);
+          ctx.rotate(tip.ang);
+
+          // Neon-lime toxic glow aura around stinger tip
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha * 0.88;
+          const tipGlow = ctx.createRadialGradient(8 * widthScale, 0, 1, 8 * widthScale, 0, 26 * widthScale);
+          tipGlow.addColorStop(0, limeCore);
+          tipGlow.addColorStop(0.45, 'rgba(132, 204, 22, 0.72)');
+          tipGlow.addColorStop(1, 'rgba(132, 204, 22, 0)');
+          ctx.fillStyle = tipGlow;
+          ctx.beginPath();
+          ctx.arc(8 * widthScale, 0, 26 * widthScale, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Stinger blade body
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha;
+          const stL = 28 * widthScale;
+          const stW = 10.5 * widthScale;
+          const bladeG = ctx.createLinearGradient(-stL * 0.3, 0, stL, 0);
+          bladeG.addColorStop(0, chitinDark);
+          bladeG.addColorStop(0.45, chitinLight);
+          bladeG.addColorStop(0.8, neonLime);
+          bladeG.addColorStop(1, '#ffffff');
+          ctx.fillStyle = bladeG;
+          ctx.strokeStyle = venomInk;
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(stL, 0);
+          ctx.lineTo(-stL * 0.12, -stW);
+          ctx.lineTo(-stL * 0.45, 0);
+          ctx.lineTo(-stL * 0.12, stW);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Sharp white-lime center ridge on stinger
+          ctx.strokeStyle = limeCore;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-stL * 0.25, 0);
+          ctx.lineTo(stL * 0.92, 0);
+          ctx.stroke();
+
+          ctx.restore();
+          ctx.restore();
+        };
+
+        // Helper: Acid-green glowing poison skull icon
+        const drawPoisonSkull = (cx: number, cy: number, r: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.globalAlpha = alpha;
+
+          // Soft lime aura behind skull
+          ctx.globalCompositeOperation = 'lighter';
+          const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.9);
+          sg.addColorStop(0, 'rgba(190, 242, 100, 0.85)');
+          sg.addColorStop(0.55, 'rgba(132, 204, 22, 0.38)');
+          sg.addColorStop(1, 'rgba(132, 204, 22, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Skull cranium + jaw
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = neonLime;
+          ctx.strokeStyle = '#14532d';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.14, r * 0.85, Math.PI * 0.85, Math.PI * 2.15);
+          ctx.lineTo(r * 0.48, r * 0.68);
+          ctx.lineTo(-r * 0.48, r * 0.68);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Hollow eyes & nose
+          ctx.fillStyle = '#14532d';
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.3, -r * 0.12, r * 0.2, r * 0.24, -0.15, 0, Math.PI * 2);
+          ctx.ellipse(r * 0.3, -r * 0.12, r * 0.2, r * 0.24, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.08);
+          ctx.lineTo(-r * 0.1, r * 0.28);
+          ctx.lineTo(r * 0.1, r * 0.28);
+          ctx.closePath();
+          ctx.fill();
+
+          // Teeth notches
+          ctx.strokeStyle = '#14532d';
+          ctx.lineWidth = 1.4;
+          for (let t = -1; t <= 1; t++) {
+            ctx.beginPath();
+            ctx.moveTo(t * r * 0.2, r * 0.44);
+            ctx.lineTo(t * r * 0.2, r * 0.68);
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        ctx.save();
+
+        // === STAGE 01: VENOMOUS RIFT & LOCK-ON (0.00 - 0.30) ===
+        const st1In = clamp01(progress / 0.08);
+        const st1Out = 1 - clamp01((progress - 0.22) / 0.09);
+        const st1A = st1In * st1Out * envelope;
+        if (st1A > 0.01) {
+          ctx.save();
+          // Dark toxic purple ground rift with jagged purple-black aura flames
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st1A * 0.92;
+          const riftRx = baseR * 1.38 * (0.7 + st1In * 0.3);
+          const riftRy = baseR * 0.42 * (0.7 + st1In * 0.3);
+          const riftG = ctx.createRadialGradient(se.x, groundY, 6, se.x, groundY, riftRx);
+          riftG.addColorStop(0, '#1e0533');
+          riftG.addColorStop(0.58, 'rgba(88, 28, 135, 0.78)');
+          riftG.addColorStop(0.85, 'rgba(147, 51, 234, 0.45)');
+          riftG.addColorStop(1, 'rgba(18, 7, 31, 0)');
+          ctx.fillStyle = riftG;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, riftRx, riftRy, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rising purple & acid-green toxic smoke plumes + bubbles
+          for (let sm = 0; sm < 5; sm++) {
+            const sx = se.x + (sm - 2) * baseR * 0.38;
+            const sy = groundY - baseR * 0.24 - progress * baseR * 1.4 - (sm % 2) * 18;
+            ctx.globalAlpha = st1A * 0.46;
+            ctx.fillStyle = sm % 2 === 0 ? '#7e22ce' : '#65a30d';
+            ctx.beginPath();
+            ctx.ellipse(sx + Math.sin(progress * 9 + sm) * 9, sy, 16 + (sm % 3) * 6, 26 + (sm % 2) * 10, 0.15, 0, Math.PI * 2);
             ctx.fill();
           }
+
+          // 3 Glowing Flat Circular Lock-On Crosshair Rune Targets (2 Purple, 1 Acid-Lime)
+          const locks = [
+            { ox: -0.58, oy: -0.06, r: 0.42, col: neonPurple },
+            { ox: 0.58, oy: -0.06, r: 0.42, col: neonLime },
+            { ox: 0.0, oy: 0.16, r: 0.48, col: '#e879f9' },
+          ];
+          for (let lk = 0; lk < locks.length; lk++) {
+            const l = locks[lk];
+            const lx = se.x + l.ox * baseR;
+            const ly = groundY + l.oy * baseR;
+            const lr = l.r * baseR * (0.75 + st1In * 0.25);
+
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.scale(1, 0.36);
+            ctx.rotate(progress * (lk === 1 ? -3.4 : 3.4));
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = st1A * 0.96;
+            ctx.strokeStyle = l.col;
+            ctx.lineWidth = 3.2;
+
+            ctx.beginPath();
+            ctx.arc(0, 0, lr, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.arc(0, 0, lr * 0.66, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 4 Crosshair Lock-On Spokes
+            for (let sp = 0; sp < 4; sp++) {
+              const a = (sp * Math.PI) / 2;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(a) * lr * 0.46, Math.sin(a) * lr * 0.46);
+              ctx.lineTo(Math.cos(a) * lr * 1.18, Math.sin(a) * lr * 1.18);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 02: SCORPION NEEDLE STRIKES (0.14 - 0.44) ===
+        const st2T = clamp01((progress - 0.14) / 0.22);
+        const st2Out = 1 - clamp01((progress - 0.36) / 0.09);
+        const st2A = clamp01((progress - 0.14) / 0.05) * st2Out * envelope;
+        if (st2A > 0.01) {
+          const easeWhip = 1 - Math.pow(1 - st2T, 3);
+          const tails = [
+            { sy: -0.68, ty: -0.78, amp: -0.42, reach: 0.72 },
+            { sy: -0.18, ty: -0.26, amp: 0.38, reach: 0.92 },
+            { sy: 0.24, ty: 0.28, amp: -0.34, reach: 0.76 },
+          ];
+          for (let i = 0; i < tails.length; i++) {
+            const tl = tails[i];
+            const sx = se.x - dir * baseR * 1.48;
+            const sy = se.y + tl.sy * baseR;
+            const ex = se.x + dir * baseR * (-0.65 + easeWhip * (0.65 + tl.reach));
+            const ey = se.y + tl.ty * baseR;
+            const c1x = sx + (ex - sx) * 0.36;
+            const c1y = sy + tl.amp * baseR * (1 - easeWhip * 0.25);
+            const c2x = sx + (ex - sx) * 0.72;
+            const c2y = ey - tl.amp * baseR * 0.65;
+            drawScorpionTail(sx, sy, c1x, c1y, c2x, c2y, ex, ey, 11, 0.92, st2A, progress * 14 + i * 2.1);
+          }
+        }
+
+        // === STAGE 03: TRIPLE NEEDLE PENETRATION (0.30 - 0.60) ===
+        const st3T = clamp01((progress - 0.3) / 0.22);
+        const st3Out = 1 - clamp01((progress - 0.52) / 0.09);
+        const st3A = clamp01((progress - 0.3) / 0.05) * st3Out * envelope;
+        if (st3A > 0.01) {
+          const easePlunge = Math.min(1, st3T * 1.38);
+          const plungeCurve = easePlunge * easePlunge;
+          const targets = [
+            { ox: -0.58, oy: -0.05, delay: 0.0, scale: 0.88 },
+            { ox: 0.0, oy: 0.14, delay: 0.06, scale: 1.08 },
+            { ox: 0.58, oy: -0.04, delay: 0.12, scale: 0.9 },
+          ];
+          for (let i = 0; i < targets.length; i++) {
+            const tg = targets[i];
+            const lp = clamp01((plungeCurve - tg.delay) / (1 - tg.delay));
+            const landX = se.x + tg.ox * baseR;
+            const landY = groundY + tg.oy * baseR;
+            const startX = landX - dir * baseR * 0.85;
+            const startY = landY - baseR * 1.48;
+            const curX = startX + (landX - startX) * lp;
+            const curY = startY + (landY - startY) * lp;
+            const c1x = startX + (curX - startX) * 0.42 + dir * baseR * 0.16;
+            const c1y = startY + (curY - startY) * 0.32;
+            const c2x = startX + (curX - startX) * 0.78 - dir * baseR * 0.06;
+            const c2y = startY + (curY - startY) * 0.72;
+
+            drawScorpionTail(startX, startY, c1x, c1y, c2x, c2y, curX, curY, 10, tg.scale, st3A, progress * 16 + i * 2);
+
+            // Ground penetration lime starburst + dark cracks when stinger hits
+            if (lp > 0.78) {
+              const hitT = clamp01((lp - 0.78) / 0.22);
+              ctx.save();
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = st3A * 0.9;
+              ctx.strokeStyle = venomInk;
+              ctx.lineWidth = 2.6;
+              for (let cr = 0; cr < 6; cr++) {
+                const ca = (cr / 6) * Math.PI * 2 + i;
+                const cl = baseR * 0.34 * hitT;
+                ctx.beginPath();
+                ctx.moveTo(landX, landY);
+                ctx.lineTo(landX + Math.cos(ca) * cl, landY + Math.sin(ca) * cl * 0.34);
+                ctx.stroke();
+              }
+
+              // Bright neon-lime piercing starburst
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = st3A * 0.96;
+              const sg = ctx.createRadialGradient(landX, landY, 2, landX, landY, baseR * 0.42 * hitT);
+              sg.addColorStop(0, '#ffffff');
+              sg.addColorStop(0.35, neonLime);
+              sg.addColorStop(0.7, 'rgba(132, 204, 22, 0.45)');
+              sg.addColorStop(1, 'rgba(132, 204, 22, 0)');
+              ctx.fillStyle = sg;
+              ctx.beginPath();
+              ctx.arc(landX, landY, baseR * 0.42 * hitT, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.strokeStyle = limeCore;
+              ctx.lineWidth = 2.2;
+              for (let r = 0; r < 6; r++) {
+                const ra = -Math.PI * (0.1 + (r / 5) * 0.8);
+                const rl = baseR * (0.28 + (r % 2) * 0.16) * hitT;
+                ctx.beginPath();
+                ctx.moveTo(landX, landY);
+                ctx.lineTo(landX + Math.cos(ra) * rl, landY + Math.sin(ra) * rl);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
+        }
+
+        // === STAGE 04: TOXIC EXPLOSION BURST (0.46 - 0.76) ===
+        const st4T = clamp01((progress - 0.46) / 0.24);
+        const st4Out = 1 - clamp01((progress - 0.67) / 0.09);
+        const st4A = clamp01((progress - 0.46) / 0.05) * st4Out * envelope;
+        if (st4A > 0.01) {
+          const easeB = 1 - Math.pow(1 - st4T, 3);
+          const sites = [
+            { ox: -0.58, oy: -0.05, sc: 0.82 },
+            { ox: 0.0, oy: 0.14, sc: 1.05 },
+            { ox: 0.58, oy: -0.04, sc: 0.84 },
+          ];
+          for (let i = 0; i < sites.length; i++) {
+            const st = sites[i];
+            const bx = se.x + st.ox * baseR;
+            const by = groundY + st.oy * baseR;
+
+            ctx.save();
+            // Expanding neon-lime ground ripple ring
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = st4A * (1 - st4T * 0.4) * 0.92;
+            ctx.strokeStyle = neonLime;
+            ctx.lineWidth = 3.6 * (1 - st4T * 0.4);
+            ctx.beginPath();
+            ctx.ellipse(bx, by, baseR * (0.28 + easeB * 0.52) * st.sc, baseR * (0.09 + easeB * 0.17) * st.sc, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Spiky cel-shaded dark-purple & acid-lime toxic detonation burst
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = st4A * 0.95;
+            const spikeCount = 9;
+            for (let sp = 0; sp < spikeCount; sp++) {
+              const ang = -Math.PI * (0.05 + (sp / (spikeCount - 1)) * 0.9);
+              const len = baseR * (0.36 + (sp % 2) * 0.22 + easeB * 0.34) * st.sc;
+              const hw = (7 + (sp % 2) * 4) * st.sc;
+              const px = -Math.sin(ang) * hw;
+              const py = Math.cos(ang) * hw;
+              ctx.fillStyle = sp % 2 === 0 ? chitinMid : acidLime;
+              ctx.strokeStyle = venomInk;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(bx + px, by + py * 0.3);
+              ctx.lineTo(bx + Math.cos(ang) * len, by + Math.sin(ang) * len);
+              ctx.lineTo(bx - px, by - py * 0.3);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+
+            // Bright lime core flash
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = st4A * 0.94;
+            const bg = ctx.createRadialGradient(bx, by - 8, 2, bx, by - 8, baseR * 0.44 * st.sc);
+            bg.addColorStop(0, '#ffffff');
+            bg.addColorStop(0.38, neonLime);
+            bg.addColorStop(0.75, 'rgba(147, 51, 234, 0.55)');
+            bg.addColorStop(1, 'rgba(18, 7, 31, 0)');
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.arc(bx, by - 8, baseR * 0.44 * st.sc, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // === STAGE 05: HEAVY CRUSH & VENOM EXPLOSION (0.60 - 0.88) ===
+        const st5T = clamp01((progress - 0.6) / 0.26);
+        const st5In = clamp01((progress - 0.6) / 0.05);
+        const st5Out = 1 - clamp01((progress - 0.78) / 0.1);
+        const st5A = st5In * st5Out * envelope;
+        if (st5A > 0.01) {
+          const easeImp = 1 - Math.pow(1 - st5T, 3);
+          const domeR = baseR * (0.72 + easeImp * 0.62);
+
+          ctx.save();
+          // 1) Billowing Dark-Violet Toxic Explosion Cloud
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st5A * 0.92;
+          for (let cl = 0; cl < 7; cl++) {
+            const ang = -Math.PI * (0.1 + (cl / 6) * 0.8);
+            const dist = domeR * 0.42;
+            const cx = se.x + Math.cos(ang) * dist;
+            const cy = groundY - baseR * 0.38 + Math.sin(ang) * dist * 0.82;
+            ctx.fillStyle = cl % 2 === 0 ? chitinDark : chitinMid;
+            ctx.strokeStyle = venomInk;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, baseR * (0.28 + (cl % 3) * 0.08), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // 2) Luminous Acid-Green & Lavender Circular Shockwave Dome Ring
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * (1 - st5T * 0.35) * 0.94;
+          ctx.strokeStyle = neonLime;
+          ctx.lineWidth = 5.5 * (1 - st5T * 0.4);
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - baseR * 0.36, domeR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = neonPurple;
+          ctx.lineWidth = 3.2 * (1 - st5T * 0.4);
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - baseR * 0.36, domeR * 1.06, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 3) Blazing White-Lime 10-Point Jagged Starburst + Radial Purple/Lime Impact Lines
+          for (let sp = 0; sp < 10; sp++) {
+            const ang = (sp / 10) * Math.PI * 2 + 0.15;
+            const len = domeR * (0.86 + (sp % 2) * 0.42);
+            const hw = sp % 2 === 0 ? 11 : 6.5;
+            const px = -Math.sin(ang) * hw;
+            const py = Math.cos(ang) * hw;
+            ctx.fillStyle = sp % 2 === 0 ? neonLime : neonPurple;
+            ctx.beginPath();
+            ctx.moveTo(se.x + px, groundY - baseR * 0.36 + py);
+            ctx.lineTo(se.x + Math.cos(ang) * len, groundY - baseR * 0.36 + Math.sin(ang) * len);
+            ctx.lineTo(se.x - px, groundY - baseR * 0.36 - py);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          const coreG = ctx.createRadialGradient(se.x, groundY - baseR * 0.36, 3, se.x, groundY - baseR * 0.36, domeR * 0.72);
+          coreG.addColorStop(0, '#ffffff');
+          coreG.addColorStop(0.32, limeCore);
+          coreG.addColorStop(0.65, 'rgba(132, 204, 22, 0.65)');
+          coreG.addColorStop(1, 'rgba(107, 33, 168, 0)');
+          ctx.fillStyle = coreG;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - baseR * 0.36, domeR * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 4) Shattered Crater Rock Slabs & Flying Basalt Debris
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st5A * 0.96;
+          for (let d = 0; d < 8; d++) {
+            const da = -Math.PI * (0.08 + (d / 7) * 0.84);
+            const dist = baseR * (0.48 + (d % 3) * 0.32) * (0.4 + easeImp * 0.85);
+            const dx = se.x + Math.cos(da) * dist * 1.2;
+            const dy = groundY - 6 + Math.sin(da) * dist;
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.rotate(easeImp * 4 + d);
+            ctx.fillStyle = d % 2 === 0 ? '#57534e' : '#78716c';
+            ctx.strokeStyle = venomInk;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-7, -4);
+            ctx.lineTo(2, -8);
+            ctx.lineTo(8, 1);
+            ctx.lineTo(-2, 7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 06: DUAL POISON & DEF SHATTER SIGIL (0.72 - 1.00) ===
+        const st6T = clamp01((progress - 0.72) / 0.28);
+        const st6In = clamp01((progress - 0.72) / 0.06);
+        const st6A = st6In * (1 - clamp01((progress - 0.93) / 0.07)) * envelope;
+        if (st6A > 0.01) {
+          const sigilR = baseR * 1.22;
+
+          ctx.save();
+          // 1) Ornate Flat Violet-to-Lime Arcane Debuff Rune Circle
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.35);
+          ctx.rotate(progress * 1.6);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st6A * 0.95;
+
+          ctx.strokeStyle = neonPurple;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = neonLime;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.42, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 8 Diamond Star Spokes
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * Math.PI * 2;
+            ctx.strokeStyle = k % 2 === 0 ? neonLime : neonPurple;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * sigilR * 0.42, Math.sin(a) * sigilR * 0.42);
+            ctx.lineTo(Math.cos(a) * sigilR * 1.08, Math.sin(a) * sigilR * 1.08);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 2) Rising Swirling Toxic-Green Mist Ribbons + 2 Acid-Lime Poison Skulls + Bubbles
+          const sk1X = se.x - baseR * 0.34;
+          const sk1Y = groundY - baseR * (0.64 + st6T * 0.24);
+          const sk2X = se.x + baseR * 0.3;
+          const sk2Y = groundY - baseR * (0.86 + st6T * 0.22);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st6A * 0.65;
+          ctx.strokeStyle = acidLime;
+          ctx.lineWidth = 6.0;
+          ctx.lineCap = 'round';
+          for (let m = 0; m < 2; m++) {
+            const mx = m === 0 ? sk1X : sk2X;
+            const my = m === 0 ? sk1Y : sk2Y;
+            ctx.beginPath();
+            ctx.moveTo(mx + (m === 0 ? 14 : -14), groundY);
+            ctx.bezierCurveTo(mx - 18, groundY - baseR * 0.3, mx + 18, my + 24, mx, my);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          drawPoisonSkull(sk1X, sk1Y, 13.5, st6A);
+          drawPoisonSkull(sk2X, sk2Y, 12.0, st6A);
+
+          // Floating Venom Bubbles
+          for (let b = 0; b < 4; b++) {
+            const bx = se.x + (b - 1.5) * baseR * 0.28;
+            const by = groundY - baseR * (0.98 + (b % 2) * 0.22) - st6T * 20;
+            ctx.globalAlpha = st6A * 0.9;
+            ctx.fillStyle = acidLime;
+            ctx.strokeStyle = '#14532d';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(bx, by, 4 + (b % 2) * 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // 3) Shattered Dark-Violet-Cracked Armor Chunks on Right Side (DEF Shatter)
+          const armorChunks = [
+            { x: 0.44, y: -0.14, rx: 19, ry: 15, rot: 0.2 },
+            { x: 0.66, y: 0.04, rx: 14, ry: 11, rot: -0.35 },
+            { x: 0.36, y: 0.14, rx: 13, ry: 9, rot: 0.45 },
+            { x: -0.58, y: 0.1, rx: 11, ry: 8, rot: -0.25 },
+          ];
+          for (let a = 0; a < armorChunks.length; a++) {
+            const ch = armorChunks[a];
+            ctx.save();
+            ctx.translate(se.x + ch.x * baseR, groundY + ch.y * baseR);
+            ctx.rotate(ch.rot);
+            ctx.globalAlpha = st6A * 0.98;
+            ctx.fillStyle = '#3f3f46';
+            ctx.strokeStyle = venomInk;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-ch.rx, -ch.ry * 0.2);
+            ctx.lineTo(-ch.rx * 0.25, -ch.ry);
+            ctx.lineTo(ch.rx * 0.78, -ch.ry * 0.55);
+            ctx.lineTo(ch.rx, ch.ry * 0.45);
+            ctx.lineTo(-ch.rx * 0.2, ch.ry);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Glowing magenta-violet DEF shatter fracture lines across chunk
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-ch.rx * 0.55, -ch.ry * 0.35);
+            ctx.lineTo(0, 0);
+            ctx.lineTo(ch.rx * 0.55, ch.ry * 0.35);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(ch.rx * 0.3, -ch.ry * 0.5);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'phoenix_heatwave': {
-        // 🔥🦅 เพลิงอมตะชุบวิญญาณล้างกัลป์ (V2 Cel-Shaded — ฟีนิกซ์): วงรูนฟีนิกซ์บนพื้น + คลื่นความร้อนปีกเพลิงกวาดแนวนอน ×2.3
-        // + ริ้วบิดเบี้ยวความร้อน & Impact-Frame 14 แฉก + สะเก็ดเผาไหม้ (Burn) + คลื่นขนนกแสงทอง-มรกตฟื้นฟูและล้างดีบัพฝั่งพันธมิตร
+        // 🔥🦅 เพลิงอมตะชุบวิญญาณล้างกัลป์ (ฟีนิกซ์ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Immortal Hellfire Domain (Swirling Circular Flame Vortex Ring + Drifting Phoenix Feathers)
+        // Stage 02: Phoenix Rune Sigil (Ornate Flat Golden Phoenix Magic Circle with Spread-Winged Emblem)
+        // Stage 03: Flame Wave Sweep (Colossal Curling Tsunami-Like Wave of Blazing Fire)
+        // Stage 04: Phoenix Heatwave Explosion (Majestic Flaming Phoenix Rising + Circular Heatwave Shockwave)
+        // Stage 05: Purifying Soul-Forge Wave (Radiant Pearl-Gold Curving Light Wave + Twin Halo Rings)
+        // Stage 06: Heal & Purge Aftermath (Ally Light Beam + White Feathers & Stars | Enemy Lingering Burn Embers)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const baseY = se.y + span * 0.48;
-        const sweepT = Math.min(1, progress / 0.42);
-        const easeSweep = 1 - Math.pow(1 - sweepT, 3);
-        const fade = progress > 0.7 ? Math.max(0, 1 - (progress - 0.7) / 0.3) : 1;
+        const baseR = Math.max(74, span * 1.24);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const originX = se.x - dir * span * 2.25;
-        const frontX = originX + dir * span * 3.35 * easeSweep;
-
-        const emberInk = '#431407';
+        const emberInk = '#3b1206';
         const phoenixCrimson = '#dc2626';
         const blazingOrange = '#ea580c';
         const flameOrange = '#f97316';
         const solarGold = '#fbbf24';
         const brightYellow = '#fde047';
-        const heatWhite = '#fffbeb';
-        const healEmerald = '#34d399';
-        const pearlWhite = '#f8fafc';
+        const pearlGold = '#fef9c3';
+        const pearlWhite = '#fffdf7';
+
+        // Helper: Stylized feather (fiery gold or sacred pearl-white)
+        const drawFeather = (fx: number, fy: number, sz: number, rot: number, isGoldFire: boolean, alpha: number) => {
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+          const fGrad = ctx.createLinearGradient(-sz, 0, sz, 0);
+          if (isGoldFire) {
+            fGrad.addColorStop(0, blazingOrange);
+            fGrad.addColorStop(0.55, solarGold);
+            fGrad.addColorStop(1, pearlGold);
+          } else {
+            fGrad.addColorStop(0, '#fde68a');
+            fGrad.addColorStop(0.5, pearlWhite);
+            fGrad.addColorStop(1, '#ffffff');
+          }
+          ctx.fillStyle = fGrad;
+          ctx.strokeStyle = isGoldFire ? emberInk : '#d97706';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(sz, 0);
+          ctx.quadraticCurveTo(sz * 0.15, -sz * 0.46, -sz, 0);
+          ctx.quadraticCurveTo(sz * 0.15, sz * 0.46, sz, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = isGoldFire ? '#fffbeb' : '#fef08a';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(-sz * 0.85, 0);
+          ctx.lineTo(sz * 0.82, 0);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Helper: 4-point purification sparkle star
+        const drawSparkStar = (sx: number, sy: number, r: number, col: string, alpha: number) => {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.22, -r * 0.22);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(r * 0.22, r * 0.22);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r * 0.22, r * 0.22);
+          ctx.lineTo(-r, 0);
+          ctx.lineTo(-r * 0.22, -r * 0.22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // Helper: Majestic Flaming Phoenix Rising with Outspread Wings & Triple Tail Plumes (Stage 04)
+        const drawRisingPhoenix = (px: number, py: number, scale: number, flap: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.scale(scale, scale);
+          ctx.globalAlpha = alpha;
+
+          // Circular heatwave distortion shockwave halo behind phoenix
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.52)';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, -14, 96 + flap * 16, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Sweeping triple fiery tail plumes flowing down-left
+          for (let t = 0; t < 3; t++) {
+            const off = (t - 1) * 16;
+            const tGrad = ctx.createLinearGradient(0, 10, -110, 68 + off);
+            tGrad.addColorStop(0, brightYellow);
+            tGrad.addColorStop(0.45, flameOrange);
+            tGrad.addColorStop(1, phoenixCrimson);
+            ctx.fillStyle = tGrad;
+            ctx.strokeStyle = emberInk;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(4, 12);
+            ctx.quadraticCurveTo(-48, 22 + off, -116, 46 + off * 1.4);
+            ctx.quadraticCurveTo(-58, 48 + off * 1.2, 6, 26);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Wide outspread layered fiery phoenix wings (left & right)
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.scale(side, 1);
+            ctx.rotate(-0.18 + flap * 0.14);
+            // Outer crimson-orange primary feather sweep
+            const wGrad = ctx.createLinearGradient(0, 0, 96, -86);
+            wGrad.addColorStop(0, pearlWhite);
+            wGrad.addColorStop(0.28, brightYellow);
+            wGrad.addColorStop(0.68, flameOrange);
+            wGrad.addColorStop(1, phoenixCrimson);
+            ctx.fillStyle = wGrad;
+            ctx.strokeStyle = emberInk;
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(4, 6);
+            ctx.quadraticCurveTo(36, -42, 64, -104);
+            ctx.lineTo(58, -68);
+            ctx.lineTo(94, -84);
+            ctx.lineTo(74, -46);
+            ctx.lineTo(106, -46);
+            ctx.lineTo(72, -16);
+            ctx.lineTo(92, -6);
+            ctx.quadraticCurveTo(46, 16, 6, 18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner bright golden feather highlight
+            ctx.fillStyle = pearlGold;
+            ctx.beginPath();
+            ctx.moveTo(6, 6);
+            ctx.quadraticCurveTo(34, -26, 56, -72);
+            ctx.quadraticCurveTo(44, -20, 68, -28);
+            ctx.quadraticCurveTo(36, 4, 8, 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Sculpted phoenix torso, neck, crested head & beak
+          ctx.fillStyle = brightYellow;
+          ctx.strokeStyle = emberInk;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(0, 26);
+          ctx.quadraticCurveTo(-14, 4, -8, -28);
+          ctx.lineTo(-18, -36); // beak
+          ctx.lineTo(-6, -42);
+          ctx.lineTo(8, -56); // fiery head crest
+          ctx.lineTo(4, -38);
+          ctx.quadraticCurveTo(16, -12, 12, 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Blinding golden-white chest core flash
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const cg = ctx.createRadialGradient(0, 6, 2, 0, 6, 48);
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.42, 'rgba(254, 240, 138, 0.85)');
+          cg.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(0, 6, 48, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.restore();
+        };
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) Crimson-gold hellfire domain wash + วงรูนฟีนิกซ์บนพื้น (baseY)
-        const domainFade = progress < 0.76 ? Math.min(1, progress * 5.0) : Math.max(0, (1 - progress) / 0.24);
-        const domainGrad = ctx.createRadialGradient(se.x, se.y, span * 0.1, se.x, se.y, span * 1.55);
-        domainGrad.addColorStop(0, 'rgba(253, 224, 71, 0.28)');
-        domainGrad.addColorStop(0.45, 'rgba(234, 88, 12, 0.3)');
-        domainGrad.addColorStop(0.8, 'rgba(185, 28, 28, 0.2)');
-        domainGrad.addColorStop(1, 'rgba(67, 20, 7, 0)');
-        ctx.globalAlpha = domainFade;
-        ctx.fillStyle = domainGrad;
-        ctx.beginPath();
-        ctx.arc(se.x, se.y, span * 1.55, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(se.x, baseY);
-        const sigRx = span * (0.85 + Math.sin(progress * Math.PI) * 0.24);
-        const sigRy = sigRx * 0.28;
-        ctx.globalAlpha = domainFade * 0.92;
-        ctx.fillStyle = 'rgba(185, 28, 28, 0.25)';
-        ctx.strokeStyle = emberInk;
-        ctx.lineWidth = 4.8;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigRx, sigRy, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = flameOrange;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigRx * 0.95, sigRy * 0.95, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = brightYellow;
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sigRx * 0.68, sigRy * 0.68, progress * 1.2, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-
-        // 2) กรวยคลื่นความร้อนสูง + ปีกเพลิงฟีนิกซ์ Cel-Shaded พัดโหมซัดผ่านแนวศัตรู
-        ctx.save();
-        ctx.globalAlpha = fade * 0.9;
-        const coneGrad = ctx.createLinearGradient(originX, se.y, frontX, se.y);
-        coneGrad.addColorStop(0, 'rgba(255, 251, 235, 0.18)');
-        coneGrad.addColorStop(0.32, 'rgba(253, 224, 71, 0.72)');
-        coneGrad.addColorStop(0.7, 'rgba(234, 88, 12, 0.88)');
-        coneGrad.addColorStop(1, 'rgba(220, 38, 38, 0.28)');
-        ctx.fillStyle = coneGrad;
-        ctx.strokeStyle = emberInk;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(originX, se.y - span * 0.2);
-        ctx.quadraticCurveTo(
-          (originX + frontX) * 0.5,
-          se.y - span * (0.96 + Math.sin(progress * 18) * 0.08),
-          frontX,
-          se.y - span * 1.12
-        );
-        ctx.quadraticCurveTo(frontX + dir * span * 0.34, se.y, frontX, se.y + span * 1.12);
-        ctx.quadraticCurveTo(
-          (originX + frontX) * 0.5,
-          se.y + span * (0.96 - Math.sin(progress * 18) * 0.08),
-          originX,
-          se.y + span * 0.2
-        );
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // ปีกเพลิงฟีนิกซ์คู่บน-ล่าง (Fiery Wing-Ribbons) โอบกวาดไปพร้อมลำคลื่น
-        for (const wingSign of [-1, 1]) {
-          const midX = (originX + frontX) * 0.52;
-          const midY = se.y + wingSign * span * 0.88;
-          const tipX = frontX - dir * span * 0.12;
-          const tipY = se.y + wingSign * span * 1.18;
-
-          ctx.strokeStyle = emberInk;
-          ctx.lineWidth = 11.5;
-          ctx.beginPath();
-          ctx.moveTo(originX, se.y + wingSign * span * 0.14);
-          ctx.quadraticCurveTo(midX, midY, tipX, tipY);
-          ctx.stroke();
-
-          ctx.strokeStyle = phoenixCrimson;
-          ctx.lineWidth = 7.2;
-          ctx.stroke();
-
-          ctx.strokeStyle = solarGold;
-          ctx.lineWidth = 3.4;
-          ctx.stroke();
-
-          ctx.strokeStyle = heatWhite;
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // 3) คลื่นความร้อนโค้ง 3 ชั้นขอบหมึกหนา (Rolling Scorching Heatwave Arcs)
-        for (let w = 0; w < 3; w++) {
-          const wDelay = w * 0.14;
-          if (progress < wDelay) continue;
-          const wp = Math.min(1, (progress - wDelay) / 0.58);
-          const wx = se.x - dir * span * 1.2 + dir * span * 2.35 * wp;
-          const wr = span * (0.58 + wp * 0.78);
-          const wAlpha = fade * Math.sin(wp * Math.PI) * (w === 0 ? 0.98 : 0.86);
+        // ============================================================
+        // STAGE 01: IMMORTAL HELLFIRE DOMAIN (0.00..0.24)
+        // ============================================================
+        if (progress < 0.26) {
+          const p = progress / 0.26;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
 
           ctx.save();
-          ctx.globalAlpha = wAlpha;
-          ctx.strokeStyle = emberInk;
-          ctx.lineWidth = (15 - w * 2) * (1 - wp * 0.32);
-          ctx.beginPath();
-          ctx.arc(wx - dir * wr * 0.45, se.y, wr, dir > 0 ? -0.82 : Math.PI - 0.82, dir > 0 ? 0.82 : Math.PI + 0.82);
-          ctx.stroke();
+          ctx.globalAlpha = fade;
 
-          ctx.strokeStyle = w === 0 ? blazingOrange : phoenixCrimson;
-          ctx.lineWidth = (9.5 - w * 1.4) * (1 - wp * 0.32);
-          ctx.stroke();
-
-          ctx.strokeStyle = w % 2 === 0 ? heatWhite : brightYellow;
-          ctx.lineWidth = (3.8 - w * 0.5) * (1 - wp * 0.32);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 4) แฟลชปะทุคลื่นความร้อน + เส้น Impact-Frame 14 แฉก + คลื่นกระแทกพื้น (0.14 -> 0.54)
-        if (progress >= 0.14 && progress <= 0.54) {
-          const impT = (progress - 0.14) / 0.4;
+          // Swirling circular crimson-orange & molten-gold flame vortex ring
           ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = (1 - impT) * 0.92;
-          const burstR = span * (0.65 + impT * 0.82);
-          const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, burstR);
-          flashGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-          flashGrad.addColorStop(0.35, 'rgba(253, 224, 71, 0.76)');
-          flashGrad.addColorStop(0.7, 'rgba(234, 88, 12, 0.44)');
-          flashGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
-          ctx.fillStyle = flashGrad;
-          ctx.beginPath();
-          ctx.arc(se.x, se.y, burstR, 0, Math.PI * 2);
-          ctx.fill();
-
-          for (let ray = 0; ray < 14; ray++) {
-            const ang = (ray / 14) * Math.PI * 2 + 0.09;
-            const innerR = span * (0.24 + impT * 0.34);
-            const outerR = span * (0.94 + impT * 0.86) * (ray % 2 === 0 ? 1.1 : 0.84);
-            ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? brightYellow : flameOrange;
-            ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
+          ctx.translate(se.x, groundY - 4);
+          for (let r = 0; r < 4; r++) {
+            const rx = baseR * (0.48 + r * 0.22);
+            const ry = rx * 0.34;
+            const rot = p * 5.2 + r * 1.4;
+            ctx.strokeStyle = r % 2 === 0 ? flameOrange : brightYellow;
+            ctx.lineWidth = 6.5 - r * 1.1;
             ctx.beginPath();
-            ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-            ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
+            ctx.ellipse(0, 0, rx, ry, 0, rot, rot + Math.PI * 1.45);
             ctx.stroke();
           }
-          ctx.restore();
 
-          // คลื่นกระแทกพื้นร้อนระอุบน baseY
-          ctx.save();
-          ctx.translate(se.x, baseY);
-          const swRx = span * (0.5 + impT * 1.25);
-          const swRy = swRx * 0.27;
-          ctx.globalAlpha = (1 - impT) * 0.92;
-          ctx.strokeStyle = emberInk;
-          ctx.lineWidth = 6.8 * (1 - impT) + 1.5;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, swRx, swRy, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.strokeStyle = brightYellow;
-          ctx.lineWidth = 3.2 * (1 - impT) + 0.8;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 5) ริ้วอากาศบิดเบี้ยวจากความร้อนสูง + สะเก็ดเพลิง Burn Embers 10 ดวง
-        ctx.save();
-        ctx.globalAlpha = fade * 0.78;
-        for (let h = 0; h < 3; h++) {
-          const hx = se.x + (h - 1) * span * 0.48;
-          ctx.strokeStyle = h === 1 ? brightYellow : flameOrange;
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          for (let s = 0; s <= 6; s++) {
-            const frac = s / 6;
-            const px = hx + Math.sin(progress * 20 + frac * 5 + h * 2) * 9;
-            const py = baseY - frac * span * 1.3;
-            if (s === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        for (let e = 0; e < 10; e++) {
-          const ep = (progress * 1.32 + e * 0.1) % 1;
-          const ex = se.x - dir * span * 0.9 + dir * span * 2.1 * ep;
-          const ey = se.y + Math.sin(se.seed * 11 + e * 2.1) * span * 0.76 - ep * 26;
-          const er = (4.8 + (e % 3) * 1.8) * Math.sin(ep * Math.PI);
-          if (er < 1) continue;
-          ctx.save();
-          ctx.translate(ex, ey);
-          ctx.rotate(ep * 4 + e);
-          ctx.globalAlpha = fade * Math.sin(ep * Math.PI) * 0.96;
-          ctx.fillStyle = e % 3 === 0 ? heatWhite : e % 3 === 1 ? brightYellow : flameOrange;
-          ctx.strokeStyle = emberInk;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(er, 0);
-          ctx.lineTo(0, -er * 0.55);
-          ctx.lineTo(-er, 0);
-          ctx.lineTo(0, er * 0.55);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 6) คลื่นขนนกแสงทอง-ขาวมุก & ละอองชำระล้างสีมรกตโค้งกลับสู่ฝั่งพันธมิตร (-dir: สื่อฮีล 15% + ล้างดีบัพ)
-        if (progress >= 0.24) {
-          const healP = (progress - 0.24) / 0.76;
-          const healFade = healP < 0.2 ? healP / 0.2 : Math.max(0, 1 - (healP - 0.2) / 0.8);
-          const allyX = se.x - dir * span * 2.15;
-          const allyY = se.y - span * 0.24;
-
-          ctx.save();
-          ctx.globalAlpha = healFade * 0.92;
-          // ริ้วแสงฟื้นฟูสีขาวมุก-ทอง-มรกตอ่อน
-          ctx.strokeStyle = healEmerald;
-          ctx.lineWidth = 6.2;
-          ctx.beginPath();
-          ctx.moveTo(se.x - dir * span * 0.35, se.y - span * 0.15);
-          ctx.quadraticCurveTo(se.x - dir * span * 1.2, se.y - span * 0.85, allyX, allyY);
-          ctx.stroke();
-
-          ctx.strokeStyle = pearlWhite;
-          ctx.lineWidth = 3.0;
-          ctx.stroke();
-
-          // ขนนกฟีนิกซ์ฟื้นฟู 4 ชิ้น + ประกายชำระล้าง 4 แฉก
-          for (let pf = 0; pf < 4; pf++) {
-            const t = Math.min(1, Math.max(0, healP * 1.2 - pf * 0.18));
-            if (t <= 0.02 || t >= 0.99) continue;
-            const invT = 1 - t;
-            const p0x = se.x - dir * span * 0.35;
-            const p0y = se.y - span * 0.15;
-            const cx = se.x - dir * span * 1.2;
-            const cy = se.y - span * (0.85 - (pf % 2) * 0.24);
-            const fx = invT * invT * p0x + 2 * invT * t * cx + t * t * allyX;
-            const fy = invT * invT * p0y + 2 * invT * t * cy + t * t * allyY;
-            const fSize = 9.5;
-
-            ctx.save();
-            ctx.translate(fx, fy);
-            ctx.rotate(-dir * 0.4 + Math.sin(t * 8 + pf) * 0.3);
-            ctx.fillStyle = pf % 2 === 0 ? pearlWhite : solarGold;
-            ctx.strokeStyle = healEmerald;
-            ctx.lineWidth = 1.8;
+          // Licking perimeter flame tongues around vortex ring
+          for (let f = 0; f < 10; f++) {
+            const a = (Math.PI * 2 * f) / 10 + p * 1.4;
+            const fx = Math.cos(a) * baseR * 0.96;
+            const fy = Math.sin(a) * baseR * 0.34;
+            const fh = baseR * (0.34 + (f % 3) * 0.14);
+            ctx.fillStyle = f % 2 === 0 ? flameOrange : solarGold;
+            ctx.strokeStyle = emberInk;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.moveTo(fSize, 0);
-            ctx.quadraticCurveTo(0, -fSize * 0.44, -fSize, 0);
-            ctx.quadraticCurveTo(0, fSize * 0.44, fSize, 0);
+            ctx.moveTo(fx - 10, fy);
+            ctx.quadraticCurveTo(fx - 4, fy - fh * 0.6, fx + Math.sin(p * 12 + f) * 8, fy - fh);
+            ctx.quadraticCurveTo(fx + 10, fy - fh * 0.5, fx + 10, fy);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-            ctx.restore();
+          }
+          ctx.restore();
+
+          // Drifting glowing golden-orange phoenix feathers
+          for (let i = 0; i < 4; i++) {
+            const fx = se.x + (i - 1.5) * baseR * 0.48 + Math.sin(p * 6 + i) * 10;
+            const fy = se.y - baseR * 0.72 + ((p * 0.8 + i * 0.24) % 1) * baseR * 0.95;
+            drawFeather(fx, fy, 12, Math.sin(i + p * 5) * 0.7, true, fade * 0.95);
+          }
+
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 02: PHOENIX RUNE SIGIL (0.16..0.38)
+        // ============================================================
+        if (progress >= 0.16 && progress <= 0.4) {
+          const p = (progress - 0.16) / 0.24;
+          const fade = p < 0.2 ? p / 0.2 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.36);
+          ctx.globalAlpha = fade;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          // Double outer golden-orange magic circle
+          const sigR = baseR * (0.95 + clamp01(p * 2) * 0.15);
+          ctx.strokeStyle = flameOrange;
+          ctx.lineWidth = 5.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = brightYellow;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigR * 0.76, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 8 pointed flame-petal tips around outer rim
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI * 2 * i) / 8 + p * 0.6;
+            ctx.fillStyle = brightYellow;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * sigR * 1.18, Math.sin(a) * sigR * 1.18);
+            ctx.lineTo(Math.cos(a + 0.14) * sigR * 0.98, Math.sin(a + 0.14) * sigR * 0.98);
+            ctx.lineTo(Math.cos(a - 0.14) * sigR * 0.98, Math.sin(a - 0.14) * sigR * 0.98);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Radiant spread-winged Phoenix emblem inside sigil center
+          ctx.fillStyle = pearlGold;
+          ctx.beginPath();
+          ctx.moveTo(0, -sigR * 0.42);
+          ctx.lineTo(sigR * 0.14, -sigR * 0.12);
+          ctx.lineTo(sigR * 0.64, -sigR * 0.38);
+          ctx.lineTo(sigR * 0.42, 0.08 * sigR);
+          ctx.lineTo(sigR * 0.16, 0.14 * sigR);
+          ctx.lineTo(0, sigR * 0.55);
+          ctx.lineTo(-sigR * 0.16, 0.14 * sigR);
+          ctx.lineTo(-sigR * 0.42, 0.08 * sigR);
+          ctx.lineTo(-sigR * 0.64, -sigR * 0.38);
+          ctx.lineTo(-sigR * 0.14, -sigR * 0.12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 03: FLAME WAVE SWEEP (0.32..0.56)
+        // ============================================================
+        if (progress >= 0.32 && progress <= 0.58) {
+          const p = (progress - 0.32) / 0.26;
+          const sw = 1 - Math.pow(1 - clamp01(p / 0.5), 3);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
+
+          ctx.save();
+          ctx.translate(se.x - dir * baseR * (1.25 - sw * 1.4), groundY);
+          ctx.scale(dir, 1);
+          ctx.globalAlpha = fade;
+
+          // Colossal curling tsunami-like wave of blazing fire
+          const wGrad = ctx.createLinearGradient(-baseR, 0, baseR * 0.95, -baseR * 1.2);
+          wGrad.addColorStop(0, phoenixCrimson);
+          wGrad.addColorStop(0.45, flameOrange);
+          wGrad.addColorStop(0.82, brightYellow);
+          wGrad.addColorStop(1, pearlWhite);
+          ctx.fillStyle = wGrad;
+          ctx.strokeStyle = emberInk;
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 1.15, 6);
+          ctx.bezierCurveTo(-baseR * 0.5, -baseR * 0.55, -baseR * 0.1, -baseR * 1.38, baseR * 0.72, -baseR * 1.12);
+          ctx.quadraticCurveTo(baseR * 1.12, -baseR * 0.88, baseR * 0.82, -baseR * 0.42);
+          ctx.quadraticCurveTo(baseR * 0.62, -baseR * 0.78, baseR * 0.25, -baseR * 0.68);
+          ctx.quadraticCurveTo(-baseR * 0.05, -baseR * 0.32, baseR * 0.68, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Luminous foaming yellow-white fire crest curling forward
+          ctx.strokeStyle = pearlGold;
+          ctx.lineWidth = 5.2;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 0.62, -baseR * 0.45);
+          ctx.bezierCurveTo(-baseR * 0.05, -baseR * 1.18, baseR * 0.58, -baseR * 1.12, baseR * 0.86, -baseR * 0.65);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 04: PHOENIX HEATWAVE EXPLOSION (0.50..0.74)
+        // ============================================================
+        if (progress >= 0.5 && progress <= 0.76) {
+          const p = (progress - 0.5) / 0.26;
+          const rise = 1 - Math.pow(1 - clamp01(p / 0.35), 3);
+          const fade = p < 0.64 ? 1 : clamp01(1 - (p - 0.64) / 0.36);
+
+          drawRisingPhoenix(
+            se.x,
+            se.y + baseR * (0.28 - rise * 0.36),
+            (baseR / 106) * (0.85 + rise * 0.24),
+            Math.sin(p * Math.PI),
+            fade
+          );
+        }
+
+        // ============================================================
+        // STAGE 05: PURIFYING SOUL-FORGE WAVE (0.66..0.88)
+        // ============================================================
+        if (progress >= 0.66 && progress <= 0.9) {
+          const p = (progress - 0.66) / 0.24;
+          const fade = p < 0.22 ? p / 0.22 : p > 0.7 ? clamp01(1 - (p - 0.7) / 0.3) : 1;
+          const allyX = se.x - dir * baseR * 1.35;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Radiant pearl-white & champagne-gold curving wave of purifying light
+          const lGrad = ctx.createLinearGradient(allyX - baseR * 1.1, se.y, allyX + baseR * 0.9, se.y - baseR * 0.5);
+          lGrad.addColorStop(0, 'rgba(254, 249, 195, 0.22)');
+          lGrad.addColorStop(0.5, 'rgba(254, 240, 138, 0.82)');
+          lGrad.addColorStop(1, '#ffffff');
+          ctx.fillStyle = lGrad;
+          ctx.beginPath();
+          ctx.moveTo(allyX - baseR * 1.1, groundY - baseR * 0.12);
+          ctx.bezierCurveTo(
+            allyX - baseR * 0.25,
+            groundY - baseR * 0.45,
+            allyX + baseR * 0.2,
+            se.y - baseR * 0.98,
+            allyX + baseR * 0.85,
+            se.y - baseR * 0.56
+          );
+          ctx.quadraticCurveTo(allyX + baseR * 0.25, se.y - baseR * 0.35, allyX + baseR * 0.55, groundY - baseR * 0.08);
+          ctx.quadraticCurveTo(allyX - baseR * 0.3, groundY - baseR * 0.05, allyX - baseR * 1.1, groundY - baseR * 0.12);
+          ctx.closePath();
+          ctx.fill();
+
+          // Twin glowing elliptical halo rings wrapping the purifying wave
+          for (const [ox, oy, rw, rh] of [[0.1, -0.35, 0.22, 0.48], [0.52, -0.45, 0.26, 0.58]] as Array<[number, number, number, number]>) {
+            ctx.strokeStyle = pearlGold;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.ellipse(allyX + ox * baseR, se.y + oy * baseR, rw * baseR, rh * baseR, 0.18, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          drawSparkStar(allyX - baseR * 0.45, se.y - baseR * 0.12, 10, '#ffffff', fade);
+          drawSparkStar(allyX + baseR * 0.25, se.y - baseR * 0.78, 12, pearlGold, fade);
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06: HEAL & PURGE AFTERMATH (0.78..1.00)
+        // ============================================================
+        if (progress >= 0.78) {
+          const p = (progress - 0.78) / 0.22;
+          const aIn = clamp01(p / 0.26);
+          const aOut = p > 0.7 ? clamp01(1 - (p - 0.7) / 0.3) : 1;
+          const alpha6 = aIn * aOut;
+          const allyX = se.x - dir * baseR * 1.45;
+
+          // 6a) Ally Side: Ascending pearl-gold light beam + double floor halo + white healing feathers & stars
+          ctx.save();
+          ctx.globalAlpha = alpha6;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const beamG = ctx.createLinearGradient(allyX, groundY, allyX, groundY - baseR * 1.65);
+          beamG.addColorStop(0, 'rgba(255, 253, 247, 0.72)');
+          beamG.addColorStop(0.5, 'rgba(254, 240, 138, 0.34)');
+          beamG.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = beamG;
+          ctx.fillRect(allyX - baseR * 0.46, groundY - baseR * 1.65, baseR * 0.92, baseR * 1.65);
+
+          // Double pearl-gold floor halo ring
+          ctx.strokeStyle = pearlGold;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(allyX, groundY, baseR * 0.62, baseR * 0.18, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.ellipse(allyX, groundY, baseR * 0.4, baseR * 0.12, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Floating sacred pearl-white healing feathers + 4-point stars
+          for (let f = 0; f < 4; f++) {
+            const fx = allyX + Math.sin(f * 1.9 + p * 4) * baseR * 0.38;
+            const fy = groundY - baseR * (0.28 + f * 0.28 + p * 0.25);
+            drawFeather(fx, fy, 11, (f % 2 === 0 ? 0.55 : -0.55), false, alpha6);
+          }
+          drawSparkStar(allyX - baseR * 0.35, groundY - baseR * 1.05 - p * 12, 11, '#ffffff', alpha6);
+          drawSparkStar(allyX + baseR * 0.36, groundY - baseR * 0.72 - p * 10, 9, pearlGold, alpha6);
+          ctx.restore();
+
+          // 6b) Enemy Side: Lingering Burn flames, dark smoke & glowing embers on charred earth
+          ctx.save();
+          ctx.globalAlpha = alpha6;
+          for (let t = 0; t < 4; t++) {
+            const ox = (t - 1.5) * baseR * 0.22;
+            const fh = baseR * (0.42 + (t === 1 || t === 2 ? 0.24 : 0)) * (0.9 + Math.sin(p * 14 + t) * 0.12);
+            ctx.fillStyle = flameOrange;
+            ctx.beginPath();
+            ctx.moveTo(se.x + ox - 11, groundY);
+            ctx.quadraticCurveTo(se.x + ox - 4, groundY - fh * 0.6, se.x + ox + Math.sin(p * 12 + t) * 5, groundY - fh);
+            ctx.quadraticCurveTo(se.x + ox + 10, groundY - fh * 0.5, se.x + ox + 11, groundY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = brightYellow;
+            ctx.beginPath();
+            ctx.moveTo(se.x + ox - 5, groundY);
+            ctx.quadraticCurveTo(se.x + ox, groundY - fh * 0.58, se.x + ox + 5, groundY);
+            ctx.closePath();
+            ctx.fill();
           }
           ctx.restore();
         }
@@ -7251,346 +8762,413 @@ export class ArenaCanvasController {
         break;
       }
       case 'garuda_wind_blades': {
-        // 🌪️🦅 วายุสลาตันฉีกนภา (พญาครุฑ SS Striker Ultimate — 3-Hit Sky-Rending Cyclone Slash + Guaranteed Crit + 90% Bleed)
+        // 🌪️🦅 วายุสลาตันฉีกนภา (พญาครุฑ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Tempest Vortex Domain (Towering Swirling Emerald-Mint Tornado Funnel + Ground Dust Rings)
+        // Stage 02: Cyclone Rune Sigil (Ornate Flat Mint-Emerald Cyclone Magic Circle + 4-Arm Spiral Center)
+        // Stage 03: Hit 1 - Diagonal Wind Blade (Colossal Diagonal Emerald-Mint Gale Blade + Wind Wisps)
+        // Stage 04: Hit 2 - Dual Cross Slices (Twin Curved X-Crossing Emerald-Mint & White Gale Blades)
+        // Stage 05: Hit 3 - Critical Sky Slice (Tilted Sweeping Cyclone Blade Ring + Dazzling Golden-White Crit Starburst)
+        // Stage 06: Heavy Crush & Bleed Aftermath (Ground Dust Burst + Golden Crit Flash + Swirling Glossy Crimson Bleed Ribbons)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const blades: ReadonlyArray<{ delay: number; angle: number; yOff: number; isFinisher?: boolean }> = [
-          { delay: 0.0, angle: -0.46, yOff: -0.24 },
-          { delay: 0.22, angle: 0.42, yOff: 0.22 },
-          { delay: 0.44, angle: 0.0, yOff: 0.0, isFinisher: true },
-        ];
+        const baseR = Math.max(74, span * 1.24);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const drawCritCrossStar = (cx: number, cy: number, rx: number, ry: number, rot: number) => {
+        const galeInk = '#042f2e';
+        const emerald = '#10b981';
+        const mintCyan = '#6ee7b7';
+        const paleMint = '#ccfbf1';
+        const critGold = '#fde047';
+        const bleedCrimson = '#dc2626';
+        const bleedDark = '#7f1d1d';
+
+        // Helper: Razor-sharp curved emerald-mint wind blade slash (Stages 03 & 04)
+        const drawGaleBlade = (
+          cx: number,
+          cy: number,
+          angle: number,
+          len: number,
+          thick: number,
+          swipe: number,
+          alpha: number
+        ) => {
           ctx.save();
           ctx.translate(cx, cy);
-          ctx.rotate(rot);
+          ctx.rotate(angle);
+          ctx.globalAlpha = alpha;
+          const x0 = -len * 0.55;
+          const x1 = x0 + len * 1.1 * swipe;
+
+          const grad = ctx.createLinearGradient(x0, 0, x1, 0);
+          grad.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
+          grad.addColorStop(0.45, emerald);
+          grad.addColorStop(0.82, mintCyan);
+          grad.addColorStop(1, '#ffffff');
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = galeInk;
+          ctx.lineWidth = 3.0;
           ctx.beginPath();
-          ctx.moveTo(0, -ry);
-          ctx.lineTo(rx * 0.18, -ry * 0.18);
-          ctx.lineTo(rx, 0);
-          ctx.lineTo(rx * 0.18, ry * 0.18);
-          ctx.lineTo(0, ry);
-          ctx.lineTo(-rx * 0.18, ry * 0.18);
-          ctx.lineTo(-rx, 0);
-          ctx.lineTo(-rx * 0.18, -ry * 0.18);
+          ctx.moveTo(x0, 0);
+          ctx.quadraticCurveTo((x0 + x1) * 0.5, -thick * 1.18, x1, 0);
+          ctx.quadraticCurveTo((x0 + x1) * 0.5, thick * 0.34, x0, 0);
           ctx.closePath();
-          ctx.fillStyle = '#fde047';
           ctx.fill();
-          ctx.strokeStyle = '#78350f';
-          ctx.lineWidth = 1.8;
           ctx.stroke();
 
-          ctx.beginPath();
-          ctx.moveTo(0, -ry * 0.68);
-          ctx.lineTo(rx * 0.1, -ry * 0.1);
-          ctx.lineTo(rx * 0.68, 0);
-          ctx.lineTo(rx * 0.1, ry * 0.1);
-          ctx.lineTo(0, ry * 0.68);
-          ctx.lineTo(-rx * 0.1, ry * 0.1);
-          ctx.lineTo(-rx * 0.68, 0);
-          ctx.lineTo(-rx * 0.1, -ry * 0.1);
-          ctx.closePath();
-          ctx.fillStyle = '#ffffff';
-          ctx.fill();
-          ctx.restore();
-        };
-
-        const drawBleedDroplet = (cx: number, cy: number, r: number, ang: number) => {
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(ang);
-          ctx.beginPath();
-          ctx.moveTo(r * 1.45, 0);
-          ctx.quadraticCurveTo(0, -r * 0.82, -r * 0.72, 0);
-          ctx.quadraticCurveTo(0, r * 0.82, r * 1.45, 0);
-          ctx.closePath();
-          ctx.fillStyle = '#e11d48';
-          ctx.fill();
-          ctx.strokeStyle = '#450a0a';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
+          // Blinding pure-white leading razor edge
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(r * 0.2, -r * 0.18, Math.max(1, r * 0.22), 0, Math.PI * 2);
+          ctx.moveTo(x0 + (x1 - x0) * 0.22, 0);
+          ctx.quadraticCurveTo((x0 + x1) * 0.55, -thick * 0.52, x1, 0);
+          ctx.quadraticCurveTo((x0 + x1) * 0.55, thick * 0.1, x0 + (x1 - x0) * 0.22, 0);
+          ctx.closePath();
           ctx.fill();
           ctx.restore();
         };
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-        for (let b = 0; b < blades.length; b++) {
-          const bl = blades[b];
-          if (progress < bl.delay) continue;
-          const lp = Math.min(1, (progress - bl.delay) / (1 - bl.delay));
-          const sweepT = Math.min(1, lp / 0.34);
-          const easeSweep = 1 - Math.pow(1 - sweepT, 3);
-          const fade = lp < 0.22 ? lp / 0.22 : Math.max(0, 1 - (lp - 0.22) / 0.78);
-          if (fade <= 0.02) continue;
+        // ============================================================
+        // STAGE 01: TEMPEST VORTEX DOMAIN (0.00..0.24)
+        // ============================================================
+        if (progress < 0.26) {
+          const p = progress / 0.26;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
 
-          const cy = se.y + bl.yOff * span;
-          const travelLen = span * (bl.isFinisher ? 3.5 : 2.9);
-          const curDist = -travelLen * 0.54 + travelLen * easeSweep;
-          const bx = se.x + Math.cos(bl.angle) * curDist * dir;
-          const by = cy + Math.sin(bl.angle) * curDist;
-
-          // 1) Sky-tearing vacuum slash line + swirling emerald-cyan cyclone ribbons
           ctx.save();
-          ctx.translate(se.x, cy);
-          ctx.rotate(bl.angle * dir);
-          const lineLen = span * (bl.isFinisher ? 2.15 : 1.72) * easeSweep;
+          ctx.globalAlpha = fade;
 
-          // Dark ink backing & emerald-cyan motion-smear ribbon
-          ctx.globalAlpha = fade * 0.88;
-          ctx.lineCap = 'round';
-          ctx.strokeStyle = '#064e3b';
-          ctx.lineWidth = (bl.isFinisher ? 16 : 11) * fade;
+          // Billowing dust ring around tornado base
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.38)';
           ctx.beginPath();
-          ctx.moveTo(-lineLen, 0);
-          ctx.lineTo(lineLen, 0);
-          ctx.stroke();
+          ctx.ellipse(se.x, groundY + 2, baseR * 1.05, baseR * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
 
-          ctx.strokeStyle = bl.isFinisher ? '#38bdf8' : '#10b981';
-          ctx.lineWidth = (bl.isFinisher ? 11 : 7.5) * fade;
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = (bl.isFinisher ? 4 : 2.6) * fade;
-          ctx.stroke();
-
-          // Swirling emerald-cyan cyclone ribbon weaving along the slash axis
-          ctx.globalAlpha = fade * 0.86;
-          ctx.strokeStyle = bl.isFinisher ? '#ccfbf1' : '#67e8f9';
-          ctx.lineWidth = bl.isFinisher ? 2.6 : 2;
-          ctx.beginPath();
-          const steps = 16;
-          for (let i = 0; i <= steps; i++) {
-            const t = i / steps;
-            const sx = -lineLen * 0.88 + lineLen * 1.76 * t;
-            const sy = Math.sin(t * Math.PI * 3.5 - lp * 12) * (bl.isFinisher ? 16 : 11) * Math.sin(t * Math.PI);
-            if (i === 0) ctx.moveTo(sx, sy);
-            else ctx.lineTo(sx, sy);
-          }
-          ctx.stroke();
-          ctx.restore();
-
-          // 2) Bold Cel-Shaded Razor Crescent Wind Blade with Thick Ink Outlines
-          if (lp < 0.66) {
-            const bladeAlpha = (1 - lp / 0.66) * 0.98;
-            const bladeR = span * (bl.isFinisher ? 1.06 : 0.82);
-            ctx.save();
-            ctx.translate(bx, by);
-            ctx.rotate(bl.angle * dir);
-            ctx.scale(dir, 1);
-            ctx.globalAlpha = bladeAlpha;
-
-            const bladeGrad = ctx.createLinearGradient(-bladeR * 0.55, 0, bladeR * 0.62, 0);
-            bladeGrad.addColorStop(0, 'rgba(16, 185, 129, 0.12)');
-            bladeGrad.addColorStop(0.42, bl.isFinisher ? '#10b981' : '#059669');
-            bladeGrad.addColorStop(0.75, '#67e8f9');
-            bladeGrad.addColorStop(1, '#ffffff');
-            ctx.fillStyle = bladeGrad;
-            ctx.strokeStyle = '#064e3b';
-            ctx.lineWidth = bl.isFinisher ? 3.2 : 2.4;
-            ctx.lineJoin = 'round';
-
+          // Towering swirling emerald-jade & mint-white tornado funnel
+          for (let r = 0; r < 9; r++) {
+            const frac = r / 8;
+            const ry = groundY - frac * baseR * 1.48;
+            const rx = baseR * (0.22 + frac * 0.68);
+            const rot = p * 9 + r * 0.9;
+            ctx.strokeStyle = r % 2 === 0 ? mintCyan : emerald;
+            ctx.lineWidth = 6.5 - frac * 2.2;
             ctx.beginPath();
-            ctx.moveTo(bladeR * 0.6, 0);
-            ctx.quadraticCurveTo(bladeR * 0.16, -bladeR * 0.82, -bladeR * 0.5, -bladeR * 0.92);
-            ctx.quadraticCurveTo(bladeR * 0.08, -bladeR * 0.34, bladeR * 0.14, 0);
-            ctx.quadraticCurveTo(bladeR * 0.08, bladeR * 0.34, -bladeR * 0.5, bladeR * 0.92);
-            ctx.quadraticCurveTo(bladeR * 0.16, bladeR * 0.82, bladeR * 0.6, 0);
-            ctx.closePath();
-            ctx.fill();
+            ctx.ellipse(se.x + Math.sin(p * 10 + r) * 4, ry, rx, rx * 0.32, 0, rot, rot + Math.PI * 1.55);
             ctx.stroke();
 
-            // Pure-white razor-sharp leading edge highlight
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = bl.isFinisher ? 3.4 : 2.4;
-            ctx.beginPath();
-            ctx.moveTo(-bladeR * 0.44, -bladeR * 0.88);
-            ctx.quadraticCurveTo(bladeR * 0.38, -bladeR * 0.44, bladeR * 0.6, 0);
-            ctx.quadraticCurveTo(bladeR * 0.38, bladeR * 0.44, -bladeR * 0.44, bladeR * 0.88);
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // 3) Guaranteed-Critical Golden-White Cross-Star Burst + Finisher Radial Impact-Frame Lines
-          if (lp >= 0.14 && lp < 0.85) {
-            const critT = (lp - 0.14) / 0.71;
-            const critFade = Math.max(0, 1 - critT);
-
-            if (bl.isFinisher && critT < 0.36) {
-              const rayAlpha = Math.max(0, 1 - critT / 0.36);
-              ctx.save();
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = rayAlpha * 0.92;
-              ctx.strokeStyle = '#fef08a';
-              ctx.lineWidth = 2.4;
-              for (let r = 0; r < 12; r++) {
-                const ang = (Math.PI * 2 * r) / 12 + 0.15;
-                const rIn = span * 0.22;
-                const rOut = span * (1.05 + (r % 3) * 0.28) * (0.7 + critT * 1.1);
-                ctx.beginPath();
-                ctx.moveTo(se.x + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
-                ctx.lineTo(se.x + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut);
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-
-            // Golden-white critical shockwave ring
-            ctx.save();
-            ctx.globalAlpha = critFade * 0.88;
-            ctx.strokeStyle = bl.isFinisher ? '#fde047' : '#67e8f9';
-            ctx.lineWidth = (bl.isFinisher ? 3.8 : 2.6) * critFade + 0.6;
-            ctx.beginPath();
-            ctx.arc(se.x, cy, span * (0.28 + critT * (bl.isFinisher ? 1.25 : 0.88)), 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-
-            // Dazzling golden-white cross-star critical burst
-            ctx.save();
-            ctx.globalAlpha = critFade * 0.98;
-            const starSize = span * (bl.isFinisher ? 0.88 : 0.56) * (0.65 + critT * 0.55);
-            drawCritCrossStar(se.x, cy, starSize, starSize * 0.42, bl.angle * dir + critT * 0.4);
-            ctx.restore();
-          }
-
-          // 4) Stylized Non-Gory Ruby-Crimson Bleed Droplets + Wind Glint Streaks along Cut Vectors
-          for (let s = 0; s < 7; s++) {
-            const ang = bl.angle * dir + ((s - 3) / 3) * 0.62;
-            const dist = span * (0.34 + (s % 3) * 0.36) * lp * (bl.isFinisher ? 1.2 : 1);
-            const sx = se.x + Math.cos(ang) * dist * dir;
-            const sy = cy + Math.sin(ang) * dist + (s % 2 === 0 ? lp * lp * 14 : 0);
-            ctx.globalAlpha = fade * 0.95;
-            if (s % 2 === 0) {
-              drawBleedDroplet(sx, sy, bl.isFinisher ? 5.2 : 4.2, ang * dir);
-            } else {
-              ctx.strokeStyle = s % 3 === 0 ? '#ffffff' : '#fde047';
-              ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              ctx.moveTo(sx, sy);
-              ctx.lineTo(sx + Math.cos(ang) * 16 * dir, sy + Math.sin(ang) * 16);
+            if (r % 2 === 0) {
+              ctx.strokeStyle = paleMint;
+              ctx.lineWidth = 2.0;
               ctx.stroke();
             }
           }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 02: CYCLONE RUNE SIGIL (0.16..0.38)
+        // ============================================================
+        if (progress >= 0.16 && progress <= 0.4) {
+          const p = (progress - 0.16) / 0.24;
+          const fade = p < 0.2 ? p / 0.2 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
+          ctx.save();
+          ctx.translate(se.x, groundY + 2);
+          ctx.scale(1, 0.36);
+          ctx.rotate(p * 1.3);
+          ctx.globalAlpha = fade;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const sigR = baseR * 1.08;
+          ctx.strokeStyle = mintCyan;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = paleMint;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigR * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 4-arm swirling cyclone spiral emblem inside center
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.2;
+          for (let arm = 0; arm < 4; arm++) {
+            const baseA = (Math.PI * arm) / 2;
+            ctx.beginPath();
+            for (let k = 0; k <= 10; k++) {
+              const f = k / 10;
+              const a = baseA + f * 2.1;
+              const r = sigR * 0.68 * f;
+              if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+              else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 03: HIT 1 - DIAGONAL WIND BLADE (0.30..0.52)
+        // ============================================================
+        if (progress >= 0.3 && progress <= 0.54) {
+          const p = (progress - 0.3) / 0.24;
+          const sw = 1 - Math.pow(1 - clamp01(p / 0.36), 3);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
+
+          drawGaleBlade(se.x, se.y, 0.72 * dir, baseR * 2.45, 34, sw, fade);
+        }
+
+        // ============================================================
+        // STAGE 04: HIT 2 - DUAL CROSS SLICES (0.46..0.68)
+        // ============================================================
+        if (progress >= 0.46 && progress <= 0.7) {
+          const p = (progress - 0.46) / 0.24;
+          const sw = 1 - Math.pow(1 - clamp01(p / 0.34), 3);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
+
+          drawGaleBlade(se.x, se.y, 0.76, baseR * 2.25, 32, sw, fade);
+          drawGaleBlade(se.x, se.y, -0.76, baseR * 2.25, 32, sw, fade);
+        }
+
+        // ============================================================
+        // STAGE 05: HIT 3 - CRITICAL SKY SLICE (0.62..0.84)
+        // ============================================================
+        if (progress >= 0.62 && progress <= 0.86) {
+          const p = (progress - 0.62) / 0.24;
+          const fade = p < 0.62 ? 1 : clamp01(1 - (p - 0.62) / 0.38);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Crisp circular compression shockwave ring
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.78 + p * 0.42), 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Dazzling guaranteed-critical golden-white multi-point starburst (100% Crit)
+          const spikes = 16;
+          ctx.fillStyle = critGold;
+          ctx.beginPath();
+          for (let i = 0; i < spikes; i++) {
+            const a = (Math.PI * 2 * i) / spikes + p * 0.5;
+            const r = i % 2 === 0 ? baseR * (i % 4 === 0 ? 1.25 : 0.82) : baseR * 0.22;
+            const px = se.x + Math.cos(a) * r;
+            const py = se.y + Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Colossal tilted sweeping circular emerald-white cyclone blade ring
+          ctx.save();
+          ctx.translate(se.x, se.y);
+          ctx.rotate(-0.42);
+          ctx.strokeStyle = emerald;
+          ctx.lineWidth = 14 * (1 - p * 0.35);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, baseR * 1.18, baseR * 0.38, 0, p * 4, p * 4 + Math.PI * 1.72);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 5.5 * (1 - p * 0.35);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06: HEAVY CRUSH & BLEED AFTERMATH (0.76..1.00)
+        // ============================================================
+        if (progress >= 0.76) {
+          const p = (progress - 0.76) / 0.24;
+          const bIn = clamp01(p / 0.24);
+          const bOut = p > 0.7 ? clamp01(1 - (p - 0.7) / 0.3) : 1;
+          const alpha6 = bIn * bOut;
+
+          ctx.save();
+          ctx.globalAlpha = alpha6;
+
+          // Ground dust crown burst
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.35)';
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 1.08, baseR * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Central lingering golden-white crit star flash
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const cg = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, baseR * 0.52);
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.45, critGold);
+          cg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * 0.52, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Sweeping glossy ruby-crimson swirling blood-slash ribbons (90% Bleed)
+          for (let r = 0; r < 2; r++) {
+            const rot = r * Math.PI + p * 2.2;
+            ctx.save();
+            ctx.translate(se.x, se.y);
+            ctx.rotate(rot);
+            ctx.strokeStyle = bleedDark;
+            ctx.lineWidth = 11;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, baseR * 0.82, baseR * 0.44, -0.35, -0.8, 1.85);
+            ctx.stroke();
+
+            ctx.strokeStyle = bleedCrimson;
+            ctx.lineWidth = 6.5;
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.ellipse(0, -2, baseR * 0.8, baseR * 0.42, -0.35, -0.4, 1.2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Glossy crimson droplets & emerald wind flecks
+          for (let d = 0; d < 8; d++) {
+            const a = (Math.PI * 2 * d) / 8 + p * 1.5;
+            const dist = baseR * (0.68 + (d % 3) * 0.2);
+            const dx = se.x + Math.cos(a) * dist;
+            const dy = se.y + Math.sin(a) * dist * 0.82;
+            ctx.fillStyle = d % 3 === 0 ? mintCyan : bleedCrimson;
+            ctx.beginPath();
+            ctx.arc(dx, dy, d % 3 === 0 ? 3.0 : 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'behemoth_rockslide': {
-        // 🪨🌋 พสุธากัมปนาทถล่มโลกันตร์ (เบฮีมอธ SS Striker Ultimate — 3-Hit AoE Cataclysmic Volcanic Meteoric Boulder Barrage)
-        const baseY = se.y + span * 0.56;
-        const waves: ReadonlyArray<{
-          delay: number;
-          ox: number;
-          startOx: number;
-          size: number;
-          rotDir: number;
-          isClimax: boolean;
-        }> = [
-          { delay: 0.0, ox: -0.36, startOx: -0.95, size: 28, rotDir: 1, isClimax: false },
-          { delay: 0.22, ox: 0.36, startOx: 0.92, size: 32, rotDir: -1, isClimax: false },
-          { delay: 0.44, ox: 0.0, startOx: -0.22, size: 46, rotDir: 1, isClimax: true },
-        ];
+        // 🪨🌋 พสุธากัมปนาทถล่มโลกันตร์ (เบฮีมอธ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Seismic Rift Domain (Split Magma Chasm + Layered Basalt Cliff Blocks + Smoke Wisps + Floating Rocks)
+        // Stage 02: Magma Quake Sigil (Flat Glowing Molten-Orange 8-Pointed Earth-Quake Rune Circle + Lava Floor Cracks)
+        // Stage 03: Hit 1 - Giant Boulder Impact (Colossal Magma-Veined Basalt Boulder + Falling Smears + Satellite Rocks + Dust)
+        // Stage 04: Hit 2 - Monolithic Pillar Collapse (5 Colliding Jagged Magma-Cracked Basalt Monolith Pillars + Core Flash)
+        // Stage 05: Hit 3 - Heavy Crush Cataclysm (Vertical Molten Beam + Blinding Starburst + Dust Shockwave Ring + Debris)
+        // Stage 06: Armor Break & Stun Aftermath (Shattered Magma-Cracked Crimson Breastplate + 4-Star Golden Dizzy Stun Halo)
+        const baseR = Math.max(76, span * 1.28);
+        const skyTop = Math.max(0, se.y - baseR * 2.55);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const drawVolcanicBoulder = (
-          cx: number,
-          cy: number,
-          r: number,
-          rot: number,
-          tone: 'basalt' | 'mid' | 'ochre'
-        ) => {
+        const basaltInk = '#0c0a09';
+        const basaltDark = '#292524';
+        const basaltMid = '#44403c';
+        const basaltLight = '#78716c';
+        const magmaRed = '#dc2626';
+        const magmaOrange = '#f97316';
+        const magmaGold = '#facc15';
+        const magmaCore = '#fef08a';
+
+        // Helper: Jagged magma-veined volcanic basalt boulder
+        const drawMagmaBoulder = (cx: number, cy: number, rx: number, ry: number, rot: number, seed: number) => {
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(rot);
 
-          const fillCol = tone === 'basalt' ? '#292524' : tone === 'mid' ? '#57534e' : '#a16207';
-          const bevelCol = tone === 'basalt' ? '#57534e' : tone === 'mid' ? '#a8a29e' : '#d97706';
-          const shadowCol = tone === 'basalt' ? '#1c1917' : '#292524';
-          const sides = r > 22 ? 8 : 6;
+          const sides = rx > 20 ? 9 : 6;
           const pts: Array<{ x: number; y: number }> = [];
           for (let i = 0; i < sides; i++) {
             const ang = (Math.PI * 2 * i) / sides;
-            const jag = 0.76 + ((i * 41 + Math.round(r * 3)) % 5) * 0.085;
-            pts.push({ x: Math.cos(ang) * r * jag, y: Math.sin(ang) * r * jag * 0.88 });
+            const jag = 0.78 + ((i * 37 + seed * 13) % 5) * 0.08;
+            pts.push({ x: Math.cos(ang) * rx * jag, y: Math.sin(ang) * ry * jag });
           }
 
           ctx.beginPath();
-          pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
           ctx.closePath();
-          ctx.fillStyle = fillCol;
+          ctx.fillStyle = basaltDark;
           ctx.fill();
 
-          // Lower shadow cel-plane
-          ctx.fillStyle = shadowCol;
+          // Upper lit stone bevel facet
+          ctx.fillStyle = basaltMid;
           ctx.beginPath();
-          ctx.moveTo(pts[Math.floor(sides * 0.35)].x, pts[Math.floor(sides * 0.35)].y);
-          for (let i = Math.floor(sides * 0.35) + 1; i < sides; i++) {
-            ctx.lineTo(pts[i].x, pts[i].y);
-          }
-          ctx.lineTo(0, r * 0.1);
+          ctx.moveTo(-rx * 0.52, -ry * 0.48);
+          ctx.lineTo(rx * 0.25, -ry * 0.65);
+          ctx.lineTo(rx * 0.36, -ry * 0.08);
+          ctx.lineTo(-rx * 0.24, ry * 0.06);
           ctx.closePath();
           ctx.fill();
 
-          // Upper lit cel-bevel plane
-          if (r > 14) {
-            ctx.fillStyle = bevelCol;
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.48, -r * 0.48);
-            ctx.lineTo(r * 0.22, -r * 0.64);
-            ctx.lineTo(r * 0.34, -r * 0.14);
-            ctx.lineTo(-r * 0.28, -r * 0.04);
-            ctx.closePath();
-            ctx.fill();
-          }
-
-          // Thick dynamic ink outline
+          // Thick ink outline
           ctx.beginPath();
-          pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
           ctx.closePath();
-          ctx.strokeStyle = '#0c0a09';
-          ctx.lineWidth = r > 22 ? 3.2 : 1.8;
+          ctx.strokeStyle = basaltInk;
+          ctx.lineWidth = rx > 20 ? 3.2 : 1.9;
           ctx.lineJoin = 'round';
           ctx.stroke();
 
-          // Glowing volcanic crimson & molten amber magma fractures on colossal boulders
-          if (r > 20) {
+          // Branching glowing magma-amber veins across rock face
+          if (rx > 12) {
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-            ctx.strokeStyle = '#dc2626';
-            ctx.lineWidth = 4.2;
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.42, -r * 0.22);
-            ctx.lineTo(-r * 0.05, r * 0.04);
-            ctx.lineTo(r * 0.38, r * 0.32);
-            ctx.moveTo(-r * 0.05, r * 0.04);
-            ctx.lineTo(r * 0.22, -r * 0.34);
+            const traceVeins = () => {
+              ctx.beginPath();
+              ctx.moveTo(-rx * 0.46, -ry * 0.28);
+              ctx.lineTo(-rx * 0.08, -ry * 0.04);
+              ctx.lineTo(rx * 0.42, ry * 0.24);
+              ctx.moveTo(-rx * 0.08, -ry * 0.04);
+              ctx.lineTo(rx * 0.18, -ry * 0.46);
+              ctx.moveTo(-rx * 0.08, -ry * 0.04);
+              ctx.lineTo(-rx * 0.28, ry * 0.44);
+              ctx.moveTo(rx * 0.14, ry * 0.1);
+              ctx.lineTo(rx * 0.06, ry * 0.48);
+            };
+            traceVeins();
+            ctx.strokeStyle = magmaRed;
+            ctx.lineWidth = rx > 26 ? 5.5 : 3.2;
             ctx.stroke();
 
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 2.1;
+            traceVeins();
+            ctx.strokeStyle = magmaOrange;
+            ctx.lineWidth = rx > 26 ? 3.2 : 1.8;
             ctx.stroke();
 
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 0.9;
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.18, -r * 0.06);
-            ctx.lineTo(-r * 0.05, r * 0.04);
-            ctx.lineTo(r * 0.12, -r * 0.16);
+            traceVeins();
+            ctx.strokeStyle = magmaCore;
+            ctx.lineWidth = rx > 26 ? 1.4 : 0.8;
             ctx.stroke();
           }
           ctx.restore();
         };
 
-        const drawFourPointStar = (cx: number, cy: number, r: number, fill: string, stroke: string) => {
+        // Helper: 5-point golden stun star
+        const drawFivePointStar = (cx: number, cy: number, r: number, fill: string, stroke: string) => {
           ctx.save();
           ctx.translate(cx, cy);
           ctx.beginPath();
-          for (let i = 0; i < 8; i++) {
-            const ang = (Math.PI * i) / 4;
-            const rad = i % 2 === 0 ? r : r * 0.34;
+          for (let i = 0; i < 10; i++) {
+            const ang = -Math.PI / 2 + (Math.PI * i) / 5;
+            const rad = i % 2 === 0 ? r : r * 0.42;
             const px = Math.cos(ang) * rad;
             const py = Math.sin(ang) * rad;
             if (i === 0) ctx.moveTo(px, py);
@@ -7606,929 +9184,1553 @@ export class ArenaCanvasController {
         };
 
         ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
 
-        for (let w = 0; w < waves.length; w++) {
-          const wv = waves[w];
-          if (progress < wv.delay) continue;
-          const lp = Math.min(1, (progress - wv.delay) / (1 - wv.delay));
-          const fallT = Math.min(1, lp / 0.32);
-          const easeFall = fallT * fallT * (0.4 + 0.6 * fallT);
-          const fade = lp > 0.74 ? Math.max(0, 1 - (lp - 0.74) / 0.26) : 1;
+        // === STAGE 01: SEISMIC RIFT DOMAIN (0.00 - 0.30) ===
+        const st1In = clamp01(progress / 0.08);
+        const st1Out = 1 - clamp01((progress - 0.22) / 0.09);
+        const st1A = st1In * st1Out * envelope;
+        if (st1A > 0.01) {
+          const riftW = baseR * 1.46 * (0.65 + st1In * 0.35);
 
-          const startX = se.x + wv.startOx * span;
-          const landX = se.x + wv.ox * span;
-          const startY = -62;
-          const curX = startX + (landX - startX) * easeFall;
-          const curY = startY + (baseY - wv.size * 0.42 - startY) * easeFall;
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
 
-          // 1) Sweeping downward-angled volcanic motion-smear trail + colossal jagged basalt boulder
-          if (lp < 0.72) {
-            const dx = landX - startX;
-            const dy = baseY - startY;
-            const len = Math.max(1, Math.hypot(dx, dy));
-            const ux = dx / len;
-            const uy = dy / len;
+          // Incandescent magma glow rising from deep split chasm
+          ctx.globalAlpha = st1A * 0.94;
+          const chasmG = ctx.createRadialGradient(se.x, groundY + 4, 4, se.x, groundY, riftW * 0.86);
+          chasmG.addColorStop(0, magmaCore);
+          chasmG.addColorStop(0.28, magmaOrange);
+          chasmG.addColorStop(0.62, 'rgba(220, 38, 38, 0.72)');
+          chasmG.addColorStop(1, 'rgba(12, 10, 9, 0)');
+          ctx.fillStyle = chasmG;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY + 4, riftW * 0.92, baseR * 0.36, 0, 0, Math.PI * 2);
+          ctx.fill();
 
-            if (fallT < 0.98) {
-              const tailLen = wv.size * (wv.isClimax ? 3.8 : 2.9);
-              const px = -uy;
-              const py = ux;
-
-              // Outer volcanic crimson-amber smear cone
-              ctx.save();
-              ctx.globalAlpha = fade * 0.85;
-              const smearGrad = ctx.createLinearGradient(curX, curY, curX - ux * tailLen, curY - uy * tailLen);
-              smearGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-              smearGrad.addColorStop(0.28, 'rgba(251, 191, 36, 0.85)');
-              smearGrad.addColorStop(0.65, 'rgba(220, 38, 38, 0.62)');
-              smearGrad.addColorStop(1, 'rgba(124, 45, 18, 0)');
-              ctx.fillStyle = smearGrad;
-              ctx.beginPath();
-              ctx.moveTo(curX + px * wv.size * 0.92, curY + py * wv.size * 0.92);
-              ctx.lineTo(curX - ux * tailLen, curY - uy * tailLen);
-              ctx.lineTo(curX - px * wv.size * 0.92, curY - py * wv.size * 0.92);
-              ctx.closePath();
-              ctx.fill();
-
-              // Crisp cel-shaded air-tear speed streaks flanking meteor
-              ctx.strokeStyle = '#fef3c7';
-              ctx.lineWidth = wv.isClimax ? 2.6 : 1.8;
-              ctx.beginPath();
-              ctx.moveTo(curX + px * wv.size * 0.68, curY + py * wv.size * 0.68);
-              ctx.lineTo(curX + px * wv.size * 0.42 - ux * tailLen * 0.78, curY + py * wv.size * 0.42 - uy * tailLen * 0.78);
-              ctx.moveTo(curX - px * wv.size * 0.68, curY - py * wv.size * 0.68);
-              ctx.lineTo(curX - px * wv.size * 0.42 - ux * tailLen * 0.72, curY - py * wv.size * 0.42 - uy * tailLen * 0.72);
-              ctx.stroke();
-              ctx.restore();
-            }
-
-            ctx.globalAlpha = fade * (lp > 0.46 ? Math.max(0, 1 - (lp - 0.46) / 0.26) : 0.98);
-            if (ctx.globalAlpha > 0.04) {
-              drawVolcanicBoulder(curX, curY, wv.size, easeFall * 2.2 * wv.rotDir + w * 1.1, 'basalt');
-            }
-          }
-
-          // 2) Accompanying cascading basalt & ochre debris chunks
-          for (let k = 0; k < 8; k++) {
-            const isMed = k < 3;
-            const subDelay = (k % 4) * 0.04;
-            if (lp < subDelay) continue;
-            const subFallT = Math.min(1, (lp - subDelay) / (isMed ? 0.36 : 0.42));
-            const subEase = subFallT * subFallT;
-            const sx =
-              startX +
-              (landX - startX) * subEase +
-              ((k - 3.5) / 3.5) * span * 0.95 +
-              Math.sin(se.seed * 7 + k * 2.3 + w) * 12;
-            const sy = -34 - (k % 3) * 26 + (baseY + 4 + (k % 3) * 26) * subEase;
-            const r = isMed ? 11 + (k % 2) * 5 : 4 + (k % 3) * 1.8;
-            ctx.globalAlpha = fade * (subFallT >= 1 ? Math.max(0, 1 - (lp - subDelay - 0.36) * 2.4) : 0.92);
-            if (ctx.globalAlpha > 0.04) {
-              drawVolcanicBoulder(sx, sy, r, subFallT * 5 * (k % 2 === 0 ? 1 : -1) + k, isMed ? 'mid' : 'ochre');
-            }
-          }
-
-          // 3) Cataclysmic Ground Impact: Seismic Fissures, Shockwave Rings, Radial Impact-Frame Lines, Dust, Armor-Break Shards & Stun Stars
-          if (lp >= 0.3) {
-            const impT = Math.min(1, (lp - 0.3) / 0.7);
-            const impFade = Math.max(0, 1 - impT);
-            const scaleBoost = wv.isClimax ? 1.38 : 1;
-
-            // Blinding pure-white impact core flash + radial JRPG impact-frame lines at slam climax
-            if (impT < 0.32) {
-              const flashAlpha = Math.max(0, 1 - impT / 0.32);
-              ctx.save();
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = flashAlpha * (wv.isClimax ? 0.96 : 0.75);
-              const flashGrad = ctx.createRadialGradient(landX, baseY - 6, 2, landX, baseY - 6, span * 1.15 * scaleBoost);
-              flashGrad.addColorStop(0, '#ffffff');
-              flashGrad.addColorStop(0.28, '#fef08a');
-              flashGrad.addColorStop(0.58, 'rgba(249, 115, 22, 0.75)');
-              flashGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
-              ctx.fillStyle = flashGrad;
-              ctx.beginPath();
-              ctx.arc(landX, baseY - 6, span * 1.15 * scaleBoost, 0, Math.PI * 2);
-              ctx.fill();
-
-              // Sharp radial JRPG impact-frame spikes
-              const rayCount = wv.isClimax ? 14 : 8;
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = wv.isClimax ? 3 : 2;
-              for (let rIdx = 0; rIdx < rayCount; rIdx++) {
-                const ang = -Math.PI * (0.04 + (rIdx / (rayCount - 1)) * 0.92);
-                const rIn = span * 0.22 * scaleBoost;
-                const rOut = span * (0.85 + (rIdx % 3) * 0.28) * scaleBoost * (0.65 + impT * 1.2);
-                ctx.beginPath();
-                ctx.moveTo(landX + Math.cos(ang) * rIn, baseY - 6 + Math.sin(ang) * rIn);
-                ctx.lineTo(landX + Math.cos(ang) * rOut, baseY - 6 + Math.sin(ang) * rOut);
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-
-            // Massive jagged seismic magma-crimson ground fissures
+          // Jagged dark basalt fractured cliff slabs flanking the magma rift
+          const slabs = [
+            { ox: -0.78, oy: -0.02, w: 0.56, h: 0.26, tilt: -0.08 },
+            { ox: 0.76, oy: -0.02, w: 0.58, h: 0.26, tilt: 0.09 },
+            { ox: -0.44, oy: 0.16, w: 0.44, h: 0.2, tilt: 0.05 },
+            { ox: 0.42, oy: 0.16, w: 0.46, h: 0.2, tilt: -0.05 },
+            { ox: 0.0, oy: 0.22, w: 0.36, h: 0.17, tilt: 0 },
+          ];
+          for (let s = 0; s < slabs.length; s++) {
+            const sl = slabs[s];
+            const sx = se.x + sl.ox * baseR;
+            const sy = groundY + sl.oy * baseR;
+            const sw = sl.w * baseR;
+            const sh = sl.h * baseR;
             ctx.save();
-            ctx.globalAlpha = impFade * 0.96;
-            const fisSpan = span * (0.68 + impT * 0.75) * scaleBoost;
-            ctx.lineCap = 'round';
+            ctx.translate(sx, sy);
+            ctx.rotate(sl.tilt);
+            ctx.globalAlpha = st1A * 0.95;
+
+            // Vertical lava-lit cliff wall under slab
+            ctx.fillStyle = '#7c2d12';
+            ctx.fillRect(-sw * 0.48, 0, sw * 0.96, sh * 0.65);
+
+            // Top dark basalt crust
+            ctx.fillStyle = basaltMid;
+            ctx.strokeStyle = basaltInk;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(-sw * 0.52, -sh * 0.28);
+            ctx.lineTo(-sw * 0.12, -sh * 0.48);
+            ctx.lineTo(sw * 0.38, -sh * 0.36);
+            ctx.lineTo(sw * 0.54, sh * 0.08);
+            ctx.lineTo(sw * 0.15, sh * 0.32);
+            ctx.lineTo(-sw * 0.45, sh * 0.2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Glowing magma fracture across slab
+            ctx.strokeStyle = magmaOrange;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(-sw * 0.3, -sh * 0.1);
+            ctx.lineTo(sw * 0.05, sh * 0.02);
+            ctx.lineTo(sw * 0.32, -sh * 0.14);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Rising volcanic gray-brown smoke wisps from the seismic rift
+          for (let sm = 0; sm < 4; sm++) {
+            const smX = se.x + (sm - 1.5) * baseR * 0.46;
+            const smRise = progress * baseR * 1.45;
+            const smY = groundY - baseR * 0.22 - smRise - (sm % 2) * 18;
+            ctx.globalAlpha = st1A * 0.42;
+            ctx.fillStyle = '#78716c';
+            ctx.beginPath();
+            ctx.ellipse(smX + Math.sin(progress * 8 + sm) * 10, smY, 18 + sm * 4, 28 + (sm % 2) * 10, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 4 Levitating Shattered Basalt Chunks rising from the quake
+          for (let r = 0; r < 4; r++) {
+            const rx = se.x + (r < 2 ? -1 : 1) * baseR * (0.48 + (r % 2) * 0.34);
+            const ry = groundY - baseR * (0.38 + (r % 2) * 0.42) - progress * 48;
+            ctx.globalAlpha = st1A * 0.94;
+            drawMagmaBoulder(rx, ry, 8 + (r % 2) * 5, 10 + (r % 2) * 5, progress * 3 + r, r + 2);
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 02: MAGMA QUAKE SIGIL (0.12 - 0.44) ===
+        const st2In = clamp01((progress - 0.12) / 0.08);
+        const st2Out = 1 - clamp01((progress - 0.34) / 0.1);
+        const st2A = st2In * st2Out * envelope;
+        if (st2A > 0.01) {
+          const sigilR = baseR * 1.32 * (0.82 + st2In * 0.18);
+          const rot = progress * 1.9;
+
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.35);
+
+          // Radial jagged glowing lava cracks extending beyond the sigil
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st2A * 0.9;
+          for (let c = 0; c < 8; c++) {
+            const ca = (c / 8) * Math.PI * 2 + 0.18;
+            const r1 = sigilR * 0.96;
+            const r2 = sigilR * 1.24;
+            const r3 = sigilR * 1.48;
+            ctx.strokeStyle = basaltInk;
+            ctx.lineWidth = 6.0;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ca) * r1, Math.sin(ca) * r1);
+            ctx.lineTo(Math.cos(ca + 0.09) * r2, Math.sin(ca + 0.09) * r2);
+            ctx.lineTo(Math.cos(ca - 0.05) * r3, Math.sin(ca - 0.05) * r3);
+            ctx.stroke();
+
+            ctx.strokeStyle = magmaOrange;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+
+          // Glowing Molten-Orange Ornate Earth-Quake Magic Circle
+          ctx.rotate(rot);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st2A * 0.96;
+          ctx.strokeStyle = magmaOrange;
+          ctx.shadowColor = '#ea580c';
+          ctx.shadowBlur = 10;
+
+          // 8-Pointed Sharp Star Outer Ring
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          for (let i = 0; i < 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            const rad = i % 2 === 0 ? sigilR * 1.12 : sigilR * 0.92;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+
+          // Concentric Rune Bands
+          ctx.strokeStyle = magmaGold;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.92, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.72, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 8 Engraved Triangle Glyphs & Rune Ticks
+          ctx.lineWidth = 2.0;
+          for (let n = 0; n < 8; n++) {
+            const a = (n / 8) * Math.PI * 2;
+            const midR = sigilR * 0.82;
+            const tx = Math.cos(a) * midR;
+            const ty = Math.sin(a) * midR;
+            ctx.beginPath();
+            ctx.moveTo(tx + Math.cos(a) * 10, ty + Math.sin(a) * 10);
+            ctx.lineTo(tx + Math.cos(a + 2.2) * 8, ty + Math.sin(a + 2.2) * 8);
+            ctx.lineTo(tx + Math.cos(a - 2.2) * 8, ty + Math.sin(a - 2.2) * 8);
+            ctx.closePath();
+            ctx.stroke();
+
+            // Inner spokes connecting to core ring
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * sigilR * 0.44, Math.sin(a) * sigilR * 0.44);
+            ctx.lineTo(Math.cos(a) * sigilR * 0.72, Math.sin(a) * sigilR * 0.72);
+            ctx.stroke();
+          }
+
+          // Inner Octagon & Core Circle
+          ctx.strokeStyle = magmaCore;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.44, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.22, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          ctx.restore();
+        }
+
+        // === STAGE 03: HIT 1 - GIANT BOULDER IMPACT (0.24 - 0.56) ===
+        const st3T = clamp01((progress - 0.24) / 0.22);
+        const st3Out = 1 - clamp01((progress - 0.47) / 0.09);
+        const st3A = clamp01((progress - 0.24) / 0.05) * st3Out * envelope;
+        if (st3A > 0.01) {
+          const easeFall = Math.min(1, st3T * 1.35);
+          const fallCurve = easeFall * easeFall;
+          const bStartX = se.x - baseR * 0.65;
+          const bStartY = skyTop + baseR * 0.25;
+          const bLandX = se.x - baseR * 0.06;
+          const bLandY = groundY - baseR * 0.46;
+          const bx = bStartX + (bLandX - bStartX) * fallCurve;
+          const by = bStartY + (bLandY - bStartY) * fallCurve;
+
+          ctx.save();
+          // Dramatic diagonal falling orange-ochre speed smear lines
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st3A * 0.72;
+          for (let l = 0; l < 7; l++) {
+            const ox = (l - 3) * 18;
+            const lineG = ctx.createLinearGradient(bx + ox, by, bx + ox - baseR * 0.55, by - baseR * 1.18);
+            lineG.addColorStop(0, magmaCore);
+            lineG.addColorStop(0.45, 'rgba(249, 115, 22, 0.72)');
+            lineG.addColorStop(1, 'rgba(249, 115, 22, 0)');
+            ctx.strokeStyle = lineG;
+            ctx.lineWidth = l === 3 ? 5.0 : 2.6;
+            ctx.beginPath();
+            ctx.moveTo(bx + ox, by);
+            ctx.lineTo(bx + ox - baseR * 0.55, by - baseR * 1.18);
+            ctx.stroke();
+          }
+
+          // Colossal Jagged Magma-Veined Basalt Boulder
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st3A * 0.98;
+          drawMagmaBoulder(bx, by, baseR * 0.48, baseR * 0.64, -0.22 + fallCurve * 0.14, 7);
+
+          // 2 Accompanying Magma-Veined Satellite Boulders on Upper Right
+          drawMagmaBoulder(
+            bx + baseR * 0.68,
+            by - baseR * 0.48,
+            baseR * 0.2,
+            baseR * 0.24,
+            0.35 + fallCurve * 0.4,
+            11
+          );
+          drawMagmaBoulder(
+            bx + baseR * 0.88,
+            by - baseR * 0.08,
+            baseR * 0.11,
+            baseR * 0.14,
+            -0.4 + fallCurve * 0.5,
+            15
+          );
+
+          // Impact Dust Plumes & Shattered Ground Slabs when Boulder Slams
+          if (st3T > 0.55) {
+            const imp3 = clamp01((st3T - 0.55) / 0.45);
+            ctx.globalAlpha = st3A * (1 - imp3 * 0.45) * 0.88;
+            for (let d = 0; d < 6; d++) {
+              const side = d < 3 ? -1 : 1;
+              const tier = d % 3;
+              const dx = bLandX + side * baseR * (0.28 + tier * 0.24 + imp3 * 0.42);
+              const dy = groundY - 4 - imp3 * (16 + tier * 10);
+              const dr = 14 + (2 - tier) * 6 + imp3 * 12;
+              ctx.fillStyle = tier === 0 ? '#a8a29e' : '#d6b37c';
+              ctx.strokeStyle = basaltDark;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 04: HIT 2 - MONOLITHIC PILLAR COLLAPSE (0.42 - 0.74) ===
+        const st4T = clamp01((progress - 0.42) / 0.24);
+        const st4Out = 1 - clamp01((progress - 0.65) / 0.09);
+        const st4A = clamp01((progress - 0.42) / 0.05) * st4Out * envelope;
+        if (st4A > 0.01) {
+          const easePillar = 1 - Math.pow(1 - st4T, 3);
+          const pillars = [
+            { ang: -0.68, len: 1.48, w: 0.26, delay: 0.0 },
+            { ang: -0.34, len: 1.72, w: 0.31, delay: 0.05 },
+            { ang: 0.06, len: 1.56, w: 0.28, delay: 0.1 },
+            { ang: 0.36, len: 1.78, w: 0.32, delay: 0.04 },
+            { ang: 0.66, len: 1.42, w: 0.25, delay: 0.08 },
+          ];
+
+          ctx.save();
+          // Fiery molten core flash at pillar convergence point
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st4A * 0.92;
+          const pGlow = ctx.createRadialGradient(se.x, groundY - 12, 4, se.x, groundY - 12, baseR * 1.15);
+          pGlow.addColorStop(0, '#ffffff');
+          pGlow.addColorStop(0.28, magmaGold);
+          pGlow.addColorStop(0.62, 'rgba(249, 115, 22, 0.72)');
+          pGlow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = pGlow;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - 12, baseR * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 5 Colossal Jagged Magma-Cracked Basalt Monolith Pillars
+          ctx.globalCompositeOperation = 'source-over';
+          for (let i = 0; i < pillars.length; i++) {
+            const p = pillars[i];
+            const lp = clamp01((st4T - p.delay) / (1 - p.delay));
+            const curLen = baseR * p.len * (0.28 + easePillar * 0.72);
+            const hw = baseR * p.w * 0.52;
+
+            ctx.save();
+            ctx.translate(se.x, groundY + 4);
+            ctx.rotate(p.ang * (1 - lp * 0.12));
+            ctx.globalAlpha = st4A * 0.98;
+
+            // Jagged monolithic rock spire polygon
+            ctx.fillStyle = i % 2 === 0 ? basaltDark : basaltMid;
+            ctx.strokeStyle = basaltInk;
+            ctx.lineWidth = 3.0;
             ctx.lineJoin = 'round';
-            ctx.strokeStyle = '#0c0a09';
-            ctx.lineWidth = 6.2 * impFade + 1.4;
             ctx.beginPath();
-            ctx.moveTo(landX - fisSpan, baseY + 5);
-            ctx.lineTo(landX - fisSpan * 0.55, baseY - 4);
-            ctx.lineTo(landX - fisSpan * 0.2, baseY + 6);
-            ctx.lineTo(landX, baseY - 2);
-            ctx.lineTo(landX + fisSpan * 0.26, baseY + 7);
-            ctx.lineTo(landX + fisSpan * 0.62, baseY - 3);
-            ctx.lineTo(landX + fisSpan, baseY + 4);
+            ctx.moveTo(-hw * 0.9, 0);
+            ctx.lineTo(-hw * 1.05, -curLen * 0.42);
+            ctx.lineTo(-hw * 0.72, -curLen * 0.82);
+            ctx.lineTo(-hw * 0.12, -curLen);
+            ctx.lineTo(hw * 0.55, -curLen * 0.86);
+            ctx.lineTo(hw * 0.92, -curLen * 0.44);
+            ctx.lineTo(hw * 0.85, 0);
+            ctx.closePath();
+            ctx.fill();
             ctx.stroke();
 
-            ctx.strokeStyle = '#dc2626';
-            ctx.lineWidth = 3.6 * impFade + 0.8;
+            // Lit stone edge facet
+            ctx.fillStyle = basaltLight;
+            ctx.beginPath();
+            ctx.moveTo(-hw * 0.65, -curLen * 0.15);
+            ctx.lineTo(-hw * 0.58, -curLen * 0.76);
+            ctx.lineTo(-hw * 0.12, -curLen * 0.94);
+            ctx.lineTo(hw * 0.08, -curLen * 0.35);
+            ctx.closePath();
+            ctx.fill();
+
+            // Incandescent magma crack veins climbing up the monolith
+            ctx.strokeStyle = magmaRed;
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.moveTo(0, -4);
+            ctx.lineTo(-hw * 0.22, -curLen * 0.38);
+            ctx.lineTo(hw * 0.24, -curLen * 0.68);
+            ctx.lineTo(-hw * 0.06, -curLen * 0.88);
             ctx.stroke();
 
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 1.6 * impFade + 0.4;
+            ctx.strokeStyle = magmaGold;
+            ctx.lineWidth = 1.9;
             ctx.stroke();
             ctx.restore();
-
-            // Double ground-level shockwave rings (outer molten amber-orange + inner blazing white-gold)
-            ctx.save();
-            ctx.globalAlpha = impFade * 0.92;
-            ctx.strokeStyle = '#f97316';
-            ctx.lineWidth = (wv.isClimax ? 5.5 : 4) * impFade + 1;
-            ctx.beginPath();
-            ctx.ellipse(
-              landX,
-              baseY,
-              span * (0.42 + impT * 1.38) * scaleBoost,
-              span * (0.14 + impT * 0.3) * scaleBoost,
-              0,
-              0,
-              Math.PI * 2
-            );
-            ctx.stroke();
-
-            ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 2.2 * impFade + 0.5;
-            ctx.beginPath();
-            ctx.ellipse(
-              landX,
-              baseY,
-              span * (0.28 + impT * 0.95) * scaleBoost,
-              span * (0.09 + impT * 0.2) * scaleBoost,
-              0,
-              0,
-              Math.PI * 2
-            );
-            ctx.stroke();
-            ctx.restore();
-
-            // Billowing cel-shaded ochre-brown & charcoal dust clouds with dark ink outlines
-            ctx.save();
-            for (let cIdx = 0; cIdx < 6; cIdx++) {
-              const dir = cIdx < 3 ? -1 : 1;
-              const tier = cIdx % 3;
-              const cx = landX + dir * span * (0.3 + tier * 0.34 + impT * 0.65) * scaleBoost;
-              const cy = baseY - 4 - tier * 7 - impT * (20 + tier * 10);
-              const cr = span * (0.16 + (2 - tier) * 0.05 + impT * 0.16) * (wv.isClimax ? 1.15 : 0.92);
-              ctx.globalAlpha = impFade * 0.72;
-              ctx.fillStyle = tier === 0 ? '#57534e' : tier === 1 ? '#a16207' : '#d6b37c';
-              ctx.strokeStyle = '#1c1917';
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
-            }
-            ctx.restore();
-
-            // Flying basalt & glowing armor-break crimson-amber shards arcing outward
-            for (let d = 0; d < 8; d++) {
-              const ang = -Math.PI * (0.08 + (d / 7) * 0.84);
-              const dist = span * (0.38 + (d % 3) * 0.34) * impT * scaleBoost;
-              const dx = landX + Math.cos(ang) * dist * 1.25;
-              const dy = baseY + Math.sin(ang) * dist * 1.08 + impT * impT * 36;
-              ctx.globalAlpha = impFade * 0.96;
-              if (d % 3 === 0) {
-                // Glowing amber-crimson armor-break diamond shard
-                ctx.save();
-                ctx.translate(dx, dy);
-                ctx.rotate(impT * 5 + d);
-                ctx.fillStyle = d % 2 === 0 ? '#f97316' : '#ef4444';
-                ctx.strokeStyle = '#450a0a';
-                ctx.lineWidth = 1.4;
-                ctx.beginPath();
-                ctx.moveTo(0, -6);
-                ctx.lineTo(4.5, 0);
-                ctx.lineTo(0, 6);
-                ctx.lineTo(-4.5, 0);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-                ctx.restore();
-              } else {
-                drawVolcanicBoulder(dx, dy, 4.2 + (d % 3) * 1.6, impT * 6 + d, d % 2 === 0 ? 'basalt' : 'ochre');
-              }
-            }
-
-            // Dizzying golden star-burst glints lingering near impact zone (signifying Stun!)
-            if (wv.isClimax || w === 1) {
-              const starCount = wv.isClimax ? 5 : 3;
-              for (let s = 0; s < starCount; s++) {
-                const sAng = (Math.PI * 2 * s) / starCount + impT * 2.2;
-                const sx = landX + Math.cos(sAng) * span * (0.34 + impT * 0.38);
-                const sy = baseY - span * 0.38 + Math.sin(sAng) * 14 - impT * 12;
-                ctx.globalAlpha = impFade * 0.98;
-                drawFourPointStar(
-                  sx,
-                  sy,
-                  (s % 2 === 0 ? 7.5 : 5.5) * (0.75 + impFade * 0.35),
-                  s % 2 === 0 ? '#fde047' : '#ffffff',
-                  '#78350f'
-                );
-              }
-            }
           }
+
+          // Broken ground boulders ringing the pillar base
+          for (let b = 0; b < 6; b++) {
+            const bx = se.x + (b - 2.5) * baseR * 0.44;
+            const by = groundY + (b % 2 === 0 ? 4 : -4);
+            ctx.globalAlpha = st4A * 0.95;
+            drawMagmaBoulder(bx, by, 13 + (b % 3) * 4, 10 + (b % 2) * 4, b * 0.9, b + 3);
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 05: HIT 3 - HEAVY CRUSH CATACLYSM (0.58 - 0.88) ===
+        const st5T = clamp01((progress - 0.58) / 0.28);
+        const st5In = clamp01((progress - 0.58) / 0.05);
+        const st5Out = 1 - clamp01((progress - 0.78) / 0.1);
+        const st5A = st5In * st5Out * envelope;
+        if (st5A > 0.01) {
+          const easeImp = 1 - Math.pow(1 - st5T, 3);
+
+          ctx.save();
+          // 1) Monumental Vertical Molten-Orange Cataclysm Beam Slamming Down
+          const beamW = baseR * (0.48 - st5T * 0.18);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * 0.94;
+          const beamG = ctx.createLinearGradient(se.x - beamW, 0, se.x + beamW, 0);
+          beamG.addColorStop(0, 'rgba(220, 38, 38, 0)');
+          beamG.addColorStop(0.22, 'rgba(249, 115, 22, 0.85)');
+          beamG.addColorStop(0.5, '#ffffff');
+          beamG.addColorStop(0.78, 'rgba(249, 115, 22, 0.85)');
+          beamG.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = beamG;
+          ctx.fillRect(se.x - beamW, skyTop, beamW * 2, groundY - skyTop + 10);
+
+          // 2) Sweeping Cel-Shaded Dust Shockwave Ring & Radial Lava Ground Cracks
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st5A * (1 - st5T * 0.35) * 0.92;
+          for (let cr = 0; cr < 8; cr++) {
+            const ang = (cr / 8) * Math.PI * 2;
+            const rOut = baseR * (0.62 + easeImp * 0.88);
+            ctx.strokeStyle = basaltInk;
+            ctx.lineWidth = 4.6;
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY);
+            ctx.lineTo(se.x + Math.cos(ang) * rOut, groundY + Math.sin(ang) * rOut * 0.32);
+            ctx.stroke();
+
+            ctx.strokeStyle = magmaOrange;
+            ctx.lineWidth = 2.1;
+            ctx.stroke();
+          }
+
+          // Wide white-ochre swirling dust ring hugging crater floor
+          ctx.strokeStyle = '#e7e5e4';
+          ctx.lineWidth = 10 * (1 - st5T * 0.45);
+          ctx.globalAlpha = st5A * 0.84;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.54 + easeImp * 1.05), baseR * (0.16 + easeImp * 0.28), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 3) 12 Sharp Jagged Molten-Gold Flame Explosion Spikes + Blinding White Core Flash
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * (1 - st5T * 0.32) * 0.98;
+          for (let sp = 0; sp < 12; sp++) {
+            const frac = sp / 11;
+            const ang = -Math.PI * (0.04 + frac * 0.92);
+            const len = baseR * (0.68 + Math.sin(frac * Math.PI) * 1.02 + (sp % 2) * 0.24) * (0.45 + easeImp * 0.7);
+            const hw = 9 + (sp % 3) * 4;
+            const px = -Math.sin(ang) * hw;
+            const py = Math.cos(ang) * hw;
+
+            ctx.fillStyle = sp % 2 === 0 ? magmaOrange : magmaGold;
+            ctx.beginPath();
+            ctx.moveTo(se.x + px, groundY - 8 + py * 0.3);
+            ctx.lineTo(se.x + Math.cos(ang) * len, groundY - 8 + Math.sin(ang) * len);
+            ctx.lineTo(se.x - px, groundY - 8 - py * 0.3);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          const coreR = baseR * (0.95 + easeImp * 0.48);
+          const coreG = ctx.createRadialGradient(se.x, groundY - 14, 3, se.x, groundY - 14, coreR);
+          coreG.addColorStop(0, '#ffffff');
+          coreG.addColorStop(0.28, magmaCore);
+          coreG.addColorStop(0.58, 'rgba(249, 115, 22, 0.72)');
+          coreG.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = coreG;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - 14, coreR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 4) Flying Shattered Basalt Debris Chunks
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st5A * 0.96;
+          for (let d = 0; d < 10; d++) {
+            const ang = -Math.PI * (0.08 + (d / 9) * 0.84);
+            const dist = baseR * (0.52 + (d % 4) * 0.28) * (0.42 + easeImp * 0.86);
+            const dx = se.x + Math.cos(ang) * dist * 1.15;
+            const dy = groundY - 8 + Math.sin(ang) * dist + easeImp * easeImp * 26;
+            drawMagmaBoulder(dx, dy, 6 + (d % 3) * 3.5, 7 + (d % 2) * 3.5, easeImp * 4.5 + d, d + 9);
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 06: ARMOR BREAK & STUN AFTERMATH (0.72 - 1.00) ===
+        const st6T = clamp01((progress - 0.72) / 0.28);
+        const st6In = clamp01((progress - 0.72) / 0.06);
+        const st6A = st6In * (1 - clamp01((progress - 0.93) / 0.07)) * envelope;
+        if (st6A > 0.01) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+
+          // 1) Cracked Glowing Magma Earth Floor + Rising Gray Smoke Wisps
+          ctx.globalAlpha = st6A * 0.88;
+          for (let f = 0; f < 6; f++) {
+            const ang = (f / 6) * Math.PI * 2 + 0.3;
+            const len = baseR * (0.82 + (f % 2) * 0.34);
+            ctx.strokeStyle = basaltInk;
+            ctx.lineWidth = 4.6;
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY + 4);
+            ctx.lineTo(se.x + Math.cos(ang) * len, groundY + 4 + Math.sin(ang) * len * 0.3);
+            ctx.stroke();
+
+            ctx.strokeStyle = magmaOrange;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+
+          for (let sm = 0; sm < 3; sm++) {
+            const sx = se.x + (sm - 1) * baseR * 0.56;
+            const sy = groundY - baseR * 0.28 - st6T * 36 - (sm % 2) * 14;
+            ctx.globalAlpha = st6A * 0.36;
+            ctx.fillStyle = '#a8a29e';
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, 14, 24, 0.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 2) Shattered Magma-Cracked Crimson-Orange Breastplate & Armor Shards on Ground
+          const armorX = se.x;
+          const armorY = groundY - baseR * 0.16;
+          const aScale = Math.max(0.88, baseR / 88);
+
+          ctx.save();
+          ctx.translate(armorX, armorY);
+          ctx.scale(aScale, aScale);
+          ctx.globalAlpha = st6A * 0.98;
+
+          // Main Cracked Crimson-Orange Cuirass Plate
+          const plateG = ctx.createLinearGradient(0, -28, 0, 24);
+          plateG.addColorStop(0, '#ea580c');
+          plateG.addColorStop(0.45, '#b91c1c');
+          plateG.addColorStop(1, '#450a0a');
+          ctx.fillStyle = plateG;
+          ctx.strokeStyle = basaltInk;
+          ctx.lineWidth = 2.8;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-24, -24);
+          ctx.lineTo(-10, -16);
+          ctx.lineTo(10, -16);
+          ctx.lineTo(24, -24);
+          ctx.lineTo(30, -4);
+          ctx.lineTo(22, 18);
+          ctx.lineTo(0, 24);
+          ctx.lineTo(-22, 18);
+          ctx.lineTo(-30, -4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing Molten Armor-Break Fracture Lines Splitting the Breastplate
+          ctx.strokeStyle = magmaCore;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-16, -18);
+          ctx.lineTo(-2, -2);
+          ctx.lineTo(14, 14);
+          ctx.moveTo(16, -16);
+          ctx.lineTo(-2, -2);
+          ctx.lineTo(-16, 12);
+          ctx.moveTo(-22, -2);
+          ctx.lineTo(22, -4);
+          ctx.stroke();
+
+          // Broken Detached Right Pauldron & Scattered Glowing Shards
+          const shards = [
+            { x: 38, y: -4, rx: 14, ry: 11, rot: 0.35 },
+            { x: -38, y: 12, rx: 10, ry: 7, rot: -0.45 },
+            { x: 34, y: 20, rx: 8, ry: 6, rot: 0.6 },
+            { x: -24, y: 24, rx: 7, ry: 5, rot: -0.25 },
+          ];
+          for (let sh = 0; sh < shards.length; sh++) {
+            const sd = shards[sh];
+            ctx.save();
+            ctx.translate(sd.x + (sd.x > 0 ? 1 : -1) * st6T * 8, sd.y);
+            ctx.rotate(sd.rot);
+            ctx.fillStyle = sh === 0 ? '#dc2626' : '#f97316';
+            ctx.strokeStyle = basaltInk;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(-sd.rx, 0);
+            ctx.lineTo(-sd.rx * 0.3, -sd.ry);
+            ctx.lineTo(sd.rx * 0.85, -sd.ry * 0.45);
+            ctx.lineTo(sd.rx, sd.ry * 0.5);
+            ctx.lineTo(-sd.rx * 0.2, sd.ry);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = magmaCore;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-sd.rx * 0.5, -sd.ry * 0.2);
+            ctx.lineTo(sd.rx * 0.45, sd.ry * 0.25);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // 3) Hovering Golden Double-Orbiting Dizzy Stun Halo + 4 Five-Point Stars
+          const haloX = se.x;
+          const haloY = groundY - baseR * 0.96;
+          const haloRx = baseR * 0.52;
+          const haloRy = baseR * 0.16;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st6A * 0.96;
+          ctx.strokeStyle = magmaGold;
+          ctx.lineWidth = 2.4;
+
+          ctx.beginPath();
+          ctx.ellipse(haloX, haloY, haloRx, haloRy, -0.18, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = magmaCore;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(haloX, haloY, haloRx * 0.92, haloRy * 0.9, 0.2, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 4 Orbiting Golden 5-Point Stun Stars
+          ctx.globalCompositeOperation = 'source-over';
+          for (let st = 0; st < 4; st++) {
+            const ang = (st / 4) * Math.PI * 2 + progress * 7.2;
+            const tilt = st % 2 === 0 ? -0.18 : 0.2;
+            const lx = Math.cos(ang) * haloRx;
+            const ly = Math.sin(ang) * haloRy;
+            const sx = haloX + lx * Math.cos(tilt) - ly * Math.sin(tilt);
+            const sy = haloY + lx * Math.sin(tilt) + ly * Math.cos(tilt);
+            drawFivePointStar(sx, sy, st % 2 === 0 ? 8.5 : 6.8, '#fef08a', '#92400e');
+          }
+          ctx.restore();
+
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'fenrir_glacial_jaws': {
-        // ❄️🐺 เขี้ยวรัตติกาลกลืนเหมันต์ (เฟนริร์ SS Striker Single-Target Ultimate — Abyssal Glacial Jaws + Piercing Blizzard Beam + Freeze Rune Cage)
-        const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
-        const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
+        // ❄️🐺 เขี้ยวรัตติกาลกลืนเหมันต์ (เฟนริร์ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Abyssal Frost Domain (Swirling Arctic-Cyan & Frost-White Mist Vortex + Snow)
+        // Stage 02: Glacial Fangs Assembly (Colossal Faceted Crystal Ice Wolf Jaws Opening Wide + Blizzard Swirl)
+        // Stage 03: Fenrir Glacial Jaws Bite (Jaws Clamp Shut + White-Cyan Starburst + Shattering Crystal Shards)
+        // Stage 04: Piercing Blizzard Beam (Colossal Blizzard Beam Blasting from Wolf Jaws Through Twin Halo Rings)
+        // Stage 05: Heavy Crush & Freezing Flash (Vertical Glacial Beam + Circular Frost Shockwave Dome + Cracked Ice)
+        // Stage 06: Glacial Freeze & Runic Sigil (Glowing Cyan Frost Rune Sigil + Towering Multi-Spired Ice Cage + Snowflakes)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const baseY = se.y + span * 0.54;
-        const mistFadeIn = Math.min(1, progress / 0.2);
-        const mistFadeOut = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
-        const mistAlpha = mistFadeIn * mistFadeOut;
+        const baseR = Math.max(74, span * 1.24);
+        const skyTop = Math.max(0, se.y - baseR * 2.55);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        // 1) Abyssal Midnight-Blue Tide Darkness + Swirling Frosty Mist
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        if (mistAlpha > 0.01) {
-          const veilGrad = ctx.createRadialGradient(se.x, se.y, span * 0.35, cw * 0.5, ch * 0.5, Math.max(cw, ch) * 0.76);
-          veilGrad.addColorStop(0, `rgba(103, 232, 249, ${(mistAlpha * 0.14).toFixed(3)})`);
-          veilGrad.addColorStop(0.5, `rgba(12, 74, 110, ${(mistAlpha * 0.34).toFixed(3)})`);
-          veilGrad.addColorStop(1, `rgba(4, 18, 42, ${(mistAlpha * 0.56).toFixed(3)})`);
-          ctx.fillStyle = veilGrad;
-          ctx.fillRect(0, 0, cw, ch);
+        const frostInk = '#061a30';
+        const deepGlacier = '#0c4a6e';
+        const midGlacier = '#0284c7';
+        const arcticCyan = '#38bdf8';
+        const brightCyan = '#bae6fd';
+        const frostWhite = '#f0f9ff';
 
-          for (let m = 0; m < 10; m++) {
-            const driftX = ((m / 9) * cw + progress * (m % 2 === 0 ? 84 : -68) + cw) % (cw + 120) - 60;
-            const driftY = ch * (0.14 + ((m * 37) % 72) / 100) + Math.sin(progress * 5 + m) * 14;
-            const mr = 48 + (m % 4) * 24;
-            const fogGrad = ctx.createRadialGradient(driftX, driftY, 6, driftX, driftY, mr);
-            fogGrad.addColorStop(0, `rgba(224, 242, 254, ${(mistAlpha * 0.36).toFixed(3)})`);
-            fogGrad.addColorStop(0.58, `rgba(56, 189, 248, ${(mistAlpha * 0.16).toFixed(3)})`);
-            fogGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
-            ctx.fillStyle = fogGrad;
-            ctx.beginPath();
-            ctx.ellipse(driftX, driftY, mr * 1.48, mr * 0.68, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-        ctx.restore();
-
-        // Intricate Frozen Rune Circle flat beneath victim's feet
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        const runeAlpha = Math.min(1, progress / 0.22) * mistFadeOut;
-        ctx.globalAlpha = runeAlpha * 0.92;
-        const rRx = span * 1.05;
-        const rRy = span * 0.26;
-        ctx.strokeStyle = '#061a30';
-        ctx.lineWidth = 4.6;
-        ctx.beginPath();
-        ctx.ellipse(se.x, baseY, rRx, rRy, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.4;
-        ctx.setLineDash([14, 6]);
-        ctx.lineDashOffset = -progress * 70;
-        ctx.beginPath();
-        ctx.ellipse(se.x, baseY, rRx, rRy, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // 6-point snowflake rune inside ground circle
-        ctx.strokeStyle = '#e0f2fe';
-        ctx.lineWidth = 1.5;
-        for (let k = 0; k < 3; k++) {
-          const a = (Math.PI * k) / 3 + progress * 0.8;
+        const drawPoly = (pts: Array<[number, number]>, fill: string | CanvasGradient, stroke: string, lw: number) => {
           ctx.beginPath();
-          ctx.moveTo(se.x - Math.cos(a) * rRx * 0.78, baseY - Math.sin(a) * rRy * 0.78);
-          ctx.lineTo(se.x + Math.cos(a) * rRx * 0.78, baseY + Math.sin(a) * rRy * 0.78);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // Piercing Arctic-Cyan Wolf Eyes flaring in the abyssal fog before the jaws clamp (0.12 -> 0.44)
-        if (progress >= 0.12 && progress < 0.46) {
-          const eyeT = Math.sin(((progress - 0.12) / 0.34) * Math.PI);
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = eyeT * 0.96;
-          for (const side of [-1, 1]) {
-            const ex = se.x + side * span * 0.46;
-            const ey = se.y - span * 0.72;
-            ctx.fillStyle = '#38bdf8';
-            ctx.beginPath();
-            ctx.ellipse(ex, ey, 13, 5, side * -0.24, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.ellipse(ex, ey, 6, 2.4, side * -0.24, 0, Math.PI * 2);
-            ctx.fill();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+            else ctx.lineTo(pts[i][0], pts[i][1]);
           }
-          ctx.restore();
-        }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (lw > 0) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = lw;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+        };
 
-        // 2) Colossal Cel-Shaded Glacial Wolf Fangs Clamping Shut with Thick Ink Outlines & Motion Smears (0.32 -> 1.00)
-        if (progress >= 0.32) {
-          const jawP = (progress - 0.32) / 0.68;
-          const snapT = Math.min(1, jawP / 0.26);
-          const easeSnap = snapT * snapT * snapT;
-          const jawFade = jawP > 0.66 ? Math.max(0, 1 - (jawP - 0.66) / 0.34) : 1;
-          const jawScale = Math.max(1.24, se.width / 76);
-          const jawSpan = span * 1.2 * jawScale;
-          const openGap = jawSpan * 1.02 * (1 - easeSnap) + 2;
-
+        // Helper: Colossal Crystalline Glacial Wolf Jaws (Stages 02, 03, 04)
+        const drawGlacialWolfJaws = (
+          jx: number,
+          jy: number,
+          scale: number,
+          openAmt: number,
+          alpha: number
+        ) => {
           ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = jawFade * 0.98;
+          ctx.translate(jx, jy);
+          ctx.scale(dir * scale, scale);
+          ctx.globalAlpha = alpha;
 
-          const fangLayout: ReadonlyArray<{ fx: number; len: number; halfW: number }> = [
-            { fx: -0.82, len: 0.76, halfW: 0.16 },
-            { fx: -0.46, len: 1.12, halfW: 0.24 },
-            { fx: 0.0, len: 0.68, halfW: 0.16 },
-            { fx: 0.46, len: 1.12, halfW: 0.24 },
-            { fx: 0.82, len: 0.76, halfW: 0.16 },
-          ];
+          const openRot = openAmt * 0.46;
 
-          for (const sign of [-1, 1]) {
-            const gumY = se.y + sign * (openGap + jawSpan * 0.26);
-
-            // Dynamic vertical clamp motion-smear streaks while fangs slam shut
-            if (snapT < 0.95) {
-              ctx.save();
-              ctx.globalAlpha = jawFade * (1 - snapT * 0.5) * 0.65;
-              ctx.strokeStyle = '#67e8f9';
-              ctx.lineWidth = 3;
-              for (const ox of [-0.62, -0.22, 0.22, 0.62]) {
-                ctx.beginPath();
-                ctx.moveTo(se.x + ox * jawSpan, gumY + sign * 42);
-                ctx.lineTo(se.x + ox * jawSpan, gumY);
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-
-            // Cel-shaded icy jaw ridge with thick dark ink outline
-            ctx.strokeStyle = '#061a30';
-            ctx.lineWidth = 10 * jawFade;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(se.x - jawSpan * 1.02, gumY + sign * 12);
-            ctx.quadraticCurveTo(se.x, gumY - sign * 16, se.x + jawSpan * 1.02, gumY + sign * 12);
-            ctx.stroke();
-
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 5.4 * jawFade;
-            ctx.stroke();
-
-            for (const f of fangLayout) {
-              const bx = se.x + f.fx * jawSpan;
-              const by = se.y + sign * (openGap + jawSpan * 0.18);
-              const tipY = by - sign * (f.len * jawSpan * 0.76);
-              const hw = f.halfW * jawSpan * 0.58;
-
-              const fangGrad = ctx.createLinearGradient(bx, by, bx, tipY);
-              fangGrad.addColorStop(0, '#082f49');
-              fangGrad.addColorStop(0.32, '#0284c7');
-              fangGrad.addColorStop(0.7, '#22d3ee');
-              fangGrad.addColorStop(1, '#ffffff');
-              ctx.fillStyle = fangGrad;
-              ctx.strokeStyle = '#061a30';
-              ctx.lineWidth = 2.8;
-              ctx.lineJoin = 'round';
-
-              ctx.beginPath();
-              ctx.moveTo(bx - hw, by);
-              ctx.quadraticCurveTo(bx - hw * 0.34, (by + tipY) * 0.5, bx, tipY);
-              ctx.quadraticCurveTo(bx + hw * 0.34, (by + tipY) * 0.5, bx + hw, by);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-
-              // Crisp faceted white crystal highlight plane on left half of each fang
-              ctx.fillStyle = 'rgba(248, 250, 252, 0.62)';
-              ctx.beginPath();
-              ctx.moveTo(bx - hw * 0.52, by - sign * 2);
-              ctx.lineTo(bx, tipY);
-              ctx.lineTo(bx, by - sign * 2);
-              ctx.closePath();
-              ctx.fill();
-            }
+          // === LOWER CRYSTALLINE JAW ===
+          ctx.save();
+          ctx.translate(-22, 16);
+          ctx.rotate(openRot * 0.85);
+          const lowGrad = ctx.createLinearGradient(-46, 0, 68, 28);
+          lowGrad.addColorStop(0, deepGlacier);
+          lowGrad.addColorStop(0.55, midGlacier);
+          lowGrad.addColorStop(1, brightCyan);
+          drawPoly(
+            [[-54, -4], [52, 4], [64, 18], [32, 34], [-22, 38], [-64, 18]],
+            lowGrad,
+            frostInk,
+            3.0
+          );
+          // Jagged ice crystal spikes along lower chin
+          drawPoly([[-16, 34], [2, 52], [18, 32], [38, 44], [46, 22]], arcticCyan, frostInk, 2.0);
+          // Sharp curved white ice lower fangs
+          for (const [fx, fy, fh] of [[-4, 2, 16], [14, 3, 20], [32, 4, 32], [48, 5, 18]] as Array<[number, number, number]>) {
+            drawPoly(
+              [[fx - 7, fy], [fx + 3, fy - fh], [fx + 7, fy + 2]],
+              frostWhite,
+              frostInk,
+              2.0
+            );
           }
           ctx.restore();
 
-          // 3) Climax: Piercing Cyan-White Blizzard Beam + Glacial Explosion + Radial Impact-Frame Lines + Rising Ice-Cage Spires
-          if (jawP >= 0.24) {
-            const impT = Math.min(1, (jawP - 0.24) / 0.76);
-            const impFade = Math.max(0, 1 - impT);
-
-            // Piercing horizontal cyan-white blizzard execution beam bursting through the bite point
-            if (impT < 0.65) {
-              const beamFade = Math.max(0, 1 - impT / 0.65);
-              ctx.save();
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = beamFade * 0.95;
-              const bLen = span * (2.4 + impT * 1.4);
-              const bH = span * (0.34 * beamFade + 0.08);
-              const bGrad = ctx.createLinearGradient(se.x - dir * bLen * 0.5, se.y, se.x + dir * bLen * 0.7, se.y);
-              bGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
-              bGrad.addColorStop(0.32, '#22d3ee');
-              bGrad.addColorStop(0.55, '#ffffff');
-              bGrad.addColorStop(1, 'rgba(103, 232, 249, 0)');
-              ctx.fillStyle = bGrad;
-              ctx.beginPath();
-              ctx.ellipse(se.x + dir * span * 0.15, se.y, bLen * 0.6, bH, 0, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-            }
-
-            // Blinding pure-white bite flash + 14 radial JRPG impact-frame lines
-            if (impT < 0.36) {
-              const rayA = Math.max(0, 1 - impT / 0.36);
-              ctx.save();
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = rayA * 0.96;
-              const biteFlash = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (1.1 + impT * 0.65));
-              biteFlash.addColorStop(0, '#ffffff');
-              biteFlash.addColorStop(0.32, '#67e8f9');
-              biteFlash.addColorStop(0.68, 'rgba(2, 132, 199, 0.55)');
-              biteFlash.addColorStop(1, 'rgba(8, 47, 73, 0)');
-              ctx.fillStyle = biteFlash;
-              ctx.beginPath();
-              ctx.arc(se.x, se.y, span * (1.1 + impT * 0.65), 0, Math.PI * 2);
-              ctx.fill();
-
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = 2.6;
-              for (let r = 0; r < 14; r++) {
-                const ang = (Math.PI * 2 * r) / 14 + 0.12;
-                const rIn = span * 0.24;
-                const rOut = span * (1.05 + (r % 3) * 0.34) * (0.7 + impT * 1.15);
-                ctx.beginPath();
-                ctx.moveTo(se.x + Math.cos(ang) * rIn, se.y + Math.sin(ang) * rIn);
-                ctx.lineTo(se.x + Math.cos(ang) * rOut, se.y + Math.sin(ang) * rOut);
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-
-            // Double radial frost shockwave rings
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = impFade * 0.95;
-            ctx.strokeStyle = '#67e8f9';
-            ctx.lineWidth = 4.6 * impFade + 0.6;
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, span * (0.42 + impT * 1.38), 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.2 * impFade + 0.4;
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, span * (0.26 + impT * 0.96), 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-
-            // Rising jagged ice-cage freeze crystal spires encasing victim at ground level (85% Freeze Telegraph!)
-            ctx.save();
-            ctx.globalCompositeOperation = 'source-over';
-            const cageGrow = Math.min(1, impT / 0.28);
-            ctx.globalAlpha = impFade * 0.94;
-            for (const cIdx of [-2, -1, 1, 2]) {
-              const cx = se.x + cIdx * span * 0.32;
-              const h = span * (Math.abs(cIdx) === 1 ? 0.78 : 0.56) * cageGrow;
-              const w = span * 0.14;
-              ctx.fillStyle = Math.abs(cIdx) === 1 ? 'rgba(103, 232, 249, 0.82)' : 'rgba(56, 189, 248, 0.78)';
-              ctx.strokeStyle = '#061a30';
-              ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              ctx.moveTo(cx - w, baseY + 4);
-              ctx.lineTo(cx + cIdx * 4, baseY - h);
-              ctx.lineTo(cx + w, baseY + 4);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = 1.4;
-              ctx.beginPath();
-              ctx.moveTo(cx - w * 0.4, baseY);
-              ctx.lineTo(cx + cIdx * 3, baseY - h * 0.86);
-              ctx.stroke();
-            }
-
-            // Shattered prismatic crystal shards flying outward with crisp dark outlines
-            for (let s = 0; s < 14; s++) {
-              const ang = (Math.PI * 2 * s) / 14 + se.seed;
-              const dist = span * (0.4 + (s % 3) * 0.36) * impT;
-              const sx = se.x + Math.cos(ang) * dist * 1.28;
-              const sy = se.y + Math.sin(ang) * dist * 1.15;
-              const sz = (5.5 + (s % 3) * 2.5) * (0.45 + impFade * 0.55);
-              ctx.globalAlpha = impFade * 0.96;
-              ctx.save();
-              ctx.translate(sx, sy);
-              ctx.rotate(ang + impT * 3.4);
-              ctx.fillStyle = s % 3 === 0 ? '#ffffff' : s % 3 === 1 ? '#67e8f9' : '#38bdf8';
-              ctx.strokeStyle = '#061a30';
-              ctx.lineWidth = 1.4;
-              ctx.beginPath();
-              ctx.moveTo(0, -sz);
-              ctx.lineTo(sz * 0.5, 0);
-              ctx.lineTo(0, sz);
-              ctx.lineTo(-sz * 0.5, 0);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-              ctx.restore();
-            }
-            ctx.restore();
+          // === UPPER CRYSTALLINE SKULL & JAW ===
+          ctx.save();
+          ctx.translate(-22, -12);
+          ctx.rotate(-openRot * 0.72);
+          const upGrad = ctx.createLinearGradient(-64, -48, 72, 16);
+          upGrad.addColorStop(0, deepGlacier);
+          upGrad.addColorStop(0.45, arcticCyan);
+          upGrad.addColorStop(0.85, brightCyan);
+          upGrad.addColorStop(1, frostWhite);
+          drawPoly(
+            [[-68, -14], [-42, -52], [8, -46], [48, -28], [72, -12], [62, 8], [-12, 6], [-56, 14]],
+            upGrad,
+            frostInk,
+            3.2
+          );
+          // Swept crystalline frost crest spikes behind brow
+          drawPoly([[-58, -32], [-96, -54], [-44, -48]], brightCyan, frostInk, 2.2);
+          drawPoly([[-42, -46], [-72, -78], [-18, -48]], frostWhite, frostInk, 2.2);
+          // Sharp curved white ice upper fangs
+          for (const [fx, fy, fh] of [[-2, 5, 16], [16, 5, 22], [36, 6, 36], [56, 5, 20]] as Array<[number, number, number]>) {
+            drawPoly(
+              [[fx - 7.5, fy], [fx - 1, fy + fh], [fx + 7.5, fy]],
+              frostWhite,
+              frostInk,
+              2.2
+            );
           }
-        }
-        break;
-      }
-      case 'tsuchigumo_stone_web_fangs': {
-        // 🕷️🪨 ค่ายกลใยศิลาเขี้ยวอสูรสูบธรณี (V2 Cel-Shaded — ซึจิกุโมะ):
-        // Act 1 (0.00-0.44): กางค่ายกลใยศิลาขอบหมึกหนา 8 แฉก + หมุดศิลาตรึงร่าง (Root 2 เทิร์น)
-        // Act 2 (0.30-0.84): เส้นสเมียร์งับ + เขี้ยวอสูรศิลาคู่ยักษ์มีรอยแยกแมกมาอำพันงับขย้ำ ×4.3 + Impact-Frame 14 แฉก & เศษเกราะแตกแดง-อำพัน (-30% DEF)
-        // Act 3 (0.48-1.00): สายใยสูบธรณีสีมรกต-ทองอำพันโค้งกลับหาซึจิกุโมะพร้อมลูกแก้วดูดเลือด (Lifesteal 20%)
-        const dir = se.dirX >= 0 ? 1 : -1;
-        const webScale = Math.max(1.12, se.width / 82);
-        const webR = span * 1.2 * webScale;
-        const baseY = se.y + span * 0.44;
-        const webDeploy = Math.min(1, progress / 0.22);
-        const webFade = progress > 0.78 ? Math.max(0, 1 - (progress - 0.78) / 0.22) : 1;
+          ctx.restore();
 
-        const earthInk = '#1c1917';
-        const graniteSlate = '#57534e';
-        const lightGranite = '#a8a29e';
-        const moltenAmber = '#f59e0b';
-        const brightAmber = '#fde68a';
-        const armorCrimson = '#e11d48';
-        const deepEmerald = '#065f46';
-        const siphonEmerald = '#10b981';
-        const brightMint = '#6ee7b7';
+          ctx.restore();
+        };
+
+        // Helper: 6-point snowflake
+        const drawSnowflake = (sx: number, sy: number, r: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = frostWhite;
+          ctx.lineWidth = 1.6;
+          for (let i = 0; i < 3; i++) {
+            const a = (Math.PI * i) / 3;
+            ctx.beginPath();
+            ctx.moveTo(-Math.cos(a) * r, -Math.sin(a) * r);
+            ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) ค่ายกลใยศิลา 8 แฉก Cel-Shaded + หมุดศิลาตรึงจุดตัด (2-Turn Root)
-        if (webFade > 0.01) {
+        // ============================================================
+        // STAGE 01: ABYSSAL FROST DOMAIN (0.00..0.24)
+        // ============================================================
+        if (progress < 0.26) {
+          const p = progress / 0.26;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
           ctx.save();
-          ctx.globalAlpha = webFade * 0.96;
+          ctx.translate(se.x, groundY);
+          ctx.globalAlpha = fade;
 
-          // ม่านพื้นดินแตกร้าวสีน้ำตาลหิน-อำพันใต้ค่ายกล
-          const groundGrad = ctx.createRadialGradient(se.x, se.y, 6, se.x, se.y, webR * webDeploy * 1.15);
-          groundGrad.addColorStop(0, 'rgba(28, 25, 23, 0.74)');
-          groundGrad.addColorStop(0.55, 'rgba(180, 83, 9, 0.36)');
-          groundGrad.addColorStop(1, 'rgba(28, 25, 23, 0)');
-          ctx.fillStyle = groundGrad;
-          ctx.beginPath();
-          ctx.ellipse(se.x, se.y + span * 0.12, webR * webDeploy * 1.15, webR * webDeploy * 0.9, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // ซี่ใยศิลา 8 แฉกขอบหมึกหนา (8 Radial Petrified Stone Cords)
-          const spokes = 8;
-          for (let i = 0; i < spokes; i++) {
-            const ang = (Math.PI * 2 * i) / spokes + Math.PI / 8;
-            const ex = se.x + Math.cos(ang) * webR * webDeploy;
-            const ey = se.y + Math.sin(ang) * webR * 0.86 * webDeploy;
-
-            ctx.strokeStyle = earthInk;
-            ctx.lineWidth = 6.2;
+          // Swirling circular arctic-cyan & frost-white freezing mist vortex
+          for (let r = 0; r < 4; r++) {
+            const rx = baseR * (0.58 + r * 0.2);
+            const ry = rx * 0.32;
+            const rot = p * 5.0 + r * 1.3;
+            ctx.strokeStyle = r % 2 === 0 ? brightCyan : arcticCyan;
+            ctx.lineWidth = 5.5 - r * 0.9;
             ctx.beginPath();
-            ctx.moveTo(se.x, se.y);
-            ctx.lineTo(ex, ey);
-            ctx.stroke();
-
-            ctx.strokeStyle = i % 2 === 0 ? lightGranite : brightAmber;
-            ctx.lineWidth = 2.6;
+            ctx.ellipse(0, -r * 6, rx, ry, 0, rot, rot + Math.PI * 1.45);
             ctx.stroke();
           }
-
-          // วงใยศิลาซ้อน 3 ชั้นขอบหมึกหนา
-          const ringFracs = [0.34, 0.64, 0.94];
-          for (let rIdx = 0; rIdx < ringFracs.length; rIdx++) {
-            const rFrac = ringFracs[rIdx] * webDeploy;
-            if (rFrac <= 0.05) continue;
-
+          // Rising sub-zero mist wisps & snow specks
+          for (let m = 0; m < 8; m++) {
+            const a = (Math.PI * 2 * m) / 8 + p;
+            const mx = Math.cos(a) * baseR * 0.85;
+            const my = Math.sin(a) * baseR * 0.26 - baseR * (0.2 + p * 0.45);
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
             ctx.beginPath();
-            for (let i = 0; i <= spokes; i++) {
-              const ang = (Math.PI * 2 * (i % spokes)) / spokes + Math.PI / 8;
-              const rx = se.x + Math.cos(ang) * webR * rFrac;
-              const ry = se.y + Math.sin(ang) * webR * 0.86 * rFrac;
-              if (i === 0) ctx.moveTo(rx, ry);
-              else ctx.lineTo(rx, ry);
-            }
-            ctx.closePath();
-
-            ctx.strokeStyle = earthInk;
-            ctx.lineWidth = rIdx === 2 ? 6.8 : 4.6;
-            ctx.stroke();
-
-            ctx.strokeStyle = rIdx === 2 ? moltenAmber : brightAmber;
-            ctx.lineWidth = rIdx === 2 ? 3.2 : 2.0;
-            ctx.stroke();
-          }
-
-          // แท่งศิลา-อำพันตรึงขอบค่ายกล 8 จุด (Petrified Stone Anchor Spikes)
-          if (progress >= 0.12) {
-            const stoneT = Math.min(1, (progress - 0.12) / 0.15);
-            for (let i = 0; i < spokes; i++) {
-              const ang = (Math.PI * 2 * i) / spokes + Math.PI / 8;
-              const nx = se.x + Math.cos(ang) * webR * 0.94 * webDeploy;
-              const ny = se.y + Math.sin(ang) * webR * 0.86 * 0.94 * webDeploy;
-              const sz = 9.2 * stoneT;
-              ctx.fillStyle = i % 2 === 0 ? graniteSlate : moltenAmber;
-              ctx.strokeStyle = earthInk;
-              ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              ctx.moveTo(nx, ny - sz * 1.45);
-              ctx.lineTo(nx + sz * 0.85, ny);
-              ctx.lineTo(nx, ny + sz * 0.9);
-              ctx.lineTo(nx - sz * 0.85, ny);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-
-              ctx.fillStyle = brightAmber;
-              ctx.beginPath();
-              ctx.arc(nx, ny - sz * 0.25, sz * 0.22, 0, Math.PI * 2);
-              ctx.fill();
-            }
+            ctx.arc(mx, my, baseR * 0.18, 0, Math.PI * 2);
+            ctx.fill();
           }
           ctx.restore();
         }
 
-        // 2) เขี้ยวอสูรศิลาคู่ยักษ์งับขย้ำ ×4.3 + เส้นสเมียร์งับ + Impact-Frame 14 แฉก & เศษเกราะแตก (-30% DEF) (0.30 -> 0.86)
-        if (progress >= 0.3 && progress <= 0.88) {
-          const biteP = (progress - 0.3) / 0.58;
-          const snapT = Math.min(1, biteP / 0.24);
-          const easeSnap = snapT * snapT * snapT;
-          const fangFade = biteP > 0.62 ? Math.max(0, 1 - (biteP - 0.62) / 0.38) : 1;
-          const fSpan = span * 1.18 * webScale;
-          const openSpread = fSpan * 0.76 * (1 - easeSnap);
+        // ============================================================
+        // STAGE 02 & 03: GLACIAL FANGS ASSEMBLY + BITE (0.16..0.52)
+        // ============================================================
+        if (progress >= 0.16 && progress <= 0.54) {
+          const p = (progress - 0.16) / 0.38;
+          const fade = p < 0.14 ? p / 0.14 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          // Open wide (0..0.46) → clamp shut fast (0.46..0.60)
+          const clampT = p < 0.46 ? 0 : clamp01((p - 0.46) / 0.14);
+          const easeClamp = clampT * clampT * (3 - 2 * clampT);
+          const openAmt = 1.0 - easeClamp * 0.92;
 
-          // 2a) เส้นสเมียร์งับขากรรไกร (Fang Motion-Smear Arcs ช่วงงับเข้า)
-          if (biteP < 0.36) {
-            const smFade = 1 - biteP / 0.36;
-            ctx.save();
-            ctx.globalAlpha = smFade * 0.92;
-            for (const side of [-1, 1]) {
-              ctx.strokeStyle = earthInk;
-              ctx.lineWidth = 10.5;
-              ctx.beginPath();
-              ctx.arc(se.x, se.y, fSpan * 0.72, side < 0 ? Math.PI * 0.72 : -Math.PI * 0.28, side < 0 ? Math.PI * 1.28 : Math.PI * 0.28);
-              ctx.stroke();
+          drawGlacialWolfJaws(se.x - dir * baseR * 0.18, se.y - baseR * 0.04, baseR / 106, openAmt, fade);
 
-              ctx.strokeStyle = moltenAmber;
-              ctx.lineWidth = 5.5;
-              ctx.stroke();
-
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = 2.0;
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-
-          // 2b) เขี้ยวแมงมุมอสูรศิลาคู่บน-ล่าง Cel-Shaded พร้อมรอยแยกแมกมาอำพัน
-          ctx.save();
-          ctx.globalAlpha = fangFade * 0.98;
-          for (const side of [-1, 1]) {
-            const baseX = se.x + side * (fSpan * 0.54 + openSpread * 0.55);
-            const baseY = se.y - fSpan * 0.64 - openSpread * 0.28;
-            const tipX = se.x + side * (6 + openSpread * 0.34);
-            const tipY = se.y + fSpan * 0.28 - openSpread * 0.12;
-            const ctrlOutX = se.x + side * (fSpan * 0.86 + openSpread * 0.35);
-            const ctrlOutY = se.y - fSpan * 0.08;
-            const ctrlInX = se.x + side * (fSpan * 0.38 + openSpread * 0.35);
-            const ctrlInY = se.y - fSpan * 0.16;
-
-            const fangGrad = ctx.createLinearGradient(baseX, baseY, tipX, tipY);
-            fangGrad.addColorStop(0, '#292524');
-            fangGrad.addColorStop(0.45, graniteSlate);
-            fangGrad.addColorStop(0.8, moltenAmber);
-            fangGrad.addColorStop(1, '#ffffff');
-
-            ctx.fillStyle = fangGrad;
-            ctx.strokeStyle = earthInk;
-            ctx.lineWidth = 4.0;
-            ctx.beginPath();
-            ctx.moveTo(baseX - side * 15, baseY);
-            ctx.quadraticCurveTo(ctrlOutX, ctrlOutY, tipX, tipY);
-            ctx.quadraticCurveTo(ctrlInX, ctrlInY, baseX + side * 13, baseY + 15);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // รอยแยกแมกมาสีส้มอำพัน-ขาวตามแนวเขี้ยวศิลา
-            ctx.strokeStyle = brightAmber;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(baseX - side * 2, baseY + 10);
-            ctx.quadraticCurveTo(se.x + side * (fSpan * 0.6 + openSpread * 0.32), se.y - fSpan * 0.1, tipX, tipY);
-            ctx.stroke();
-
-            // เขี้ยวคู่ล่างงับสวนขึ้น (Lower Pincer Fangs)
-            const lbX = se.x + side * (fSpan * 0.44 + openSpread * 0.4);
-            const lbY = se.y + fSpan * 0.64 + openSpread * 0.22;
-            const ltX = se.x + side * (10 + openSpread * 0.3);
-            const ltY = se.y - fSpan * 0.06 + openSpread * 0.12;
-            ctx.fillStyle = graniteSlate;
-            ctx.strokeStyle = earthInk;
-            ctx.lineWidth = 3.2;
-            ctx.beginPath();
-            ctx.moveTo(lbX - side * 10, lbY);
-            ctx.quadraticCurveTo(se.x + side * fSpan * 0.62, se.y + fSpan * 0.22, ltX, ltY);
-            ctx.quadraticCurveTo(se.x + side * fSpan * 0.28, se.y + fSpan * 0.26, lbX + side * 10, lbY - 8);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.strokeStyle = moltenAmber;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(lbX, lbY - 6);
-            ctx.quadraticCurveTo(se.x + side * fSpan * 0.45, se.y + fSpan * 0.22, ltX, ltY);
-            ctx.stroke();
-          }
-          ctx.restore();
-
-          // 2c) แรงปะทะหินแตก + Impact-Frame 14 แฉก + คลื่นกระแทกพื้น + เศษหิน & เกราะแตก (-30% DEF)
-          if (biteP >= 0.22) {
-            const impT = Math.min(1, (biteP - 0.22) / 0.78);
-            const impFade = Math.max(0, 1 - impT);
+          // Stage 03: Bite Starburst Flash + Radial Lines + 10 Shattering Crystal Shards (p >= 0.48)
+          if (p >= 0.48) {
+            const ip = (p - 0.48) / 0.52;
+            const iFade = 1 - ip;
 
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = impFade * 0.96;
-            const flashGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, span * (0.78 + impT * 0.52));
-            flashGrad.addColorStop(0, '#ffffff');
-            flashGrad.addColorStop(0.32, '#fde68a');
-            flashGrad.addColorStop(0.68, 'rgba(245, 158, 11, 0.55)');
-            flashGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
-            ctx.fillStyle = flashGrad;
+            const flR = baseR * (0.42 + ip * 0.88);
+            const fg = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, flR);
+            fg.addColorStop(0, `rgba(255, 255, 255, ${0.98 * iFade})`);
+            fg.addColorStop(0.35, `rgba(186, 230, 253, ${0.86 * iFade})`);
+            fg.addColorStop(0.75, `rgba(56, 189, 248, ${0.42 * iFade})`);
+            fg.addColorStop(1, 'rgba(2, 132, 199, 0)');
+            ctx.fillStyle = fg;
             ctx.beginPath();
-            ctx.arc(se.x, se.y, span * (0.78 + impT * 0.52), 0, Math.PI * 2);
+            ctx.arc(se.x, se.y, flR, 0, Math.PI * 2);
             ctx.fill();
 
-            if (impT < 0.58) {
-              const rayFade = 1 - impT / 0.58;
-              ctx.globalAlpha = rayFade * 0.94;
-              for (let ray = 0; ray < 14; ray++) {
-                const ang = (ray / 14) * Math.PI * 2 + 0.1;
-                const innerR = span * (0.24 + impT * 0.34);
-                const outerR = span * (0.98 + impT * 0.88) * (ray % 2 === 0 ? 1.1 : 0.84);
-                ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? brightAmber : armorCrimson;
-                ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
-                ctx.beginPath();
-                ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-                ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
-                ctx.stroke();
-              }
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.4;
+            ctx.globalAlpha = iFade * 0.94;
+            for (let r = 0; r < 12; r++) {
+              const a = (Math.PI * 2 * r) / 12;
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(a) * baseR * 0.18, se.y + Math.sin(a) * baseR * 0.18);
+              ctx.lineTo(se.x + Math.cos(a) * baseR * (0.85 + ip * 0.72), se.y + Math.sin(a) * baseR * (0.85 + ip * 0.72));
+              ctx.stroke();
             }
             ctx.restore();
 
-            // คลื่นกระแทกพื้นขอบหมึกหนา
-            ctx.save();
-            ctx.globalAlpha = impFade * 0.94;
-            ctx.strokeStyle = earthInk;
-            ctx.lineWidth = 7.2 * impFade + 1.4;
-            ctx.beginPath();
-            ctx.ellipse(se.x, baseY, span * (0.45 + impT * 1.25), span * (0.14 + impT * 0.34), 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.strokeStyle = moltenAmber;
-            ctx.lineWidth = 3.4 * impFade + 0.8;
-            ctx.stroke();
-
-            // เศษศิลา & เศษเกราะแตกสีแดง-อำพัน Cel-Shaded 12 ชิ้น
-            for (let s = 0; s < 12; s++) {
-              const ang = (Math.PI * 2 * s) / 12 + se.seed;
-              const dist = span * (0.3 + (s % 3) * 0.36) * impT;
-              const sx = se.x + Math.cos(ang) * dist * 1.22;
-              const sy = se.y + Math.sin(ang) * dist * 1.05 - Math.sin(impT * Math.PI) * 18;
-              const sz = (6.8 + (s % 3) * 2.4) * (0.5 + impFade * 0.5);
+            // 10 Faceted translucent ice crystal shards flying outward
+            for (let s = 0; s < 10; s++) {
+              const a = (Math.PI * 2 * s) / 10 + 0.25;
+              const dist = baseR * (0.35 + ip * (1.15 + (s % 3) * 0.25));
+              const sx = se.x + Math.cos(a) * dist;
+              const sy = se.y + Math.sin(a) * dist * 0.88;
+              const sz = (7 + (s % 3) * 3) * (1 - ip * 0.3);
               ctx.save();
               ctx.translate(sx, sy);
-              ctx.rotate(ang + impT * 4.5);
-              ctx.fillStyle = s % 3 === 0 ? armorCrimson : s % 3 === 1 ? moltenAmber : graniteSlate;
-              ctx.strokeStyle = earthInk;
-              ctx.lineWidth = 1.9;
-              ctx.beginPath();
-              ctx.moveTo(sz, 0);
-              ctx.lineTo(sz * 0.2, -sz * 0.58);
-              ctx.lineTo(-sz, -sz * 0.2);
-              ctx.lineTo(-sz * 0.35, sz * 0.58);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
+              ctx.rotate(a + ip * 4);
+              ctx.globalAlpha = iFade;
+              drawPoly(
+                [[0, -sz], [sz * 0.56, 0], [0, sz], [-sz * 0.56, 0]],
+                s % 2 === 0 ? frostWhite : brightCyan,
+                frostInk,
+                1.6
+              );
               ctx.restore();
             }
-
-            // รอยร้าวเกราะแตกสีแดง-อำพันด้านข้างเป้าหมาย (-30% DEF)
-            for (const side of [-1, 1]) {
-              const cx = se.x + side * span * 0.62;
-              const cy = se.y - span * 0.08;
-              ctx.strokeStyle = earthInk;
-              ctx.lineWidth = 5.0;
-              ctx.beginPath();
-              ctx.moveTo(cx - side * 7, cy - 17);
-              ctx.lineTo(cx + side * 4, cy - 3);
-              ctx.lineTo(cx - side * 4, cy + 5);
-              ctx.lineTo(cx + side * 6, cy + 18);
-              ctx.stroke();
-
-              ctx.strokeStyle = armorCrimson;
-              ctx.lineWidth = 2.5;
-              ctx.stroke();
-
-              ctx.strokeStyle = brightAmber;
-              ctx.lineWidth = 1.1;
-              ctx.stroke();
-            }
-            ctx.restore();
           }
         }
 
-        // 3) สายใยสูบธรณีสีมรกต-ทองอำพันโค้งกลับสู่ซึจิกุโมะ (-dir: Lifesteal 20% HP) (0.48 -> 1.00)
-        if (progress >= 0.48) {
-          const drainT = (progress - 0.48) / 0.52;
-          const drainFade = drainT < 0.22 ? drainT / 0.22 : Math.max(0, 1 - (drainT - 0.22) / 0.78);
-          const endX = se.x - dir * span * 2.28;
-          const endY = se.y - span * 0.2;
+        // ============================================================
+        // STAGE 04: PIERCING BLIZZARD BEAM (0.46..0.68)
+        // ============================================================
+        if (progress >= 0.46 && progress <= 0.7) {
+          const p = (progress - 0.46) / 0.24;
+          const shoot = clamp01(p / 0.3);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
+          const jawX = se.x - dir * baseR * 0.78;
+          const beamEndX = jawX + dir * baseR * 2.55 * shoot;
 
-          for (let s = 0; s < 3; s++) {
-            const startX = se.x + (s - 1) * 12;
-            const startY = se.y + (s - 1) * 14;
-            const ctrlX = se.x - dir * span * (1.05 + s * 0.14);
-            const ctrlY = se.y - span * (0.62 - s * 0.42);
-            const targetEndY = endY + (s - 1) * 14;
+          drawGlacialWolfJaws(jawX, se.y - baseR * 0.04, (baseR / 118) * 0.92, 0.88, fade);
 
-            ctx.save();
-            ctx.globalAlpha = drainFade * (s === 1 ? 0.94 : 0.78);
-            ctx.strokeStyle = deepEmerald;
-            ctx.lineWidth = s === 1 ? 7.6 : 5.2;
+          // Piercing pure-white & arctic-cyan blizzard beam
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+          ctx.strokeStyle = arcticCyan;
+          ctx.lineWidth = baseR * 0.54;
+          ctx.beginPath();
+          ctx.moveTo(jawX + dir * baseR * 0.15, se.y);
+          ctx.lineTo(beamEndX, se.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = baseR * 0.24;
+          ctx.stroke();
+
+          // Twin concentric glowing icy compression halo rings
+          for (const frac of [0.35, 0.68]) {
+            const rx = jawX + (beamEndX - jawX) * frac;
+            ctx.strokeStyle = brightCyan;
+            ctx.lineWidth = 3.8;
             ctx.beginPath();
-            ctx.moveTo(startX, startY);
-            ctx.quadraticCurveTo(ctrlX, ctrlY, endX, targetEndY);
+            ctx.ellipse(rx, se.y, baseR * 0.16, baseR * (0.44 + frac * 0.18), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH & FREEZING FLASH (0.62..0.84)
+        // ============================================================
+        if (progress >= 0.62 && progress <= 0.86) {
+          const p = (progress - 0.62) / 0.24;
+          const fade = p < 0.6 ? 1 : clamp01(1 - (p - 0.6) / 0.4);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Colossal vertical arctic-cyan & white glacial beam
+          const pilW = baseR * 0.38;
+          const pGrad = ctx.createLinearGradient(se.x - pilW, 0, se.x + pilW, 0);
+          pGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          pGrad.addColorStop(0.24, arcticCyan);
+          pGrad.addColorStop(0.5, '#ffffff');
+          pGrad.addColorStop(0.76, arcticCyan);
+          pGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(se.x - pilW, skyTop, pilW * 2, groundY - skyTop);
+
+          // Translucent circular frost shockwave dome
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
+          ctx.lineWidth = 4.2 * (1 - p * 0.35);
+          ctx.beginPath();
+          ctx.arc(se.x, groundY, baseR * (0.78 + p * 0.55), Math.PI, 0, false);
+          ctx.stroke();
+
+          // Blinding white-cyan spiky impact burst
+          const spikes = 14;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          for (let i = 0; i <= spikes; i++) {
+            const a = -Math.PI + (Math.PI * i) / spikes;
+            const r = i % 2 === 0 ? baseR * (0.95 + p * 0.42) : baseR * 0.32;
+            const px = se.x + Math.cos(a) * r;
+            const py = groundY + Math.sin(a) * r * 0.92;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06: GLACIAL FREEZE & RUNIC SIGIL (0.76..1.00)
+        // ============================================================
+        if (progress >= 0.76) {
+          const p = (progress - 0.76) / 0.24;
+          const fIn = clamp01(p / 0.24);
+          const fOut = p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          const alpha6 = fIn * fOut;
+
+          // 6a) Ornate flat glowing arctic-cyan frost rune sigil on ground
+          ctx.save();
+          ctx.translate(se.x, groundY + 2);
+          ctx.scale(1, 0.36);
+          ctx.rotate(p * 0.9);
+          ctx.globalAlpha = alpha6;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = arcticCyan;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 1.06, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = frostWhite;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.8, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let i = 0; i < 6; i++) {
+            const a1 = (Math.PI * 2 * i) / 6;
+            const a2 = (Math.PI * 2 * ((i + 2) % 6)) / 6;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * baseR * 0.8, Math.sin(a1) * baseR * 0.8);
+            ctx.lineTo(Math.cos(a2) * baseR * 0.8, Math.sin(a2) * baseR * 0.8);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.restore();
+
+          // 6b) Towering multi-spired faceted glacial ice-crystal cage cluster (85% Freeze)
+          ctx.save();
+          ctx.globalAlpha = alpha6;
+          const spires: Array<{ dx: number; w: number; h: number; tilt: number }> = [
+            { dx: -0.44, w: 0.24, h: 0.72, tilt: -0.26 },
+            { dx: 0.44, w: 0.24, h: 0.68, tilt: 0.26 },
+            { dx: -0.22, w: 0.28, h: 0.96, tilt: -0.12 },
+            { dx: 0.22, w: 0.26, h: 0.88, tilt: 0.14 },
+            { dx: 0.0, w: 0.36, h: 1.28, tilt: 0.0 },
+          ];
+          for (const sp of spires) {
+            ctx.save();
+            ctx.translate(se.x + sp.dx * baseR, groundY + 2);
+            ctx.rotate(sp.tilt);
+            const sw = sp.w * baseR;
+            const sh = sp.h * baseR * fIn;
+            const cGrad = ctx.createLinearGradient(-sw * 0.5, -sh, sw * 0.5, 0);
+            cGrad.addColorStop(0, '#ffffff');
+            cGrad.addColorStop(0.45, brightCyan);
+            cGrad.addColorStop(1, midGlacier);
+            drawPoly(
+              [[-sw * 0.52, 0], [-sw * 0.44, -sh * 0.62], [0, -sh], [sw * 0.44, -sh * 0.62], [sw * 0.52, 0]],
+              cGrad,
+              frostInk,
+              2.2
+            );
+            // Crisp white facet ridge line
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(0, -sh);
+            ctx.lineTo(-sw * 0.08, -sh * 0.15);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // Delicate 6-point snowflakes drifting around ice cage
+          drawSnowflake(se.x - baseR * 0.66, se.y - baseR * 0.28 - p * 10, 7, alpha6);
+          drawSnowflake(se.x + baseR * 0.56, se.y - baseR * 0.62 - p * 12, 8, alpha6);
+        }
+
+        ctx.restore();
+        break;
+      }
+      case 'tsuchigumo_stone_web_fangs': {
+        // 🕷️🪨 ค่ายกลใยศิลาเขี้ยวอสูรสูบธรณี (ซึจิกุโมะ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Fortress Quake Domain (Cracked Earth + Dust + Flat Glowing Golden Spiderweb Sigil)
+        // Stage 02: Stone Web Entanglement (Taut Petrified Stone Web Strands + Magma Floor Cracks)
+        // Stage 03: Demon Stone Fangs (Twin Segmented Granite Demon Jaws with Glowing Magma Veins Lunging In)
+        // Stage 04: Crushing Impact & DEF Shatter (Jaws Clamp Shut + White-Gold Flash + Shockwave Ring + Rock/Armor Shards)
+        // Stage 05: Earth Siphon Tether (Webbed Stone Mound + Emerald-Gold Floor Glow + Braided Siphon Ribbons)
+        // Stage 06: Drain Matrix & Rooted Aftermath (Crimson-Amber Fissured Mound + Double-Helix Emerald-Gold Drain Stream)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(72, span * 1.22);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+        const earthInk = '#1c1512';
+        const graniteDark = '#3f3833';
+        const graniteMid = '#6b625a';
+        const graniteLight = '#a89f94';
+        const webGray = '#cfc7bc';
+        const magmaOrange = '#f97316';
+        const magmaRed = '#ef4444';
+        const goldGlow = '#fde047';
+        const siphonEmerald = '#34d399';
+        const brightMint = '#a7f3d0';
+
+        const drawPoly = (pts: Array<[number, number]>, fill: string | CanvasGradient, stroke: string, lw: number) => {
+          ctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+            else ctx.lineTo(pts[i][0], pts[i][1]);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (lw > 0) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = lw;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+        };
+
+        // Helper: Cracked ochre-granite earth slabs with optional glowing under-fissure color
+        const drawCrackedEarthSlabs = (glowCol: string | null, lift: number, alpha: number) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          if (glowCol) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const fg = ctx.createRadialGradient(se.x, groundY + 4, 4, se.x, groundY + 4, baseR * 1.05);
+            fg.addColorStop(0, glowCol);
+            fg.addColorStop(0.55, glowCol);
+            fg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY + 4, baseR * 1.08, baseR * 0.28, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          for (let k = -3; k <= 3; k++) {
+            const fx = se.x + k * baseR * 0.27;
+            const fy = groundY + Math.abs(k) * 3 - lift * (1 - Math.abs(k) * 0.16);
+            const fw = baseR * 0.25;
+            const fh = baseR * 0.12;
+            drawPoly(
+              [
+                [fx - fw * 0.52, fy],
+                [fx - fw * 0.14, fy - fh],
+                [fx + fw * 0.5, fy - fh * 0.24],
+                [fx + fw * 0.36, fy + fh * 0.52],
+                [fx - fw * 0.34, fy + fh * 0.44],
+              ],
+              '#6b5a4b',
+              earthInk,
+              2.0
+            );
+          }
+          ctx.restore();
+        };
+
+        // Helper: Dense petrified stone-gray spiderweb lattice
+        const drawPetrifiedWeb = (cx: number, cy: number, rad: number, deploy: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.globalAlpha = alpha;
+          const spokes = 8;
+          for (let i = 0; i < spokes; i++) {
+            const a = (Math.PI * 2 * i) / spokes + 0.35;
+            const ex = Math.cos(a) * rad * deploy;
+            const ey = Math.sin(a) * rad * 0.88 * deploy;
+            ctx.strokeStyle = earthInk;
+            ctx.lineWidth = 6.2;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(ex, ey);
             ctx.stroke();
 
-            ctx.strokeStyle = s === 1 ? moltenAmber : siphonEmerald;
-            ctx.lineWidth = s === 1 ? 4.0 : 2.8;
+            ctx.strokeStyle = webGray;
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+          }
+          for (const rf of [0.28, 0.54, 0.8]) {
+            const r = rad * rf * deploy;
+            if (r < 6) continue;
+            ctx.beginPath();
+            for (let i = 0; i <= spokes; i++) {
+              const a = (Math.PI * 2 * (i % spokes)) / spokes + 0.35;
+              const px = Math.cos(a) * r;
+              const py = Math.sin(a) * r * 0.88;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = earthInk;
+            ctx.lineWidth = 4.6;
+            ctx.stroke();
+            ctx.strokeStyle = webGray;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        // Helper: Single Granite Demon Stone Jaw (side: -1 = left jaw facing right, +1 = right jaw facing left)
+        const drawDemonStoneJaw = (
+          jx: number,
+          jy: number,
+          scale: number,
+          side: -1 | 1,
+          openAmt: number,
+          alpha: number
+        ) => {
+          ctx.save();
+          ctx.translate(jx, jy);
+          ctx.scale(-side * scale, scale); // local +X always faces toward target center
+          ctx.globalAlpha = alpha;
+
+          const openRot = openAmt * 0.42;
+
+          // Fiery crimson-amber glowing mouth cavity
+          ctx.save();
+          const mGrad = ctx.createRadialGradient(26, 0, 4, 26, 0, 56);
+          mGrad.addColorStop(0, '#fef08a');
+          mGrad.addColorStop(0.45, magmaOrange);
+          mGrad.addColorStop(0.85, magmaRed);
+          mGrad.addColorStop(1, 'rgba(127, 29, 29, 0)');
+          ctx.fillStyle = mGrad;
+          ctx.beginPath();
+          ctx.moveTo(-18, 0);
+          ctx.lineTo(54, -22 - openAmt * 28);
+          ctx.lineTo(54, 22 + openAmt * 28);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // === LOWER STONE JAW ===
+          ctx.save();
+          ctx.translate(-8, 10);
+          ctx.rotate(openRot * 0.8);
+          drawPoly(
+            [[-54, -8], [46, 2], [54, 16], [28, 32], [-26, 36], [-62, 16]],
+            graniteDark,
+            earthInk,
+            3.2
+          );
+          drawPoly(
+            [[-42, 4], [24, 10], [34, 22], [-18, 26]],
+            graniteMid,
+            earthInk,
+            2.0
+          );
+          // Lower curved ivory-stone fangs
+          for (const [fx, fy, fh] of [[6, 0, 14], [22, 1, 18], [38, 2, 24]] as Array<[number, number, number]>) {
+            drawPoly(
+              [[fx - 6, fy], [fx + 2, fy - fh], [fx + 7, fy + 2]],
+              '#f5f0e1',
+              earthInk,
+              2.0
+            );
+          }
+          ctx.restore();
+
+          // === UPPER ARMORED GRANITE SKULL & JAW ===
+          ctx.save();
+          ctx.translate(-8, -8);
+          ctx.rotate(-openRot * 0.72);
+
+          // Main layered granite armor carapace
+          const gGrad = ctx.createLinearGradient(-74, -44, 58, 16);
+          gGrad.addColorStop(0, '#292524');
+          gGrad.addColorStop(0.45, graniteMid);
+          gGrad.addColorStop(0.85, graniteLight);
+          gGrad.addColorStop(1, graniteDark);
+          drawPoly(
+            [
+              [-76, -16],
+              [-48, -46],
+              [6, -42],
+              [44, -22],
+              [60, -4],
+              [48, 12],
+              [-14, 10],
+              [-62, 16],
+            ],
+            gGrad,
+            earthInk,
+            3.4
+          );
+
+          // Segmented rock scales on brow
+          drawPoly([[-54, -36], [-18, -40], [-10, -20], [-48, -18]], graniteLight, earthInk, 2.0);
+          drawPoly([[-10, -36], [28, -28], [34, -12], [-6, -16]], graniteMid, earthInk, 2.0);
+
+          // Glowing molten crimson-orange magma cracks running across stone plates
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = magmaOrange;
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.moveTo(-58, -14);
+          ctx.lineTo(-22, -24);
+          ctx.lineTo(14, -12);
+          ctx.lineTo(44, -4);
+          ctx.moveTo(-22, -24);
+          ctx.lineTo(-4, -38);
+          ctx.stroke();
+          ctx.strokeStyle = goldGlow;
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+          ctx.restore();
+
+          // Sharp curved upper fangs
+          for (const [fx, fy, fh] of [[4, 9, 15], [20, 9, 20], [38, 10, 28], [52, 8, 16]] as Array<[number, number, number]>) {
+            drawPoly(
+              [[fx - 6.5, fy], [fx - 1, fy + fh], [fx + 6.5, fy]],
+              '#f5f0e1',
+              earthInk,
+              2.1
+            );
+          }
+          ctx.restore();
+
+          ctx.restore();
+        };
+
+        // Helper: Webbed Petrified Rock Mound (Stage 05 & 06)
+        const drawWebbedRockMound = (mx: number, my: number, r: number, fissureCol: string, alpha: number) => {
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.globalAlpha = alpha;
+          const mGrad = ctx.createLinearGradient(0, -r * 1.15, 0, r * 0.1);
+          mGrad.addColorStop(0, graniteLight);
+          mGrad.addColorStop(0.55, graniteMid);
+          mGrad.addColorStop(1, graniteDark);
+          drawPoly(
+            [
+              [-r * 0.72, 6],
+              [-r * 0.56, -r * 0.52],
+              [-r * 0.24, -r * 0.88],
+              [r * 0.08, -r * 1.12],
+              [r * 0.44, -r * 0.68],
+              [r * 0.76, 6],
+            ],
+            mGrad,
+            earthInk,
+            3.0
+          );
+          // Glowing fissures at base of mound
+          ctx.strokeStyle = fissureCol;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.32, 2);
+          ctx.lineTo(-r * 0.08, -r * 0.45);
+          ctx.lineTo(r * 0.28, -r * 0.14);
+          ctx.stroke();
+
+          // Stone web strands wrapped tightly around mound
+          ctx.strokeStyle = earthInk;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.85, 6);
+          ctx.lineTo(r * 0.32, -r * 0.88);
+          ctx.moveTo(r * 0.85, 6);
+          ctx.lineTo(-r * 0.35, -r * 0.76);
+          ctx.moveTo(-r * 0.68, -r * 0.24);
+          ctx.lineTo(r * 0.68, -r * 0.28);
+          ctx.moveTo(-r * 0.48, -r * 0.56);
+          ctx.lineTo(r * 0.46, -r * 0.52);
+          ctx.stroke();
+          ctx.strokeStyle = webGray;
+          ctx.lineWidth = 1.9;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // ============================================================
+        // STAGE 01: FORTRESS QUAKE DOMAIN (0.00..0.25)
+        // ============================================================
+        if (progress < 0.27) {
+          const p = progress / 0.27;
+          const fade = p < 0.18 ? p / 0.18 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+
+          // Billowing beige dust clouds
+          ctx.save();
+          ctx.globalAlpha = fade * 0.45;
+          for (let d = -2; d <= 2; d++) {
+            ctx.fillStyle = '#a89a84';
+            ctx.beginPath();
+            ctx.ellipse(se.x + d * baseR * 0.38, groundY - baseR * 0.12 - p * 12, baseR * 0.34, baseR * 0.18, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          drawCrackedEarthSlabs('rgba(253, 224, 71, 0.35)', p * 6, fade);
+
+          // Glowing flat golden geometric spiderweb rune sigil on floor
+          ctx.save();
+          ctx.translate(se.x, groundY - 4);
+          ctx.scale(1, 0.36);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade * 0.96;
+          const webR = baseR * (0.72 + clamp01(p * 1.6) * 0.42);
+          ctx.strokeStyle = goldGlow;
+          ctx.lineWidth = 3.2;
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI * 2 * i) / 8;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * webR, Math.sin(a) * webR);
+            ctx.stroke();
+          }
+          for (const rf of [0.3, 0.55, 0.78, 1.0]) {
+            ctx.beginPath();
+            for (let i = 0; i <= 8; i++) {
+              const a = (Math.PI * 2 * (i % 8)) / 8;
+              const px = Math.cos(a) * webR * rf;
+              const py = Math.sin(a) * webR * rf;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = rf === 1.0 ? '#fef9c3' : '#fbbf24';
+            ctx.lineWidth = rf === 1.0 ? 3.8 : 2.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 02: STONE WEB ENTANGLEMENT (0.18..0.45)
+        // ============================================================
+        if (progress >= 0.18 && progress <= 0.46) {
+          const p = (progress - 0.18) / 0.28;
+          const deploy = 1 - Math.pow(1 - clamp01(p / 0.42), 3);
+          const fade = p < 0.68 ? 1 : clamp01(1 - (p - 0.68) / 0.32);
+
+          drawCrackedEarthSlabs('rgba(249, 115, 22, 0.52)', 7, fade);
+          drawPetrifiedWeb(se.x, se.y + baseR * 0.02, baseR * 1.15, deploy, fade * 0.96);
+
+          // Warm amber sparks around web
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade * 0.88;
+          for (let s = 0; s < 8; s++) {
+            const sx = se.x + Math.cos(s * 1.9 + p * 3) * baseR * 0.82;
+            const sy = se.y + Math.sin(s * 2.3) * baseR * 0.58 - p * 14;
+            ctx.fillStyle = s % 2 === 0 ? goldGlow : magmaOrange;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 03 & 04: DEMON STONE FANGS + CRUSHING IMPACT (0.38..0.76)
+        // ============================================================
+        if (progress >= 0.38 && progress <= 0.77) {
+          const p = (progress - 0.38) / 0.39;
+          const jawFade = p < 0.14 ? p / 0.14 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          // Lunge open (0..0.42) → slam shut fast (0.42..0.56) → hold clenched
+          const clampT = p < 0.42 ? 0 : clamp01((p - 0.42) / 0.14);
+          const easeClamp = clampT * clampT * (3 - 2 * clampT);
+          const spread = baseR * (0.88 * (1 - easeClamp) + 0.16 * easeClamp);
+          const openAmt = 1.0 - easeClamp * 0.95;
+          const jawScale = baseR / 108;
+
+          drawCrackedEarthSlabs('rgba(249, 115, 22, 0.48)', 6 + easeClamp * 5, jawFade);
+          if (clampT < 0.5) {
+            drawPetrifiedWeb(se.x, se.y + baseR * 0.08, baseR * 0.65, 1, jawFade * (1 - clampT * 1.8));
+          }
+
+          drawDemonStoneJaw(se.x - spread, se.y - baseR * 0.04, jawScale, -1, openAmt, jawFade);
+          drawDemonStoneJaw(se.x + spread, se.y - baseR * 0.04, jawScale, 1, openAmt, jawFade);
+
+          // STAGE 04: Crushing Impact Flash + Shockwave Ring + DEF Shatter Shards (p >= 0.46)
+          if (p >= 0.46) {
+            const ip = (p - 0.46) / 0.54;
+            const iFade = 1 - ip;
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            // Blinding white-gold crush flash
+            const flR = baseR * (0.48 + ip * 0.95);
+            const fg = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, flR);
+            fg.addColorStop(0, `rgba(255, 255, 255, ${0.98 * iFade})`);
+            fg.addColorStop(0.35, `rgba(253, 224, 71, ${0.88 * iFade})`);
+            fg.addColorStop(0.7, `rgba(249, 115, 22, ${0.52 * iFade})`);
+            fg.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, flR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bright circular shockwave ring
+            ctx.globalAlpha = iFade * 0.92;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 4.2 * (1 - ip * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y, baseR * (0.58 + ip * 0.72), 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Radial white impact-frame lines
+            ctx.strokeStyle = '#fef9c3';
+            ctx.lineWidth = 2.6;
+            for (let r = 0; r < 12; r++) {
+              const a = (Math.PI * 2 * r) / 12 + 0.14;
+              const r0 = baseR * (0.24 + ip * 0.28);
+              const r1 = baseR * (0.88 + ip * 0.85 + (r % 2) * 0.16);
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(a) * r0, se.y + Math.sin(a) * r0);
+              ctx.lineTo(se.x + Math.cos(a) * r1, se.y + Math.sin(a) * r1);
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Flying granite debris & crimson-amber DEF shatter shards
+            for (let s = 0; s < 10; s++) {
+              const a = (Math.PI * 2 * s) / 10 + 0.25;
+              const dist = baseR * (0.32 + ip * (1.18 + (s % 3) * 0.26));
+              const sx = se.x + Math.cos(a) * dist;
+              const sy = se.y + Math.sin(a) * dist * 0.88 + ip * ip * 26;
+              const sz = (6 + (s % 3) * 3) * (1 - ip * 0.35);
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(a + ip * 4.2);
+              ctx.globalAlpha = iFade;
+              drawPoly(
+                [[-sz, -sz * 0.3], [0, -sz], [sz, -sz * 0.15], [sz * 0.4, sz], [-sz * 0.6, sz * 0.6]],
+                s % 3 === 0 ? magmaRed : s % 3 === 1 ? magmaOrange : graniteMid,
+                earthInk,
+                1.6
+              );
+              ctx.restore();
+            }
+          }
+        }
+
+        // ============================================================
+        // STAGE 05 & 06: EARTH SIPHON TETHER + ROOTED AFTERMATH (0.70..1.00)
+        // ============================================================
+        if (progress >= 0.7) {
+          const sp = (progress - 0.7) / 0.3;
+          const sIn = clamp01(sp / 0.2);
+          const sOut = sp > 0.74 ? clamp01(1 - (sp - 0.74) / 0.26) : 1;
+          const sAlpha = sIn * sOut;
+          const isAftermath = sp > 0.5;
+
+          // Cracked floor glowing emerald-gold (Stage 05) transitioning to crimson-amber (Stage 06)
+          drawCrackedEarthSlabs(
+            isAftermath ? 'rgba(239, 68, 68, 0.45)' : 'rgba(52, 211, 153, 0.55)',
+            5,
+            sAlpha
+          );
+
+          // Webbed petrified rock mound anchored on target
+          drawWebbedRockMound(
+            se.x + dir * baseR * 0.14,
+            groundY,
+            baseR * 0.64,
+            isAftermath ? magmaRed : siphonEmerald,
+            sAlpha
+          );
+
+          // Braided emerald-green & golden-amber siphon stream flowing back toward caster (-dir)
+          const startX = se.x + dir * baseR * 0.06;
+          const startY = groundY - baseR * 0.44;
+          const endX = se.x - dir * baseR * 2.35;
+          const endY = se.y - baseR * 0.36;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = sAlpha * 0.94;
+          for (let strand = 0; strand < 3; strand++) {
+            const col = strand === 0 ? goldGlow : strand === 1 ? siphonEmerald : brightMint;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = strand === 0 ? 7.2 : 5.4;
+            ctx.beginPath();
+            for (let k = 0; k <= 22; k++) {
+              const f = k / 22;
+              const bx = startX + (endX - startX) * f;
+              const by = startY + (endY - startY) * f - Math.sin(f * Math.PI) * baseR * 0.24;
+              const wave = Math.sin(f * Math.PI * 3.2 - sp * 12 + strand * 2.1) * (10 + f * 22);
+              const px = bx;
+              const py = by + wave;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
             ctx.stroke();
 
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.3;
+            ctx.lineWidth = 1.6;
             ctx.stroke();
-
-            // ลูกแก้วพลังชีวิตธรณีไหลตามสายใยกลับไปหาผู้ร่าย
-            for (let orb = 0; orb < 2; orb++) {
-              const t = Math.min(1, Math.max(0, drainT * 1.24 - orb * 0.28 - s * 0.07));
-              if (t <= 0.02 || t >= 0.99) continue;
-              const invT = 1 - t;
-              const ox = invT * invT * startX + 2 * invT * t * ctrlX + t * t * endX;
-              const oy = invT * invT * startY + 2 * invT * t * ctrlY + t * t * targetEndY;
-              const orbR = (s === 1 ? 6.0 : 4.6) * (0.65 + Math.sin(t * Math.PI) * 0.5);
-
-              ctx.fillStyle = s === 1 ? moltenAmber : brightMint;
-              ctx.strokeStyle = earthInk;
-              ctx.lineWidth = 1.8;
-              ctx.beginPath();
-              ctx.arc(ox, oy, orbR, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
-
-              ctx.fillStyle = '#ffffff';
-              ctx.beginPath();
-              ctx.arc(ox - orbR * 0.25, oy - orbR * 0.25, orbR * 0.4, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            ctx.restore();
           }
+
+          // Floating emerald & amber siphon motes
+          for (let m = 0; m < 8; m++) {
+            const f = (sp * 1.4 + m * 0.13) % 1;
+            const mx = startX + (endX - startX) * f;
+            const my = startY + (endY - startY) * f + Math.sin(m * 2.4 + f * 8) * 24;
+            ctx.fillStyle = m % 2 === 0 ? brightMint : goldGlow;
+            ctx.beginPath();
+            ctx.arc(mx, my, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
         }
 
         ctx.restore();
@@ -9160,792 +11362,1655 @@ export class ArenaCanvasController {
         break;
       }
       case 'wendigo_frost_beast_claws': {
-        // ❄️🐾 กรงเล็บเหมันต์ปลิดวิญญาณ (เวนดิโก): รอยกรงเล็บสัตว์อสูรขนาดใหญ่ 3 รอย ข่วนซัดต่อเนื่อง 3 ครั้ง (ครั้งละ 1 hit)
-        const baseR = Math.max(68, span * 1.18);
-        const slashes: Array<{
-          start: number;
-          end: number;
-          angle: number;
-          dir: 1 | -1;
-          scale: number;
-          offX: number;
-          offY: number;
-          curve: number;
-        }> = [
-          // ครั้งที่ 1: ข่วนเฉียงขวาลง (ซ้ายบน → ขวาล่าง)
-          { start: 0.02, end: 0.44, angle: 0.56, dir: 1, scale: 1.0, offX: -6, offY: -6, curve: 18 },
-          // ครั้งที่ 2: ข่วนเฉียงซ้ายลง (ขวาบน → ซ้ายล่าง) ตัดไขว้
-          { start: 0.34, end: 0.74, angle: -0.56, dir: -1, scale: 1.06, offX: 6, offY: 2, curve: -18 },
-          // ครั้งที่ 3: ข่วนฉีกกระชากแนวเฉียงลึกขนาดมหึมาปิดท้าย
-          { start: 0.64, end: 1.0, angle: 0.24, dir: 1, scale: 1.24, offX: 0, offY: 4, curve: 22 },
-        ];
+        // ❄️🐾 กรงเล็บเหมันต์ปลิดวิญญาณ (เวนดิโก — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Abyssal Frost Domain (Swirling Glacial Mist Vortex + Curling Frost Tendrils + Falling Snow)
+        // Stage 02: Hit 1 - Soul-Slash Claw (3 Parallel Faceted Crystalline Ice-Beast Claws + Violet Soul Arcs + Shards)
+        // Stage 03: Hit 2 - Cross Soul Claw (X-Cross Double 3-Claw Glacial Slash + Lavender Intersection Flare + Shards)
+        // Stage 04: Hit 3 - Execute Claw Slam (Vertical Spectral Ice Claw Slamming Down + Cracked Ice Boulders + Burst)
+        // Stage 05: Soul Life Siphon (Braided Luminous Mint-Cyan Soul-Siphon Ribbons Arcing Back + 4-Point Sparkles)
+        // Stage 06: Glacial Freeze & Runic Sigil (Flat Cyan Frost Rune Circle + Twin Flanking Ice Spire Clusters + Snow)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(76, span * 1.28);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        ctx.save();
-        for (let sIdx = 0; sIdx < slashes.length; sIdx++) {
-          const sl = slashes[sIdx];
-          if (progress < sl.start) continue;
-          const localP = Math.min(1, (progress - sl.start) / (sl.end - sl.start));
-          // เฟสข่วนลากเร็ว (0..0.34) แล้วค้างรอยกรงเล็บเรืองแสงเย็นเยียบก่อนจางหาย (0.34..1)
-          const swipeT = Math.min(1, localP / 0.34);
-          const easeSwipe = 1 - Math.pow(1 - swipeT, 3);
-          const fadeAlpha = localP < 0.55 ? 1 : Math.max(0, 1 - (localP - 0.55) / 0.45);
-          if (fadeAlpha <= 0.01) continue;
+        const frostInk = '#0b1e38';
+        const glacialBlue = '#38bdf8';
+        const iceMid = '#7dd3fc';
+        const icePale = '#e0f2fe';
+        const soulViolet = '#c084fc';
+        const soulLavender = '#e9d5ff';
+        const siphonMint = '#6ee7b7';
+        const siphonBright = '#a7f3d0';
 
-          const cx = se.x + sl.offX;
-          const cy = se.y + sl.offY;
-          const slashLen = baseR * 1.85 * sl.scale;
-          const clawGap = Math.max(15, baseR * 0.27 * sl.scale);
-
+        // Helper: 3 Parallel Faceted Crystalline Glacial Beast Claws
+        const drawGlacialClawSet = (
+          cx: number,
+          cy: number,
+          angle: number,
+          swipeT: number,
+          scale: number,
+          alpha: number
+        ) => {
           ctx.save();
           ctx.translate(cx, cy);
-          ctx.rotate(sl.angle);
+          ctx.rotate(angle);
 
-          // 1) แสงวาบจุดปะทะเหมันต์ตอนข่วนถึงกลางตัวเป้าหมาย
-          if (localP < 0.45) {
-            const flashT = 1 - localP / 0.45;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const fGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, baseR * 0.78 * sl.scale);
-            fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.85 * flashT})`);
-            fGrad.addColorStop(0.42, `rgba(56, 189, 248, ${0.55 * flashT})`);
-            fGrad.addColorStop(1, 'rgba(14, 165, 233, 0)');
-            ctx.fillStyle = fGrad;
-            ctx.beginPath();
-            ctx.arc(0, 0, baseR * 0.78 * sl.scale, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
+          const clawLen = baseR * 1.95 * scale;
+          const clawGap = baseR * 0.28 * scale;
 
-          // 2) วาดรอยกรงเล็บสัตว์ใหญ่ 3 รอยขนานกัน (ปลายแหลม กลางกว้าง โค้งแบบอุ้งเล็บอสูร)
           for (let c = -1; c <= 1; c++) {
-            const clawDelay = (c + 1) * 0.05;
-            const cSwipe = Math.max(0, Math.min(1, (easeSwipe - clawDelay) / (1 - clawDelay)));
-            if (cSwipe <= 0.02) continue;
+            const delay = (c + 1) * 0.06;
+            const t = clamp01((swipeT - delay) / (1 - delay));
+            if (t <= 0.02) continue;
 
-            const yBase = c * clawGap;
-            const lenMul = c === 0 ? 1.08 : 0.92;
-            const halfL = (slashLen * lenMul) / 2;
-            const xStart = -halfL * sl.dir;
-            const xEnd = xStart + (halfL * 2 * cSwipe) * sl.dir;
-            const xMid = (xStart + xEnd) * 0.5;
-            const curveY = yBase + sl.curve * (0.7 + Math.abs(c) * 0.15);
-            const thick = (c === 0 ? 13 : 10) * sl.scale * (0.55 + 0.45 * Math.sin(Math.min(1, localP * 1.4) * Math.PI));
+            const yOff = c * clawGap;
+            const lenMul = c === 0 ? 1.12 : 0.92;
+            const fullL = clawLen * lenMul;
+            const xStart = -fullL * 0.52;
+            const xTip = xStart + fullL * t;
+            const w = (c === 0 ? 14 : 11) * scale;
 
-            // 2a) รอยแผลฉีกสีน้ำเงินคราม-ดำเย็นเยียบ (เงาลึกให้ดูเป็นรอยข่วนใหญ่)
-            ctx.save();
-            ctx.globalAlpha = fadeAlpha * 0.85;
-            ctx.fillStyle = '#0c1e35';
-            ctx.beginPath();
-            ctx.moveTo(xStart, yBase);
-            ctx.quadraticCurveTo(xMid, curveY - thick * 0.72, xEnd, yBase);
-            ctx.quadraticCurveTo(xMid, curveY + thick * 0.72, xStart, yBase);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-
-            // 2b) ออร่ากรงเล็บน้ำแข็งสีฟ้าเรืองแสง (Outer Frost Glow)
+            // Spectral lavender-violet soul-energy aura trail flanking claw
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = fadeAlpha * 0.92;
-            ctx.shadowColor = '#38bdf8';
-            ctx.shadowBlur = (lowVfx ? 0 : 16);
-            const gGrad = ctx.createLinearGradient(xStart, yBase, xEnd, yBase);
-            gGrad.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
-            gGrad.addColorStop(0.28, 'rgba(56, 189, 248, 0.95)');
-            gGrad.addColorStop(0.75, 'rgba(186, 230, 253, 0.98)');
-            gGrad.addColorStop(1, 'rgba(255, 255, 255, 0.2)');
-            ctx.fillStyle = gGrad;
+            ctx.globalAlpha = alpha * 0.78;
+            ctx.strokeStyle = soulViolet;
+            ctx.lineWidth = w * 0.85;
+            ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(xStart, yBase);
-            ctx.quadraticCurveTo(xMid, curveY - thick * 0.58, xEnd, yBase);
-            ctx.quadraticCurveTo(xMid, curveY + thick * 0.58, xStart, yBase);
+            ctx.moveTo(xStart, yOff);
+            ctx.quadraticCurveTo((xStart + xTip) * 0.5, yOff - w * 0.55, xTip, yOff);
+            ctx.stroke();
+            ctx.restore();
+
+            // Faceted Cel-Shaded Crystalline Ice Claw Body
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = alpha * 0.98;
+            const clawG = ctx.createLinearGradient(xStart, yOff, xTip, yOff);
+            clawG.addColorStop(0, 'rgba(192, 132, 252, 0.25)');
+            clawG.addColorStop(0.35, iceMid);
+            clawG.addColorStop(0.78, icePale);
+            clawG.addColorStop(1, '#ffffff');
+            ctx.fillStyle = clawG;
+            ctx.strokeStyle = frostInk;
+            ctx.lineWidth = 2.4;
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(xStart, yOff);
+            ctx.lineTo(xStart + (xTip - xStart) * 0.62, yOff - w * 0.95);
+            ctx.lineTo(xTip, yOff);
+            ctx.lineTo(xStart + (xTip - xStart) * 0.7, yOff + w * 0.72);
             ctx.closePath();
             ctx.fill();
+            ctx.stroke();
 
-            // 2c) แกนคมกรงเล็บสีขาวจัดจ้า (Razor White Core)
-            ctx.globalAlpha = fadeAlpha * 0.98;
+            // Sharp pure-white crystal ridge bevel along upper half
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(xStart + (xEnd - xStart) * 0.08, yBase);
-            ctx.quadraticCurveTo(xMid, curveY - thick * 0.24, xEnd, yBase);
-            ctx.quadraticCurveTo(xMid, curveY + thick * 0.24, xStart + (xEnd - xStart) * 0.08, yBase);
+            ctx.moveTo(xStart + (xTip - xStart) * 0.25, yOff - w * 0.08);
+            ctx.lineTo(xStart + (xTip - xStart) * 0.64, yOff - w * 0.68);
+            ctx.lineTo(xTip, yOff);
+            ctx.lineTo(xStart + (xTip - xStart) * 0.62, yOff + w * 0.08);
             ctx.closePath();
             ctx.fill();
-            ctx.restore();
-          }
 
-          // 3) เศษผลึกน้ำแข็งและประกายเหมันต์พุ่งกระจายตามทิศทางรอยข่วน
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          for (let sh = 0; sh < 7; sh++) {
-            const seed = sIdx * 17 + sh * 11;
-            const tPos = ((seed % 7) / 6 - 0.5) * slashLen * 0.85;
-            const drift = localP * (28 + (seed % 26)) * sl.scale;
-            const sx = tPos + drift * sl.dir * 0.65;
-            const sy = ((sh % 3) - 1) * clawGap + Math.sin(seed) * (10 + drift * 0.55);
-            const sz = (3.5 + (seed % 4)) * (1 - localP * 0.5);
-            ctx.globalAlpha = fadeAlpha * 0.85;
-            ctx.fillStyle = sh % 2 === 0 ? '#e0f2fe' : '#38bdf8';
+            // Violet soul lightning crackle spark along claw flank
+            ctx.strokeStyle = soulLavender;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.moveTo(sx + sz * 1.4 * sl.dir, sy);
-            ctx.lineTo(sx, sy - sz * 0.65);
-            ctx.lineTo(sx - sz * 1.1 * sl.dir, sy);
-            ctx.lineTo(sx, sy + sz * 0.65);
-            ctx.closePath();
-            ctx.fill();
-          }
-          ctx.restore();
-
-          ctx.restore();
-
-          // 4) ครั้งที่ 3 ปิดท้ายด้วยคลื่นไอเย็นเยียบระเบิดรอบเป้าหมาย
-          if (sIdx === 2 && localP > 0.18) {
-            const ringP = Math.min(1, (localP - 0.18) / 0.82);
-            const ringR = baseR * (0.45 + ringP * 0.95);
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = (1 - ringP) * 0.72;
-            ctx.strokeStyle = '#7dd3fc';
-            ctx.lineWidth = 3.2 * (1 - ringP * 0.6);
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, ringR, 0, Math.PI * 2);
+            ctx.moveTo(xStart + (xTip - xStart) * 0.3, yOff + w * 0.4);
+            ctx.lineTo(xStart + (xTip - xStart) * 0.52, yOff + w * 0.95);
+            ctx.lineTo(xStart + (xTip - xStart) * 0.68, yOff + w * 0.45);
             ctx.stroke();
             ctx.restore();
           }
+
+          // Flying faceted ice crystal diamond shards around slash
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha * 0.94;
+          for (let sh = 0; sh < 6; sh++) {
+            const sx = ((sh - 2.5) / 2.5) * clawLen * 0.38;
+            const sy = (sh % 2 === 0 ? -1 : 1) * (clawGap * 1.45 + (sh % 3) * 8);
+            const sz = 5.5 + (sh % 3) * 2.5;
+            ctx.fillStyle = sh % 2 === 0 ? icePale : iceMid;
+            ctx.strokeStyle = frostInk;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(sx + sz * 1.3, sy);
+            ctx.lineTo(sx, sy - sz * 0.65);
+            ctx.lineTo(sx - sz * 1.1, sy);
+            ctx.lineTo(sx, sy + sz * 0.65);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        };
+
+        // Helper: Faceted Cel-Shaded Glacial Ice Spire
+        const drawIceSpire = (x: number, y: number, w: number, h: number, tilt: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(tilt);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha * 0.96;
+
+          // Left lit facet
+          ctx.fillStyle = icePale;
+          ctx.strokeStyle = frostInk;
+          ctx.lineWidth = 2.2;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.5, 0);
+          ctx.lineTo(-w * 0.38, -h * 0.68);
+          ctx.lineTo(0, -h);
+          ctx.lineTo(0, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Right shaded glacial-blue facet
+          ctx.fillStyle = glacialBlue;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -h);
+          ctx.lineTo(w * 0.42, -h * 0.65);
+          ctx.lineTo(w * 0.5, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Pure white specular crest highlight
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(0, -h * 0.96);
+          ctx.lineTo(0, -h * 0.16);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        ctx.save();
+
+        // === STAGE 01: ABYSSAL FROST DOMAIN (0.00 - 0.28) ===
+        const st1In = clamp01(progress / 0.08);
+        const st1Out = 1 - clamp01((progress - 0.2) / 0.09);
+        const st1A = st1In * st1Out * envelope;
+        if (st1A > 0.01) {
+          const vRad = baseR * 1.42 * (0.7 + st1In * 0.3);
+          const spin = progress * 6.5;
+
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.36);
+
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st1A * 0.85;
+          const fogG = ctx.createRadialGradient(0, 0, 6, 0, 0, vRad);
+          fogG.addColorStop(0, '#0c2442');
+          fogG.addColorStop(0.52, 'rgba(56, 189, 248, 0.42)');
+          fogG.addColorStop(1, 'rgba(11, 30, 56, 0)');
+          ctx.fillStyle = fogG;
+          ctx.beginPath();
+          ctx.arc(0, 0, vRad, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 6 Curling Glacial Mist Tendrils
+          ctx.lineCap = 'round';
+          for (let arm = 0; arm < 6; arm++) {
+            const ba = (arm / 6) * Math.PI * 2 + spin;
+            ctx.strokeStyle = arm % 2 === 0 ? icePale : iceMid;
+            ctx.lineWidth = arm % 2 === 0 ? 7.5 : 10.5;
+            ctx.globalAlpha = st1A * (arm % 2 === 0 ? 0.88 : 0.65);
+            ctx.beginPath();
+            for (let s = 0; s <= 16; s++) {
+              const t = s / 16;
+              const r = vRad * (0.16 + t * 0.84);
+              const a = ba + t * 2.45;
+              const px = Math.cos(a) * r;
+              const py = Math.sin(a) * r;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Falling Arctic Snow Particles
+          ctx.save();
+          ctx.globalAlpha = st1A * 0.88;
+          for (let sn = 0; sn < 14; sn++) {
+            const sx = se.x + ((sn - 6.5) / 6.5) * baseR * 1.35 + Math.sin(progress * 8 + sn) * 12;
+            const sy = groundY - baseR * 1.4 + ((progress * 1.8 + sn * 0.17) % 1) * baseR * 1.55;
+            ctx.fillStyle = sn % 2 === 0 ? '#ffffff' : icePale;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.0 + (sn % 3) * 1.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
         }
+
+        // === STAGE 02: HIT 1 - SOUL-SLASH CLAW (0.14 - 0.44) ===
+        const st2T = clamp01((progress - 0.14) / 0.2);
+        const st2Out = 1 - clamp01((progress - 0.35) / 0.09);
+        const st2A = clamp01((progress - 0.14) / 0.04) * st2Out * envelope;
+        if (st2A > 0.01) {
+          const ease2 = 1 - Math.pow(1 - st2T, 3);
+          drawGlacialClawSet(se.x, se.y - baseR * 0.06, 0.72 * dir, ease2, 1.02, st2A);
+        }
+
+        // === STAGE 03: HIT 2 - CROSS SOUL CLAW (0.28 - 0.58) ===
+        const st3T = clamp01((progress - 0.28) / 0.2);
+        const st3Out = 1 - clamp01((progress - 0.5) / 0.08);
+        const st3A = clamp01((progress - 0.28) / 0.04) * st3Out * envelope;
+        if (st3A > 0.01) {
+          const ease3 = 1 - Math.pow(1 - st3T, 3);
+          drawGlacialClawSet(se.x, se.y - baseR * 0.04, 0.68, ease3, 0.96, st3A * 0.92);
+          drawGlacialClawSet(se.x, se.y - baseR * 0.04, -0.68, clamp01((ease3 - 0.1) / 0.9), 1.04, st3A);
+
+          // Glowing icy-lavender intersection flare
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st3A * (1 - st3T * 0.45) * 0.9;
+          const xg = ctx.createRadialGradient(se.x, se.y - baseR * 0.04, 2, se.x, se.y - baseR * 0.04, baseR * 0.68);
+          xg.addColorStop(0, '#ffffff');
+          xg.addColorStop(0.4, soulLavender);
+          xg.addColorStop(0.75, 'rgba(56, 189, 248, 0.45)');
+          xg.addColorStop(1, 'rgba(11, 30, 56, 0)');
+          ctx.fillStyle = xg;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - baseR * 0.04, baseR * 0.68, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // === STAGE 04: HIT 3 - EXECUTE CLAW SLAM (0.44 - 0.74) ===
+        const st4T = clamp01((progress - 0.44) / 0.22);
+        const st4Out = 1 - clamp01((progress - 0.65) / 0.09);
+        const st4A = clamp01((progress - 0.44) / 0.04) * st4Out * envelope;
+        if (st4A > 0.01) {
+          const slamCurve = Math.min(1, st4T * 1.55);
+          const easeSlam = slamCurve * slamCurve;
+          const clawY = se.y - baseR * 1.42 + (groundY - baseR * 0.16 - (se.y - baseR * 1.42)) * easeSlam;
+
+          ctx.save();
+          // Sweeping curved downward icy-violet motion smear trail
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st4A * 0.88;
+          const trailG = ctx.createLinearGradient(se.x, clawY - baseR * 1.35, se.x, clawY + 12);
+          trailG.addColorStop(0, 'rgba(192, 132, 252, 0)');
+          trailG.addColorStop(0.45, 'rgba(192, 132, 252, 0.78)');
+          trailG.addColorStop(0.82, 'rgba(186, 230, 253, 0.95)');
+          trailG.addColorStop(1, '#ffffff');
+          ctx.fillStyle = trailG;
+          ctx.beginPath();
+          ctx.moveTo(se.x + baseR * 0.18, clawY - baseR * 1.38);
+          ctx.quadraticCurveTo(se.x - baseR * 0.24, clawY - baseR * 0.65, se.x - baseR * 0.34, clawY + 12);
+          ctx.lineTo(se.x + baseR * 0.34, clawY + 12);
+          ctx.quadraticCurveTo(se.x + baseR * 0.14, clawY - baseR * 0.65, se.x + baseR * 0.28, clawY - baseR * 1.38);
+          ctx.closePath();
+          ctx.fill();
+
+          // Colossal 3-Talon Spectral Ice Beast Claw Slamming into Floor
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st4A * 0.98;
+          for (let f = -1; f <= 1; f++) {
+            const fx = se.x + f * baseR * 0.24;
+            const fy = clawY + Math.abs(f) * 8;
+            ctx.fillStyle = f === 0 ? icePale : iceMid;
+            ctx.strokeStyle = frostInk;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(fx - 12, fy - baseR * 0.52);
+            ctx.quadraticCurveTo(fx - 16, fy - baseR * 0.12, fx, fy + 22);
+            ctx.quadraticCurveTo(fx + 16, fy - baseR * 0.12, fx + 12, fy - baseR * 0.52);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Impact starburst + shattered ice boulders when slam hits floor
+          if (st4T > 0.45) {
+            const imp4 = clamp01((st4T - 0.45) / 0.55);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = st4A * (1 - imp4 * 0.35) * 0.95;
+            for (let sp = 0; sp < 10; sp++) {
+              const ang = -Math.PI * (0.04 + (sp / 9) * 0.92);
+              const len = baseR * (0.58 + (sp % 2) * 0.34 + imp4 * 0.45);
+              ctx.strokeStyle = sp % 2 === 0 ? '#ffffff' : soulViolet;
+              ctx.lineWidth = sp % 2 === 0 ? 4.2 : 2.6;
+              ctx.beginPath();
+              ctx.moveTo(se.x, groundY);
+              ctx.lineTo(se.x + Math.cos(ang) * len, groundY + Math.sin(ang) * len);
+              ctx.stroke();
+            }
+
+            const fg = ctx.createRadialGradient(se.x, groundY, 2, se.x, groundY, baseR * 0.82);
+            fg.addColorStop(0, '#ffffff');
+            fg.addColorStop(0.38, soulLavender);
+            fg.addColorStop(0.75, 'rgba(56, 189, 248, 0.45)');
+            fg.addColorStop(1, 'rgba(11, 30, 56, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(se.x, groundY, baseR * 0.82, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Shattered Ice Rock Slabs & Flying Chunks
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = st4A * 0.96;
+            for (let b = 0; b < 6; b++) {
+              const bx = se.x + (b - 2.5) * baseR * 0.36;
+              const by = groundY + (b % 2 === 0 ? 4 : -4) - imp4 * (b === 0 || b === 5 ? 28 : 4);
+              ctx.fillStyle = b % 2 === 0 ? '#94a3b8' : '#cbd5e1';
+              ctx.strokeStyle = frostInk;
+              ctx.lineWidth = 2.0;
+              ctx.beginPath();
+              ctx.moveTo(bx - 12, by + 6);
+              ctx.lineTo(bx - 6, by - 10);
+              ctx.lineTo(bx + 10, by - 6);
+              ctx.lineTo(bx + 14, by + 8);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 05: SOUL LIFE SIPHON (0.58 - 0.88) ===
+        const st5T = clamp01((progress - 0.58) / 0.26);
+        const st5In = clamp01((progress - 0.58) / 0.05);
+        const st5Out = 1 - clamp01((progress - 0.78) / 0.1);
+        const st5A = st5In * st5Out * envelope;
+        if (st5A > 0.01) {
+          const srcX = se.x + dir * baseR * 0.24;
+          const srcY = groundY;
+          const dstX = se.x - dir * baseR * 1.48;
+          const dstY = se.y - baseR * 0.68;
+
+          ctx.save();
+          // Glowing icy-mint cracked impact point at siphon origin
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * 0.94;
+          const og = ctx.createRadialGradient(srcX, srcY, 2, srcX, srcY, baseR * 0.48);
+          og.addColorStop(0, '#ffffff');
+          og.addColorStop(0.45, siphonBright);
+          og.addColorStop(1, 'rgba(110, 231, 183, 0)');
+          ctx.fillStyle = og;
+          ctx.beginPath();
+          ctx.arc(srcX, srcY, baseR * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 Braided Luminous Emerald-Mint & Frost-Cyan Soul-Siphon Ribbons Arcing Leftward
+          ctx.lineCap = 'round';
+          for (let r = 0; r < 3; r++) {
+            const phase = r * ((Math.PI * 2) / 3) - progress * 12;
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? siphonBright : siphonMint;
+            ctx.lineWidth = r === 0 ? 3.2 : 6.2;
+            ctx.globalAlpha = st5A * (r === 0 ? 0.96 : 0.78);
+            ctx.beginPath();
+            for (let s = 0; s <= 24; s++) {
+              const t = s / 24;
+              const reach = Math.min(1, st5T * 1.5);
+              if (t > reach) break;
+              const bx = srcX + (dstX - srcX) * t;
+              const by = srcY + (dstY - srcY) * t - Math.sin(t * Math.PI) * baseR * 0.24;
+              const wave = Math.sin(t * 7.2 + phase) * (10 + Math.sin(t * Math.PI) * 16);
+              const px = bx;
+              const py = by + wave;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+
+          // Crisp 4-Point Mint-White Soul Star Sparkles along Siphon Stream
+          for (let sp = 0; sp < 7; sp++) {
+            const t = ((sp / 7) + st5T * 0.65) % 1;
+            const sx = srcX + (dstX - srcX) * t;
+            const sy = srcY + (dstY - srcY) * t - Math.sin(t * Math.PI) * baseR * 0.24 + Math.sin(sp * 3) * 18;
+            const sr = 4.5 + (sp % 2) * 3.0;
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = st5A * 0.95;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy - sr);
+            ctx.lineTo(sx + sr * 0.28, sy - sr * 0.28);
+            ctx.lineTo(sx + sr, sy);
+            ctx.lineTo(sx + sr * 0.28, sy + sr * 0.28);
+            ctx.lineTo(sx, sy + sr);
+            ctx.lineTo(sx - sr * 0.28, sy + sr * 0.28);
+            ctx.lineTo(sx - sr, sy);
+            ctx.lineTo(sx - sr * 0.28, sy - sr * 0.28);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 06: GLACIAL FREEZE & RUNIC SIGIL (0.72 - 1.00) ===
+        const st6T = clamp01((progress - 0.72) / 0.28);
+        const st6In = clamp01((progress - 0.72) / 0.06);
+        const st6A = st6In * (1 - clamp01((progress - 0.93) / 0.07)) * envelope;
+        if (st6A > 0.01) {
+          const sigilR = baseR * 1.24;
+          const spireGrow = Math.min(1, st6In * 1.25);
+
+          ctx.save();
+          // 1) Flat Ornate Glowing Icy-Cyan Hexagram Frost Rune Circle on Cracked Ice
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.35);
+          ctx.rotate(progress * 1.4);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st6A * 0.96;
+          ctx.strokeStyle = glacialBlue;
+          ctx.lineWidth = 3.2;
+
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = icePale;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.8, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Interlocking Hexagram Star
+          for (let tri = 0; tri < 2; tri++) {
+            ctx.beginPath();
+            for (let k = 0; k < 3; k++) {
+              const a = (k * Math.PI * 2) / 3 + tri * (Math.PI / 3);
+              const px = Math.cos(a) * sigilR * 0.8;
+              const py = Math.sin(a) * sigilR * 0.8;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.34, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // 2) Twin Flanking Clusters of Towering Faceted Glacial Ice Spires (Open Frost Cage)
+          const spires = [
+            { ox: -1.04, oy: -0.02, w: 22, h: 72, tilt: -0.34 },
+            { ox: -0.82, oy: -0.08, w: 28, h: 98, tilt: -0.18 },
+            { ox: -0.62, oy: -0.04, w: 18, h: 58, tilt: -0.06 },
+            { ox: 0.62, oy: -0.04, w: 18, h: 58, tilt: 0.06 },
+            { ox: 0.82, oy: -0.08, w: 28, h: 98, tilt: 0.18 },
+            { ox: 1.04, oy: -0.02, w: 22, h: 72, tilt: 0.34 },
+          ];
+          for (let s = 0; s < spires.length; s++) {
+            const sp = spires[s];
+            drawIceSpire(
+              se.x + sp.ox * baseR,
+              groundY + sp.oy * baseR,
+              sp.w * (baseR / 92),
+              sp.h * (baseR / 92) * spireGrow,
+              sp.tilt,
+              st6A
+            );
+          }
+
+          // Drifting Snowflakes
+          ctx.globalAlpha = st6A * 0.9;
+          for (let sn = 0; sn < 10; sn++) {
+            const sx = se.x + ((sn - 4.5) / 4.5) * baseR * 1.25;
+            const sy = groundY - baseR * 1.35 + ((st6T * 1.2 + sn * 0.23) % 1) * baseR * 1.3;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.2 + (sn % 2) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
         ctx.restore();
         break;
       }
       case 'kraken_tentacle_frenzy': {
-        // 🦑🌊 หมึกทมิฬหนวดอสูรฉุดลงเหวลึก (V2 Cel-Shaded — คราเคน): วังวนหมึกดำ & วงรูนเหวลึก + หนวดเงาตรึงข้อเท้า (Root 2 เทิร์น)
-        // + หนวดคราเคนม่วงเข้มปุ่มดูดฟ้าเรืองแสงฟาด 5 ครั้งพร้อมสเมียร์น้ำและหมึกดำกระเซ็น ×4.2 + Impact-Frame 14 แฉกฮิต 5
-        // + ม่านหมึกดำตาบอด (Blind) & ละอองดูด SP ฟ้า-ม่วง (-20 SP)
-        const dir = se.dirX >= 0 ? 1 : -1;
-        const baseR = Math.max(68, span * 1.18);
-        const poolFade = progress > 0.84 ? Math.max(0, 1 - (progress - 0.84) / 0.16) : Math.min(1, progress / 0.12);
-        const poolY = se.y + baseR * 0.44;
-        const poolRx = baseR * 1.18;
-        const poolRy = baseR * 0.35;
+        // 🦑🌊 หมึกทมิฬหนวดอสูรฉุดลงเหวลึก (คราเคน — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Abyssal Tide & Ink Blindness (Swirling Navy Whirlpool + Pitch-Black Ink Crown Splash)
+        // Stage 02: Tentacle Frenzy - First Strikes (Abyssal Rifts + 3 Lashing Tentacles + Ink Splash)
+        // Stage 03: Cross-Thrash Frenzy (4 Curling Tentacles Whipping in X-Clash + Cyan Whip Smears)
+        // Stage 04: Final Abyssal Slam (Colossal Vertical Tentacle Slam + Cracked Ground + Ink Crown + Cyan Shockwave)
+        // Stage 05: Abyssal Debuff Sigil (Ornate Cyan-Violet Rune Circle + Twin Intertwining Energy Helix)
+        // Stage 06: Blind, Root & SP Drain (Tangled Dark Root Tentacles + Twin SP-Drain Spirals + Black Ink Cloud)
+        const baseR = Math.max(72, span * 1.22);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const pitchInk = '#050814';
-        const midnightIndigo = '#1e1b4b';
+        const pitchInk = '#05070e';
+        const deepNavy = '#0c1a33';
         const octopusViolet = '#581c87';
+        const midViolet = '#7e22ce';
         const brightViolet = '#a855f7';
         const bioCyan = '#22d3ee';
         const brightAqua = '#a5f3fc';
+
+        // Helper: Render a cel-shaded Kraken tentacle along a quadratic curve with bioluminescent cyan suction cups
+        const drawKrakenTentacle = (
+          x0: number,
+          y0: number,
+          cx: number,
+          cy: number,
+          x1: number,
+          y1: number,
+          baseW: number,
+          suckerSide: 1 | -1,
+          darkShadowOnly: boolean,
+          alpha: number
+        ) => {
+          const segs = 14;
+          const leftPts: Array<[number, number]> = [];
+          const rightPts: Array<[number, number]> = [];
+          const spine: Array<{ x: number; y: number; nx: number; ny: number; w: number }> = [];
+
+          for (let s = 0; s <= segs; s++) {
+            const t = s / segs;
+            const omt = 1 - t;
+            const px = omt * omt * x0 + 2 * omt * t * cx + t * t * x1;
+            const py = omt * omt * y0 + 2 * omt * t * cy + t * t * y1;
+            const dx = 2 * omt * (cx - x0) + 2 * t * (x1 - cx);
+            const dy = 2 * omt * (cy - y0) + 2 * t * (y1 - cy);
+            const dLen = Math.hypot(dx, dy) || 1;
+            const nx = -dy / dLen;
+            const ny = dx / dLen;
+            const w = Math.max(2.0, baseW * Math.pow(1 - t * 0.86, 0.92));
+            leftPts.push([px + nx * w, py + ny * w]);
+            rightPts.push([px - nx * w, py - ny * w]);
+            spine.push({ x: px, y: py, nx, ny, w });
+          }
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+
+          const tGrad = ctx.createLinearGradient(x0, y0, x1, y1);
+          if (darkShadowOnly) {
+            tGrad.addColorStop(0, '#090a0f');
+            tGrad.addColorStop(0.55, '#1f2430');
+            tGrad.addColorStop(1, '#11131c');
+          } else {
+            tGrad.addColorStop(0, '#1e1033');
+            tGrad.addColorStop(0.42, octopusViolet);
+            tGrad.addColorStop(0.78, '#4c1d95');
+            tGrad.addColorStop(1, '#22d3ee');
+          }
+          ctx.fillStyle = tGrad;
+          ctx.strokeStyle = pitchInk;
+          ctx.lineWidth = Math.max(2.2, baseW * 0.22);
+          ctx.beginPath();
+          ctx.moveTo(leftPts[0][0], leftPts[0][1]);
+          for (let s = 1; s <= segs; s++) ctx.lineTo(leftPts[s][0], leftPts[s][1]);
+          for (let s = segs; s >= 0; s--) ctx.lineTo(rightPts[s][0], rightPts[s][1]);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          if (!darkShadowOnly) {
+            // Crisp specular violet/cyan rim highlight along outer edge
+            ctx.strokeStyle = 'rgba(196, 181, 253, 0.65)';
+            ctx.lineWidth = Math.max(1.2, baseW * 0.1);
+            ctx.beginPath();
+            for (let s = 1; s <= segs - 2; s++) {
+              const pt = suckerSide > 0 ? rightPts[s] : leftPts[s];
+              if (s === 1) ctx.moveTo(pt[0], pt[1]);
+              else ctx.lineTo(pt[0], pt[1]);
+            }
+            ctx.stroke();
+
+            // Glowing bioluminescent cyan suction cups
+            for (let s = 2; s <= segs - 1; s += 2) {
+              const sp = spine[s];
+              const cupX = sp.x + sp.nx * sp.w * 0.72 * suckerSide;
+              const cupY = sp.y + sp.ny * sp.w * 0.72 * suckerSide;
+              const cupR = Math.max(2.4, sp.w * 0.36);
+              ctx.fillStyle = bioCyan;
+              ctx.strokeStyle = pitchInk;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.ellipse(cupX, cupY, cupR * 1.15, cupR * 0.85, Math.atan2(sp.ny, sp.nx), 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(cupX, cupY, cupR * 0.36, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        };
+
+        // Helper: Jagged black-ink rift / splash crown
+        const drawInkRift = (rx: number, ry: number, radX: number, radY: number, spikes: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(rx, ry);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = pitchInk;
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let i = 0; i < spikes * 2; i++) {
+            const a = (Math.PI * i) / spikes;
+            const m = i % 2 === 0 ? 1.38 + ((i * 19) % 4) * 0.1 : 0.78;
+            const px = Math.cos(a) * radX * m;
+            const py = Math.sin(a) * radY * m;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Helper: Twin intertwining cyan & violet spectral helix wisps (Stage 05 & 06)
+        const drawAbyssalHelix = (hx: number, baseY: number, height: number, width: number, phase: number, alpha: number) => {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha;
+          for (let strand = 0; strand < 2; strand++) {
+            const col = strand === 0 ? bioCyan : brightViolet;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = strand === 0 ? 5.2 : 4.6;
+            ctx.beginPath();
+            for (let k = 0; k <= 20; k++) {
+              const f = k / 20;
+              const sx = hx + Math.sin(f * Math.PI * 2.6 + phase + strand * Math.PI) * width * (0.35 + f * 0.75);
+              const sy = baseY - f * height;
+              if (k === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+
+            // Inner white-tinted sheen
+            ctx.strokeStyle = strand === 0 ? '#ecfeff' : '#f3e8ff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) วังวนหมึกดำก้นเหวสมุทร Cel-Shaded + วงรูนดีบัพเหวลึกใต้เท้า (Boiling Black-Ink Whirlpool + Abyssal Rune Sigil)
-        ctx.save();
-        ctx.translate(se.x, poolY);
-        ctx.globalAlpha = poolFade * 0.96;
-        const poolGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, poolRx);
-        poolGrad.addColorStop(0, pitchInk);
-        poolGrad.addColorStop(0.55, midnightIndigo);
-        poolGrad.addColorStop(0.86, octopusViolet);
-        poolGrad.addColorStop(1, pitchInk);
-        ctx.fillStyle = poolGrad;
-        ctx.strokeStyle = pitchInk;
-        ctx.lineWidth = 5.0;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, poolRx, poolRy, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // ขอบน้ำวนเรืองแสงชีวภาพสีฟ้าอควา
-        ctx.strokeStyle = bioCyan;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, poolRx * (0.92 + Math.sin(progress * Math.PI * 6) * 0.04), poolRy * 0.9, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // วงรูนอเวจีเหวลึกด้านใน
-        ctx.strokeStyle = brightViolet;
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, poolRx * 0.66, poolRy * 0.66, -progress * 1.6, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // บ่วงหนวดเงาพันรัดข้อเท้าจากปากเหว (Grasping Shadow-Tentacle Coils: 2-Turn Root)
-        const coilT = Math.min(1, progress / 0.22);
-        for (const side of [-1, 1]) {
-          ctx.fillStyle = octopusViolet;
-          ctx.strokeStyle = pitchInk;
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(side * poolRx * 0.64, 4);
-          ctx.quadraticCurveTo(side * poolRx * 0.36, -18 * coilT, side * poolRx * 0.14, -5);
-          ctx.quadraticCurveTo(side * poolRx * 0.32, 2, side * poolRx * 0.52, 10);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = bioCyan;
-          ctx.beginPath();
-          ctx.arc(side * poolRx * 0.34, -5 * coilT, 2.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // ฟองอากาศน้ำลึกผุดขึ้นรอบปากเหว
-        for (let b = 0; b < 6; b++) {
-          const bp = (progress * 1.4 + b * 0.16) % 1;
-          const bx = se.x + Math.sin(b * 2.4 + se.seed) * poolRx * 0.72;
-          const by = poolY - bp * baseR * 0.95;
-          const br = 3.2 + (b % 3) * 1.5;
-          ctx.globalAlpha = poolFade * Math.sin(bp * Math.PI) * 0.85;
-          ctx.fillStyle = 'rgba(34, 211, 238, 0.35)';
-          ctx.strokeStyle = brightAqua;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(bx, by, br, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        // 2) ลำดับหนวดคราเคนม่วงเข้มปุ่มดูดฟ้าเรืองแสงโหมฟาด 5 ครั้ง (ซ้ายบน → ขวาบน → ซ้ายล่าง → ขวาล่าง → ทุบปิดท้าย)
-        const slams: ReadonlyArray<{
-          start: number;
-          end: number;
-          origX: number;
-          origY: number;
-          ctrlX: number;
-          ctrlY: number;
-          scale: number;
-          suckerSide: 1 | -1;
-        }> = [
-          { start: 0.0, end: 0.32, origX: -1.48, origY: -1.05, ctrlX: -0.78, ctrlY: -1.25, scale: 1.0, suckerSide: 1 },
-          { start: 0.17, end: 0.49, origX: 1.48, origY: -1.02, ctrlX: 0.78, ctrlY: -1.22, scale: 1.02, suckerSide: -1 },
-          { start: 0.34, end: 0.66, origX: -1.58, origY: 0.32, ctrlX: -0.82, ctrlY: -0.58, scale: 1.06, suckerSide: 1 },
-          { start: 0.51, end: 0.83, origX: 1.58, origY: 0.28, ctrlX: 0.82, ctrlY: -0.56, scale: 1.08, suckerSide: -1 },
-          { start: 0.68, end: 1.0, origX: -0.42, origY: -1.66, ctrlX: 0.68, ctrlY: -1.14, scale: 1.3, suckerSide: -1 },
-        ];
-
-        for (let i = 0; i < slams.length; i++) {
-          const sl = slams[i];
-          if (progress < sl.start) continue;
-          const lp = Math.min(1, (progress - sl.start) / (sl.end - sl.start));
-          const whipT = Math.min(1, lp / 0.3);
-          const easeWhip = 1 - Math.pow(1 - whipT, 3);
-          const alpha = lp < 0.58 ? 1 : Math.max(0, 1 - (lp - 0.58) / 0.42);
-          if (alpha <= 0.01) continue;
-
-          const ox = se.x + sl.origX * baseR;
-          const oy = se.y + sl.origY * baseR;
-          const overshotX = se.x + (se.x - ox) * 0.14;
-          const overshotY = se.y + (se.y - oy) * 0.14;
-          const tipX = ox + (overshotX - ox) * easeWhip;
-          const tipY = oy + (overshotY - oy) * easeWhip;
-          const snapBend = Math.sin(whipT * Math.PI) * 0.38;
-          const cx = se.x + sl.ctrlX * baseR;
-          const cy = se.y + (sl.ctrlY - snapBend) * baseR;
-
-          // 2a) เส้นสเมียร์แส้น้ำฟาด (Dynamic Water-Whip Motion Smear ช่วงฟาด)
-          if (lp < 0.38) {
-            const smFade = 1 - lp / 0.38;
-            ctx.save();
-            ctx.globalAlpha = smFade * 0.88;
-            ctx.strokeStyle = pitchInk;
-            ctx.lineWidth = 11 * sl.scale;
-            ctx.beginPath();
-            ctx.moveTo(ox, oy);
-            ctx.quadraticCurveTo(cx, cy - 16, tipX, tipY);
-            ctx.stroke();
-
-            ctx.strokeStyle = bioCyan;
-            ctx.lineWidth = 5.5 * sl.scale;
-            ctx.stroke();
-
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.0 * sl.scale;
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // 2b) ลำตัวหนวดคราเคน Cel-Shaded ขอบหมึกหนา + ปุ่มดูดสีฟ้าเรืองแสง
-          const segs = 12;
-          const leftPts: Array<{ x: number; y: number }> = [];
-          const rightPts: Array<{ x: number; y: number }> = [];
-          const spinePts: Array<{ x: number; y: number; nx: number; ny: number; w: number }> = [];
-
-          for (let s = 0; s <= segs; s++) {
-            const t = s / segs;
-            const omt = 1 - t;
-            const px = omt * omt * ox + 2 * omt * t * cx + t * t * tipX;
-            const py = omt * omt * oy + 2 * omt * t * cy + t * t * tipY;
-            const dx = 2 * omt * (cx - ox) + 2 * t * (tipX - cx);
-            const dy = 2 * omt * (cy - oy) + 2 * t * (tipY - cy);
-            const dLen = Math.hypot(dx, dy) || 1;
-            const nx = -dy / dLen;
-            const ny = dx / dLen;
-            const w = Math.max(2.4, 17.5 * (1 - t * 0.84) * sl.scale);
-            leftPts.push({ x: px + nx * w, y: py + ny * w });
-            rightPts.push({ x: px - nx * w, y: py - ny * w });
-            spinePts.push({ x: px, y: py, nx, ny, w });
-          }
+        // ============================================================
+        // STAGE 01: ABYSSAL TIDE & INK BLINDNESS (0.00..0.25)
+        // ============================================================
+        if (progress < 0.27) {
+          const p = progress / 0.27;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
 
           ctx.save();
-          ctx.globalAlpha = alpha * 0.98;
-          const tentGrad = ctx.createLinearGradient(ox, oy, tipX, tipY);
-          tentGrad.addColorStop(0, pitchInk);
-          tentGrad.addColorStop(0.4, octopusViolet);
-          tentGrad.addColorStop(0.82, '#312e81');
-          tentGrad.addColorStop(1, bioCyan);
-          ctx.fillStyle = tentGrad;
-          ctx.strokeStyle = pitchInk;
-          ctx.lineWidth = 3.8 * sl.scale;
+          ctx.globalAlpha = fade;
+
+          // Swirling deep midnight-navy whirlpool vortex
+          ctx.save();
+          ctx.translate(se.x, groundY - baseR * 0.08);
+          const vRx = baseR * (1.28 + p * 0.18);
+          const vRy = vRx * 0.44;
+          const vGrad = ctx.createRadialGradient(0, 0, vRx * 0.12, 0, 0, vRx);
+          vGrad.addColorStop(0, pitchInk);
+          vGrad.addColorStop(0.45, deepNavy);
+          vGrad.addColorStop(0.82, 'rgba(12, 74, 110, 0.72)');
+          vGrad.addColorStop(1, 'rgba(5, 7, 14, 0)');
+          ctx.fillStyle = vGrad;
           ctx.beginPath();
-          ctx.moveTo(leftPts[0].x, leftPts[0].y);
-          for (let s = 1; s <= segs; s++) ctx.lineTo(leftPts[s].x, leftPts[s].y);
-          for (let s = segs; s >= 0; s--) ctx.lineTo(rightPts[s].x, rightPts[s].y);
+          ctx.ellipse(0, 0, vRx, vRy, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Concentric swirling ocean foam & bioluminescent cyan arcs
+          for (let r = 0; r < 5; r++) {
+            const rr = vRx * (0.42 + r * 0.15);
+            const rot = p * 5.2 + r * 1.25;
+            ctx.strokeStyle = r % 2 === 0 ? 'rgba(224, 242, 254, 0.75)' : bioCyan;
+            ctx.lineWidth = 4.2 - r * 0.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rr, rr * 0.42, 0, rot, rot + Math.PI * 1.15);
+            ctx.stroke();
+          }
+
+          // Jagged erupting pitch-black ink crown splash at center
+          const crownH = baseR * (0.42 + Math.sin(clamp01(p * 1.5) * Math.PI * 0.5) * 0.42);
+          ctx.fillStyle = pitchInk;
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 0.52, 4);
+          ctx.lineTo(-baseR * 0.62, -crownH * 0.72);
+          ctx.lineTo(-baseR * 0.34, -crownH * 0.36);
+          ctx.lineTo(-baseR * 0.24, -crownH * 0.96);
+          ctx.lineTo(-baseR * 0.04, -crownH * 0.42);
+          ctx.lineTo(baseR * 0.12, -crownH);
+          ctx.lineTo(baseR * 0.28, -crownH * 0.45);
+          ctx.lineTo(baseR * 0.54, -crownH * 0.82);
+          ctx.lineTo(baseR * 0.48, 4);
+          ctx.quadraticCurveTo(0, baseR * 0.22, -baseR * 0.52, 4);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // ขอบเรืองแสงชีวภาพบางๆ ด้านบนลำหนวด
-          ctx.strokeStyle = brightAqua;
-          ctx.lineWidth = 1.6 * sl.scale;
-          ctx.beginPath();
-          ctx.moveTo(leftPts[1].x, leftPts[1].y);
-          for (let s = 2; s <= segs - 1; s++) ctx.lineTo(leftPts[s].x, leftPts[s].y);
-          ctx.stroke();
-
-          // ปุ่มดูดเรืองแสงสีฟ้า-อควา (Bioluminescent Cyan Suction Cups)
-          for (let s = 2; s <= segs - 1; s += 2) {
-            const sp = spinePts[s];
-            const cupX = sp.x + sp.nx * sp.w * 0.72 * sl.suckerSide;
-            const cupY = sp.y + sp.ny * sp.w * 0.72 * sl.suckerSide;
-            const cupR = Math.max(2.6, sp.w * 0.38);
-            ctx.fillStyle = bioCyan;
-            ctx.strokeStyle = pitchInk;
-            ctx.lineWidth = 1.6;
+          // Glossy ink droplets flying off crown
+          for (let d = 0; d < 7; d++) {
+            const dx = (d - 3) * baseR * 0.22;
+            const dy = -crownH * (0.85 + (d % 3) * 0.16) - p * 18;
+            ctx.fillStyle = pitchInk;
             ctx.beginPath();
-            ctx.arc(cupX, cupY, cupR, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(cupX - cupR * 0.2, cupY - cupR * 0.2, cupR * 0.36, 0, Math.PI * 2);
+            ctx.arc(dx, dy, 4 + (d % 2) * 2, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
+          ctx.restore();
+        }
 
-          // 2c) แรงกระแทก + หยดหมึกดำมันวาวกระเซ็นทุกฮิต + Impact-Frame 14 แฉกฮิตที่ 5 ปิดท้าย
-          if (lp >= 0.22) {
-            const impP = Math.min(1, (lp - 0.22) / 0.78);
-            const impFade = 1 - impP;
-            const isFinisher = i === 4;
+        // ============================================================
+        // STAGE 02: TENTACLE FRENZY - FIRST STRIKES (0.18..0.44)
+        // ============================================================
+        if (progress >= 0.18 && progress <= 0.46) {
+          const p = (progress - 0.18) / 0.28;
+          const whip = 1 - Math.pow(1 - clamp01(p / 0.42), 3);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
 
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const flashR = baseR * (isFinisher ? 0.55 + impP * 0.95 : 0.32 + impP * 0.62) * sl.scale;
-            const fGrad = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, flashR);
-            fGrad.addColorStop(0, `rgba(255, 255, 255, ${(isFinisher ? 0.98 : 0.88) * impFade})`);
-            fGrad.addColorStop(0.4, `rgba(34, 211, 238, ${(isFinisher ? 0.78 : 0.58) * impFade})`);
-            fGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
-            ctx.fillStyle = fGrad;
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, flashR, 0, Math.PI * 2);
-            ctx.fill();
+          // 3 jagged dark rifts + 3 lashing tentacles
+          const strikes = [
+            { ox: -1.08, oy: -0.58, cx: -0.22, cy: -0.52, tx: 0.38, ty: 0.42, w: 20, s: 1 as const },
+            { ox: -0.22, oy: -0.96, cx: 0.48, cy: -0.68, tx: 0.78, ty: 0.08, w: 15, s: -1 as const },
+            { ox: -1.02, oy: 0.34, cx: -0.45, cy: -0.18, tx: -0.05, ty: 0.48, w: 14, s: 1 as const },
+          ];
+          for (const st of strikes) {
+            const ox = se.x + st.ox * baseR;
+            const oy = se.y + st.oy * baseR;
+            const tx = ox + (se.x + st.tx * baseR - ox) * whip;
+            const ty = oy + (se.y + st.ty * baseR - oy) * whip;
+            drawInkRift(ox, oy, st.w * 1.15, st.w * 1.45, 7, fade * 0.94);
+            drawKrakenTentacle(ox, oy, se.x + st.cx * baseR, se.y + st.cy * baseR, tx, ty, st.w, st.s, false, fade);
 
-            // เส้น Impact-Frame 14 แฉกในจังหวะทุบปิดท้าย (Hit 5)
-            if (isFinisher && impP < 0.62) {
-              const rayFade = 1 - impP / 0.62;
-              ctx.globalAlpha = rayFade * 0.95;
-              for (let ray = 0; ray < 14; ray++) {
-                const ang = (ray / 14) * Math.PI * 2 + 0.13;
-                const innerR = baseR * (0.24 + impP * 0.34);
-                const outerR = baseR * (1.02 + impP * 0.92) * (ray % 2 === 0 ? 1.12 : 0.84);
-                ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? bioCyan : brightViolet;
-                ctx.lineWidth = ray % 2 === 0 ? 3.5 : 2.0;
-                ctx.beginPath();
-                ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-                ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
-                ctx.stroke();
-              }
-            }
-            ctx.restore();
-
-            // วงคลื่นกระแทกขอบหมึกดำ
-            ctx.save();
-            ctx.globalAlpha = impFade * 0.92;
-            ctx.strokeStyle = pitchInk;
-            ctx.lineWidth = (isFinisher ? 7.8 : 4.4) * (1 - impP * 0.45);
-            ctx.beginPath();
-            if (isFinisher) {
-              ctx.ellipse(se.x, poolY, baseR * (0.45 + impP * 1.45), baseR * (0.14 + impP * 0.42), 0, 0, Math.PI * 2);
-            } else {
-              ctx.arc(se.x, se.y, baseR * (0.22 + impP * 0.72), 0, Math.PI * 2);
-            }
-            ctx.stroke();
-
-            ctx.strokeStyle = isFinisher ? brightAqua : bioCyan;
-            ctx.lineWidth = (isFinisher ? 3.8 : 2.2) * (1 - impP * 0.45);
-            ctx.stroke();
-            ctx.restore();
-
-            // หยดหมึกดำมันวาว & หยดน้ำทะเลกระเซ็น
-            for (let d = 0; d < 6; d++) {
-              const ang = (Math.PI * 2 * d) / 6 + i * 0.75;
-              const dist = baseR * (0.2 + impP * (0.82 + (d % 2) * 0.3)) * sl.scale;
-              const dx = se.x + Math.cos(ang) * dist;
-              const dy = se.y + Math.sin(ang) * dist;
-              const dr = (4.8 + (d % 3) * 1.8) * (1 - impP * 0.42);
+            if (whip > 0.78) {
+              drawInkRift(tx, ty, st.w * 1.4, st.w * 0.55, 6, fade * 0.88);
               ctx.save();
-              ctx.globalAlpha = impFade * 0.95;
-              ctx.fillStyle = d % 2 === 0 ? pitchInk : bioCyan;
-              ctx.strokeStyle = d % 2 === 0 ? brightViolet : pitchInk;
-              ctx.lineWidth = 1.6;
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = fade * 0.9;
+              ctx.strokeStyle = bioCyan;
+              ctx.lineWidth = 3.2;
               ctx.beginPath();
-              ctx.arc(dx, dy, Math.max(1.5, dr), 0, Math.PI * 2);
-              ctx.fill();
+              ctx.moveTo(tx - 16, ty - 14);
+              ctx.lineTo(tx, ty);
+              ctx.lineTo(tx + 14, ty - 18);
               ctx.stroke();
-
-              // แสงสะท้อนมันวาวบนหยดหมึกดำ
-              ctx.fillStyle = '#ffffff';
-              ctx.beginPath();
-              ctx.arc(dx - dr * 0.28, dy - dr * 0.28, Math.max(0.9, dr * 0.28), 0, Math.PI * 2);
-              ctx.fill();
               ctx.restore();
             }
           }
         }
 
-        // 3) ม่านหมึกดำตาบอด (Lingering Dark-Ink Blind Mist เหนือศีรษะ) + ละอองดูด SP ฟ้า-ม่วง (-20 SP)
-        if (progress >= 0.25) {
-          const debuffP = (progress - 0.25) / 0.75;
-          const debuffFade = debuffP < 0.2 ? debuffP / 0.2 : Math.max(0, 1 - (debuffP - 0.2) / 0.8);
+        // ============================================================
+        // STAGE 03: CROSS-THRASH FRENZY (0.38..0.64)
+        // ============================================================
+        if (progress >= 0.38 && progress <= 0.66) {
+          const p = (progress - 0.38) / 0.28;
+          const whip = 1 - Math.pow(1 - clamp01(p / 0.38), 3);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
 
-          // 3a) หมอกหมึกดำพร่าตา (Dark-Ink Blind Cloud)
-          ctx.save();
-          ctx.globalAlpha = debuffFade * 0.88;
-          for (let c = 0; c < 3; c++) {
-            const cx = se.x + (c - 1) * 18 + Math.sin(debuffP * 6 + c) * 6;
-            const cy = se.y - baseR * 0.54 + (c === 1 ? -6 : 4);
-            const cr = c === 1 ? 15 : 11;
-            ctx.fillStyle = pitchInk;
-            ctx.strokeStyle = brightViolet;
-            ctx.lineWidth = 2.0;
-            ctx.beginPath();
-            ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+          // Twin floor ink portals
+          drawInkRift(se.x - baseR * 0.85, groundY, baseR * 0.34, baseR * 0.14, 7, fade * 0.92);
+          drawInkRift(se.x + baseR * 0.85, groundY, baseR * 0.34, baseR * 0.14, 7, fade * 0.92);
+
+          // 4 massive curling cross-whipping tentacles
+          const cross = [
+            { ox: -0.85, oy: 0.44, cx: -0.78, cy: -0.58, tx: 0.78, ty: -0.82, w: 18, s: 1 as const },
+            { ox: 0.85, oy: 0.44, cx: 0.78, cy: -0.58, tx: -0.78, ty: -0.82, w: 18, s: -1 as const },
+            { ox: -0.95, oy: -0.15, cx: -0.2, cy: -0.18, tx: 0.92, ty: 0.18, w: 15, s: 1 as const },
+            { ox: 0.95, oy: -0.15, cx: 0.2, cy: -0.18, tx: -0.92, ty: 0.18, w: 15, s: -1 as const },
+          ];
+          for (const cr of cross) {
+            const ox = se.x + cr.ox * baseR;
+            const oy = se.y + cr.oy * baseR;
+            const tx = ox + (se.x + cr.tx * baseR - ox) * whip;
+            const ty = oy + (se.y + cr.ty * baseR - oy) * whip;
+            drawKrakenTentacle(ox, oy, se.x + cr.cx * baseR, se.y + cr.cy * baseR, tx, ty, cr.w, cr.s, false, fade);
           }
-          ctx.restore();
 
-          // 3b) ละอองดูด SP สีฟ้า-ม่วงไหลลงเหวและย้อนกลับ (-20 SP Drain Wisps)
-          for (let w = 0; w < 5; w++) {
-            const wp = Math.min(1, debuffP * 1.15 + (w % 3) * 0.08);
-            const wx = se.x - dir * baseR * (0.2 + wp * 1.15) + Math.sin(wp * 8 + w) * 8;
-            const wy = se.y + (w - 2) * 12 + wp * 34;
-            const wr = 4.8 * (1 - wp * 0.42);
+          // Razor-sharp bioluminescent cyan-white X whip motion smears at center
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade * 0.95;
+          for (const ang of [-0.72, 0.72]) {
             ctx.save();
-            ctx.globalAlpha = debuffFade * 0.92;
-            ctx.fillStyle = w % 2 === 0 ? bioCyan : brightViolet;
-            ctx.strokeStyle = pitchInk;
-            ctx.lineWidth = 1.6;
+            ctx.translate(se.x, se.y - baseR * 0.06);
+            ctx.rotate(ang);
+            ctx.strokeStyle = bioCyan;
+            ctx.lineWidth = 8.5 * (1 - p * 0.35);
             ctx.beginPath();
-            ctx.arc(wx, wy, Math.max(1.5, wr), 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(-baseR * 0.95 * whip, 0);
+            ctx.quadraticCurveTo(0, -18, baseR * 0.95 * whip, 0);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.2 * (1 - p * 0.35);
             ctx.stroke();
             ctx.restore();
           }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 04: FINAL ABYSSAL SLAM (0.58..0.79)
+        // ============================================================
+        if (progress >= 0.58 && progress <= 0.8) {
+          const p = (progress - 0.58) / 0.22;
+          const slam = 1 - Math.pow(1 - clamp01(p / 0.32), 3);
+          const fade = p < 0.65 ? 1 : clamp01(1 - (p - 0.65) / 0.35);
+
+          // Flanking coiling side tentacles rising from impact
+          drawKrakenTentacle(
+            se.x - baseR * 0.25,
+            groundY,
+            se.x - baseR * 0.98,
+            se.y - baseR * 0.15,
+            se.x - baseR * 0.68,
+            se.y - baseR * 0.88,
+            16,
+            1,
+            false,
+            fade * 0.92
+          );
+          drawKrakenTentacle(
+            se.x + baseR * 0.25,
+            groundY,
+            se.x + baseR * 0.98,
+            se.y - baseR * 0.15,
+            se.x + baseR * 0.68,
+            se.y - baseR * 0.88,
+            16,
+            -1,
+            false,
+            fade * 0.92
+          );
+
+          // Colossal central vertical kraken tentacle slamming down from top sky
+          const topY = se.y - baseR * 2.15;
+          const curTipY = topY + (groundY - topY) * slam;
+          drawKrakenTentacle(
+            se.x + baseR * 0.16,
+            topY,
+            se.x - baseR * 0.22,
+            (topY + curTipY) * 0.5,
+            se.x - baseR * 0.04,
+            curTipY,
+            26,
+            -1,
+            false,
+            fade
+          );
+
+          if (slam > 0.72) {
+            const ip = clamp01((p - 0.22) / 0.78);
+            // Jagged black ink crown splash around impact
+            drawInkRift(se.x, groundY - 6, baseR * (0.68 + ip * 0.32), baseR * 0.36, 9, fade * 0.92);
+
+            // Foaming cyan-white ground shockwave ring
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = fade * 0.95;
+            const rx = baseR * (0.58 + ip * 0.92);
+            const ry = rx * 0.3;
+            ctx.strokeStyle = brightAqua;
+            ctx.lineWidth = 5.5 * (1 - ip * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Blinding white-cyan star burst at slam point
+            const sg = ctx.createRadialGradient(se.x, groundY - 6, 4, se.x, groundY - 6, baseR * (0.62 + ip * 0.45));
+            sg.addColorStop(0, `rgba(255, 255, 255, ${fade})`);
+            sg.addColorStop(0.38, `rgba(165, 243, 252, ${0.85 * fade})`);
+            sg.addColorStop(0.75, `rgba(34, 211, 238, ${0.42 * fade})`);
+            sg.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.arc(se.x, groundY - 6, baseR * (0.62 + ip * 0.45), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // ============================================================
+        // STAGE 05: ABYSSAL DEBUFF SIGIL (0.72..0.90)
+        // ============================================================
+        if (progress >= 0.72 && progress <= 0.91) {
+          const p = (progress - 0.72) / 0.19;
+          const sIn = clamp01(p / 0.25);
+          const sOut = p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          const sAlpha = sIn * sOut;
+
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.38);
+          ctx.globalAlpha = sAlpha;
+
+          // Dark abyssal center pool
+          const cGrad = ctx.createRadialGradient(0, 0, baseR * 0.1, 0, 0, baseR * 0.95);
+          cGrad.addColorStop(0, pitchInk);
+          cGrad.addColorStop(0.55, 'rgba(88, 28, 135, 0.65)');
+          cGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = cGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.95, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          // Outer glowing cyan magic circle + 4 pointed compass diamonds
+          ctx.strokeStyle = bioCyan;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.98, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = brightViolet;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.74, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Rotating rune ticks + 4 compass tips
+          ctx.rotate(p * 1.2);
+          ctx.strokeStyle = brightAqua;
+          ctx.lineWidth = 2.4;
+          for (let i = 0; i < 16; i++) {
+            const a = (Math.PI * 2 * i) / 16;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * baseR * 0.78, Math.sin(a) * baseR * 0.78);
+            ctx.lineTo(Math.cos(a) * baseR * 0.94, Math.sin(a) * baseR * 0.94);
+            ctx.stroke();
+          }
+          for (let c = 0; c < 4; c++) {
+            const a = (Math.PI * c) / 2;
+            ctx.fillStyle = brightAqua;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * baseR * 1.22, Math.sin(a) * baseR * 1.22);
+            ctx.lineTo(Math.cos(a + 0.14) * baseR * 0.96, Math.sin(a + 0.14) * baseR * 0.96);
+            ctx.lineTo(Math.cos(a - 0.14) * baseR * 0.96, Math.sin(a - 0.14) * baseR * 0.96);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+          ctx.restore();
+
+          // Twin intertwining cyan & violet spectral helix rising from sigil center
+          drawAbyssalHelix(se.x, groundY - 4, baseR * 1.55, baseR * 0.34, p * 6.5, sAlpha * 0.95);
+        }
+
+        // ============================================================
+        // STAGE 06: BLIND, ROOT & SP DRAIN (0.84..1.00)
+        // ============================================================
+        if (progress >= 0.84) {
+          const p = (progress - 0.84) / 0.16;
+          const fIn = clamp01(p / 0.25);
+          const fOut = p > 0.68 ? clamp01(1 - (p - 0.68) / 0.32) : 1;
+          const alpha6 = fIn * fOut;
+
+          // 6a) Swirling dark whirlpool base + tangled shadowy root tentacles gripping ground
+          ctx.save();
+          ctx.globalAlpha = alpha6;
+          ctx.fillStyle = pitchInk;
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 0.82, baseR * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          for (let rt = 0; rt < 6; rt++) {
+            const side = rt % 2 === 0 ? -1 : 1;
+            const spread = 0.45 + Math.floor(rt / 2) * 0.32;
+            drawKrakenTentacle(
+              se.x + side * baseR * 0.24,
+              groundY + 4,
+              se.x + side * baseR * (spread + 0.25),
+              groundY - baseR * 0.12,
+              se.x + side * baseR * spread,
+              groundY - baseR * (0.48 + (rt % 3) * 0.16),
+              10,
+              side as 1 | -1,
+              true,
+              alpha6 * 0.95
+            );
+          }
+
+          // 6b) Billowing pitch-black ink blind cloud overhead
+          ctx.save();
+          ctx.globalAlpha = alpha6 * 0.9;
+          for (let c = 0; c < 5; c++) {
+            const cx = se.x + (c - 2) * baseR * 0.24 + Math.sin(p * 6 + c) * 6;
+            const cy = se.y - baseR * (0.78 + (c % 2) * 0.14);
+            const cr = baseR * (0.28 + (c === 2 ? 0.14 : 0));
+            const cg = ctx.createRadialGradient(cx, cy, cr * 0.2, cx, cy, cr);
+            cg.addColorStop(0, 'rgba(5, 7, 14, 0.95)');
+            cg.addColorStop(0.65, 'rgba(15, 23, 42, 0.72)');
+            cg.addColorStop(1, 'rgba(5, 7, 14, 0)');
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // 6c) Twin glowing violet-cyan SP-drain spirals rising into the ink cloud
+          drawAbyssalHelix(se.x, groundY - 4, baseR * 1.38, baseR * 0.3, p * 8 + 1.4, alpha6 * 0.95);
         }
 
         ctx.restore();
         break;
       }
       case 'weretiger_saming_pounce': {
-        // 🐅🍃 อาคมสมิงพรางดงกระโจนขย้ำคอ (พญาเสือสมิง): ฉากใบไม้ร่วงพรางดง → รอยตะปบ (Hit 1) → รอยกัดเขี้ยวเสือขนาดใหญ่ (Hit 2)
-        const baseR = Math.max(68, span * 1.18);
+        // 🐅🍃 อาคมสมิงพรางดงกระโจนขย้ำคอ (พญาเสือสมิง — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Forest Camouflage Domain (Golden Yantra Rune Ring + Swirling Emerald Spirit Wind + Drifting Leaves)
+        // Stage 02: Hit 1 - Saming Claw Strike (4 Parallel Amber-Gold & Emerald-Jade Spectral Tiger Claws + Leaves)
+        // Stage 03: Tiger Fangs Assembly (Ferocious Roaring Golden-Emerald Spirit Tiger Head + Long Ivory Fangs + Mane)
+        // Stage 04: Hit 2 - Throat-Crushing Bite (Clamping Golden Tiger Jaws + Blinding Horizontal Gold Starburst + Ring)
+        // Stage 05: Bleed & Confusion Sigils (Crimson-Violet Hypnotic Spiral Rune Circle + Twin Glossy Blood Splashes)
+        // Stage 06: Restorative Life Wave (Curling Emerald-Gold Healing Wave Crest + 4-Point Stars + Forest Leaves)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(76, span * 1.28);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+        const forestInk = '#072215';
+        const forestJade = '#16a34a';
+        const spiritEmerald = '#4ade80';
+        const mintGlow = '#bbf7d0';
+        const samingGold = '#eab308';
+        const brightGold = '#fde047';
+        const paleGold = '#fef9c3';
+        const ivoryFang = '#fefce8';
+        const bleedCrimson = '#dc2626';
+        const bleedDark = '#7f1d1d';
+        const confuseViolet = '#a855f7';
+
+        // Helper: Cel-shaded forest leaf with golden central vein
+        const drawForestLeaf = (x: number, y: number, sz: number, rot: number, col: string, alpha: number) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = col;
+          ctx.strokeStyle = forestInk;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-sz, 0);
+          ctx.quadraticCurveTo(0, -sz * 0.62, sz, 0);
+          ctx.quadraticCurveTo(0, sz * 0.62, -sz, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(-sz * 0.72, 0);
+          ctx.lineTo(sz * 0.72, 0);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Helper: Sharp 4-point healing star sparkle
+        const drawStarSparkle = (x: number, y: number, r: number, col: string, alpha: number) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.26, -r * 0.26);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(r * 0.26, r * 0.26);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r * 0.26, r * 0.26);
+          ctx.lineTo(-r, 0);
+          ctx.lineTo(-r * 0.26, -r * 0.26);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // Helper: Spectral Golden-Emerald Tiger Jaws (Stage 03 Assembly & Stage 04 Clamping Bite)
+        const drawTigerJaws = (
+          cx: number,
+          cy: number,
+          sc: number,
+          openAmt: number,
+          alpha: number,
+          fullHead: boolean
+        ) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(sc, sc);
+
+          const gap = 36 * openAmt;
+
+          // Swirling emerald-gold spirit mane aura behind tiger head
+          if (fullHead) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = alpha * 0.72;
+            const hg = ctx.createRadialGradient(0, -6, 10, 0, -6, 84);
+            hg.addColorStop(0, 'rgba(253, 224, 71, 0.75)');
+            hg.addColorStop(0.55, 'rgba(74, 222, 128, 0.45)');
+            hg.addColorStop(1, 'rgba(22, 163, 74, 0)');
+            ctx.fillStyle = hg;
+            ctx.beginPath();
+            ctx.arc(0, -6, 84, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha * 0.98;
+
+          // Upper Tiger Snout / Brow
+          const upperG = ctx.createLinearGradient(0, -64 - gap * 0.4, 0, -8 - gap * 0.4);
+          upperG.addColorStop(0, '#a16207');
+          upperG.addColorStop(0.55, samingGold);
+          upperG.addColorStop(1, brightGold);
+          ctx.fillStyle = upperG;
+          ctx.strokeStyle = '#422006';
+          ctx.lineWidth = 2.8;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-56, -12 - gap * 0.45);
+          ctx.quadraticCurveTo(-48, -56 - gap * 0.45, 0, -62 - gap * 0.45);
+          ctx.quadraticCurveTo(48, -56 - gap * 0.45, 56, -12 - gap * 0.45);
+          ctx.quadraticCurveTo(0, -28 - gap * 0.45, -56, -12 - gap * 0.45);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Blazing Golden Tiger Eyes & Forest-Gold Stripes (Stage 03 Full Head)
+          if (fullHead) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(-34, -42 - gap * 0.45);
+            ctx.lineTo(-16, -38 - gap * 0.45);
+            ctx.lineTo(-26, -32 - gap * 0.45);
+            ctx.closePath();
+            ctx.moveTo(34, -42 - gap * 0.45);
+            ctx.lineTo(16, -38 - gap * 0.45);
+            ctx.lineTo(26, -32 - gap * 0.45);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = spiritEmerald;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-42, -26 - gap * 0.45);
+            ctx.lineTo(-24, -22 - gap * 0.45);
+            ctx.moveTo(42, -26 - gap * 0.45);
+            ctx.lineTo(24, -22 - gap * 0.45);
+            ctx.stroke();
+          }
+
+          // Lower Tiger Jaw
+          ctx.fillStyle = upperG;
+          ctx.strokeStyle = '#422006';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(-44, 12 + gap * 0.45);
+          ctx.quadraticCurveTo(0, 26 + gap * 0.45, 44, 12 + gap * 0.45);
+          ctx.quadraticCurveTo(32, 48 + gap * 0.45, 0, 52 + gap * 0.45);
+          ctx.quadraticCurveTo(-32, 48 + gap * 0.45, -44, 12 + gap * 0.45);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Razor-Sharp Ivory Tiger Fangs (Upper & Lower)
+          ctx.fillStyle = ivoryFang;
+          ctx.strokeStyle = '#713f12';
+          ctx.lineWidth = 1.8;
+          const uFangs = [
+            { x: -30, w: 12, l: 30 },
+            { x: -12, w: 7, l: 15 },
+            { x: 0, w: 7, l: 14 },
+            { x: 12, w: 7, l: 15 },
+            { x: 30, w: 12, l: 30 },
+          ];
+          for (const f of uFangs) {
+            const by = -18 - gap * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(f.x - f.w * 0.5, by);
+            ctx.lineTo(f.x, by + f.l);
+            ctx.lineTo(f.x + f.w * 0.5, by);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          const lFangs = [
+            { x: -24, w: 11, l: -26 },
+            { x: -8, w: 6, l: -12 },
+            { x: 8, w: 6, l: -12 },
+            { x: 24, w: 11, l: -26 },
+          ];
+          for (const f of lFangs) {
+            const by = 18 + gap * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(f.x - f.w * 0.5, by);
+            ctx.lineTo(f.x, by + f.l);
+            ctx.lineTo(f.x + f.w * 0.5, by);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        };
 
         ctx.save();
 
-        // === ACT 1: ฉากใบไม้ร่วงพรางดง + หมอกไพรอาคม + แววตาเสือสมิง (0.00..0.78) ===
-        if (progress < 0.82) {
-          const leafEnv =
-            progress < 0.12
-              ? progress / 0.12
-              : progress > 0.62
-                ? Math.max(0, 1 - (progress - 0.62) / 0.2)
-                : 1;
+        // === STAGE 01: FOREST CAMOUFLAGE DOMAIN (0.00 - 0.28) ===
+        const st1In = clamp01(progress / 0.08);
+        const st1Out = 1 - clamp01((progress - 0.2) / 0.09);
+        const st1A = st1In * st1Out * envelope;
+        if (st1A > 0.01) {
+          const ringR = baseR * 1.28 * (0.76 + st1In * 0.24);
 
-          // หมอกไพรสีเขียวมรกต-ทองคลุมรอบเป้าหมาย
-          const mistGrad = ctx.createRadialGradient(se.x, se.y, 10, se.x, se.y, baseR * 1.38);
-          mistGrad.addColorStop(0, `rgba(22, 163, 74, ${0.22 * leafEnv})`);
-          mistGrad.addColorStop(0.6, `rgba(6, 78, 59, ${0.26 * leafEnv})`);
-          mistGrad.addColorStop(1, 'rgba(6, 78, 59, 0)');
-          ctx.fillStyle = mistGrad;
+          // Glowing Pale-Gold Yantra Rune Circle on Ground Plane
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.36);
+          ctx.rotate(progress * 1.4);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st1A * 0.94;
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 2.8;
           ctx.beginPath();
-          ctx.arc(se.x, se.y, baseR * 1.38, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+          ctx.stroke();
 
-          // ใบไม้ร่วงปลิวโปรยลงมา 16 ใบ (หมุนพลิ้วตามลมป่า)
-          const leafColors = ['#16a34a', '#22c55e', '#4ade80', '#eab308', '#15803d'];
-          for (let lf = 0; lf < 16; lf++) {
-            const seed = lf * 23 + 7;
-            const startX = se.x + (((seed % 11) / 10) - 0.5) * baseR * 2.4 - baseR * 0.3;
-            const startY = se.y - baseR * (1.25 + ((seed % 5) * 0.2));
-            const fallT = Math.min(1, progress * 1.35 + (lf % 4) * 0.08);
-            const sway = Math.sin(fallT * Math.PI * 3.2 + lf) * 20;
-            const lx = startX + fallT * baseR * 0.72 + sway;
-            const ly = startY + fallT * baseR * 2.45;
-            const rot = fallT * 4.2 + lf * 0.8;
-            const lSize = 8.5 + (seed % 6);
+          ctx.strokeStyle = spiritEmerald;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
 
-            ctx.save();
-            ctx.translate(lx, ly);
-            ctx.rotate(rot);
-            ctx.globalAlpha = leafEnv * (0.75 + (lf % 3) * 0.08);
-            ctx.fillStyle = leafColors[lf % leafColors.length];
+          // 12 Mystical Yantra Glyph Marks around Ring
+          ctx.strokeStyle = brightGold;
+          ctx.lineWidth = 2.2;
+          for (let g = 0; g < 12; g++) {
+            const a = (g / 12) * Math.PI * 2;
+            const gx = Math.cos(a) * ringR * 0.89;
+            const gy = Math.sin(a) * ringR * 0.89;
             ctx.beginPath();
-            ctx.moveTo(-lSize, 0);
-            ctx.quadraticCurveTo(0, -lSize * 0.62, lSize, 0);
-            ctx.quadraticCurveTo(0, lSize * 0.62, -lSize, 0);
-            ctx.closePath();
-            ctx.fill();
-
-            // เส้นกลางใบไม้
-            ctx.strokeStyle = '#fef08a';
-            ctx.globalAlpha = leafEnv * 0.55;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(-lSize * 0.75, 0);
-            ctx.lineTo(lSize * 0.75, 0);
+            ctx.arc(gx, gy, 5.5, 0, Math.PI * 1.45);
             ctx.stroke();
-            ctx.restore();
           }
+          ctx.restore();
 
-          // แววตาเสือสมิงสีทองวาววาบกลางม่านใบไม้ก่อนกระโจนตะปบ (0.12..0.34)
-          if (progress >= 0.12 && progress <= 0.35) {
-            const eyeP = (progress - 0.12) / 0.23;
-            const eyeAlpha = Math.sin(eyeP * Math.PI);
-            const eyeY = se.y - baseR * 0.58;
-            const eyeGap = baseR * 0.26;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = eyeAlpha * 0.95;
-            ctx.shadowColor = '#facc15';
-            ctx.shadowBlur = (lowVfx ? 0 : 14);
-            ctx.fillStyle = '#fef08a';
-            for (const dir of [-1, 1]) {
-              ctx.save();
-              ctx.translate(se.x + dir * eyeGap, eyeY);
-              ctx.rotate(dir * 0.24);
-              ctx.beginPath();
-              ctx.moveTo(-11, 0);
-              ctx.quadraticCurveTo(0, -5.5, 11, 0);
-              ctx.quadraticCurveTo(0, 5.5, -11, 0);
-              ctx.closePath();
-              ctx.fill();
-              ctx.restore();
+          // Swirling Emerald Spirit-Wind Ribbons Rising Upward
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          for (let w = 0; w < 3; w++) {
+            ctx.strokeStyle = w === 0 ? mintGlow : spiritEmerald;
+            ctx.lineWidth = w === 0 ? 3.5 : 5.5;
+            ctx.globalAlpha = st1A * 0.68;
+            ctx.beginPath();
+            for (let s = 0; s <= 18; s++) {
+              const t = s / 18;
+              const ang = t * 5.2 + w * 2.1 + progress * 8;
+              const rx = baseR * (0.45 + t * 0.65);
+              const px = se.x + Math.cos(ang) * rx;
+              const py = groundY - t * baseR * 1.25 + Math.sin(ang) * baseR * 0.16;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
             }
-            ctx.restore();
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 8 Drifting Forest Leaves Spinning in Camouflage Wind
+          for (let lf = 0; lf < 8; lf++) {
+            const a = (lf / 8) * Math.PI * 2 + progress * 5.5;
+            const lx = se.x + Math.cos(a) * baseR * (0.55 + (lf % 3) * 0.24);
+            const ly = groundY - baseR * (0.28 + (lf % 4) * 0.25) + Math.sin(a) * 16;
+            drawForestLeaf(lx, ly, 8 + (lf % 3) * 2.5, a + 0.8, lf % 2 === 0 ? forestJade : spiritEmerald, st1A * 0.94);
           }
         }
 
-        // === ACT 2: รอยตะปบพญาเสือสมิง 4 รอยกรงเล็บ (HIT 1: 0.30..0.68) ===
-        if (progress >= 0.3 && progress <= 0.72) {
-          const lp = (progress - 0.3) / 0.42;
-          const swipeT = Math.min(1, lp / 0.3);
-          const easeSwipe = 1 - Math.pow(1 - swipeT, 3);
-          const clawFade = lp < 0.52 ? 1 : Math.max(0, 1 - (lp - 0.52) / 0.48);
+        // === STAGE 02: HIT 1 - SAMING CLAW STRIKE (0.14 - 0.44) ===
+        const st2T = clamp01((progress - 0.14) / 0.2);
+        const st2Out = 1 - clamp01((progress - 0.35) / 0.09);
+        const st2A = clamp01((progress - 0.14) / 0.04) * st2Out * envelope;
+        if (st2A > 0.01) {
+          const ease2 = 1 - Math.pow(1 - st2T, 3);
 
           ctx.save();
-          ctx.translate(se.x, se.y);
-          ctx.rotate(0.52); // ตะปบเฉียงซ้ายบน → ขวาล่าง
+          ctx.translate(se.x, se.y - baseR * 0.06);
+          ctx.rotate(0.68 * dir);
 
-          // แสงปะทะตอนตะปบ
-          if (lp < 0.42) {
-            const fT = 1 - lp / 0.42;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const fGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, baseR * 0.85);
-            fGrad.addColorStop(0, `rgba(254, 249, 195, ${0.88 * fT})`);
-            fGrad.addColorStop(0.45, `rgba(34, 197, 94, ${0.55 * fT})`);
-            fGrad.addColorStop(1, 'rgba(22, 163, 74, 0)');
-            ctx.fillStyle = fGrad;
-            ctx.beginPath();
-            ctx.arc(0, 0, baseR * 0.85, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
+          const slashLen = baseR * 2.0;
+          const clawGap = baseR * 0.22;
 
-          const slashLen = baseR * 1.95;
-          const clawGap = Math.max(13, baseR * 0.22);
+          // 4 Parallel Amber-Gold & Emerald-Jade Spectral Tiger Claws
           for (let c = 0; c < 4; c++) {
             const idx = c - 1.5;
-            const cDelay = c * 0.04;
-            const cT = Math.max(0, Math.min(1, (easeSwipe - cDelay) / (1 - cDelay)));
-            if (cT <= 0.02) continue;
+            const cDelay = c * 0.05;
+            const ct = clamp01((ease2 - cDelay) / (1 - cDelay));
+            if (ct <= 0.02) continue;
 
-            const yBase = idx * clawGap;
-            const lenMul = c === 1 || c === 2 ? 1.06 : 0.88;
-            const halfL = (slashLen * lenMul) / 2;
-            const xStart = -halfL;
-            const xEnd = xStart + halfL * 2 * cT;
-            const xMid = (xStart + xEnd) * 0.5;
-            const curveY = yBase + 16;
-            const thick = (c === 1 || c === 2 ? 12.5 : 9.5) * (0.6 + 0.4 * Math.sin(Math.min(1, lp * 1.5) * Math.PI));
+            const yOff = idx * clawGap;
+            const lenMul = c === 1 || c === 2 ? 1.12 : 0.92;
+            const fullL = slashLen * lenMul;
+            const xStart = -fullL * 0.52;
+            const xTip = xStart + fullL * ct;
+            const w = (c === 1 || c === 2 ? 13 : 10);
 
-            // เงาแผลฉีกลึก
-            ctx.save();
-            ctx.globalAlpha = clawFade * 0.85;
-            ctx.fillStyle = '#052e16';
-            ctx.beginPath();
-            ctx.moveTo(xStart, yBase);
-            ctx.quadraticCurveTo(xMid, curveY - thick * 0.72, xEnd, yBase);
-            ctx.quadraticCurveTo(xMid, curveY + thick * 0.72, xStart, yBase);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-
-            // ออร่ากรงเล็บอาคมเขียวมรกต-ทอง
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = clawFade * 0.95;
-            ctx.shadowColor = '#22c55e';
-            ctx.shadowBlur = (lowVfx ? 0 : 14);
-            const cGrad = ctx.createLinearGradient(xStart, yBase, xEnd, yBase);
-            cGrad.addColorStop(0, 'rgba(34, 197, 94, 0.1)');
-            cGrad.addColorStop(0.35, 'rgba(74, 222, 128, 0.95)');
-            cGrad.addColorStop(0.75, 'rgba(254, 240, 138, 0.98)');
-            cGrad.addColorStop(1, 'rgba(255, 255, 255, 0.25)');
+            // Amber-Gold Outer Claw Flame Silhouette
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = st2A * 0.98;
+            const cGrad = ctx.createLinearGradient(xStart, yOff, xTip, yOff);
+            cGrad.addColorStop(0, 'rgba(234, 179, 8, 0.15)');
+            cGrad.addColorStop(0.45, samingGold);
+            cGrad.addColorStop(0.85, brightGold);
+            cGrad.addColorStop(1, '#ffffff');
             ctx.fillStyle = cGrad;
+            ctx.strokeStyle = forestInk;
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.moveTo(xStart, yBase);
-            ctx.quadraticCurveTo(xMid, curveY - thick * 0.55, xEnd, yBase);
-            ctx.quadraticCurveTo(xMid, curveY + thick * 0.55, xStart, yBase);
+            ctx.moveTo(xStart, yOff);
+            ctx.quadraticCurveTo((xStart + xTip) * 0.55, yOff - w * 1.1, xTip, yOff);
+            ctx.quadraticCurveTo((xStart + xTip) * 0.55, yOff + w * 0.9, xStart, yOff);
             ctx.closePath();
             ctx.fill();
+            ctx.stroke();
 
-            // แกนคมสีขาวสว่าง
-            ctx.fillStyle = '#ffffff';
+            // Luminous Emerald-Jade Inner Razor Blade Core
+            ctx.fillStyle = spiritEmerald;
             ctx.beginPath();
-            ctx.moveTo(xStart + (xEnd - xStart) * 0.1, yBase);
-            ctx.quadraticCurveTo(xMid, curveY - thick * 0.22, xEnd, yBase);
-            ctx.quadraticCurveTo(xMid, curveY + thick * 0.22, xStart + (xEnd - xStart) * 0.1, yBase);
+            ctx.moveTo(xStart + (xTip - xStart) * 0.22, yOff);
+            ctx.quadraticCurveTo((xStart + xTip) * 0.62, yOff - w * 0.52, xTip - 4, yOff);
+            ctx.quadraticCurveTo((xStart + xTip) * 0.62, yOff + w * 0.42, xStart + (xTip - xStart) * 0.22, yOff);
             ctx.closePath();
             ctx.fill();
-            ctx.restore();
           }
+
+          // Drifting jungle leaves swept by claw slash
+          drawForestLeaf(-baseR * 0.45, baseR * 0.65, 9, 0.4, forestJade, st2A);
+          drawForestLeaf(baseR * 0.35, -baseR * 0.62, 8.5, -0.7, spiritEmerald, st2A);
           ctx.restore();
         }
 
-        // === ACT 3: รอยกัดขย้ำขนาดใหญ่ (HIT 2: 0.55..1.00) ===
-        if (progress >= 0.55) {
-          const bp = (progress - 0.55) / 0.45;
-          // ง้างเขี้ยว (0..0.30) → ขย้ำงับกระแทก (0.30..0.52) → ค้างรอยเขี้ยวแล้วจางหาย (0.52..1.00)
-          const openRatio =
-            bp < 0.3
-              ? 1.0 - (bp / 0.3) * 0.12
-              : bp < 0.5
-                ? Math.max(0.06, 0.88 - ((bp - 0.3) / 0.2) * 0.82)
-                : 0.06;
-          const biteFade = bp < 0.12 ? bp / 0.12 : bp > 0.72 ? Math.max(0, 1 - (bp - 0.72) / 0.28) : 1;
-          const jawSpan = baseR * 1.24;
-          const jawGapY = baseR * 0.86 * openRatio;
+        // === STAGE 03: TIGER FANGS ASSEMBLY (0.28 - 0.56) ===
+        const st3T = clamp01((progress - 0.28) / 0.2);
+        const st3Out = 1 - clamp01((progress - 0.48) / 0.08);
+        const st3A = clamp01((progress - 0.28) / 0.05) * st3Out * envelope;
+        if (st3A > 0.01) {
+          const ease3 = 1 - Math.pow(1 - st3T, 3);
+          const sc3 = (baseR / 78) * (0.86 + ease3 * 0.24);
+          drawTigerJaws(se.x, se.y - baseR * 0.08, sc3, 1.05, st3A, true);
 
+          // Swirling emerald spirit wind arcs around tiger head
           ctx.save();
-          ctx.translate(se.x, se.y);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st3A * 0.78;
+          ctx.strokeStyle = spiritEmerald;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - baseR * 0.08, baseR * 0.96, -2.4 + progress * 4, -0.5 + progress * 4);
+          ctx.stroke();
+          ctx.strokeStyle = brightGold;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - baseR * 0.08, baseR * 1.06, 0.7 + progress * 4, 2.5 + progress * 4);
+          ctx.stroke();
+          ctx.restore();
+        }
 
-          // วาดกรามบนและกรามล่างขนาดมหึมา (เขี้ยวเสือ 4 ซี่ใหญ่ + ซี่กลาง)
-          for (const jawDir of [-1, 1]) {
-            const jy = jawDir * jawGapY;
-            ctx.save();
-            ctx.globalAlpha = biteFade * 0.96;
+        // === STAGE 04: HIT 2 - THROAT-CRUSHING BITE (0.42 - 0.72) ===
+        const st4T = clamp01((progress - 0.42) / 0.22);
+        const st4Out = 1 - clamp01((progress - 0.64) / 0.08);
+        const st4A = clamp01((progress - 0.42) / 0.04) * st4Out * envelope;
+        if (st4A > 0.01) {
+          const clampT = Math.min(1, st4T * 2.2);
+          const openAmt = Math.max(0.08, 0.95 - clampT * 0.87);
+          const sc4 = (baseR / 78) * 1.12;
+          drawTigerJaws(se.x, se.y - baseR * 0.04, sc4, openAmt, st4A, false);
 
-            // แนวเหงือก/โครงกรามเงาอาคมสีเขียวมรกต-ดำ
-            ctx.strokeStyle = '#14532d';
-            ctx.lineWidth = 10;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-jawSpan * 0.86, jy - jawDir * 8);
-            ctx.quadraticCurveTo(0, jy - jawDir * 34, jawSpan * 0.86, jy - jawDir * 8);
-            ctx.stroke();
-
+          // Blinding Pure-White & Radiant-Gold Horizontal + Radial Starburst Impact Flash
+          if (st4T > 0.28) {
+            const imp4 = clamp01((st4T - 0.28) / 0.72);
+            const impFade = 1 - imp4 * 0.45;
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
-            ctx.strokeStyle = '#4ade80';
-            ctx.lineWidth = 4;
+            ctx.globalAlpha = st4A * impFade * 0.98;
+
+            // Golden Shockwave Ring
+            ctx.strokeStyle = brightGold;
+            ctx.lineWidth = 4.8 * (1 - imp4 * 0.45);
+            ctx.beginPath();
+            ctx.arc(se.x, se.y - baseR * 0.04, baseR * (0.52 + imp4 * 0.68), 0, Math.PI * 2);
             ctx.stroke();
+
+            // Blazing Horizontal Cross Lens-Flare Bar
+            const hLen = baseR * (1.28 + imp4 * 0.45);
+            const hGrad = ctx.createLinearGradient(se.x - hLen, se.y, se.x + hLen, se.y);
+            hGrad.addColorStop(0, 'rgba(253, 224, 71, 0)');
+            hGrad.addColorStop(0.25, 'rgba(253, 224, 71, 0.85)');
+            hGrad.addColorStop(0.5, '#ffffff');
+            hGrad.addColorStop(0.75, 'rgba(253, 224, 71, 0.85)');
+            hGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = hGrad;
+            ctx.fillRect(se.x - hLen, se.y - baseR * 0.04 - 6, hLen * 2, 12);
+
+            // Radial Gold Starburst Core & Impact Rays
+            const cg = ctx.createRadialGradient(se.x, se.y - baseR * 0.04, 3, se.x, se.y - baseR * 0.04, baseR * 0.82);
+            cg.addColorStop(0, '#ffffff');
+            cg.addColorStop(0.36, paleGold);
+            cg.addColorStop(0.72, 'rgba(234, 179, 8, 0.55)');
+            cg.addColorStop(1, 'rgba(234, 179, 8, 0)');
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(se.x, se.y - baseR * 0.04, baseR * 0.82, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = paleGold;
+            ctx.lineWidth = 2.4;
+            for (let r = 0; r < 12; r++) {
+              const a = (r / 12) * Math.PI * 2;
+              const rl = baseR * (0.78 + (r % 2) * 0.36 + imp4 * 0.35);
+              ctx.beginPath();
+              ctx.moveTo(se.x + Math.cos(a) * baseR * 0.25, se.y - baseR * 0.04 + Math.sin(a) * baseR * 0.25);
+              ctx.lineTo(se.x + Math.cos(a) * rl, se.y - baseR * 0.04 + Math.sin(a) * rl);
+              ctx.stroke();
+            }
             ctx.restore();
 
-            // วาดเขี้ยวเสือขนาดใหญ่ (เขี้ยวหลักคู่ซ้าย-ขวาใหญ่เป็นพิเศษ + เขี้ยวรองด้านใน)
-            const fangs: Array<{ x: number; w: number; len: number }> = [
-              { x: -jawSpan * 0.68, w: 14, len: baseR * 0.62 },
-              { x: -jawSpan * 0.36, w: 19, len: baseR * 0.92 }, // เขี้ยวหลักซ้าย
-              { x: -jawSpan * 0.11, w: 10, len: baseR * 0.44 },
-              { x: jawSpan * 0.11, w: 10, len: baseR * 0.44 },
-              { x: jawSpan * 0.36, w: 19, len: baseR * 0.92 }, // เขี้ยวหลักขวา
-              { x: jawSpan * 0.68, w: 14, len: baseR * 0.62 },
-            ];
+            // Flying Forest Leaves blasted outward
+            for (let lf = 0; lf < 4; lf++) {
+              const a = (lf / 4) * Math.PI * 2 + 0.4;
+              const dist = baseR * (0.55 + imp4 * 0.65);
+              drawForestLeaf(
+                se.x + Math.cos(a) * dist,
+                se.y + Math.sin(a) * dist,
+                8.5,
+                a + imp4 * 3,
+                lf % 2 === 0 ? forestJade : spiritEmerald,
+                st4A * 0.94
+              );
+            }
+          }
+        }
 
-            for (const f of fangs) {
-              const baseY = jy - jawDir * (14 - Math.abs(f.x / jawSpan) * 10);
-              const tipY = baseY - jawDir * f.len;
-              const fGrad = ctx.createLinearGradient(f.x, baseY, f.x, tipY);
-              fGrad.addColorStop(0, '#fde047');
-              fGrad.addColorStop(0.35, '#fef9c3');
-              fGrad.addColorStop(1, '#ffffff');
-              ctx.fillStyle = fGrad;
-              ctx.strokeStyle = '#16a34a';
-              ctx.lineWidth = 2.2;
+        // === STAGE 05: BLEED & CONFUSION SIGILS (0.56 - 0.86) ===
+        const st5T = clamp01((progress - 0.56) / 0.26);
+        const st5In = clamp01((progress - 0.56) / 0.05);
+        const st5Out = 1 - clamp01((progress - 0.78) / 0.08);
+        const st5A = st5In * st5Out * envelope;
+        if (st5A > 0.01) {
+          const sigilR = baseR * 1.24;
+
+          ctx.save();
+          // 1) Flat Crimson-Violet Hypnotic Confusion Spiral Rune Circle
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.35);
+          ctx.rotate(progress * 2.4);
+
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st5A * 0.84;
+          const bgG = ctx.createRadialGradient(0, 0, 4, 0, 0, sigilR);
+          bgG.addColorStop(0, 'rgba(168, 85, 247, 0.72)');
+          bgG.addColorStop(0.6, 'rgba(127, 29, 29, 0.52)');
+          bgG.addColorStop(1, 'rgba(18, 7, 31, 0)');
+          ctx.fillStyle = bgG;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * 0.95;
+          ctx.strokeStyle = '#fda4af';
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = confuseViolet;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Inner Hypnotic Confusion Spiral
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 3.6;
+          ctx.beginPath();
+          for (let s = 0; s <= 32; s++) {
+            const t = s / 32;
+            const r = t * sigilR * 0.72;
+            const a = t * Math.PI * 5.2;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // 2) Twin Glossy Cel-Shaded Ruby-Crimson Blood Splashes Erupting Above Sigil
+          const splashes = [
+            { ox: -0.34, oy: -0.68, sc: 1.0, flip: -1 },
+            { ox: 0.34, oy: -0.74, sc: 1.12, flip: 1 },
+          ];
+          for (let sp = 0; sp < splashes.length; sp++) {
+            const bl = splashes[sp];
+            const bx = se.x + bl.ox * baseR;
+            const by = groundY + bl.oy * baseR - st5T * 14;
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.scale(bl.flip * bl.sc, bl.sc);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = st5A * 0.98;
+
+            const blG = ctx.createLinearGradient(-16, -24, 16, 26);
+            blG.addColorStop(0, '#ef4444');
+            blG.addColorStop(0.55, bleedCrimson);
+            blG.addColorStop(1, bleedDark);
+            ctx.fillStyle = blG;
+            ctx.strokeStyle = '#450a0a';
+            ctx.lineWidth = 2.2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-14, 24);
+            ctx.bezierCurveTo(-22, 4, -26, -16, -8, -28);
+            ctx.bezierCurveTo(-2, -16, 4, -30, 14, -18);
+            ctx.bezierCurveTo(22, -6, 12, 8, 6, 18);
+            ctx.bezierCurveTo(2, 28, -8, 30, -14, 24);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Pure-white glossy liquid specular highlight
+            ctx.fillStyle = '#fecdd3';
+            ctx.beginPath();
+            ctx.ellipse(-6, -10, 4.5, 9, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Flying glossy blood droplets
+            for (let d = 0; d < 3; d++) {
+              const dx = 18 + d * 9 + st5T * 12;
+              const dy = -18 + d * 12;
+              ctx.fillStyle = bleedCrimson;
               ctx.beginPath();
-              ctx.moveTo(f.x - f.w * 0.5, baseY);
-              ctx.quadraticCurveTo(f.x - f.w * 0.18, (baseY + tipY) * 0.5, f.x, tipY);
-              ctx.quadraticCurveTo(f.x + f.w * 0.18, (baseY + tipY) * 0.5, f.x + f.w * 0.5, baseY);
-              ctx.closePath();
+              ctx.arc(dx, dy, 3.2 - d * 0.6, 0, Math.PI * 2);
               ctx.fill();
               ctx.stroke();
             }
             ctx.restore();
           }
 
-          // จังหวะขย้ำงับชนกัน: ระเบิดแสงกระแทกสีทอง-แดงเพลิง + วงแหวนแรงขย้ำ
-          if (bp >= 0.42) {
-            const cP = Math.min(1, (bp - 0.42) / 0.58);
-            const cFade = 1 - cP;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
+          ctx.restore();
+        }
 
-            const bGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, baseR * (0.45 + cP * 0.95));
-            bGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * cFade})`);
-            bGrad.addColorStop(0.38, `rgba(250, 204, 21, ${0.72 * cFade})`);
-            bGrad.addColorStop(0.72, `rgba(220, 38, 38, ${0.42 * cFade})`);
-            bGrad.addColorStop(1, 'rgba(22, 163, 74, 0)');
-            ctx.fillStyle = bGrad;
-            ctx.beginPath();
-            ctx.arc(0, 0, baseR * (0.45 + cP * 0.95), 0, Math.PI * 2);
-            ctx.fill();
+        // === STAGE 06: RESTORATIVE LIFE WAVE (0.72 - 1.00) ===
+        const st6T = clamp01((progress - 0.72) / 0.28);
+        const st6In = clamp01((progress - 0.72) / 0.06);
+        const st6A = st6In * (1 - clamp01((progress - 0.93) / 0.07)) * envelope;
+        if (st6A > 0.01) {
+          const ease6 = 1 - Math.pow(1 - st6T, 2);
 
-            ctx.globalAlpha = cFade * 0.9;
-            ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 4.2 * (1 - cP * 0.6);
+          ctx.save();
+          // Graceful Curling Emerald-Green & Sunlit-Gold Restorative Wave Crest
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          for (let layer = 0; layer < 4; layer++) {
+            const col = layer === 0 ? '#ffffff' : layer === 1 ? paleGold : layer === 2 ? spiritEmerald : forestJade;
+            const lw = layer === 0 ? 4.5 : layer === 1 ? 10 : layer === 2 ? 18 : 26;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = lw;
+            ctx.globalAlpha = st6A * (layer === 0 ? 0.95 : layer === 3 ? 0.45 : 0.75);
+
             ctx.beginPath();
-            ctx.arc(0, 0, baseR * (0.3 + cP * 1.12), 0, Math.PI * 2);
+            const startX = se.x - dir * baseR * 1.18;
+            const startY = groundY + baseR * 0.06;
+            const midX = se.x + dir * baseR * 0.36;
+            const midY = groundY - baseR * 0.28;
+            const curlX = se.x + dir * baseR * 0.56;
+            const curlY = groundY - baseR * (1.12 + ease6 * 0.16);
+            const tipX = se.x + dir * baseR * 0.04;
+            const tipY = groundY - baseR * (1.06 + ease6 * 0.12);
+
+            ctx.moveTo(startX, startY + layer * 3);
+            ctx.bezierCurveTo(midX, midY + layer * 4, curlX + dir * 24, curlY - 12, curlX, curlY);
+            ctx.quadraticCurveTo(curlX - dir * baseR * 0.36, curlY - baseR * 0.22, tipX, tipY);
             ctx.stroke();
+          }
 
-            // ประกายเขี้ยวแตกกระจาย 8 ทิศ
-            for (let sp = 0; sp < 8; sp++) {
-              const ang = (Math.PI * 2 * sp) / 8 + 0.25;
-              const d1 = baseR * (0.25 + cP * 0.65);
-              const d2 = d1 + 20 * (1 - cP * 0.5);
-              ctx.strokeStyle = sp % 2 === 0 ? '#fde047' : '#4ade80';
-              ctx.lineWidth = 2.6;
-              ctx.beginPath();
-              ctx.moveTo(Math.cos(ang) * d1, Math.sin(ang) * d1);
-              ctx.lineTo(Math.cos(ang) * d2, Math.sin(ang) * d2);
-              ctx.stroke();
-            }
-            ctx.restore();
+          // Glowing 4-Point Golden-White Healing Star Sparkles along Wave
+          for (let sp = 0; sp < 8; sp++) {
+            const sx = se.x + ((sp - 3.5) / 3.5) * baseR * 0.95;
+            const sy = groundY - baseR * (0.22 + (sp % 4) * 0.28) - ease6 * 16;
+            drawStarSparkle(sx, sy, 5.5 + (sp % 3) * 2.8, sp % 2 === 0 ? '#ffffff' : paleGold, st6A * 0.95);
+          }
+
+          // Vibrant Drifting Forest Leaves Riding the Restorative Wave
+          for (let lf = 0; lf < 5; lf++) {
+            const lx = se.x + ((lf - 2) / 2) * baseR * 0.65 + dir * ease6 * 16;
+            const ly = groundY - baseR * (0.2 + (lf % 3) * 0.36) - ease6 * 12;
+            drawForestLeaf(lx, ly, 9.5 + (lf % 2) * 2.5, -0.5 + lf * 0.7 + ease6 * 1.2, lf % 2 === 0 ? forestJade : spiritEmerald, st6A * 0.96);
           }
 
           ctx.restore();
@@ -9955,13 +13020,18 @@ export class ArenaCanvasController {
         break;
       }
       case 'azure_dragon_sky_bolt': {
-        // 🐉⚡ มหาทัณฑ์สวรรค์อัสนีบาตมังกรศักดิ์สิทธิ์ (V2 Cel-Shaded — มังกรฟ้า): ม่านฟ้าครามรัตติกาล + เสาสายฟ้ามังกรฟ้าผ่าดิ่ง ×3.5
-        // + สายฟ้าชิ่งฟ้า-ทองพุ่งเฉียงด้านข้าง ×1.2 + Impact-Frame 14 แฉก & คลื่นกระแทกพื้น + คลื่นบัพฟ้า-ทอง (เชฟรอน SPD +20% & ดาวคริ CRI +15%)
+        // 🐉⚡ มหาทัณฑ์สวรรค์อัสนีบาตมังกรศักดิ์สิทธิ์ (มังกรฟ้า — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Radiant Feathers Domain (Swirling Storm Vortex + Sky Lightning + Sacred Feathers + Gold-Cyan Ring)
+        // Stage 02: Azure Dragon Sky Bolt (Vertical Sky-Bolt + Coiling Glowing Celestial Azure Dragon Silhouette)
+        // Stage 03: Heavenly Impact (Jagged Sky-Bolt Slam + Spiky White-Cyan-Gold Crown Burst + Cracked Floor Ring)
+        // Stage 04: Chaining Lightning Frenzy (5 Forked Cyan-Gold Chain Lightning Branches + Multi-Point Ground Flashes)
+        // Stage 05: Heavy Crush Shockwave (Shattered Crater + Spiky Electric Cyan-Gold Ring + Upward Lightning Arcs)
+        // Stage 06: Sacred Buff Wave (Swirling Azure-Gold Buff Rings + Sacred Feathers + 4-Point Stars + Golden Triple Chevrons)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const baseR = Math.max(72, span * 1.22);
-        const skyTop = 0;
-        const groundY = se.y + baseR * 0.36;
-        const pillarH = Math.max(190, groundY - skyTop);
+        const baseR = Math.max(74, span * 1.24);
+        const skyTop = Math.max(0, se.y - baseR * 2.55);
+        const groundY = se.y + baseR * 0.42;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
         const indigoInk = '#081b38';
         const deepAzure = '#0284c7';
@@ -9971,330 +13041,497 @@ export class ArenaCanvasController {
         const sacredGold = '#fde047';
         const paleGold = '#fef08a';
 
+        // Helper: Jagged lightning polyline between two points
+        const drawLightningLine = (
+          x0: number,
+          y0: number,
+          x1: number,
+          y1: number,
+          segs: number,
+          jag: number,
+          outerW: number,
+          outerCol: string,
+          seedOffset: number,
+          alpha: number
+        ) => {
+          const pts: Array<[number, number]> = [];
+          const dx = x1 - x0;
+          const dy = y1 - y0;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          const flicker = Math.floor(progress * 28) + seedOffset;
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const damp = i === 0 || i === segs ? 0 : 1;
+            const off = Math.sin(i * 5.3 + flicker * 2.7) * jag * damp;
+            pts.push([x0 + dx * t + nx * off, y0 + dy * t + ny * off]);
+          }
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = outerW * 1.65;
+          ctx.beginPath();
+          pts.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+          ctx.stroke();
+
+          ctx.strokeStyle = outerCol;
+          ctx.lineWidth = outerW;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(1.4, outerW * 0.44);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Helper: Sacred glowing white feather
+        const drawSacredFeather = (fx: number, fy: number, sz: number, rot: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = deepAzure;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(sz, 0);
+          ctx.quadraticCurveTo(sz * 0.15, -sz * 0.44, -sz, 0);
+          ctx.quadraticCurveTo(sz * 0.15, sz * 0.44, sz, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Feather quill spine
+          ctx.strokeStyle = brightCyan;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(-sz * 0.9, 0);
+          ctx.lineTo(sz * 0.85, 0);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Helper: 4-point glowing critical star
+        const drawFourPointStar = (sx: number, sy: number, r: number, col: string, alpha: number) => {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.24, -r * 0.24);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(r * 0.24, r * 0.24);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r * 0.24, r * 0.24);
+          ctx.lineTo(-r, 0);
+          ctx.lineTo(-r * 0.24, -r * 0.24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // Helper: Translucent Glowing Celestial Azure Dragon coiling around bolt (Stage 02)
+        const drawCelestialDragon = (dx: number, topY: number, botY: number, scale: number, alpha: number) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          const h = botY - topY;
+          const bodyPts: Array<[number, number]> = [];
+          for (let i = 0; i <= 18; i++) {
+            const t = i / 18;
+            const py = topY + h * (0.14 + t * 0.78);
+            const px = dx + Math.sin(t * Math.PI * 2.5 + 0.4) * baseR * 0.42 * (1 - t * 0.35);
+            bodyPts.push([px, py]);
+          }
+
+          // Translucent serpentine dragon body
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 26 * scale;
+          ctx.beginPath();
+          bodyPts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
+          ctx.lineWidth = 13 * scale;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.2 * scale;
+          ctx.stroke();
+
+          // Dragon dorsal ridge spikes along coil
+          ctx.fillStyle = brightCyan;
+          for (let i = 2; i < bodyPts.length - 2; i += 2) {
+            const [px, py] = bodyPts[i];
+            ctx.beginPath();
+            ctx.moveTo(px - 6 * scale, py);
+            ctx.lineTo(px + 12 * scale, py - 9 * scale);
+            ctx.lineTo(px + 4 * scale, py + 7 * scale);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Horned Azure Dragon Head near upper-left of bolt
+          const hx = dx - baseR * 0.16;
+          const hy = topY + h * 0.24;
+          ctx.save();
+          ctx.translate(hx, hy);
+          ctx.scale(scale, scale);
+          // Antler horns sweeping back-right
+          ctx.strokeStyle = brightCyan;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(4, -14);
+          ctx.lineTo(28, -36);
+          ctx.moveTo(16, -24);
+          ctx.lineTo(30, -20);
+          ctx.moveTo(-2, -16);
+          ctx.lineTo(14, -40);
+          ctx.stroke();
+
+          // Fierce dragon head silhouette
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.9)';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-36, 0); // snout tip
+          ctx.lineTo(-14, -16); // brow
+          ctx.lineTo(16, -18); // crown
+          ctx.lineTo(22, 4); // jaw back
+          ctx.lineTo(-18, 12); // lower jaw
+          ctx.lineTo(-28, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing eye + flowing whiskers
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-6, -6, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-30, 4);
+          ctx.quadraticCurveTo(-48, 16, -42, 32);
+          ctx.moveTo(-24, 8);
+          ctx.quadraticCurveTo(-34, 24, -20, 34);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.restore();
+          ctx.restore();
+        };
+
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) ม่านพายุฟ้าครามรัตติกาล (Celestial-Indigo Domain Contrast)
-        const dimAlpha =
-          progress < 0.12
-            ? (progress / 0.12) * 0.42
-            : progress < 0.66
-              ? 0.42
-              : Math.max(0, 0.42 * (1 - (progress - 0.66) / 0.34));
+        // Subtle celestial-indigo atmospheric dim
+        const dimAlpha = progress < 0.1 ? (progress / 0.1) * 0.34 : progress < 0.78 ? 0.34 : clamp01(1 - (progress - 0.78) / 0.22) * 0.34;
         if (dimAlpha > 0.01) {
           const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
           const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
-          ctx.fillStyle = `rgba(4, 15, 38, ${dimAlpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(6, 18, 42, ${dimAlpha.toFixed(3)})`;
           ctx.fillRect(0, 0, cw, ch);
         }
 
-        // 2) จุดรวมประจุอัสนี & วงรูนสวรรค์บนฟากฟ้า (0.00..0.44)
-        if (progress < 0.46) {
-          const chargeT = progress < 0.18 ? progress / 0.18 : Math.max(0, 1 - (progress - 0.18) / 0.28);
-          const stormY = Math.max(24, se.y - baseR * 2.35);
+        // ============================================================
+        // STAGE 01: RADIANT FEATHERS DOMAIN (0.00..0.25)
+        // ============================================================
+        if (progress < 0.27) {
+          const p = progress / 0.27;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.7 ? clamp01(1 - (p - 0.7) / 0.3) : 1;
+          const skyY = se.y - baseR * 1.48;
+
           ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          const cGrad = ctx.createRadialGradient(se.x, stormY, 4, se.x, stormY, baseR * 1.5);
-          cGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * chargeT})`);
-          cGrad.addColorStop(0.38, `rgba(56, 189, 248, ${0.78 * chargeT})`);
-          cGrad.addColorStop(0.75, `rgba(253, 224, 71, ${0.32 * chargeT})`);
-          cGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
-          ctx.fillStyle = cGrad;
+          ctx.globalAlpha = fade;
+
+          // Swirling storm-indigo sky vortex overhead
+          ctx.save();
+          ctx.translate(se.x, skyY);
+          const vGrad = ctx.createRadialGradient(0, 0, baseR * 0.1, 0, 0, baseR * 1.15);
+          vGrad.addColorStop(0, '#ffffff');
+          vGrad.addColorStop(0.28, 'rgba(56, 189, 248, 0.85)');
+          vGrad.addColorStop(0.65, 'rgba(15, 23, 42, 0.72)');
+          vGrad.addColorStop(1, 'rgba(8, 27, 56, 0)');
+          ctx.fillStyle = vGrad;
           ctx.beginPath();
-          ctx.ellipse(se.x, stormY, baseR * 1.5, baseR * 0.48, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, baseR * 1.18, baseR * 0.45, 0, 0, Math.PI * 2);
           ctx.fill();
+
+          for (let r = 0; r < 4; r++) {
+            const rr = baseR * (0.35 + r * 0.2);
+            const rot = p * 5 + r * 1.2;
+            ctx.strokeStyle = r % 2 === 0 ? brightCyan : '#60a5fa';
+            ctx.lineWidth = 3.2 - r * 0.4;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rr, rr * 0.38, 0, rot, rot + Math.PI * 1.25);
+            ctx.stroke();
+          }
           ctx.restore();
-        }
 
-        // 3) เสาสายฟ้ามังกรฟ้าศักดิ์สิทธิ์ผ่าตรงดิ่ง Cel-Shaded (0.15..0.90)
-        if (progress >= 0.15 && progress <= 0.92) {
-          const bp = (progress - 0.15) / 0.77;
-          const strikeDrop = Math.min(1, bp / 0.12);
-          const boltFade = bp < 0.54 ? 1 : Math.max(0, 1 - (bp - 0.54) / 0.46);
-          const flicker = 0.88 + 0.12 * Math.sin(progress * 96);
-          const boltEndY = skyTop + pillarH * strikeDrop;
+          // Descending crackling sky lightning threads
+          drawLightningLine(se.x, skyY, se.x, groundY, 9, 18, 4.2, electricCyan, 1, fade * 0.86);
 
-          // 3a) ลำแสงออร่าสายฟ้าชั้นนอก (Outer Glow Pillar)
+          // Glowing gold-cyan swirling floor ring
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          const beamW = Math.max(56, baseR * 0.9) * (0.68 + 0.32 * boltFade);
-          const bGrad = ctx.createLinearGradient(se.x - beamW, 0, se.x + beamW, 0);
-          bGrad.addColorStop(0, 'rgba(2, 132, 199, 0)');
-          bGrad.addColorStop(0.26, `rgba(14, 165, 233, ${0.58 * boltFade * flicker})`);
-          bGrad.addColorStop(0.5, `rgba(224, 242, 254, ${0.94 * boltFade * flicker})`);
-          bGrad.addColorStop(0.74, `rgba(14, 165, 233, ${0.58 * boltFade * flicker})`);
-          bGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
-          ctx.fillStyle = bGrad;
-          ctx.fillRect(se.x - beamW, skyTop, beamW * 2, boltEndY - skyTop);
-          ctx.restore();
-
-          // 3b) เงาโค้งลำตัวมังกรศักดิ์สิทธิ์พันรอบเสาสายฟ้า (Sacred Dragon Silhouette Coils)
-          ctx.save();
-          ctx.globalAlpha = boltFade * 0.92;
-          ctx.strokeStyle = indigoInk;
-          ctx.lineWidth = 14 * (0.65 + 0.35 * boltFade);
-          ctx.beginPath();
-          for (let s = 0; s <= 12; s++) {
-            const frac = s / 12;
-            const py = skyTop + (boltEndY - skyTop) * frac;
-            const px = se.x + Math.sin(frac * Math.PI * 2.5 + progress * 10) * baseR * 0.46 * Math.sin(frac * Math.PI);
-            if (s === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-
-          ctx.strokeStyle = electricCyan;
-          ctx.lineWidth = 8.2 * (0.65 + 0.35 * boltFade);
-          ctx.stroke();
-
           ctx.strokeStyle = paleGold;
-          ctx.lineWidth = 2.8 * (0.65 + 0.35 * boltFade);
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 0.96, baseR * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY - baseR * 0.36, baseR * 0.62, baseR * 0.18, 0, p * 4, p * 4 + Math.PI * 1.6);
           ctx.stroke();
           ctx.restore();
 
-          // 3c) แกนสายฟ้าซิกแซกหลัก Cel-Shaded ขอบครามเข้ม + ฟ้า + แกนขาวจ้า
-          const segs = 14;
-          const jitterPhase = Math.floor(progress * 32);
-          const pts: Array<{ x: number; y: number }> = [];
-          for (let i = 0; i <= segs; i++) {
-            const t = i / segs;
-            const py = skyTop + (boltEndY - skyTop) * t;
-            const edgeDamp = i === 0 || i === segs ? 0 : 1;
-            const jig = Math.sin(i * 4.7 + jitterPhase * 2.3) * 22 * edgeDamp;
-            pts.push({ x: se.x + jig, y: py });
+          // 8 Drifting sacred white feathers
+          for (let f = 0; f < 8; f++) {
+            const fx = se.x + Math.sin(f * 2.1 + p * 3.5) * baseR * 0.85;
+            const fy = skyY + baseR * 0.2 + ((f * 0.14 + p * 0.75) % 1) * (groundY - skyY - baseR * 0.2);
+            drawSacredFeather(fx, fy, 11 + (f % 3) * 3, Math.sin(f + p * 4) * 0.8, fade * 0.95);
           }
 
-          ctx.save();
-          ctx.globalAlpha = boltFade * flicker;
-          ctx.strokeStyle = indigoInk;
-          ctx.lineWidth = Math.max(26, baseR * 0.38) * (0.65 + 0.35 * boltFade);
-          ctx.beginPath();
-          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-          ctx.stroke();
-
-          ctx.strokeStyle = electricCyan;
-          ctx.lineWidth = Math.max(17, baseR * 0.25) * (0.65 + 0.35 * boltFade);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = Math.max(8, baseR * 0.12) * (0.65 + 0.35 * boltFade);
-          ctx.stroke();
-
-          // กิ่งสายฟ้าแตกแขนง 4 เส้นสีฟ้า-ทอง
-          for (let br = 0; br < 4; br++) {
-            const anchorIdx = Math.min(segs - 2, 3 + br * 3);
-            const anchor = pts[anchorIdx];
-            if (!anchor) continue;
-            const side = br % 2 === 0 ? -1 : 1;
-            const brLen = baseR * (0.85 + (br % 2) * 0.35);
-            ctx.strokeStyle = indigoInk;
-            ctx.lineWidth = 6.5 * boltFade;
-            ctx.beginPath();
-            ctx.moveTo(anchor.x, anchor.y);
-            ctx.lineTo(anchor.x + side * brLen * 0.48, anchor.y + brLen * 0.34);
-            ctx.lineTo(anchor.x + side * brLen * 0.82, anchor.y + brLen * 0.62);
-            ctx.lineTo(anchor.x + side * brLen * 1.05, anchor.y + brLen * 0.92);
-            ctx.stroke();
-
-            ctx.strokeStyle = br % 2 === 0 ? brightCyan : sacredGold;
-            ctx.lineWidth = 3.2 * boltFade;
-            ctx.stroke();
-          }
           ctx.restore();
         }
 
-        // 4) แรงระเบิดจุดผ่า + เส้น Impact-Frame 14 แฉก + สายฟ้าชิ่งด้านข้าง (AoE Ricochet ×1.2) (0.20..1.00)
-        if (progress >= 0.2) {
-          const impP = (progress - 0.2) / 0.8;
-          const impFade = 1 - impP;
+        // ============================================================
+        // STAGE 02: AZURE DRAGON SKY BOLT (0.18..0.44)
+        // ============================================================
+        if (progress >= 0.18 && progress <= 0.46) {
+          const p = (progress - 0.18) / 0.28;
+          const drop = clamp01(p / 0.25);
+          const fade = p < 0.68 ? 1 : clamp01(1 - (p - 0.68) / 0.32);
+          const curBotY = skyTop + (groundY - skyTop) * drop;
 
-          // 4a) แฟลชขาว-ฟ้า + เส้น Impact-Frame 14 แฉก
+          // Double cyan magic ring on ground
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          const flashR = baseR * (0.6 + impP * 1.25);
-          const fGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, flashR);
-          fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * impFade})`);
-          fGrad.addColorStop(0.32, `rgba(56, 189, 248, ${0.84 * impFade})`);
-          fGrad.addColorStop(0.68, `rgba(2, 132, 199, ${0.44 * impFade})`);
-          fGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
-          ctx.fillStyle = fGrad;
+          ctx.globalAlpha = fade * 0.9;
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = 3.8;
           ctx.beginPath();
-          ctx.arc(se.x, se.y, flashR, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (impP < 0.52) {
-            const rayFade = 1 - impP / 0.52;
-            ctx.globalAlpha = rayFade * 0.95;
-            for (let ray = 0; ray < 14; ray++) {
-              const ang = (ray / 14) * Math.PI * 2 + 0.12;
-              const innerR = baseR * (0.24 + impP * 0.36);
-              const outerR = baseR * (1.02 + impP * 0.92) * (ray % 2 === 0 ? 1.12 : 0.84);
-              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? electricCyan : sacredGold;
-              ctx.lineWidth = ray % 2 === 0 ? 3.5 : 2.0;
-              ctx.beginPath();
-              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
-              ctx.stroke();
-            }
-          }
+          ctx.ellipse(se.x, groundY, baseR * 1.04, baseR * 0.3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = brightCyan;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 0.68, baseR * 0.2, 0, 0, Math.PI * 2);
+          ctx.stroke();
           ctx.restore();
 
-          // 4b) คลื่นช็อกเวฟพื้น Heavy-Crush 2 ชั้นขอบครามเข้ม
-          for (let ring = 0; ring < 2; ring++) {
-            const rP = Math.max(0, Math.min(1, impP * 1.24 - ring * 0.14));
-            if (rP <= 0) continue;
-            const rx = baseR * (0.4 + rP * (1.55 + ring * 0.28));
-            const ry = rx * 0.34;
-            ctx.globalAlpha = (1 - rP) * 0.95;
-            ctx.strokeStyle = indigoInk;
-            ctx.lineWidth = (ring === 0 ? 8.2 : 5.2) * (1 - rP * 0.45);
+          // Central vertical sky bolt
+          drawLightningLine(se.x, skyTop, se.x, curBotY, 12, 14, 14, electricCyan, 2, fade);
+
+          // Majestic coiling Celestial Azure Dragon silhouette
+          drawCelestialDragon(se.x, skyTop, curBotY, baseR / 108, fade * 0.94);
+
+          // Crackling side static arcs
+          drawLightningLine(se.x - baseR * 0.38, skyTop + 10, se.x - baseR * 0.65, groundY - baseR * 0.2, 7, 16, 3.0, brightCyan, 5, fade * 0.72);
+          drawLightningLine(se.x + baseR * 0.38, skyTop + 10, se.x + baseR * 0.65, groundY - baseR * 0.2, 7, 16, 3.0, brightCyan, 9, fade * 0.72);
+        }
+
+        // ============================================================
+        // STAGE 03: HEAVENLY IMPACT (0.38..0.58)
+        // ============================================================
+        if (progress >= 0.38 && progress <= 0.6) {
+          const p = (progress - 0.38) / 0.22;
+          const fade = p < 0.62 ? 1 : clamp01(1 - (p - 0.62) / 0.38);
+
+          // Colossal jagged vertical lightning column
+          drawLightningLine(se.x, skyTop, se.x, groundY, 10, 18, 20, electricCyan, 3, fade);
+
+          // Spiky white-cyan-gold impact crown burst
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+          const spikes = 16;
+          for (let layer = 0; layer < 2; layer++) {
+            ctx.fillStyle = layer === 0 ? sacredGold : '#ffffff';
             ctx.beginPath();
-            ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.strokeStyle = ring === 0 ? electricCyan : sacredGold;
-            ctx.lineWidth = (ring === 0 ? 4.0 : 2.5) * (1 - rP * 0.45);
-            ctx.stroke();
-          }
-
-          // 4c) สายฟ้าชิ่งฟ้า-ทองพุ่งชิ่งซ้าย-ขวา (Chain-Lightning Ricochet ×1.2)
-          if (impP < 0.72) {
-            const chainFade = 1 - impP / 0.72;
-            const chainReach = baseR * (0.85 + impP * 1.45);
-            for (const side of [-1, 1]) {
-              const p1x = se.x + side * chainReach * 0.38;
-              const p1y = se.y - 16 + Math.sin(progress * 42 + side) * 10;
-              const p2x = se.x + side * chainReach * 0.74;
-              const p2y = se.y + 12 - Math.sin(progress * 38) * 10;
-              const endX = se.x + side * chainReach;
-              const endY = se.y - 4;
-
-              ctx.save();
-              ctx.globalAlpha = chainFade * 0.96;
-              ctx.strokeStyle = indigoInk;
-              ctx.lineWidth = 7.4 * chainFade + 1.4;
-              ctx.beginPath();
-              ctx.moveTo(se.x, se.y);
-              ctx.lineTo(p1x, p1y);
-              ctx.lineTo(p2x, p2y);
-              ctx.lineTo(endX, endY);
-              ctx.stroke();
-
-              ctx.strokeStyle = side > 0 ? electricCyan : sacredGold;
-              ctx.lineWidth = 3.8 * chainFade + 0.8;
-              ctx.stroke();
-
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = 1.6 * chainFade + 0.5;
-              ctx.stroke();
-
-              // ประกายจุดชิ่งที่ปลายสายฟ้า
-              ctx.fillStyle = '#ffffff';
-              ctx.beginPath();
-              ctx.arc(endX, endY, 4.5 * chainFade + 1.2, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
+            for (let i = 0; i <= spikes; i++) {
+              const a = -Math.PI + (Math.PI * i) / spikes;
+              const r =
+                i % 2 === 0
+                  ? baseR * (layer === 0 ? 1.15 : 0.85) * (0.7 + p * 0.42)
+                  : baseR * (layer === 0 ? 0.42 : 0.28);
+              const px = se.x + Math.cos(a) * r;
+              const py = groundY + Math.sin(a) * r * 0.86;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
             }
-          }
-
-          // 4d) ขนนกสวรรค์เรืองแสงปลิวกระจาย (Sacred Feathers)
-          for (let f = 0; f < 6; f++) {
-            const ang = (f / 6) * Math.PI * 2 + 0.4;
-            const dist = baseR * (0.3 + impP * (0.95 + (f % 2) * 0.25));
-            const fx = se.x + Math.cos(ang) * dist;
-            const fy = se.y + Math.sin(ang) * dist * 0.72 - Math.sin(impP * Math.PI) * 18;
-            const fSz = 8.5 * (0.55 + impFade * 0.45);
-            ctx.save();
-            ctx.translate(fx, fy);
-            ctx.rotate(ang + impP * 3.2);
-            ctx.globalAlpha = impFade * 0.95;
-            ctx.fillStyle = f % 2 === 0 ? '#ffffff' : brightCyan;
-            ctx.strokeStyle = deepAzure;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(fSz, 0);
-            ctx.quadraticCurveTo(0, -fSz * 0.42, -fSz, 0);
-            ctx.quadraticCurveTo(0, fSz * 0.42, fSz, 0);
             ctx.closePath();
             ctx.fill();
-            ctx.stroke();
+          }
+
+          // Jagged cyan-white ground shockwave ring
+          ctx.strokeStyle = brightCyan;
+          ctx.lineWidth = 5.5 * (1 - p * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.72 + p * 0.65), baseR * (0.22 + p * 0.2), 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 04: CHAINING LIGHTNING FRENZY (0.52..0.74)
+        // ============================================================
+        if (progress >= 0.52 && progress <= 0.76) {
+          const p = (progress - 0.52) / 0.24;
+          const fade = p < 0.64 ? 1 : clamp01(1 - (p - 0.64) / 0.36);
+          const splitY = se.y - baseR * 0.82;
+
+          // Upper main trunk bolt from sky to split point
+          drawLightningLine(se.x, skyTop, se.x, splitY, 6, 12, 18, electricCyan, 4, fade);
+
+          // 5 Forked jagged chain-lightning branches striking multiple targets across enemy row
+          const targets: Array<[number, number, string]> = [
+            [-1.38, -0.1, electricCyan],
+            [-0.78, 0.42, sacredGold],
+            [0.0, 0.14, brightCyan],
+            [0.78, 0.42, sacredGold],
+            [1.38, -0.1, electricCyan],
+          ];
+          for (let i = 0; i < targets.length; i++) {
+            const [ox, oy, col] = targets[i];
+            const tx = se.x + ox * baseR;
+            const ty = groundY + oy * baseR * 0.45;
+            drawLightningLine(se.x, splitY, tx, ty, 7, 16, 8.5, col, 10 + i * 7, fade);
+
+            // Sparkling impact star flash at each chain point
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const sg = ctx.createRadialGradient(tx, ty, 2, tx, ty, baseR * 0.34);
+            sg.addColorStop(0, `rgba(255, 255, 255, ${fade})`);
+            sg.addColorStop(0.45, `rgba(56, 189, 248, ${0.75 * fade})`);
+            sg.addColorStop(1, 'rgba(14, 165, 233, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.arc(tx, ty, baseR * 0.34, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
           }
         }
 
-        // 5) คลื่นบัพฟ้า-ทองโค้งกลับสู่ฝั่งพันธมิตร (-dir: เชฟรอนความเร็ว SPD +20% & ดาวคริติคอล 4 แฉก CRI +15%)
-        if (progress >= 0.28) {
-          const buffP = (progress - 0.28) / 0.72;
-          const buffFade = buffP < 0.2 ? buffP / 0.2 : Math.max(0, 1 - (buffP - 0.2) / 0.8);
-          const allyX = se.x - dir * baseR * 2.1;
-          const allyY = se.y - baseR * 0.22;
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH SHOCKWAVE (0.68..0.88)
+        // ============================================================
+        if (progress >= 0.68 && progress <= 0.89) {
+          const p = (progress - 0.68) / 0.21;
+          const fade = p < 0.62 ? 1 : clamp01(1 - (p - 0.62) / 0.38);
+          const rx = baseR * (0.78 + p * 0.72);
+          const ry = rx * 0.34;
 
           ctx.save();
-          ctx.globalAlpha = buffFade * 0.94;
-          ctx.strokeStyle = indigoInk;
-          ctx.lineWidth = 8.5;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Massive spiky electric-cyan & golden-amber shockwave ring
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = 7.5 * (1 - p * 0.4);
           ctx.beginPath();
-          ctx.moveTo(se.x - dir * baseR * 0.3, se.y - baseR * 0.14);
-          ctx.quadraticCurveTo(se.x - dir * baseR * 1.15, se.y - baseR * 0.82, allyX, allyY);
+          ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
           ctx.stroke();
 
-          ctx.strokeStyle = celestialAzure;
-          ctx.lineWidth = 4.8;
+          ctx.strokeStyle = sacredGold;
+          ctx.lineWidth = 3.2 * (1 - p * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, rx * 0.86, ry * 0.86, 0, 0, Math.PI * 2);
           ctx.stroke();
 
-          ctx.strokeStyle = paleGold;
-          ctx.lineWidth = 2.0;
-          ctx.stroke();
+          // Crackling vertical lightning arcs snapping upward around perimeter
+          for (let a = 0; a < 6; a++) {
+            const ang = (Math.PI * 2 * a) / 6 + 0.3;
+            const bx = se.x + Math.cos(ang) * rx;
+            const by = groundY + Math.sin(ang) * ry;
+            drawLightningLine(
+              bx,
+              by,
+              bx + Math.cos(ang) * baseR * 0.35,
+              by - baseR * (0.62 + (a % 2) * 0.28),
+              5,
+              12,
+              3.4,
+              a % 2 === 0 ? brightCyan : sacredGold,
+              20 + a * 3,
+              fade * 0.88
+            );
+          }
+          ctx.restore();
+        }
 
-          // เชฟรอนความเร็ว (SPD +20%) & ดาวคริติคอล 4 แฉก (CRI +15%) ไหลไปตามคลื่นบัพ
-          for (let b = 0; b < 3; b++) {
-            const t = Math.min(1, Math.max(0, buffP * 1.18 - b * 0.2));
-            if (t <= 0.02 || t >= 0.99) continue;
-            const invT = 1 - t;
-            const p0x = se.x - dir * baseR * 0.3;
-            const p0y = se.y - baseR * 0.14;
-            const cx = se.x - dir * baseR * 1.15;
-            const cy = se.y - baseR * 0.82;
-            const bx = invT * invT * p0x + 2 * invT * t * cx + t * t * allyX;
-            const by = invT * invT * p0y + 2 * invT * t * cy + t * t * allyY;
+        // ============================================================
+        // STAGE 06: SACRED BUFF WAVE (0.78..1.00)
+        // ============================================================
+        if (progress >= 0.78) {
+          const p = (progress - 0.78) / 0.22;
+          const bIn = clamp01(p / 0.24);
+          const bOut = p > 0.7 ? clamp01(1 - (p - 0.7) / 0.3) : 1;
+          const bAlpha = bIn * bOut;
+          const allyX = se.x - dir * baseR * 1.45;
+          const allyY = groundY - baseR * 0.14;
 
-            ctx.save();
-            ctx.translate(bx, by);
-            if (b % 2 === 0) {
-              // เชฟรอนความเร็วสีฟ้า-ขาว
+          ctx.save();
+          ctx.globalAlpha = bAlpha;
+
+          // Serene luminous azure-cyan & golden-champagne elliptical swirling buff rings
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let r = 0; r < 3; r++) {
+            const radX = baseR * (0.72 + r * 0.18);
+            const radY = radX * 0.34;
+            const rot = p * 5 + r * 1.8;
+            ctx.strokeStyle = r === 1 ? sacredGold : electricCyan;
+            ctx.lineWidth = 6.2 - r * 1.2;
+            ctx.beginPath();
+            ctx.ellipse(allyX, allyY, radX, radY, 0, rot, rot + Math.PI * 1.45);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Rising golden triple speed-chevron stacks (▲▲▲)
+          for (const [cxOff, cyOff] of [[-0.58, -0.58], [0.58, -0.34]] as Array<[number, number]>) {
+            const cx = allyX + cxOff * baseR;
+            const cy = allyY + cyOff * baseR - p * 16;
+            for (let k = 0; k < 3; k++) {
+              const ky = cy + k * 9;
+              ctx.fillStyle = k === 0 ? '#ffffff' : k === 1 ? paleGold : sacredGold;
               ctx.strokeStyle = indigoInk;
-              ctx.lineWidth = 4.2;
+              ctx.lineWidth = 1.4;
               ctx.beginPath();
-              ctx.moveTo(dir * 6, -7);
-              ctx.lineTo(-dir * 4, 0);
-              ctx.lineTo(dir * 6, 7);
-              ctx.stroke();
-              ctx.strokeStyle = brightCyan;
-              ctx.lineWidth = 2.2;
-              ctx.stroke();
-            } else {
-              // ดาวคริติคอล 4 แฉกสีทอง-ขาว
-              const sr = 9.0;
-              ctx.fillStyle = sacredGold;
-              ctx.strokeStyle = indigoInk;
-              ctx.lineWidth = 1.8;
-              ctx.beginPath();
-              ctx.moveTo(0, -sr);
-              ctx.lineTo(sr * 0.22, -sr * 0.22);
-              ctx.lineTo(sr, 0);
-              ctx.lineTo(sr * 0.22, sr * 0.22);
-              ctx.lineTo(0, sr);
-              ctx.lineTo(-sr * 0.22, sr * 0.22);
-              ctx.lineTo(-sr, 0);
-              ctx.lineTo(-sr * 0.22, -sr * 0.22);
+              ctx.moveTo(cx, ky - 7);
+              ctx.lineTo(cx + 10, ky + 1);
+              ctx.lineTo(cx + 10, ky + 6);
+              ctx.lineTo(cx, ky - 2);
+              ctx.lineTo(cx - 10, ky + 6);
+              ctx.lineTo(cx - 10, ky + 1);
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
             }
-            ctx.restore();
           }
+
+          // Twinkling golden 4-point critical stars
+          drawFourPointStar(allyX - baseR * 0.2, allyY - baseR * 0.45 - p * 10, 11, sacredGold, bAlpha);
+          drawFourPointStar(allyX + baseR * 0.48, allyY - baseR * 0.85 - p * 14, 13, paleGold, bAlpha);
+          drawFourPointStar(allyX + baseR * 0.25, allyY - baseR * 0.15, 9, '#ffffff', bAlpha);
+
+          // Floating sacred white feathers around ally buff ring
+          drawSacredFeather(allyX - baseR * 0.62, allyY + baseR * 0.24 - p * 8, 12, 0.65, bAlpha * 0.95);
+          drawSacredFeather(allyX + baseR * 0.72, allyY + baseR * 0.18 - p * 10, 11, -0.55, bAlpha * 0.95);
+          drawSacredFeather(allyX + baseR * 0.62, allyY - baseR * 0.62 - p * 12, 10, 0.35, bAlpha * 0.92);
+
           ctx.restore();
         }
 
@@ -10302,245 +13539,913 @@ export class ArenaCanvasController {
         break;
       }
       case 'skoll_meteor_bite': {
-        // 🐺☄️ เขี้ยวอุกกาบาตกลืนสุริยัน (สกอลล์): เป้าหมายเดี่ยว รอยกัดเขี้ยวหมาป่าเพลิง (Hit 1) → อุกกาบาตขนาดมหึมา 1 ลูกตกกระแทก (Hit 2)
-        const baseR = Math.max(68, span * 1.18);
-        const groundY = se.y + baseR * 0.36;
+        // 🐺☄️ เขี้ยวอุกกาบาตกลืนสุริยัน (สกอลล์ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Hellfire Domain (Solar Eclipse + Swirling Flame Vortex + Magma Cracks)
+        // Stage 02: Skoll Wolf Bite (Flaming Wolf Head + Cracked Cyan Shield)
+        // Stage 03: Shield Shatter (Golden Core Flash + Radial Lines + Flying Cyan Shards)
+        // Stage 04: Meteor Descent (Volcanic Basalt Meteor + Flame Tail + Double Shock Rings)
+        // Stage 05: Heavy Crush Impact (Grounded Meteor + V-Plume Fire + Rock Debris + Shockwaves)
+        // Stage 06: Burn & Debuff Sigil (Glowing Orange Rune Circle + Rising Flames + Smoke + Floating Runes)
+        const baseR = Math.max(72, span * 1.24);
+        const groundY = se.y + baseR * 0.42;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+        const smooth = (t: number) => t * t * (3 - 2 * t);
 
-        ctx.save();
+        const drawCelPoly = (
+          pts: Array<[number, number]>,
+          fill: string | CanvasGradient,
+          stroke: string,
+          lw: number
+        ) => {
+          ctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+            else ctx.lineTo(pts[i][0], pts[i][1]);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (lw > 0) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = lw;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+        };
 
-        // === ACT 1: รอยกัดเขี้ยวหมาป่าเพลิงบนตัวศัตรู (HIT 1: 0.00..0.46) ===
-        if (progress < 0.48) {
-          const bp = progress / 0.48;
-          // ง้างเขี้ยว (0..0.24) → ขย้ำงับ (0.24..0.42) → ค้างรอยเขี้ยวไหม้แล้วจางหาย (0.42..1.0)
-          const openRatio =
-            bp < 0.24
-              ? 1.0 - (bp / 0.24) * 0.1
-              : bp < 0.42
-                ? Math.max(0.05, 0.9 - ((bp - 0.24) / 0.18) * 0.85)
-                : 0.05;
-          const biteFade = bp < 0.1 ? bp / 0.1 : bp > 0.7 ? Math.max(0, 1 - (bp - 0.7) / 0.3) : 1;
-          const jawSpan = baseR * 1.18;
-          const jawGapY = baseR * 0.8 * openRatio;
-
+        const drawCrackedShield = (sx: number, sy: number, r: number, crackAmt: number, alpha: number) => {
           ctx.save();
-          ctx.translate(se.x, se.y);
+          ctx.translate(sx, sy);
+          ctx.globalAlpha = alpha;
+          // Outer soft cyan glow
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const sg = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 1.45);
+          sg.addColorStop(0, 'rgba(186, 230, 253, 0.52)');
+          sg.addColorStop(0.55, 'rgba(56, 189, 248, 0.25)');
+          sg.addColorStop(1, 'rgba(14, 165, 233, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
 
-          for (const jawDir of [-1, 1]) {
-            const jy = jawDir * jawGapY;
-            ctx.save();
-            ctx.globalAlpha = biteFade * 0.96;
+          // Shield silhouette (faceted kite shield)
+          const shieldPts: Array<[number, number]> = [
+            [0, -r * 1.02],
+            [r * 0.84, -r * 0.64],
+            [r * 0.78, r * 0.22],
+            [0, r * 1.04],
+            [-r * 0.78, r * 0.22],
+            [-r * 0.84, -r * 0.64],
+          ];
+          const sGrad = ctx.createLinearGradient(-r * 0.7, -r, r * 0.8, r);
+          sGrad.addColorStop(0, 'rgba(224, 242, 254, 0.92)');
+          sGrad.addColorStop(0.42, 'rgba(125, 211, 252, 0.82)');
+          sGrad.addColorStop(1, 'rgba(14, 116, 144, 0.85)');
+          drawCelPoly(shieldPts, sGrad, '#1e3a5f', 2.8);
 
-            // โครงกรามหมาป่าเพลิง
-            ctx.strokeStyle = '#7f1d1d';
-            ctx.lineWidth = 9;
+          // Inner facet highlight
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.86);
+          ctx.lineTo(r * 0.58, -r * 0.52);
+          ctx.lineTo(0, -r * 0.14);
+          ctx.lineTo(-r * 0.58, -r * 0.52);
+          ctx.closePath();
+          ctx.fill();
+
+          // Crisp rim bevel
+          ctx.strokeStyle = 'rgba(240, 249, 255, 0.88)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.66, -r * 0.52);
+          ctx.lineTo(0, -r * 0.86);
+          ctx.lineTo(r * 0.66, -r * 0.52);
+          ctx.stroke();
+
+          // Branching white shatter cracks
+          if (crackAmt > 0) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8 + crackAmt * 1.1;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(-jawSpan * 0.84, jy - jawDir * 6);
-            ctx.quadraticCurveTo(0, jy - jawDir * 30, jawSpan * 0.84, jy - jawDir * 6);
+            ctx.moveTo(-r * 0.08, -r * 0.12);
+            ctx.lineTo(-r * 0.68, -r * 0.45);
+            ctx.moveTo(-r * 0.08, -r * 0.12);
+            ctx.lineTo(r * 0.58, -r * 0.56);
+            ctx.moveTo(-r * 0.08, -r * 0.12);
+            ctx.lineTo(r * 0.68, r * 0.12);
+            ctx.moveTo(-r * 0.08, -r * 0.12);
+            ctx.lineTo(-r * 0.18, r * 0.82);
+            ctx.moveTo(r * 0.22, -r * 0.34);
+            ctx.lineTo(r * 0.38, r * 0.02);
+            ctx.moveTo(-r * 0.32, -r * 0.24);
+            ctx.lineTo(-r * 0.56, r * 0.24);
             ctx.stroke();
 
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.strokeStyle = '#fb923c';
-            ctx.lineWidth = 3.8;
-            ctx.stroke();
-            ctx.restore();
-
-            // เขี้ยวหมาป่าเพลิง 6 ซี่ (เขี้ยวหลักคู่ใหญ่แหลมคม)
-            const fangs: Array<{ x: number; w: number; len: number }> = [
-              { x: -jawSpan * 0.64, w: 12, len: baseR * 0.56 },
-              { x: -jawSpan * 0.34, w: 17, len: baseR * 0.86 },
-              { x: -jawSpan * 0.1, w: 9, len: baseR * 0.4 },
-              { x: jawSpan * 0.1, w: 9, len: baseR * 0.4 },
-              { x: jawSpan * 0.34, w: 17, len: baseR * 0.86 },
-              { x: jawSpan * 0.64, w: 12, len: baseR * 0.56 },
-            ];
-            for (const f of fangs) {
-              const baseY = jy - jawDir * (12 - Math.abs(f.x / jawSpan) * 8);
-              const tipY = baseY - jawDir * f.len;
-              const fGrad = ctx.createLinearGradient(f.x, baseY, f.x, tipY);
-              fGrad.addColorStop(0, '#ef4444');
-              fGrad.addColorStop(0.45, '#fb923c');
-              fGrad.addColorStop(0.82, '#fef08a');
-              fGrad.addColorStop(1, '#ffffff');
-              ctx.fillStyle = fGrad;
-              ctx.strokeStyle = '#991b1b';
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.moveTo(f.x - f.w * 0.5, baseY);
-              ctx.quadraticCurveTo(f.x - f.w * 0.16, (baseY + tipY) * 0.5, f.x, tipY);
-              ctx.quadraticCurveTo(f.x + f.w * 0.16, (baseY + tipY) * 0.5, f.x + f.w * 0.5, baseY);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-
-          // แสงวาบจุดกัดขย้ำ + ประกายไฟแตกกระจาย
-          if (bp >= 0.36) {
-            const cP = Math.min(1, (bp - 0.36) / 0.64);
-            const cFade = 1 - cP;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const bGrad = ctx.createRadialGradient(0, 0, 3, 0, 0, baseR * (0.4 + cP * 0.72));
-            bGrad.addColorStop(0, `rgba(255, 255, 255, ${0.92 * cFade})`);
-            bGrad.addColorStop(0.4, `rgba(251, 146, 60, ${0.68 * cFade})`);
-            bGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-            ctx.fillStyle = bGrad;
+            // Outer electric crack spikes
+            ctx.globalAlpha = alpha * crackAmt * 0.85;
+            ctx.strokeStyle = '#bae6fd';
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.arc(0, 0, baseR * (0.4 + cP * 0.72), 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            ctx.moveTo(r * 0.82, -r * 0.2);
+            ctx.lineTo(r * 1.16, -r * 0.32);
+            ctx.lineTo(r * 1.32, -r * 0.2);
+            ctx.moveTo(r * 0.72, r * 0.35);
+            ctx.lineTo(r * 1.08, r * 0.48);
+            ctx.moveTo(-r * 0.84, r * 0.08);
+            ctx.lineTo(-r * 1.16, r * 0.22);
+            ctx.stroke();
           }
-
           ctx.restore();
-        }
+        };
 
-        // === ACT 2: วงแหวนล็อกเป้าสุริยัน + อุกกาบาตขนาดมหึมา 1 ลูกพุ่งตกใส่เป้าหมาย (HIT 2: 0.30..1.00) ===
-        if (progress >= 0.28 && progress <= 0.72) {
-          const lockT = Math.min(1, (progress - 0.28) / 0.16);
-          const lockFade = progress > 0.64 ? Math.max(0, 1 - (progress - 0.64) / 0.08) : 1;
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = lockT * lockFade * 0.78;
-          ctx.strokeStyle = '#fb923c';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.ellipse(se.x, groundY, baseR * 1.05 * lockT, baseR * 0.34 * lockT, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 2a) อุกกาบาตยักษ์ 1 ลูกพุ่งเฉียงจากท้องฟ้าลงกระแทกเป้าหมาย (0.34..0.67)
-        if (progress >= 0.34 && progress <= 0.69) {
-          const mp = Math.min(1, (progress - 0.34) / 0.32);
-          const easeDrop = mp * mp; // เร่งความเร็วเหมือนแรงโน้มถ่วงตกกระแทก
-          const startX = se.x - baseR * 2.15;
-          const startY = se.y - baseR * 3.1;
-          const mx = startX + (se.x - startX) * easeDrop;
-          const my = startY + (se.y - startY) * easeDrop;
-          const mRadius = Math.max(40, baseR * 0.66);
-          const angle = Math.atan2(se.y - startY, se.x - startX);
-          const mFade = progress > 0.65 ? Math.max(0, 1 - (progress - 0.65) / 0.04) : 1;
-
+        const drawVolcanicMeteor = (mx: number, my: number, mr: number, rot: number, alpha: number) => {
           ctx.save();
           ctx.translate(mx, my);
-          ctx.rotate(angle);
-          ctx.globalAlpha = mFade;
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
 
-          // หางเพลิงอุกกาบาตลุกโชนยาวเหยียด
+          // Glowing orange aura rim around meteor
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          const tailLen = baseR * 2.6;
-          const tGrad = ctx.createLinearGradient(mRadius * 0.4, 0, -tailLen, 0);
-          tGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          tGrad.addColorStop(0.22, 'rgba(254, 240, 138, 0.88)');
-          tGrad.addColorStop(0.55, 'rgba(249, 115, 22, 0.62)');
-          tGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
-          ctx.fillStyle = tGrad;
+          const aura = ctx.createRadialGradient(0, 0, mr * 0.55, 0, 0, mr * 1.48);
+          aura.addColorStop(0, 'rgba(254, 240, 138, 0.7)');
+          aura.addColorStop(0.5, 'rgba(249, 115, 22, 0.48)');
+          aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = aura;
           ctx.beginPath();
-          ctx.moveTo(mRadius * 0.45, 0);
-          ctx.quadraticCurveTo(-tailLen * 0.35, -mRadius * 1.15, -tailLen, -mRadius * 0.18);
-          ctx.lineTo(-tailLen, mRadius * 0.18);
-          ctx.quadraticCurveTo(-tailLen * 0.35, mRadius * 1.15, mRadius * 0.45, 0);
-          ctx.closePath();
+          ctx.arc(0, 0, mr * 1.48, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
-          // ก้อนหินอุกกาบาตยักษ์ขรุขระพร้อมรอยแตกลาวาเดือด
-          const rockGrad = ctx.createRadialGradient(mRadius * 0.25, -mRadius * 0.15, 4, 0, 0, mRadius * 1.1);
-          rockGrad.addColorStop(0, '#7c2d12');
-          rockGrad.addColorStop(0.55, '#431407');
-          rockGrad.addColorStop(1, '#1c0a04');
-          ctx.fillStyle = rockGrad;
-          ctx.strokeStyle = '#fb923c';
-          ctx.lineWidth = 3.2;
+          // Molten glowing base sphere
+          const coreGrad = ctx.createRadialGradient(mr * 0.12, mr * 0.14, mr * 0.08, 0, 0, mr * 1.04);
+          coreGrad.addColorStop(0, '#fef9c3');
+          coreGrad.addColorStop(0.45, '#fb923c');
+          coreGrad.addColorStop(0.85, '#dc2626');
+          coreGrad.addColorStop(1, '#7f1d1d');
+          ctx.fillStyle = coreGrad;
+          ctx.strokeStyle = '#450a0a';
+          ctx.lineWidth = 3;
           ctx.beginPath();
-          const verts = 9;
-          for (let v = 0; v < verts; v++) {
-            const va = (Math.PI * 2 * v) / verts;
-            const vr = mRadius * (0.86 + ((v * 37) % 5) * 0.06);
-            const vx = Math.cos(va) * vr;
-            const vy = Math.sin(va) * vr;
-            if (v === 0) ctx.moveTo(vx, vy);
-            else ctx.lineTo(vx, vy);
+          const outerVerts = 12;
+          for (let i = 0; i < outerVerts; i++) {
+            const a = (Math.PI * 2 * i) / outerVerts;
+            const rv = mr * (0.9 + ((i * 29 + 3) % 5) * 0.04);
+            const px = Math.cos(a) * rv;
+            const py = Math.sin(a) * rv;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
           }
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // รอยแตกลาวาสีทอง-ส้มเรืองแสงบนผิวอุกกาบาต
+          // Dark basalt crust plates leaving bright magma fissures between them
+          const plates: Array<Array<[number, number]>> = [
+            [[-0.68, -0.52], [-0.14, -0.78], [0.12, -0.34], [-0.36, -0.1]],
+            [[0.22, -0.72], [0.74, -0.34], [0.46, 0.08], [0.06, -0.22]],
+            [[-0.78, 0.06], [-0.28, 0.02], [-0.14, 0.56], [-0.62, 0.58]],
+            [[-0.04, 0.08], [0.42, 0.2], [0.3, 0.72], [-0.12, 0.68]],
+            [[0.52, 0.16], [0.82, 0.02], [0.76, 0.5], [0.44, 0.6]],
+          ];
+          for (const pl of plates) {
+            const scaled = pl.map(([px, py]): [number, number] => [px * mr, py * mr]);
+            const pGrad = ctx.createLinearGradient(-mr * 0.4, -mr * 0.4, mr * 0.4, mr * 0.4);
+            pGrad.addColorStop(0, '#57534e');
+            pGrad.addColorStop(0.5, '#292524');
+            pGrad.addColorStop(1, '#1c1917');
+            drawCelPoly(scaled, pGrad, '#fb923c', 1.6);
+          }
+
+          // Bright white-gold magma crack highlights
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 2.6;
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(-mRadius * 0.45, -mRadius * 0.3);
-          ctx.lineTo(0, -mRadius * 0.05);
-          ctx.lineTo(mRadius * 0.48, mRadius * 0.22);
-          ctx.moveTo(0, -mRadius * 0.05);
-          ctx.lineTo(-mRadius * 0.15, mRadius * 0.52);
-          ctx.stroke();
-
-          // คลื่นหัวกระแทกบรรยากาศสีขาวร้อนด้านหน้าอุกกาบาต
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.arc(0, 0, mRadius * 1.08, -0.95, 0.95);
+          ctx.moveTo(-mr * 0.42, -mr * 0.08);
+          ctx.lineTo(0, -mr * 0.26);
+          ctx.lineTo(mr * 0.48, mr * 0.12);
+          ctx.moveTo(-mr * 0.18, 0.06 * mr);
+          ctx.lineTo(mr * 0.06, mr * 0.72);
+          ctx.moveTo(0, -mr * 0.26);
+          ctx.lineTo(mr * 0.12, -mr * 0.8);
           ctx.stroke();
           ctx.restore();
+
+          ctx.restore();
+        };
+
+        const drawSkollWolfHead = (
+          wx: number,
+          wy: number,
+          scale: number,
+          jawOpen: number, // 0 = snapped shut, 1 = wide open
+          alpha: number
+        ) => {
+          ctx.save();
+          ctx.translate(wx, wy);
+          ctx.scale(scale, scale);
+          ctx.globalAlpha = alpha;
+
+          const ink = '#240b06';
+          // Outer fiery aura glow behind head
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const headGlow = ctx.createRadialGradient(-20, 0, 12, -10, 0, 128);
+          headGlow.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
+          headGlow.addColorStop(0.55, 'rgba(249, 115, 22, 0.22)');
+          headGlow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = headGlow;
+          ctx.beginPath();
+          ctx.arc(-10, 0, 128, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Fiery mane spikes sweeping left
+          const maneOuter: Array<[number, number]> = [
+            [-28, -56], [-64, -76], [-52, -48], [-98, -54], [-72, -26],
+            [-112, -14], [-82, 8], [-106, 36], [-68, 38], [-82, 72],
+            [-40, 62], [-18, 86], [-8, 52], [-4, -36],
+          ];
+          const maneGrad = ctx.createLinearGradient(-110, 0, -5, 0);
+          maneGrad.addColorStop(0, '#dc2626');
+          maneGrad.addColorStop(0.55, '#f97316');
+          maneGrad.addColorStop(1, '#fde047');
+          drawCelPoly(maneOuter, maneGrad, ink, 2.8);
+
+          // Glowing fiery mouth interior
+          const openAngle = jawOpen * 0.56;
+          ctx.save();
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#991b1b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-26, 2);
+          ctx.lineTo(54, -18 - jawOpen * 32);
+          ctx.lineTo(48, 22 + jawOpen * 30);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          const mouthCore = ctx.createLinearGradient(-22, 0, 50, 0);
+          mouthCore.addColorStop(0, '#991b1b');
+          mouthCore.addColorStop(0.45, '#f97316');
+          mouthCore.addColorStop(1, '#fef9c3');
+          ctx.fillStyle = mouthCore;
+          ctx.beginPath();
+          ctx.moveTo(-22, 2);
+          ctx.lineTo(44, -10 - jawOpen * 26);
+          ctx.lineTo(38, 16 + jawOpen * 24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // === LOWER JAW ===
+          ctx.save();
+          ctx.translate(-14, 14);
+          ctx.rotate(openAngle * 0.85);
+          // Lower jaw fur/bone shape
+          const lowerJawGrad = ctx.createLinearGradient(-20, -4, 66, 28);
+          lowerJawGrad.addColorStop(0, '#451a03');
+          lowerJawGrad.addColorStop(0.55, '#9a3412');
+          lowerJawGrad.addColorStop(1, '#ea580c');
+          drawCelPoly(
+            [
+              [-24, -6],
+              [62, 0],
+              [70, 10],
+              [52, 22],
+              [-14, 24],
+              [-36, 12],
+            ],
+            lowerJawGrad,
+            ink,
+            3
+          );
+          // Fiery chin spikes
+          drawCelPoly(
+            [[-6, 22], [10, 38], [16, 22], [32, 34], [38, 18], [4, 18]],
+            '#fb923c',
+            ink,
+            2
+          );
+          // Lower sharp teeth
+          const lowerTeeth: Array<[number, number, number]> = [
+            [4, -4, 12],
+            [18, -3, 14],
+            [32, -2, 16],
+            [46, 0, 26], // bottom main canine
+            [58, 2, 14],
+          ];
+          for (const [tx, ty, th] of lowerTeeth) {
+            drawCelPoly(
+              [[tx - th * 0.24, ty], [tx + th * 0.08, ty - th], [tx + th * 0.24, ty]],
+              '#fefce8',
+              ink,
+              1.8
+            );
+          }
+          ctx.restore();
+
+          // === UPPER JAW & SKULL ===
+          ctx.save();
+          ctx.translate(-14, -6);
+          ctx.rotate(-openAngle * 0.65);
+
+          // Back ear
+          drawCelPoly(
+            [[-28, -36], [-18, -82], [6, -42]],
+            '#9a3412',
+            ink,
+            2.8
+          );
+          // Main upper skull & fierce snout
+          const skullGrad = ctx.createLinearGradient(-46, -48, 72, 12);
+          skullGrad.addColorStop(0, '#3b1508');
+          skullGrad.addColorStop(0.45, '#7c2d12');
+          skullGrad.addColorStop(0.82, '#c2410c');
+          skullGrad.addColorStop(1, '#fb923c');
+          drawCelPoly(
+            [
+              [-52, -16],
+              [-32, -48],
+              [6, -44],
+              [34, -28],
+              [70, -18],
+              [76, -4],
+              [60, 8],
+              [8, 6],
+              [-28, 12],
+            ],
+            skullGrad,
+            ink,
+            3.2
+          );
+          // Front fiery ear
+          drawCelPoly(
+            [[-44, -28], [-54, -76], [-16, -44]],
+            '#ea580c',
+            ink,
+            2.6
+          );
+          // Fiery cheek highlight ridges
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-26, -34);
+          ctx.lineTo(14, -30);
+          ctx.lineTo(54, -15);
+          ctx.moveTo(-18, -10);
+          ctx.lineTo(26, -6);
+          ctx.stroke();
+
+          // Dark fierce nose tip
+          drawCelPoly([[66, -18], [78, -12], [72, -3], [62, -6]], '#1c0a04', ink, 1.5);
+
+          // Upper sharp fangs (front main canines are longest)
+          const upperTeeth: Array<[number, number, number]> = [
+            [4, 5, 13],
+            [20, 4, 15],
+            [36, 4, 17],
+            [52, 6, 30], // huge upper canine
+            [64, 4, 14],
+          ];
+          for (const [tx, ty, th] of upperTeeth) {
+            drawCelPoly(
+              [[tx - th * 0.25, ty], [tx - th * 0.04, ty + th], [tx + th * 0.25, ty]],
+              '#fefce8',
+              ink,
+              1.9
+            );
+          }
+
+          // Fierce glowing solar eye
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(-4, -26);
+          ctx.lineTo(18, -22);
+          ctx.lineTo(10, -14);
+          ctx.lineTo(-8, -19);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(8, -20, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.restore(); // end upper jaw
+          ctx.restore(); // end wolf head
+        };
+
+        ctx.save();
+
+        // ============================================================
+        // STAGE 01: HELLFIRE DOMAIN (Eclipse Sun + Flame Vortex)
+        // Lingers subtly behind Stages 02-05
+        // ============================================================
+        const domIn = clamp01(progress / 0.12);
+        const domOut = progress > 0.78 ? clamp01(1 - (progress - 0.78) / 0.22) : 1;
+        const domAlpha = domIn * domOut;
+        if (domAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = domAlpha * 0.92;
+
+          // Eclipse Sun overhead
+          const sunX = se.x;
+          const sunY = se.y - baseR * 1.48;
+          const sunR = baseR * 0.44;
+          const sunStrength = progress < 0.34 ? 1 : progress < 0.72 ? 0.62 : Math.max(0.2, 1 - (progress - 0.72) / 0.28);
+          ctx.save();
+          ctx.globalAlpha = domAlpha * sunStrength;
+
+          // Corona flame halo
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const coronaGlow = ctx.createRadialGradient(sunX, sunY, sunR * 0.75, sunX, sunY, sunR * 2.2);
+          coronaGlow.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
+          coronaGlow.addColorStop(0.28, 'rgba(251, 146, 60, 0.8)');
+          coronaGlow.addColorStop(0.62, 'rgba(220, 38, 38, 0.34)');
+          coronaGlow.addColorStop(1, 'rgba(127, 29, 29, 0)');
+          ctx.fillStyle = coronaGlow;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, sunR * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Jagged corona spikes
+          const spikes = 20;
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath();
+          for (let i = 0; i < spikes * 2; i++) {
+            const a = (Math.PI * i) / spikes + progress * 0.6;
+            const r = i % 2 === 0 ? sunR * (1.26 + (i % 4 === 0 ? 0.22 : 0.08)) : sunR * 1.02;
+            const px = sunX + Math.cos(a) * r;
+            const py = sunY + Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Pitch-black eclipse disc
+          ctx.fillStyle = '#090302';
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Flanking dark smoke clouds
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = 'rgba(41, 25, 20, 0.62)';
+            ctx.beginPath();
+            ctx.ellipse(
+              sunX + side * sunR * 1.55,
+              sunY + (side > 0 ? 8 : -10),
+              sunR * 1.05,
+              sunR * 0.42,
+              side * 0.25,
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Swirling flame vortex (strongest during Stage 01: 0.00..0.34)
+          if (progress < 0.36) {
+            const vp = progress / 0.36;
+            const vFade = vp < 0.18 ? vp / 0.18 : vp > 0.72 ? (1 - vp) / 0.28 : 1;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = vFade * 0.9;
+            for (let r = 0; r < 3; r++) {
+              const rx = baseR * (0.45 + r * 0.28);
+              const ry = rx * 0.28;
+              const vy = groundY - r * baseR * 0.24 - vp * 16;
+              ctx.strokeStyle = r === 0 ? '#fef08a' : r === 1 ? '#fb923c' : '#ef4444';
+              ctx.lineWidth = 5 - r * 1.1;
+              ctx.beginPath();
+              ctx.ellipse(se.x, vy, rx, ry, (r - 1) * 0.08, vp * 4 + r, vp * 4 + r + Math.PI * 1.65);
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Base magma cracks + rising flames
+            ctx.save();
+            ctx.globalAlpha = vFade * 0.85;
+            ctx.strokeStyle = '#fb923c';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * 1.15, baseR * 0.28, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
 
           ctx.restore();
         }
 
-        // 2b) แรงระเบิดอุกกาบาตตกกระแทกพสุธาเต็มแรง (0.64..1.00)
-        if (progress >= 0.64) {
-          const ep = (progress - 0.64) / 0.36;
-          const eFade = 1 - ep;
+        // ============================================================
+        // STAGE 02 & 03: SKOLL WOLF BITE + SHIELD SHATTER (0.14..0.55)
+        // ============================================================
+        if (progress >= 0.14 && progress <= 0.56) {
+          const bp = (progress - 0.14) / 0.42; // 0..1
+          const wolfIn = clamp01(bp / 0.2);
+          const wolfOut = bp > 0.72 ? clamp01(1 - (bp - 0.72) / 0.28) : 1;
+          const wolfAlpha = wolfIn * wolfOut;
+          // Open wide (0..0.46) → clamp shut fast (0.46..0.58) → hold shut & fade
+          const jawOpen =
+            bp < 0.46
+              ? 0.85 + 0.15 * smooth(bp / 0.46)
+              : bp < 0.58
+                ? Math.max(0.02, 1.0 - smooth((bp - 0.46) / 0.12) * 0.98)
+                : 0.02;
+          const wolfScale = (baseR / 118) * (0.94 + Math.sin(wolfIn * Math.PI * 0.5) * 0.12);
+          const wolfX = se.x - baseR * 0.54 + (bp > 0.42 ? Math.min(0.22, (bp - 0.42) * 1.1) * baseR : 0);
+          const wolfY = se.y - baseR * 0.1;
 
+          drawSkollWolfHead(wolfX, wolfY, wolfScale, jawOpen, wolfAlpha);
+
+          // Stage 02: Cracked Cyan Shield before shatter (bp 0.05..0.52)
+          if (bp >= 0.05 && bp < 0.54) {
+            const shieldAlpha = clamp01((bp - 0.05) / 0.15);
+            const crackAmt = clamp01((bp - 0.18) / 0.34);
+            drawCrackedShield(se.x + baseR * 0.34, se.y - baseR * 0.04, baseR * 0.46, crackAmt, shieldAlpha);
+          }
+
+          // Stage 03: Shield Shatter Flash + Flying Crystal Shards (bp 0.48..1.0)
+          if (bp >= 0.48) {
+            const sp = (bp - 0.48) / 0.52;
+            const sFade = 1 - sp;
+            const hitX = se.x + baseR * 0.24;
+            const hitY = se.y - baseR * 0.04;
+
+            // Golden-white core bite flash
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const flR = baseR * (0.45 + sp * 0.95);
+            const flGrad = ctx.createRadialGradient(hitX, hitY, 3, hitX, hitY, flR);
+            flGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * sFade})`);
+            flGrad.addColorStop(0.32, `rgba(254, 240, 138, ${0.9 * sFade})`);
+            flGrad.addColorStop(0.68, `rgba(249, 115, 22, ${0.55 * sFade})`);
+            flGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+            ctx.fillStyle = flGrad;
+            ctx.beginPath();
+            ctx.arc(hitX, hitY, flR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Crisp horizontal & radial impact-frame rays
+            ctx.globalAlpha = sFade * 0.92;
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2.6;
+            for (let i = 0; i < 12; i++) {
+              const a = (Math.PI * 2 * i) / 12;
+              const inner = baseR * (0.14 + sp * 0.28);
+              const outer = baseR * (0.55 + sp * 0.95 + (i % 3) * 0.14);
+              ctx.beginPath();
+              ctx.moveTo(hitX + Math.cos(a) * inner, hitY + Math.sin(a) * inner);
+              ctx.lineTo(hitX + Math.cos(a) * outer, hitY + Math.sin(a) * outer);
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Flying cyan crystal shield shards
+            for (let i = 0; i < 11; i++) {
+              const ang = -1.15 + i * 0.23 + ((i % 2) * 0.12 - 0.06);
+              const spd = baseR * (0.35 + sp * (1.28 + (i % 3) * 0.32));
+              const sx = hitX + Math.cos(ang) * spd;
+              const sy = hitY + Math.sin(ang) * spd * 0.88 + sp * sp * 28;
+              const sz = (10 + (i % 4) * 4.5) * (1 - sp * 0.38);
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(ang + sp * (i % 2 === 0 ? 3.2 : -2.8));
+              ctx.globalAlpha = Math.max(0, sFade * 1.15);
+              drawCelPoly(
+                [[0, -sz], [sz * 0.62, -sz * 0.15], [sz * 0.24, sz * 0.9], [-sz * 0.56, sz * 0.3]],
+                i % 2 === 0 ? '#e0f2fe' : '#7dd3fc',
+                '#0369a1',
+                1.8
+              );
+              ctx.restore();
+            }
+          }
+        }
+
+        // ============================================================
+        // STAGE 04: METEOR DESCENT (0.44..0.72)
+        // ============================================================
+        if (progress >= 0.44 && progress <= 0.72) {
+          const mp = clamp01((progress - 0.44) / 0.27);
+          const easeDrop = mp * mp * 0.85 + mp * 0.15;
+          const startX = se.x - baseR * 1.95;
+          const startY = se.y - baseR * 2.55;
+          const mx = startX + (se.x - startX) * easeDrop;
+          const my = startY + (groundY - baseR * 0.34 - startY) * easeDrop;
+          const mr = baseR * 0.48;
+          const ang = Math.atan2(groundY - baseR * 0.34 - startY, se.x - startX);
+          const mAlpha = mp < 0.12 ? mp / 0.12 : 1;
+
+          // Target lock ring pulsing on ground
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-
-          // ลูกไฟระเบิดมหึมา
-          const expR = baseR * (0.6 + ep * 1.48);
-          const eGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, expR);
-          eGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * eFade})`);
-          eGrad.addColorStop(0.32, `rgba(254, 240, 138, ${0.88 * eFade})`);
-          eGrad.addColorStop(0.64, `rgba(249, 115, 22, ${0.62 * eFade})`);
-          eGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
-          ctx.fillStyle = eGrad;
+          ctx.globalAlpha = clamp01(mp * 1.4) * 0.82;
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.arc(se.x, se.y, expR, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.ellipse(se.x, groundY, baseR * (1.1 - mp * 0.22), baseR * (0.32 - mp * 0.06), 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
 
-          // คลื่นกระแทกเพลิง 2 ชั้นแผ่ตามพื้น
-          for (let r = 0; r < 2; r++) {
-            const rp = Math.max(0, Math.min(1, ep * 1.25 - r * 0.15));
+          // Roaring layered flame tail
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(ang);
+          ctx.globalAlpha = mAlpha;
+          const tailLen = baseR * 2.45;
+          const drawTailLayer = (wMult: number, lMult: number, col: string, alphaL: number) => {
+            ctx.save();
+            ctx.globalAlpha = mAlpha * alphaL;
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.moveTo(mr * 0.35, -mr * 0.72 * wMult);
+            ctx.quadraticCurveTo(-tailLen * 0.42 * lMult, -mr * 1.32 * wMult, -tailLen * lMult, -mr * 0.12);
+            ctx.lineTo(-tailLen * 0.78 * lMult, 0);
+            ctx.lineTo(-tailLen * lMult, mr * 0.16);
+            ctx.quadraticCurveTo(-tailLen * 0.42 * lMult, mr * 1.32 * wMult, mr * 0.35, mr * 0.72 * wMult);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          };
+          drawTailLayer(1.18, 1.08, '#dc2626', 0.85);
+          drawTailLayer(0.92, 0.9, '#f97316', 0.92);
+          drawTailLayer(0.62, 0.68, '#fef08a', 0.96);
+
+          // Double tilted aerodynamic shock-rings around meteor
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = 'rgba(255, 247, 237, 0.88)';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(-mr * 0.18, 0, mr * 0.48, mr * 1.48, 0.12, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(254, 215, 170, 0.62)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(-mr * 0.68, 0, mr * 0.34, mr * 1.18, 0.1, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+
+          // Volcanic basalt meteor boulder
+          drawVolcanicMeteor(mx, my, mr, mp * 2.2, mAlpha);
+        }
+
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH IMPACT (0.68..0.92)
+        // ============================================================
+        if (progress >= 0.68 && progress <= 0.94) {
+          const ep = (progress - 0.68) / 0.26;
+          const eFade = ep > 0.65 ? clamp01(1 - (ep - 0.65) / 0.35) : 1;
+
+          ctx.save();
+          // Ground fissure plates lifting up
+          ctx.globalAlpha = eFade;
+          for (let f = -3; f <= 3; f++) {
+            const fx = se.x + f * baseR * 0.24;
+            const fy = groundY + Math.abs(f) * 3 - ep * 8 * (1 - Math.abs(f) * 0.18);
+            const fw = baseR * 0.22;
+            const fh = baseR * 0.11;
+            drawCelPoly(
+              [
+                [fx - fw * 0.5, fy],
+                [fx - fw * 0.1, fy - fh],
+                [fx + fw * 0.5, fy - fh * 0.2],
+                [fx + fw * 0.35, fy + fh * 0.5],
+                [fx - fw * 0.3, fy + fh * 0.4],
+              ],
+              '#292524',
+              '#fb923c',
+              1.6
+            );
+          }
+
+          // Twin V-shaped erupting flame plumes
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = eFade * 0.92;
+          for (const side of [-1, 1]) {
+            const pGrad = ctx.createLinearGradient(se.x, groundY, se.x + side * baseR * 1.15, se.y - baseR * 1.65);
+            pGrad.addColorStop(0, '#fef9c3');
+            pGrad.addColorStop(0.45, '#f97316');
+            pGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY - baseR * 0.08);
+            ctx.quadraticCurveTo(
+              se.x + side * baseR * 0.48,
+              groundY - baseR * 0.72,
+              se.x + side * baseR * (0.95 + ep * 0.45),
+              se.y - baseR * (1.35 + ep * 0.35)
+            );
+            ctx.lineTo(
+              se.x + side * baseR * (0.58 + ep * 0.25),
+              se.y - baseR * (1.52 + ep * 0.3)
+            );
+            ctx.quadraticCurveTo(
+              se.x + side * baseR * 0.2,
+              groundY - baseR * 0.65,
+              se.x,
+              groundY - baseR * 0.14
+            );
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Triple expanding ground shockwave rings
+          for (let r = 0; r < 3; r++) {
+            const rp = clamp01(ep * 1.2 - r * 0.16);
             if (rp <= 0) continue;
-            const rx = baseR * (0.42 + rp * (1.45 + r * 0.25));
-            const ry = rx * 0.36;
-            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.96 : 0.72);
-            ctx.strokeStyle = r === 0 ? '#fef08a' : '#f97316';
-            ctx.lineWidth = (r === 0 ? 5.5 : 3.2) * (1 - rp * 0.55);
+            const rx = baseR * (0.52 + rp * (1.42 + r * 0.28));
+            const ry = rx * 0.27;
+            ctx.globalAlpha = (1 - rp) * eFade * (r === 0 ? 0.96 : 0.72);
+            ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fef08a' : '#f97316';
+            ctx.lineWidth = (5.2 - r * 1.3) * (1 - rp * 0.45);
             ctx.beginPath();
             ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
             ctx.stroke();
           }
+          ctx.restore();
 
-          // เศษหินลาวาและสะเก็ดไฟพุ่งกระจาย 10 ทิศ
-          for (let d = 0; d < 10; d++) {
-            const ang = (Math.PI * 2 * d) / 10 + 0.18;
-            const dist = baseR * (0.25 + ep * (1.1 + (d % 3) * 0.25));
-            const dx = se.x + Math.cos(ang) * dist;
-            const dy = se.y + Math.sin(ang) * dist * 0.78 - ep * 22;
-            const sz = (4.5 + (d % 3) * 2) * (1 - ep * 0.45);
-            ctx.globalAlpha = eFade * 0.95;
-            ctx.fillStyle = d % 2 === 0 ? '#fef08a' : '#ef4444';
+          // Grounded volcanic meteor boulder at impact point
+          drawVolcanicMeteor(se.x, groundY - baseR * 0.34 + ep * 6, baseR * 0.46 * (1 - ep * 0.12), 0.35, eFade);
+
+          // Blinding core impact flash + radial impact lines
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const cFade = clamp01(1 - ep * 1.35);
+          if (cFade > 0.01) {
+            const cR = baseR * (0.55 + ep * 1.25);
+            const cg = ctx.createRadialGradient(se.x, groundY - baseR * 0.1, 4, se.x, groundY - baseR * 0.1, cR);
+            cg.addColorStop(0, `rgba(255, 255, 255, ${cFade})`);
+            cg.addColorStop(0.35, `rgba(254, 240, 138, ${0.88 * cFade})`);
+            cg.addColorStop(0.7, `rgba(249, 115, 22, ${0.5 * cFade})`);
+            cg.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = cg;
             ctx.beginPath();
-            ctx.arc(dx, dy, sz, 0, Math.PI * 2);
+            ctx.arc(se.x, groundY - baseR * 0.1, cR, 0, Math.PI * 2);
             ctx.fill();
           }
+          ctx.strokeStyle = '#fff7ed';
+          ctx.lineWidth = 2.4;
+          ctx.globalAlpha = eFade * 0.86;
+          for (let i = 0; i < 14; i++) {
+            const a = -Math.PI + (Math.PI * i) / 13;
+            const inner = baseR * (0.35 + ep * 0.32);
+            const outer = baseR * (0.85 + ep * 0.95 + (i % 3) * 0.15);
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * inner, groundY + Math.sin(a) * inner);
+            ctx.lineTo(se.x + Math.cos(a) * outer, groundY + Math.sin(a) * outer);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Flying dark rock debris chunks
+          for (let d = 0; d < 10; d++) {
+            const ang = -Math.PI + 0.18 + d * ((Math.PI - 0.36) / 9);
+            const dist = baseR * (0.38 + ep * (1.15 + (d % 3) * 0.28));
+            const dx = se.x + Math.cos(ang) * dist;
+            const dy = groundY + Math.sin(ang) * dist * 0.85 + ep * ep * 32;
+            const sz = (6 + (d % 3) * 3.5) * (1 - ep * 0.35);
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.rotate(ang + ep * 4);
+            ctx.globalAlpha = eFade;
+            drawCelPoly(
+              [[-sz, -sz * 0.4], [0, -sz], [sz, -sz * 0.2], [sz * 0.5, sz], [-sz * 0.6, sz * 0.7]],
+              '#292524',
+              '#f97316',
+              1.4
+            );
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06: BURN & DEBUFF SIGIL (0.78..1.00)
+        // ============================================================
+        if (progress >= 0.78) {
+          const gp = (progress - 0.78) / 0.22;
+          const gIn = clamp01(gp / 0.28);
+          const gOut = gp > 0.72 ? clamp01(1 - (gp - 0.72) / 0.28) : 1;
+          const gAlpha = gIn * gOut;
+
+          ctx.save();
+          ctx.globalAlpha = gAlpha;
+
+          // Flat circular glowing arcane rune sigil on ground
+          ctx.save();
+          ctx.translate(se.x, groundY + 2);
+          ctx.scale(1, 0.34);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.96, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.76, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Rotating rune ticks & inner star
+          ctx.rotate(gp * 0.9);
+          ctx.strokeStyle = '#fdba74';
+          ctx.lineWidth = 2.2;
+          for (let i = 0; i < 12; i++) {
+            const a = (Math.PI * 2 * i) / 12;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * baseR * 0.79, Math.sin(a) * baseR * 0.79);
+            ctx.lineTo(Math.cos(a) * baseR * 0.93, Math.sin(a) * baseR * 0.93);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i <= 6; i++) {
+            const a = (Math.PI * 2 * (i * 2)) / 6;
+            const px = Math.cos(a) * baseR * 0.72;
+            const py = Math.sin(a) * baseR * 0.72;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+
+          // Rising dark charcoal smoke wisps
+          for (let s = 0; s < 4; s++) {
+            const sy = groundY - baseR * (0.45 + s * 0.28 + gp * 0.35);
+            const sx = se.x + Math.sin(gp * 5 + s * 1.9) * baseR * 0.22;
+            ctx.fillStyle = `rgba(41, 28, 22, ${0.42 * (1 - s * 0.16) * gAlpha})`;
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, baseR * (0.28 + s * 0.08), baseR * 0.16, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Cel-shaded licking fire tongues centered inside the sigil
+          for (let t = 0; t < 5; t++) {
+            const offset = (t - 2) * baseR * 0.2;
+            const h = baseR * (0.58 + (t === 2 ? 0.34 : t === 1 || t === 3 ? 0.16 : 0)) * (0.9 + Math.sin(gp * 14 + t) * 0.12);
+            const sway = Math.sin(gp * 12 + t * 1.4) * 8;
+            // Outer orange flame
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.moveTo(se.x + offset - baseR * 0.14, groundY);
+            ctx.quadraticCurveTo(se.x + offset - baseR * 0.16 + sway * 0.5, groundY - h * 0.55, se.x + offset + sway, groundY - h);
+            ctx.quadraticCurveTo(se.x + offset + baseR * 0.16 + sway * 0.4, groundY - h * 0.52, se.x + offset + baseR * 0.14, groundY);
+            ctx.closePath();
+            ctx.fill();
+            // Inner bright yellow core
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.moveTo(se.x + offset - baseR * 0.07, groundY);
+            ctx.quadraticCurveTo(se.x + offset - baseR * 0.08 + sway * 0.4, groundY - h * 0.42, se.x + offset + sway * 0.7, groundY - h * 0.68);
+            ctx.quadraticCurveTo(se.x + offset + baseR * 0.08 + sway * 0.3, groundY - h * 0.4, se.x + offset + baseR * 0.07, groundY);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Floating vertical glowing rune sparks rising around flames
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = '#fdba74';
+          ctx.lineWidth = 1.8;
+          for (let r = 0; r < 6; r++) {
+            const rx = se.x + (r - 2.5) * baseR * 0.32;
+            const ry = groundY - baseR * (0.28 + ((r * 37) % 5) * 0.12 + gp * 0.45);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry - 7);
+            ctx.lineTo(rx, ry + 7);
+            ctx.moveTo(rx - 4, ry - 2);
+            ctx.lineTo(rx + 4, ry + 2);
+            ctx.stroke();
+          }
+          ctx.restore();
 
           ctx.restore();
         }
@@ -10549,133 +14454,53 @@ export class ArenaCanvasController {
         break;
       }
       case 'raiju_fang_triple_bolts': {
-        // ⚡🐺 อสุนีบาตเขี้ยวแสงผ่าจุดตาย (ไรจู): เป้าหมายเดี่ยว รอยกัดเขี้ยวสายฟ้า (Hit 1) → สายฟ้าขนาดเล็ก 3 เส้นผ่าลงมาต่อเนื่อง (Hit 2, 3, 4)
-        const baseR = Math.max(66, span * 1.15);
-        const groundY = se.y + baseR * 0.34;
+        // ⚡🐺 อสุนีบาตเขี้ยวแสงผ่าจุดตาย (ไรจู — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Elemental Surge Domain (Swirling Blue-Violet Vortex + Golden Crackling Arcs + Vital-Point Crosshair)
+        // Stage 02: Hit 1 - Lightning Fang Bite (Cel-Shaded Electric-Blue Raiju Beast Jaws + Ivory Fangs + Golden Beam)
+        // Stage 03: Hit 2 - First Thunderbolt (Vertical Blue-White Sky Bolt + Upper Air Ring + Ground Shockwave & Cracks)
+        // Stage 04: Hit 3 & 4 - Triple Bolt Barrage (3 Parallel Vertical Blue-White Thunderbolts + Golden Side Forks)
+        // Stage 05: Heavy Crush Impact (Vertical Golden Thunder Pillar + 2 Stacked Blue Rings + Starburst + Dust Arcs)
+        // Stage 06: Stun & Gauge Drain Sigil (Cyan-Gold Rune Sigil + Twin Gold/Blue Helix Stream + 4-Star Golden Stun Halo)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(76, span * 1.28);
+        const skyTop = Math.max(0, se.y - baseR * 2.55);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        ctx.save();
+        const stormInk = '#080e24';
+        const electricBlue = '#3b82f6';
+        const electricCyan = '#38bdf8';
+        const brightCyan = '#bae6fd';
+        const stormViolet = '#8b5cf6';
+        const thunderGold = '#facc15';
+        const paleGold = '#fef08a';
+        const ivoryFang = '#fefce8';
 
-        // === ACT 1: รอยกัดเขี้ยวแสงสายฟ้าบนตัวศัตรู (HIT 1: 0.00..0.40) ===
-        if (progress < 0.42) {
-          const bp = progress / 0.42;
-          const openRatio =
-            bp < 0.24
-              ? 1.0 - (bp / 0.24) * 0.1
-              : bp < 0.44
-                ? Math.max(0.05, 0.9 - ((bp - 0.24) / 0.2) * 0.85)
-                : 0.05;
-          const biteFade = bp < 0.1 ? bp / 0.1 : bp > 0.68 ? Math.max(0, 1 - (bp - 0.68) / 0.32) : 1;
-          const jawSpan = baseR * 1.1;
-          const jawGapY = baseR * 0.74 * openRatio;
-
-          ctx.save();
-          ctx.translate(se.x, se.y);
-
-          for (const jawDir of [-1, 1]) {
-            const jy = jawDir * jawGapY;
-            ctx.save();
-            ctx.globalAlpha = biteFade * 0.96;
-
-            // โครงกรามอสูรสายฟ้า
-            ctx.strokeStyle = '#a16207';
-            ctx.lineWidth = 7.5;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-jawSpan * 0.82, jy - jawDir * 5);
-            ctx.quadraticCurveTo(0, jy - jawDir * 26, jawSpan * 0.82, jy - jawDir * 5);
-            ctx.stroke();
-
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 3.2;
-            ctx.stroke();
-            ctx.restore();
-
-            // เขี้ยวแสงสายฟ้า 6 ซี่
-            const fangs: Array<{ x: number; w: number; len: number }> = [
-              { x: -jawSpan * 0.62, w: 11, len: baseR * 0.52 },
-              { x: -jawSpan * 0.33, w: 15, len: baseR * 0.82 },
-              { x: -jawSpan * 0.1, w: 8, len: baseR * 0.38 },
-              { x: jawSpan * 0.1, w: 8, len: baseR * 0.38 },
-              { x: jawSpan * 0.33, w: 15, len: baseR * 0.82 },
-              { x: jawSpan * 0.62, w: 11, len: baseR * 0.52 },
-            ];
-            for (const f of fangs) {
-              const baseY = jy - jawDir * (10 - Math.abs(f.x / jawSpan) * 7);
-              const tipY = baseY - jawDir * f.len;
-              const fGrad = ctx.createLinearGradient(f.x, baseY, f.x, tipY);
-              fGrad.addColorStop(0, '#eab308');
-              fGrad.addColorStop(0.5, '#fef08a');
-              fGrad.addColorStop(1, '#ffffff');
-              ctx.fillStyle = fGrad;
-              ctx.strokeStyle = '#ca8a04';
-              ctx.lineWidth = 1.8;
-              ctx.beginPath();
-              ctx.moveTo(f.x - f.w * 0.5, baseY);
-              ctx.quadraticCurveTo(f.x - f.w * 0.16, (baseY + tipY) * 0.5, f.x, tipY);
-              ctx.quadraticCurveTo(f.x + f.w * 0.16, (baseY + tipY) * 0.5, f.x + f.w * 0.5, baseY);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-
-          // แสงปะทะไฟฟ้าตอนกัดงับ
-          if (bp >= 0.38) {
-            const cP = Math.min(1, (bp - 0.38) / 0.62);
-            const cFade = 1 - cP;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const bGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, baseR * (0.34 + cP * 0.62));
-            bGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * cFade})`);
-            bGrad.addColorStop(0.45, `rgba(250, 204, 21, ${0.65 * cFade})`);
-            bGrad.addColorStop(1, 'rgba(234, 179, 8, 0)');
-            ctx.fillStyle = bGrad;
-            ctx.beginPath();
-            ctx.arc(0, 0, baseR * (0.34 + cP * 0.62), 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-
-          ctx.restore();
-        }
-
-        // === ACT 2: สายฟ้าขนาดเล็ก 3 เส้นผ่าลงมายังศัตรูต่อเนื่อง (HIT 2, 3, 4: 0.30..1.00) ===
-        const bolts: Array<{ start: number; end: number; offX: number; offY: number; topOffX: number; seed: number }> = [
-          // เส้นที่ 1: ผ่าลงด้านซ้ายของเป้าหมาย
-          { start: 0.3, end: 0.6, offX: -22, offY: 2, topOffX: -36, seed: 11 },
-          // เส้นที่ 2: ผ่าลงด้านขวาของเป้าหมาย
-          { start: 0.48, end: 0.78, offX: 22, offY: -4, topOffX: 34, seed: 23 },
-          // เส้นที่ 3: ผ่าตรงกลางจุดตายปิดท้าย
-          { start: 0.66, end: 1.0, offX: 0, offY: 0, topOffX: 4, seed: 37 },
-        ];
-
-        for (let b = 0; b < bolts.length; b++) {
-          const bl = bolts[b];
-          if (progress < bl.start || progress > bl.end) continue;
-          const lp = (progress - bl.start) / (bl.end - bl.start);
-          const dropT = Math.min(1, lp / 0.18);
-          const fade = lp < 0.48 ? 1 : Math.max(0, 1 - (lp - 0.48) / 0.52);
-          const flicker = 0.84 + 0.16 * Math.sin(progress * 110 + bl.seed);
-
-          const tx = se.x + bl.offX;
-          const ty = se.y + bl.offY;
-          const startX = se.x + bl.topOffX;
-          const startY = 0;
-          const curY = startY + (ty - startY) * dropT;
-
-          const segs = 12;
-          const jitPhase = Math.floor(progress * 36) + bl.seed;
+        // Helper: Multi-layer jagged lightning polyline
+        const drawJaggedBolt = (
+          x0: number,
+          y0: number,
+          x1: number,
+          y1: number,
+          segs: number,
+          amp: number,
+          phase: number,
+          outerCol: string,
+          coreCol: string,
+          w: number,
+          alpha: number
+        ) => {
+          const dx = x1 - x0;
+          const dy = y1 - y0;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          const nx = -dy / len;
+          const ny = dx / len;
           const pts: Array<{ x: number; y: number }> = [];
           for (let i = 0; i <= segs; i++) {
             const t = i / segs;
-            const pxBase = startX + (tx - startX) * t;
-            const py = startY + (curY - startY) * t;
-            const damp = i === 0 || i === segs ? 0 : 1;
-            const jig = Math.sin(i * 5.3 + jitPhase * 2.1) * 12 * damp;
-            pts.push({ x: pxBase + jig, y: py });
+            const damp = i === 0 || i === segs ? 0 : Math.sin(t * Math.PI);
+            const jig = (Math.sin(i * 4.9 + phase) * 0.65 + Math.cos(i * 8.3 - phase * 1.3) * 0.35) * amp * damp;
+            pts.push({ x: x0 + dx * t + nx * jig, y: y0 + dy * t + ny * jig });
           }
 
           ctx.save();
@@ -10683,59 +14508,568 @@ export class ArenaCanvasController {
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
 
-          // สายฟ้าขนาดเล็ก-คมกริบ: ชั้นนอกสีเหลืองทองเรืองแสง
-          ctx.globalAlpha = fade * flicker;
-          ctx.shadowColor = '#facc15';
-          ctx.shadowBlur = (lowVfx ? 0 : 14);
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = (b === 2 ? 7.2 : 5.8) * (0.6 + 0.4 * fade);
+          ctx.globalAlpha = alpha * 0.55;
+          ctx.strokeStyle = outerCol;
+          ctx.lineWidth = w * 2.2;
           ctx.beginPath();
           pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
           ctx.stroke();
 
-          // แกนกลางสีขาวสว่างเรียวเล็ก
-          ctx.shadowBlur = (lowVfx ? 0 : 6);
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.strokeStyle = coreCol;
+          ctx.lineWidth = w;
+          ctx.stroke();
+
+          ctx.globalAlpha = alpha;
           ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = (b === 2 ? 2.8 : 2.2) * (0.6 + 0.4 * fade);
+          ctx.lineWidth = Math.max(1.2, w * 0.42);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Helper: Sharp 4-point golden stun star
+        const drawFourPointStar = (cx: number, cy: number, r: number, fill: string, stroke: string) => {
+          ctx.save();
+          ctx.translate(cx, cy);
           ctx.beginPath();
-          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4;
+            const rad = i % 2 === 0 ? r : r * 0.28;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        ctx.save();
+
+        // === STAGE 01: ELEMENTAL SURGE DOMAIN (0.00 - 0.28) ===
+        const st1In = clamp01(progress / 0.07);
+        const st1Out = 1 - clamp01((progress - 0.2) / 0.09);
+        const st1A = st1In * st1Out * envelope;
+        if (st1A > 0.01) {
+          const vRad = baseR * 1.38 * (0.72 + st1In * 0.28);
+          const spin = progress * 7.2;
+
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.36);
+
+          // Swirling Electric-Blue & Storm-Violet Plasma Vortex Arms
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          for (let arm = 0; arm < 6; arm++) {
+            const baseA = (arm / 6) * Math.PI * 2 + spin;
+            ctx.strokeStyle = arm % 2 === 0 ? electricCyan : stormViolet;
+            ctx.lineWidth = arm % 2 === 0 ? 11 : 9;
+            ctx.globalAlpha = st1A * 0.72;
+            ctx.beginPath();
+            for (let s = 0; s <= 16; s++) {
+              const t = s / 16;
+              const r = vRad * (0.18 + t * 0.82);
+              const a = baseA + t * 2.35;
+              const px = Math.cos(a) * r;
+              const py = Math.sin(a) * r;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+
+          // Crackling Golden Lightning Arcs Radiating Outward
+          for (let g = 0; g < 6; g++) {
+            const ga = (g / 6) * Math.PI * 2 + 0.35;
+            drawJaggedBolt(
+              Math.cos(ga) * vRad * 0.45,
+              Math.sin(ga) * vRad * 0.45,
+              Math.cos(ga + 0.16) * vRad * 1.12,
+              Math.sin(ga + 0.16) * vRad * 1.12,
+              5,
+              14,
+              progress * 28 + g * 3,
+              thunderGold,
+              paleGold,
+              2.4,
+              st1A * 0.9
+            );
+          }
+
+          // Crisp Glowing Golden Vital-Point Crosshair Target Reticle at Center
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st1A * 0.98;
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, vRad * 0.46, 0, Math.PI * 2);
           ctx.stroke();
 
-          // จุดปะทะสายฟ้า + ประกายไฟเล็กๆ แตกกระจายทุกเส้น
-          if (lp >= 0.14) {
-            const impP = (lp - 0.14) / 0.86;
-            const impFade = 1 - impP;
-            const flashR = baseR * (0.24 + impP * 0.45);
-            const fGrad = ctx.createRadialGradient(tx, ty, 2, tx, ty, flashR);
-            fGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * impFade})`);
-            fGrad.addColorStop(0.45, `rgba(250, 204, 21, ${0.65 * impFade})`);
-            fGrad.addColorStop(1, 'rgba(234, 179, 8, 0)');
-            ctx.fillStyle = fGrad;
-            ctx.beginPath();
-            ctx.arc(tx, ty, flashR, 0, Math.PI * 2);
-            ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, vRad * 0.22, 0, Math.PI * 2);
+          ctx.stroke();
 
-            // วงช็อกเวฟไฟฟ้าขนาดกะทัดรัดที่พื้น
-            ctx.globalAlpha = impFade * 0.85;
-            ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 2.4 * (1 - impP * 0.5);
+          // 4-Way Vital-Point Crosshair Lines
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.4;
+          for (let c = 0; c < 4; c++) {
+            const ca = (c * Math.PI) / 2;
             ctx.beginPath();
-            ctx.ellipse(tx, groundY, baseR * (0.18 + impP * 0.58), baseR * (0.07 + impP * 0.2), 0, 0, Math.PI * 2);
+            ctx.moveTo(Math.cos(ca) * vRad * 0.14, Math.sin(ca) * vRad * 0.14);
+            ctx.lineTo(Math.cos(ca) * vRad * 0.68, Math.sin(ca) * vRad * 0.68);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, vRad * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // === STAGE 02: HIT 1 - LIGHTNING FANG BITE (0.14 - 0.44) ===
+        const st2T = clamp01((progress - 0.14) / 0.22);
+        const st2Out = 1 - clamp01((progress - 0.36) / 0.09);
+        const st2A = clamp01((progress - 0.14) / 0.05) * st2Out * envelope;
+        if (st2A > 0.01) {
+          const easeLunge = 1 - Math.pow(1 - st2T, 3);
+          const headX = se.x - dir * baseR * (0.68 - easeLunge * 0.26);
+          const headY = se.y - baseR * 0.18;
+          const hSc = Math.max(0.9, baseR / 82);
+
+          ctx.save();
+          ctx.translate(headX, headY);
+          ctx.scale(dir * hSc, hSc);
+
+          // Electric-blue crackling mane arcs behind Raiju beast head
+          for (let m = 0; m < 5; m++) {
+            const my = -34 + m * 17;
+            drawJaggedBolt(-78, my - 10, -18, my, 5, 10, progress * 34 + m * 2, electricBlue, brightCyan, 3.2, st2A * 0.92);
+          }
+
+          // Sculpted Cel-Shaded Electric-Blue Raiju Wolf/Beast Upper & Lower Jaws
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st2A * 0.98;
+          const jawGrad = ctx.createLinearGradient(-46, -42, 48, 42);
+          jawGrad.addColorStop(0, '#1e3a8a');
+          jawGrad.addColorStop(0.55, '#2563eb');
+          jawGrad.addColorStop(1, '#60a5fa');
+          ctx.fillStyle = jawGrad;
+          ctx.strokeStyle = stormInk;
+          ctx.lineWidth = 3.0;
+          ctx.lineJoin = 'round';
+
+          // Upper Snout & Brow
+          ctx.beginPath();
+          ctx.moveTo(-54, -22);
+          ctx.lineTo(-16, -46);
+          ctx.lineTo(28, -42);
+          ctx.lineTo(54, -24);
+          ctx.lineTo(44, -8);
+          ctx.lineTo(6, -16);
+          ctx.lineTo(-28, -4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Lower Jaw
+          ctx.beginPath();
+          ctx.moveTo(-42, 16);
+          ctx.lineTo(-10, 48);
+          ctx.lineTo(30, 44);
+          ctx.lineTo(48, 22);
+          ctx.lineTo(32, 16);
+          ctx.lineTo(-4, 24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Blazing Glowing White-Cyan Beast Eye
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-16, -30);
+          ctx.lineTo(4, -34);
+          ctx.lineTo(-2, -24);
+          ctx.closePath();
+          ctx.fill();
+
+          // Sharp Ivory-White Fangs (Upper & Lower Rows)
+          ctx.fillStyle = ivoryFang;
+          ctx.strokeStyle = '#1e3a8a';
+          ctx.lineWidth = 1.8;
+          const upperFangs = [
+            { x: 40, y: -12, w: 9, l: 22 },
+            { x: 24, y: -16, w: 7, l: 17 },
+            { x: 10, y: -18, w: 6, l: 13 },
+            { x: -4, y: -15, w: 6, l: 12 },
+          ];
+          for (const f of upperFangs) {
+            ctx.beginPath();
+            ctx.moveTo(f.x - f.w * 0.5, f.y);
+            ctx.lineTo(f.x + 2, f.y + f.l);
+            ctx.lineTo(f.x + f.w * 0.5, f.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          const lowerFangs = [
+            { x: 32, y: 20, w: 8, l: -20 },
+            { x: 18, y: 23, w: 7, l: -15 },
+            { x: 4, y: 24, w: 6, l: -12 },
+          ];
+          for (const f of lowerFangs) {
+            ctx.beginPath();
+            ctx.moveTo(f.x - f.w * 0.5, f.y);
+            ctx.lineTo(f.x + 2, f.y + f.l);
+            ctx.lineTo(f.x + f.w * 0.5, f.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Blazing Golden-White Vital-Point Beam Firing Straight from the Beast's Jaws
+          const beamLen = (68 + easeLunge * 98);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st2A * 0.96;
+
+          const mouthGlow = ctx.createRadialGradient(-4, 4, 2, -4, 4, 34);
+          mouthGlow.addColorStop(0, '#ffffff');
+          mouthGlow.addColorStop(0.45, thunderGold);
+          mouthGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = mouthGlow;
+          ctx.beginPath();
+          ctx.arc(-4, 4, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          const bGrad = ctx.createLinearGradient(-4, 4, beamLen, 22);
+          bGrad.addColorStop(0, '#ffffff');
+          bGrad.addColorStop(0.45, paleGold);
+          bGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = bGrad;
+          ctx.beginPath();
+          ctx.moveTo(-4, -5);
+          ctx.lineTo(beamLen, 10);
+          ctx.lineTo(beamLen, 32);
+          ctx.lineTo(-4, 14);
+          ctx.closePath();
+          ctx.fill();
+
+          // Crackling golden arcs flanking the beam
+          drawJaggedBolt(2, 2, beamLen * 0.95, 2, 6, 12, progress * 40, thunderGold, paleGold, 2.6, st2A);
+          drawJaggedBolt(2, 8, beamLen * 0.88, 34, 6, 12, progress * 40 + 3, thunderGold, paleGold, 2.2, st2A);
+          ctx.restore();
+        }
+
+        // === STAGE 03: HIT 2 - FIRST THUNDERBOLT (0.28 - 0.58) ===
+        const st3T = clamp01((progress - 0.28) / 0.22);
+        const st3Out = 1 - clamp01((progress - 0.5) / 0.08);
+        const st3A = clamp01((progress - 0.28) / 0.04) * st3Out * envelope;
+        if (st3A > 0.01) {
+          const dropY = skyTop + (groundY - skyTop) * Math.min(1, st3T * 1.8);
+          const phase3 = Math.floor(progress * 32) * 2.1;
+
+          // Upper atmospheric horizontal shockwave ring pierced by bolt
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st3A * 0.78;
+          ctx.strokeStyle = brightCyan;
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y - baseR * 0.65, baseR * (0.42 + st3T * 0.26), baseR * 0.12, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Main Vertical Electric-Blue & White Thunderbolt
+          drawJaggedBolt(se.x + 6, skyTop, se.x, dropY, 12, 20, phase3, electricBlue, electricCyan, 7.2, st3A);
+
+          // Ground impact shockwave ring + spidering blue cracks + golden spark arcs
+          if (st3T > 0.45) {
+            const imp3 = clamp01((st3T - 0.45) / 0.55);
+            ctx.globalAlpha = st3A * (1 - imp3 * 0.35) * 0.95;
+            ctx.strokeStyle = brightCyan;
+            ctx.lineWidth = 4.2 * (1 - imp3 * 0.4);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.42 + imp3 * 0.72), baseR * (0.14 + imp3 * 0.22), 0, 0, Math.PI * 2);
             ctx.stroke();
 
-            // ประกายสายฟ้าสั้น 5 เส้น
-            for (let s = 0; s < 5; s++) {
-              const ang = (Math.PI * 2 * s) / 5 + bl.seed * 0.2;
-              const d1 = 6 + impP * 16;
-              const d2 = d1 + 14 * (1 - impP * 0.4);
-              ctx.strokeStyle = s % 2 === 0 ? '#ffffff' : '#facc15';
-              ctx.lineWidth = 2 * impFade;
-              ctx.beginPath();
-              ctx.moveTo(tx + Math.cos(ang) * d1, ty + Math.sin(ang) * d1);
-              ctx.lineTo(tx + Math.cos(ang) * d2, ty + Math.sin(ang) * d2);
-              ctx.stroke();
+            for (let cr = 0; cr < 6; cr++) {
+              const ca = (cr / 6) * Math.PI * 2 + 0.2;
+              const cl = baseR * (0.55 + imp3 * 0.55);
+              drawJaggedBolt(
+                se.x,
+                groundY,
+                se.x + Math.cos(ca) * cl,
+                groundY + Math.sin(ca) * cl * 0.34,
+                4,
+                7,
+                phase3 + cr * 2,
+                electricBlue,
+                brightCyan,
+                2.4,
+                st3A * 0.9
+              );
             }
+
+            // Sharp golden spark forks shooting upward
+            drawJaggedBolt(se.x - 8, groundY, se.x - baseR * 0.42, groundY - baseR * 0.48, 4, 8, phase3 + 5, thunderGold, paleGold, 2.2, st3A);
+            drawJaggedBolt(se.x + 8, groundY, se.x + baseR * 0.42, groundY - baseR * 0.52, 4, 8, phase3 + 9, thunderGold, paleGold, 2.2, st3A);
           }
+          ctx.restore();
+        }
+
+        // === STAGE 04: HIT 3 & 4 - TRIPLE BOLT BARRAGE (0.44 - 0.74) ===
+        const st4T = clamp01((progress - 0.44) / 0.22);
+        const st4Out = 1 - clamp01((progress - 0.65) / 0.09);
+        const st4A = clamp01((progress - 0.44) / 0.04) * st4Out * envelope;
+        if (st4A > 0.01) {
+          const phase4 = Math.floor(progress * 36) * 2.3;
+          const triBolts = [
+            { ox: -0.58, oy: -0.06, topOx: -0.64, w: 6.2, seed: 3 },
+            { ox: 0.0, oy: 0.14, topOx: 0.04, w: 8.0, seed: 11 },
+            { ox: 0.58, oy: -0.06, topOx: 0.64, w: 6.2, seed: 19 },
+          ];
+          for (let b = 0; b < triBolts.length; b++) {
+            const tb = triBolts[b];
+            const bx = se.x + tb.ox * baseR;
+            const by = groundY + tb.oy * baseR;
+            const tx = se.x + tb.topOx * baseR;
+            drawJaggedBolt(tx, skyTop, bx, by, 12, 20, phase4 + tb.seed, electricBlue, electricCyan, tb.w, st4A);
+
+            // Base impact core flash & golden side static forks
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = st4A * 0.94;
+            const fg = ctx.createRadialGradient(bx, by, 2, bx, by, baseR * 0.36);
+            fg.addColorStop(0, '#ffffff');
+            fg.addColorStop(0.42, brightCyan);
+            fg.addColorStop(1, 'rgba(59, 130, 246, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(bx, by, baseR * 0.36, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            drawJaggedBolt(
+              bx,
+              by,
+              bx + (b === 0 ? -1 : b === 2 ? 1 : -0.6) * baseR * 0.36,
+              by - baseR * 0.38,
+              4,
+              9,
+              phase4 + b * 7,
+              thunderGold,
+              paleGold,
+              2.2,
+              st4A * 0.9
+            );
+          }
+        }
+
+        // === STAGE 05: HEAVY CRUSH IMPACT (0.58 - 0.88) ===
+        const st5T = clamp01((progress - 0.58) / 0.26);
+        const st5In = clamp01((progress - 0.58) / 0.04);
+        const st5Out = 1 - clamp01((progress - 0.78) / 0.1);
+        const st5A = st5In * st5Out * envelope;
+        if (st5A > 0.01) {
+          const easeImp = 1 - Math.pow(1 - st5T, 3);
+          const phase5 = Math.floor(progress * 32) * 1.9;
+
+          ctx.save();
+          // 1) Monumental Vertical Blazing Golden-White Thunder Pillar
+          const pW = baseR * (0.42 - st5T * 0.16);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * 0.95;
+          const pGrad = ctx.createLinearGradient(se.x - pW, 0, se.x + pW, 0);
+          pGrad.addColorStop(0, 'rgba(250, 204, 21, 0)');
+          pGrad.addColorStop(0.22, 'rgba(250, 204, 21, 0.88)');
+          pGrad.addColorStop(0.5, '#ffffff');
+          pGrad.addColorStop(0.78, 'rgba(250, 204, 21, 0.88)');
+          pGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(se.x - pW, skyTop, pW * 2, groundY - skyTop + 8);
+
+          // 2) Two Stacked Horizontal Glowing Electric-Blue Shockwave Rings
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = 5.0 * (1 - st5T * 0.35);
+          ctx.globalAlpha = st5A * 0.92;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY - baseR * 0.58, baseR * (0.54 + easeImp * 0.52), baseR * 0.15, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = brightCyan;
+          ctx.lineWidth = 6.2 * (1 - st5T * 0.35);
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY - baseR * 0.14, baseR * (0.68 + easeImp * 0.68), baseR * 0.2, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 3) Massive Golden-White Spiky Starburst + Swirling White Dust Shockwave Arcs
+          for (let sp = 0; sp < 10; sp++) {
+            const ang = -Math.PI * (0.04 + (sp / 9) * 0.92);
+            const len = baseR * (0.62 + (sp % 2) * 0.34 + easeImp * 0.45);
+            const hw = 8 + (sp % 3) * 3.5;
+            const px = -Math.sin(ang) * hw;
+            const py = Math.cos(ang) * hw;
+            ctx.fillStyle = sp % 2 === 0 ? thunderGold : paleGold;
+            ctx.beginPath();
+            ctx.moveTo(se.x + px, groundY - 8 + py * 0.3);
+            ctx.lineTo(se.x + Math.cos(ang) * len, groundY - 8 + Math.sin(ang) * len);
+            ctx.lineTo(se.x - px, groundY - 8 - py * 0.3);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          const coreR = baseR * (0.85 + easeImp * 0.42);
+          const coreG = ctx.createRadialGradient(se.x, groundY - 10, 3, se.x, groundY - 10, coreR);
+          coreG.addColorStop(0, '#ffffff');
+          coreG.addColorStop(0.32, paleGold);
+          coreG.addColorStop(0.65, 'rgba(250, 204, 21, 0.55)');
+          coreG.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = coreG;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - 10, coreR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Branching golden ground lightning cracks
+          for (let g = 0; g < 6; g++) {
+            const ga = (g / 6) * Math.PI * 2 + 0.15;
+            const gl = baseR * (0.72 + easeImp * 0.65);
+            drawJaggedBolt(
+              se.x,
+              groundY,
+              se.x + Math.cos(ga) * gl,
+              groundY + Math.sin(ga) * gl * 0.34,
+              4,
+              7,
+              phase5 + g * 3,
+              thunderGold,
+              paleGold,
+              2.5,
+              st5A * 0.92
+            );
+          }
+
+          // White cel-shaded dust ring hugging crater edge
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st5A * (1 - st5T * 0.4) * 0.85;
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 8.5 * (1 - st5T * 0.45);
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY + 4, baseR * (0.58 + easeImp * 0.88), baseR * (0.16 + easeImp * 0.24), 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // === STAGE 06: STUN & GAUGE DRAIN SIGIL (0.72 - 1.00) ===
+        const st6T = clamp01((progress - 0.72) / 0.28);
+        const st6In = clamp01((progress - 0.72) / 0.06);
+        const st6A = st6In * (1 - clamp01((progress - 0.93) / 0.07)) * envelope;
+        if (st6A > 0.01) {
+          const sigilR = baseR * 1.24;
+
+          ctx.save();
+          // 1) Ornate Flat Cyan-and-Gold Thunder Rune Sigil on Cracked Ground
+          ctx.save();
+          ctx.translate(se.x, groundY);
+          ctx.scale(1, 0.35);
+          ctx.rotate(progress * 1.6);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st6A * 0.96;
+
+          ctx.strokeStyle = thunderGold;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = electricCyan;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.76, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.42, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let n = 0; n < 8; n++) {
+            const a = (n / 8) * Math.PI * 2;
+            ctx.strokeStyle = n % 2 === 0 ? thunderGold : electricCyan;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * sigilR * 0.42, Math.sin(a) * sigilR * 0.42);
+            ctx.lineTo(Math.cos(a) * sigilR * 1.08, Math.sin(a) * sigilR * 1.08);
+            ctx.stroke();
+          }
+
+          const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, sigilR * 0.42);
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.5, thunderGold);
+          cg.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(0, 0, sigilR * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 2) Intertwined Swirling Golden & Electric-Blue Twin-Helix Gauge-Drain Ribbons Rising Upward
+          const drainH = baseR * (1.42 + st6T * 0.35);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          for (let h = 0; h < 2; h++) {
+            const isGold = h === 0;
+            const phase = h * Math.PI - progress * 12;
+            ctx.strokeStyle = isGold ? thunderGold : electricCyan;
+            ctx.lineWidth = 6.2;
+            ctx.globalAlpha = st6A * 0.88;
+            ctx.beginPath();
+            for (let s = 0; s <= 22; s++) {
+              const t = s / 22;
+              const y = groundY - t * drainH;
+              const amp = (14 + Math.sin(t * Math.PI) * 16) * (1 - t * 0.25);
+              const x = se.x + Math.sin(t * 6.4 + phase) * amp;
+              if (s === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Crisp bright inner core ribbon
+            ctx.strokeStyle = isGold ? paleGold : brightCyan;
+            ctx.lineWidth = 2.4;
+            ctx.globalAlpha = st6A;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 3) Golden Dizzy Stun Orbit Halo + 4 Sharp 4-Point Stars Encircling Helix Mid-Air
+          const haloY = groundY - baseR * 0.86;
+          const haloRx = baseR * 0.68;
+          const haloRy = baseR * 0.22;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st6A * 0.94;
+          ctx.strokeStyle = thunderGold;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, haloY, haloRx, haloRy, -0.1, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.globalCompositeOperation = 'source-over';
+          for (let st = 0; st < 4; st++) {
+            const a = (st / 4) * Math.PI * 2 + progress * 6.8;
+            const sx = se.x + Math.cos(a) * haloRx;
+            const sy = haloY + Math.sin(a) * haloRy;
+            drawFourPointStar(sx, sy, st % 2 === 0 ? 10 : 7.5, '#fef08a', '#92400e');
+          }
+          ctx.restore();
 
           ctx.restore();
         }
@@ -10744,502 +15078,1034 @@ export class ArenaCanvasController {
         break;
       }
       case 'camazotz_nightwing_slam': {
-        // 🦇🌑 ปีกรัตติกาลบั่นเศียรสูบวิญญาณ (คามาซอตซ์): เป้าหมายเดี่ยว ปีกค้างคาวอสูรขนาดมหึมากางออกแล้วตบสังหารเต็มแรง 1 HIT
-        const baseR = Math.max(72, span * 1.24);
+        // 🦇🌑 ปีกรัตติกาลบั่นเศียรสูบวิญญาณ (คามาซอตซ์ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Nightfall Abyss Domain (Swirling Crimson-Violet Abyssal Flame Ring + Swarm of Flapping Shadow Bats)
+        // Stage 02: Nightwing Swoop Preparation (Giant Cel-Shaded Demonic Bat Diving with Ribbed Wings + Crimson Swoop Trails)
+        // Stage 03: Nightwing Death Slam (Colossal Sweeping Crimson-White Crescent Wing-Slash + Ground Splatter Sparks)
+        // Stage 04: Heavy Crush Impact (Crimson-Violet Energy Sphere + Horizontal Shockwave Ring + Starburst + Rock Cracks)
+        // Stage 05: Silence Seal Sigil (Ornate Glowing Magenta-Violet Rune Circle Bound by Dark Spectral Chains)
+        // Stage 06: Soul & Gauge Siphon (Braided Luminous Crimson & Golden-White Siphon Ribbons + 4-Point Sparkles)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(76, span * 1.28);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+        const abyssInk = '#100317';
+        const darkSlate = '#1e1b2e';
+        const bloodMaroon = '#881337';
+        const vividCrimson = '#e11d48';
+        const neonRose = '#fb7185';
+        const sealMagenta = '#e879f9';
+        const deepViolet = '#581c87';
+        const siphonGold = '#fde047';
+        const paleGold = '#fef9c3';
+
+        // Helper: Small shadow bat silhouette
+        const drawShadowBat = (x: number, y: number, sz: number, flap: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#14051f';
+          ctx.strokeStyle = vividCrimson;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-sz * 0.65, -sz * 0.72 + flap, -sz * 1.25, flap);
+          ctx.quadraticCurveTo(-sz * 0.52, sz * 0.28, 0, sz * 0.24);
+          ctx.quadraticCurveTo(sz * 0.52, sz * 0.28, sz * 1.25, flap);
+          ctx.quadraticCurveTo(sz * 0.65, -sz * 0.72 + flap, 0, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Helper: Giant Cel-Shaded Demonic Bat (Camazotz)
+        const drawGiantBat = (cx: number, cy: number, sc: number, rot: number, redGlow: boolean, alpha: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.scale(dir * sc, sc);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha;
+
+          // Left & Right Spread Ribbed Bat Wings
+          const drawWing = (side: -1 | 1, scaleX: number, scaleY: number) => {
+            ctx.save();
+            ctx.scale(side * scaleX, scaleY);
+            const wg = ctx.createLinearGradient(0, -48, 86, 32);
+            wg.addColorStop(0, darkSlate);
+            wg.addColorStop(0.45, redGlow ? '#9f1239' : '#4c1d2e');
+            wg.addColorStop(1, redGlow ? '#f43f5e' : '#881337');
+            ctx.fillStyle = wg;
+            ctx.strokeStyle = abyssInk;
+            ctx.lineWidth = 2.6;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(4, -6);
+            ctx.quadraticCurveTo(38, -68, 92, -46);
+            ctx.quadraticCurveTo(72, -14, 78, 12);
+            ctx.quadraticCurveTo(50, 2, 46, 36);
+            ctx.quadraticCurveTo(22, 16, 4, 28);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Wing finger bones
+            ctx.strokeStyle = redGlow ? neonRose : '#475569';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(4, -6);
+            ctx.lineTo(92, -46);
+            ctx.moveTo(32, -36);
+            ctx.lineTo(78, 12);
+            ctx.moveTo(24, -26);
+            ctx.lineTo(46, 36);
+            ctx.stroke();
+            ctx.restore();
+          };
+
+          drawWing(-1, 1.05, 1.0);
+          drawWing(1, 0.88, 0.92);
+
+          // Bat Torso & Head with Pointed Ears
+          ctx.fillStyle = darkSlate;
+          ctx.strokeStyle = abyssInk;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(0, 6, 16, 22, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(8, -10, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Pointed Ears
+          ctx.beginPath();
+          ctx.moveTo(2, -18);
+          ctx.lineTo(-4, -34);
+          ctx.lineTo(8, -21);
+          ctx.moveTo(10, -20);
+          ctx.lineTo(18, -34);
+          ctx.lineTo(18, -14);
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing Crimson Eye
+          ctx.fillStyle = '#fda4af';
+          ctx.beginPath();
+          ctx.arc(13, -10, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        };
+
+        // Helper: 4-point golden sparkle
+        const drawSpark = (x: number, y: number, r: number, col: string, alpha: number) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.25, -r * 0.25);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(r * 0.25, r * 0.25);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r * 0.25, r * 0.25);
+          ctx.lineTo(-r, 0);
+          ctx.lineTo(-r * 0.25, -r * 0.25);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
 
         ctx.save();
 
-        // 1) ม่านรัตติกาลสีม่วงดำคลุมฉากชั่วขณะ + จันทร์สีเลือดด้านหลังเป้าหมาย
-        const dimAlpha =
-          progress < 0.14
-            ? (progress / 0.14) * 0.36
-            : progress < 0.65
-              ? 0.36
-              : Math.max(0, 0.36 * (1 - (progress - 0.65) / 0.35));
-        if (dimAlpha > 0.01) {
-          const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
-          const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
-          ctx.fillStyle = `rgba(14, 3, 24, ${dimAlpha})`;
-          ctx.fillRect(0, 0, cw, ch);
-        }
+        // === STAGE 01: NIGHTFALL ABYSS DOMAIN (0.00 - 0.28) ===
+        const st1In = clamp01(progress / 0.08);
+        const st1Out = 1 - clamp01((progress - 0.2) / 0.09);
+        const st1A = st1In * st1Out * envelope;
+        if (st1A > 0.01) {
+          const ringRx = baseR * 1.32 * (0.72 + st1In * 0.28);
+          const ringRy = baseR * 0.38 * (0.72 + st1In * 0.28);
 
-        // จันทร์สีเลือดจางๆ ด้านหลังเป้าหมาย
-        const moonAlpha = progress < 0.5 ? Math.min(1, progress / 0.18) * 0.45 : Math.max(0, (1 - (progress - 0.5) / 0.5) * 0.45);
-        if (moonAlpha > 0.01) {
+          // Dark abyssal crater glow + crimson-violet licking flame ring
           ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          const mGrad = ctx.createRadialGradient(se.x, se.y - baseR * 0.25, 6, se.x, se.y - baseR * 0.25, baseR * 1.05);
-          mGrad.addColorStop(0, `rgba(244, 63, 94, ${moonAlpha})`);
-          mGrad.addColorStop(0.55, `rgba(147, 51, 234, ${moonAlpha * 0.65})`);
-          mGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
-          ctx.fillStyle = mGrad;
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st1A * 0.9;
+          const pitG = ctx.createRadialGradient(se.x, groundY, 6, se.x, groundY, ringRx);
+          pitG.addColorStop(0, '#09020e');
+          pitG.addColorStop(0.62, 'rgba(136, 19, 55, 0.72)');
+          pitG.addColorStop(0.88, 'rgba(225, 29, 72, 0.42)');
+          pitG.addColorStop(1, 'rgba(16, 3, 23, 0)');
+          ctx.fillStyle = pitG;
           ctx.beginPath();
-          ctx.arc(se.x, se.y - baseR * 0.25, baseR * 1.05, 0, Math.PI * 2);
+          ctx.ellipse(se.x, groundY, ringRx, ringRy, 0, 0, Math.PI * 2);
           ctx.fill();
+
+          // 14 Licking Crimson-Violet Abyssal Flame Tongues around Rim
+          for (let f = 0; f < 14; f++) {
+            const a = (f / 14) * Math.PI * 2;
+            const fx = se.x + Math.cos(a) * ringRx * 0.88;
+            const fy = groundY + Math.sin(a) * ringRy * 0.88;
+            const fh = baseR * (0.34 + (f % 3) * 0.16) * (0.85 + Math.sin(progress * 18 + f) * 0.15);
+            const sway = Math.sin(progress * 14 + f * 1.3) * 10;
+            ctx.fillStyle = f % 2 === 0 ? vividCrimson : deepViolet;
+            ctx.globalAlpha = st1A * 0.82;
+            ctx.beginPath();
+            ctx.moveTo(fx - 10, fy);
+            ctx.quadraticCurveTo(fx - 8 + sway * 0.5, fy - fh * 0.55, fx + sway, fy - fh);
+            ctx.quadraticCurveTo(fx + 8 + sway * 0.5, fy - fh * 0.55, fx + 10, fy);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // 8 Flapping Shadow Bats Rising in an Arc
+          for (let b = 0; b < 8; b++) {
+            const ba = -Math.PI * (0.1 + (b / 7) * 0.8);
+            const dist = baseR * (0.72 + (b % 3) * 0.24);
+            const bx = se.x + Math.cos(ba) * dist * 1.15;
+            const by = groundY - baseR * 0.22 + Math.sin(ba) * dist - progress * 34;
+            drawShadowBat(bx, by, 7.5 + (b % 3) * 2.2, Math.sin(progress * 44 + b * 2) * 4, st1A * 0.94);
+          }
           ctx.restore();
         }
 
-        // 2) ปีกค้างคาวอสูรขนาดมหึมา 2 ข้าง: กางออกกว้าง (0.00..0.34) → ตบประกบกระแทกสังหารเต็มแรง (0.34..0.48) → ค้างแรงกดแล้วจางหาย (0.48..0.85)
-        if (progress < 0.88) {
-          const wingFade = progress < 0.1 ? progress / 0.1 : progress > 0.62 ? Math.max(0, 1 - (progress - 0.62) / 0.26) : 1;
-          // ระยะเปิดของปีก: 0.45 → 1.0 (กางสุด) → 0.0 (ตบประกบชนกันกลางตัวเป้าหมาย!)
-          let openAmt = 1.0;
-          if (progress < 0.34) {
-            const t = progress / 0.34;
-            openAmt = 0.35 + (1 - Math.pow(1 - t, 3)) * 0.65;
-          } else if (progress < 0.48) {
-            const t = (progress - 0.34) / 0.14;
-            openAmt = Math.max(0, 1 - t * t * t); // เร่งความเร็วตบกระแทกสุดแรง!
-          } else {
-            openAmt = 0;
-          }
+        // === STAGE 02: NIGHTWING SWOOP PREPARATION (0.14 - 0.44) ===
+        const st2T = clamp01((progress - 0.14) / 0.22);
+        const st2Out = 1 - clamp01((progress - 0.35) / 0.09);
+        const st2A = clamp01((progress - 0.14) / 0.05) * st2Out * envelope;
+        if (st2A > 0.01) {
+          const ease2 = 1 - Math.pow(1 - st2T, 3);
+          const bx = se.x - dir * baseR * (0.45 - ease2 * 0.42);
+          const by = se.y - baseR * (0.58 - ease2 * 0.34);
 
-          const wingSpan = baseR * 1.65;
-          const wingH = baseR * 1.28;
-
-          for (const side of [-1, 1]) {
-            ctx.save();
-            // จุดหมุนปีกขยับเข้ามากดทับกลางตัวเป้าหมายตอนตบ
-            const pivotX = se.x + side * baseR * (0.14 + openAmt * 1.15);
-            const pivotY = se.y - baseR * (0.06 + openAmt * 0.18);
-            ctx.translate(pivotX, pivotY);
-            // หมุนปีกเงื้อกว้างแล้วตบคว่ำเข้าหาเป้าหมาย
-            const tilt = side * (openAmt * 0.42 - (1 - openAmt) * 0.14);
-            ctx.rotate(tilt);
-            // บีบสเกลแนวนอนเล็กน้อยตอนกางและยืดเต็มแรงตอนตบ
-            ctx.scale(side * (0.78 + (1 - openAmt) * 0.36), 1.0);
-            ctx.globalAlpha = wingFade * 0.96;
-
-            // 2a) แผ่นพังผืดปีกค้างคาวยักษ์แบบหยักโค้ง 3 แฉก
-            const wGrad = ctx.createLinearGradient(0, -wingH * 0.6, wingSpan, wingH * 0.5);
-            wGrad.addColorStop(0, '#0f0318');
-            wGrad.addColorStop(0.45, '#3b0764');
-            wGrad.addColorStop(0.82, '#881337');
-            wGrad.addColorStop(1, '#f43f5e');
-            ctx.fillStyle = wGrad;
-            ctx.beginPath();
-            ctx.moveTo(0, -wingH * 0.18);
-            // ขอบบนของโครงกระดูกปีก (โค้งแหลมขึ้นสูง)
-            ctx.quadraticCurveTo(wingSpan * 0.42, -wingH * 0.96, wingSpan * 1.02, -wingH * 0.52);
-            // ชายปีกหยักโค้ง 3 แฉกแบบค้างคาวยักษ์
-            ctx.quadraticCurveTo(wingSpan * 0.72, -wingH * 0.08, wingSpan * 0.84, wingH * 0.24);
-            ctx.quadraticCurveTo(wingSpan * 0.52, wingH * 0.08, wingSpan * 0.48, wingH * 0.56);
-            ctx.quadraticCurveTo(wingSpan * 0.22, wingH * 0.26, 0, wingH * 0.44);
-            ctx.closePath();
-            ctx.fill();
-
-            // ขอบออร่าคมปีกสีแดงเพลิง-ม่วงเรืองแสง
-            ctx.strokeStyle = '#fb7185';
-            ctx.lineWidth = 3.2;
-            ctx.stroke();
-
-            // 2b) โครงกระดูกนิ้วปีกค้างคาว 3 เส้น (เรืองแสงแดง-ม่วง)
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.strokeStyle = '#f43f5e';
-            ctx.lineWidth = 2.6;
-            ctx.beginPath();
-            ctx.moveTo(0, -wingH * 0.18);
-            ctx.lineTo(wingSpan * 1.02, -wingH * 0.52);
-            ctx.moveTo(wingSpan * 0.34, -wingH * 0.52);
-            ctx.lineTo(wingSpan * 0.84, wingH * 0.24);
-            ctx.moveTo(wingSpan * 0.26, -wingH * 0.42);
-            ctx.lineTo(wingSpan * 0.48, wingH * 0.56);
-            ctx.stroke();
-            ctx.restore();
-
-            ctx.restore();
-          }
-
-          // รอยลมตบสีแดงม่วงโค้งพัดเข้าหากลางตัวระหว่างจังหวะตบ (0.34..0.54)
-          if (progress >= 0.34 && progress <= 0.56) {
-            const st = (progress - 0.34) / 0.22;
-            const sFade = Math.sin(st * Math.PI);
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = sFade * 0.85;
-            ctx.strokeStyle = '#f43f5e';
-            ctx.lineWidth = 10 * sFade;
-            for (const side of [-1, 1]) {
-              ctx.beginPath();
-              ctx.arc(se.x + side * baseR * 0.35, se.y, baseR * 1.25, side > 0 ? Math.PI * 0.7 : -Math.PI * 0.3, side > 0 ? Math.PI * 1.3 : Math.PI * 0.3);
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-        }
-
-        // 3) แรงระเบิดปีกตบสังหาร + คลื่นกระแทก + ฝูงค้างคาวเงาแตกกระจาย (0.45..1.00)
-        if (progress >= 0.45) {
-          const impP = (progress - 0.45) / 0.55;
-          const impFade = 1 - impP;
-
+          // Sweeping dark-violet & crimson aerodynamic swoop ribbons
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-
-          // แสงระเบิดสีแดงเลือด-ม่วงเข้มกลางจุดตบ
-          const expR = baseR * (0.48 + impP * 1.35);
-          const eGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, expR);
-          eGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * impFade})`);
-          eGrad.addColorStop(0.32, `rgba(244, 63, 94, ${0.85 * impFade})`);
-          eGrad.addColorStop(0.66, `rgba(147, 51, 234, ${0.55 * impFade})`);
-          eGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
-          ctx.fillStyle = eGrad;
+          ctx.globalAlpha = st2A * 0.78;
+          ctx.strokeStyle = deepViolet;
+          ctx.lineWidth = 10;
           ctx.beginPath();
-          ctx.arc(se.x, se.y, expR, 0, Math.PI * 2);
-          ctx.fill();
-
-          // รอยตัดสังหารแนวขวาง + วงคลื่นช็อกเวฟ 2 ชั้น
-          ctx.globalAlpha = impFade * 0.94;
-          ctx.strokeStyle = '#fecdd3';
-          ctx.lineWidth = 5.5 * (1 - impP * 0.6);
-          ctx.beginPath();
-          ctx.moveTo(se.x - baseR * (0.9 + impP * 0.6), se.y);
-          ctx.lineTo(se.x + baseR * (0.9 + impP * 0.6), se.y);
+          ctx.arc(se.x, se.y - baseR * 0.18, baseR * 1.04, Math.PI * 0.75, Math.PI * 1.55);
           ctx.stroke();
 
-          for (let r = 0; r < 2; r++) {
-            const rp = Math.max(0, Math.min(1, impP * 1.2 - r * 0.14));
-            if (rp <= 0) continue;
-            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.92 : 0.68);
-            ctx.strokeStyle = r === 0 ? '#f43f5e' : '#c084fc';
-            ctx.lineWidth = (r === 0 ? 4.8 : 2.8) * (1 - rp * 0.55);
+          ctx.strokeStyle = vividCrimson;
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - baseR * 0.18, baseR * 0.96, Math.PI * 0.55, Math.PI * 1.25);
+          ctx.stroke();
+          ctx.restore();
+
+          drawGiantBat(bx, by, (baseR / 78) * 1.05, dir * 0.18, false, st2A);
+        }
+
+        // === STAGE 03: NIGHTWING DEATH SLAM (0.28 - 0.58) ===
+        const st3T = clamp01((progress - 0.28) / 0.22);
+        const st3Out = 1 - clamp01((progress - 0.5) / 0.08);
+        const st3A = clamp01((progress - 0.28) / 0.04) * st3Out * envelope;
+        if (st3A > 0.01) {
+          const ease3 = 1 - Math.pow(1 - st3T, 3);
+
+          drawGiantBat(se.x - dir * baseR * 0.12, se.y - baseR * 0.14, (baseR / 78) * 1.1, dir * 0.32, true, st3A * 0.92);
+
+          // Colossal Sweeping Crimson-White Crescent Decapitation Wing-Slash
+          ctx.save();
+          ctx.translate(se.x, se.y - baseR * 0.1);
+          ctx.scale(dir, 1);
+
+          const arcR = baseR * 1.22;
+          const startA = -1.15;
+          const curEndA = startA + ease3 * 2.85;
+
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = st3A * 0.85;
+          ctx.strokeStyle = vividCrimson;
+          ctx.lineWidth = 22 * (1 - st3T * 0.3);
+          ctx.beginPath();
+          ctx.arc(0, 0, arcR, startA, curEndA);
+          ctx.stroke();
+
+          ctx.globalAlpha = st3A * 0.96;
+          ctx.strokeStyle = neonRose;
+          ctx.lineWidth = 11 * (1 - st3T * 0.3);
+          ctx.beginPath();
+          ctx.arc(0, 0, arcR, startA + 0.15, curEndA);
+          ctx.stroke();
+
+          ctx.globalAlpha = st3A;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.5 * (1 - st3T * 0.3);
+          ctx.beginPath();
+          ctx.arc(0, 0, arcR, startA + 0.35, curEndA);
+          ctx.stroke();
+
+          // Ground splatter crimson-dark impact streaks
+          for (let sp = 0; sp < 8; sp++) {
+            const a = -Math.PI * (0.08 + (sp / 7) * 0.84);
+            const rl = baseR * (0.45 + (sp % 3) * 0.24) * ease3;
+            ctx.strokeStyle = sp % 2 === 0 ? neonRose : vividCrimson;
+            ctx.lineWidth = 2.6;
             ctx.beginPath();
-            ctx.arc(se.x, se.y, baseR * (0.32 + rp * (1.28 + r * 0.22)), 0, Math.PI * 2);
+            ctx.moveTo(0, baseR * 0.45);
+            ctx.lineTo(Math.cos(a) * rl, baseR * 0.45 + Math.sin(a) * rl * 0.7);
             ctx.stroke();
           }
           ctx.restore();
+        }
 
-          // ฝูงค้างคาวเงาขนาดเล็ก 8 ตัวบินแตกกระจายออกจากแรงตบ
-          for (let b = 0; b < 8; b++) {
-            const ang = (Math.PI * 2 * b) / 8 + 0.2;
-            const dist = baseR * (0.28 + impP * (1.18 + (b % 2) * 0.26));
-            const bx = se.x + Math.cos(ang) * dist;
-            const by = se.y + Math.sin(ang) * dist - impP * 18;
-            const flap = Math.sin(progress * 42 + b * 1.5) * 4;
-            const bSize = 9.5 * (1 - impP * 0.35);
+        // === STAGE 04: HEAVY CRUSH IMPACT (0.44 - 0.74) ===
+        const st4T = clamp01((progress - 0.44) / 0.24);
+        const st4In = clamp01((progress - 0.44) / 0.04);
+        const st4Out = 1 - clamp01((progress - 0.65) / 0.09);
+        const st4A = st4In * st4Out * envelope;
+        if (st4A > 0.01) {
+          const easeImp = 1 - Math.pow(1 - st4T, 3);
+          const sphereR = baseR * (0.68 + easeImp * 0.56);
+          const cy = se.y - baseR * 0.08;
 
-            ctx.save();
-            ctx.translate(bx, by);
-            ctx.globalAlpha = impFade * 0.92;
-            ctx.fillStyle = b % 2 === 0 ? '#1e0530' : '#4c0519';
-            ctx.strokeStyle = '#f43f5e';
-            ctx.lineWidth = 1.4;
+          ctx.save();
+          // 1) Translucent Glowing Purple-Crimson Energy Impact Sphere
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st4A * (1 - st4T * 0.3) * 0.92;
+          const spG = ctx.createRadialGradient(se.x, cy, 4, se.x, cy, sphereR);
+          spG.addColorStop(0, '#ffffff');
+          spG.addColorStop(0.28, neonRose);
+          spG.addColorStop(0.62, 'rgba(225, 29, 72, 0.58)');
+          spG.addColorStop(0.88, 'rgba(147, 51, 234, 0.48)');
+          spG.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          ctx.fillStyle = spG;
+          ctx.beginPath();
+          ctx.arc(se.x, cy, sphereR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Sharp outer violet-crimson dome rim
+          ctx.strokeStyle = '#d8b4fe';
+          ctx.lineWidth = 3.6 * (1 - st4T * 0.4);
+          ctx.beginPath();
+          ctx.arc(se.x, cy, sphereR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Horizontal Tilted Lavender-White Shockwave Ring
+          ctx.strokeStyle = '#f5d0fe';
+          ctx.lineWidth = 4.6 * (1 - st4T * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(se.x, cy, sphereR * 1.24, sphereR * 0.22, -0.05, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 8-Point Blinding White & Blood-Crimson Starburst Flash + Radial Lines
+          for (let r = 0; r < 8; r++) {
+            const a = (r / 8) * Math.PI * 2;
+            const rl = sphereR * (1.15 + (r % 2) * 0.35);
+            ctx.strokeStyle = r % 2 === 0 ? '#ffffff' : vividCrimson;
+            ctx.lineWidth = r % 2 === 0 ? 4.2 : 2.6;
             ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.quadraticCurveTo(-bSize * 0.6, -bSize * 0.7 + flap, -bSize * 1.2, flap);
-            ctx.quadraticCurveTo(-bSize * 0.5, bSize * 0.3, 0, bSize * 0.25);
-            ctx.quadraticCurveTo(bSize * 0.5, bSize * 0.3, bSize * 1.2, flap);
-            ctx.quadraticCurveTo(bSize * 0.6, -bSize * 0.7 + flap, 0, 0);
+            ctx.moveTo(se.x, cy);
+            ctx.lineTo(se.x + Math.cos(a) * rl, cy + Math.sin(a) * rl);
+            ctx.stroke();
+          }
+
+          // Shattered Ground Slabs & Flying Basalt Debris
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st4A * 0.96;
+          for (let d = 0; d < 8; d++) {
+            const a = -Math.PI * (0.08 + (d / 7) * 0.84);
+            const dist = baseR * (0.55 + (d % 3) * 0.32) * (0.4 + easeImp * 0.85);
+            const dx = se.x + Math.cos(a) * dist * 1.12;
+            const dy = groundY - 6 + Math.sin(a) * dist;
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.rotate(easeImp * 4 + d);
+            ctx.fillStyle = d % 2 === 0 ? '#44403c' : '#57534e';
+            ctx.strokeStyle = abyssInk;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-7, -4);
+            ctx.lineTo(3, -8);
+            ctx.lineTo(8, 2);
+            ctx.lineTo(-2, 7);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
             ctx.restore();
           }
+          ctx.restore();
+        }
+
+        // === STAGE 05: SILENCE SEAL SIGIL (0.58 - 0.88) ===
+        const st5T = clamp01((progress - 0.58) / 0.24);
+        const st5In = clamp01((progress - 0.58) / 0.05);
+        const st5Out = 1 - clamp01((progress - 0.79) / 0.09);
+        const st5A = st5In * st5Out * envelope;
+        if (st5A > 0.01) {
+          const sealR = baseR * 0.96 * (0.85 + st5In * 0.15);
+          const sy = se.y - baseR * 0.04;
+
+          ctx.save();
+          ctx.translate(se.x, sy);
+
+          // 1) Ornate Glowing Magenta-Rose Silence Magic Circle
+          ctx.save();
+          ctx.rotate(progress * 1.3);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * 0.95;
+          ctx.strokeStyle = neonRose;
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, sealR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = sealMagenta;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sealR * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, sealR * 0.36, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 8-Pointed Medallion Nodes & Interlocking Star
+          for (let n = 0; n < 8; n++) {
+            const a = (n / 8) * Math.PI * 2;
+            const mx = Math.cos(a) * sealR * 0.89;
+            const my = Math.sin(a) * sealR * 0.89;
+            ctx.beginPath();
+            ctx.arc(mx, my, sealR * 0.11, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const nextA = ((n + 3) / 8) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * sealR * 0.78, Math.sin(a) * sealR * 0.78);
+            ctx.lineTo(Math.cos(nextA) * sealR * 0.78, Math.sin(nextA) * sealR * 0.78);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 2) Interlocking Dark Obsidian-Violet Spectral Silence Chains Binding the Seal
+          const drawChain = (x0: number, y0: number, x1: number, y1: number, links: number) => {
+            const dx = x1 - x0;
+            const dy = y1 - y0;
+            const ang = Math.atan2(dy, dx);
+            for (let i = 0; i <= links; i++) {
+              const t = i / links;
+              const lx = x0 + dx * t;
+              const ly = y0 + dy * t;
+              ctx.save();
+              ctx.translate(lx, ly);
+              ctx.rotate(ang);
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = st5A * 0.96;
+              ctx.strokeStyle = '#9333ea';
+              ctx.lineWidth = 4.6;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 7.5, i % 2 === 0 ? 4.2 : 2.6, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.strokeStyle = abyssInk;
+              ctx.lineWidth = 2.2;
+              ctx.stroke();
+              ctx.restore();
+            }
+          };
+
+          const chScale = 0.88 + st5T * 0.08;
+          drawChain(-sealR * 1.15 * chScale, -sealR * 0.65, sealR * 1.15 * chScale, sealR * 0.65, 13);
+          drawChain(-sealR * 1.15 * chScale, sealR * 0.65, sealR * 1.15 * chScale, -sealR * 0.65, 13);
+          drawChain(-sealR * 1.2 * chScale, 0, sealR * 1.2 * chScale, 0, 14);
+          ctx.restore();
+        }
+
+        // === STAGE 06: SOUL & GAUGE SIPHON (0.72 - 1.00) ===
+        const st6T = clamp01((progress - 0.72) / 0.28);
+        const st6In = clamp01((progress - 0.72) / 0.06);
+        const st6A = st6In * (1 - clamp01((progress - 0.93) / 0.07)) * envelope;
+        if (st6A > 0.01) {
+          const srcX = se.x + dir * baseR * 0.62;
+          const srcY = se.y - baseR * 0.04;
+          const dstX = se.x - dir * baseR * 1.48;
+          const dstY = se.y - baseR * 0.28;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+
+          // Swirling Golden-Crimson Vortex Core at Siphon Origin
+          ctx.globalAlpha = st6A * 0.92;
+          const vg = ctx.createRadialGradient(srcX, srcY, 2, srcX, srcY, baseR * 0.42);
+          vg.addColorStop(0, '#ffffff');
+          vg.addColorStop(0.45, siphonGold);
+          vg.addColorStop(0.8, 'rgba(225, 29, 72, 0.55)');
+          vg.addColorStop(1, 'rgba(225, 29, 72, 0)');
+          ctx.fillStyle = vg;
+          ctx.beginPath();
+          ctx.arc(srcX, srcY, baseR * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 Braided Luminous Crimson-Rose & Golden-White Soul-Gauge Siphon Ribbons
+          for (let r = 0; r < 3; r++) {
+            const phase = r * ((Math.PI * 2) / 3) - progress * 13;
+            ctx.strokeStyle = r === 0 ? paleGold : r === 1 ? siphonGold : vividCrimson;
+            ctx.lineWidth = r === 0 ? 3.4 : r === 1 ? 6.0 : 8.5;
+            ctx.globalAlpha = st6A * (r === 0 ? 0.98 : 0.8);
+            ctx.beginPath();
+            for (let s = 0; s <= 24; s++) {
+              const t = s / 24;
+              const bx = srcX + (dstX - srcX) * t;
+              const by = srcY + (dstY - srcY) * t;
+              const wave = Math.sin(t * 7.0 + phase) * (14 + Math.sin(t * Math.PI) * 18);
+              const px = bx;
+              const py = by + wave;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+
+          // 4-Point Golden-White Soul Sparkles along Siphon Stream
+          for (let sp = 0; sp < 8; sp++) {
+            const t = ((sp / 8) + st6T * 0.65) % 1;
+            const sx = srcX + (dstX - srcX) * t;
+            const sy = srcY + (dstY - srcY) * t + Math.sin(sp * 3.1) * 22;
+            drawSpark(sx, sy, 4.5 + (sp % 3) * 2.4, sp % 2 === 0 ? '#ffffff' : siphonGold, st6A * 0.96);
+          }
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'nue_phantom_cloud_curse': {
-        // ☁️👁️⚡ คลื่นจิตอสูรเมฆาทมิฬสะกดชีพ (นูเอะ): เมฆปีศาจสีดำมหึมา + ดวงตาสีแดงก่ำ + พลังจิตดำม่วงหมุนวน & สายฟ้าม่วง + คลื่นกระแทก + หนวดวิญญาณพันธนาการ + ออร่าคำสาป (1 HIT)
-        const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
-        const ch = ctx.canvas.height / (window.devicePixelRatio || 1);
-        const baseR = Math.max(70, span * 1.22);
-        const groundY = se.y + baseR * 0.38;
-        const cloudCenterX = se.x;
-        const cloudCenterY = Math.max(48, se.y - baseR * 1.85);
-        const masterFade = progress > 0.82 ? Math.max(0, 1 - (progress - 0.82) / 0.18) : 1;
+        // ☁️👁️⚡ คลื่นจิตอสูรเมฆาทมิฬสะกดชีพ (นูเอะ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Demon Cloud Domain (Massive Dark Storm Cloud Bank + Glowing Crimson Demon Eyes + Red Static Veins)
+        // Stage 02: Psychic Vortex Surge (Towering Dark-Purple Psychic Tornado Funnel + Shadow Tendrils + Violet Arcs)
+        // Stage 03: Nue Phantom Cloud Curse (Vertical Violet Psychic Bolt + 8 Writhing Black Shadow Tentacles + Arcs)
+        // Stage 04: Heavy Crush Impact (Vertical Blazing Violet-White Beam + Spiky Starburst + Dust Ring + Rock Debris)
+        // Stage 05: Silence & Confusion Sigil (Overlapping Magenta Silence Seal + Gold Confusion Spiral Bound by Chains)
+        // Stage 06: Soul Repression & SP Drain (Tangled Dark Shadow-Root Tentacles + Rising Lavender-Cyan SP Smoke)
+        const baseR = Math.max(76, span * 1.28);
+        const skyTop = Math.max(0, se.y - baseR * 2.55);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        ctx.save();
+        const voidInk = '#090312';
+        const cloudDark = '#181026';
+        const cloudMid = '#2e1d47';
+        const deepPurple = '#581c87';
+        const psychicViolet = '#9333ea';
+        const brightViolet = '#c084fc';
+        const paleLavender = '#f3e8ff';
+        const demonRed = '#ef4444';
+        const sealRose = '#f43f5e';
+        const confuseGold = '#fde047';
 
-        // 1) ม่านพายุรัตติกาลสีดำม่วงคลุมทั่วสนามรบ
-        const dimAlpha =
-          progress < 0.14
-            ? (progress / 0.14) * 0.44
-            : progress < 0.72
-              ? 0.44
-              : Math.max(0, 0.44 * (1 - (progress - 0.72) / 0.28));
-        if (dimAlpha > 0.01) {
-          ctx.fillStyle = `rgba(10, 3, 20, ${dimAlpha})`;
-          ctx.fillRect(0, 0, cw, ch);
-        }
-
-        // 2) เมฆปีศาจสีดำขนาดมหึมาก่อตัวขึ้นเหนือสนามรบ (0.00..0.95)
-        const cloudGrow = Math.min(1, progress / 0.22);
-        const cloudAlpha = cloudGrow * masterFade;
-        if (cloudAlpha > 0.02) {
-          const puffs: Array<{ dx: number; dy: number; rx: number; ry: number }> = [
-            { dx: -1.45, dy: 0.12, rx: 0.95, ry: 0.48 },
-            { dx: -0.78, dy: -0.14, rx: 1.08, ry: 0.56 },
-            { dx: 0.0, dy: -0.22, rx: 1.25, ry: 0.64 },
-            { dx: 0.82, dy: -0.12, rx: 1.08, ry: 0.56 },
-            { dx: 1.48, dy: 0.14, rx: 0.92, ry: 0.46 },
-            { dx: -0.45, dy: 0.22, rx: 1.0, ry: 0.44 },
-            { dx: 0.48, dy: 0.22, rx: 1.0, ry: 0.44 },
-          ];
-
-          // แสงพายุสีม่วงเรืองใต้ก้อนเมฆปีศาจ
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          const underGrad = ctx.createRadialGradient(
-            cloudCenterX,
-            cloudCenterY + baseR * 0.18,
-            10,
-            cloudCenterX,
-            cloudCenterY + baseR * 0.18,
-            baseR * 2.1
-          );
-          underGrad.addColorStop(0, `rgba(147, 51, 234, ${0.52 * cloudAlpha})`);
-          underGrad.addColorStop(0.55, `rgba(88, 28, 135, ${0.32 * cloudAlpha})`);
-          underGrad.addColorStop(1, 'rgba(59, 7, 100, 0)');
-          ctx.fillStyle = underGrad;
-          ctx.beginPath();
-          ctx.ellipse(cloudCenterX, cloudCenterY + baseR * 0.18, baseR * 2.2, baseR * 0.82, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          // ก้อนเมฆปีศาจสีดำทะมึนหมุนเคลื่อนตัว
-          for (let p = 0; p < puffs.length; p++) {
-            const pf = puffs[p];
-            const drift = Math.sin(progress * 5 + p * 1.3) * 8;
-            const px = cloudCenterX + pf.dx * baseR * cloudGrow + drift;
-            const py = cloudCenterY + pf.dy * baseR;
-            const rx = pf.rx * baseR * (0.65 + 0.35 * cloudGrow);
-            const ry = pf.ry * baseR * (0.65 + 0.35 * cloudGrow);
-            const cGrad = ctx.createRadialGradient(px, py - ry * 0.2, 4, px, py, rx);
-            cGrad.addColorStop(0, `rgba(24, 9, 44, ${0.96 * cloudAlpha})`);
-            cGrad.addColorStop(0.65, `rgba(9, 4, 18, ${0.92 * cloudAlpha})`);
-            cGrad.addColorStop(1, 'rgba(9, 4, 18, 0)');
-            ctx.fillStyle = cGrad;
-            ctx.beginPath();
-            ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
-            ctx.fill();
+        // Helper: Jagged psychic/crimson lightning polyline
+        const drawArcLine = (
+          x0: number,
+          y0: number,
+          x1: number,
+          y1: number,
+          segs: number,
+          amp: number,
+          phase: number,
+          outerCol: string,
+          coreCol: string,
+          w: number,
+          alpha: number
+        ) => {
+          const dx = x1 - x0;
+          const dy = y1 - y0;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          const nx = -dy / len;
+          const ny = dx / len;
+          const pts: Array<{ x: number; y: number }> = [];
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const damp = i === 0 || i === segs ? 0 : Math.sin(t * Math.PI);
+            const jig = (Math.sin(i * 4.7 + phase) * 0.65 + Math.cos(i * 8.1 - phase) * 0.35) * amp * damp;
+            pts.push({ x: x0 + dx * t + nx * jig, y: y0 + dy * t + ny * jig });
           }
 
-          // 3) ดวงตาสีแดงก่ำเรืองแสงปรากฏขึ้นท่ามกลางพายุเมฆปีศาจ (0.12..0.82)
-          if (progress >= 0.12 && progress <= 0.86) {
-            const eyeIn = Math.min(1, (progress - 0.12) / 0.14);
-            const eyeOut = progress > 0.68 ? Math.max(0, 1 - (progress - 0.68) / 0.18) : 1;
-            const eyeAlpha = eyeIn * eyeOut;
-            const eyeGap = baseR * 0.42;
-            const eyeY = cloudCenterY - baseR * 0.04;
-
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.shadowColor = '#ef4444';
-            ctx.shadowBlur = (lowVfx ? 0 : 22);
-            for (const dir of [-1, 1]) {
-              const ex = cloudCenterX + dir * eyeGap;
-              ctx.save();
-              ctx.translate(ex, eyeY);
-              ctx.rotate(dir * 0.18);
-
-              // รัศมีแดงก่ำรอบดวงตา
-              const eGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
-              eGlow.addColorStop(0, `rgba(239, 68, 68, ${0.92 * eyeAlpha})`);
-              eGlow.addColorStop(1, 'rgba(185, 28, 28, 0)');
-              ctx.fillStyle = eGlow;
-              ctx.beginPath();
-              ctx.arc(0, 0, 26, 0, Math.PI * 2);
-              ctx.fill();
-
-              // รูปดวงตาปีศาจคมเรียวสีแดงฉาน
-              ctx.globalAlpha = eyeAlpha * 0.98;
-              ctx.fillStyle = '#ef4444';
-              ctx.beginPath();
-              ctx.moveTo(-19, 0);
-              ctx.quadraticCurveTo(0, -10.5 * eyeIn, 19, 0);
-              ctx.quadraticCurveTo(0, 10.5 * eyeIn, -19, 0);
-              ctx.closePath();
-              ctx.fill();
-
-              // รูม่านตาขีดตั้งเรืองแสงขาว-เหลือง
-              ctx.fillStyle = '#fef08a';
-              ctx.beginPath();
-              ctx.ellipse(0, 0, 2.4, 7.2 * eyeIn, 0, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-            }
-            ctx.restore();
-          }
-        }
-
-        // 4) พลังจิตสีดำม่วงที่หมุนวน + สายฟ้าสีม่วงฟาดลงจากเมฆปีศาจ (0.24..0.88)
-        if (progress >= 0.24 && progress <= 0.92) {
-          const vp = (progress - 0.24) / 0.68;
-          const vFade = vp < 0.18 ? vp / 0.18 : vp > 0.68 ? Math.max(0, 1 - (vp - 0.68) / 0.32) : 1;
-
-          // 4a) เกลียวพลังจิตสีดำม่วงหมุนวนรอบเป้าหมาย
-          ctx.save();
-          ctx.translate(se.x, se.y);
-          for (let arm = 0; arm < 4; arm++) {
-            const baseAng = (Math.PI * 2 * arm) / 4 + progress * 8.5;
-            ctx.save();
-            ctx.globalCompositeOperation = arm % 2 === 0 ? 'lighter' : 'source-over';
-            ctx.globalAlpha = vFade * (arm % 2 === 0 ? 0.85 : 0.72);
-            ctx.strokeStyle = arm % 2 === 0 ? '#c084fc' : '#2e1065';
-            ctx.lineWidth = arm % 2 === 0 ? 4.2 : 7.5;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            for (let k = 0; k <= 16; k++) {
-              const kt = k / 16;
-              const r = baseR * (0.2 + kt * 1.15);
-              const ang = baseAng + kt * 2.4;
-              const px = Math.cos(ang) * r;
-              const py = Math.sin(ang) * r * 0.58;
-              if (k === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
-            ctx.stroke();
-            ctx.restore();
-          }
-          ctx.restore();
-
-          // 4b) สายฟ้าสีม่วง 4 เส้นฟาดลงมาจากเมฆปีศาจสู่เป้าหมาย
-          const boltOffsets = [-0.72, -0.22, 0.26, 0.74];
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-          for (let b = 0; b < boltOffsets.length; b++) {
-            const bStart = 0.26 + b * 0.05;
-            if (progress < bStart) continue;
-            const bp = Math.min(1, (progress - bStart) / 0.42);
-            const bFade = bp < 0.45 ? 1 : Math.max(0, 1 - (bp - 0.45) / 0.55);
-            if (bFade <= 0.02) continue;
 
-            const sx = cloudCenterX + boltOffsets[b] * baseR * 1.3;
-            const sy = cloudCenterY + baseR * 0.12;
-            const ex = se.x + boltOffsets[b] * baseR * 0.55;
-            const ey = groundY - baseR * 0.15;
-            const jit = Math.floor(progress * 30) + b * 17;
+          ctx.globalAlpha = alpha * 0.52;
+          ctx.strokeStyle = outerCol;
+          ctx.lineWidth = w * 2.1;
+          ctx.beginPath();
+          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.stroke();
 
-            ctx.globalAlpha = bFade * 0.94;
-            ctx.shadowColor = '#a855f7';
-            ctx.shadowBlur = (lowVfx ? 0 : 16);
-            ctx.strokeStyle = '#c084fc';
-            ctx.lineWidth = b === 1 || b === 2 ? 6.5 : 4.2;
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.strokeStyle = coreCol;
+          ctx.lineWidth = w;
+          ctx.stroke();
+
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(1.0, w * 0.38);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        ctx.save();
+
+        // === STAGE 01: DEMON CLOUD DOMAIN (0.00 - 0.28) ===
+        const st1In = clamp01(progress / 0.08);
+        const st1Out = 1 - clamp01((progress - 0.2) / 0.09);
+        const st1A = st1In * st1Out * envelope;
+        if (st1A > 0.01) {
+          const cloudY = se.y - baseR * 0.42;
+          const puffs = [
+            { dx: -0.92, dy: 0.08, rx: 0.68, ry: 0.44 },
+            { dx: -0.46, dy: -0.18, rx: 0.78, ry: 0.54 },
+            { dx: 0.0, dy: -0.24, rx: 0.88, ry: 0.62 },
+            { dx: 0.46, dy: -0.18, rx: 0.78, ry: 0.54 },
+            { dx: 0.92, dy: 0.08, rx: 0.68, ry: 0.44 },
+            { dx: 0.0, dy: 0.14, rx: 0.96, ry: 0.42 },
+          ];
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          for (let p = 0; p < puffs.length; p++) {
+            const pf = puffs[p];
+            const px = se.x + pf.dx * baseR;
+            const py = cloudY + pf.dy * baseR;
+            ctx.globalAlpha = st1A * 0.94;
+            ctx.fillStyle = p % 2 === 0 ? cloudDark : cloudMid;
+            ctx.strokeStyle = voidInk;
+            ctx.lineWidth = 2.6;
             ctx.beginPath();
-            const segs = 9;
-            for (let s = 0; s <= segs; s++) {
-              const st = s / segs;
-              const damp = s === 0 || s === segs ? 0 : 1;
-              const px = sx + (ex - sx) * st + Math.sin(s * 4.9 + jit) * 16 * damp;
-              const py = sy + (ey - sy) * st;
-              if (s === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
+            ctx.ellipse(px, py, pf.rx * baseR * (0.75 + st1In * 0.25), pf.ry * baseR * (0.75 + st1In * 0.25), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Crackling Blood-Red Static Veins inside Demon Cloud
+          for (let r = 0; r < 4; r++) {
+            const side = r < 2 ? -1 : 1;
+            const tier = r % 2;
+            drawArcLine(
+              se.x + side * baseR * (0.35 + tier * 0.25),
+              cloudY - baseR * 0.45,
+              se.x + side * baseR * (0.68 + tier * 0.28),
+              cloudY + baseR * (0.25 + tier * 0.2),
+              5,
+              12,
+              progress * 28 + r * 4,
+              '#b91c1c',
+              demonRed,
+              2.2,
+              st1A * 0.88
+            );
+          }
+
+          // Two Fierce Glowing Crimson Demon Eyes Piercing the Dark Cloud
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const eyeGap = baseR * 0.36;
+          for (const side of [-1, 1]) {
+            const ex = se.x + side * eyeGap;
+            const ey = cloudY - baseR * 0.08;
+
+            const eg = ctx.createRadialGradient(ex, ey, 2, ex, ey, 28);
+            eg.addColorStop(0, '#ffffff');
+            eg.addColorStop(0.35, demonRed);
+            eg.addColorStop(1, 'rgba(185, 28, 28, 0)');
+            ctx.globalAlpha = st1A * 0.96;
+            ctx.fillStyle = eg;
+            ctx.beginPath();
+            ctx.arc(ex, ey, 28, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(ex, ey);
+            ctx.rotate(side * -0.22);
+            ctx.fillStyle = '#fecaca';
+            ctx.beginPath();
+            ctx.moveTo(-18, 0);
+            ctx.quadraticCurveTo(0, -10, 18, 0);
+            ctx.quadraticCurveTo(0, 9, -18, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+          ctx.restore();
+        }
+
+        // === STAGE 02: PSYCHIC VORTEX SURGE (0.14 - 0.44) ===
+        const st2T = clamp01((progress - 0.14) / 0.22);
+        const st2Out = 1 - clamp01((progress - 0.35) / 0.09);
+        const st2A = clamp01((progress - 0.14) / 0.05) * st2Out * envelope;
+        if (st2A > 0.01) {
+          const funnelH = baseR * 1.65;
+          const layers = 11;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          // Stacked Cel-Shaded Dark-Purple Psychic Tornado Funnel Rings
+          for (let i = 0; i < layers; i++) {
+            const t = i / (layers - 1);
+            const y = groundY - t * funnelH;
+            const rx = baseR * (0.22 + Math.pow(t, 1.35) * 0.88);
+            const ry = rx * 0.34;
+            const sway = Math.sin(t * 5.2 - progress * 14) * (10 + t * 12);
+
+            ctx.globalAlpha = st2A * 0.92;
+            ctx.fillStyle = i % 2 === 0 ? cloudDark : deepPurple;
+            ctx.strokeStyle = i % 2 === 0 ? psychicViolet : brightViolet;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.ellipse(se.x + sway, y, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Whipping Obsidian Shadow Tendrils Swirling Around Tornado Base
+          ctx.lineCap = 'round';
+          for (let w = 0; w < 6; w++) {
+            const side = w < 3 ? -1 : 1;
+            const tier = w % 3;
+            ctx.globalAlpha = st2A * 0.9;
+            ctx.strokeStyle = voidInk;
+            ctx.lineWidth = 6.5 - tier;
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY);
+            ctx.quadraticCurveTo(
+              se.x + side * baseR * (0.48 + tier * 0.22),
+              groundY + 12,
+              se.x + side * baseR * (0.72 + tier * 0.18),
+              groundY - baseR * (0.22 + tier * 0.16)
+            );
+            ctx.stroke();
+          }
+
+          // Crackling Violet Psychic Lightning Arcs Coiling Around Funnel
+          drawArcLine(
+            se.x - baseR * 0.55,
+            groundY - funnelH * 0.82,
+            se.x + baseR * 0.22,
+            groundY - funnelH * 0.12,
+            7,
+            18,
+            progress * 32,
+            psychicViolet,
+            brightViolet,
+            2.8,
+            st2A
+          );
+          drawArcLine(
+            se.x + baseR * 0.58,
+            groundY - funnelH * 0.78,
+            se.x - baseR * 0.18,
+            groundY - funnelH * 0.08,
+            7,
+            18,
+            progress * 32 + 4,
+            psychicViolet,
+            brightViolet,
+            2.6,
+            st2A
+          );
+          ctx.restore();
+        }
+
+        // === STAGE 03: NUE PHANTOM CLOUD CURSE (0.28 - 0.58) ===
+        const st3T = clamp01((progress - 0.28) / 0.22);
+        const st3Out = 1 - clamp01((progress - 0.5) / 0.08);
+        const st3A = clamp01((progress - 0.28) / 0.04) * st3Out * envelope;
+        if (st3A > 0.01) {
+          const phase3 = Math.floor(progress * 34) * 2.1;
+
+          ctx.save();
+          // Vertical Jagged Electric-Violet & White Psychic Sky Bolt
+          drawArcLine(se.x, skyTop, se.x, groundY, 12, 22, phase3, psychicViolet, brightViolet, 8.0, st3A);
+
+          // 8 Writhing Obsidian-Black Shadow Tentacles Erupting Upward from Ground Impact
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.lineCap = 'round';
+          for (let tn = 0; tn < 8; tn++) {
+            const frac = (tn / 7) * 2 - 1; // -1..1
+            const reach = baseR * (0.68 + (tn % 2) * 0.34) * Math.min(1, st3T * 1.45);
+            const tipX = se.x + frac * reach * 1.15;
+            const tipY = groundY - Math.sqrt(Math.max(0.1, 1 - frac * frac * 0.65)) * reach * 1.12;
+            const ctrlX = se.x + frac * reach * 0.45 + Math.sin(progress * 14 + tn) * 14;
+            const ctrlY = groundY - reach * 0.45;
+
+            ctx.globalAlpha = st3A * 0.96;
+            ctx.strokeStyle = voidInk;
+            ctx.lineWidth = 7.5;
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY);
+            ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
             ctx.stroke();
 
-            ctx.strokeStyle = '#f5d0fe';
+            ctx.strokeStyle = brightViolet;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+
+          // Side Psychic Lightning Branches & Ground Impact Shockwave Ring
+          drawArcLine(se.x, groundY, se.x - baseR * 1.15, groundY - baseR * 0.55, 6, 14, phase3 + 3, psychicViolet, brightViolet, 3.0, st3A);
+          drawArcLine(se.x, groundY, se.x + baseR * 1.15, groundY - baseR * 0.58, 6, 14, phase3 + 7, psychicViolet, brightViolet, 3.0, st3A);
+
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st3A * 0.92;
+          ctx.strokeStyle = paleLavender;
+          ctx.lineWidth = 3.8;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.48 + st3T * 0.68), baseR * (0.14 + st3T * 0.2), 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // === STAGE 04: HEAVY CRUSH IMPACT (0.44 - 0.74) ===
+        const st4T = clamp01((progress - 0.44) / 0.24);
+        const st4In = clamp01((progress - 0.44) / 0.04);
+        const st4Out = 1 - clamp01((progress - 0.65) / 0.09);
+        const st4A = st4In * st4Out * envelope;
+        if (st4A > 0.01) {
+          const easeImp = 1 - Math.pow(1 - st4T, 3);
+
+          ctx.save();
+          // 1) Monumental Vertical Blazing Violet-White Psychic Beam
+          const beamW = baseR * (0.36 - st4T * 0.14);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st4A * 0.96;
+          const bGrad = ctx.createLinearGradient(se.x - beamW, 0, se.x + beamW, 0);
+          bGrad.addColorStop(0, 'rgba(147, 51, 234, 0)');
+          bGrad.addColorStop(0.24, 'rgba(192, 132, 252, 0.88)');
+          bGrad.addColorStop(0.5, '#ffffff');
+          bGrad.addColorStop(0.76, 'rgba(192, 132, 252, 0.88)');
+          bGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(se.x - beamW, skyTop, beamW * 2, groundY - skyTop + 8);
+
+          // 2) Glowing Purple Ground Ring + Swirling White Dust Shockwave Ring
+          ctx.strokeStyle = brightViolet;
+          ctx.lineWidth = 5.2 * (1 - st4T * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * (0.46 + easeImp * 0.72), baseR * (0.14 + easeImp * 0.22), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 3) Blinding White-Violet Spiky Starburst Crown
+          for (let sp = 0; sp < 10; sp++) {
+            const ang = -Math.PI * (0.04 + (sp / 9) * 0.92);
+            const len = baseR * (0.58 + (sp % 2) * 0.34 + easeImp * 0.42);
+            const hw = 8 + (sp % 2) * 4;
+            const px = -Math.sin(ang) * hw;
+            const py = Math.cos(ang) * hw;
+            ctx.fillStyle = sp % 2 === 0 ? paleLavender : brightViolet;
+            ctx.beginPath();
+            ctx.moveTo(se.x + px, groundY - 4 + py * 0.3);
+            ctx.lineTo(se.x + Math.cos(ang) * len, groundY - 4 + Math.sin(ang) * len);
+            ctx.lineTo(se.x - px, groundY - 4 - py * 0.3);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          const cg = ctx.createRadialGradient(se.x, groundY - 8, 3, se.x, groundY - 8, baseR * 0.78);
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.35, paleLavender);
+          cg.addColorStop(0.7, 'rgba(147, 51, 234, 0.55)');
+          cg.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - 8, baseR * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Dust shockwave ring & flying rock debris
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st4A * (1 - st4T * 0.35) * 0.85;
+          ctx.strokeStyle = '#d6d3d1';
+          ctx.lineWidth = 8 * (1 - st4T * 0.45);
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY + 4, baseR * (0.62 + easeImp * 0.85), baseR * (0.18 + easeImp * 0.25), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let d = 0; d < 8; d++) {
+            const da = -Math.PI * (0.08 + (d / 7) * 0.84);
+            const dist = baseR * (0.54 + (d % 3) * 0.3) * (0.4 + easeImp * 0.85);
+            const dx = se.x + Math.cos(da) * dist * 1.15;
+            const dy = groundY - 6 + Math.sin(da) * dist;
+            ctx.fillStyle = d % 2 === 0 ? '#44403c' : '#78716c';
+            ctx.strokeStyle = voidInk;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(dx, dy, 4.5 + (d % 3) * 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 05: SILENCE & CONFUSION SIGIL (0.58 - 0.88) ===
+        const st5T = clamp01((progress - 0.58) / 0.24);
+        const st5In = clamp01((progress - 0.58) / 0.05);
+        const st5Out = 1 - clamp01((progress - 0.79) / 0.09);
+        const st5A = st5In * st5Out * envelope;
+        if (st5A > 0.01) {
+          ctx.save();
+          // 1) Back-Left: Glowing Crimson-Magenta Hexagram Silence Seal
+          const s1X = se.x - baseR * 0.36;
+          const s1Y = groundY - baseR * 0.1;
+          const s1R = baseR * 0.86;
+          ctx.save();
+          ctx.translate(s1X, s1Y);
+          ctx.scale(1, 0.38);
+          ctx.rotate(progress * 1.5);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * 0.94;
+          ctx.strokeStyle = sealRose;
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, s1R, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = brightViolet;
+          ctx.lineWidth = 2.0;
+          for (let tri = 0; tri < 2; tri++) {
+            ctx.beginPath();
+            for (let k = 0; k < 3; k++) {
+              const a = (k * Math.PI * 2) / 3 + tri * (Math.PI / 3);
+              const px = Math.cos(a) * s1R * 0.84;
+              const py = Math.sin(a) * s1R * 0.84;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 2) Front-Right: Glowing Amber-Gold & Violet Hypnotic Confusion Spiral
+          const s2X = se.x + baseR * 0.34;
+          const s2Y = groundY + baseR * 0.08;
+          const s2R = baseR * 0.78;
+          ctx.save();
+          ctx.translate(s2X, s2Y);
+          ctx.scale(1, 0.38);
+          ctx.rotate(-progress * 2.6);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * 0.96;
+          ctx.strokeStyle = confuseGold;
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, s2R, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          for (let s = 0; s <= 28; s++) {
+            const t = s / 28;
+            const r = t * s2R * 0.76;
+            const a = t * Math.PI * 5.0;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // 3) Heavy Dark-Violet Spectral Chains Crossing and Locking Both Sigils
+          const drawFlatChain = (x0: number, y0: number, x1: number, y1: number, links: number) => {
+            const dx = x1 - x0;
+            const dy = y1 - y0;
+            const ang = Math.atan2(dy, dx);
+            for (let i = 0; i <= links; i++) {
+              const t = i / links;
+              ctx.save();
+              ctx.translate(x0 + dx * t, y0 + dy * t);
+              ctx.rotate(ang);
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = st5A * 0.96;
+              ctx.strokeStyle = brightViolet;
+              ctx.lineWidth = 4.4;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 7.5, i % 2 === 0 ? 4.0 : 2.4, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.strokeStyle = voidInk;
+              ctx.lineWidth = 2.0;
+              ctx.stroke();
+              ctx.restore();
+            }
+          };
+
+          drawFlatChain(se.x - baseR * 1.15, groundY - baseR * 0.34, se.x + baseR * 1.12, groundY + baseR * 0.34, 14);
+          drawFlatChain(se.x - baseR * 1.12, groundY + baseR * 0.34, se.x + baseR * 1.15, groundY - baseR * 0.34, 14);
+          ctx.restore();
+        }
+
+        // === STAGE 06: SOUL REPRESSION & SP DRAIN (0.72 - 1.00) ===
+        const st6T = clamp01((progress - 0.72) / 0.28);
+        const st6In = clamp01((progress - 0.72) / 0.06);
+        const st6A = st6In * (1 - clamp01((progress - 0.93) / 0.07)) * envelope;
+        if (st6A > 0.01) {
+          ctx.save();
+          // 1) Tangled Nest of 10 Dark Obsidian Shadow-Root Tentacles Gripping the Ground
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.lineCap = 'round';
+          for (let r = 0; r < 10; r++) {
+            const a = (r / 10) * Math.PI * 2 + 0.15;
+            const len = baseR * (0.75 + (r % 3) * 0.24);
+            const ex = se.x + Math.cos(a) * len;
+            const ey = groundY + Math.sin(a) * len * 0.34;
+            const cx = se.x + Math.cos(a + 0.4) * len * 0.55;
+            const cy = groundY - 14 + Math.sin(a) * len * 0.18;
+            ctx.globalAlpha = st6A * 0.95;
+            ctx.strokeStyle = voidInk;
+            ctx.lineWidth = 7.2 - (r % 3);
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY - 4);
+            ctx.quadraticCurveTo(cx, cy, ex, ey);
+            ctx.stroke();
+
+            ctx.strokeStyle = deepPurple;
             ctx.lineWidth = 2.0;
             ctx.stroke();
           }
-          ctx.restore();
-        }
 
-        // 5) คลื่นกระแทกทำลายล้างแผ่ขยายออกไปทั่วศัตรู (0.34..0.95)
-        if (progress >= 0.34) {
-          const sp = (progress - 0.34) / 0.66;
-          const sFade = 1 - sp;
-
-          ctx.save();
+          // 2) Rising Wispy Translucent Lavender-Cyan SP-Drain Soul Vapor Column
+          const vaporH = baseR * (1.38 + st6T * 0.35);
           ctx.globalCompositeOperation = 'lighter';
-          // แสงระเบิดจิตอสูรสีม่วง-แดง
-          const blastR = baseR * (0.45 + sp * 1.65);
-          const bGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, blastR);
-          bGrad.addColorStop(0, `rgba(245, 208, 254, ${0.88 * sFade})`);
-          bGrad.addColorStop(0.35, `rgba(168, 85, 247, ${0.68 * sFade})`);
-          bGrad.addColorStop(0.7, `rgba(126, 34, 206, ${0.38 * sFade})`);
-          bGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
-          ctx.fillStyle = bGrad;
-          ctx.beginPath();
-          ctx.arc(se.x, se.y, blastR, 0, Math.PI * 2);
-          ctx.fill();
-
-          // วงคลื่นกระแทกทำลายล้าง 3 ชั้นแผ่กว้าง
-          for (let r = 0; r < 3; r++) {
-            const rp = Math.max(0, Math.min(1, sp * 1.3 - r * 0.16));
-            if (rp <= 0) continue;
-            const rx = baseR * (0.38 + rp * (1.85 + r * 0.25));
-            const ry = rx * 0.42;
-            ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.95 : 0.72);
-            ctx.strokeStyle = r === 0 ? '#f0abfc' : r === 1 ? '#a855f7' : '#ef4444';
-            ctx.lineWidth = (r === 0 ? 5.2 : 3.2) * (1 - rp * 0.55);
+          ctx.lineCap = 'round';
+          for (let s = 0; s < 3; s++) {
+            const phase = s * 2.1 - progress * 8;
+            ctx.strokeStyle = s === 0 ? paleLavender : s === 1 ? brightViolet : '#93c5fd';
+            ctx.lineWidth = s === 0 ? 5.5 : 11.5;
+            ctx.globalAlpha = st6A * (s === 0 ? 0.85 : 0.45);
             ctx.beginPath();
-            ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
+            for (let k = 0; k <= 20; k++) {
+              const t = k / 20;
+              const y = groundY - t * vaporH;
+              const x = se.x + Math.sin(t * 5.6 + phase) * (10 + t * 18);
+              if (k === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
             ctx.stroke();
+          }
+
+          // Glowing Pale-Blue/White Spirit Motes Floating Upward
+          for (let m = 0; m < 8; m++) {
+            const mt = (st6T * 1.2 + m / 8) % 1;
+            const mx = se.x + ((m - 3.5) / 3.5) * baseR * 0.52 + Math.sin(progress * 6 + m) * 8;
+            const my = groundY - mt * vaporH;
+            ctx.fillStyle = m % 2 === 0 ? '#ffffff' : '#bfdbfe';
+            ctx.globalAlpha = st6A * (1 - mt * 0.6) * 0.95;
+            ctx.beginPath();
+            ctx.arc(mx, my, 2.2 + (m % 2) * 1.4, 0, Math.PI * 2);
+            ctx.fill();
           }
           ctx.restore();
-        }
-
-        // 6) หนวดวิญญาณลึกลับพันธนาการร่าง + ออร่าคำสาปอันรุนแรง (0.38..1.00)
-        if (progress >= 0.38) {
-          const tp = (progress - 0.38) / 0.62;
-          const wrapGrow = Math.min(1, tp / 0.32);
-          const tFade = tp > 0.68 ? Math.max(0, 1 - (tp - 0.68) / 0.32) : 1;
-
-          // 6a) วงเวทคำสาปสีแดงม่วงใต้ร่างเป้าหมาย
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = wrapGrow * tFade * 0.82;
-          ctx.strokeStyle = '#ef4444';
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.ellipse(se.x, groundY, baseR * 0.92 * wrapGrow, baseR * 0.3 * wrapGrow, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // ออร่าคำสาปเปลวไฟมืดสีม่วง-แดงพวยพุ่งรอบร่าง
-          for (let f = 0; f < 8; f++) {
-            const fx = se.x + (f - 3.5) * (baseR * 0.24);
-            const fh = baseR * (0.55 + ((f * 19) % 5) * 0.14) * wrapGrow;
-            const sway = Math.sin(progress * 18 + f * 1.4) * 8;
-            ctx.globalAlpha = tFade * 0.55;
-            ctx.strokeStyle = f % 2 === 0 ? '#9333ea' : '#dc2626';
-            ctx.lineWidth = 4.5;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(fx, groundY);
-            ctx.quadraticCurveTo(fx + sway, groundY - fh * 0.55, fx - sway * 0.6, groundY - fh);
-            ctx.stroke();
-          }
-          ctx.restore();
-
-          // 6b) หนวดวิญญาณลึกลับ 6 เส้นเลื้อยพันธนาการรอบตัวเป้าหมาย
-          for (let tn = 0; tn < 6; tn++) {
-            const side = tn % 2 === 0 ? -1 : 1;
-            const tier = Math.floor(tn / 2); // ล่าง กลาง บน
-            const baseX = se.x + side * baseR * (0.95 - tier * 0.12);
-            const baseY = groundY - tier * 6;
-            const targetY = se.y + (tier - 1) * baseR * 0.36;
-            const ctrlX = se.x + side * baseR * 0.45;
-            const ctrlY = targetY + Math.sin(progress * 12 + tn) * 14;
-            const tipX = baseX + (se.x - side * baseR * 0.42 - baseX) * wrapGrow;
-            const tipY = baseY + (targetY - baseY) * wrapGrow;
-
-            // เงาหนวดวิญญาณสีดำม่วง
-            ctx.save();
-            ctx.globalAlpha = tFade * 0.88;
-            ctx.strokeStyle = '#1e0530';
-            ctx.lineWidth = 8.5 - tier * 1.2;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(baseX, baseY);
-            ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
-            ctx.stroke();
-
-            // แกนเรืองแสงวิญญาณสีม่วง-ชมพูหลอน
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = tFade * 0.92;
-            ctx.strokeStyle = tn % 2 === 0 ? '#c084fc' : '#f43f5e';
-            ctx.lineWidth = 3.0;
-            ctx.beginPath();
-            ctx.moveTo(baseX, baseY);
-            ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
-            ctx.stroke();
-            ctx.restore();
-          }
         }
 
         ctx.restore();
@@ -16099,741 +20965,919 @@ export class ArenaCanvasController {
         break;
       }
       case 'nine_tails_fan_aura': {
-        // 🦊🔥 เก้าหางสะกดวิญญาณ (V2 Cel-Shaded — ฝั่งผู้ร่าย): พัดหางจิ้งจอกวิญญาณ 9 หางขอบหมึกหนาแผ่กางอลังการ
-        // พร้อมเปลวไฟวิญญาณฟ้า-ม่วง-ลาเวนเดอร์ และลูกไฟวิญญาณที่ปลายหางทั้ง 9
-        const baseR = Math.max(74, span * 1.25);
-        const fade = progress > 0.82 ? Math.max(0, 1 - (progress - 0.82) / 0.18) : Math.min(1, progress / 0.14);
-        const fan = Math.min(1, progress / 0.22);
+        // 🦊🔥 เก้าหางสะกดวิญญาณ — Stage 01 (Elemental Surge Domain) + Stage 02 (Nine Tails Fan Aura) (ฝั่งผู้ร่าย)
+        const dir = se.dirX >= 0 ? 1 : -1;
+        const baseR = Math.max(76, span * 1.26);
+        const groundY = se.y + baseR * 0.42;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+        const fade = progress > 0.8 ? clamp01(1 - (progress - 0.8) / 0.2) : clamp01(progress / 0.14);
+        const fan = 1 - Math.pow(1 - clamp01((progress - 0.08) / 0.28), 3);
+
         const indigoInk = '#0f0728';
         const mysticCyan = '#38bdf8';
+        const brightCyan = '#bae6fd';
         const spiritViolet = '#9333ea';
-        const lavenderPink = '#e879f9';
-        const paleLavender = '#f5d0fe';
+        const magentaTip = '#e879f9';
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) วงรูนวิญญาณสีคราม-ม่วงใต้เท้าผู้ร่าย
+        // === STAGE 01: ELEMENTAL SURGE DOMAIN (Swirling Cyan-Violet Foxfire Ring) ===
         ctx.save();
-        ctx.translate(se.x, se.y + baseR * 0.36);
-        const gRx = baseR * (0.85 + fan * 0.25);
-        const gRy = gRx * 0.28;
-        ctx.globalAlpha = fade * 0.9;
-        ctx.fillStyle = 'rgba(15, 7, 40, 0.45)';
-        ctx.strokeStyle = indigoInk;
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, gRx, gRy, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = mysticCyan;
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-
-        ctx.strokeStyle = lavenderPink;
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([7, 5]);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, gRx * 0.72, gRy * 0.72, progress * 1.4, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.translate(se.x, groundY);
+        ctx.globalAlpha = fade * 0.94;
+        for (let r = 0; r < 3; r++) {
+          const rx = baseR * (0.72 + r * 0.22);
+          const ry = rx * 0.3;
+          const rot = progress * 5.2 + r * 1.6;
+          ctx.strokeStyle = r % 2 === 0 ? mysticCyan : spiritViolet;
+          ctx.lineWidth = 5.2 - r * 1.1;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, rot, rot + Math.PI * 1.55);
+          ctx.stroke();
+        }
+        // Licking mystic cyan-violet foxfire tongues around floor ring
+        for (let f = 0; f < 10; f++) {
+          const a = (Math.PI * 2 * f) / 10 + progress * 1.2;
+          const fx = Math.cos(a) * baseR * 0.94;
+          const fy = Math.sin(a) * baseR * 0.3;
+          const fh = baseR * (0.38 + (f % 3) * 0.15);
+          const sway = Math.sin(progress * 12 + f) * 10;
+          const fGrad = ctx.createLinearGradient(fx, fy, fx + sway, fy - fh);
+          fGrad.addColorStop(0, brightCyan);
+          fGrad.addColorStop(0.5, mysticCyan);
+          fGrad.addColorStop(1, spiritViolet);
+          ctx.fillStyle = fGrad;
+          ctx.strokeStyle = indigoInk;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(fx - 10, fy);
+          ctx.quadraticCurveTo(fx - 6, fy - fh * 0.55, fx + sway, fy - fh);
+          ctx.quadraticCurveTo(fx + 10, fy - fh * 0.45, fx + 10, fy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
         ctx.restore();
 
-        // 2) หางจิ้งจอกวิญญาณ Cel-Shaded ทั้ง 9 หางแผ่กางเป็นพัดหลังตัวผู้ร่าย
-        for (let t = 0; t < 9; t++) {
-          const ratio = (t - 4) / 4; // -1..+1
-          const ang = -Math.PI * 0.5 + ratio * 1.42 * fan + Math.sin(progress * 8.5 + t) * 0.06;
-          const tailLen = baseR * (1.48 - Math.abs(ratio) * 0.22) * (0.38 + 0.62 * fan);
-          const tx = se.x + Math.cos(ang) * tailLen;
-          const ty = se.y + Math.sin(ang) * tailLen;
-          const ctrlAng = ang + (ratio >= 0 ? 0.28 : -0.28);
-          const cx = se.x + Math.cos(ctrlAng) * tailLen * 0.58;
-          const cy = se.y + Math.sin(ctrlAng) * tailLen * 0.58;
-          const isCyan = t % 2 === 0;
-          const baseW = 14.5 * (1 - Math.abs(ratio) * 0.18);
+        // === STAGE 02: NINE TAILS FAN AURA (Sculpted Fluffy Cyan-to-Magenta 9 Fox Tails) ===
+        if (fan > 0.01) {
+          ctx.save();
+          ctx.translate(se.x - dir * baseR * 0.12, se.y + baseR * 0.08);
+          ctx.scale(dir, 1);
+          ctx.globalAlpha = fade * 0.96;
 
-          ctx.globalAlpha = fade * 0.95;
-          // ขอบหมึกครามเข้ม
-          ctx.strokeStyle = indigoInk;
-          ctx.lineWidth = baseW + 4.5;
-          ctx.beginPath();
-          ctx.moveTo(se.x, se.y + 8);
-          ctx.quadraticCurveTo(cx, cy, tx, ty);
-          ctx.stroke();
+          for (let t = 0; t < 9; t++) {
+            const ratio = (t - 4) / 4; // -1..+1
+            const ang = ratio * 1.38 * fan + Math.sin(progress * 7 + t * 0.9) * 0.05;
+            const tailLen = baseR * (1.58 - Math.abs(ratio) * 0.18) * (0.35 + 0.65 * fan);
+            const thick = baseR * (0.28 - Math.abs(ratio) * 0.03);
 
-          // ตัวหางสีฟ้าวิญญาณสลับม่วงวิญญาณ
-          ctx.strokeStyle = isCyan ? mysticCyan : spiritViolet;
-          ctx.lineWidth = baseW;
-          ctx.stroke();
+            ctx.save();
+            ctx.rotate(ang);
+            const tGrad = ctx.createLinearGradient(0, 0, tailLen, 0);
+            tGrad.addColorStop(0, 'rgba(30, 27, 75, 0.72)');
+            tGrad.addColorStop(0.28, mysticCyan);
+            tGrad.addColorStop(0.62, brightCyan);
+            tGrad.addColorStop(0.84, spiritViolet);
+            tGrad.addColorStop(1, magentaTip);
+            ctx.fillStyle = tGrad;
+            ctx.strokeStyle = indigoInk;
+            ctx.lineWidth = 2.6;
 
-          // ขอบเปลวลาเวนเดอร์-ขาวด้านใน
-          ctx.strokeStyle = isCyan ? '#bae6fd' : paleLavender;
-          ctx.lineWidth = baseW * 0.38;
-          ctx.stroke();
+            // Fluffy tapered fox tail silhouette curving gracefully
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(tailLen * 0.34, -thick * 1.15, tailLen * 0.76, -thick * 0.95, tailLen, -thick * 0.18);
+            ctx.bezierCurveTo(tailLen * 0.82, thick * 0.42, tailLen * 0.38, thick * 0.95, 0, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
 
-          // ลูกไฟวิญญาณ Cel-Shaded ที่ปลายหางทั้ง 9
-          const orbR = 10.5 - Math.abs(ratio) * 1.8;
-          ctx.fillStyle = isCyan ? mysticCyan : lavenderPink;
-          ctx.strokeStyle = indigoInk;
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.arc(tx, ty, orbR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+            // Luminous inner cyan-white fur ridge
+            ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(tailLen * 0.16, 0);
+            ctx.quadraticCurveTo(tailLen * 0.56, -thick * 0.32, tailLen * 0.9, -thick * 0.14);
+            ctx.stroke();
+            ctx.restore();
+          }
 
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(tx - orbR * 0.2, ty - orbR * 0.2, orbR * 0.45, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'nine_tails_foxfire_barrage': {
-        // 🦊💙💜 เก้าหางสะกดวิญญาณ (V2 Cel-Shaded — ฝั่งเป้าหมาย): ม่านวิญญาณคราม-ม่วง + 8 ฮิตลูกไฟจิ้งจอกโค้งสเมียร์พร้อมประกายเจาะเกราะ 25%
-        // + ฮิตที่ 9 วงแหวนเวทสะกดวิญญาณ 9 แฉกมหึมาระเบิด ×4.3 & Impact-Frame 14 แฉก + อักขระสะกดวิญญาณ & ละอองดูด SP (-30 SP)
+        // 🦊💙💜 เก้าหางสะกดวิญญาณ — Stages 03..06 (ฝั่งเป้าหมาย)
+        // Stage 03: Foxfire Barrage (8 Streaking Cyan-Violet Orbs with Curved Flame Tails)
+        // Stage 04: Piercing Impact & Burst (Sharp White-Cyan-Magenta Star Bursts + Purple Lightning + Shards)
+        // Stage 05: 9th Hit - Soul-Crushing Blast (Colossal Vertical Soul Beam + Overhead Mandala + Crystal Crown)
+        // Stage 06: Soul-Suppression Sigil & SP Drain (Ornate Flat Violet Mandala + Twin Cyan-Magenta Helix)
         const dir = se.dirX >= 0 ? 1 : -1;
-        const baseR = Math.max(70, span * 1.2);
-        const groundY = se.y + baseR * 0.4;
+        const baseR = Math.max(74, span * 1.24);
+        const skyTop = Math.max(0, se.y - baseR * 2.5);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
         const indigoInk = '#0f0728';
-        const midnightIndigo = '#1e1b4b';
         const mysticCyan = '#38bdf8';
-        const brightCyan = '#7dd3fc';
+        const brightCyan = '#bae6fd';
         const spiritViolet = '#9333ea';
         const brightViolet = '#c084fc';
-        const lavenderPink = '#e879f9';
-        const paleLavender = '#f5d0fe';
+        const magentaPink = '#e879f9';
+
+        // Helper: Ornate circular Arcane Soul-Sealing Mandala
+        const drawSoulMandala = (mx: number, my: number, rad: number, scaleY: number, rot: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.scale(1, scaleY);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+
+          ctx.strokeStyle = magentaPink;
+          ctx.lineWidth = 4.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = brightCyan;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.48, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 8-point mystic mandala star & outer rune ticks
+          ctx.strokeStyle = brightViolet;
+          ctx.lineWidth = 2.0;
+          for (let i = 0; i < 8; i++) {
+            const a1 = (Math.PI * 2 * i) / 8;
+            const a2 = (Math.PI * 2 * ((i + 3) % 8)) / 8;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * rad * 0.78, Math.sin(a1) * rad * 0.78);
+            ctx.lineTo(Math.cos(a2) * rad * 0.78, Math.sin(a2) * rad * 0.78);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * rad * 0.82, Math.sin(a1) * rad * 0.82);
+            ctx.lineTo(Math.cos(a1) * rad * 0.96, Math.sin(a1) * rad * 0.96);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.restore();
+        };
 
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 1) Darkened indigo-violet elemental-surge wash
-        const washFade = progress < 0.82 ? Math.min(1, progress * 5.0) : Math.max(0, (1 - progress) / 0.18);
-        const washGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.12, se.x, se.y, baseR * 1.55);
-        washGrad.addColorStop(0, 'rgba(56, 189, 248, 0.2)');
-        washGrad.addColorStop(0.45, 'rgba(147, 51, 234, 0.28)');
-        washGrad.addColorStop(0.8, 'rgba(30, 27, 75, 0.3)');
-        washGrad.addColorStop(1, 'rgba(15, 7, 40, 0)');
-        ctx.globalAlpha = washFade;
-        ctx.fillStyle = washGrad;
-        ctx.beginPath();
-        ctx.arc(se.x, se.y, baseR * 1.55, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 2) HITS 1..8: ลูกไฟวิญญาณ 8 ลูกโค้งพุ่งสเมียร์ต่อเนื่อง + ประกายเจาะเกราะขาว-ฟ้า (25% Pierce)
+        // ============================================================
+        // STAGE 03 & 04: FOXFIRE BARRAGE (8 ORBS) + PIERCING BURSTS (0.00..0.58)
+        // ============================================================
         for (let h = 0; h < 8; h++) {
-          const hStart = h * 0.072;
-          const hDur = 0.2;
+          const hStart = h * 0.042;
+          const hDur = 0.24;
           if (progress < hStart || progress > hStart + hDur) continue;
           const lp = (progress - hStart) / hDur;
-          const flyT = Math.min(1, lp / 0.44);
-          const fAlpha = lp < 0.48 ? 1 : Math.max(0, 1 - (lp - 0.48) / 0.52);
+          const flyT = clamp01(lp / 0.48);
+          const alpha = lp < 0.52 ? 1 : clamp01(1 - (lp - 0.52) / 0.48);
 
-          // โค้งพุ่งมาจากทิศทางฝั่งผู้ร่าย (-dir) กระจายมุมสูง-ต่ำสลับกัน
-          const arcSign = h % 2 === 0 ? -1 : 1;
-          const sx = se.x - dir * baseR * (1.75 + (h % 3) * 0.22);
-          const sy = se.y + arcSign * baseR * (0.45 + (h % 4) * 0.24);
-          const ctrlX = se.x - dir * baseR * 0.72;
-          const ctrlY = se.y + arcSign * baseR * (1.05 - (h % 3) * 0.22);
-          const ox = se.x + Math.cos(h * 1.45) * 18;
-          const oy = se.y + Math.sin(h * 1.45) * 16;
+          const rowSpread = ((h % 4) - 1.5) * 0.46;
+          const sx = se.x - dir * baseR * (1.85 + (h % 2) * 0.28);
+          const sy = se.y + rowSpread * baseR;
+          const ctrlX = se.x - dir * baseR * 0.78;
+          const ctrlY = se.y + rowSpread * baseR * 1.45 - (h % 2 === 0 ? 18 : -18);
+          const tx = se.x + Math.cos(h * 1.6) * baseR * 0.28;
+          const ty = se.y + Math.sin(h * 1.6) * baseR * 0.24;
 
-          const invT = 1 - flyT;
-          const px = invT * invT * sx + 2 * invT * flyT * ctrlX + flyT * flyT * ox;
-          const py = invT * invT * sy + 2 * invT * flyT * ctrlY + flyT * flyT * oy;
+          const omt = 1 - flyT;
+          const px = omt * omt * sx + 2 * omt * flyT * ctrlX + flyT * flyT * tx;
+          const py = omt * omt * sy + 2 * omt * flyT * ctrlY + flyT * flyT * ty;
 
-          const prevT = Math.max(0, flyT - 0.26);
-          const invP = 1 - prevT;
-          const tx = invP * invP * sx + 2 * invP * prevT * ctrlX + prevT * prevT * ox;
-          const ty = invP * invP * sy + 2 * invP * prevT * ctrlY + prevT * prevT * oy;
-          const isBlue = h % 2 === 0;
+          const prevT = Math.max(0, flyT - 0.34);
+          const omp = 1 - prevT;
+          const bx = omp * omp * sx + 2 * omp * prevT * ctrlX + prevT * prevT * tx;
+          const by = omp * omp * sy + 2 * omp * prevT * ctrlY + prevT * prevT * ty;
 
-          // หางสเมียร์ไฟจิ้งจอก Cel-Shaded ขอบครามเข้ม
-          ctx.globalAlpha = fAlpha * 0.94;
-          ctx.strokeStyle = indigoInk;
-          ctx.lineWidth = 10.5;
+          // Curved violet-cyan trailing flame wisp
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha * 0.92;
+          const wGrad = ctx.createLinearGradient(bx, by, px, py);
+          wGrad.addColorStop(0, 'rgba(147, 51, 234, 0)');
+          wGrad.addColorStop(0.55, magentaPink);
+          wGrad.addColorStop(1, brightCyan);
+          ctx.strokeStyle = wGrad;
+          ctx.lineWidth = 9.5;
           ctx.beginPath();
-          ctx.moveTo(tx, ty);
-          ctx.lineTo(px, py);
+          ctx.moveTo(bx, by);
+          ctx.quadraticCurveTo((bx + px) * 0.5, (by + py) * 0.5 - 6, px, py);
           ctx.stroke();
 
-          ctx.strokeStyle = isBlue ? mysticCyan : lavenderPink;
-          ctx.lineWidth = 6.2;
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2.4;
-          ctx.stroke();
-
-          // ลูกไฟวิญญาณ Cel-Shaded
-          const orbR = 8.2 * fAlpha;
-          ctx.fillStyle = isBlue ? brightCyan : paleLavender;
-          ctx.strokeStyle = indigoInk;
-          ctx.lineWidth = 2.2;
+          // Glowing foxfire orb head
+          const orbR = 10.5;
+          const og = ctx.createRadialGradient(px, py, 2, px, py, orbR * 1.8);
+          og.addColorStop(0, '#ffffff');
+          og.addColorStop(0.4, brightCyan);
+          og.addColorStop(0.78, spiritViolet);
+          og.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          ctx.fillStyle = og;
           ctx.beginPath();
-          ctx.arc(px, py, Math.max(2, orbR), 0, Math.PI * 2);
+          ctx.arc(px, py, orbR * 1.8, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
+          ctx.restore();
 
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(px - 1.5, py - 1.5, Math.max(1.2, orbR * 0.42), 0, Math.PI * 2);
-          ctx.fill();
-
-          // แรงปะทะ + ประกายเจาะเกราะขาว-ฟ้า (Armor-Piercing Glint Sparks) ทุก Hit 1..8
-          if (lp >= 0.36) {
-            const ip = (lp - 0.36) / 0.64;
+          // Stage 04: Sharp white-cyan-magenta piercing star burst + purple lightning + shards
+          if (lp >= 0.42) {
+            const ip = (lp - 0.42) / 0.58;
             const iFade = 1 - ip;
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
-            const bR = baseR * (0.28 + ip * 0.56);
-            const g = ctx.createRadialGradient(ox, oy, 2, ox, oy, bR);
-            g.addColorStop(0, `rgba(255, 255, 255, ${0.96 * iFade})`);
-            g.addColorStop(0.42, isBlue ? `rgba(56, 189, 248, ${0.8 * iFade})` : `rgba(192, 132, 252, ${0.8 * iFade})`);
-            g.addColorStop(1, 'rgba(88, 28, 135, 0)');
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(ox, oy, bR, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.globalAlpha = iFade;
 
-            // ดาวแฉกเจาะเกราะคมสีขาว-ฟ้า (25% Armor Pierce)
-            const starR = baseR * (0.26 + ip * 0.42);
-            ctx.globalAlpha = iFade * 0.96;
+            const sr = baseR * (0.28 + ip * 0.52);
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(ox, oy - starR);
-            ctx.lineTo(ox + starR * 0.14, oy - starR * 0.14);
-            ctx.lineTo(ox + starR, oy);
-            ctx.lineTo(ox + starR * 0.14, oy + starR * 0.14);
-            ctx.lineTo(ox, oy + starR);
-            ctx.lineTo(ox - starR * 0.14, oy + starR * 0.14);
-            ctx.lineTo(ox - starR, oy);
-            ctx.lineTo(ox - starR * 0.14, oy - starR * 0.14);
+            for (let k = 0; k < 16; k++) {
+              const a = (Math.PI * k) / 8 + h * 0.4;
+              const r = k % 2 === 0 ? sr : sr * 0.2;
+              const rx = tx + Math.cos(a) * r;
+              const ry = ty + Math.sin(a) * r;
+              if (k === 0) ctx.moveTo(rx, ry);
+              else ctx.lineTo(rx, ry);
+            }
             ctx.closePath();
             ctx.fill();
-            ctx.restore();
 
-            ctx.globalAlpha = iFade * 0.92;
-            ctx.strokeStyle = indigoInk;
-            ctx.lineWidth = 4.2 * iFade + 1;
+            // Jagged magenta-violet piercing lightning spark
+            ctx.strokeStyle = magentaPink;
+            ctx.lineWidth = 2.4;
             ctx.beginPath();
-            ctx.arc(ox, oy, baseR * (0.18 + ip * 0.62), 0, Math.PI * 2);
+            ctx.moveTo(tx - sr * 0.9, ty - sr * 0.4);
+            ctx.lineTo(tx, ty);
+            ctx.lineTo(tx + sr * 0.85, ty + sr * 0.45);
             ctx.stroke();
-
-            ctx.strokeStyle = isBlue ? brightCyan : lavenderPink;
-            ctx.lineWidth = 2.2 * iFade + 0.6;
-            ctx.stroke();
+            ctx.restore();
           }
         }
 
-        // 3) HIT 9 FINALE (0.60..1.00): วงแหวนเวทสะกดวิญญาณ 9 แฉกมหึมา + ระเบิดคลื่นวิญญาณ ×4.3 + Impact-Frame 14 แฉก + ดูด SP
-        if (progress >= 0.6) {
-          const fp = (progress - 0.6) / 0.4;
-          const ef = 1 - fp;
-          const openM = Math.min(1, fp / 0.22);
+        // ============================================================
+        // STAGE 05: 9TH HIT - SOUL-CRUSHING BLAST (0.50..0.82)
+        // ============================================================
+        if (progress >= 0.5 && progress <= 0.84) {
+          const p = (progress - 0.5) / 0.34;
+          const drop = clamp01(p / 0.24);
+          const fade = p < 0.64 ? 1 : clamp01(1 - (p - 0.64) / 0.36);
 
-          // 3a) วงแหวนเวทสะกดวิญญาณ 9 แฉก Cel-Shaded บนพื้น (Soul-Sealing Mandala)
-          ctx.save();
-          ctx.translate(se.x, groundY);
-          ctx.scale(1, 0.36);
-          ctx.rotate(progress * 2.8);
-          const mR = baseR * 1.62 * openM;
-          ctx.globalAlpha = ef * 0.96;
+          // Floating giant arcane mandala overhead that the beam pierces through
+          drawSoulMandala(se.x, se.y - baseR * 0.92, baseR * 1.18, 0.3, p * 1.4, fade * 0.94);
 
-          ctx.fillStyle = 'rgba(30, 27, 75, 0.5)';
-          ctx.strokeStyle = indigoInk;
-          ctx.lineWidth = 7.5;
-          ctx.beginPath();
-          ctx.arc(0, 0, mR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.strokeStyle = mysticCyan;
-          ctx.lineWidth = 3.8;
-          ctx.stroke();
-
-          ctx.strokeStyle = lavenderPink;
-          ctx.lineWidth = 2.4;
-          ctx.setLineDash([10, 6]);
-          ctx.beginPath();
-          ctx.arc(0, 0, mR * 0.72, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          // ดาว 9 แฉกสะกดวิญญาณ
-          ctx.strokeStyle = brightViolet;
-          ctx.lineWidth = 2.6;
-          for (let v = 0; v < 9; v++) {
-            const a1 = (Math.PI * 2 * v) / 9;
-            const a2 = (Math.PI * 2 * ((v + 4) % 9)) / 9;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(a1) * mR * 0.94, Math.sin(a1) * mR * 0.94);
-            ctx.lineTo(Math.cos(a2) * mR * 0.94, Math.sin(a2) * mR * 0.94);
-            ctx.stroke();
-          }
-          ctx.restore();
-
-          // 3b) คลื่นวิญญาณระเบิดรุนแรง + เส้น Impact-Frame 14 แฉก
+          // Colossal vertical cyan-white & violet soul beam slamming straight down
+          const curBotY = skyTop + (groundY - skyTop) * drop;
+          const beamW = baseR * (0.34 + (1 - p) * 0.14);
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          const novaR = baseR * (0.65 + fp * 1.78);
-          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
-          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * ef})`);
-          nGrad.addColorStop(0.32, `rgba(56, 189, 248, ${0.88 * ef})`);
-          nGrad.addColorStop(0.66, `rgba(147, 51, 234, ${0.62 * ef})`);
-          nGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
-          ctx.fillStyle = nGrad;
-          ctx.beginPath();
-          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = fade;
+          const bGrad = ctx.createLinearGradient(se.x - beamW, 0, se.x + beamW, 0);
+          bGrad.addColorStop(0, 'rgba(147, 51, 234, 0)');
+          bGrad.addColorStop(0.24, spiritViolet);
+          bGrad.addColorStop(0.5, '#ffffff');
+          bGrad.addColorStop(0.76, mysticCyan);
+          bGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(se.x - beamW, skyTop, beamW * 2, curBotY - skyTop);
 
-          if (fp < 0.62) {
-            const rayFade = 1 - fp / 0.62;
-            ctx.globalAlpha = rayFade * 0.94;
-            for (let ray = 0; ray < 14; ray++) {
-              const ang = (ray / 14) * Math.PI * 2 + 0.14;
-              const innerR = baseR * (0.22 + fp * 0.36);
-              const outerR = baseR * (1.02 + fp * 0.92) * (ray % 2 === 0 ? 1.12 : 0.84);
-              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? mysticCyan : lavenderPink;
-              ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
+          // Spiraling cyan energy coil wrapping down the beam
+          ctx.strokeStyle = brightCyan;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          for (let s = 0; s <= 16; s++) {
+            const f = s / 16;
+            const sy = skyTop + (curBotY - skyTop) * f;
+            const sx = se.x + Math.sin(f * Math.PI * 3.5 + p * 10) * beamW * 0.72;
+            if (s === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+
+          // Spiky cyan-violet crystal crown splash on ground impact
+          if (drop > 0.72) {
+            const spikes = 16;
+            for (let layer = 0; layer < 2; layer++) {
+              ctx.fillStyle = layer === 0 ? brightViolet : '#ffffff';
               ctx.beginPath();
-              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
-              ctx.stroke();
+              for (let i = 0; i <= spikes; i++) {
+                const a = -Math.PI + (Math.PI * i) / spikes;
+                const r =
+                  i % 2 === 0
+                    ? baseR * (layer === 0 ? 1.22 : 0.84) * (0.72 + p * 0.42)
+                    : baseR * (layer === 0 ? 0.36 : 0.24);
+                const px = se.x + Math.cos(a) * r;
+                const py = groundY + Math.sin(a) * r * 0.88;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.closePath();
+              ctx.fill();
             }
+
+            // Sweeping ground shockwave ring
+            ctx.strokeStyle = brightCyan;
+            ctx.lineWidth = 5.0 * (1 - p * 0.4);
+            ctx.beginPath();
+            ctx.ellipse(se.x, groundY, baseR * (0.7 + p * 0.95), baseR * (0.22 + p * 0.3), 0, 0, Math.PI * 2);
+            ctx.stroke();
           }
           ctx.restore();
+        }
 
-          // 3c) คลื่นกระแทกพื้น Heavy-Crush 2 ชั้นขอบหมึกคราม
-          for (let r = 0; r < 2; r++) {
-            const rp = Math.max(0, Math.min(1, fp * 1.25 - r * 0.16));
-            if (rp <= 0) continue;
-            const rx = baseR * (0.48 + rp * (1.95 + r * 0.32));
-            const ry = rx * 0.34;
-            ctx.globalAlpha = (1 - rp) * 0.94;
-            ctx.strokeStyle = indigoInk;
-            ctx.lineWidth = (r === 0 ? 8.2 : 5.4) * (1 - rp * 0.45);
-            ctx.beginPath();
-            ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
-            ctx.stroke();
+        // ============================================================
+        // STAGE 06: SOUL-SUPPRESSION SIGIL & SP DRAIN (0.74..1.00)
+        // ============================================================
+        if (progress >= 0.74) {
+          const p = (progress - 0.74) / 0.26;
+          const sIn = clamp01(p / 0.24);
+          const sOut = p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          const alpha6 = sIn * sOut;
 
-            ctx.strokeStyle = r === 0 ? mysticCyan : lavenderPink;
-            ctx.lineWidth = (r === 0 ? 4.2 : 2.6) * (1 - rp * 0.45);
-            ctx.stroke();
-          }
+          // Ornate flat violet-white soul-sealing mandala on ground
+          drawSoulMandala(se.x, groundY + 2, baseR * 1.06, 0.36, -p * 1.1, alpha6);
 
-          // 3d) อักขระสะกดวิญญาณเรขาคณิตขอบหมึกหนาเหนือเป้าหมาย + เศษผลึกเวทแตกกระจาย
-          const sigY = se.y - baseR * 0.92;
-          const sigR = baseR * 0.42 * (0.85 + Math.sin(fp * Math.PI) * 0.18);
+          // Twin intertwining luminous cyan & magenta-violet SP-drain double helix rising upward
           ctx.save();
-          ctx.translate(se.x, sigY);
-          ctx.globalAlpha = ef * 0.98;
-          ctx.fillStyle = 'rgba(30, 27, 75, 0.55)';
-          ctx.strokeStyle = indigoInk;
-          ctx.lineWidth = 5.4;
-          ctx.beginPath();
-          ctx.arc(0, 0, sigR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha6 * 0.96;
+          for (let strand = 0; strand < 2; strand++) {
+            const col = strand === 0 ? mysticCyan : magentaPink;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 5.4;
+            ctx.beginPath();
+            for (let k = 0; k <= 22; k++) {
+              const f = k / 22;
+              const sx = se.x + Math.sin(f * Math.PI * 2.8 + p * 8 + strand * Math.PI) * baseR * (0.22 + f * 0.28);
+              const sy = groundY - f * baseR * 1.65;
+              if (k === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
 
-          ctx.strokeStyle = paleLavender;
-          ctx.lineWidth = 2.6;
-          ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
 
-          ctx.strokeStyle = mysticCyan;
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.moveTo(0, -sigR * 1.18);
-          ctx.lineTo(sigR * 0.85, 0);
-          ctx.lineTo(0, sigR * 1.18);
-          ctx.lineTo(-sigR * 0.85, 0);
-          ctx.closePath();
-          ctx.stroke();
+          // Floating violet & cyan SP-drain spirit motes
+          for (let m = 0; m < 8; m++) {
+            const mx = se.x + Math.sin(m * 2.2 + p * 5) * baseR * 0.72;
+            const my = groundY - baseR * (0.22 + ((m * 0.14 + p * 0.7) % 1) * 1.35);
+            ctx.fillStyle = m % 2 === 0 ? brightCyan : magentaPink;
+            ctx.beginPath();
+            ctx.arc(mx, my, 3.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
-
-          // เศษอักขระเวทแตกกระจาย (Shattering Arcane Mandala Shards)
-          for (let sh = 0; sh < 8; sh++) {
-            const ang = (sh / 8) * Math.PI * 2 + 0.4;
-            const dist = baseR * (0.28 + fp * (1.0 + (sh % 2) * 0.3));
-            const sx = se.x + Math.cos(ang) * dist;
-            const sy = se.y + Math.sin(ang) * dist * 0.78;
-            const sr = (6.8 + (sh % 3) * 2.2) * (0.5 + ef * 0.5);
-
-            ctx.save();
-            ctx.translate(sx, sy);
-            ctx.rotate(ang + fp * 4.8);
-            ctx.globalAlpha = ef * 0.96;
-            ctx.fillStyle = sh % 3 === 0 ? '#ffffff' : sh % 2 === 0 ? mysticCyan : lavenderPink;
-            ctx.strokeStyle = indigoInk;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(0, -sr);
-            ctx.lineTo(sr * 0.58, 0);
-            ctx.lineTo(0, sr);
-            ctx.lineTo(-sr * 0.58, 0);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // 3e) ละอองวิญญาณดูด SP สีม่วง-ฟ้าไหลออกจากเป้าหมาย (-30 SP Drain Wisps)
-          for (let w = 0; w < 6; w++) {
-            const wp = Math.min(1, fp * 1.2 + (w % 3) * 0.08);
-            const wx = se.x - dir * baseR * (0.25 + wp * (1.25 + (w % 2) * 0.35));
-            const wy = se.y + ((w - 2.5) * 14) + wp * 26 - Math.sin(wp * Math.PI) * 18;
-            const wr = 5.4 * (1 - wp * 0.45);
-
-            ctx.save();
-            ctx.globalAlpha = ef * 0.94;
-            ctx.strokeStyle = w % 2 === 0 ? mysticCyan : brightViolet;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(wx + dir * 18, wy - 6);
-            ctx.lineTo(wx, wy);
-            ctx.stroke();
-
-            ctx.fillStyle = w % 2 === 0 ? brightCyan : paleLavender;
-            ctx.strokeStyle = midnightIndigo;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.arc(wx, wy, Math.max(1.8, wr), 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-          }
         }
 
         ctx.restore();
         break;
       }
       case 'fafnir_molten_metal_quake': {
-        // 🐉🔥⚙️ เพลิงโลหะทลายปฐพี (V2 Cel-Shaded — ฟาฟเนียร์): ม่านเตาหลอมทมิฬ + รอยแยกแมกมาโลหะทอง-แดง & วงรูนหลอมเหลว (Hit 1)
-        // → เสาโลหะหลอมเหลวขอบเหล็กกล้าพุ่งทะลุพื้นพร้อมน้ำโลหะกระเซ็น (Hit 2) → ระเบิดเพลิงโลหะมหึมา ×3.6 + Impact-Frame 14 แฉก + เศษโลหะปลิว + รอยร้าวเกราะแตก & ดาวสตันทอง (Hit 3)
-        const baseR = Math.max(72, span * 1.22);
-        const groundY = se.y + baseR * 0.42;
-        const masterFade = progress > 0.84 ? Math.max(0, 1 - (progress - 0.84) / 0.16) : 1;
+        // 🐉🔥⚙️ เพลิงโลหะทลายปฐพี (ฟาฟเนียร์ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Hellfire Forge Domain (Soot Smoke + Flanking Lava Waterfalls + Cracked Magma Floor)
+        // Stage 02: Hit 1 - Magma Fissure (Splitting Basalt Floor Slabs + Blazing Magma Core + Radial Molten Jets)
+        // Stage 03: Hit 2 - Molten Metal Pillars (Towering Jagged Molten Pillars Encased in Dark Forged-Iron Crust)
+        // Stage 04: Hit 3 - Molten Explosion (Billowing Volcanic Firecloud + Twin Sweeping Molten Whip Arcs)
+        // Stage 05: Heavy Crush Shockwave (Blinding Cross-Beam Starburst + Double Circular Shockwave Dome + Shrapnel)
+        // Stage 06: DEF Shatter & Stun Sigil (Molten Orange Rune Circle + Shattered Metal Shield + 4-Star Golden Stun Halo)
+        const baseR = Math.max(74, span * 1.24);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        const ironInk = '#18181b';
-        const forgedSlate = '#334155';
+        const ironInk = '#171312';
+        const basaltDark = '#292220';
+        const basaltMid = '#443a36';
+        const ironGray = '#64748b';
         const forgeCrimson = '#dc2626';
         const moltenOrange = '#f97316';
         const moltenGold = '#fbbf24';
         const brightYellow = '#fde047';
         const liquidWhite = '#fefce8';
 
+        const drawPoly = (pts: Array<[number, number]>, fill: string | CanvasGradient, stroke: string, lw: number) => {
+          ctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+            else ctx.lineTo(pts[i][0], pts[i][1]);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (lw > 0) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = lw;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+        };
+
+        // Helper: Cracked forged-basalt floor slabs with glowing magma bed underneath
+        const drawMagmaFloorSlabs = (lift: number, glowStrength: number, alpha: number) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          // Blazing molten bed under cracks
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const bg = ctx.createRadialGradient(se.x, groundY + 4, 4, se.x, groundY + 4, baseR * 1.28);
+          bg.addColorStop(0, `rgba(254, 252, 232, ${0.95 * glowStrength})`);
+          bg.addColorStop(0.38, `rgba(251, 191, 36, ${0.78 * glowStrength})`);
+          bg.addColorStop(0.75, `rgba(220, 38, 38, ${0.42 * glowStrength})`);
+          bg.addColorStop(1, 'rgba(153, 27, 27, 0)');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY + 4, baseR * 1.32, baseR * 0.36, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Dark forged-basalt floor plates
+          for (let k = -3; k <= 3; k++) {
+            const fx = se.x + k * baseR * 0.3;
+            const fy = groundY + Math.abs(k) * 3 - lift * (1 - Math.abs(k) * 0.14);
+            const fw = baseR * 0.27;
+            const fh = baseR * 0.13;
+            drawPoly(
+              [
+                [fx - fw * 0.52, fy],
+                [fx - fw * 0.12, fy - fh],
+                [fx + fw * 0.52, fy - fh * 0.2],
+                [fx + fw * 0.38, fy + fh * 0.52],
+                [fx - fw * 0.34, fy + fh * 0.46],
+              ],
+              basaltMid,
+              ironInk,
+              2.2
+            );
+            // Hot orange rim light along inner crack edge
+            ctx.strokeStyle = moltenOrange;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(fx - fw * 0.12, fy - fh);
+            ctx.lineTo(fx + fw * 0.52, fy - fh * 0.2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        // Helper: 5-point golden stun star
+        const drawFivePointStar = (sx: number, sy: number, r: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = brightYellow;
+          ctx.strokeStyle = ironInk;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + (Math.PI * i) / 5;
+            const rad = i % 2 === 0 ? r : r * 0.44;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 0) Darkened soot-and-ember hellfire domain wash
-        const washGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.12, se.x, se.y, baseR * 1.65);
-        washGrad.addColorStop(0, 'rgba(251, 191, 36, 0.24)');
-        washGrad.addColorStop(0.45, 'rgba(220, 38, 38, 0.28)');
-        washGrad.addColorStop(0.8, 'rgba(24, 24, 27, 0.34)');
-        washGrad.addColorStop(1, 'rgba(24, 24, 27, 0)');
-        ctx.globalAlpha = masterFade;
-        ctx.fillStyle = washGrad;
-        ctx.beginPath();
-        ctx.arc(se.x, se.y, baseR * 1.65, 0, Math.PI * 2);
-        ctx.fill();
+        // ============================================================
+        // STAGE 01: HELLFIRE FORGE DOMAIN (0.00..0.24)
+        // ============================================================
+        if (progress < 0.26) {
+          const p = progress / 0.26;
+          const fade = p < 0.16 ? p / 0.16 : p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
 
-        // === ACT 1: กระแทกพื้นแตกร้าวพร้อมลาวาโลหะหลอมเหลว & วงรูนเตาหลอมบนพื้น (HIT 1: 0.00..0.95) ===
-        const crackOpen = Math.min(1, progress / 0.2);
-        const crackRx = baseR * 1.54 * crackOpen;
-        const crackRy = crackRx * 0.34;
-
-        if (crackRx > 4) {
           ctx.save();
-          ctx.translate(se.x, groundY);
-          ctx.globalAlpha = masterFade * 0.96;
+          ctx.globalAlpha = fade;
 
-          // แอ่งโลหะหลอมเหลวขอบเหล็กกล้าเข้ม
-          const mGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, crackRx);
-          mGrad.addColorStop(0, liquidWhite);
-          mGrad.addColorStop(0.35, moltenGold);
-          mGrad.addColorStop(0.7, forgeCrimson);
-          mGrad.addColorStop(0.95, forgedSlate);
-          mGrad.addColorStop(1, ironInk);
-          ctx.fillStyle = mGrad;
-          ctx.strokeStyle = ironInk;
-          ctx.lineWidth = 5.2;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, crackRx, crackRy, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // วงรูนดีบัพโลหะหลอมเหลวบนพื้น (Etched Molten Debuff Sigil)
-          ctx.strokeStyle = brightYellow;
-          ctx.lineWidth = 2.2;
-          ctx.setLineDash([10, 6]);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, crackRx * 0.74, crackRy * 0.74, progress * 0.8, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          // รอยแตกร้าวแมกมา 8 แฉกขอบเหล็กเข้มแกนขาว-ทอง
-          for (let cr = 0; cr < 8; cr++) {
-            const ang = (Math.PI * 2 * cr) / 8 + 0.2;
-            const len = crackRx * (0.76 + (cr % 2) * 0.26);
-            const mx = Math.cos(ang + 0.12) * len * 0.52;
-            const my = Math.sin(ang + 0.12) * len * 0.52 * 0.34;
-            const ex = Math.cos(ang) * len;
-            const ey = Math.sin(ang) * len * 0.34;
-
-            ctx.strokeStyle = ironInk;
-            ctx.lineWidth = 6.2;
+          // Billowing dark soot smoke overhead
+          for (let s = -2; s <= 2; s++) {
+            const sx = se.x + s * baseR * 0.42;
+            const sy = se.y - baseR * (0.95 + (Math.abs(s) % 2) * 0.22) - p * 12;
+            ctx.fillStyle = 'rgba(28, 20, 18, 0.58)';
             ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(mx, my);
-            ctx.lineTo(ex, ey);
-            ctx.stroke();
-
-            ctx.strokeStyle = moltenOrange;
-            ctx.lineWidth = 3.2;
-            ctx.stroke();
-
-            ctx.strokeStyle = liquidWhite;
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
+            ctx.ellipse(sx, sy, baseR * 0.42, baseR * 0.22, 0, 0, Math.PI * 2);
+            ctx.fill();
           }
-          ctx.restore();
-        }
 
-        // คลื่นกระแทกปฐพี Hit 1 (0.06..0.34)
-        if (progress >= 0.06 && progress <= 0.36) {
-          const p1 = (progress - 0.06) / 0.3;
-          const f1 = 1 - p1;
-          ctx.save();
-          ctx.globalAlpha = f1 * 0.94;
-          ctx.strokeStyle = ironInk;
-          ctx.lineWidth = 7.2 * f1 + 1.4;
-          ctx.beginPath();
-          ctx.ellipse(se.x, groundY, baseR * (0.38 + p1 * 1.48), baseR * (0.12 + p1 * 0.5), 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.strokeStyle = brightYellow;
-          ctx.lineWidth = 3.4 * f1 + 0.8;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // === ACT 2: เสาโลหะหลอมเหลว Cel-Shaded พุ่งทะลุพื้นพร้อมขอบเหล็กหลอม & น้ำโลหะกระเซ็น (HIT 2: 0.26..0.76) ===
-        if (progress >= 0.26 && progress <= 0.76) {
-          const h2p = (progress - 0.26) / 0.5;
-          const riseT = Math.min(1, h2p / 0.22);
-          const easeRise = 1 - Math.pow(1 - riseT, 3);
-          const f2 = h2p < 0.58 ? 1 : Math.max(0, 1 - (h2p - 0.58) / 0.42);
-
-          const pillars: ReadonlyArray<{ dx: number; w: number; h: number }> = [
-            { dx: -0.62, w: 0.38, h: 1.58 },
-            { dx: 0.0, w: 0.52, h: 2.02 },
-            { dx: 0.62, w: 0.38, h: 1.58 },
-          ];
-          for (const pl of pillars) {
-            const px = se.x + pl.dx * baseR;
-            const pw = pl.w * baseR;
-            const ph = pl.h * baseR * easeRise;
-
+          // Flanking forged basalt forge walls with glowing molten lava waterfalls
+          for (const side of [-1, 1]) {
+            const wx = se.x + side * baseR * 0.96;
+            drawPoly(
+              [
+                [wx - side * baseR * 0.32, groundY],
+                [wx - side * baseR * 0.26, groundY - baseR * 0.85],
+                [wx + side * baseR * 0.36, groundY - baseR * 0.95],
+                [wx + side * baseR * 0.42, groundY],
+              ],
+              basaltDark,
+              ironInk,
+              2.6
+            );
+            // Pouring molten lava waterfall ribbon
             ctx.save();
-            ctx.globalAlpha = f2 * 0.98;
-            // ตัวเสาโลหะหลอมเหลวขอบหมึกหนา (Dark Forged-Iron Outline)
-            const pGrad = ctx.createLinearGradient(px, groundY, px, groundY - ph);
-            pGrad.addColorStop(0, forgeCrimson);
-            pGrad.addColorStop(0.42, moltenOrange);
-            pGrad.addColorStop(0.78, brightYellow);
-            pGrad.addColorStop(1, liquidWhite);
-            ctx.fillStyle = pGrad;
-            ctx.strokeStyle = ironInk;
-            ctx.lineWidth = 4.2;
+            ctx.globalCompositeOperation = 'lighter';
+            const lGrad = ctx.createLinearGradient(wx, groundY - baseR * 0.85, wx, groundY);
+            lGrad.addColorStop(0, liquidWhite);
+            lGrad.addColorStop(0.45, moltenGold);
+            lGrad.addColorStop(1, moltenOrange);
+            ctx.fillStyle = lGrad;
             ctx.beginPath();
-            ctx.moveTo(px - pw * 0.56, groundY + 2);
-            ctx.lineTo(px - pw * 0.42, groundY - ph * 0.45);
-            ctx.lineTo(px - pw * 0.26, groundY - ph * 0.84);
-            ctx.lineTo(px, groundY - ph);
-            ctx.lineTo(px + pw * 0.26, groundY - ph * 0.84);
-            ctx.lineTo(px + pw * 0.42, groundY - ph * 0.45);
-            ctx.lineTo(px + pw * 0.56, groundY + 2);
-            ctx.closePath();
+            ctx.rect(wx - baseR * 0.08, groundY - baseR * 0.82, baseR * 0.16, baseR * 0.82);
             ctx.fill();
-            ctx.stroke();
-
-            // แกนโลหะหลอมเหลวสีขาว-เหลืองจัดตรงกลางเสา
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.moveTo(px - pw * 0.16, groundY);
-            ctx.lineTo(px - pw * 0.09, groundY - ph * 0.86);
-            ctx.lineTo(px, groundY - ph * 0.96);
-            ctx.lineTo(px + pw * 0.09, groundY - ph * 0.86);
-            ctx.lineTo(px + pw * 0.16, groundY);
-            ctx.closePath();
-            ctx.fill();
-
-            // ก้อนเปลือกเหล็กหลอมสีเทาเข้มปะทุรอบฐานเสา (Forged-Iron Crust Shards)
-            for (const side of [-1, 1]) {
-              ctx.fillStyle = forgedSlate;
-              ctx.strokeStyle = ironInk;
-              ctx.lineWidth = 2.4;
-              ctx.beginPath();
-              ctx.moveTo(px + side * pw * 0.32, groundY + 4);
-              ctx.lineTo(px + side * pw * 0.68, groundY - 12 * easeRise);
-              ctx.lineTo(px + side * pw * 0.78, groundY + 6);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-            }
-
-            // เส้นสเมียร์พุ่งขึ้นด้านข้างเสา (Upward Motion Smears)
-            ctx.strokeStyle = brightYellow;
-            ctx.lineWidth = 2.2;
-            for (const side of [-1, 1]) {
-              ctx.beginPath();
-              ctx.moveTo(px + side * pw * 0.62, groundY - ph * 0.12);
-              ctx.lineTo(px + side * pw * 0.52, groundY - ph * 0.72);
-              ctx.stroke();
-            }
             ctx.restore();
           }
+
+          drawMagmaFloorSlabs(4, 0.85, fade);
+          ctx.restore();
         }
 
-        // === ACT 3: ระเบิดเพลิงโลหะมหึมา ×3.6 + Impact-Frame 14 แฉก + เศษโลหะหลอมปลิว + ดีบัพเกราะแตก & ดาวสตัน (HIT 3: 0.56..1.00) ===
-        if (progress >= 0.56) {
-          const h3p = (progress - 0.56) / 0.44;
-          const ef = 1 - h3p;
+        // ============================================================
+        // STAGE 02: HIT 1 - MAGMA FISSURE (0.16..0.38)
+        // ============================================================
+        if (progress >= 0.16 && progress <= 0.4) {
+          const p = (progress - 0.16) / 0.24;
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
 
-          // 3a) แฟลชระเบิดเพลิงโลหะ + เส้น Impact-Frame 14 แฉก
+          drawMagmaFloorSlabs(6 + p * 8, 1.0, fade);
+
+          // Radial spraying liquid molten fire jets & droplets shooting upward
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          const novaR = baseR * (0.68 + h3p * 1.85);
-          const nGrad = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, novaR);
-          nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * ef})`);
-          nGrad.addColorStop(0.28, `rgba(254, 240, 138, ${0.92 * ef})`);
-          nGrad.addColorStop(0.6, `rgba(249, 115, 22, ${0.68 * ef})`);
-          nGrad.addColorStop(0.84, `rgba(220, 38, 38, ${0.4 * ef})`);
-          nGrad.addColorStop(1, 'rgba(153, 27, 27, 0)');
-          ctx.fillStyle = nGrad;
+          ctx.globalAlpha = fade;
+          for (let j = 0; j < 9; j++) {
+            const a = -Math.PI + 0.32 + (j * (Math.PI - 0.64)) / 8;
+            const len = baseR * (0.65 + (j % 3) * 0.28) * clamp01(p * 1.8);
+            const ex = se.x + Math.cos(a) * len;
+            const ey = groundY + Math.sin(a) * len * 1.1;
+            ctx.strokeStyle = j % 2 === 0 ? brightYellow : moltenOrange;
+            ctx.lineWidth = 4.2 - (j % 2) * 1.2;
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY - 4);
+            ctx.quadraticCurveTo(se.x + Math.cos(a) * len * 0.5, groundY + Math.sin(a) * len * 0.68, ex, ey);
+            ctx.stroke();
+
+            // Molten droplet at jet tip
+            ctx.fillStyle = liquidWhite;
+            ctx.beginPath();
+            ctx.arc(ex, ey, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 03: HIT 2 - MOLTEN METAL PILLARS (0.32..0.58)
+        // ============================================================
+        if (progress >= 0.32 && progress <= 0.6) {
+          const p = (progress - 0.32) / 0.28;
+          const rise = 1 - Math.pow(1 - clamp01(p / 0.34), 3);
+          const fade = p < 0.66 ? 1 : clamp01(1 - (p - 0.66) / 0.34);
+
+          drawMagmaFloorSlabs(10, 0.95, fade);
+
+          // Towering jagged molten metal pillars erupting in V-spread
+          const pillars: Array<{ dx: number; tilt: number; w: number; h: number }> = [
+            { dx: -0.42, tilt: -0.48, w: 0.28, h: 1.15 },
+            { dx: -0.22, tilt: -0.26, w: 0.36, h: 1.72 },
+            { dx: 0.24, tilt: 0.28, w: 0.42, h: 1.98 },
+            { dx: 0.48, tilt: 0.52, w: 0.26, h: 1.18 },
+          ];
+          for (const pl of pillars) {
+            ctx.save();
+            ctx.translate(se.x + pl.dx * baseR, groundY);
+            ctx.rotate(pl.tilt);
+            ctx.globalAlpha = fade;
+
+            const pw = pl.w * baseR;
+            const ph = pl.h * baseR * rise;
+
+            // Glowing molten red-gold core pillar
+            const pGrad = ctx.createLinearGradient(0, 0, 0, -ph);
+            pGrad.addColorStop(0, liquidWhite);
+            pGrad.addColorStop(0.35, brightYellow);
+            pGrad.addColorStop(0.75, moltenOrange);
+            pGrad.addColorStop(1, forgeCrimson);
+            drawPoly(
+              [
+                [-pw * 0.54, 4],
+                [-pw * 0.42, -ph * 0.55],
+                [-pw * 0.26, -ph * 0.88],
+                [0, -ph],
+                [pw * 0.26, -ph * 0.88],
+                [pw * 0.42, -ph * 0.55],
+                [pw * 0.54, 4],
+              ],
+              pGrad,
+              ironInk,
+              3.2
+            );
+
+            // Dark forged-iron crust chunks clinging along the molten pillar sides
+            for (let c = 0; c < 4; c++) {
+              const cy = -ph * (0.2 + c * 0.2);
+              const side = c % 2 === 0 ? -1 : 1;
+              const cw = pw * 0.32;
+              const ch = ph * 0.14;
+              drawPoly(
+                [
+                  [side * pw * 0.12, cy],
+                  [side * (pw * 0.48 + cw * 0.4), cy - ch * 0.4],
+                  [side * pw * 0.36, cy - ch],
+                  [side * pw * 0.06, cy - ch * 0.6],
+                ],
+                basaltDark,
+                moltenOrange,
+                1.5
+              );
+            }
+            ctx.restore();
+          }
+        }
+
+        // ============================================================
+        // STAGE 04: HIT 3 - MOLTEN EXPLOSION (0.52..0.74)
+        // ============================================================
+        if (progress >= 0.52 && progress <= 0.76) {
+          const p = (progress - 0.52) / 0.24;
+          const exp = 1 - Math.pow(1 - clamp01(p / 0.38), 3);
+          const fade = p < 0.64 ? 1 : clamp01(1 - (p - 0.64) / 0.36);
+
+          drawMagmaFloorSlabs(12, 1.0, fade);
+
+          // Billowing cel-shaded volcanic firecloud explosion
+          ctx.save();
+          ctx.globalAlpha = fade;
+          const puffs: Array<[number, number, number, string]> = [
+            [-0.45, -0.78, 0.42, '#7c2d12'],
+            [0.45, -0.75, 0.42, '#7c2d12'],
+            [0, -1.08, 0.48, '#9a3412'],
+            [-0.28, -0.58, 0.44, moltenOrange],
+            [0.28, -0.56, 0.44, moltenOrange],
+            [0, -0.72, 0.46, moltenGold],
+            [0, -0.34, 0.4, brightYellow],
+          ];
+          for (const [ox, oy, rad, col] of puffs) {
+            ctx.fillStyle = col;
+            ctx.strokeStyle = ironInk;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(se.x + ox * baseR * exp, groundY + oy * baseR * exp, rad * baseR * exp, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Twin sweeping molten-gold whip arcs curving around explosion
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (const side of [-1, 1]) {
+            ctx.strokeStyle = brightYellow;
+            ctx.lineWidth = 5.5 * (1 - p * 0.35);
+            ctx.beginPath();
+            ctx.moveTo(se.x, groundY - baseR * 0.14);
+            ctx.bezierCurveTo(
+              se.x + side * baseR * 0.55 * exp,
+              groundY - baseR * 1.45 * exp,
+              se.x + side * baseR * 1.38 * exp,
+              groundY - baseR * 1.05 * exp,
+              se.x + side * baseR * 0.85 * exp,
+              groundY - baseR * 0.35 * exp
+            );
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH SHOCKWAVE (0.66..0.86)
+        // ============================================================
+        if (progress >= 0.66 && progress <= 0.88) {
+          const p = (progress - 0.66) / 0.22;
+          const fade = p < 0.58 ? 1 : clamp01(1 - (p - 0.58) / 0.42);
+          const centerY = se.y + baseR * 0.06;
+
+          drawMagmaFloorSlabs(10 * (1 - p * 0.4), 0.9, fade);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = fade;
+
+          // Double concentric circular shockwave dome rings
+          for (let r = 0; r < 2; r++) {
+            const rad = baseR * (0.72 + p * (0.95 - r * 0.22));
+            ctx.strokeStyle = r === 0 ? 'rgba(255, 247, 237, 0.82)' : moltenGold;
+            ctx.lineWidth = r === 0 ? 5.5 * (1 - p * 0.4) : 3.2 * (1 - p * 0.4);
+            ctx.beginPath();
+            ctx.arc(se.x, centerY, rad, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Dramatic vertical & horizontal fiery cross-beam flash
+          const beamH = baseR * (1.85 + p * 0.45);
+          const beamW = baseR * (1.65 + p * 0.45);
+          const vGrad = ctx.createLinearGradient(se.x, centerY - beamH, se.x, centerY + beamH * 0.45);
+          vGrad.addColorStop(0, 'rgba(249, 115, 22, 0)');
+          vGrad.addColorStop(0.5, '#ffffff');
+          vGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          ctx.fillStyle = vGrad;
           ctx.beginPath();
-          ctx.arc(se.x, se.y, novaR, 0, Math.PI * 2);
+          ctx.moveTo(se.x - 16 * fade, centerY);
+          ctx.lineTo(se.x, centerY - beamH);
+          ctx.lineTo(se.x + 16 * fade, centerY);
+          ctx.lineTo(se.x, centerY + beamH * 0.45);
+          ctx.closePath();
           ctx.fill();
 
-          if (h3p < 0.6) {
-            const rayFade = 1 - h3p / 0.6;
-            ctx.globalAlpha = rayFade * 0.95;
-            for (let ray = 0; ray < 14; ray++) {
-              const ang = (ray / 14) * Math.PI * 2 + 0.11;
-              const innerR = baseR * (0.24 + h3p * 0.36);
-              const outerR = baseR * (1.05 + h3p * 0.94) * (ray % 2 === 0 ? 1.12 : 0.84);
-              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? brightYellow : moltenOrange;
-              ctx.lineWidth = ray % 2 === 0 ? 3.6 : 2.1;
-              ctx.beginPath();
-              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
-              ctx.stroke();
-            }
+          ctx.beginPath();
+          ctx.moveTo(se.x - beamW, centerY);
+          ctx.lineTo(se.x, centerY - 12 * fade);
+          ctx.lineTo(se.x + beamW, centerY);
+          ctx.lineTo(se.x, centerY + 12 * fade);
+          ctx.closePath();
+          ctx.fill();
+
+          // Blinding core starburst + radial impact-frame rays
+          const sg = ctx.createRadialGradient(se.x, centerY, 4, se.x, centerY, baseR * (0.85 + p * 0.55));
+          sg.addColorStop(0, '#ffffff');
+          sg.addColorStop(0.32, brightYellow);
+          sg.addColorStop(0.68, 'rgba(249, 115, 22, 0.58)');
+          sg.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(se.x, centerY, baseR * (0.85 + p * 0.55), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = brightYellow;
+          ctx.lineWidth = 2.4;
+          for (let i = 0; i < 14; i++) {
+            const a = (Math.PI * 2 * i) / 14 + 0.12;
+            ctx.beginPath();
+            ctx.moveTo(se.x + Math.cos(a) * baseR * 0.25, centerY + Math.sin(a) * baseR * 0.25);
+            ctx.lineTo(se.x + Math.cos(a) * baseR * (1.05 + p * 0.65), centerY + Math.sin(a) * baseR * (1.05 + p * 0.65));
+            ctx.stroke();
           }
           ctx.restore();
 
-          // 3b) คลื่นช็อกเวฟพื้น Heavy-Crush 2 ชั้นขอบเหล็กกล้าเข้ม
-          for (let r = 0; r < 2; r++) {
-            const rp = Math.max(0, Math.min(1, h3p * 1.28 - r * 0.15));
-            if (rp <= 0) continue;
-            const rx = baseR * (0.5 + rp * (2.15 + r * 0.32));
-            const ry = rx * 0.34;
-            ctx.globalAlpha = (1 - rp) * 0.95;
-            ctx.strokeStyle = ironInk;
-            ctx.lineWidth = (r === 0 ? 8.4 : 5.4) * (1 - rp * 0.45);
-            ctx.beginPath();
-            ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.strokeStyle = r === 0 ? brightYellow : forgeCrimson;
-            ctx.lineWidth = (r === 0 ? 4.2 : 2.6) * (1 - rp * 0.45);
-            ctx.stroke();
-          }
-
-          // 3c) เศษโลหะหลอมเหลว & สะเก็ดเตาหลอม Cel-Shaded 14 ชิ้นปลิวกระจาย
-          for (let sh = 0; sh < 14; sh++) {
-            const ang = (Math.PI * 2 * sh) / 14 + 0.18;
-            const dist = baseR * (0.28 + h3p * (1.52 + (sh % 3) * 0.28));
-            const sx = se.x + Math.cos(ang) * dist;
-            const sy = se.y + Math.sin(ang) * dist * 0.72 - Math.sin(h3p * Math.PI) * 26;
-            const sz = (7.2 + (sh % 3) * 2.6) * (0.55 + ef * 0.45);
-
+          // Flying dark rock & metal shrapnel
+          for (let d = 0; d < 10; d++) {
+            const a = (Math.PI * 2 * d) / 10 + 0.28;
+            const dist = baseR * (0.45 + p * (1.15 + (d % 3) * 0.25));
+            const dx = se.x + Math.cos(a) * dist;
+            const dy = centerY + Math.sin(a) * dist * 0.86;
+            const sz = (6 + (d % 3) * 3) * (1 - p * 0.3);
             ctx.save();
-            ctx.translate(sx, sy);
-            ctx.rotate(ang + h3p * 5.8 * (sh % 2 === 0 ? 1 : -1));
-            ctx.globalAlpha = ef * 0.98;
-            ctx.fillStyle = sh % 3 === 0 ? forgedSlate : sh % 3 === 1 ? brightYellow : moltenOrange;
-            ctx.strokeStyle = sh % 3 === 0 ? moltenOrange : ironInk;
-            ctx.lineWidth = 2.0;
-            ctx.beginPath();
-            ctx.moveTo(sz, 0);
-            ctx.lineTo(sz * 0.2, -sz * 0.55);
-            ctx.lineTo(-sz, -sz * 0.25);
-            ctx.lineTo(-sz * 0.4, sz * 0.55);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
+            ctx.translate(dx, dy);
+            ctx.rotate(a + p * 4.5);
+            ctx.globalAlpha = fade;
+            drawPoly(
+              [[-sz, -sz * 0.3], [0, -sz], [sz, -sz * 0.2], [sz * 0.5, sz], [-sz * 0.5, sz * 0.7]],
+              basaltDark,
+              moltenOrange,
+              1.4
+            );
             ctx.restore();
           }
+        }
 
-          // 3d) รอยร้าวเกราะแตกสีส้ม-แดง (-30% DEF) + ดาวสตันสีทอง 3 ดวงเหนือเป้าหมาย (1-Turn Stun)
+        // ============================================================
+        // STAGE 06: DEF SHATTER & STUN SIGIL (0.80..1.00)
+        // ============================================================
+        if (progress >= 0.8) {
+          const p = (progress - 0.8) / 0.2;
+          const sIn = clamp01(p / 0.26);
+          const sOut = p > 0.72 ? clamp01(1 - (p - 0.72) / 0.28) : 1;
+          const alpha6 = sIn * sOut;
+
           ctx.save();
-          ctx.globalAlpha = ef * 0.95;
-          for (const side of [-1, 1]) {
-            const cx = se.x + side * baseR * 0.58;
-            const cy = se.y - baseR * 0.08;
-            ctx.strokeStyle = ironInk;
-            ctx.lineWidth = 5.2;
+          ctx.globalAlpha = alpha6;
+
+          // 6a) Flat glowing molten-orange circular arcane rune sigil on ground
+          ctx.save();
+          ctx.translate(se.x, groundY + 2);
+          ctx.scale(1, 0.35);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = moltenOrange;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.96, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = brightYellow;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.74, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.rotate(p * 1.1);
+          for (let i = 0; i < 12; i++) {
+            const a = (Math.PI * 2 * i) / 12;
             ctx.beginPath();
-            ctx.moveTo(cx - side * 8, cy - 18);
-            ctx.lineTo(cx + side * 5, cy - 3);
-            ctx.lineTo(cx - side * 5, cy + 5);
-            ctx.lineTo(cx + side * 7, cy + 19);
-            ctx.stroke();
-
-            ctx.strokeStyle = forgeCrimson;
-            ctx.lineWidth = 2.6;
-            ctx.stroke();
-
-            ctx.strokeStyle = brightYellow;
-            ctx.lineWidth = 1.2;
+            ctx.moveTo(Math.cos(a) * baseR * 0.78, Math.sin(a) * baseR * 0.78);
+            ctx.lineTo(Math.cos(a) * baseR * 0.92, Math.sin(a) * baseR * 0.92);
             ctx.stroke();
           }
+          ctx.restore();
+          ctx.restore();
 
-          // ดาวสตันทอง 3 ดวงโคจรเหนือเป้าหมาย
-          const stunY = se.y - baseR * 0.72;
-          for (let st = 0; st < 3; st++) {
-            const stAng = h3p * Math.PI * 3.2 + (st * Math.PI * 2) / 3;
-            const stx = se.x + Math.cos(stAng) * baseR * 0.42;
-            const sty = stunY + Math.sin(stAng) * baseR * 0.13;
-            const sr = 8.5;
+          // 6b) Shattered metallic iron-gray shield fragments veined with molten orange cracks (-30% DEF)
+          const frags: Array<{ dx: number; dy: number; rot: number; pts: Array<[number, number]> }> = [
+            {
+              dx: -0.24 - p * 0.16,
+              dy: -0.18 + p * 0.05,
+              rot: -0.25 - p * 0.25,
+              pts: [[-20, -24], [12, -16], [18, 12], [-8, 22], [-22, 2]],
+            },
+            {
+              dx: 0.26 + p * 0.18,
+              dy: -0.02 + p * 0.08,
+              rot: 0.2 + p * 0.28,
+              pts: [[-14, -22], [18, -28], [22, 8], [0, 30], [-16, 10]],
+            },
+            {
+              dx: -0.56 - p * 0.14,
+              dy: -0.34 - p * 0.06,
+              rot: -0.45,
+              pts: [[-10, -16], [10, -10], [6, 16], [-12, 8]],
+            },
+            {
+              dx: -0.32 - p * 0.1,
+              dy: 0.18 + p * 0.1,
+              rot: 0.35,
+              pts: [[-14, -8], [14, -12], [10, 10], [-10, 12]],
+            },
+          ];
+          for (const fr of frags) {
             ctx.save();
-            ctx.translate(stx, sty);
-            ctx.fillStyle = brightYellow;
-            ctx.strokeStyle = ironInk;
+            ctx.translate(se.x + fr.dx * baseR, se.y + fr.dy * baseR);
+            ctx.rotate(fr.rot);
+            drawPoly(fr.pts, ironGray, ironInk, 2.4);
+            // Glowing molten crack edge on fragment
+            ctx.strokeStyle = moltenOrange;
             ctx.lineWidth = 2.0;
             ctx.beginPath();
-            ctx.moveTo(0, -sr);
-            ctx.lineTo(sr * 0.26, -sr * 0.26);
-            ctx.lineTo(sr, 0);
-            ctx.lineTo(sr * 0.26, sr * 0.26);
-            ctx.lineTo(0, sr);
-            ctx.lineTo(-sr * 0.26, sr * 0.26);
-            ctx.lineTo(-sr, 0);
-            ctx.lineTo(-sr * 0.26, -sr * 0.26);
-            ctx.closePath();
-            ctx.fill();
+            ctx.moveTo(fr.pts[0][0] * 0.4, fr.pts[0][1] * 0.4);
+            ctx.lineTo(fr.pts[1][0] * 0.6, fr.pts[1][1] * 0.6);
+            ctx.lineTo(fr.pts[2][0] * 0.5, fr.pts[2][1] * 0.5);
             ctx.stroke();
             ctx.restore();
           }
+
+          // 6c) Tilted double-orbit golden stun halo + 4 orbiting 5-point stars (1-Turn Stun)
+          const stunY = se.y - baseR * 0.86;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = brightYellow;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(se.x, stunY, baseR * 0.54, baseR * 0.16, 0.12, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.68)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(se.x, stunY, baseR * 0.48, baseR * 0.15, -0.16, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          for (let st = 0; st < 4; st++) {
+            const ang = p * Math.PI * 2.8 + (st * Math.PI * 2) / 4;
+            const stx = se.x + Math.cos(ang) * baseR * 0.52;
+            const sty = stunY + Math.sin(ang) * baseR * 0.16;
+            drawFivePointStar(stx, sty, st % 2 === 0 ? 9.5 : 7.5, alpha6);
+          }
+
           ctx.restore();
         }
 
@@ -16841,278 +21885,626 @@ export class ArenaCanvasController {
         break;
       }
       case 'stymphalian_bronze_rain': {
-        // 🪶⚙️ ห่าฝนขนนกสัมฤทธิ์ (วิหคสัมฤทธิ์ สติมฟาเลียน): 6 Hits ต่อเนื่องชัดเจน — พายุลมทองแดง (Hit 1) → ขนนกก่อตัวพุ่งลง (Hit 2) → ยิงชุดเร็วจากฟ้า (Hit 3) → พายุขนนกเฉือนรอบทิศ (Hit 4) → ฝนขนนกขนาดใหญ่ (Hit 5) → หอกสัมฤทธิ์ยักษ์กระแทกพื้นระเบิดคลื่นทองแดง (Hit 6)
-        const baseR = Math.max(68, span * 1.18);
-        const groundY = se.y + baseR * 0.4;
+        // 🪶⚙️ มหาพายุขนนกหอกสัมฤทธิ์สังหาร (วิหคสัมฤทธิ์ สติมฟาเลียน — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 01: Elemental Surge Domain (Swirling Bronze Storm Clouds + Flat Glowing Amber-Gold Hexagram Rune Circle)
+        // Stage 02: Bronze Feather Storm (Hits 1-2: Towering Metallic Bronze Tornado Funnel + 10 Orbiting Bronze Feathers)
+        // Stage 03: Metallic Feather Barrage (Hits 3-4: 16 Diagonal Raining Bronze Metal Feathers + Ground Spark Impacts)
+        // Stage 04: Giant Bronze Spear Descent (Hits 5-6: Colossal Ornate Bronze War Spear + Spiral Wind Ribbon + Arcs)
+        // Stage 05: Heavy Crush Impact (Vertical Copper-Gold Beam + Pale-Gold Shockwave Dome + Starburst + Rock Debris)
+        // Stage 06: Bleed & Critical Buff Sigil (Bronze Rune Circle + Left Gold Crit Stars & Swirl + Right Blood Splash)
+        const baseR = Math.max(76, span * 1.28);
+        const skyTop = Math.max(0, se.y - baseR * 2.55);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-        // ฟังก์ชันวาดขนนกโลหะสัมฤทธิ์เงางาม 1 เส้น
-        const drawBronzeFeather = (fx: number, fy: number, ang: number, len: number, w: number, alpha: number) => {
+        const bronzeInk = '#271306';
+        const darkBronze = '#78350f';
+        const midBronze = '#b45309';
+        const brightBronze = '#d97706';
+        const warmGold = '#f59e0b';
+        const paleGold = '#fde68a';
+        const creamWhite = '#fffbeb';
+        const bleedCrimson = '#dc2626';
+        const bleedDark = '#7f1d1d';
+
+        // Helper: Cel-shaded metallic bronze feather
+        const drawMetalFeather = (fx: number, fy: number, ang: number, len: number, w: number, alpha: number) => {
           ctx.save();
           ctx.translate(fx, fy);
           ctx.rotate(ang);
+          ctx.globalCompositeOperation = 'source-over';
           ctx.globalAlpha = alpha;
-          const grad = ctx.createLinearGradient(-len * 0.5, 0, len * 0.5, 0);
-          grad.addColorStop(0, '#78350f');
-          grad.addColorStop(0.42, '#d97706');
-          grad.addColorStop(0.82, '#fde68a');
+
+          const grad = ctx.createLinearGradient(-len * 0.5, 0, len * 0.55, 0);
+          grad.addColorStop(0, darkBronze);
+          grad.addColorStop(0.45, brightBronze);
+          grad.addColorStop(0.85, paleGold);
           grad.addColorStop(1, '#ffffff');
           ctx.fillStyle = grad;
+          ctx.strokeStyle = bronzeInk;
+          ctx.lineWidth = 1.6;
+          ctx.lineJoin = 'round';
           ctx.beginPath();
-          ctx.moveTo(len * 0.55, 0);
-          ctx.lineTo(0, -w);
-          ctx.lineTo(-len * 0.5, 0);
-          ctx.lineTo(0, w);
+          ctx.moveTo(len * 0.56, 0);
+          ctx.quadraticCurveTo(len * 0.1, -w * 1.15, -len * 0.52, -w * 0.12);
+          ctx.lineTo(-len * 0.38, 0);
+          ctx.lineTo(-len * 0.52, w * 0.12);
+          ctx.quadraticCurveTo(len * 0.1, w * 1.15, len * 0.56, 0);
           ctx.closePath();
           ctx.fill();
+          ctx.stroke();
 
-          ctx.strokeStyle = '#fef3c7';
-          ctx.lineWidth = 1.2;
+          // Metallic central quill spine
+          ctx.strokeStyle = creamWhite;
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
-          ctx.moveTo(-len * 0.45, 0);
+          ctx.moveTo(-len * 0.44, 0);
           ctx.lineTo(len * 0.52, 0);
           ctx.stroke();
           ctx.restore();
         };
 
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-
-        // === HIT 1 (0.00..0.20): พายุสายลมสีทองแดงหมุนวนเหนือสนามรบ ===
-        if (progress < 0.22) {
-          const lp = progress / 0.22;
-          const f1 = 1 - lp;
-          for (let k = 0; k < 4; k++) {
-            const ryPos = se.y - baseR * 0.8 + k * 24;
-            const rxRad = baseR * (1.28 - k * 0.14);
-            const rotStart = lp * 12 + k * 1.5;
-            ctx.globalAlpha = f1 * 0.9;
-            ctx.strokeStyle = k % 2 === 0 ? '#f59e0b' : '#fde68a';
-            ctx.lineWidth = 4.2 * f1;
-            ctx.beginPath();
-            ctx.ellipse(se.x, ryPos, rxRad, rxRad * 0.3, 0, rotStart, rotStart + Math.PI * 1.35);
-            ctx.stroke();
-          }
-        }
-
-        // === HIT 2 (0.15..0.35): ขนนกสัมฤทธิ์ 6 เส้นก่อตัวกลางอากาศแล้วพุ่งลงโจมตีศัตรู ===
-        if (progress >= 0.15 && progress <= 0.37) {
-          const lp = (progress - 0.15) / 0.22;
-          const dive = Math.min(1, lp / 0.55);
-          const f2 = lp < 0.6 ? 1 : Math.max(0, 1 - (lp - 0.6) / 0.4);
-          for (let i = 0; i < 6; i++) {
-            const a = -Math.PI * 0.85 + (i / 5) * Math.PI * 0.7;
-            const sx = se.x + Math.cos(a) * baseR * 1.35;
-            const sy = se.y + Math.sin(a) * baseR * 1.35 - 24;
-            const px = sx + (se.x - sx) * dive;
-            const py = sy + (se.y - sy) * dive;
-            drawBronzeFeather(px, py, Math.atan2(se.y - sy, se.x - sx), 26, 5.5, f2 * 0.96);
-          }
-          if (lp >= 0.45) {
-            const ip = (lp - 0.45) / 0.55;
-            ctx.globalAlpha = (1 - ip) * 0.9;
-            ctx.strokeStyle = '#fde68a';
-            ctx.lineWidth = 3.2 * (1 - ip);
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, baseR * (0.25 + ip * 0.7), 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        }
-
-        // === HIT 3 (0.30..0.50): ยิงขนนกสัมฤทธิ์เป็นชุดอย่างรวดเร็วจากท้องฟ้า ===
-        if (progress >= 0.3 && progress <= 0.52) {
-          const lp = (progress - 0.3) / 0.22;
-          const f3 = lp < 0.6 ? 1 : Math.max(0, 1 - (lp - 0.6) / 0.4);
-          for (let i = 0; i < 8; i++) {
-            const st = Math.max(0, Math.min(1, lp * 1.4 - (i % 4) * 0.12));
-            const sx = se.x - baseR * 1.3 + (i % 4) * (baseR * 0.68);
-            const sy = se.y - baseR * 2.15 - Math.floor(i / 4) * 28;
-            const ex = se.x + ((i % 4) - 1.5) * 24;
-            const ey = se.y + 12;
-            const px = sx + (ex - sx) * st;
-            const py = sy + (ey - sy) * st;
-            drawBronzeFeather(px, py, Math.atan2(ey - sy, ex - sx), 30, 5.0, f3 * 0.96);
-          }
-        }
-
-        // === HIT 4 (0.46..0.67): พายุขนนกโลหะหมุนเฉือนศัตรูรอบทิศทาง ===
-        if (progress >= 0.46 && progress <= 0.69) {
-          const lp = (progress - 0.46) / 0.23;
-          const f4 = lp < 0.65 ? 1 : Math.max(0, 1 - (lp - 0.65) / 0.35);
-          for (let i = 0; i < 10; i++) {
-            const ang = (Math.PI * 2 * i) / 10 + lp * 11.5;
-            const rx = baseR * (0.55 + (i % 3) * 0.25);
-            const fx = se.x + Math.cos(ang) * rx;
-            const fy = se.y + Math.sin(ang) * rx * 0.45 + ((i % 3) - 1) * 18;
-            drawBronzeFeather(fx, fy, ang + Math.PI * 0.5, 28, 5.2, f4 * 0.96);
-          }
-          ctx.globalAlpha = f4 * 0.85;
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 3.8 * f4;
-          ctx.beginPath();
-          ctx.ellipse(se.x, se.y, baseR * 1.15, baseR * 0.42, 0, lp * 8, lp * 8 + Math.PI * 1.5);
-          ctx.stroke();
-        }
-
-        // === HIT 5 (0.62..0.82): ฝนขนนกสัมฤทธิ์ขนาดใหญ่ 4 เล่มตกลงมาโจมตีอย่างรุนแรง ===
-        if (progress >= 0.62 && progress <= 0.84) {
-          const lp = (progress - 0.62) / 0.22;
-          const drop = Math.min(1, lp / 0.45);
-          const f5 = lp < 0.6 ? 1 : Math.max(0, 1 - (lp - 0.6) / 0.4);
-          const cols = [-0.62, -0.2, 0.2, 0.62];
-          for (let c = 0; c < cols.length; c++) {
-            const tx = se.x + cols[c] * baseR;
-            const sy = se.y - baseR * 2.2;
-            const py = sy + (groundY - sy) * drop;
-            drawBronzeFeather(tx, py, Math.PI * 0.5, 48, 9.5, f5 * 0.98);
-          }
-          if (lp >= 0.4) {
-            const ip = (lp - 0.4) / 0.6;
-            const g5 = ctx.createRadialGradient(se.x, se.y, 4, se.x, se.y, baseR * (0.45 + ip * 0.85));
-            g5.addColorStop(0, `rgba(255, 255, 255, ${0.95 * (1 - ip)})`);
-            g5.addColorStop(0.45, `rgba(245, 158, 11, ${0.72 * (1 - ip)})`);
-            g5.addColorStop(1, 'rgba(180, 83, 9, 0)');
-            ctx.fillStyle = g5;
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, baseR * (0.45 + ip * 0.85), 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // === HIT 6 FINALE (0.76..1.00): หอกสัมฤทธิ์ขนาดยักษ์พุ่งลงกระแทกพื้น เกิดระเบิดคลื่นพลังสีทองแดงปิดฉาก ===
-        if (progress >= 0.76) {
-          const lp = (progress - 0.76) / 0.24;
-          const plunge = Math.min(1, lp / 0.28);
-          const ef = 1 - lp;
-
-          // หอกสัมฤทธิ์ขนาดยักษ์พุ่งดิ่งจากฟากฟ้าลงปักกลางพื้น
-          const spearH = baseR * 2.4;
-          const spearTipY = se.y - baseR * 2.2 + (groundY - (se.y - baseR * 2.2)) * plunge;
-          const spearTopY = spearTipY - spearH;
+        // Helper: Sharp 4-point golden crit star
+        const drawCritStar = (x: number, y: number, r: number, alpha: number) => {
           ctx.save();
-          ctx.globalAlpha = Math.min(1, ef * 1.45);
-          ctx.shadowColor = '#f59e0b';
-          ctx.shadowBlur = (lowVfx ? 0 : 20);
-          const spGrad = ctx.createLinearGradient(se.x, spearTopY, se.x, spearTipY);
-          spGrad.addColorStop(0, 'rgba(180, 83, 9, 0.2)');
-          spGrad.addColorStop(0.5, '#d97706');
-          spGrad.addColorStop(0.85, '#fde68a');
-          spGrad.addColorStop(1, '#ffffff');
-          ctx.fillStyle = spGrad;
+          ctx.translate(x, y);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = paleGold;
           ctx.beginPath();
-          ctx.moveTo(se.x, spearTipY);
-          ctx.lineTo(se.x - 18, spearTipY - 56);
-          ctx.lineTo(se.x - 7, spearTopY);
-          ctx.lineTo(se.x + 7, spearTopY);
-          ctx.lineTo(se.x + 18, spearTipY - 56);
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.24, -r * 0.24);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(r * 0.24, r * 0.24);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r * 0.24, r * 0.24);
+          ctx.lineTo(-r, 0);
+          ctx.lineTo(-r * 0.24, -r * 0.24);
           ctx.closePath();
           ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
+        };
 
-          // ระเบิดคลื่นพลังสีทองแดงปิดฉาก + เศษโลหะและสะเก็ดทองกระจาย
-          if (lp >= 0.2) {
-            const ep = (lp - 0.2) / 0.8;
-            const eFade = 1 - ep;
+        // Helper: Flat glowing bronze-gold hexagram rune circle
+        const drawBronzeSigil = (cx: number, cy: number, r: number, rot: number, alpha: number) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, 0.35);
+          ctx.rotate(rot);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = warmGold;
+          ctx.lineWidth = 3.2;
 
-            const novaR = baseR * (0.65 + ep * 1.75);
-            const nGrad = ctx.createRadialGradient(se.x, groundY - 12, 4, se.x, groundY - 12, novaR);
-            nGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * eFade})`);
-            nGrad.addColorStop(0.32, `rgba(253, 230, 138, ${0.88 * eFade})`);
-            nGrad.addColorStop(0.66, `rgba(217, 119, 6, ${0.6 * eFade})`);
-            nGrad.addColorStop(1, 'rgba(146, 64, 14, 0)');
-            ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let tri = 0; tri < 2; tri++) {
             ctx.beginPath();
-            ctx.arc(se.x, groundY - 12, novaR, 0, Math.PI * 2);
-            ctx.fill();
-
-            for (let r = 0; r < 3; r++) {
-              const rp = Math.max(0, Math.min(1, ep * 1.3 - r * 0.15));
-              if (rp <= 0) continue;
-              const rx = baseR * (0.45 + rp * (2.1 + r * 0.3));
-              const ry = rx * 0.36;
-              ctx.globalAlpha = (1 - rp) * (r === 0 ? 0.98 : 0.72);
-              ctx.strokeStyle = r === 0 ? '#ffffff' : r === 1 ? '#fbbf24' : '#b45309';
-              ctx.lineWidth = (r === 0 ? 5.8 : 3.2) * (1 - rp * 0.55);
-              ctx.beginPath();
-              ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
-              ctx.stroke();
+            for (let k = 0; k < 3; k++) {
+              const a = (k * Math.PI * 2) / 3 + tri * (Math.PI / 3);
+              const px = Math.cos(a) * r * 0.8;
+              const py = Math.sin(a) * r * 0.8;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
             }
+            ctx.closePath();
+            ctx.stroke();
+          }
 
-            for (let sh = 0; sh < 12; sh++) {
-              const ang = (Math.PI * 2 * sh) / 12 + 0.2;
-              const dist = baseR * (0.28 + ep * (1.45 + (sh % 3) * 0.25));
-              drawBronzeFeather(
-                se.x + Math.cos(ang) * dist,
-                se.y + Math.sin(ang) * dist * 0.72 - ep * 20,
-                ang + ep * 4,
-                20 * eFade + 6,
-                4.2 * eFade + 1,
-                eFade * 0.95
-              );
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        ctx.save();
+
+        // === STAGE 01: ELEMENTAL SURGE DOMAIN (0.00 - 0.28) ===
+        const st1In = clamp01(progress / 0.08);
+        const st1Out = 1 - clamp01((progress - 0.2) / 0.09);
+        const st1A = st1In * st1Out * envelope;
+        if (st1A > 0.01) {
+          // Dark bronze-brown storm clouds churning overhead
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st1A * 0.86;
+          for (let c = 0; c < 5; c++) {
+            const cx = se.x + (c - 2) * baseR * 0.56;
+            const cy = se.y - baseR * 1.15 + (c % 2) * 14;
+            ctx.fillStyle = c % 2 === 0 ? '#291c14' : '#422c1d';
+            ctx.strokeStyle = bronzeInk;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, baseR * 0.52, baseR * 0.26, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Flat glowing amber-gold rune sigil on ground
+          drawBronzeSigil(se.x, groundY, baseR * 1.24 * (0.76 + st1In * 0.24), progress * 1.6, st1A * 0.96);
+
+          // Swirling pale-ochre wind mist rising from rune rim
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 3.6;
+          ctx.globalAlpha = st1A * 0.55;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY - baseR * 0.16, baseR * 1.18, baseR * 0.36, 0, progress * 5, progress * 5 + Math.PI * 1.4);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // === STAGE 02: BRONZE FEATHER STORM — HITS 1-2 (0.14 - 0.44) ===
+        const st2T = clamp01((progress - 0.14) / 0.22);
+        const st2Out = 1 - clamp01((progress - 0.35) / 0.09);
+        const st2A = clamp01((progress - 0.14) / 0.05) * st2Out * envelope;
+        if (st2A > 0.01) {
+          const funnelH = baseR * 1.72;
+          const layers = 12;
+
+          ctx.save();
+          // Stacked Cel-Shaded Metallic Bronze-Gold Tornado Funnel
+          ctx.globalCompositeOperation = 'source-over';
+          for (let i = 0; i < layers; i++) {
+            const t = i / (layers - 1);
+            const y = groundY - t * funnelH;
+            const rx = baseR * (0.18 + Math.pow(t, 1.32) * 0.92);
+            const ry = rx * 0.34;
+            const sway = Math.sin(t * 5.6 - progress * 15) * (9 + t * 12);
+
+            ctx.globalAlpha = st2A * 0.94;
+            ctx.fillStyle = i % 3 === 0 ? midBronze : i % 3 === 1 ? brightBronze : '#92400e';
+            ctx.strokeStyle = i % 2 === 0 ? paleGold : bronzeInk;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.ellipse(se.x + sway, y, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Churning Dust Swirl at Tornado Base
+          ctx.globalAlpha = st2A * 0.78;
+          ctx.strokeStyle = '#d6b37c';
+          ctx.lineWidth = 6.5;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY, baseR * 1.08, baseR * 0.28, 0, progress * 8, progress * 8 + Math.PI * 1.5);
+          ctx.stroke();
+
+          // 10 Metallic Bronze Feathers Orbiting Around Tornado
+          for (let f = 0; f < 10; f++) {
+            const ang = (f / 10) * Math.PI * 2 + progress * 9.5;
+            const hFrac = (f % 5) / 4;
+            const rad = baseR * (0.58 + hFrac * 0.56);
+            const fx = se.x + Math.cos(ang) * rad;
+            const fy = groundY - hFrac * funnelH * 0.85 + Math.sin(ang) * 14;
+            drawMetalFeather(fx, fy, ang + Math.PI * 0.45, 28 + (f % 3) * 6, 6.2, st2A * 0.98);
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 03: METALLIC FEATHER BARRAGE — HITS 3-4 (0.28 - 0.58) ===
+        const st3T = clamp01((progress - 0.28) / 0.22);
+        const st3Out = 1 - clamp01((progress - 0.5) / 0.08);
+        const st3A = clamp01((progress - 0.28) / 0.04) * st3Out * envelope;
+        if (st3A > 0.01) {
+          ctx.save();
+          // 16 Razor-Sharp Metallic Bronze Feathers Raining Diagonally from Upper-Left to Lower-Right
+          for (let i = 0; i < 16; i++) {
+            const col = i % 5;
+            const row = Math.floor(i / 5);
+            const delay = row * 0.1 + (col % 2) * 0.05;
+            const ft = clamp01((st3T * 1.45 - delay) / (1 - delay));
+            if (ft <= 0.01) continue;
+
+            const landX = se.x + (col - 2) * baseR * 0.52 + (row - 1) * 12;
+            const landY = groundY + (row % 2 === 0 ? -4 : 6);
+            const startX = landX - baseR * 1.15;
+            const startY = landY - baseR * 1.95;
+            const fx = startX + (landX - startX) * ft;
+            const fy = startY + (landY - startY) * ft;
+            const ang = Math.atan2(landY - startY, landX - startX);
+
+            // Golden speed-streak tail behind each falling feather
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = st3A * 0.65;
+            ctx.strokeStyle = paleGold;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(fx, fy);
+            ctx.lineTo(fx - Math.cos(ang) * 44, fy - Math.sin(ang) * 44);
+            ctx.stroke();
+            ctx.restore();
+
+            drawMetalFeather(fx, fy, ang, 34 + (i % 3) * 6, 6.8, st3A * 0.98);
+
+            // Ground spark starburst when feather embeds
+            if (ft > 0.82) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = st3A * 0.92;
+              const sg = ctx.createRadialGradient(landX, landY, 1, landX, landY, 22);
+              sg.addColorStop(0, '#ffffff');
+              sg.addColorStop(0.5, paleGold);
+              sg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+              ctx.fillStyle = sg;
+              ctx.beginPath();
+              ctx.arc(landX, landY, 22, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
             }
           }
+          ctx.restore();
+        }
+
+        // === STAGE 04: GIANT BRONZE SPEAR DESCENT — HITS 5-6 (0.44 - 0.74) ===
+        const st4T = clamp01((progress - 0.44) / 0.22);
+        const st4Out = 1 - clamp01((progress - 0.65) / 0.09);
+        const st4A = clamp01((progress - 0.44) / 0.04) * st4Out * envelope;
+        if (st4A > 0.01) {
+          const plunge = Math.min(1, st4T * 1.65);
+          const easePlunge = plunge * plunge;
+          const tipY = skyTop + baseR * 0.4 + (groundY - (skyTop + baseR * 0.4)) * easePlunge;
+          const shaftTopY = Math.min(skyTop, tipY - baseR * 2.2);
+
+          ctx.save();
+          // Spiraling Golden-White Wind Ribbon Coiling Around Descending Spear
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st4A * 0.85;
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 4.6;
+          ctx.beginPath();
+          for (let k = 0; k <= 24; k++) {
+            const t = k / 24;
+            const y = tipY - baseR * 0.25 - t * baseR * 1.45;
+            const x = se.x + Math.sin(t * 7.8 + progress * 14) * (24 + t * 22);
+            if (k === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Colossal Ornate Cel-Shaded Giant Bronze War Spear
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st4A * 0.99;
+
+          // Metallic Bronze Shaft
+          const shGrad = ctx.createLinearGradient(se.x - 10, 0, se.x + 10, 0);
+          shGrad.addColorStop(0, darkBronze);
+          shGrad.addColorStop(0.5, paleGold);
+          shGrad.addColorStop(1, darkBronze);
+          ctx.fillStyle = shGrad;
+          ctx.strokeStyle = bronzeInk;
+          ctx.lineWidth = 2.6;
+          ctx.fillRect(se.x - 9, shaftTopY, 18, Math.max(10, tipY - 78 - shaftTopY));
+          ctx.strokeRect(se.x - 9, shaftTopY, 18, Math.max(10, tipY - 78 - shaftTopY));
+
+          // Ornate Ringed Collar + Barbed Spearhead Blade
+          const headG = ctx.createLinearGradient(se.x - 24, tipY - 82, se.x + 24, tipY);
+          headG.addColorStop(0, darkBronze);
+          headG.addColorStop(0.45, brightBronze);
+          headG.addColorStop(0.75, paleGold);
+          headG.addColorStop(1, '#ffffff');
+          ctx.fillStyle = headG;
+          ctx.beginPath();
+          ctx.moveTo(se.x, tipY); // Razor tip
+          ctx.lineTo(se.x - 20, tipY - 56);
+          ctx.lineTo(se.x - 28, tipY - 68); // Left barb
+          ctx.lineTo(se.x - 12, tipY - 82);
+          ctx.lineTo(se.x + 12, tipY - 82);
+          ctx.lineTo(se.x + 28, tipY - 68); // Right barb
+          ctx.lineTo(se.x + 20, tipY - 56);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Bright center spearhead ridge
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(se.x, tipY - 74);
+          ctx.lineTo(se.x, tipY - 4);
+          ctx.stroke();
+
+          // Ground impact spike burst & dust ring on spear touchdown
+          if (st4T > 0.48) {
+            const imp4 = clamp01((st4T - 0.48) / 0.52);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = st4A * (1 - imp4 * 0.35) * 0.96;
+            const fg = ctx.createRadialGradient(se.x, groundY, 2, se.x, groundY, baseR * 0.78);
+            fg.addColorStop(0, '#ffffff');
+            fg.addColorStop(0.4, paleGold);
+            fg.addColorStop(1, 'rgba(217, 119, 6, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(se.x, groundY, baseR * 0.78, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 05: HEAVY CRUSH IMPACT (0.58 - 0.88) ===
+        const st5T = clamp01((progress - 0.58) / 0.26);
+        const st5In = clamp01((progress - 0.58) / 0.04);
+        const st5Out = 1 - clamp01((progress - 0.78) / 0.1);
+        const st5A = st5In * st5Out * envelope;
+        if (st5A > 0.01) {
+          const easeImp = 1 - Math.pow(1 - st5T, 3);
+          const domeR = baseR * (0.76 + easeImp * 0.58);
+
+          ctx.save();
+          // 1) Monumental Vertical Copper-Gold Pillar Beam
+          const bW = baseR * (0.34 - st5T * 0.14);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st5A * 0.96;
+          const bG = ctx.createLinearGradient(se.x - bW, 0, se.x + bW, 0);
+          bG.addColorStop(0, 'rgba(217, 119, 6, 0)');
+          bG.addColorStop(0.24, 'rgba(245, 158, 11, 0.88)');
+          bG.addColorStop(0.5, '#ffffff');
+          bG.addColorStop(0.76, 'rgba(245, 158, 11, 0.88)');
+          bG.addColorStop(1, 'rgba(217, 119, 6, 0)');
+          ctx.fillStyle = bG;
+          ctx.fillRect(se.x - bW, skyTop, bW * 2, groundY - skyTop + 8);
+
+          // 2) Luminous Pale-Gold Hemisphere Shockwave Dome
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 4.6 * (1 - st5T * 0.4);
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - 4, domeR, Math.PI, Math.PI * 2);
+          ctx.stroke();
+
+          // 3) 12-Point Blinding White & Amber-Gold Spiky Starburst Core
+          for (let sp = 0; sp < 12; sp++) {
+            const ang = -Math.PI * (0.04 + (sp / 11) * 0.92);
+            const len = domeR * (0.72 + (sp % 2) * 0.36);
+            const hw = 8 + (sp % 2) * 4;
+            const px = -Math.sin(ang) * hw;
+            const py = Math.cos(ang) * hw;
+            ctx.fillStyle = sp % 2 === 0 ? warmGold : paleGold;
+            ctx.beginPath();
+            ctx.moveTo(se.x + px, groundY - 4 + py * 0.3);
+            ctx.lineTo(se.x + Math.cos(ang) * len, groundY - 4 + Math.sin(ang) * len);
+            ctx.lineTo(se.x - px, groundY - 4 - py * 0.3);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          const cg = ctx.createRadialGradient(se.x, groundY - 8, 3, se.x, groundY - 8, domeR * 0.72);
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.35, paleGold);
+          cg.addColorStop(0.7, 'rgba(217, 119, 6, 0.58)');
+          cg.addColorStop(1, 'rgba(120, 53, 15, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(se.x, groundY - 8, domeR * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 4) Shattered Ground Rock Debris Chunks Blasting Outward
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st5A * 0.96;
+          for (let d = 0; d < 8; d++) {
+            const a = -Math.PI * (0.08 + (d / 7) * 0.84);
+            const dist = baseR * (0.52 + (d % 3) * 0.34) * (0.4 + easeImp * 0.85);
+            const dx = se.x + Math.cos(a) * dist * 1.15;
+            const dy = groundY - 6 + Math.sin(a) * dist;
+            ctx.fillStyle = d % 2 === 0 ? '#57534e' : '#78716c';
+            ctx.strokeStyle = bronzeInk;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(dx - 7, dy - 4);
+            ctx.lineTo(dx + 3, dy - 8);
+            ctx.lineTo(dx + 8, dy + 2);
+            ctx.lineTo(dx - 2, dy + 7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // === STAGE 06: BLEED & CRITICAL BUFF SIGIL (0.72 - 1.00) ===
+        const st6T = clamp01((progress - 0.72) / 0.28);
+        const st6In = clamp01((progress - 0.72) / 0.06);
+        const st6A = st6In * (1 - clamp01((progress - 0.93) / 0.07)) * envelope;
+        if (st6A > 0.01) {
+          ctx.save();
+          // 1) Flat Ornate Glowing Bronze-Gold Hexagram Rune Circle on Ground
+          drawBronzeSigil(se.x, groundY, baseR * 1.24, progress * 1.4, st6A * 0.96);
+
+          // 2) Left Side: Swirling Golden-White Buff Ribbons + 4 Sharp Critical Star Sparkles
+          const critX = se.x - baseR * 0.44;
+          const critY = groundY - baseR * 0.62;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = st6A * 0.88;
+          ctx.strokeStyle = paleGold;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          for (let s = 0; s <= 20; s++) {
+            const t = s / 20;
+            const ang = t * 5.8 - progress * 8;
+            const rx = baseR * (0.28 + t * 0.14);
+            const px = critX + Math.cos(ang) * rx;
+            const py = groundY - baseR * 0.14 - t * baseR * 0.86 + Math.sin(ang) * 10;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          drawCritStar(critX - 18, critY - 12 - st6T * 10, 12, st6A);
+          drawCritStar(critX + 16, critY - 34 - st6T * 12, 15, st6A);
+          drawCritStar(critX + 2, critY + 14 - st6T * 8, 9, st6A);
+          drawCritStar(critX - 24, critY + 22 - st6T * 10, 7.5, st6A);
+
+          // 3) Right Side: Glossy Cel-Shaded Ruby-Crimson Blood Splash Arcing Upward (Bleed)
+          const blX = se.x + baseR * 0.42;
+          const blY = groundY - 4;
+          ctx.save();
+          ctx.translate(blX, blY);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st6A * 0.98;
+
+          // Crimson puddle base
+          ctx.fillStyle = bleedDark;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 28, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Arcing glossy ruby-crimson blood whip splash
+          const blG = ctx.createLinearGradient(0, 0, 18, -baseR * 1.12);
+          blG.addColorStop(0, bleedDark);
+          blG.addColorStop(0.5, bleedCrimson);
+          blG.addColorStop(1, '#ef4444');
+          ctx.fillStyle = blG;
+          ctx.strokeStyle = '#450a0a';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(-14, 0);
+          ctx.bezierCurveTo(4, -22, 26, -baseR * 0.65, 8, -baseR * 1.06);
+          ctx.bezierCurveTo(32, -baseR * 0.68, 22, -16, 12, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Pure-white liquid specular highlight + flying blood droplets
+          ctx.fillStyle = '#fecdd3';
+          ctx.beginPath();
+          ctx.ellipse(14, -baseR * 0.56, 2.8, 10, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let d = 0; d < 4; d++) {
+            const dx = -8 + d * 12;
+            const dy = -baseR * (0.45 + d * 0.22) - st6T * 10;
+            ctx.fillStyle = bleedCrimson;
+            ctx.beginPath();
+            ctx.arc(dx, dy, 3.2 - d * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.restore();
         }
 
         ctx.restore();
         break;
       }
       case 'kamaitachi_soul_scythes': {
-        // 🌪️⚔️ สามคมเคียววายุสะบั้นวิญญาณ (V2 Cel-Shaded — คามาอิตาจิ): เคียววายุฟันเฉียงฉีกอากาศ (Hit 1)
-        // → คมเคียวสองทิศฟันไขว้กากบาท X & พายุใบมีด (Hit 2) → เคียววายุยักษ์พระจันทร์เสี้ยวฉีกพื้น + Impact-Frame 14 แฉก
-        // + เศษผลึกวิญญาณฟ้า-ม่วงแตกสลาย & หยดเลือดไหลแดงทับทิม (Bleed 2 เทิร์น) (Hit 3, ×4.3)
-        const baseR = Math.max(72, span * 1.22);
-        const groundY = se.y + baseR * 0.42;
+        // 🌪️⚔️ สามคมเคียววายุสะบั้นวิญญาณ (คามาอิตาจิ — 6-Stage V2 Cel-Shaded Overhaul)
+        // Stage 02: Hit 1 - Diagonal Wind Scythe (S-curved emerald-mint razor slash + wind wisps)
+        // Stage 03: Hit 2 - Dual Cross Scythes (Overlapping X-loop Emerald & Violet-Cyan scythes)
+        // Stage 04: Hit 3 - Giant Soul Scythe (Ornate barbed crescent scythe + glowing shaft + ground cleave)
+        // Stage 05: Heavy Crush Impact (Cracked earth plates + vertical soul pillar + wind-ribbon arcs + purple lightning)
+        // Stage 06 Right: Bleed Wound Splash (Glossy crimson triple-claw wound + dripping blood puddle)
+        const baseR = Math.max(74, span * 1.24);
+        const groundY = se.y + baseR * 0.44;
+        const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
         const tealInk = '#042f2e';
         const emeraldJade = '#10b981';
         const mintCyan = '#5eead4';
-        const brightCyan = '#7dd3fc';
+        const skyCyan = '#38bdf8';
         const soulViolet = '#a855f7';
-        const bleedCrimson = '#e11d48';
+        const deepViolet = '#5b21b6';
+        const bleedCrimson = '#dc2626';
 
-        // ฟังก์ชันวาดคมเคียววายุ Cel-Shaded ขอบหมึกคมสีเขียวมรกต-มิ้นต์-แกนขาวจ้า
-        const drawWindScytheArc = (
+        const drawPoly = (pts: Array<[number, number]>, fill: string | CanvasGradient, stroke: string, lw: number) => {
+          ctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+            else ctx.lineTo(pts[i][0], pts[i][1]);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (lw > 0) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = lw;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+        };
+
+        // Helper: S-curved diagonal scythe ribbon (Stage 02 & Stage 03)
+        const drawCurvedScytheLoop = (
           cx: number,
           cy: number,
           angle: number,
-          sDir: 1 | -1,
+          flipY: number,
           len: number,
           thick: number,
           swipeT: number,
+          primaryCol: string,
+          secondaryCol: string,
           alpha: number
         ) => {
-          const x0 = -len * 0.5 * sDir;
-          const x1 = x0 + len * swipeT * sDir;
-          const xm = (x0 + x1) * 0.5;
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(angle);
+          ctx.scale(1, flipY);
           ctx.globalAlpha = alpha;
-          ctx.lineJoin = 'round';
 
+          const x0 = -len * 0.56;
+          const x1 = x0 + len * 1.12 * swipeT;
+
+          // Outer glow bloom
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = primaryCol;
+          ctx.lineWidth = thick * 1.15;
+          ctx.globalAlpha = alpha * 0.34;
+          ctx.beginPath();
+          ctx.moveTo(x0, thick * 0.25);
+          ctx.bezierCurveTo(x0 + len * 0.25, -thick * 1.35, x1 - len * 0.12, -thick * 1.55, x1, -thick * 0.15);
+          ctx.stroke();
+          ctx.restore();
+
+          // Main crescent blade body with cel outline
           const grad = ctx.createLinearGradient(x0, 0, x1, 0);
-          grad.addColorStop(0, 'rgba(4, 47, 46, 0.35)');
-          grad.addColorStop(0.28, emeraldJade);
-          grad.addColorStop(0.72, mintCyan);
+          grad.addColorStop(0, secondaryCol);
+          grad.addColorStop(0.45, primaryCol);
+          grad.addColorStop(0.84, mintCyan);
           grad.addColorStop(1, '#ffffff');
           ctx.fillStyle = grad;
           ctx.strokeStyle = tealInk;
-          ctx.lineWidth = 3.6;
+          ctx.lineWidth = 3.2;
           ctx.beginPath();
-          ctx.moveTo(x0, 0);
-          ctx.quadraticCurveTo(xm, -thick * 1.48, x1, 0);
-          ctx.quadraticCurveTo(xm, thick * 0.44, x0, 0);
+          ctx.moveTo(x0, thick * 0.22);
+          ctx.bezierCurveTo(x0 + len * 0.28, -thick * 1.55, x1 - len * 0.14, -thick * 1.72, x1, -thick * 0.12);
+          ctx.bezierCurveTo(x1 - len * 0.18, -thick * 0.72, x0 + len * 0.32, -thick * 0.48, x0, thick * 0.22);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // แกนคมสีขาวจ้า
+          // Pure-white razor cutting edge
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.moveTo(x0 + (x1 - x0) * 0.12, 0);
-          ctx.quadraticCurveTo(xm, -thick * 0.58, x1, 0);
-          ctx.quadraticCurveTo(xm, thick * 0.14, x0 + (x1 - x0) * 0.12, 0);
+          ctx.moveTo(x0 + len * 0.14, -thick * 0.1);
+          ctx.bezierCurveTo(x0 + len * 0.36, -thick * 1.15, x1 - len * 0.16, -thick * 1.32, x1, -thick * 0.12);
+          ctx.bezierCurveTo(x1 - len * 0.2, -thick * 0.98, x0 + len * 0.36, -thick * 0.82, x0 + len * 0.14, -thick * 0.1);
           ctx.closePath();
           ctx.fill();
+
+          // Wrapping translucent wind-wisp ribbon
+          ctx.strokeStyle = 'rgba(204, 251, 241, 0.85)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(x0 + len * 0.1, thick * 0.08);
+          ctx.bezierCurveTo(x0 + len * 0.35, thick * 0.55, x1 - len * 0.3, -thick * 1.75, x1 - len * 0.06, -thick * 0.65);
+          ctx.stroke();
+
           ctx.restore();
         };
 
@@ -17121,204 +22513,383 @@ export class ArenaCanvasController {
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // 0) Darkened emerald-indigo wild-roar wash
-        const washFade = progress < 0.82 ? Math.min(1, progress * 5.0) : Math.max(0, (1 - progress) / 0.18);
-        const washGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.1, se.x, se.y, baseR * 1.55);
-        washGrad.addColorStop(0, 'rgba(94, 234, 212, 0.18)');
-        washGrad.addColorStop(0.48, 'rgba(16, 185, 129, 0.24)');
-        washGrad.addColorStop(0.82, 'rgba(4, 47, 46, 0.34)');
+        // Ambient emerald-indigo domain wash
+        const washFade = progress < 0.84 ? clamp01(progress * 5.0) : clamp01((1 - progress) / 0.16);
+        const washGrad = ctx.createRadialGradient(se.x, se.y, baseR * 0.08, se.x, se.y, baseR * 1.6);
+        washGrad.addColorStop(0, 'rgba(94, 234, 212, 0.2)');
+        washGrad.addColorStop(0.5, 'rgba(16, 185, 129, 0.22)');
+        washGrad.addColorStop(0.84, 'rgba(15, 23, 42, 0.32)');
         washGrad.addColorStop(1, 'rgba(4, 47, 46, 0)');
         ctx.globalAlpha = washFade;
         ctx.fillStyle = washGrad;
         ctx.beginPath();
-        ctx.arc(se.x, se.y, baseR * 1.55, 0, Math.PI * 2);
+        ctx.arc(se.x, se.y, baseR * 1.6, 0, Math.PI * 2);
         ctx.fill();
 
-        // === HIT 1 (0.00..0.38): เคียวสายลมขนาดใหญ่ฟันเฉียงฉีกอากาศ ===
-        if (progress < 0.38) {
-          const lp = progress / 0.38;
-          const sw = 1 - Math.pow(1 - Math.min(1, lp / 0.3), 3);
-          const f1 = lp < 0.55 ? 1 : Math.max(0, 1 - (lp - 0.55) / 0.45);
+        // ============================================================
+        // STAGE 02: HIT 1 - DIAGONAL WIND SCYTHE (0.00..0.28)
+        // ============================================================
+        if (progress < 0.3) {
+          const p = progress / 0.3;
+          const sw = 1 - Math.pow(1 - clamp01(p / 0.36), 3);
+          const f = p < 0.58 ? 1 : clamp01(1 - (p - 0.58) / 0.42);
 
-          drawWindScytheArc(se.x, se.y, -0.58, 1, baseR * 2.4, 26, sw, f1 * 0.98);
+          drawCurvedScytheLoop(se.x, se.y, -0.78, 1, baseR * 2.35, 34, sw, emeraldJade, '#065f46', f * 0.98);
 
-          if (lp >= 0.2) {
-            const ip = (lp - 0.2) / 0.8;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const g1 = ctx.createRadialGradient(se.x, se.y, 2, se.x, se.y, baseR * (0.4 + ip * 0.72));
-            g1.addColorStop(0, `rgba(255, 255, 255, ${0.96 * (1 - ip)})`);
-            g1.addColorStop(0.45, `rgba(16, 185, 129, ${0.78 * (1 - ip)})`);
-            g1.addColorStop(1, 'rgba(56, 189, 248, 0)');
-            ctx.fillStyle = g1;
-            ctx.beginPath();
-            ctx.arc(se.x, se.y, baseR * (0.4 + ip * 0.72), 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-        }
-
-        // === HIT 2 (0.28..0.70): คมเคียววายุสองทิศฟันไขว้กากบาท X + พายุใบมีดตัดผ่านรอบทิศ ===
-        if (progress >= 0.28 && progress <= 0.7) {
-          const lp = (progress - 0.28) / 0.42;
-          const sw = 1 - Math.pow(1 - Math.min(1, lp / 0.26), 3);
-          const f2 = lp < 0.58 ? 1 : Math.max(0, 1 - (lp - 0.58) / 0.42);
-
-          drawWindScytheArc(se.x, se.y, 0.68, 1, baseR * 2.32, 24, sw, f2 * 0.98);
-          drawWindScytheArc(se.x, se.y, -0.68, -1, baseR * 2.32, 24, sw, f2 * 0.98);
-
-          // พายุใบมีดหมุนเฉือน 5 วงขอบเข้ม
-          for (let k = 0; k < 5; k++) {
-            const ryPos = groundY - k * baseR * 0.36;
-            const rxRad = baseR * (0.68 + k * 0.16);
-            const rot = lp * 13 + k * 1.4;
-            ctx.globalAlpha = f2 * 0.88;
-            ctx.strokeStyle = tealInk;
-            ctx.lineWidth = 6.2 * f2;
-            ctx.beginPath();
-            ctx.ellipse(se.x, ryPos, rxRad, rxRad * 0.3, 0, rot, rot + Math.PI * 1.3);
-            ctx.stroke();
-
-            ctx.strokeStyle = k % 2 === 0 ? mintCyan : brightCyan;
-            ctx.lineWidth = 3.0 * f2;
-            ctx.stroke();
-          }
-        }
-
-        // === HIT 3 FINALE (0.58..1.00): เคียววายุยักษ์พระจันทร์เสี้ยวฉีกพื้น + Impact-Frame 14 แฉก + ผลึกวิญญาณฟ้า-ม่วง + เลือดไหล ===
-        if (progress >= 0.58) {
-          const lp = (progress - 0.58) / 0.42;
-          const sw = 1 - Math.pow(1 - Math.min(1, lp / 0.24), 3);
-          const ef = 1 - lp;
-
-          // 3a) เคียววายุยักษ์พระจันทร์เสี้ยว Cel-Shaded ขอบหมึกหนา
+          // Scattered mint-cyan blade sparks
           ctx.save();
-          ctx.translate(se.x, se.y);
-          ctx.rotate(-0.32 + lp * 0.48);
-          const cresR = baseR * (1.32 + lp * 0.65);
-          ctx.globalAlpha = Math.min(1, ef * 1.35);
-          const cGrad = ctx.createRadialGradient(0, 0, cresR * 0.42, 0, 0, cresR * 1.15);
-          cGrad.addColorStop(0, 'rgba(16, 185, 129, 0.15)');
-          cGrad.addColorStop(0.55, emeraldJade);
-          cGrad.addColorStop(0.84, mintCyan);
-          cGrad.addColorStop(1, '#ffffff');
-          ctx.fillStyle = cGrad;
-          ctx.strokeStyle = tealInk;
-          ctx.lineWidth = 4.2;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = f * 0.9;
+          for (let i = 0; i < 8; i++) {
+            const frac = (i + 0.5) / 8;
+            const px = se.x + (frac - 0.5) * baseR * 1.6 + Math.sin(i * 3) * 18;
+            const py = se.y - (frac - 0.5) * baseR * 1.5 + Math.cos(i * 2.4) * 18;
+            ctx.fillStyle = i % 2 === 0 ? '#ffffff' : mintCyan;
+            ctx.beginPath();
+            ctx.ellipse(px, py, 5.5, 2.2, -0.78, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 03: HIT 2 - DUAL CROSS SCYTHES (0.22..0.52)
+        // ============================================================
+        if (progress >= 0.22 && progress <= 0.54) {
+          const p = (progress - 0.22) / 0.32;
+          const sw = 1 - Math.pow(1 - clamp01(p / 0.34), 3);
+          const f = p < 0.62 ? 1 : clamp01(1 - (p - 0.62) / 0.38);
+
+          // Emerald-mint crescent loop (top-left → bottom-right)
+          drawCurvedScytheLoop(se.x, se.y, 0.72, 1, baseR * 2.25, 34, sw, emeraldJade, '#065f46', f * 0.98);
+          // Spectral-violet & sky-cyan crescent loop (top-right → bottom-left)
+          drawCurvedScytheLoop(se.x, se.y, -0.72, -1, baseR * 2.25, 34, sw, skyCyan, soulViolet, f * 0.98);
+
+          // Outer swirling loop ribbons around the X
+          ctx.save();
+          ctx.globalAlpha = f * 0.82;
+          ctx.strokeStyle = mintCyan;
+          ctx.lineWidth = 3.0;
           ctx.beginPath();
-          ctx.arc(0, 0, cresR * sw, -Math.PI * 0.68, Math.PI * 0.68, false);
-          ctx.arc(-cresR * 0.34, 0, cresR * 0.88 * sw, Math.PI * 0.58, -Math.PI * 0.58, true);
+          ctx.ellipse(se.x, se.y, baseR * 0.98, baseR * 0.52, 0.72, p * 4, p * 4 + Math.PI * 1.35);
+          ctx.stroke();
+          ctx.strokeStyle = soulViolet;
+          ctx.beginPath();
+          ctx.ellipse(se.x, se.y, baseR * 0.98, baseR * 0.52, -0.72, -p * 4, -p * 4 + Math.PI * 1.35);
+          ctx.stroke();
+
+          // Blazing white crossing core flash
+          ctx.globalCompositeOperation = 'lighter';
+          const xg = ctx.createRadialGradient(se.x, se.y, 3, se.x, se.y, baseR * (0.35 + p * 0.55));
+          xg.addColorStop(0, `rgba(255, 255, 255, ${0.95 * f})`);
+          xg.addColorStop(0.45, `rgba(94, 234, 212, ${0.62 * f})`);
+          xg.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = xg;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y, baseR * (0.35 + p * 0.55), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 04: HIT 3 - GIANT SOUL SCYTHE CLEAVE (0.46..0.74)
+        // ============================================================
+        if (progress >= 0.46 && progress <= 0.76) {
+          const p = (progress - 0.46) / 0.3;
+          const slamT = 1 - Math.pow(1 - clamp01(p / 0.32), 3);
+          const f = p < 0.68 ? 1 : clamp01(1 - (p - 0.68) / 0.32);
+
+          ctx.save();
+          ctx.translate(se.x, groundY - baseR * 0.12);
+          // Swing down forcefully into ground
+          ctx.rotate(-0.55 * (1 - slamT));
+          ctx.globalAlpha = f;
+
+          // 4a) Long glowing teal-cyan handle shaft angled up-left
+          const shaftX0 = -baseR * 1.15;
+          const shaftY0 = -baseR * 1.25;
+          const shaftX1 = -baseR * 0.08;
+          const shaftY1 = -baseR * 0.08;
+          ctx.strokeStyle = tealInk;
+          ctx.lineWidth = 11;
+          ctx.beginPath();
+          ctx.moveTo(shaftX0, shaftY0);
+          ctx.lineTo(shaftX1, shaftY1);
+          ctx.stroke();
+
+          const shGrad = ctx.createLinearGradient(shaftX0, shaftY0, shaftX1, shaftY1);
+          shGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+          shGrad.addColorStop(0.5, mintCyan);
+          shGrad.addColorStop(1, '#ffffff');
+          ctx.strokeStyle = shGrad;
+          ctx.lineWidth = 5.5;
+          ctx.stroke();
+
+          // Twin wind-spiral rings wrapping around the scythe shaft
+          for (const frac of [0.34, 0.68]) {
+            const rx = shaftX0 + (shaftX1 - shaftX0) * frac;
+            const ry = shaftY0 + (shaftY1 - shaftY0) * frac;
+            ctx.strokeStyle = mintCyan;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.ellipse(rx, ry, baseR * 0.28, baseR * 0.1, -0.78, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // 4b) Colossal Ornate Barbed Crescent Soul Scythe Blade
+          const bGrad = ctx.createLinearGradient(-baseR * 0.3, -baseR * 0.2, baseR * 0.95, -baseR * 1.25);
+          bGrad.addColorStop(0, deepViolet);
+          bGrad.addColorStop(0.35, soulViolet);
+          bGrad.addColorStop(0.68, skyCyan);
+          bGrad.addColorStop(0.88, mintCyan);
+          bGrad.addColorStop(1, '#ffffff');
+          ctx.fillStyle = bGrad;
+          ctx.strokeStyle = tealInk;
+          ctx.lineWidth = 3.8;
+          ctx.beginPath();
+          // Outer razor crescent sweep
+          ctx.moveTo(-baseR * 0.16, 0);
+          ctx.quadraticCurveTo(baseR * 0.78, -baseR * 0.12, baseR * 0.95, -baseR * 0.82);
+          ctx.quadraticCurveTo(baseR * 0.98, -baseR * 1.38, baseR * 0.45, -baseR * 1.62);
+          // Ornate barbed inner edge returning to hilt
+          ctx.quadraticCurveTo(baseR * 0.72, -baseR * 1.05, baseR * 0.44, -baseR * 0.62);
+          ctx.lineTo(baseR * 0.32, -baseR * 0.72);
+          ctx.quadraticCurveTo(baseR * 0.22, -baseR * 0.34, -baseR * 0.02, -baseR * 0.32);
+          ctx.lineTo(-baseR * 0.12, -baseR * 0.42);
+          ctx.quadraticCurveTo(-baseR * 0.22, -baseR * 0.18, -baseR * 0.16, 0);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
-          ctx.restore();
 
-          // 3b) แฟลชขาว-มรกต + เส้น Impact-Frame 14 แฉก
-          if (lp < 0.62) {
-            const rayFade = 1 - lp / 0.62;
+          // Blinding pure-white outer cutting edge highlight
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.04, -baseR * 0.04);
+          ctx.quadraticCurveTo(baseR * 0.76, -baseR * 0.16, baseR * 0.92, -baseR * 0.82);
+          ctx.quadraticCurveTo(baseR * 0.94, -baseR * 1.3, baseR * 0.48, -baseR * 1.56);
+          ctx.stroke();
+
+          // Ground cleave white-mint splash at impact base
+          if (slamT > 0.75) {
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = rayFade * 0.94;
-            for (let ray = 0; ray < 14; ray++) {
-              const ang = (ray / 14) * Math.PI * 2 + 0.08;
-              const innerR = baseR * (0.24 + lp * 0.36);
-              const outerR = baseR * (1.05 + lp * 0.92) * (ray % 2 === 0 ? 1.12 : 0.84);
-              ctx.strokeStyle = ray % 3 === 0 ? '#ffffff' : ray % 2 === 0 ? mintCyan : soulViolet;
-              ctx.lineWidth = ray % 2 === 0 ? 3.4 : 2.0;
-              ctx.beginPath();
-              ctx.moveTo(se.x + Math.cos(ang) * innerR, se.y + Math.sin(ang) * innerR);
-              ctx.lineTo(se.x + Math.cos(ang) * outerR, se.y + Math.sin(ang) * outerR);
-              ctx.stroke();
-            }
+            const cg = ctx.createRadialGradient(0, 6, 4, 0, 6, baseR * 0.78);
+            cg.addColorStop(0, `rgba(255, 255, 255, ${0.95 * f})`);
+            cg.addColorStop(0.5, `rgba(94, 234, 212, ${0.65 * f})`);
+            cg.addColorStop(1, 'rgba(16, 185, 129, 0)');
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.ellipse(0, 8, baseR * 0.85, baseR * 0.3, 0, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
           }
 
-          // 3c) รอยฉีกกระชากพื้นสนามรบ + คลื่นช็อกเวฟพื้น 2 ชั้นขอบหมึกหนา
-          ctx.globalAlpha = ef * 0.96;
-          ctx.strokeStyle = tealInk;
-          ctx.lineWidth = 10.5 * ef + 1.5;
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 05: HEAVY CRUSH IMPACT (0.66..0.90)
+        // ============================================================
+        if (progress >= 0.66 && progress <= 0.92) {
+          const ep = (progress - 0.66) / 0.26;
+          const eFade = ep > 0.64 ? clamp01(1 - (ep - 0.64) / 0.36) : 1;
+
+          ctx.save();
+          // 5a) Towering vertical mint-cyan-violet soul light pillar
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = eFade * 0.94;
+          const pilW = baseR * (0.28 + (1 - ep) * 0.16);
+          const pilH = baseR * (2.25 + ep * 0.45);
+          const pGrad = ctx.createLinearGradient(se.x, groundY, se.x, groundY - pilH);
+          pGrad.addColorStop(0, '#ffffff');
+          pGrad.addColorStop(0.32, '#5eead4');
+          pGrad.addColorStop(0.68, 'rgba(168, 85, 247, 0.72)');
+          pGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          ctx.fillStyle = pGrad;
           ctx.beginPath();
-          ctx.moveTo(se.x - baseR * (1.15 + lp * 0.72), groundY);
-          ctx.lineTo(se.x + baseR * (1.15 + lp * 0.72), groundY);
-          ctx.stroke();
+          ctx.moveTo(se.x - pilW, groundY);
+          ctx.lineTo(se.x - pilW * 0.35, groundY - pilH);
+          ctx.lineTo(se.x + pilW * 0.35, groundY - pilH);
+          ctx.lineTo(se.x + pilW, groundY);
+          ctx.closePath();
+          ctx.fill();
 
-          ctx.strokeStyle = mintCyan;
-          ctx.lineWidth = 5.2 * ef + 0.8;
-          ctx.stroke();
+          // Blazing white core needle
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(se.x - pilW * 0.38, groundY);
+          ctx.lineTo(se.x, groundY - pilH * 0.92);
+          ctx.lineTo(se.x + pilW * 0.38, groundY);
+          ctx.closePath();
+          ctx.fill();
 
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2.2 * ef;
-          ctx.stroke();
-
-          for (let r = 0; r < 2; r++) {
-            const rp = Math.max(0, Math.min(1, lp * 1.28 - r * 0.16));
-            if (rp <= 0) continue;
-            const rx = baseR * (0.46 + rp * (2.02 + r * 0.3));
-            const ry = rx * 0.34;
-            ctx.globalAlpha = (1 - rp) * 0.94;
-            ctx.strokeStyle = tealInk;
-            ctx.lineWidth = (r === 0 ? 7.8 : 4.8) * (1 - rp * 0.45);
+          // 5b) Symmetrical curved sweeping wind-ribbon shockwave arcs billowing left & right
+          for (const side of [-1, 1]) {
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.88)';
+            ctx.lineWidth = 4.5 * (1 - ep * 0.45);
             ctx.beginPath();
-            ctx.ellipse(se.x, groundY, rx, ry, 0, 0, Math.PI * 2);
+            ctx.moveTo(se.x, groundY - baseR * 0.12);
+            ctx.bezierCurveTo(
+              se.x + side * baseR * (0.62 + ep * 0.35),
+              groundY - baseR * 0.35,
+              se.x + side * baseR * (1.25 + ep * 0.42),
+              groundY - baseR * (1.28 + ep * 0.2),
+              se.x + side * baseR * (0.72 + ep * 0.3),
+              groundY - baseR * (1.18 + ep * 0.25)
+            );
             ctx.stroke();
 
-            ctx.strokeStyle = r === 0 ? brightCyan : emeraldJade;
-            ctx.lineWidth = (r === 0 ? 3.8 : 2.4) * (1 - rp * 0.45);
+            // Jagged purple static lightning bolt
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(se.x + side * baseR * 0.18, groundY - baseR * 0.16);
+            ctx.lineTo(se.x + side * baseR * 0.52, groundY - baseR * 0.48);
+            ctx.lineTo(se.x + side * baseR * 0.46, groundY - baseR * 0.66);
+            ctx.lineTo(se.x + side * baseR * (0.95 + ep * 0.25), groundY - baseR * 0.84);
             ctx.stroke();
           }
 
-          // 3d) เศษผลึกวิญญาณสีฟ้า-ม่วงแตกสลาย 12 ชิ้น (Shattering Cyan-Violet Spirit Shards)
-          for (let sh = 0; sh < 12; sh++) {
-            const ang = (Math.PI * 2 * sh) / 12 + 0.15;
-            const dist = baseR * (0.26 + lp * (1.5 + (sh % 3) * 0.26));
-            const sx = se.x + Math.cos(ang) * dist;
-            const sy = se.y + Math.sin(ang) * dist * 0.76 - lp * 22;
-            const sz = (7.2 + (sh % 3) * 2.5) * (0.55 + ef * 0.45);
-            ctx.save();
-            ctx.translate(sx, sy);
-            ctx.rotate(ang + lp * 4.8);
-            ctx.globalAlpha = ef * 0.96;
-            ctx.fillStyle = sh % 3 === 0 ? soulViolet : sh % 3 === 1 ? brightCyan : mintCyan;
-            ctx.strokeStyle = tealInk;
-            ctx.lineWidth = 1.8;
+          // Radial emerald-white burst rays
+          ctx.strokeStyle = mintCyan;
+          ctx.lineWidth = 2.6;
+          for (let i = 0; i < 12; i++) {
+            const a = -Math.PI + (Math.PI * i) / 11;
+            const r0 = baseR * (0.16 + ep * 0.24);
+            const r1 = baseR * (0.82 + ep * 0.75 + (i % 2) * 0.18);
             ctx.beginPath();
-            ctx.moveTo(sz, 0);
-            ctx.lineTo(-sz * 0.4, -sz * 0.65);
-            ctx.lineTo(-sz * 0.85, sz * 0.35);
+            ctx.moveTo(se.x + Math.cos(a) * r0, groundY + Math.sin(a) * r0);
+            ctx.lineTo(se.x + Math.cos(a) * r1, groundY + Math.sin(a) * r1);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 5c) Cracked dark basalt earth plates lifting with emerald & violet glow beneath
+          ctx.globalAlpha = eFade;
+          for (let k = -3; k <= 3; k++) {
+            const fx = se.x + k * baseR * 0.27;
+            const fy = groundY + Math.abs(k) * 3 - ep * 10 * (1 - Math.abs(k) * 0.16);
+            const fw = baseR * 0.24;
+            const fh = baseR * 0.12;
+            drawPoly(
+              [
+                [fx - fw * 0.5, fy],
+                [fx - fw * 0.12, fy - fh],
+                [fx + fw * 0.52, fy - fh * 0.2],
+                [fx + fw * 0.36, fy + fh * 0.5],
+                [fx - fw * 0.35, fy + fh * 0.42],
+              ],
+              '#3f332c',
+              k % 2 === 0 ? '#34d399' : '#c084fc',
+              1.8
+            );
+          }
+
+          // 5d) Flying rock debris chunks
+          for (let d = 0; d < 9; d++) {
+            const ang = -Math.PI + 0.22 + d * ((Math.PI - 0.44) / 8);
+            const dist = baseR * (0.42 + ep * (1.22 + (d % 3) * 0.26));
+            const dx = se.x + Math.cos(ang) * dist;
+            const dy = groundY + Math.sin(ang) * dist * 0.88 + ep * ep * 30;
+            const sz = (5.5 + (d % 3) * 3) * (1 - ep * 0.35);
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.rotate(ang + ep * 3.8);
+            drawPoly(
+              [[-sz, -sz * 0.35], [0, -sz], [sz, -sz * 0.15], [sz * 0.45, sz], [-sz * 0.55, sz * 0.6]],
+              '#44362e',
+              '#1c1917',
+              1.4
+            );
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+
+        // ============================================================
+        // STAGE 06 RIGHT: BLEED WOUND SPLASH & CRIMSON PUDDLE (0.78..1.00)
+        // ============================================================
+        if (progress >= 0.78) {
+          const bp = (progress - 0.78) / 0.22;
+          const bIn = clamp01(bp / 0.26);
+          const bOut = bp > 0.7 ? clamp01(1 - (bp - 0.7) / 0.3) : 1;
+          const bAlpha = bIn * bOut;
+
+          ctx.save();
+          ctx.globalAlpha = bAlpha;
+
+          // Crimson puddle on ground plane
+          ctx.fillStyle = '#991b1b';
+          ctx.strokeStyle = '#4c0519';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(se.x, groundY + 4, baseR * (0.42 + bp * 0.14), baseR * 0.11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(254, 205, 211, 0.55)';
+          ctx.beginPath();
+          ctx.ellipse(se.x - baseR * 0.1, groundY + 2, baseR * 0.14, baseR * 0.03, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Soft red mist rising behind wound
+          const mGrad = ctx.createRadialGradient(se.x, se.y - baseR * 0.12, 4, se.x, se.y - baseR * 0.12, baseR * 0.65);
+          mGrad.addColorStop(0, 'rgba(220, 38, 38, 0.55)');
+          mGrad.addColorStop(1, 'rgba(127, 29, 29, 0)');
+          ctx.fillStyle = mGrad;
+          ctx.beginPath();
+          ctx.arc(se.x, se.y - baseR * 0.12, baseR * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glossy stylized triple-slash crimson wound splatter
+          for (let s = -1; s <= 1; s++) {
+            const sy = se.y - baseR * 0.06 + s * 13;
+            const slen = baseR * (s === 0 ? 0.64 : 0.48);
+            ctx.save();
+            ctx.translate(se.x, sy);
+            ctx.rotate(-0.52);
+            const wGrad = ctx.createLinearGradient(-slen * 0.5, 0, slen * 0.5, 0);
+            wGrad.addColorStop(0, '#7f1d1d');
+            wGrad.addColorStop(0.5, bleedCrimson);
+            wGrad.addColorStop(1, '#f43f5e');
+            ctx.fillStyle = wGrad;
+            ctx.strokeStyle = '#4c0519';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-slen * 0.56, 0);
+            ctx.quadraticCurveTo(0, -10, slen * 0.56, 0);
+            ctx.quadraticCurveTo(0, 10, -slen * 0.56, 0);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
+
+            // Specular white gloss highlight
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.beginPath();
+            ctx.ellipse(-slen * 0.08, -3, slen * 0.16, 2, 0, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
           }
 
-          // 3e) หยดเลือดไหลแดงทับทิม Cel-Shaded กระเซ็นตามรอยฟัน (Stylized Ruby-Crimson Bleed Droplets: 2-Turn Bleed)
-          for (let bl = 0; bl < 6; bl++) {
-            const bAng = -0.75 + bl * 0.32 + (bl % 2 === 0 ? 0 : Math.PI);
-            const bDist = baseR * (0.3 + lp * (1.05 + (bl % 2) * 0.25));
-            const bx = se.x + Math.cos(bAng) * bDist;
-            const by = se.y + Math.sin(bAng) * bDist * 0.7 + lp * 16;
-            const br = (5.2 + (bl % 2) * 1.8) * (0.55 + ef * 0.45);
-            ctx.save();
-            ctx.translate(bx, by);
-            ctx.rotate(bAng);
-            ctx.globalAlpha = ef * 0.96;
+          // Dripping glossy crimson droplets falling toward puddle
+          for (let dr = 0; dr < 5; dr++) {
+            const dx = se.x + (dr - 2) * baseR * 0.14;
+            const dy = se.y + baseR * 0.08 + ((bp * 1.4 + dr * 0.22) % 1) * (groundY - se.y - baseR * 0.05);
             ctx.fillStyle = bleedCrimson;
             ctx.strokeStyle = '#4c0519';
-            ctx.lineWidth = 1.6;
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.moveTo(br * 1.3, 0);
-            ctx.quadraticCurveTo(0, -br * 0.72, -br, 0);
-            ctx.quadraticCurveTo(0, br * 0.72, br * 1.3, 0);
+            ctx.moveTo(dx, dy - 7);
+            ctx.quadraticCurveTo(dx + 5, dy + 2, dx, dy + 6);
+            ctx.quadraticCurveTo(dx - 5, dy + 2, dx, dy - 7);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(br * 0.2, -br * 0.18, br * 0.22, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
           }
+
+          ctx.restore();
         }
 
         ctx.restore();
