@@ -867,7 +867,7 @@ export function bindPresetsViewEvents(container: HTMLElement, onUpdate: () => vo
           audioManager.playSfx('sfx_ui_click');
           showToast(`✓ บันทึกและสลับใช้ทีม "${res.preset?.name}" แล้ว`, 'success');
         } else {
-          showToast(`💾 บันทึกแล้ว แต่สลับทีมไม่สำเร็จ: ${applyRes.error || ''}`, 'warning');
+          showToast(`💾 บันทึกแล้ว แต่สลับทีมไม่สำเร็จ: ${applyRes.error || ''}`, 'info');
         }
       } else {
         audioManager.playSfx('sfx_ui_click');
