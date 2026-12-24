@@ -6369,7 +6369,7 @@ export class BattleSession {
     }
     if (this.options.enableAbilities && att.abilityId === 'cassowary_dagger_claw' && Math.random() < 0.65) {
       mult *= 1.15;
-      applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 2 }, true);
+      applyEffectToTarget(def, { type: 'bleed', duration: 2 }, true);
       appliedEffects.push(`Ability [${att.abilityName}] (65%) กรงเล็บมีดดาบ ดาเมจ+15% & ติดเลือดไหล (2 เทิร์น)`);
     }
     if (this.options.enableAbilities && att.abilityId === 'cunning_dark_wings' && Math.random() < 0.55) {
@@ -6474,7 +6474,7 @@ export class BattleSession {
     }
     if (this.options.enableAbilities && att.abilityId === 'devil_bone_crusher_jaw' && Math.random() < 0.60) {
       mult *= 1.15;
-      applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 2 }, true);
+      applyEffectToTarget(def, { type: 'bleed', duration: 2 }, true);
       appliedEffects.push(`Ability [${att.abilityName}] (60%) กรามปีศาจ ดาเมจ+15% & ติดเลือดไหล (2 เทิร์น)`);
     }
     if (this.options.enableAbilities && att.abilityId === 'carrion_hunter_gaze' && def.hp < def.baseStats.maxHp * 0.60 && Math.random() < 0.65) {
@@ -6485,7 +6485,7 @@ export class BattleSession {
       appliedEffects.push(`Ability [${att.abilityName}] (65%) แร้งดำล่าซาก ดาเมจ+18% & ดูดเลือด +${Math.round(ls)} HP`);
     }
     if (this.options.enableAbilities && att.abilityId === 'sand_stealth_claw' && Math.random() < 0.50) {
-      applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 2 }, true);
+      applyEffectToTarget(def, { type: 'bleed', duration: 2 }, true);
       appliedEffects.push(`Ability [${att.abilityName}] (50%) กรงเล็บทรายร้อน ทำให้เป้าหมายติดเลือดไหล (2 เทิร์น)`);
     }
     if (this.options.enableAbilities && att.abilityId === 'frilled_sun_flare' && Math.random() < 0.50) {
@@ -6835,7 +6835,7 @@ export class BattleSession {
     if (isCrit && this.options.enableAbilities && att.abilityId === 'lightning_viper_strike' && Math.random() < 0.60) {
       mambaLs = true;
       mult *= 1.20;
-      applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 3 }, true);
+      applyEffectToTarget(def, { type: 'bleed', duration: 3 }, true);
       appliedEffects.push(`Ability [${att.abilityName}] (60%) เขี้ยวอสรพิษสายฟ้า ดาเมจ+20%, เลือดไหล 3 เทิร์น & ดูดเลือด 12%`);
     }
 
@@ -7822,6 +7822,7 @@ export class BattleSession {
           appliedEffects.push(`คางคกพ่นยางพิษสกัดทัพ: ติดพิษ & เกราะ 12% Max HP`);
         }
         if (actionType === 'signature' && att.id === 'centipede') {
+          applyEffectToTarget(def, { type: 'bleed', duration: 3 }, this.options.enableAbilities);
           applyEffectToTarget(def, { type: 'poison', duration: 3, stacks: 1 }, this.options.enableAbilities);
           appliedEffects.push(`กรงเล็บร้อยขารุมทึ้ง: เลือดไหล & ติดพิษ 3 เทิร์น`);
         }
@@ -7913,7 +7914,7 @@ export class BattleSession {
         }
         if (actionType === 'signature' && att.id === 'black_vulture') {
           applyEffectToTarget(def, { type: 'debuff_def', value: 0.20, duration: 2 }, this.options.enableAbilities);
-          applyEffectToTarget(def, { type: 'poison', duration: 3, stacks: 1 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: 'bleed', duration: 3 }, this.options.enableAbilities);
           appliedEffects.push(`จะงอยทมิฬฉีกกระชากวิญญาณ: เลือดไหล 3 เทิร์น & ลด DEF 20%`);
         }
         if (actionType === 'signature' && att.id === 'jaguar') {
@@ -7959,7 +7960,7 @@ export class BattleSession {
           if (shRes) shieldGained += att.shield;
         }
         if (actionType === 'signature' && att.id === 'sand_cat') {
-          applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: 'bleed', duration: 2 }, this.options.enableAbilities);
           appliedEffects.push(`กรงเล็บสุริยันฉีกผืนทราย: เลือดไหล 2 เทิร์น`);
         }
         if (actionType === 'signature' && att.id === 'sidewinder') {
@@ -8000,12 +8001,12 @@ export class BattleSession {
           appliedEffects.push(`ก้ามพลาสม่าคลื่นกระแทก: ลด DEF 20% & ตัด SP -15`);
         }
         if (actionType === 'signature' && att.id === 'tiger_beetle') {
-          applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 2 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: 'bleed', duration: 2 }, this.options.enableAbilities);
           att.gauge = Math.min(100, att.gauge + 15);
           appliedEffects.push(`กรามสายฟ้าสับพริบตา: เลือดไหล 2 เทิร์น & เร่งเกจ +15`);
         }
         if (actionType === 'signature' && att.id === 'black_mamba') {
-          applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 3 }, this.options.enableAbilities);
+          applyEffectToTarget(def, { type: 'bleed', duration: 3 }, this.options.enableAbilities);
           applyEffectToTarget(def, { type: 'debuff_spd', value: 0.20, duration: 2 }, this.options.enableAbilities);
           appliedEffects.push(`อสรพิษดำฉกเขี้ยวอัสนี: เลือดไหล 3 เทิร์น & สโลว์ 20%`);
         }

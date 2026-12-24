@@ -5498,6 +5498,7 @@ export class TeamBattleSession {
           applyEffectToTarget(att, { type: 'shield', value: 0.12, duration: 2 });
           appliedEffects.push('คางคกพ่นยางพิษสกัดทัพ: เกราะ 12% Max HP');
         } else if (att.id === 'centipede') {
+          applyEffectToTarget(def, { type: 'bleed', duration: 3 });
           applyEffectToTarget(def, { type: 'poison', duration: 3, stacks: 1 });
           appliedEffects.push('กรงเล็บร้อยขารุมทึ้ง: เลือดไหล & ติดพิษ 3 เทิร์น');
         } else if (att.id === 'butterfly') {
@@ -5570,7 +5571,7 @@ export class TeamBattleSession {
           appliedEffects.push('เขี้ยวปีศาจขย้ำแหลก: ลด DEF 20%');
         } else if (att.id === 'black_vulture') {
           applyEffectToTarget(def, { type: 'debuff_def', value: 0.20, duration: 2 });
-          applyEffectToTarget(def, { type: 'poison', duration: 3, stacks: 1 });
+          applyEffectToTarget(def, { type: 'bleed', duration: 3 });
           appliedEffects.push('จะงอยทมิฬฉีกกระชากวิญญาณ: เลือดไหล 3 เทิร์น & ลด DEF 20%');
         } else if (att.id === 'jaguar') {
           applyEffectToTarget(def, { type: 'debuff_def', value: 0.30, duration: 2 });
@@ -5604,7 +5605,7 @@ export class TeamBattleSession {
           }
           appliedEffects.push('เกราะแสงศักดิ์สิทธิ์ไบซันเทวะ: เกราะทีม 22% Max HP & ล้าง 1 ดีบัฟ');
         } else if (att.id === 'sand_cat') {
-          applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 2 });
+          applyEffectToTarget(def, { type: 'bleed', duration: 2 });
           appliedEffects.push('กรงเล็บสุริยันฉีกผืนทราย: เลือดไหล 2 เทิร์น');
         } else if (att.id === 'sidewinder') {
           applyEffectToTarget(def, { type: 'debuff_def', value: 0.25, duration: 2 });
@@ -5662,11 +5663,11 @@ export class TeamBattleSession {
             appliedEffects.push('กรามเหล็กสะบั้นปฐพี: ศัตรูติดสตัน 1 เทิร์น');
           }
         } else if (att.id === 'tiger_beetle') {
-          applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 2 });
+          applyEffectToTarget(def, { type: 'bleed', duration: 2 });
           att.gauge = Math.min(100, att.gauge + 15);
           appliedEffects.push('กรามสายฟ้าสับพริบตาปลิดชีพ: เลือดไหล 2 เทิร์น & เร่งเกจ +15');
         } else if (att.id === 'black_mamba') {
-          applyEffectToTarget(def, { type: 'poison', stacks: 1, duration: 3 });
+          applyEffectToTarget(def, { type: 'bleed', duration: 3 });
           applyEffectToTarget(def, { type: 'debuff_spd', value: 0.20, duration: 2 });
           appliedEffects.push('อสรพิษดำฉกเขี้ยวอัสนีปลิดชีพ: เลือดไหล 3 เทิร์น & สโลว์ 20%');
         } else if (att.id === 'electric_catfish') {
