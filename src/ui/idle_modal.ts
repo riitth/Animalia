@@ -14,8 +14,11 @@ import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
 import { renderResourceIconHtml } from '../engine/storage_manager';
 import { saveManager, getHeroExpToNextLevel, getHeroMaxLevel } from '../engine/save_manager';
-import { HERO_MAP } from '../data/heroes';
-import { ELEMENT_MAP } from '../data/elements';
+import heroesData from '../data/heroes.json';
+import elementsData from '../data/elements.json';
+
+const HERO_MAP = new Map((heroesData.heroes as Array<{ id: string; name: string; element: string }>).map(h => [h.id, h]));
+const ELEMENT_MAP = new Map((elementsData.elements as Array<{ id: string; name: string; icon: string; color: string }>).map(e => [e.id, e]));
 import { getPetSpriteSet } from './pet_sprites';
 
 const IDLE_MODAL_HOST_ID = 'idle-harvest-modal-host';

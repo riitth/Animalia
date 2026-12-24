@@ -19,7 +19,9 @@ import {
   type IdleYieldBoostState,
   type PlayerSaveData,
 } from './save_manager';
-import { HERO_MAP } from '../data/heroes';
+import heroesData from '../data/heroes.json';
+
+const HERO_MAP = new Map((heroesData.heroes as Array<{ id: string; name: string }>).map(h => [h.id, h]));
 import { MAX_PLAYER_LEVEL } from './player_profile_manager';
 import { getDailyResetKey } from './quest_manager';
 
