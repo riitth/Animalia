@@ -35230,20 +35230,20 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
 }
 
 .battle-arena-stage.is-victory-camera .arena-background-scenery {
-  transform: scale(1.24) translate(5%, -2%);
-  transform-origin: 24% 58%;
+  transform: scale(1.16) translate(-3%, -1%);
+  transform-origin: 28% 58%;
 }
 
 .battle-arena-stage.is-victory-camera .arena-field-grid {
-  transform: scale(1.28) translate(6%, 2%);
-  transform-origin: 22% 58%;
+  transform: scale(1.18) translate(-4%, 2%);
+  transform-origin: 26% 58%;
 }
 
 /* Gently fade out enemy side so our celebrating pets shine on the left */
 .battle-arena-stage.is-victory-camera .arena-unit-box.side-enemy,
 .battle-arena-stage.is-victory-camera .arena-grid-squad-box.side-enemy {
-  opacity: 0.22;
-  filter: grayscale(0.7) blur(1px);
+  opacity: 0.16;
+  filter: grayscale(0.75) blur(1px);
   transition: opacity 0.55s ease, filter 0.55s ease;
 }
 
@@ -35284,18 +35284,18 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
   transform-origin: center bottom !important;
 }
 
-/* Right-Docked Battle Result Modal (Desktop & Tablet >= 768px) */
+/* Right-Docked Compact 40% Battle Result Panel (Desktop & Tablet >= 768px) */
 @media (min-width: 768px) {
   .modal-backdrop.is-right-docked-result,
   .dungeon-modal-backdrop.is-right-docked-result {
     justify-content: flex-end !important;
     align-items: center !important;
-    padding: 14px clamp(14px, 2.8vw, 38px) 14px 16px !important;
+    padding: 10px clamp(12px, 2vw, 28px) 10px 14px !important;
     background: linear-gradient(
       90deg,
-      rgba(12, 8, 5, 0.06) 0%,
-      rgba(12, 8, 5, 0.28) 46%,
-      rgba(12, 8, 5, 0.72) 100%
+      rgba(12, 8, 5, 0.03) 0%,
+      rgba(12, 8, 5, 0.16) 54%,
+      rgba(12, 8, 5, 0.66) 100%
     ) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -35305,17 +35305,127 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
   .is-right-docked-result > .dungeon-modal-card,
   .is-right-docked-result > .dungeon-result-card,
   .is-right-docked-result > .tower-result-modal-card {
-    width: min(47vw, 540px) !important;
-    max-width: 540px !important;
-    max-height: 90dvh !important;
+    width: clamp(310px, 40vw, 430px) !important;
+    max-width: 42vw !important;
+    max-height: 92dvh !important;
     overflow-y: auto !important;
+    padding: 12px 14px !important;
     margin: 0 !important;
-    animation: result-slide-in-right 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    animation: result-slide-in-right 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .is-right-docked-result > .tower-result-modal-card {
+    padding: 0 !important;
     overflow: hidden !important;
   }
+}
+
+/* Compact & Clean Content Hierarchy inside Right-Docked Result Panel */
+.is-right-docked-result .result-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px 7px !important;
+  margin-bottom: 0 !important;
+}
+
+.is-right-docked-result .res-trophy {
+  font-size: 1.35rem !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+
+.is-right-docked-result .res-title {
+  font-size: 1.05rem !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+
+.is-right-docked-result .res-stage-name {
+  flex-basis: 100% !important;
+  font-size: 0.72rem !important;
+  margin: 0 !important;
+}
+
+.is-right-docked-result .res-stars-row {
+  margin: 0 !important;
+  gap: 4px !important;
+}
+
+.is-right-docked-result .res-star {
+  font-size: 1.2rem !important;
+}
+
+/* Hide bulky 3-box star checklist so summary stays clean & concise */
+.is-right-docked-result .res-stars-checklist {
+  display: none !important;
+}
+
+.is-right-docked-result .res-rewards-box {
+  padding: 6px 9px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+}
+
+.is-right-docked-result .res-rewards-box h4 {
+  font-size: 0.72rem !important;
+  margin: 0 0 4px 0 !important;
+}
+
+.is-right-docked-result .res-chips-list {
+  gap: 4px !important;
+}
+
+.is-right-docked-result .rw-chip {
+  font-size: 0.7rem !important;
+  padding: 2px 7px !important;
+}
+
+.is-right-docked-result .res-sidequest-updates {
+  padding: 5px 8px !important;
+  margin: 0 !important;
+  font-size: 0.7rem !important;
+}
+
+/* Compact MVP Summary inside Right-Docked Panel (Spotlight + Team Totals only) */
+.is-right-docked-result .battle-mvp-panel {
+  margin: 2px 0 !important;
+  padding: 7px 9px !important;
+  border-radius: 10px !important;
+}
+
+.is-right-docked-result .battle-mvp-panel .bmvp-rows {
+  display: none !important;
+}
+
+.is-right-docked-result .battle-mvp-panel .bmvp-spotlight {
+  gap: 6px !important;
+  padding-bottom: 0 !important;
+  border-bottom: none !important;
+}
+
+.is-right-docked-result .battle-mvp-panel .bmvp-avatar-wrap {
+  width: 30px !important;
+  height: 30px !important;
+}
+
+.is-right-docked-result .battle-mvp-panel .bmvp-mvp-name {
+  font-size: 0.78rem !important;
+}
+
+.is-right-docked-result .battle-mvp-panel .bmvp-spotlight-totals {
+  font-size: 0.68rem !important;
+  gap: 8px !important;
+}
+
+.is-right-docked-result .result-actions {
+  margin-top: 2px !important;
+  padding-top: 4px !important;
+  gap: 6px !important;
 }
 
 @keyframes result-slide-in-right {
@@ -35329,12 +35439,12 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
   }
 }
 
-/* Per-Hero Pet EXP & Level-Up Summary Card inside Battle Result Modal */
+/* Per-Hero Pet EXP & Level-Up Summary Card inside Battle Result Modal (Ultra-Compact) */
 .battle-exp-summary-panel {
-  margin: 10px 0 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(30, 27, 75, 0.82) 100%);
+  margin: 2px 0;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 27, 75, 0.84) 100%);
   border: 1.5px solid rgba(56, 189, 248, 0.45);
   color: #f8fafc;
   text-align: left;
@@ -35342,39 +35452,39 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
 }
 
 .bexp-panel-title {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: #bae6fd;
-  margin-bottom: 7px;
+  margin-bottom: 5px;
   letter-spacing: 0.01em;
 }
 
 .bexp-rows-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .bexp-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 7px;
-  border-radius: 9px;
+  gap: 7px;
+  padding: 4px 6px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.16);
 }
 
 .bexp-row.is-leveled-up {
-  background: linear-gradient(90deg, rgba(250, 204, 21, 0.18) 0%, rgba(56, 189, 248, 0.12) 100%);
-  border-color: rgba(250, 204, 21, 0.58);
-  box-shadow: 0 0 10px rgba(250, 204, 21, 0.2);
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.2) 0%, rgba(56, 189, 248, 0.12) 100%);
+  border-color: rgba(250, 204, 21, 0.62);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.22);
 }
 
 .bexp-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   background: rgba(255, 255, 255, 0.1);
   border: 1.5px solid rgba(125, 211, 252, 0.45);
   display: flex;
@@ -35395,19 +35505,19 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .bexp-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 4px;
+  flex-wrap: nowrap;
 }
 
 .bexp-name {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: #f8fafc;
   white-space: nowrap;
@@ -35419,30 +35529,30 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
   display: flex;
   align-items: center;
   gap: 4px;
-  flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .bexp-lv-pill {
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 700;
   color: #cbd5e1;
-  background: rgba(148, 163, 184, 0.2);
-  padding: 1px 6px;
+  background: rgba(148, 163, 184, 0.22);
+  padding: 0 5px;
   border-radius: 999px;
 }
 
 .bexp-lvup-pill {
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 900;
   color: #422006;
   background: linear-gradient(90deg, #fde047 0%, #fbbf24 100%);
-  padding: 1px 7px;
+  padding: 0 6px;
   border-radius: 999px;
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.55);
 }
 
 .bexp-gain-pill {
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 800;
   color: #7dd3fc;
 }
@@ -35450,12 +35560,12 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
 .bexp-bar-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .bexp-track {
   flex: 1 1 auto;
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
@@ -35473,9 +35583,9 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
 }
 
 .bexp-pct {
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 700;
   color: #94a3b8;
-  min-width: 58px;
+  min-width: 48px;
   text-align: right;
 }

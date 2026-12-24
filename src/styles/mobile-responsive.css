@@ -2127,23 +2127,43 @@ body.is-mobile-landscape .enchant-milestone-slots-grid {
   gap: 4px;
 }
 
-/* Post-Battle Victory / Defeat Result Modal (Fits cleanly <= 94dvh without cutting actions) */
-body.is-mobile-landscape .stage-result-backdrop {
-  padding: 6px 10px;
-  align-items: center;
-  justify-content: center;
+/* Post-Battle Victory / Defeat Result Modal — Compact 40% Right-Docked Panel */
+body.is-mobile-landscape .stage-result-backdrop,
+body.is-mobile-landscape .modal-backdrop.is-right-docked-result,
+body.is-mobile-landscape .dungeon-modal-backdrop.is-right-docked-result {
+  padding: 6px 10px !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  background: linear-gradient(
+    90deg,
+    rgba(12, 8, 5, 0.04) 0%,
+    rgba(12, 8, 5, 0.2) 52%,
+    rgba(12, 8, 5, 0.68) 100%
+  ) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-body.is-mobile-landscape .stage-result-modal {
-  width: min(92vw, 600px) !important;
-  max-width: min(92vw, 600px) !important;
-  max-height: calc(100dvh - 14px) !important;
-  padding: 10px 14px !important;
+body.is-mobile-landscape .stage-result-modal,
+body.is-mobile-landscape .is-right-docked-result > .stage-result-modal,
+body.is-mobile-landscape .is-right-docked-result > .dungeon-modal-card,
+body.is-mobile-landscape .is-right-docked-result > .dungeon-result-card,
+body.is-mobile-landscape .is-right-docked-result > .tower-result-modal-card {
+  width: clamp(275px, 42vw, 400px) !important;
+  max-width: 44vw !important;
+  max-height: calc(100dvh - 12px) !important;
+  padding: 8px 11px !important;
   border-radius: 14px !important;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow-y: auto;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  overflow-y: auto !important;
+  margin: 0 !important;
+}
+
+body.is-mobile-landscape .is-right-docked-result > .tower-result-modal-card {
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 
 body.is-mobile-landscape .stage-result-modal .result-header {

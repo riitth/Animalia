@@ -343,10 +343,10 @@ const GUIDE_DUNGEONS: GuideDungeon[] = [
     reward: 'ไข่ธรรมดา / ทอง / ตำนาน',
   },
   {
-    name: '🍖 ทุ่งล่าอาหารสัตว์ป่า',
+    name: '✨ ลานฝึกสัตว์ป่า (Pet EXP)',
     img: '/assets/backgrounds/dungeon_food_hunting.webp',
-    desc: 'ฟาร์มเสบียงอาหารปริมาณมากเพื่อเร่งเลเวลทีมหลักและทีมสำรอง',
-    reward: 'อาหารอัปเลเวลจำนวนมาก',
+    desc: 'ฟาร์ม Pet EXP ปริมาณมากเพื่อเร่งเลเวลให้ทีมหลักและสัตว์เลี้ยงตัวใหม่',
+    reward: 'Pet EXP จำนวนมาก',
   },
   {
     name: '🪙 คลังทองคำโบราณ',

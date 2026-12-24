@@ -3995,23 +3995,7 @@ export class SaveManager {
       };
     }
 
-    // ขั้นที่ 3: อัปเลเวลสัตว์เลี้ยงอย่างน้อย 1 ตัวขึ้น Lv.2+
-    const hasLeveledHero = ownedHeroes.some(h => h.level >= 2);
-    if (!hasLeveledHero) {
-      this.updateOnboardingStepFlag('level_up_hero');
-      return {
-        isActive: true,
-        stepIndex: 3,
-        totalSteps: TOTAL_STEPS,
-        stepId: 'level_up_hero',
-        title: `ขั้นที่ 3/${TOTAL_STEPS}: อัปเลเวลสัตว์ฮีโร่ (Lv.1 ➔ Lv.2)`,
-        instruction: 'ไปที่ “🐾 คลังสัตว์เลี้ยง” ➔ คลิกเลือกสัตว์ฮีโร่ ➔ แท็บ “📈 อัปเกรด” แล้วกดปุ่ม “⬆️ อัปเลเวล” (ใช้เนื้อ 80 + เงิน 40)',
-        targetTab: 'heroes',
-        spotlightSelector: '#nav-heroes, #btn-detail-levelup, .pet-detail-tab-btn[data-tab="growth"], .pet-icon-card',
-      };
-    }
-
-    // ขั้นที่ 4: จัดทัพเลือกตัวหลัก (Main) และตัวสำรอง (Backup) ครบ 2 ตัว
+    // ขั้นที่ 3: จัดทัพเลือกตัวหลัก (Main) และตัวสำรอง (Backup) ครบ 2 ตัว (ระบบเลเวลเปลี่ยนเป็นการเก็บ Pet EXP จากการสู้ & Idle)
     const mainId = this.data.activeTeam1v1?.mainHeroId || '';
     const backupId = this.data.activeTeam1v1?.backupHeroId || '';
     const isTeamReady =

@@ -149,9 +149,9 @@ export const PHASE1_SPOTLIGHT_TOURS: Record<SpotlightTourId, SpotlightTourDef> =
     steps: [
       {
         id: 'hero_lvl',
-        selectors: ['.btn-hero-level-up', '.pet-growth-card', '.pet-detail-tabs'],
-        title: 'อัปเลเวลด้วยเสบียง 🍖 เพื่อเพิ่มพลังรบ',
-        body: 'เลือกสัตว์เลี้ยงตัวหลักแล้วกด “อัปเลเวล” เพื่อเพิ่ม HP, ATK, DEF และ SPD อย่างรวดเร็ว — แนะนำปั้นตัวหลัก 2–3 ตัวที่ต่างธาตุกันก่อน!',
+        selectors: ['.hero-exp-progress-box', '.btn-hero-toggle-idle-train', '.pet-detail-tabs'],
+        title: 'เก็บ Pet EXP จากการสู้ & ค่ายฝึก Idle 🏕️',
+        body: 'สัตว์เลี้ยงจะได้รับ EXP และเลเวลอัปอัตโนมัติเมื่อลงต่อสู้ในทุกโหมด หรือกด “🏕️ ส่งเข้าฝึก Idle” เพื่อฝากเก็บ EXP แม้ออฟไลน์ (ตัวที่เลเวลตันจะแชร์ EXP ให้เพื่อนอัตโนมัติ)!',
       },
       {
         id: 'hero_skills_equip',

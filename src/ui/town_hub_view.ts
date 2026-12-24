@@ -235,7 +235,7 @@ function buildSubmenuItems(group: TownSubmenuGroup): { title: string; subtitle: 
           tab: 'heroes',
           icon: '🐾',
           label: 'คลังสัตว์เลี้ยง',
-          desc: 'อัปเลเวล ปลุกพลังดาว จัดทีม และสวมใส่อุปกรณ์',
+          desc: 'เก็บ Pet EXP ปลุกพลังดาว จัดทีม และสวมใส่อุปกรณ์',
           badge: `${Object.keys(save.ownedHeroes || {}).length} ตัว`,
         },
         {
@@ -250,7 +250,7 @@ function buildSubmenuItems(group: TownSubmenuGroup): { title: string; subtitle: 
           tab: 'expedition',
           icon: '🧭',
           label: 'ศูนย์สำรวจสัตว์ป่า',
-          desc: 'ส่งทีมออกสำรวจหาเสบียง ทอง หินธาตุ และแก่นไม้โบราณ',
+          desc: 'ส่งทีมออกสำรวจหาทอง หินธาตุ และแก่นไม้โบราณ',
           badge: !expUnlocked ? '🔒 1-6' : expReady > 0 ? `🎁 รับได้ ${expReady}` : 'เปิดแล้ว',
           isAlert: expReady > 0,
           isLocked: !expUnlocked,
