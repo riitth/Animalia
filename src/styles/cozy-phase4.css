@@ -34349,3 +34349,1133 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
     max-height: 220px;
   }
 }
+
+/* ============================================================================
+ * PC & LARGE TABLET FULL-SCREEN 2D SIDE-SCROLLING BATTLE HUD
+ * ============================================================================ */
+
+/* ATB Bar inside Bottom Vital Pods (all viewports) */
+.vital-meter-row.is-atb-row {
+  margin-top: 1px;
+}
+.vital-fill.atb {
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.45);
+}
+.vital-fill.atb.is-full {
+  background: linear-gradient(90deg, #fbbf24 0%, #ffffff 100%);
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
+}
+.vital-num.atb {
+  color: #b45309;
+  font-weight: 800;
+}
+
+/* Hide PC-only Full-Screen helpers on small screens & mobile landscape */
+.pc-enemy-compact-strip,
+.btn-hud-action.btn-log-drawer-toggle,
+.btn-hud-action.btn-fullscreen {
+  display: none;
+}
+
+@media (min-width: 960px) and (min-height: 540px) {
+  /* Show PC Fullscreen & Log Drawer toggles in Top HUD */
+  body:not(.is-mobile-landscape) .btn-hud-action.btn-log-drawer-toggle,
+  body:not(.is-mobile-landscape) .btn-hud-action.btn-fullscreen {
+    display: inline-flex;
+  }
+
+  body:not(.is-mobile-landscape) .btn-hud-action.btn-log-drawer-toggle.is-active {
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    border-color: #f59e0b;
+    color: #ffffff;
+  }
+
+  /* 1. Full-Viewport Battle Container covering App Sidebar & Header */
+  body:not(.is-mobile-landscape) .mmorpg-battle-container {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    z-index: 1200 !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    background: #140f0c !important;
+    display: block !important;
+  }
+
+  /* 2. Full-Bleed 2D Side-Scrolling Battle Stage (100% × 100%) */
+  body:not(.is-mobile-landscape) .battle-main-stage-layout {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-arena-stage {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  body:not(.is-mobile-landscape) .arena-background-scenery {
+    background-size: cover !important;
+    background-position: center center !important;
+  }
+
+  body:not(.is-mobile-landscape) .arena-field-grid {
+    height: 100% !important;
+    padding: 106px clamp(28px, 4.5vw, 72px) 134px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body:not(.is-mobile-landscape) .arena-announcement-banner {
+    top: 102px !important;
+  }
+
+  body:not(.is-mobile-landscape) .arena-resonance-hud {
+    top: 100px !important;
+  }
+
+  body:not(.is-mobile-landscape) .boss-rush-live-banner {
+    top: 56px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 1236 !important;
+  }
+
+  /* 3. Floating Glassmorphic Top HUD */
+  body:not(.is-mobile-landscape) .battle-top-hud {
+    position: fixed !important;
+    top: 8px !important;
+    left: 12px !important;
+    right: 12px !important;
+    z-index: 1245 !important;
+    background: rgba(255, 252, 245, 0.88) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 1.5px solid rgba(228, 209, 185, 0.95) !important;
+    box-shadow: 0 6px 20px rgba(32, 18, 8, 0.28) !important;
+    padding: 5px 12px !important;
+    margin: 0 !important;
+  }
+
+  /* 4. Floating Slim Turn Order Timeline (Top-Left below Top HUD) */
+  body:not(.is-mobile-landscape) .turn-order-timeline-bar {
+    position: fixed !important;
+    top: 52px !important;
+    left: 12px !important;
+    z-index: 1238 !important;
+    max-width: min(54vw, 620px) !important;
+    width: auto !important;
+    min-height: 40px !important;
+    padding: 3px 10px !important;
+    margin: 0 !important;
+    background: rgba(255, 252, 245, 0.84) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1.5px solid rgba(228, 209, 185, 0.92) !important;
+    box-shadow: 0 5px 16px rgba(32, 18, 8, 0.24) !important;
+  }
+
+  /* 5. Floating Slide-In Combat Log Drawer (Right Side — Hidden until toggled) */
+  body:not(.is-mobile-landscape) .battle-side-panel {
+    position: fixed !important;
+    top: 54px !important;
+    right: 12px !important;
+    bottom: 128px !important;
+    width: 330px !important;
+    max-width: 34vw !important;
+    z-index: 1265 !important;
+    margin: 0 !important;
+    transform: translateX(calc(100% + 28px)) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-side-panel.is-pc-log-open {
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-side-panel .combat-log-panel-box {
+    height: 100% !important;
+    max-height: 100% !important;
+    background: rgba(255, 252, 246, 0.94) !important;
+    backdrop-filter: blur(10px) !important;
+    box-shadow: 0 12px 32px rgba(24, 14, 6, 0.38) !important;
+  }
+
+  /* 6. Floating Compact Enemy Mini-Cards Strip (Top-Right below Top HUD) */
+  body:not(.is-mobile-landscape) .pc-enemy-compact-strip {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(156px, 198px));
+    gap: 6px;
+    position: fixed;
+    top: 52px;
+    right: 12px;
+    z-index: 1238;
+    pointer-events: auto;
+    max-width: min(42vw, 412px);
+  }
+
+  body:not(.is-mobile-landscape) .pc-enemy-compact-strip:has(> :only-child) {
+    grid-template-columns: minmax(190px, 230px);
+  }
+
+  body:not(.is-mobile-landscape) .pc-enemy-mini-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    border-radius: 11px;
+    background: rgba(42, 18, 22, 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(248, 113, 113, 0.55);
+    box-shadow: 0 4px 12px rgba(20, 6, 10, 0.35);
+    color: #fff5f5;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    min-width: 0;
+  }
+
+  body:not(.is-mobile-landscape) .pc-enemy-mini-card:hover:not(.is-ko) {
+    transform: translateY(-1px);
+    border-color: #fbbf24;
+    box-shadow: 0 5px 14px rgba(239, 68, 68, 0.42);
+  }
+
+  body:not(.is-mobile-landscape) .pc-enemy-mini-card.is-selected-target {
+    border-color: #facc15;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), 0 6px 16px rgba(239, 68, 68, 0.45);
+  }
+
+  body:not(.is-mobile-landscape) .pc-enemy-mini-card.is-acting-now {
+    border-color: #fb923c;
+  }
+
+  body:not(.is-mobile-landscape) .pc-enemy-mini-card.is-ko {
+    opacity: 0.45;
+    filter: grayscale(0.85);
+    cursor: default;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-avatar {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 2px solid #ef4444;
+    background: rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-elem {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    font-size: 0.6rem;
+    line-height: 1;
+    background: rgba(15, 23, 42, 0.88);
+    border-radius: 999px;
+    padding: 1px;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-name {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #fff7ed;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-ult {
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #fde68a;
+    background: rgba(180, 83, 9, 0.45);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 999px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-ult.is-ready {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #fca5a5;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-track {
+    flex: 1 1 auto;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-bar-row.is-atb .pc-em-track {
+    height: 3.5px;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-fill.atb {
+    background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-pct {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    min-width: 24px;
+    text-align: right;
+  }
+
+  body:not(.is-mobile-landscape) .pc-em-pct.atb {
+    color: #fcd34d;
+  }
+
+  /* 7. Floating Bottom RPG Command Dock: Horizontal Party Strip (Left) + Controls (Right) */
+  body:not(.is-mobile-landscape) .battle-bottom-hud {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 10px !important;
+    z-index: 1245 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: end !important;
+    gap: 10px !important;
+  }
+
+  /* Single Horizontal Row of Player Party Cards (1v1, 2v2, 3v3, 4v4) */
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hud-dual-roster,
+  body:not(.is-mobile-landscape) .battle-bottom-hud.mode-3v3-trio .bottom-hud-dual-roster.is-3v3-roster,
+  body:not(.is-mobile-landscape) .battle-bottom-hud.mode-4v4-quad .bottom-hud-dual-roster.is-4v4-roster {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(205px, 285px)) !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+    pointer-events: auto !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud.mode-4v4-quad .bottom-hud-dual-roster.is-4v4-roster {
+    grid-template-columns: repeat(4, minmax(176px, 255px)) !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud:not(.mode-2v2-dual) > .bottom-hud-main-bar {
+    max-width: 380px !important;
+    width: 100% !important;
+    pointer-events: auto !important;
+  }
+
+  /* Hide duplicate Enemy Vital Pod inside Bottom Row (moved to Top-Right Compact Strip) */
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hud-main-bar .bottom-enemy-vital-pod {
+    display: none !important;
+  }
+
+  /* Each Party Card: [Pet Icon + HP/SP/ATB] | [Ultimate Gauge Orb Button] */
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hud-main-bar,
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hud-main-bar.is-compact-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 72px !important;
+    gap: 6px !important;
+    align-items: center !important;
+    padding: 6px 8px !important;
+    border-radius: 15px !important;
+    background: rgba(255, 252, 245, 0.9) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 2px solid rgba(228, 209, 185, 0.95) !important;
+    box-shadow: 0 6px 20px rgba(32, 18, 8, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hud-main-bar.is-acting-now {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.42), 0 8px 22px rgba(217, 119, 6, 0.34) !important;
+    transform: translateY(-2px) !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hud-main-bar .bottom-hero-vital-pod {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    gap: 7px !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hero-vital-pod .vital-avatar-wrap {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 11px !important;
+    flex-shrink: 0 !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hero-vital-pod .vital-hero-name {
+    font-size: 0.78rem !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hero-vital-pod .vital-meter-row {
+    gap: 4px !important;
+    font-size: 0.64rem !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hero-vital-pod .vital-track {
+    height: 6px !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .bottom-hero-vital-pod .vital-meter-row.is-atb-row .vital-track {
+    height: 4.5px !important;
+  }
+
+  /* Compact Tactile Ultimate Gauge Orb inside each Party Card */
+  body:not(.is-mobile-landscape) .battle-bottom-hud .signature-slot-container {
+    width: 72px !important;
+    height: 72px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-signature-cast-box,
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-signature-cast-box.is-compact {
+    width: 70px !important;
+    height: 70px !important;
+    min-height: 70px !important;
+    padding: 4px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-signature-cast-box .sig-text-col,
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-signature-cast-box .sig-orb-hero-tag {
+    display: none !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-signature-cast-box .sig-content-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-signature-cast-box .sig-fire-crest {
+    width: 56px !important;
+    height: 56px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-signature-cast-box .sig-fire-icon {
+    font-size: 1.15rem !important;
+    line-height: 1 !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-signature-cast-box .sig-orb-pct {
+    font-size: 0.7rem !important;
+    font-weight: 900 !important;
+    color: #fffbeb !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-signature-cast-box.is-ready {
+    border-color: #fde047 !important;
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.5), 0 0 18px rgba(249, 115, 22, 0.8) !important;
+    animation: pulse-gold-glow 1.3s ease-in-out infinite !important;
+  }
+
+  /* 8. Bottom-Right Tactical Controls Dock (Auto / Auto-Ult / Pause / Wand / Swap) */
+  body:not(.is-mobile-landscape) .battle-bottom-hud .battle-sub-controls-bar {
+    pointer-events: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    background: rgba(255, 252, 245, 0.9) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 2px solid rgba(228, 209, 185, 0.95) !important;
+    box-shadow: 0 6px 20px rgba(32, 18, 8, 0.32) !important;
+    margin: 0 !important;
+    width: auto !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .auto-toggles-cluster {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .toggle-control-label {
+    font-size: 0.72rem !important;
+    padding: 3px 7px !important;
+    white-space: nowrap !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .action-buttons-cluster {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+}
+
+/* ============================================================================
+ * IDLE PET EXP TRAINING CAMP & HERO EXP PROGRESS BAR
+ * ============================================================================ */
+.idle-training-section {
+  background: #fffdf8;
+  border: 1.5px solid #e4d1b9;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.idle-training-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.idle-training-head strong {
+  display: block;
+  font-size: 0.84rem;
+  color: #3d281e;
+}
+
+.idle-training-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: #6d5446;
+  margin-top: 2px;
+}
+
+.idle-train-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.idle-train-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  border: 1.5px solid #dec7a8;
+  background: linear-gradient(180deg, #fffdf9 0%, #f8efe1 100%);
+  min-height: 58px;
+}
+
+.idle-train-slot.is-empty {
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  border-style: dashed;
+  border-color: #cbd5e1;
+  background: #faf6ef;
+  color: #7c5c43;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.idle-train-slot.is-empty:hover:not(:disabled) {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.idle-train-slot.is-filled.is-max {
+  border-color: #eab308;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+}
+
+.its-plus {
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.its-empty-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.its-remove-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(120, 53, 15, 0.14);
+  color: #5c4033;
+  font-size: 0.65rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.its-remove-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.its-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 2px solid #22c55e;
+  background: #ffffff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.its-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.its-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 12px;
+}
+
+.its-name {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #3d281e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.its-lv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.66rem;
+  color: #6d5446;
+  margin: 1px 0 3px;
+}
+
+.its-rate {
+  color: #0284c7;
+  font-weight: 800;
+}
+
+.its-exp-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #e5d5bf;
+  overflow: hidden;
+}
+
+.its-exp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 100%);
+}
+
+.idle-train-picker {
+  border-top: 1px dashed #dec7a8;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.itp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #5c4033;
+}
+
+.itp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  max-height: 170px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.itp-pet-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  border: 1.5px solid #dec7a8;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.itp-pet-chip.is-selected {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.itp-pet-chip:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.itp-pet-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #faf6ef;
+  flex-shrink: 0;
+}
+
+.itp-pet-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.itp-pet-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.itp-pet-meta strong {
+  font-size: 0.72rem;
+  color: #3d281e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.itp-pet-meta small {
+  font-size: 0.64rem;
+  color: #6d5446;
+}
+
+.itp-check {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #16a34a;
+}
+
+/* Hero Detail Pet EXP Progress Box */
+.hero-exp-progress-box {
+  background: #faf6ef;
+  border: 1px solid #e4d1b9;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hep-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: #5c4033;
+}
+
+.hep-top strong {
+  color: #0284c7;
+  font-weight: 800;
+}
+
+.hep-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #e5d5bf;
+  overflow: hidden;
+}
+
+.hep-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 100%);
+  transition: width 0.25s ease;
+}
+
+.hep-fill.is-max {
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+}
+
+.hep-hint {
+  font-size: 0.68rem;
+  color: #7c5c43;
+}
+
+/* ============================================================================
+ * VICTORY CAMERA ZOOM + CELEBRATING PETS (LEFT) + RIGHT-DOCKED RESULT MODAL
+ * ============================================================================ */
+
+/* Smooth camera zoom toward our party on the left side during Victory */
+.mmorpg-battle-container.is-victory-showcase .battle-top-hud,
+.mmorpg-battle-container.is-victory-showcase .turn-order-timeline-bar,
+.mmorpg-battle-container.is-victory-showcase .battle-bottom-hud,
+.mmorpg-battle-container.is-victory-showcase .pc-enemy-compact-strip {
+  opacity: 0.12 !important;
+  pointer-events: none !important;
+  transition: opacity 0.45s ease !important;
+}
+
+.battle-arena-stage .arena-background-scenery,
+.battle-arena-stage .arena-field-grid {
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+}
+
+.battle-arena-stage.is-victory-camera .arena-background-scenery {
+  transform: scale(1.24) translate(5%, -2%);
+  transform-origin: 24% 58%;
+}
+
+.battle-arena-stage.is-victory-camera .arena-field-grid {
+  transform: scale(1.28) translate(6%, 2%);
+  transform-origin: 22% 58%;
+}
+
+/* Gently fade out enemy side so our celebrating pets shine on the left */
+.battle-arena-stage.is-victory-camera .arena-unit-box.side-enemy,
+.battle-arena-stage.is-victory-camera .arena-grid-squad-box.side-enemy {
+  opacity: 0.22;
+  filter: grayscale(0.7) blur(1px);
+  transition: opacity 0.55s ease, filter 0.55s ease;
+}
+
+/* Joyful Victory Celebration Bounce Animation on living player pets */
+@keyframes pet-victory-cheer {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  18% {
+    transform: translateY(3px) scale(1.06, 0.93);
+  }
+  42% {
+    transform: translateY(-18px) scale(0.95, 1.07) rotate(-2.5deg);
+  }
+  58% {
+    transform: translateY(-20px) scale(0.97, 1.05) rotate(2.5deg);
+  }
+  78% {
+    transform: translateY(2px) scale(1.04, 0.95);
+  }
+}
+
+@keyframes victory-aura-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 6px 14px rgba(250, 204, 21, 0.55));
+  }
+  50% {
+    filter: drop-shadow(0 10px 24px rgba(253, 224, 71, 0.92));
+  }
+}
+
+.arena-unit-box.side-player.is-victory-celebrating .unit-sprite-wrap,
+.arena-unit-box.side-player.is-victory-celebrating .arena-pet-sprite,
+.arena-unit-box.side-player.is-victory-celebrating .unit-avatar-stage {
+  animation:
+    pet-victory-cheer 1.05s cubic-bezier(0.34, 1.4, 0.64, 1) infinite var(--celebrate-delay, 0s),
+    victory-aura-pulse 1.6s ease-in-out infinite !important;
+  transform-origin: center bottom !important;
+}
+
+/* Right-Docked Battle Result Modal (Desktop & Tablet >= 768px) */
+@media (min-width: 768px) {
+  .modal-backdrop.is-right-docked-result,
+  .dungeon-modal-backdrop.is-right-docked-result {
+    justify-content: flex-end !important;
+    align-items: center !important;
+    padding: 14px clamp(14px, 2.8vw, 38px) 14px 16px !important;
+    background: linear-gradient(
+      90deg,
+      rgba(12, 8, 5, 0.06) 0%,
+      rgba(12, 8, 5, 0.28) 46%,
+      rgba(12, 8, 5, 0.72) 100%
+    ) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .is-right-docked-result > .stage-result-modal,
+  .is-right-docked-result > .dungeon-modal-card,
+  .is-right-docked-result > .dungeon-result-card,
+  .is-right-docked-result > .tower-result-modal-card {
+    width: min(47vw, 540px) !important;
+    max-width: 540px !important;
+    max-height: 90dvh !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+    animation: result-slide-in-right 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .is-right-docked-result > .tower-result-modal-card {
+    overflow: hidden !important;
+  }
+}
+
+@keyframes result-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Per-Hero Pet EXP & Level-Up Summary Card inside Battle Result Modal */
+.battle-exp-summary-panel {
+  margin: 10px 0 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(30, 27, 75, 0.82) 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  color: #f8fafc;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.bexp-panel-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #bae6fd;
+  margin-bottom: 7px;
+  letter-spacing: 0.01em;
+}
+
+.bexp-rows-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bexp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.bexp-row.is-leveled-up {
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.18) 0%, rgba(56, 189, 248, 0.12) 100%);
+  border-color: rgba(250, 204, 21, 0.58);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.2);
+}
+
+.bexp-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(125, 211, 252, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.bexp-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bexp-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bexp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bexp-name {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bexp-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.bexp-lv-pill {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.2);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.bexp-lvup-pill {
+  font-size: 0.66rem;
+  font-weight: 900;
+  color: #422006;
+  background: linear-gradient(90deg, #fde047 0%, #fbbf24 100%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+}
+
+.bexp-gain-pill {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+
+.bexp-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bexp-track {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.bexp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bexp-fill.is-max {
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+}
+
+.bexp-pct {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #94a3b8;
+  min-width: 58px;
+  text-align: right;
+}

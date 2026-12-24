@@ -365,21 +365,13 @@ function getHeroUpgradeAlertInfo(): {
   let starUpReadyCount = 0;
 
   for (const hero of Object.values(save.ownedHeroes || {})) {
-    let canLv = false;
     let canStar = false;
-    if (hero.level < getHeroMaxLevel(hero.rebirthCount || 0, hero.stars || 1)) {
-      const cost = getLevelUpCost(hero.level);
-      if ((inv.food || 0) >= cost.food && (inv.gold || 0) >= cost.gold) {
-        canLv = true;
-      }
-    }
     if (hero.stars < MAX_HERO_STARS) {
       const req = STAR_UPGRADE_COSTS[hero.stars + 1] || 9999;
       if ((inv.shards?.[hero.heroId] || 0) >= req) {
         canStar = true;
       }
     }
-    if (canLv) levelUpReadyCount++;
     if (canStar) starUpReadyCount++;
   }
 
@@ -926,10 +918,6 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
             <span class="curr-icon">${renderResourceIconHtml('crystals', '💎')}</span>
             <span class="curr-val" id="header-crystals">${inv.crystals.toLocaleString()}</span>
           </div>
-          <div class="currency-pill food header-desktop-food" title="เสบียงสัตว์ (ใช้อัปเลเวลฮีโร่)">
-            <span class="curr-icon">${renderResourceIconHtml('food', '🍖')}</span>
-            <span class="curr-val" id="header-food">${inv.food.toLocaleString()}</span>
-          </div>
         </div>
 
         <div class="header-actions">
@@ -999,7 +987,6 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
             <div class="header-more-popover" id="header-more-popover" hidden>
               <div class="header-more-section-title">🎒 ทรัพยากรอื่นๆ</div>
               <div class="header-more-resources-grid">
-                <div class="more-res-item"><span>${renderResourceIconHtml('food', '🍖')} เสบียง</span><strong id="header-more-food">${inv.food.toLocaleString()}</strong></div>
                 <div class="more-res-item"><span>${renderResourceIconHtml('warmth', '🔥')} อบอุ่น</span><strong id="header-more-warmth">${inv.warmth.toLocaleString()}</strong></div>
                 <div class="more-res-item"><span>🥚 ไข่</span><strong id="header-more-eggs">${inv.normalEggs} / 🟡${inv.goldEggs}</strong></div>
                 <div class="more-res-item"><span>⭐ ดาว</span><strong id="header-more-stars">${totalStars}/${(campaignManager.getAllStages().length || 10) * 3}</strong></div>

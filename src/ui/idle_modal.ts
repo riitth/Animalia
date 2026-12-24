@@ -13,9 +13,14 @@ import {
 import { audioManager } from '../engine/audio_manager';
 import { showToast } from './toast';
 import { renderResourceIconHtml } from '../engine/storage_manager';
+import { saveManager, getHeroExpToNextLevel, getHeroMaxLevel } from '../engine/save_manager';
+import { HERO_MAP } from '../data/heroes';
+import { ELEMENT_MAP } from '../data/elements';
+import { getPetSpriteSet } from './pet_sprites';
 
 const IDLE_MODAL_HOST_ID = 'idle-harvest-modal-host';
 let liveTickTimer: number | null = null;
+let isPetPickerOpen = false;
 
 function stopIdleModalTimer(): void {
   if (liveTickTimer !== null) {
@@ -39,7 +44,102 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
   const boostLeftStr = boostActive ? formatIdleDurationMs(snap.boostRemainingMs) : '';
 
   const instantGoldPreview = Math.floor(snap.rates.goldPerHour * IDLE_INSTANT_TICKET_HOURS);
-  const instantFoodPreview = Math.floor(snap.rates.foodPerHour * IDLE_INSTANT_TICKET_HOURS);
+  const instantExpPreview = Math.floor(snap.rates.expPerHour * IDLE_INSTANT_TICKET_HOURS);
+  const save = saveManager.getData();
+
+  const trainingSlotsHtml = Array.from({ length: snap.maxTrainingSlots }, (_, idx) => {
+    const heroId = snap.trainingHeroIds[idx];
+    if (!heroId || !save.ownedHeroes[heroId]) {
+      return `
+        <button type="button" class="idle-train-slot is-empty" data-open-picker="1" ${!snap.isUnlocked ? 'disabled' : ''}>
+          <span class="its-plus">＋</span>
+          <span class="its-empty-lbl">เลือกสัตว์เลี้ยง</span>
+        </button>
+      `;
+    }
+    const owned = save.ownedHeroes[heroId];
+    const def = HERO_MAP.get(heroId);
+    const el = def ? ELEMENT_MAP.get(def.element) : null;
+    const sprite = getPetSpriteSet(heroId);
+    const maxLv = getHeroMaxLevel(saveManager.getHeroRebirthCount(heroId), owned.stars || 1);
+    const isMax = owned.level >= maxLv;
+    const needExp = getHeroExpToNextLevel(owned.level);
+    const expPct = isMax ? 100 : Math.min(100, Math.round(((owned.exp || 0) / Math.max(1, needExp)) * 100));
+    const perHeroRate = isMax ? 0 : snap.expPerHeroPerHour;
+
+    return `
+      <div class="idle-train-slot is-filled${isMax ? ' is-max' : ''}">
+        <button type="button" class="its-remove-btn" data-toggle-train-hero="${heroId}" title="นำออกจากค่ายฝึก">✕</button>
+        <div class="its-avatar" style="border-color: ${el?.color || '#22c55e'};">
+          ${sprite ? `<img src="${sprite.idle}" alt="${def?.name || heroId}" />` : `<span>${el?.icon || '🐾'}</span>`}
+        </div>
+        <div class="its-info">
+          <strong class="its-name">${def?.name || heroId}</strong>
+          <div class="its-lv-row">
+            <span>Lv.${owned.level}/${maxLv}</span>
+            <span class="its-rate">${isMax ? 'MAX (แชร์ EXP)' : `+${perHeroRate.toLocaleString()}/ชม.`}</span>
+          </div>
+          <div class="its-exp-track">
+            <div class="its-exp-fill" style="width:${expPct}%;"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const ownedList = Object.values(save.ownedHeroes)
+    .map(oh => ({
+      owned: oh,
+      def: HERO_MAP.get(oh.heroId),
+      maxLv: getHeroMaxLevel(saveManager.getHeroRebirthCount(oh.heroId), oh.stars || 1),
+    }))
+    .filter(item => Boolean(item.def))
+    .sort((a, b) => {
+      const aIn = snap.trainingHeroIds.includes(a.owned.heroId) ? 0 : 1;
+      const bIn = snap.trainingHeroIds.includes(b.owned.heroId) ? 0 : 1;
+      if (aIn !== bIn) return aIn - bIn;
+      const aMax = a.owned.level >= a.maxLv ? 1 : 0;
+      const bMax = b.owned.level >= b.maxLv ? 1 : 0;
+      if (aMax !== bMax) return aMax - bMax;
+      return b.owned.level - a.owned.level;
+    });
+
+  const pickerHtml = isPetPickerOpen
+    ? `
+      <div class="idle-train-picker">
+        <div class="itp-head">
+          <span>🐾 เลือกสัตว์เลี้ยงเข้าค่ายฝึก (${snap.trainingHeroIds.length}/${snap.maxTrainingSlots} ช่อง · ไม่ล็อกการต่อสู้)</span>
+          <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-idle-close-picker">เสร็จสิ้น</button>
+        </div>
+        <div class="itp-grid">
+          ${ownedList
+            .map(({ owned, def, maxLv }) => {
+              const isSelected = snap.trainingHeroIds.includes(owned.heroId);
+              const isMax = owned.level >= maxLv;
+              const el = def ? ELEMENT_MAP.get(def.element) : null;
+              const sprite = getPetSpriteSet(owned.heroId);
+              const disabledAdd = !isSelected && snap.trainingHeroIds.length >= snap.maxTrainingSlots;
+              return `
+                <button
+                  type="button"
+                  class="itp-pet-chip${isSelected ? ' is-selected' : ''}${isMax ? ' is-max' : ''}"
+                  data-toggle-train-hero="${owned.heroId}"
+                  ${disabledAdd ? 'disabled' : ''}
+                >
+                  <span class="itp-pet-img">${sprite ? `<img src="${sprite.idle}" alt="${def!.name}" />` : el?.icon || '🐾'}</span>
+                  <span class="itp-pet-meta">
+                    <strong>${def!.name}</strong>
+                    <small>Lv.${owned.level}/${maxLv}${isMax ? ' · MAX' : ''}</small>
+                  </span>
+                  <span class="itp-check">${isSelected ? '✓' : '＋'}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+    `
+    : '';
 
   const lockedBanner = !snap.isUnlocked
     ? `
@@ -57,8 +157,8 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
           <div class="idle-modal-title-wrap">
             <span class="idle-modal-icon">${renderResourceIconHtml('idle_camp_chest', '🏕️', 'idle-modal-icon-img')}</span>
             <div>
-              <h3 class="idle-modal-title">แคมป์เก็บเกี่ยวอัตโนมัติ (Idle)</h3>
-              <p class="idle-modal-sub">ฟาร์มทองและเสบียงเนื้อต่อเนื่องแม้ปิดเกม • อัตราขึ้นอยู่กับเลเวลนักผจญภัย</p>
+              <h3 class="idle-modal-title">แคมป์เก็บเกี่ยว & ฝึกสัตว์เลี้ยง (Idle)</h3>
+              <p class="idle-modal-sub">ฟาร์มทองและฝึก Pet EXP อัตโนมัติแม้ปิดเกม • สัตว์เลี้ยงที่ฝึกยังลงต่อสู้ได้ตามปกติ</p>
             </div>
           </div>
           <button type="button" class="idle-modal-close" id="btn-idle-modal-close" aria-label="ปิดหน้าต่าง">✕</button>
@@ -76,9 +176,29 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
             <strong>+${snap.rates.goldPerHour.toLocaleString()}${boostActive ? ` <em class="idle-boost-tag">+${snap.rates.boostPct}%</em>` : ''}</strong>
           </div>
           <div class="idle-rate-pill is-food">
-            <span>${renderResourceIconHtml('food', '🍖', 'idle-res-ico')} เนื้อ/ชม.</span>
-            <strong>+${snap.rates.foodPerHour.toLocaleString()}${boostActive ? ` <em class="idle-boost-tag">+${snap.rates.boostPct}%</em>` : ''}</strong>
+            <span>✨ Pet EXP/ชม.</span>
+            <strong>+${snap.rates.expPerHour.toLocaleString()}${boostActive ? ` <em class="idle-boost-tag">+${snap.rates.boostPct}%</em>` : ''}</strong>
           </div>
+        </div>
+
+        <div class="idle-training-section">
+          <div class="idle-training-head">
+            <div>
+              <strong>🏕️ สัตว์เลี้ยงที่กำลังฝึก Idle (${snap.trainingHeroIds.length}/${snap.maxTrainingSlots} ช่อง)</strong>
+              <span class="idle-training-hint">${
+                snap.activeNonMaxTrainingCount > 0
+                  ? `กอง EXP +${snap.rates.expPerHour.toLocaleString()}/ชม. หารเฉลี่ยตัวละ +${snap.expPerHeroPerHour.toLocaleString()} EXP/ชม. (ตัวตันแชร์ให้เพื่อนอัตโนมัติ)`
+                  : 'เลือกสัตว์เลี้ยงเข้าฝึกเพื่อรับ Pet EXP อัตโนมัติ (Lv.20 ปลดช่อง 3 · Lv.40 ปลดช่อง 4)'
+              }</span>
+            </div>
+            <button type="button" class="idle-shop-link-btn" id="btn-idle-toggle-picker" ${!snap.isUnlocked ? 'disabled' : ''}>
+              ${isPetPickerOpen ? '▲ ซ่อนรายการ' : '🐾 เลือกสัตว์เลี้ยง'}
+            </button>
+          </div>
+          <div class="idle-train-slots-grid">
+            ${trainingSlotsHtml}
+          </div>
+          ${pickerHtml}
         </div>
 
         ${
@@ -122,10 +242,10 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
               </div>
             </div>
             <div class="idle-reward-tile is-food">
-              <div class="idle-reward-ico">${renderResourceIconHtml('food', '🍖', 'idle-res-ico-lg')}</div>
+              <div class="idle-reward-ico">✨</div>
               <div class="idle-reward-info">
-                <span class="idle-reward-label">เสบียงเนื้อพร้อมรับ</span>
-                <strong class="idle-reward-val" id="idle-pending-food">${snap.pendingFood.toLocaleString()}</strong>
+                <span class="idle-reward-label">Pet EXP สะสมพร้อมรับ</span>
+                <strong class="idle-reward-val" id="idle-pending-exp">${snap.pendingExp.toLocaleString()}</strong>
               </div>
             </div>
           </div>
@@ -140,8 +260,8 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
               !snap.isUnlocked
                 ? '🔒 ยังไม่ปลดล็อก'
                 : snap.canClaim
-                  ? `🎁 เก็บเกี่ยวรางวัล (${snap.pendingGold.toLocaleString()} ทอง · ${snap.pendingFood.toLocaleString()} เนื้อ)`
-                  : '⏳ กำลังสะสมเสบียง (ขั้นต่ำ 1 นาที)'
+                  ? `🎁 เก็บเกี่ยวรางวัล (${snap.pendingGold.toLocaleString()} ทอง · ${snap.pendingExp.toLocaleString()} EXP)`
+                  : '⏳ กำลังสะสมรางวัล (ขั้นต่ำ 1 นาที)'
             }
           </button>
         </div>
@@ -182,7 +302,7 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
                 <span class="idle-booster-ico">${renderResourceIconHtml('idle_lantern', '🏮', 'idle-booster-ico-img')}</span>
                 <div class="idle-booster-meta">
                   <strong>ตะเกียงเก็บเกี่ยว +${IDLE_LANTERN_BONUS_PCT}%</strong>
-                  <span>เพิ่มทอง & เนื้อ Idle +${IDLE_LANTERN_BONUS_PCT}% นาน ${IDLE_LANTERN_DURATION_HOURS} ชม.</span>
+                  <span>เพิ่มทอง & Pet EXP Idle +${IDLE_LANTERN_BONUS_PCT}% นาน ${IDLE_LANTERN_DURATION_HOURS} ชม.</span>
                 </div>
                 <span class="idle-booster-qty">มี ${snap.lanterns}</span>
               </div>
@@ -201,7 +321,7 @@ export function renderIdleModalBodyHtml(snap: IdleSnapshot): string {
                 <span class="idle-booster-ico">${renderResourceIconHtml('idle_instant_ticket', '⚡', 'idle-booster-ico-img')}</span>
                 <div class="idle-booster-meta">
                   <strong>ตั๋วเก็บเกี่ยวทันที (${IDLE_INSTANT_TICKET_HOURS} ชม.)</strong>
-                  <span>รับทันที 🪙${instantGoldPreview.toLocaleString()} · 🍖${instantFoodPreview.toLocaleString()} (วันนี้ ${snap.dailyInstantUses}/${snap.dailyInstantLimit})</span>
+                  <span>รับทันที 🪙${instantGoldPreview.toLocaleString()} · ✨${instantExpPreview.toLocaleString()} EXP (วันนี้ ${snap.dailyInstantUses}/${snap.dailyInstantLimit})</span>
                 </div>
                 <span class="idle-booster-qty">มี ${snap.instantTickets}</span>
               </div>
@@ -262,6 +382,36 @@ export function openIdleHarvestModal(options?: {
       options?.onGoShop?.();
     };
     host.querySelector('#btn-idle-goto-shop')?.addEventListener('click', goShop);
+
+    host.querySelector('#btn-idle-toggle-picker')?.addEventListener('click', () => {
+      audioManager.playSfx('sfx_ui_click');
+      isPetPickerOpen = !isPetPickerOpen;
+      renderAndBind();
+    });
+    host.querySelector('#btn-idle-close-picker')?.addEventListener('click', () => {
+      audioManager.playSfx('sfx_ui_click');
+      isPetPickerOpen = false;
+      renderAndBind();
+    });
+    host.querySelectorAll<HTMLElement>('[data-open-picker="1"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        audioManager.playSfx('sfx_ui_click');
+        isPetPickerOpen = true;
+        renderAndBind();
+      });
+    });
+    host.querySelectorAll<HTMLElement>('[data-toggle-train-hero]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const hid = btn.dataset.toggleTrainHero;
+        if (!hid) return;
+        const res = idleManager.toggleTrainingHero(hid);
+        audioManager.playSfx(res.ok ? 'sfx_ui_click' : 'sfx_workshop_error');
+        showToast(res.message, res.ok ? 'success' : 'info');
+        options?.onStateChanged?.();
+        renderAndBind();
+      });
+    });
 
     host.querySelector('#btn-idle-claim')?.addEventListener('click', () => {
       const res = idleManager.claim();
@@ -350,8 +500,8 @@ export function openIdleHarvestModal(options?: {
     }
     const goldEl = host.querySelector('#idle-pending-gold');
     if (goldEl) goldEl.textContent = snap.pendingGold.toLocaleString();
-    const foodEl = host.querySelector('#idle-pending-food');
-    if (foodEl) foodEl.textContent = snap.pendingFood.toLocaleString();
+    const expEl = host.querySelector('#idle-pending-exp');
+    if (expEl) expEl.textContent = snap.pendingExp.toLocaleString();
     const boostEl = host.querySelector('#idle-boost-timer');
     if (boostEl && snap.activeBoost) {
       boostEl.textContent = `คงเหลือ ${formatIdleDurationMs(snap.boostRemainingMs)}`;
@@ -361,7 +511,7 @@ export function openIdleHarvestModal(options?: {
       claimBtn.disabled = !snap.canClaim;
       claimBtn.classList.toggle('is-disabled', !snap.canClaim);
       if (snap.canClaim) {
-        claimBtn.textContent = `🎁 เก็บเกี่ยวรางวัล (${snap.pendingGold.toLocaleString()} ทอง · ${snap.pendingFood.toLocaleString()} เนื้อ)`;
+        claimBtn.textContent = `🎁 เก็บเกี่ยวรางวัล (${snap.pendingGold.toLocaleString()} ทอง · ${snap.pendingExp.toLocaleString()} EXP)`;
       }
     }
   }, 1000);

@@ -75,7 +75,7 @@ export function clearTowerCountdownTimer(): void {
 function formatTowerRewardPillsHtml(bundle: TowerRewardBundle): string {
   const pills: string[] = [];
   if (bundle.gold > 0) pills.push(`<span class="tower-rew-pill">🪙 ${bundle.gold.toLocaleString()}</span>`);
-  if (bundle.food > 0) pills.push(`<span class="tower-rew-pill">🍖 ${bundle.food.toLocaleString()}</span>`);
+  if (bundle.food > 0) pills.push(`<span class="tower-rew-pill">✨ ${bundle.food.toLocaleString()} Pet EXP</span>`);
   if (bundle.crystals && bundle.crystals > 0) {
     pills.push(`<span class="tower-rew-pill is-highlight">💎 ${bundle.crystals}</span>`);
   }

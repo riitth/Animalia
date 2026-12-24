@@ -826,13 +826,6 @@ export class StorageManager {
         description: 'อัญมณีล้ำค่าพรีเมียม ใช้ซื้อสิ่งอำนวยความสะดวกและขยายช่องคลังทันที',
       },
       {
-        id: 'food',
-        name: 'เสบียงสัตว์ป่า (Food)',
-        count: inv.food,
-        icon: '🍖',
-        description: 'อาหารสูตรพิเศษอุดมสารอาหาร ใช้ในการเพิ่มเลเวลสัตว์เลี้ยง',
-      },
-      {
         id: 'warmth',
         name: 'พลังอบอุ่น (Warmth)',
         count: inv.warmth,

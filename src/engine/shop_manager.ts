@@ -211,21 +211,6 @@ export function getHighestClearedChapter(): number {
 export const STATIC_SHOP_CATALOG: readonly ShopCatalogItem[] = [
   // === 🪙 ร้านเสบียง (ทอง, รีเซ็ตรายวัน / รายสัปดาห์) ===
   {
-    id: 'supply_food',
-    tab: 'supply',
-    name: 'เสบียงสัตว์ ×500',
-    description: 'อาหารสัตว์สำหรับเพิ่มเลเวลฮีโร่',
-    icon: '🍖',
-    resourceIconId: 'food',
-    currency: 'gold',
-    price: 600,
-    quantity: 500,
-    limitPeriod: 'daily',
-    baseLimit: 3,
-    minShopRank: 1,
-    rewardType: 'food',
-  },
-  {
     id: 'supply_warmth',
     tab: 'supply',
     name: 'พลังอบอุ่น ×10',
@@ -292,7 +277,7 @@ export const STATIC_SHOP_CATALOG: readonly ShopCatalogItem[] = [
     id: 'supply_idle_lantern',
     tab: 'supply',
     name: 'ตะเกียงเก็บเกี่ยวอุดมสมบูรณ์ ×1',
-    description: 'เพิ่มทองและเสบียงเนื้อจากการเก็บเกี่ยว Idle +30% นาน 24 ชั่วโมง (ต่อเวลาได้สูงสุด 48 ชม.)',
+    description: 'เพิ่มทองและ Pet EXP จากการเก็บเกี่ยว Idle +30% นาน 24 ชั่วโมง (ต่อเวลาได้สูงสุด 48 ชม.)',
     icon: '🏮',
     resourceIconId: 'idle_lantern',
     currency: 'gold',
@@ -308,7 +293,7 @@ export const STATIC_SHOP_CATALOG: readonly ShopCatalogItem[] = [
     id: 'supply_idle_instant_ticket',
     tab: 'supply',
     name: 'ตั๋วเก็บเกี่ยวทันที (2 ชม.) ×1',
-    description: 'รับทองและเสบียงเนื้อเทียบเท่าเวลาสะสม Idle 2 ชั่วโมงทันทีตามเลเวลนักผจญภัย (ใช้ได้สูงสุด 3 ครั้ง/วัน)',
+    description: 'รับทองและ Pet EXP เทียบเท่าเวลาสะสม Idle 2 ชั่วโมงทันทีตามเลเวลนักผจญภัย (ใช้ได้สูงสุด 3 ครั้ง/วัน)',
     icon: '⚡',
     resourceIconId: 'idle_instant_ticket',
     currency: 'crystals',
@@ -797,7 +782,7 @@ export const STATIC_SHOP_CATALOG: readonly ShopCatalogItem[] = [
     id: 'bundle_starter',
     tab: 'bundles',
     name: 'ชุดผู้เริ่มต้นสุดคุ้ม',
-    description: 'ไข่ทอง ×1 + หินเสริมพลัง ×10 + ผงมนตรา ×10 + เสบียง 2,000',
+    description: 'ไข่ทอง ×1 + หินเสริมพลัง ×10 + ผงมนตรา ×10 + ตั๋วเก็บเกี่ยว Idle ×2',
     icon: '🎁',
     resourceIconId: 'gold_eggs',
     currency: 'crystals',
@@ -829,9 +814,9 @@ export const STATIC_SHOP_CATALOG: readonly ShopCatalogItem[] = [
     id: 'bundle_breeder',
     tab: 'bundles',
     name: 'ชุดนักเลี้ยงสัตว์',
-    description: 'เสบียง 3,000 + พลังอบอุ่น ×30 + ไข่ธรรมดา ×3 (ประหยัด 65%)',
+    description: 'ตั๋วเก็บเกี่ยว Idle ×3 + พลังอบอุ่น ×30 + ไข่ธรรมดา ×3 (ประหยัด 65%)',
     icon: '🥚',
-    resourceIconId: 'food',
+    resourceIconId: 'normal_eggs',
     currency: 'gold',
     price: 3800,
     quantity: 1,
@@ -859,7 +844,6 @@ interface BlackMarketTemplate {
 }
 
 const BLACK_MARKET_POOL: readonly BlackMarketTemplate[] = [
-  { offerId: 'bm_food_1000', itemName: 'เสบียง ×1,000', description: 'เสบียงสัตว์ลดราคาพิเศษ', icon: '🍖', resourceIconId: 'food', currency: 'gold', originalPrice: 1600, quantity: 1000, weight: 18, minShopRank: 2, rewardKind: 'food' },
   { offerId: 'bm_warmth_20', itemName: 'พลังอบอุ่น ×20', description: 'พลังอบอุ่นเร่งฟักไข่', icon: '🔥', resourceIconId: 'warmth', currency: 'gold', originalPrice: 1000, quantity: 20, weight: 15, minShopRank: 2, rewardKind: 'warmth' },
   { offerId: 'bm_expedition_compass_2', itemName: 'เข็มทิศเร่งเดินทาง ×2', description: 'เข็มทิศเร่งเวลาสำรวจ -2 ชม./ชิ้น', icon: '🧭', resourceIconId: 'expedition_compass', currency: 'gold', originalPrice: 900, quantity: 2, weight: 12, minShopRank: 2, rewardKind: 'expedition_compass' },
   { offerId: 'bm_research_magnifier_2', itemName: 'แว่นขยายนักวิจัย ×2', description: 'แว่นขยายเร่งเวลาวิจัยมอนสเตอร์ -2 ชม./ชิ้น', icon: '🔍', resourceIconId: 'research_magnifier', currency: 'gold', originalPrice: 1000, quantity: 2, weight: 11, minShopRank: 2, rewardKind: 'research_magnifier' },
@@ -1387,8 +1371,8 @@ export class ShopManager {
         saveManager.addEggs('gold', 1);
         saveManager.addEnhanceStones(10);
         saveManager.addArcaneDust(10);
-        saveManager.addFood(2000);
-        rewardSummary = 'ไข่ทอง ×1, หินเสริม ×10, ผงมนตรา ×10, เสบียง 2,000';
+        saveManager.addIdleInstantTickets(2);
+        rewardSummary = 'ไข่ทอง ×1, หินเสริม ×10, ผงมนตรา ×10, ตั๋วเก็บเกี่ยว Idle ×2';
         break;
       case 'bundle_enhancer':
         saveManager.addEnhanceStones(30);
@@ -1396,10 +1380,10 @@ export class ShopManager {
         rewardSummary = 'หินเสริมพลัง ×30, ผงมนตรา ×30';
         break;
       case 'bundle_breeder':
-        saveManager.addFood(3000);
+        saveManager.addIdleInstantTickets(3);
         saveManager.addWarmth(30);
         saveManager.addEggs('normal', 3);
-        rewardSummary = 'เสบียง 3,000, พลังอบอุ่น ×30, ไข่ธรรมดา ×3';
+        rewardSummary = 'ตั๋วเก็บเกี่ยว Idle ×3, พลังอบอุ่น ×30, ไข่ธรรมดา ×3';
         break;
     }
 
@@ -1641,7 +1625,7 @@ export class ShopManager {
       return {
         itemId: 'bundle_starter',
         tab: 'bundles',
-        reason: 'ชุดผู้เริ่มต้นสุดคุ้มยังมีสิทธิ์ซื้อได้ 1 ครั้ง (ไข่ทอง + หินเสริม + เสบียง)',
+        reason: 'ชุดผู้เริ่มต้นสุดคุ้มยังมีสิทธิ์ซื้อได้ 1 ครั้ง (ไข่ทอง + หินเสริม + ตั๋วเก็บเกี่ยว Idle)',
         icon: '🎁',
       };
     }
@@ -1655,12 +1639,12 @@ export class ShopManager {
       };
     }
     const breederBundle = STATIC_SHOP_CATALOG.find((i) => i.id === 'bundle_breeder');
-    if ((inv.food || 0) < 1000 && breederBundle && this.getRemainingCount(breederBundle, now) > 0) {
+    if ((inv.warmth || 0) < 10 && breederBundle && this.getRemainingCount(breederBundle, now) > 0) {
       return {
         itemId: 'bundle_breeder',
         tab: 'bundles',
-        reason: `เสบียงเหลือ ${(inv.food || 0).toLocaleString()} — แนะนำชุดนักเลี้ยงสัตว์ (ประหยัด 65%)`,
-        icon: '🍖',
+        reason: `พลังอบอุ่นเหลือ ${inv.warmth || 0} — แนะนำชุดนักเลี้ยงสัตว์ (ประหยัด 65%)`,
+        icon: '🥚',
       };
     }
     const bm = this.getBlackMarketState(now);

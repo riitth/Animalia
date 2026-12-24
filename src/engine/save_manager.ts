@@ -295,10 +295,13 @@ export interface IdleProgressData {
   dailyClaimedHours: number;
   /** จำนวนตั๋วเก็บเกี่ยวทันที (2 ชม.) ที่ใช้ไปแล้ววันนี้ (สูงสุด 3 ครั้ง/วัน) */
   dailyInstantUses: number;
+  /** รายชื่อสัตว์เลี้ยงที่เลือกเข้าฝึกเก็บ EXP ในแคมป์ Idle */
+  trainingHeroIds?: string[];
   /** สถิติสะสมตลอดชีพ */
   totalClaimCount: number;
   totalGoldClaimed: number;
   totalFoodClaimed: number;
+  totalExpClaimed?: number;
 }
 
 export interface ExpeditionProgressData {
@@ -944,12 +947,27 @@ export const STAR_SECONDARY_BONUSES: Record<
   5: { maxSp: 25, spd: 5, cri: 5, block: 5, hit: 5, flee: 5 },
 };
 
-// สูตรคำนวณค่าใช้จ่ายในการอัปเลเวล (เสบียง + เหรียญทอง — ปรับลดเสบียง 25% จาก ×80 เป็น ×60)
+// สูตรคำนวณค่าใช้จ่ายในการอัปเลเวล (เดิม — คงไว้เพื่อรองรับการคำนวณย้อนหลัง)
 export function getLevelUpCost(currentLevel: number): { food: number; gold: number } {
   return {
     food: currentLevel * 60,
     gold: currentLevel * 40,
   };
+}
+
+// สูตร EXP ที่ต้องใช้ในการเลื่อนจาก currentLevel -> currentLevel + 1 (อิงสมดุลฐานเดิม ×60)
+export function getHeroExpToNextLevel(currentLevel: number): number {
+  const lv = Math.max(1, Math.floor(currentLevel || 1));
+  return lv * 60;
+}
+
+export interface HeroExpGrantResult {
+  heroId: string;
+  expGained: number;
+  levelBefore: number;
+  levelAfter: number;
+  leveledUp: boolean;
+  isMaxLevel: boolean;
 }
 
 // คำนวณยอดรวมเสบียงและเหรียญทองที่ใช้ในการอัปเลเวลตั้งแต่ Lv.1 จนถึงเลเวลปัจจุบัน (สำหรับคืนค่า 100%)
@@ -973,6 +991,13 @@ export function getLevelStatMultiplier(level: number): number {
 export class SaveManager {
   private data: PlayerSaveData;
   private activeSaveKey: string = SAVE_KEY;
+  private lastPartyExpResults: HeroExpGrantResult[] = [];
+
+  public consumeLastPartyExpResults(): HeroExpGrantResult[] {
+    const out = this.lastPartyExpResults.slice();
+    this.lastPartyExpResults = [];
+    return out;
+  }
   private gameplayEventListeners: Array<(ev: SaveGameplayEvent) => void> = [];
   private saveListeners: Array<(data: PlayerSaveData) => void> = [];
 
@@ -1031,9 +1056,9 @@ export class SaveManager {
       playerName: (playerName || 'ผู้อัญเชิญ').trim() || 'ผู้อัญเชิญ',
       inventory: {
         ...base.inventory,
-        gold: 1000,
+        gold: 1200,
         crystals: 100,
-        food: 500,
+        food: 0,
         warmth: 10,
         normalEggs: 2,
         goldEggs: 0,
@@ -1393,6 +1418,11 @@ export class SaveManager {
         const fresh = this.getStarterData();
         this.save(fresh);
         return fresh;
+      }
+      // Migration: แปลงเสบียงเนื้อคงค้างจากระบบเก่าเป็นเหรียญทองอัตโนมัติ (1:1)
+      if ((parsed.inventory.food ?? 0) > 0) {
+        parsed.inventory.gold = (parsed.inventory.gold || 0) + Math.floor(parsed.inventory.food);
+        parsed.inventory.food = 0;
       }
       if (!parsed.skillLevels) {
         parsed.skillLevels = {};
@@ -1874,8 +1904,11 @@ export class SaveManager {
   }
 
   public addFood(amt: number): void {
-    this.data.inventory.food = Math.max(0, this.data.inventory.food + amt);
-    this.save();
+    // ระบบเสบียงเนื้อถูกแทนที่ด้วย EXP จากการต่อสู้ & แคมป์ฝึก Idle แล้ว — แปลงค่าที่ค้างจากรางวัลเก่าเป็นเหรียญทองอัตโนมัติ
+    if (amt > 0) {
+      this.data.inventory.gold = Math.max(0, this.data.inventory.gold + Math.round(amt * 0.6));
+      this.save();
+    }
   }
 
   public addWarmth(amt: number): void {
@@ -2380,23 +2413,162 @@ export class SaveManager {
   }
 
   /**
-   * อัปเลเวลสัตว์เลี้ยง
+   * มอบ EXP ให้สัตว์เลี้ยง 1 ตัว พร้อมคำนวณเลเวลอัปอัตโนมัติและคืนค่า EXP ส่วนเกินหากถึง Max Level
+   */
+  public grantHeroExp(
+    heroId: string,
+    expAmount: number,
+    options?: { skipSave?: boolean }
+  ): HeroExpGrantResult & { overflowExp: number } {
+    const hero = this.data.ownedHeroes[heroId];
+    if (!hero) {
+      return {
+        heroId,
+        expGained: 0,
+        levelBefore: 1,
+        levelAfter: 1,
+        leveledUp: false,
+        isMaxLevel: true,
+        overflowExp: Math.max(0, Math.floor(expAmount)),
+      };
+    }
+
+    const maxLv = getHeroMaxLevel(this.getHeroRebirthCount(heroId), hero.stars || 1);
+    const levelBefore = Math.max(1, Math.floor(hero.level || 1));
+    hero.level = Math.min(maxLv, levelBefore);
+    hero.exp = Math.max(0, Math.floor(hero.exp || 0));
+
+    if (hero.level >= maxLv || expAmount <= 0) {
+      if (hero.level >= maxLv) hero.exp = 0;
+      return {
+        heroId,
+        expGained: 0,
+        levelBefore,
+        levelAfter: hero.level,
+        leveledUp: false,
+        isMaxLevel: hero.level >= maxLv,
+        overflowExp: Math.max(0, Math.floor(expAmount)),
+      };
+    }
+
+    let remaining = Math.floor(expAmount);
+    let levelsGained = 0;
+    let applied = 0;
+
+    while (remaining > 0 && hero.level < maxLv) {
+      const need = getHeroExpToNextLevel(hero.level) - hero.exp;
+      if (remaining >= need) {
+        remaining -= need;
+        applied += need;
+        hero.level += 1;
+        hero.exp = 0;
+        levelsGained += 1;
+      } else {
+        hero.exp += remaining;
+        applied += remaining;
+        remaining = 0;
+      }
+    }
+
+    if (hero.level >= maxLv) {
+      hero.exp = 0;
+    }
+
+    if (!options?.skipSave && applied > 0) {
+      this.save();
+    }
+    if (levelsGained > 0) {
+      this.emitGameplayEvent({ type: 'hero_level_up', count: levelsGained });
+    }
+
+    return {
+      heroId,
+      expGained: applied,
+      levelBefore,
+      levelAfter: hero.level,
+      leveledUp: levelsGained > 0,
+      isMaxLevel: hero.level >= maxLv,
+      overflowExp: remaining,
+    };
+  }
+
+  /**
+   * แจกจ่ายกอง EXP ให้กลุ่มสัตว์เลี้ยง (ใช้ทั้งจากการต่อสู้จริงและค่ายฝึก Idle)
+   * - ตัวที่เลเวลตันแล้วจะแชร์ EXP ส่วนเกินให้เพื่อนที่ยังไม่ตันโดยอัตโนมัติ
+   * - ตัวที่ KO ระหว่างต่อสู้ยังคงได้รับสัดส่วน 50% (weight = 0.5)
+   */
+  public grantPartyExp(
+    heroIds: string[],
+    totalExpPool: number,
+    options?: { koHeroIds?: string[]; applyTeamSynergy?: boolean }
+  ): HeroExpGrantResult[] {
+    const uniqueIds = Array.from(new Set(heroIds.filter(id => Boolean(id && this.data.ownedHeroes[id]))));
+    if (uniqueIds.length === 0 || totalExpPool <= 0) return [];
+
+    const koSet = new Set(options?.koHeroIds || []);
+    const synergyMult = options?.applyTeamSynergy ? 1 + Math.max(0, uniqueIds.length - 1) * 0.25 : 1;
+    let pool = Math.max(0, Math.round(totalExpPool * synergyMult));
+
+    const resultsMap = new Map<string, HeroExpGrantResult>();
+    for (const id of uniqueIds) {
+      const h = this.data.ownedHeroes[id];
+      const maxLv = getHeroMaxLevel(this.getHeroRebirthCount(id), h.stars || 1);
+      resultsMap.set(id, {
+        heroId: id,
+        expGained: 0,
+        levelBefore: Math.max(1, Math.floor(h.level || 1)),
+        levelAfter: Math.max(1, Math.floor(h.level || 1)),
+        leveledUp: false,
+        isMaxLevel: h.level >= maxLv,
+      });
+    }
+
+    // วนแจกจ่ายซ้ำสูงสุด 5 รอบเพื่อส่งต่อ EXP ส่วนเกินจากตัวที่เพิ่งเลเวลตันให้เพื่อนที่ยังไม่ตัน
+    for (let pass = 0; pass < 5 && pool > 0; pass++) {
+      const eligible = uniqueIds.filter(id => {
+        const h = this.data.ownedHeroes[id];
+        const maxLv = getHeroMaxLevel(this.getHeroRebirthCount(id), h.stars || 1);
+        return h.level < maxLv;
+      });
+      if (eligible.length === 0) break;
+
+      const weights = eligible.map(id => (koSet.has(id) ? 0.5 : 1.0));
+      const totalWeight = weights.reduce((a, b) => a + b, 0) || eligible.length;
+      let nextOverflow = 0;
+
+      for (let i = 0; i < eligible.length; i++) {
+        const id = eligible[i];
+        const share = i === eligible.length - 1
+          ? Math.max(0, pool - Math.floor((pool * (totalWeight - weights[i])) / totalWeight))
+          : Math.floor((pool * weights[i]) / totalWeight);
+        if (share <= 0) continue;
+
+        const res = this.grantHeroExp(id, share, { skipSave: true });
+        nextOverflow += res.overflowExp;
+
+        const acc = resultsMap.get(id)!;
+        acc.expGained += res.expGained;
+        acc.levelAfter = res.levelAfter;
+        acc.leveledUp = acc.levelAfter > acc.levelBefore;
+        acc.isMaxLevel = res.isMaxLevel;
+      }
+
+      pool = nextOverflow;
+    }
+
+    this.save();
+    const out = uniqueIds.map(id => resultsMap.get(id)!);
+    this.lastPartyExpResults = out;
+    return out;
+  }
+
+  /**
+   * อัปเลเวลสัตว์เลี้ยง (Legacy — ระบบหลักเปลี่ยนเป็นการเก็บ EXP จากการต่อสู้และค่ายฝึก Idle แล้ว)
    */
   public levelUpHero(heroId: string): { success: boolean; newLevel?: number; error?: string } {
     const hero = this.data.ownedHeroes[heroId];
     if (!hero) return { success: false, error: 'ไม่พบฮีโร่ตัวนี้ในคลัง' };
-    const maxLv = getHeroMaxLevel(this.getHeroRebirthCount(heroId), hero.stars || 1);
-    if (hero.level >= maxLv) return { success: false, error: `ฮีโร่ถึงเลเวลสูงสุดแล้ว (Lv.${maxLv})` };
-
-    const cost = getLevelUpCost(hero.level);
-    if (!this.consumeResources({ food: cost.food, gold: cost.gold })) {
-      return { success: false, error: `ทรัพยากรไม่พอ (ต้องการเสบียง ${cost.food} และเหรียญ ${cost.gold})` };
-    }
-
-    hero.level += 1;
-    this.save();
-    this.emitGameplayEvent({ type: 'hero_level_up', count: 1 });
-    return { success: true, newLevel: hero.level };
+    return { success: false, error: 'สัตว์เลี้ยงจะเพิ่มเลเวลจากการต่อสู้และค่ายฝึก Idle' };
   }
 
   /**

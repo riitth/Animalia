@@ -75,6 +75,7 @@ export interface DungeonBattleOptions {
 export interface DungeonRewardsGained {
   gold: number;
   food?: number;
+  petExp?: number;
   elementStones?: Record<string, number>;
   enhanceStones: number;
   arcaneDust: number;
@@ -1462,8 +1463,17 @@ export class DungeonManager {
 
     if (rDef.food) {
       const qty = Math.max(1, Math.round(randInt(rDef.food.min, rDef.food.max) * totalMult));
-      rewardsGained.food = qty;
-      saveManager.addFood(qty);
+      rewardsGained.petExp = qty;
+      const save = saveManager.getData();
+      const teamIds: string[] =
+        floor.battleMode === '3v3'
+          ? [save.activeTeam3v3?.slot0?.heroId, save.activeTeam3v3?.slot1?.heroId, save.activeTeam3v3?.slot2?.heroId].filter((id): id is string => Boolean(id))
+          : floor.battleMode === '2v2'
+            ? [save.activeTeam2v2?.slot0?.heroId, save.activeTeam2v2?.slot1?.heroId].filter((id): id is string => Boolean(id))
+            : [save.activeTeam1v1?.mainHeroId, save.activeTeam1v1?.backupHeroId].filter((id): id is string => Boolean(id));
+      if (teamIds.length > 0) {
+        saveManager.grantPartyExp(teamIds, qty, { applyTeamSynergy: true });
+      }
     }
 
     if (rDef.elementStonesCount) {

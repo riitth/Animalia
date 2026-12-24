@@ -705,8 +705,28 @@ function syncBattlePlayPauseDom(): void {
   }
 }
 
-function attachBattleMvpToResultModal(modalEl: HTMLElement | null): void {
+function setBattleVictoryCamera(active: boolean): void {
+  const battleContainer = document.querySelector<HTMLElement>('.mmorpg-battle-container');
+  const arenaStage = document.getElementById('arena-stage');
+  battleContainer?.classList.toggle('is-victory-showcase', active);
+  arenaStage?.classList.toggle('is-victory-camera', active);
+  if (arenaStage) {
+    arenaStage.querySelectorAll<HTMLElement>('.arena-unit-box.side-player').forEach((unit, idx) => {
+      const isLiving = !unit.classList.contains('is-ko');
+      unit.classList.toggle('is-victory-celebrating', active && isLiving);
+      if (active && isLiving) {
+        unit.style.setProperty('--celebrate-delay', `${(idx * 0.14).toFixed(2)}s`);
+      } else {
+        unit.style.removeProperty('--celebrate-delay');
+      }
+    });
+  }
+}
+
+function attachBattleMvpToResultModal(modalEl: HTMLElement | null, isVictory = true): void {
   if (!modalEl) return;
+  setBattleVictoryCamera(isVictory);
+
   const activeLogs =
     state.mode === '2v2_grid' && teamSession
       ? teamSession.logs
@@ -729,7 +749,8 @@ function attachBattleMvpToResultModal(modalEl: HTMLElement | null): void {
           role: f.role,
         }))
       : undefined;
-  injectBattleMvpPanelIntoModal(modalEl, activeLogs, rosterHint);
+  const expResults = isVictory ? saveManager.consumeLastPartyExpResults() : [];
+  injectBattleMvpPanelIntoModal(modalEl, activeLogs, rosterHint, expResults);
 }
 
 function presentStageResultModal(stageId: string, result: CampaignBattleResult): void {
@@ -800,7 +821,7 @@ function presentStageResultModal(stageId: string, result: CampaignBattleResult):
       },
     }
   );
-  attachBattleMvpToResultModal(document.querySelector<HTMLElement>('.stage-result-backdrop'));
+  attachBattleMvpToResultModal(document.querySelector<HTMLElement>('.stage-result-backdrop'), result.isVictory);
 }
 
 function getBranchIdForSkill(skillId: string, element: string): string {
@@ -993,7 +1014,7 @@ function presentDungeonResultModal(result: DungeonBattleResult): void {
   const modalEl = wrapper.firstElementChild as HTMLElement | null;
   if (!modalEl) return;
   document.body.appendChild(modalEl);
-  attachBattleMvpToResultModal(modalEl);
+  attachBattleMvpToResultModal(modalEl, result.isVictory);
 
   const retryBtn = modalEl.querySelector('#btn-dungeon-result-retry');
   if (retryBtn) {
@@ -1043,7 +1064,7 @@ function presentExpeditionChoiceModal(
   const modalEl = wrapper.firstElementChild as HTMLElement | null;
   if (!modalEl) return;
   document.body.appendChild(modalEl);
-  attachBattleMvpToResultModal(modalEl);
+  attachBattleMvpToResultModal(modalEl, true);
 
   modalEl.querySelector('#btn-expedition-extract')?.addEventListener('click', () => {
     modalEl.remove();
@@ -1124,7 +1145,7 @@ function presentTowerResultModal(result: TowerBattleResult): void {
   wrapper.innerHTML = renderTowerResultModalHtml(result);
   const modalEl = wrapper.firstElementChild as HTMLElement;
   document.body.appendChild(modalEl);
-  attachBattleMvpToResultModal(modalEl);
+  attachBattleMvpToResultModal(modalEl, result.isVictory);
 
   modalEl.querySelector('#btn-tower-result-back')?.addEventListener('click', () => {
     modalEl.remove();
@@ -1190,7 +1211,7 @@ function presentBossRushResultModal(result: BossRushRunResult): void {
   wrapper.innerHTML = renderBossRushResultModalHtml(result);
   const modalEl = wrapper.firstElementChild as HTMLElement;
   document.body.appendChild(modalEl);
-  attachBattleMvpToResultModal(modalEl);
+  attachBattleMvpToResultModal(modalEl, true);
 
   modalEl.querySelector('#btn-br-result-back')?.addEventListener('click', () => {
     modalEl.remove();
@@ -1230,7 +1251,7 @@ function presentPvpResultModal(result: PvpBattleResult): void {
   const modal = wrap.firstElementChild as HTMLElement | null;
   if (!modal) return;
   document.body.appendChild(modal);
-  attachBattleMvpToResultModal(modal);
+  attachBattleMvpToResultModal(modal, result.victory);
   audioManager.playSfx(result.victory ? 'sfx_victory_fanfare' : 'sfx_defeat_jingle');
   modal.querySelector('#btn-pvp-result-back')?.addEventListener('click', () => {
     modal.remove();

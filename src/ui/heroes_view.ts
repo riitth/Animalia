@@ -12,6 +12,7 @@ import {
   saveManager,
   getLevelUpCost,
   getCumulativeLevelUpCost,
+  getHeroExpToNextLevel,
   getHeroMaxLevel,
   STAR_UPGRADE_COSTS,
   MAX_HERO_LEVEL,
@@ -19,6 +20,7 @@ import {
   type PlayerSaveData,
   type OwnedHeroData,
 } from '../engine/save_manager';
+import { idleManager } from '../engine/idle_manager';
 import { computeHeroStats, getAllHeroes, getAllElements, ELEMENT_STATUS_RESIST_MAP } from '../engine/combat';
 import { skillBoardManager, autoEquipHeroSkills } from '../engine/skill_board_manager';
 import { getSkillEmoji, renderSkillIconHtml, getSkillBranchInfo, openSkillPickerModal } from './skill_board_view';
@@ -914,10 +916,11 @@ function renderPetDetailActiveTabHtml(
     case 'growth': {
       const maxHeroLv = getHeroMaxLevel(heroData.rebirthCount || 0, heroData.stars || 1);
       const isMaxLevel = heroData.level >= maxHeroLv;
-      const levelCost = !isMaxLevel ? getLevelUpCost(heroData.level) : null;
-      const canLevelUp = levelCost
-        ? save.inventory.food >= levelCost.food && save.inventory.gold >= levelCost.gold
-        : false;
+      const expToNext = getHeroExpToNextLevel(heroData.level);
+      const curExp = isMaxLevel ? expToNext : Math.max(0, Math.floor(heroData.exp || 0));
+      const expPct = isMaxLevel ? 100 : Math.min(100, Math.round((curExp / Math.max(1, expToNext)) * 100));
+      const isInIdleTrain = idleManager.isHeroInTraining(heroId);
+      const idleSnap = idleManager.getSnapshot();
 
       const accStats = computeHeroEquippedAccessoryStats(heroId, save);
       const nextLevelStats = !isMaxLevel ? computeHeroStats(heroId, heroData.level + 1, heroData.stars, true, accStats, heroData.rebirthCount || 0) : null;
@@ -939,25 +942,33 @@ function renderPetDetailActiveTabHtml(
       const nextStarSpdDiff = nextStarStats ? Number((nextStarStats.spd - stats.spd).toFixed(1)) : 0;
       const nextStarSecDiff = nextStar === 5 ? 2 : 1;
 
-      const levelRefund = getCumulativeLevelUpCost(heroData.level);
-      const canResetLevel = heroData.level > 1;
-
       return `
         <div class="pet-tab-growth">
-          <!-- Level Upgrade Card (Compact) -->
+          <!-- Pet EXP & Idle Training Card -->
           <div class="growth-action-card is-compact-level-card">
             <div class="growth-card-header is-compact">
-              <span class="growth-title">${renderResourceIconHtml('food', '🍖')} เพิ่มเลเวลสัตว์เลี้ยง</span>
+              <span class="growth-title">✨ ค่าประสบการณ์สัตว์เลี้ยง (Pet EXP)</span>
               <div class="glc-head-right">
                 ${!isMaxLevel ? `<span class="glc-bp-pill" title="พลังรบเพิ่มจาก ${currentBp.toLocaleString()} เป็น ${nextLevelBp!.toLocaleString()}">⚡ BP +${(nextLevelBp! - currentBp).toLocaleString()}</span>` : ''}
                 <span class="growth-badge">Lv.${heroData.level} / ${maxHeroLv}</span>
               </div>
             </div>
 
+            <div class="hero-exp-progress-box">
+              <div class="hep-top">
+                <span>${isMaxLevel ? '🌟 เลเวลสูงสุดของระดับดาวปัจจุบัน' : `EXP ถัดไปสู่ Lv.${heroData.level + 1}`}</span>
+                <strong>${isMaxLevel ? 'MAX' : `${curExp.toLocaleString()} / ${expToNext.toLocaleString()} (${expPct}%)`}</strong>
+              </div>
+              <div class="hep-track">
+                <div class="hep-fill${isMaxLevel ? ' is-max' : ''}" style="width: ${expPct}%;"></div>
+              </div>
+              <div class="hep-hint">⚔️ รับ EXP จากการพาสัตว์เลี้ยงลงต่อสู้ในทุกโหมด หรือส่งเข้าฝึกในแคมป์ Idle</div>
+            </div>
+
             ${isMaxLevel
-              ? `<div class="growth-max-badge is-compact">✨ เลเวลสูงสุดแล้ว (Lv.${maxHeroLv})</div>`
+              ? `<div class="growth-max-badge is-compact">✨ เลเวลสูงสุดแล้ว (Lv.${maxHeroLv}) — ปลุกพลังดาวเพื่อขยายเพดานเลเวล</div>`
               : `
-                <div class="glc-stats-strip" title="ค่าสเตตัสที่จะเพิ่มขึ้นเมื่ออัปเป็น Lv.${heroData.level + 1}">
+                <div class="glc-stats-strip" title="ค่าสเตตัสที่จะเพิ่มขึ้นเมื่อเลื่อนเป็น Lv.${heroData.level + 1}">
                   <div class="glc-stat-cell">
                     <span class="glc-lbl">HP</span>
                     <span class="glc-val">${Math.round(nextLevelStats!.maxHp)} <em>+${Math.round(nextLevelStats!.maxHp - stats.maxHp)}</em></span>
@@ -979,28 +990,20 @@ function renderPetDetailActiveTabHtml(
             }
 
             <div class="glc-footer-bar">
-              ${!isMaxLevel ? `
-                <div class="glc-costs">
-                  <span class="glc-cost-pill ${save.inventory.food >= (levelCost?.food || 0) ? 'is-ok' : 'is-short'}" title="เสบียง: ใช้ ${levelCost?.food} / มี ${save.inventory.food.toLocaleString()}">
-                    ${renderResourceIconHtml('food', '🍖')} <strong>${levelCost?.food}</strong><small>/${save.inventory.food.toLocaleString()}</small>
-                  </span>
-                  <span class="glc-cost-pill ${save.inventory.gold >= (levelCost?.gold || 0) ? 'is-ok' : 'is-short'}" title="เหรียญทอง: ใช้ ${levelCost?.gold} / มี ${save.inventory.gold.toLocaleString()}">
-                    ${renderResourceIconHtml('gold', '🪙')} <strong>${levelCost?.gold}</strong><small>/${save.inventory.gold.toLocaleString()}</small>
-                  </span>
-                </div>
-              ` : '<div></div>'}
-
+              <div class="glc-costs">
+                <span class="glc-cost-pill ${isInIdleTrain ? 'is-ok' : ''}">
+                  🏕️ แคมป์ฝึก Idle: <strong>${idleSnap.trainingHeroIds.length}/${idleSnap.maxTrainingSlots}</strong> ช่อง
+                </span>
+              </div>
               <div class="glc-actions">
-                ${!isMaxLevel ? `
-                  <button class="btn btn-sm ${canLevelUp ? 'btn-success' : 'btn-outline-danger'} btn-hero-level-up" data-hero-id="${heroId}" ${!canLevelUp ? 'disabled' : ''}>
-                    ⬆️ อัป Lv.${heroData.level + 1}
-                  </button>
-                ` : ''}
-                ${canResetLevel ? `
-                  <button type="button" class="btn btn-sm btn-outline-secondary btn-hero-reset-level" data-hero-id="${heroId}" title="รีเซ็ตกลับเป็น Lv.1 คืนทรัพยากร 100% (เสบียง ${levelRefund.food.toLocaleString()} • ทอง ${levelRefund.gold.toLocaleString()})">
-                    🔄 รีเซ็ต
-                  </button>
-                ` : ''}
+                <button
+                  type="button"
+                  class="btn btn-sm ${isInIdleTrain ? 'btn-outline-secondary' : 'btn-success'} btn-hero-toggle-idle-train"
+                  data-hero-id="${heroId}"
+                  ${!idleSnap.isUnlocked ? 'disabled title="ปลดล็อกแคมป์ Idle เมื่อผ่านด่าน 1-3 หรือ Lv.3"' : ''}
+                >
+                  ${!idleSnap.isUnlocked ? '🔒 แคมป์ Idle (ด่าน 1-3)' : isInIdleTrain ? '🏕️ กำลังฝึก Idle (นำออก)' : '🏕️ ส่งเข้าฝึก Idle'}
+                </button>
               </div>
             </div>
           </div>
@@ -2785,6 +2788,17 @@ function bindPetDetailEvents(
       } else {
         showToast(`❌ ไม่สามารถอัปเลเวลได้: ${res.error}`, 'error');
       }
+    });
+  });
+
+  // 7.4 ส่ง/ถอดสัตว์เลี้ยงเข้าแคมป์ฝึก Idle EXP โดยตรงจากหน้าพัฒนา
+  container.querySelectorAll('.pet-tab-growth .btn-hero-toggle-idle-train').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const heroId = (btn as HTMLElement).dataset.heroId;
+      if (!heroId) return;
+      const res = idleManager.toggleTrainingHero(heroId);
+      showToast(res.message, res.ok ? 'success' : 'info');
+      onRosterChanged();
     });
   });
 

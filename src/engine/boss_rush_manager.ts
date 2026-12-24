@@ -684,7 +684,11 @@ export class BossRushManager {
         isNewBestScore = true;
       }
       saveManager.addGold(breakdown.perRunGold);
-      saveManager.addFood(breakdown.perRunFood);
+      if (breakdown.perRunFood > 0) {
+        const brHeroIds = session.squadA.fighters.map(f => f.id);
+        const brKoIds = session.squadA.fighters.filter(f => f.hp <= 0).map(f => f.id);
+        saveManager.grantPartyExp(brHeroIds, breakdown.perRunFood, { koHeroIds: brKoIds, applyTeamSynergy: true });
+      }
       saveManager.save();
     }
 

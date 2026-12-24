@@ -528,7 +528,12 @@ function renderRewardChipsHtml(rw: RewardChipInput, isGained = false): string {
   const prefix = isGained ? '+' : '';
   const chips: string[] = [];
   if (rw.gold) chips.push(`<span class="rw-chip">🪙 ${prefix}${rw.gold} Gold</span>`);
-  if (rw.food) chips.push(`<span class="rw-chip">🍖 ${prefix}${rw.food} Food</span>`);
+  const petExpAmt = (rw as { petExp?: number }).petExp || rw.food || 0;
+  if (petExpAmt > 0) {
+    const expRes = (rw as { petExpResults?: Array<{ leveledUp: boolean }> }).petExpResults;
+    const lvUpCnt = expRes ? expRes.filter(r => r.leveledUp).length : 0;
+    chips.push(`<span class="rw-chip">✨ ${prefix}${petExpAmt.toLocaleString()} Pet EXP${lvUpCnt > 0 ? ` (🎉 UP ×${lvUpCnt})` : ''}</span>`);
+  }
   if (rw.crystals) chips.push(`<span class="rw-chip">💎 ${prefix}${rw.crystals} Crystals</span>`);
   if (rw.warmth) chips.push(`<span class="rw-chip">🔥 ${prefix}${rw.warmth} Warmth</span>`);
   if (rw.enhanceStones) {

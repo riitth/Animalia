@@ -11,7 +11,15 @@
  * - Anti-Exploit: ป้องกันย้อนเวลาเครื่อง + เพดานรับสะสมสูงสุด 48 ชม./วันปฏิทิน + ตั๋วเก็บเกี่ยวทันทีจำกัด 3 ครั้ง/วัน
  */
 
-import { saveManager, type IdleProgressData, type IdleYieldBoostState, type PlayerSaveData } from './save_manager';
+import {
+  saveManager,
+  getHeroMaxLevel,
+  type HeroExpGrantResult,
+  type IdleProgressData,
+  type IdleYieldBoostState,
+  type PlayerSaveData,
+} from './save_manager';
+import { HERO_MAP } from '../data/heroes';
 import { MAX_PLAYER_LEVEL } from './player_profile_manager';
 import { getDailyResetKey } from './quest_manager';
 
@@ -34,9 +42,11 @@ export const IDLE_DAILY_INSTANT_LIMIT = 3;
 export interface IdleRateInfo {
   level: number;
   baseGoldPerHour: number;
+  baseExpPerHour: number;
   baseFoodPerHour: number;
   boostPct: number;
   goldPerHour: number;
+  expPerHour: number;
   foodPerHour: number;
 }
 
@@ -57,7 +67,12 @@ export interface IdleSnapshot {
   remainingDailyHours: number;
   rates: IdleRateInfo;
   pendingGold: number;
+  pendingExp: number;
   pendingFood: number;
+  maxTrainingSlots: number;
+  trainingHeroIds: string[];
+  activeNonMaxTrainingCount: number;
+  expPerHeroPerHour: number;
   canClaim: boolean;
   shouldShowBadge: boolean;
   activeBoost: IdleYieldBoostState | null;
@@ -70,14 +85,25 @@ export interface IdleSnapshot {
   totalClaimCount: number;
   totalGoldClaimed: number;
   totalFoodClaimed: number;
+  totalExpClaimed: number;
 }
 
 export interface IdleActionResult {
   ok: boolean;
   message: string;
   goldGained?: number;
+  expGained?: number;
+  expResults?: HeroExpGrantResult[];
   foodGained?: number;
   claimedHours?: number;
+}
+
+/** จำนวนช่องฝึกสัตว์เลี้ยงในแคมป์ Idle ตามเลเวลนักผจญภัย (Lv.1-19: 2 | Lv.20-39: 3 | Lv.40+: 4) */
+export function getIdleTrainingMaxSlots(level: number): number {
+  const lv = Math.max(1, Math.min(MAX_PLAYER_LEVEL, Math.floor(level || 1)));
+  if (lv >= 40) return 4;
+  if (lv >= 20) return 3;
+  return 2;
 }
 
 const HOUR_MS = 3_600_000;
@@ -94,16 +120,19 @@ export function getIdleBaseCapHours(level: number): number {
 export function getIdleRatesPerHour(level: number, boostPct = 0): IdleRateInfo {
   const lv = Math.max(1, Math.min(MAX_PLAYER_LEVEL, Math.floor(level || 1)));
   const baseGoldPerHour = Math.round(80 + 28 * Math.pow(lv, 0.85));
-  const baseFoodPerHour = Math.round(60 + 22 * Math.pow(lv, 0.85));
+  const baseExpPerHour = Math.round(60 + 22 * Math.pow(lv, 0.85));
   const safeBoost = Math.max(0, boostPct);
   const mult = 1 + safeBoost / 100;
+  const expPerHour = Math.round(baseExpPerHour * mult);
   return {
     level: lv,
     baseGoldPerHour,
-    baseFoodPerHour,
+    baseExpPerHour,
+    baseFoodPerHour: baseExpPerHour,
     boostPct: safeBoost,
     goldPerHour: Math.round(baseGoldPerHour * mult),
-    foodPerHour: Math.round(baseFoodPerHour * mult),
+    expPerHour,
+    foodPerHour: expPerHour,
   };
 }
 
@@ -145,14 +174,26 @@ class IdleManager {
         dailyResetKey: todayKey,
         dailyClaimedHours: 0,
         dailyInstantUses: 0,
+        trainingHeroIds: [],
         totalClaimCount: 0,
         totalGoldClaimed: 0,
         totalFoodClaimed: 0,
+        totalExpClaimed: 0,
       };
       dirty = true;
     }
 
     const prog = save.idleProgress;
+    if (!Array.isArray(prog.trainingHeroIds)) {
+      prog.trainingHeroIds = [];
+      dirty = true;
+    }
+    // กรองเฉพาะสัตว์เลี้ยงที่ยังมีอยู่ในคลัง
+    const validIds = prog.trainingHeroIds.filter(id => Boolean(save.ownedHeroes[id]));
+    if (validIds.length !== prog.trainingHeroIds.length) {
+      prog.trainingHeroIds = validIds;
+      dirty = true;
+    }
 
     if (prog.dailyResetKey !== todayKey) {
       prog.dailyResetKey = todayKey;
@@ -210,8 +251,24 @@ class IdleManager {
     const effectiveHours = computeEffectiveIdleHours(claimableHours);
 
     const pendingGold = unlocked && elapsedMs >= IDLE_MIN_CLAIM_MS ? Math.floor(effectiveHours * rates.goldPerHour) : 0;
-    const pendingFood = unlocked && elapsedMs >= IDLE_MIN_CLAIM_MS ? Math.floor(effectiveHours * rates.foodPerHour) : 0;
-    const canClaim = unlocked && elapsedMs >= IDLE_MIN_CLAIM_MS && (pendingGold > 0 || pendingFood > 0);
+    const maxTrainingSlots = getIdleTrainingMaxSlots(level);
+    const trainingHeroIds = (prog.trainingHeroIds || [])
+      .filter(id => Boolean(save.ownedHeroes[id]))
+      .slice(0, maxTrainingSlots);
+    const activeNonMaxTrainingCount = trainingHeroIds.filter(id => {
+      const h = save.ownedHeroes[id];
+      if (!h) return false;
+      const maxLv = getHeroMaxLevel(saveManager.getHeroRebirthCount(id), h.stars || 1);
+      return h.level < maxLv;
+    }).length;
+    // แบบ A: แบ่งกอง EXP/ชม. เท่าๆ กันให้สัตว์เลี้ยงที่ยังไม่ตัน (ตัวตันแชร์ให้เพื่อนอัตโนมัติ)
+    const expPerHeroPerHour =
+      activeNonMaxTrainingCount > 0 ? Math.floor(rates.expPerHour / activeNonMaxTrainingCount) : 0;
+    const pendingExp =
+      unlocked && elapsedMs >= IDLE_MIN_CLAIM_MS && activeNonMaxTrainingCount > 0
+        ? Math.floor(effectiveHours * rates.expPerHour)
+        : 0;
+    const canClaim = unlocked && elapsedMs >= IDLE_MIN_CLAIM_MS && (pendingGold > 0 || pendingExp > 0);
     const shouldShowBadge = unlocked && (isFull || elapsedMs >= 2 * HOUR_MS) && canClaim;
 
     return {
@@ -231,7 +288,12 @@ class IdleManager {
       remainingDailyHours,
       rates,
       pendingGold,
-      pendingFood,
+      pendingExp,
+      pendingFood: pendingExp,
+      maxTrainingSlots,
+      trainingHeroIds,
+      activeNonMaxTrainingCount,
+      expPerHeroPerHour,
       canClaim,
       shouldShowBadge,
       activeBoost,
@@ -244,7 +306,55 @@ class IdleManager {
       totalClaimCount: prog.totalClaimCount || 0,
       totalGoldClaimed: prog.totalGoldClaimed || 0,
       totalFoodClaimed: prog.totalFoodClaimed || 0,
+      totalExpClaimed: prog.totalExpClaimed || 0,
     };
+  }
+
+  public isHeroInTraining(heroId: string): boolean {
+    const save = saveManager.getData();
+    return Boolean(save.idleProgress?.trainingHeroIds?.includes(heroId));
+  }
+
+  public setTrainingHeroes(heroIds: string[]): IdleActionResult {
+    const save = saveManager.getData();
+    const prog = this.ensureProgress();
+    const level = Math.max(1, Math.min(MAX_PLAYER_LEVEL, Math.floor(save.playerLevel || 1)));
+    const maxSlots = getIdleTrainingMaxSlots(level);
+    const uniqueValid = Array.from(new Set(heroIds.filter(id => Boolean(save.ownedHeroes[id])))).slice(0, maxSlots);
+    prog.trainingHeroIds = uniqueValid;
+    saveManager.save();
+    return {
+      ok: true,
+      message: `🏕️ อัปเดตสัตว์เลี้ยงฝึกในแคมป์ Idle (${uniqueValid.length}/${maxSlots} ตัว) เรียบร้อย`,
+    };
+  }
+
+  public toggleTrainingHero(heroId: string): IdleActionResult {
+    const save = saveManager.getData();
+    if (!save.ownedHeroes[heroId]) {
+      return { ok: false, message: 'ไม่พบสัตว์เลี้ยงตัวนี้ในคลัง' };
+    }
+    const prog = this.ensureProgress();
+    const level = Math.max(1, Math.min(MAX_PLAYER_LEVEL, Math.floor(save.playerLevel || 1)));
+    const maxSlots = getIdleTrainingMaxSlots(level);
+    const current = (prog.trainingHeroIds || []).filter(id => Boolean(save.ownedHeroes[id]));
+    const idx = current.indexOf(heroId);
+    const name = HERO_MAP.get(heroId)?.name || heroId;
+
+    if (idx >= 0) {
+      current.splice(idx, 1);
+      prog.trainingHeroIds = current;
+      saveManager.save();
+      return { ok: true, message: `🏕️ นำ ${name} ออกจากแคมป์ฝึก Idle แล้ว` };
+    }
+
+    if (current.length >= maxSlots) {
+      return { ok: false, message: `🏕️ ช่องฝึกเต็มแล้ว (${current.length}/${maxSlots} ช่อง) — ถอดตัวเดิมออกก่อน` };
+    }
+    current.push(heroId);
+    prog.trainingHeroIds = current;
+    saveManager.save();
+    return { ok: true, message: `🏕️ ส่ง ${name} เข้าฝึกเก็บ EXP ในแคมป์ Idle แล้ว!` };
   }
 
   public claim(now = Date.now()): IdleActionResult {
@@ -253,7 +363,7 @@ class IdleManager {
       return { ok: false, message: `🔒 ยังไม่ปลดล็อกแคมป์เก็บเกี่ยว (${snap.unlockRequirementText})` };
     }
     if (snap.remainingDailyHours <= 0.001) {
-      return { ok: false, message: `⏳ วันนี้รับเสบียงครบเพดานรายวัน (${IDLE_DAILY_MAX_CLAIM_HOURS} ชม./วัน) แล้ว — รอรีเซ็ตวันพรุ่งนี้` };
+      return { ok: false, message: `⏳ วันนี้รับรางวัล Idle ครบเพดานรายวัน (${IDLE_DAILY_MAX_CLAIM_HOURS} ชม./วัน) แล้ว — รอรีเซ็ตวันพรุ่งนี้` };
     }
     if (!snap.canClaim) {
       return { ok: false, message: '⏳ สะสมอย่างน้อย 1 นาทีจึงจะสามารถเก็บเกี่ยวได้' };
@@ -261,7 +371,15 @@ class IdleManager {
 
     const prog = this.ensureProgress(now);
     saveManager.addGold(snap.pendingGold);
-    saveManager.addFood(snap.pendingFood);
+
+    const expResults =
+      snap.pendingExp > 0 && snap.trainingHeroIds.length > 0
+        ? saveManager.grantPartyExp(snap.trainingHeroIds, snap.pendingExp, { applyTeamSynergy: false })
+        : [];
+    const totalExpApplied = expResults.reduce((sum, r) => sum + r.expGained, 0);
+    const leveledNames = expResults
+      .filter(r => r.leveledUp)
+      .map(r => `${HERO_MAP.get(r.heroId)?.name || r.heroId} Lv.${r.levelAfter}`);
 
     prog.startedAt = now;
     prog.lastSeenAt = now;
@@ -272,14 +390,22 @@ class IdleManager {
     );
     prog.totalClaimCount = (prog.totalClaimCount || 0) + 1;
     prog.totalGoldClaimed = (prog.totalGoldClaimed || 0) + snap.pendingGold;
-    prog.totalFoodClaimed = (prog.totalFoodClaimed || 0) + snap.pendingFood;
+    prog.totalExpClaimed = (prog.totalExpClaimed || 0) + totalExpApplied;
     saveManager.save();
+
+    const expMsg =
+      totalExpApplied > 0
+        ? ` และ ✨ +${totalExpApplied.toLocaleString()} Pet EXP${leveledNames.length > 0 ? ` (🎉 UP: ${leveledNames.join(', ')})` : ''}`
+        : snap.trainingHeroIds.length === 0
+          ? ' (ยังไม่ได้เลือกสัตว์เลี้ยงเข้าฝึก EXP)'
+          : ' (สัตว์เลี้ยงที่ฝึกเลเวลตันแล้ว)';
 
     return {
       ok: true,
-      message: `🏕️ เก็บเกี่ยวสำเร็จ! รับ 🪙 +${snap.pendingGold.toLocaleString()} ทอง และ 🍖 +${snap.pendingFood.toLocaleString()} เนื้อ`,
+      message: `🏕️ เก็บเกี่ยวสำเร็จ! รับ 🪙 +${snap.pendingGold.toLocaleString()} ทอง${expMsg}`,
       goldGained: snap.pendingGold,
-      foodGained: snap.pendingFood,
+      expGained: totalExpApplied,
+      expResults,
       claimedHours: snap.claimableHours,
     };
   }
@@ -332,7 +458,7 @@ class IdleManager {
     const totalHoursLeft = Math.round(((nextExpires - now) / HOUR_MS) * 10) / 10;
     return {
       ok: true,
-      message: `🏮 จุดตะเกียงเก็บเกี่ยว! ทอง & เนื้อ Idle +${IDLE_LANTERN_BONUS_PCT}% (คงเหลือ ${totalHoursLeft} ชม.)`,
+      message: `🏮 จุดตะเกียงเก็บเกี่ยว! ทอง & Pet EXP Idle +${IDLE_LANTERN_BONUS_PCT}% (คงเหลือ ${totalHoursLeft} ชม.)`,
     };
   }
 
@@ -349,22 +475,36 @@ class IdleManager {
       return { ok: false, message: '⚡ ไม่มีตั๋วเก็บเกี่ยวทันทีในคลัง (หาซื้อได้ที่ร้านค้าแท็บเสบียง)' };
     }
     const goldGained = Math.floor(snap.rates.goldPerHour * IDLE_INSTANT_TICKET_HOURS);
-    const foodGained = Math.floor(snap.rates.foodPerHour * IDLE_INSTANT_TICKET_HOURS);
+    const expPool = Math.floor(snap.rates.expPerHour * IDLE_INSTANT_TICKET_HOURS);
     saveManager.addGold(goldGained);
-    saveManager.addFood(foodGained);
+
+    const expResults =
+      expPool > 0 && snap.trainingHeroIds.length > 0
+        ? saveManager.grantPartyExp(snap.trainingHeroIds, expPool, { applyTeamSynergy: false })
+        : [];
+    const expGained = expResults.reduce((sum, r) => sum + r.expGained, 0);
+    const leveledNames = expResults
+      .filter(r => r.leveledUp)
+      .map(r => `${HERO_MAP.get(r.heroId)?.name || r.heroId} Lv.${r.levelAfter}`);
 
     const prog = this.ensureProgress(now);
     prog.dailyInstantUses = (prog.dailyInstantUses || 0) + 1;
     prog.totalClaimCount = (prog.totalClaimCount || 0) + 1;
     prog.totalGoldClaimed = (prog.totalGoldClaimed || 0) + goldGained;
-    prog.totalFoodClaimed = (prog.totalFoodClaimed || 0) + foodGained;
+    prog.totalExpClaimed = (prog.totalExpClaimed || 0) + expGained;
     saveManager.save();
+
+    const expPart =
+      expGained > 0
+        ? ` และ ✨ +${expGained.toLocaleString()} Pet EXP${leveledNames.length > 0 ? ` (🎉 UP: ${leveledNames.join(', ')})` : ''}`
+        : '';
 
     return {
       ok: true,
-      message: `⚡ เก็บเกี่ยวทันที (${IDLE_INSTANT_TICKET_HOURS} ชม.)! รับ 🪙 +${goldGained.toLocaleString()} ทอง และ 🍖 +${foodGained.toLocaleString()} เนื้อ`,
+      message: `⚡ เก็บเกี่ยวทันที (${IDLE_INSTANT_TICKET_HOURS} ชม.)! รับ 🪙 +${goldGained.toLocaleString()} ทอง${expPart}`,
       goldGained,
-      foodGained,
+      expGained,
+      expResults,
       claimedHours: IDLE_INSTANT_TICKET_HOURS,
     };
   }

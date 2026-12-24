@@ -8,7 +8,7 @@
 
 import stagesData from '../data/stages.json';
 import skillsData from '../data/skills.json';
-import { saveManager, EggType, GridRow, type CampaignSweepProgressData, type Rarity } from './save_manager';
+import { saveManager, EggType, GridRow, type CampaignSweepProgressData, type Rarity, type HeroExpGrantResult } from './save_manager';
 import { codexManager } from './codex_manager';
 import { getDailyResetKey } from './quest_manager';
 import { sideQuestManager, type SideQuestBattleUpdate } from './side_quest_manager';
@@ -423,6 +423,8 @@ export interface CampaignBattleResult {
   rewardsGained: {
     gold: number;
     food: number;
+    petExp?: number;
+    petExpResults?: HeroExpGrantResult[];
     crystals: number;
     warmth: number;
     egg?: EggType;
@@ -1278,6 +1280,8 @@ export class CampaignManager {
     const rewardsGained = {
       gold: 0,
       food: 0,
+      petExp: 0,
+      petExpResults: [] as HeroExpGrantResult[],
       crystals: 0,
       warmth: 0,
       egg: undefined as EggType | undefined,
@@ -1292,17 +1296,24 @@ export class CampaignManager {
       accessoryShards: undefined as Record<string, number> | undefined,
     };
 
+    const battlePlayerFighters = is2v2
+      ? (session as TeamBattleSession).squadA.fighters
+      : (session as BattleSession).teamA.fighters;
+    const battlePlayerHeroIds = battlePlayerFighters.map(f => f.id);
+    const battleKoHeroIds = battlePlayerFighters.filter(f => f.hp <= 0).map(f => f.id);
+
     if (isVictory) {
-      // โบนัสเปอร์เซ็นต์เหรียญทองและเสบียงจากเลเวลสมุดสะสมสัตว์เลี้ยง (Codex Perks)
+      // โบนัสเปอร์เซ็นต์เหรียญทองและ Pet EXP จากเลเวลสมุดสะสมสัตว์เลี้ยง (Codex Perks)
       const codexDropBonus = codexManager.getCampaignBonusDropPct();
 
       if (isFirstClear) {
         // รางวัล First Clear
         const fc = stage.rewards.firstClear;
         const rawGold = fc.gold || 0;
-        const rawFood = fc.food || 0;
+        const rawExp = fc.food || 0;
         rewardsGained.gold = Math.round(rawGold * (1 + codexDropBonus.goldPct / 100));
-        rewardsGained.food = Math.round(rawFood * (1 + codexDropBonus.foodPct / 100));
+        rewardsGained.petExp = Math.round(rawExp * (1 + codexDropBonus.foodPct / 100));
+        rewardsGained.food = 0;
         rewardsGained.crystals = fc.crystals || 0;
         rewardsGained.warmth = fc.warmth || 0;
         rewardsGained.egg = fc.egg;
@@ -1315,10 +1326,17 @@ export class CampaignManager {
         rewardsGained.blueprints = fc.blueprints;
         rewardsGained.accessoryShards = fc.accessoryShards;
 
+        if (rewardsGained.petExp > 0 && battlePlayerHeroIds.length > 0) {
+          rewardsGained.petExpResults = saveManager.grantPartyExp(battlePlayerHeroIds, rewardsGained.petExp, {
+            koHeroIds: battleKoHeroIds,
+            applyTeamSynergy: true,
+          });
+        }
+
         if (isHard) {
           saveManager.recordHardStageClear(stageId, stars, {
             gold: rewardsGained.gold,
-            food: rewardsGained.food,
+            food: 0,
             crystals: rewardsGained.crystals,
             warmth: rewardsGained.warmth,
             enhanceStones: rewardsGained.enhanceStones || undefined,
@@ -1331,7 +1349,7 @@ export class CampaignManager {
           // บันทึกผ่านด่าน พร้อมปลดล็อกด่านถัดไป
           saveManager.recordStageClear(stageId, stars, {
             gold: rewardsGained.gold,
-            food: rewardsGained.food,
+            food: 0,
             crystals: rewardsGained.crystals,
             warmth: rewardsGained.warmth,
             egg: rewardsGained.egg,
@@ -1372,9 +1390,17 @@ export class CampaignManager {
         // รางวัลดรอปซ้ำ (Repeat Clear)
         const rc = stage.rewards.repeatClear;
         const rawGold = rc.gold || 0;
-        const rawFood = rc.food || 0;
+        const rawExp = rc.food || 0;
         rewardsGained.gold = Math.round(rawGold * (1 + codexDropBonus.goldPct / 100));
-        rewardsGained.food = Math.round(rawFood * (1 + codexDropBonus.foodPct / 100));
+        rewardsGained.petExp = Math.round(rawExp * (1 + codexDropBonus.foodPct / 100));
+        rewardsGained.food = 0;
+
+        if (rewardsGained.petExp > 0 && battlePlayerHeroIds.length > 0) {
+          rewardsGained.petExpResults = saveManager.grantPartyExp(battlePlayerHeroIds, rewardsGained.petExp, {
+            koHeroIds: battleKoHeroIds,
+            applyTeamSynergy: true,
+          });
+        }
 
         if (rc.elementStone && rc.elementStoneChance && Math.random() < rc.elementStoneChance) {
           rewardsGained.elementStone = rc.elementStone;
@@ -1390,14 +1416,14 @@ export class CampaignManager {
         if (isHard) {
           saveManager.recordHardStageClear(stageId, stars, {
             gold: rewardsGained.gold,
-            food: rewardsGained.food,
+            food: 0,
             enhanceStones: rewardsGained.enhanceStones || undefined,
             arcaneDust: rewardsGained.arcaneDust || undefined,
           });
         } else {
           saveManager.recordStageClear(stageId, stars, {
             gold: rewardsGained.gold,
-            food: rewardsGained.food,
+            food: 0,
             enhanceStones: rewardsGained.enhanceStones || undefined,
             arcaneDust: rewardsGained.arcaneDust || undefined,
           });
@@ -1609,14 +1635,14 @@ export class CampaignManager {
       if (isHard) {
         saveManager.recordHardStageClear(stageId, 3, {
           gold: goldGain,
-          food: foodGain,
+          food: 0,
           enhanceStones: enhGain || undefined,
           arcaneDust: dustGain || undefined,
         });
       } else {
         saveManager.recordStageClear(stageId, 3, {
           gold: goldGain,
-          food: foodGain,
+          food: 0,
           enhanceStones: enhGain || undefined,
           arcaneDust: dustGain || undefined,
         });
@@ -1638,11 +1664,27 @@ export class CampaignManager {
       }
     }
 
+    // แจก Pet EXP ให้ทีมหลักที่จัดไว้สำหรับโหมดของด่านนี้
+    const saveData = saveManager.getData();
+    const sweepHeroIds: string[] =
+      stage.battleMode === '4v4'
+        ? [saveData.activeTeam4v4?.slot0?.heroId, saveData.activeTeam4v4?.slot1?.heroId, saveData.activeTeam4v4?.slot2?.heroId, saveData.activeTeam4v4?.slot3?.heroId].filter((id): id is string => Boolean(id))
+        : stage.battleMode === '3v3'
+          ? [saveData.activeTeam3v3?.slot0?.heroId, saveData.activeTeam3v3?.slot1?.heroId, saveData.activeTeam3v3?.slot2?.heroId].filter((id): id is string => Boolean(id))
+          : stage.battleMode === '2v2'
+            ? [saveData.activeTeam2v2?.slot0?.heroId, saveData.activeTeam2v2?.slot1?.heroId].filter((id): id is string => Boolean(id))
+            : [saveData.activeTeam1v1?.mainHeroId, saveData.activeTeam1v1?.backupHeroId].filter((id): id is string => Boolean(id));
+    const sweepExpResults =
+      totalFood > 0 && sweepHeroIds.length > 0
+        ? saveManager.grantPartyExp(sweepHeroIds, totalFood, { applyTeamSynergy: true })
+        : [];
+    const leveledCount = sweepExpResults.filter(r => r.leveledUp).length;
+
     saveManager.save();
     const actualRuns = freeUsed + ticketsUsed;
     const rewardParts: string[] = [];
     if (totalGold > 0) rewardParts.push(`🪙 +${totalGold.toLocaleString()}`);
-    if (totalFood > 0) rewardParts.push(`🍖 +${totalFood.toLocaleString()}`);
+    if (totalFood > 0) rewardParts.push(`✨ +${totalFood.toLocaleString()} Pet EXP${leveledCount > 0 ? ` (🎉 LV UP ×${leveledCount})` : ''}`);
     if (totalEnh > 0) rewardParts.push(`🔨 +${totalEnh}`);
     if (totalDust > 0) rewardParts.push(`✨ +${totalDust}`);
     for (const [el, cnt] of Object.entries(elementStones)) {
@@ -1660,7 +1702,7 @@ export class CampaignManager {
       ticketsUsed,
       rewardsGained: {
         gold: totalGold,
-        food: totalFood,
+        food: 0,
         elementStones,
         enhanceStones: totalEnh,
         arcaneDust: totalDust,

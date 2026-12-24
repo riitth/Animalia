@@ -902,9 +902,11 @@ export class TowerManager {
     };
   }
 
-  private grantBundleToSave(bundle: TowerRewardBundle): void {
+  private grantBundleToSave(bundle: TowerRewardBundle, options?: { skipFoodAsGold?: boolean }): void {
     if (bundle.gold > 0) saveManager.addGold(bundle.gold);
-    if (bundle.food > 0) saveManager.addFood(bundle.food);
+    if (bundle.food > 0 && !options?.skipFoodAsGold) {
+      saveManager.addGold(Math.round(bundle.food * 0.5));
+    }
     if (bundle.crystals && bundle.crystals > 0) saveManager.addCrystals(bundle.crystals);
     if (bundle.warmth && bundle.warmth > 0) saveManager.addWarmth(bundle.warmth);
     if (bundle.enhanceStones && bundle.enhanceStones > 0) {
@@ -1388,7 +1390,17 @@ export class TowerManager {
       ? floorDef.weeklyClearRewards
       : { gold: Math.round(floorDef.weeklyClearRewards.gold * 0.25), food: Math.round(floorDef.weeklyClearRewards.food * 0.25) };
 
-    this.grantBundleToSave(rewardsGranted);
+    this.grantBundleToSave(rewardsGranted, { skipFoodAsGold: true });
+
+    // มอบ Pet EXP แทนเสบียงเนื้อให้สัตว์เลี้ยงที่ลงสู้ในหอคอย
+    if (rewardsGranted.food > 0) {
+      const towerFighters = isTeamSession
+        ? (session as TeamBattleSession).squadA.fighters
+        : (session as BattleSession).teamA.fighters;
+      const heroIds = towerFighters.map(f => f.id);
+      const koIds = towerFighters.filter(f => f.hp <= 0).map(f => f.id);
+      saveManager.grantPartyExp(heroIds, rewardsGranted.food, { koHeroIds: koIds, applyTeamSynergy: true });
+    }
 
     if (isFirstClearEver) {
       t.firstClearedFloors.push(floorDef.floor);

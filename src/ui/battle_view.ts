@@ -943,6 +943,12 @@ export function renderBattleTopHudHtml(config: BattleTopHudConfig, state: Battle
           🔄 <span class="hud-btn-label">เริ่มใหม่</span>
         </button>
         ${renderBattleHudMuteButtonHtml()}
+        <button type="button" class="btn-hud-action btn-log-drawer-toggle" id="btn-battle-log-drawer" title="เปิด/ปิด บันทึกการต่อสู้">
+          📜 <span class="hud-btn-label">บันทึก</span>
+        </button>
+        <button type="button" class="btn-hud-action btn-fullscreen" id="btn-battle-fullscreen" title="สลับเต็มหน้าจอ (Fullscreen)">
+          ⛶ <span class="hud-btn-label">เต็มจอ</span>
+        </button>
         <button type="button" class="btn-hud-action btn-settings" id="btn-battle-settings" title="ตั้งค่าระบบและเสียง">
           ⚙️ <span class="hud-btn-label">ตั้งค่า</span>
         </button>
@@ -3590,6 +3596,7 @@ export function renderBottomVitalPodHtml(
   const hpPct = Math.max(0, Math.min(100, Math.round((fighter.hp / Math.max(1, fighter.maxHp)) * 100)));
   const shieldPct = Math.max(0, Math.min(100, Math.round((fighter.shield / Math.max(1, fighter.maxHp)) * 100)));
   const spPct = Math.max(0, Math.min(100, Math.round((fighter.sp / Math.max(1, fighter.maxSp)) * 100)));
+  const atbPct = Math.max(0, Math.min(100, Math.round(fighter.atb ?? 0)));
   const gaugePct = Math.max(0, Math.min(100, Math.round(fighter.gauge ?? 0)));
   const hpColor = hpPct > 50 ? '#22c55e' : hpPct > 20 ? '#f59e0b' : '#ef4444';
   const unitLv = Math.max(1, Math.round(fighter.level || 1));
@@ -3653,6 +3660,13 @@ export function renderBottomVitalPodHtml(
             <div class="vital-fill sp" style="width: ${spPct}%;"></div>
           </div>
           <span class="vital-num sp">${Math.round(fighter.sp)}/${Math.round(fighter.maxSp)}</span>
+        </div>
+        <div class="vital-meter-row is-atb-row">
+          <span class="vital-lbl">ATB</span>
+          <div class="vital-track">
+            <div class="vital-fill atb${atbPct >= 100 ? ' is-full' : ''}" style="width: ${atbPct}%;"></div>
+          </div>
+          <span class="vital-num atb">${atbPct}%</span>
         </div>
       </div>
     </div>
@@ -3795,8 +3809,66 @@ export function renderBattleBottomHudHtml(
     rosterHtml = renderHudPairRow(activeHero, primaryEnemy, 0, false);
   }
 
+  const allEnemiesForStrip: BattleFighterViewData[] =
+    enemyHeroes && enemyHeroes.length > 0
+      ? enemyHeroes
+      : activeEnemy
+      ? [activeEnemy]
+      : [];
+
+  const pcEnemyCompactStripHtml =
+    allEnemiesForStrip.length > 0
+      ? `
+        <div class="pc-enemy-compact-strip" id="pc-enemy-compact-strip" aria-label="สถานะศัตรู">
+          ${allEnemiesForStrip
+            .map(en => {
+              const el = ELEMENT_MAP.get(en.element);
+              const elemIcon = el?.icon || '✨';
+              const elemColor = el?.color || '#ef4444';
+              const spriteSet = getPetSpriteSet(en.id);
+              const avatar = getFighterAvatarEmoji(en.id, en.element);
+              const hpPct = Math.max(0, Math.min(100, Math.round((en.hp / Math.max(1, en.maxHp)) * 100)));
+              const atbPct = Math.max(0, Math.min(100, Math.round(en.atb ?? 0)));
+              const gaugePct = Math.max(0, Math.min(100, Math.round(en.gauge ?? 0)));
+              const hpColor = hpPct > 50 ? '#22c55e' : hpPct > 20 ? '#f59e0b' : '#ef4444';
+              const isSelected = Boolean(state.selectedTargetId && state.selectedTargetId === en.id);
+              const isActing = Boolean(activeFighterId && activeFighterId === en.id && !en.isKo);
+              return `
+                <div
+                  class="pc-enemy-mini-card bottom-enemy-vital-pod is-enemy${en.isKo ? ' is-ko' : ''}${isSelected ? ' is-selected-target' : ''}${isActing ? ' is-acting-now' : ''}"
+                  data-hero-id="${en.id}"
+                  data-side="B"
+                  title="คลิกเพื่อเลือกเป้าหมาย: ${en.name}"
+                >
+                  <div class="pc-em-avatar" style="border-color: ${elemColor};">
+                    ${spriteSet ? `<img src="${spriteSet.idle}" alt="${en.name}" />` : `<span>${avatar}</span>`}
+                    <span class="pc-em-elem">${elemIcon}</span>
+                  </div>
+                  <div class="pc-em-info">
+                    <div class="pc-em-head">
+                      <strong class="pc-em-name">${en.name}</strong>
+                      <span class="pc-em-ult${gaugePct >= 100 ? ' is-ready' : ''}">⚡${gaugePct}%</span>
+                    </div>
+                    <div class="pc-em-bar-row">
+                      <div class="pc-em-track"><div class="pc-em-fill hp" style="width:${hpPct}%;background:${hpColor};"></div></div>
+                      <span class="pc-em-pct">${hpPct}%</span>
+                    </div>
+                    <div class="pc-em-bar-row is-atb">
+                      <div class="pc-em-track"><div class="pc-em-fill atb" style="width:${atbPct}%;"></div></div>
+                      <span class="pc-em-pct atb">${atbPct}%</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `
+      : '';
+
   return `
     <footer class="battle-bottom-hud${is2v2 ? ' mode-2v2-dual' : ''}${is3v3Hud ? ' mode-3v3-trio' : ''}${is4v4Hud ? ' mode-4v4-quad' : ''}" id="battle-bottom-hud">
+      ${pcEnemyCompactStripHtml}
       <!-- Area 5B Top: Hero Vitals + 4 Auto-Proc Skills + Signature Cast Button -->
       ${rosterHtml}
 
@@ -4276,6 +4348,33 @@ export function bindBattleViewEvents(
       return;
     }
 
+    const logDrawerBtn = target.closest('#btn-battle-log-drawer');
+    if (logDrawerBtn) {
+      e.stopPropagation();
+      const sidePanel = container.querySelector('#battle-side-panel');
+      if (sidePanel) {
+        const nextOpen = !sidePanel.classList.contains('is-pc-log-open');
+        sidePanel.classList.toggle('is-pc-log-open', nextOpen);
+        logDrawerBtn.classList.toggle('is-active', nextOpen);
+      }
+      return;
+    }
+
+    const fullscreenBtn = target.closest('#btn-battle-fullscreen');
+    if (fullscreenBtn) {
+      e.stopPropagation();
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      } catch {
+        // Ignore if browser blocks fullscreen API
+      }
+      return;
+    }
+
     const toggleLogBtn = target.closest('#btn-toggle-log-panel');
     if (toggleLogBtn) {
       e.stopPropagation();
@@ -4340,6 +4439,9 @@ export function bindBattleViewEvents(
       const fid = enemyPod.dataset.heroId;
       if (fid) {
         setBattleTarget(fid);
+        container.querySelectorAll<HTMLElement>('.pc-enemy-mini-card').forEach(card => {
+          card.classList.toggle('is-selected-target', card.dataset.heroId === fid);
+        });
         handlers.onTargetEnemy?.(fid);
       }
       return;

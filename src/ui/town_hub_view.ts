@@ -418,7 +418,7 @@ export function renderTownHubViewHtml(): string {
       type="button"
       class="town-idle-chest-btn ${idleSnap.isUnlocked ? '' : 'is-locked'} ${idleSnap.isFull ? 'is-full' : ''} ${idleSnap.shouldShowBadge ? 'has-ready' : ''}"
       id="btn-town-idle-chest"
-      title="${idleSnap.isUnlocked ? `แคมป์เก็บเกี่ยวอัตโนมัติ (${idleHoursLabel}) • คลิกเพื่อเปิดรับทองและเนื้อ` : `🔒 ${idleSnap.unlockRequirementText}`}"
+      title="${idleSnap.isUnlocked ? `แคมป์เก็บเกี่ยวอัตโนมัติ (${idleHoursLabel}) • คลิกเพื่อรับทองและฝึก EXP สัตว์เลี้ยง` : `🔒 ${idleSnap.unlockRequirementText}`}"
     >
       <span class="tic-icon">${idleSnap.isUnlocked ? renderResourceIconHtml('idle_camp_chest', '🏕️', 'tic-icon-img') : '🔒'}</span>
       <span class="tic-body">
@@ -427,7 +427,7 @@ export function renderTownHubViewHtml(): string {
           !idleSnap.isUnlocked
             ? 'ปลดล็อกด่าน 1-3'
             : idleSnap.canClaim
-              ? `🪙 ${idleSnap.pendingGold.toLocaleString()} · 🍖 ${idleSnap.pendingFood.toLocaleString()}`
+              ? `🪙 ${idleSnap.pendingGold.toLocaleString()} · ✨ ${idleSnap.pendingExp.toLocaleString()} EXP`
               : idleHoursLabel
         }</span>
       </span>

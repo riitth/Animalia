@@ -1,4 +1,10 @@
 import { getAllHeroes, type TurnEvent } from '../engine/combat';
+import {
+  saveManager,
+  getHeroExpToNextLevel,
+  getHeroMaxLevel,
+  type HeroExpGrantResult,
+} from '../engine/save_manager';
 import { getPetSpriteSet } from './pet_sprites';
 
 export interface BattleMvpHeroStat {
@@ -209,13 +215,114 @@ export function renderBattleMvpPanelHtml(summary: BattleMvpSummary): string {
   `;
 }
 
+export function renderBattleExpSummaryHtml(expResults?: HeroExpGrantResult[]): string {
+  if (!expResults || expResults.length === 0) return '';
+  const save = saveManager.getData();
+  const rowsHtml = expResults
+    .map(res => {
+      const meta = HERO_LIST.find(h => h.id === res.heroId);
+      const owned = save.ownedHeroes[res.heroId];
+      const sprite = getPetSpriteSet(res.heroId);
+      const name = meta?.name || res.heroId;
+      const curLv = owned?.level ?? res.levelAfter;
+      const maxLv = owned
+        ? getHeroMaxLevel(saveManager.getHeroRebirthCount(res.heroId), owned.stars || 1)
+        : curLv;
+      const isMax = curLv >= maxLv;
+      const needExp = getHeroExpToNextLevel(curLv);
+      const curExp = isMax ? needExp : Math.max(0, Math.floor(owned?.exp || 0));
+      const pct = isMax ? 100 : Math.min(100, Math.round((curExp / Math.max(1, needExp)) * 100));
+      const lvGain = Math.max(0, res.levelAfter - res.levelBefore);
+      const avatarHtml = sprite?.idle
+        ? `<img src="${sprite.idle}" alt="${name}" class="bexp-avatar-img" />`
+        : `<span class="bexp-avatar-fallback">🐾</span>`;
+
+      return `
+        <div class="bexp-row${res.leveledUp ? ' is-leveled-up' : ''}">
+          <div class="bexp-avatar">${avatarHtml}</div>
+          <div class="bexp-info">
+            <div class="bexp-head">
+              <strong class="bexp-name">${name}</strong>
+              <div class="bexp-badges">
+                ${
+                  res.leveledUp
+                    ? `<span class="bexp-lvup-pill">🎉 LV UP! Lv.${res.levelBefore} ➜ Lv.${res.levelAfter} (+${lvGain})</span>`
+                    : `<span class="bexp-lv-pill">Lv.${curLv}${isMax ? ' MAX' : ''}</span>`
+                }
+                <span class="bexp-gain-pill">${res.expGained > 0 ? `+${res.expGained.toLocaleString()} EXP` : isMax ? 'MAX' : '+0 EXP'}</span>
+              </div>
+            </div>
+            <div class="bexp-bar-row">
+              <div class="bexp-track">
+                <div class="bexp-fill${isMax ? ' is-max' : ''}" style="width:${pct}%;"></div>
+              </div>
+              <span class="bexp-pct">${isMax ? 'MAX' : `${curExp.toLocaleString()}/${needExp.toLocaleString()}`}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="battle-exp-summary-panel">
+      <div class="bexp-panel-title">✨ ค่าประสบการณ์ที่ได้รับ (Pet EXP & Level Up)</div>
+      <div class="bexp-rows-list">
+        ${rowsHtml}
+      </div>
+    </div>
+  `;
+}
+
 export function injectBattleMvpPanelIntoModal(
   modalEl: HTMLElement | null,
   logs: ReadonlyArray<TurnEvent>,
-  rosterHint?: Array<{ id: string; name: string; element?: string; role?: string }>
+  rosterHint?: Array<{ id: string; name: string; element?: string; role?: string }>,
+  expResults?: HeroExpGrantResult[]
 ): void {
-  if (!modalEl || !logs.length) return;
-  if (modalEl.querySelector('.battle-mvp-panel')) return;
+  if (!modalEl) return;
+  modalEl.classList.add('is-right-docked-result');
+
+  const insertPanel = (el: HTMLElement) => {
+    const scrollableBody = modalEl.querySelector('.tower-result-body') as HTMLElement | null;
+    if (scrollableBody) {
+      scrollableBody.appendChild(el);
+      return;
+    }
+
+    const footerTarget =
+      modalEl.querySelector('.modal-footer-actions') ||
+      modalEl.querySelector('.result-actions') ||
+      modalEl.querySelector('.tower-result-actions') ||
+      modalEl.querySelector('.dungeon-result-actions') ||
+      modalEl.querySelector('.pvp-result-actions') ||
+      modalEl.querySelector('#btn-dungeon-result-retry')?.parentElement ||
+      modalEl.querySelector('#btn-tower-result-next')?.parentElement ||
+      modalEl.querySelector('#btn-tower-result-back')?.parentElement ||
+      modalEl.querySelector('#btn-pvp-result-back')?.parentElement ||
+      modalEl.querySelector('#btn-boss-rush-back')?.parentElement;
+
+    if (footerTarget && footerTarget.parentElement) {
+      footerTarget.parentElement.insertBefore(el, footerTarget);
+    } else {
+      const body = modalEl.querySelector('.modal-body-scrollable') || modalEl.querySelector('.modal-card') || modalEl;
+      body.appendChild(el);
+    }
+  };
+
+  // 1. แทรกสรุป Pet EXP & Level Up (ถ้ามี)
+  if (expResults && expResults.length > 0 && !modalEl.querySelector('.battle-exp-summary-panel')) {
+    const expHtml = renderBattleExpSummaryHtml(expResults);
+    if (expHtml) {
+      const expWrap = document.createElement('div');
+      expWrap.innerHTML = expHtml;
+      const expEl = expWrap.firstElementChild as HTMLElement | null;
+      if (expEl) insertPanel(expEl);
+    }
+  }
+
+  // 2. แทรกสรุปผลการต่อสู้ MVP ของสัตว์เลี้ยง
+  if (!logs.length || modalEl.querySelector('.battle-mvp-panel')) return;
   const summary = computeBattleMvpSummary(logs, rosterHint);
   const html = renderBattleMvpPanelHtml(summary);
   if (!html) return;
@@ -224,31 +331,5 @@ export function injectBattleMvpPanelIntoModal(
   wrap.innerHTML = html;
   const panelEl = wrap.firstElementChild as HTMLElement | null;
   if (!panelEl) return;
-
-  // สำหรับ Modal ที่มีส่วนเนื้อหาเลื่อนได้แยกจากแถบปุ่มด้านล่าง (เช่น หอคอยท้าทาย)
-  // ให้นำสรุปผลสัตว์เลี้ยงไปวางไว้ด้านในส่วน scrollable body เพื่อไม่ให้ดันหรือบดบังปุ่มดำเนินการ
-  const scrollableBody = modalEl.querySelector('.tower-result-body') as HTMLElement | null;
-  if (scrollableBody) {
-    scrollableBody.appendChild(panelEl);
-    return;
-  }
-
-  const footerTarget =
-    modalEl.querySelector('.modal-footer-actions') ||
-    modalEl.querySelector('.result-actions') ||
-    modalEl.querySelector('.tower-result-actions') ||
-    modalEl.querySelector('.dungeon-result-actions') ||
-    modalEl.querySelector('.pvp-result-actions') ||
-    modalEl.querySelector('#btn-dungeon-result-retry')?.parentElement ||
-    modalEl.querySelector('#btn-tower-result-next')?.parentElement ||
-    modalEl.querySelector('#btn-tower-result-back')?.parentElement ||
-    modalEl.querySelector('#btn-pvp-result-back')?.parentElement ||
-    modalEl.querySelector('#btn-boss-rush-back')?.parentElement;
-
-  if (footerTarget && footerTarget.parentElement) {
-    footerTarget.parentElement.insertBefore(panelEl, footerTarget);
-  } else {
-    const body = modalEl.querySelector('.modal-body-scrollable') || modalEl.querySelector('.modal-card') || modalEl;
-    body.appendChild(panelEl);
-  }
+  insertPanel(panelEl);
 }

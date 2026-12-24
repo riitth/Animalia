@@ -229,7 +229,7 @@ function renderFloorRewardsTagsHtml(floor: DungeonFloorDefinition, selectedEleme
   const r = floor.rewards;
   const tags: string[] = [];
   if (r.food) {
-    tags.push(`<span class="dungeon-reward-chip is-highlight">🥩 เสบียง ${r.food.min.toLocaleString()}–${r.food.max.toLocaleString()}</span>`);
+    tags.push(`<span class="dungeon-reward-chip is-highlight">✨ Pet EXP ${r.food.min.toLocaleString()}–${r.food.max.toLocaleString()}</span>`);
   }
   if (r.elementStonesCount) {
     const meta = getElementStoneMeta(selectedElement);
@@ -1414,8 +1414,9 @@ export function renderDungeonResultModalHtml(result: DungeonBattleResult): strin
     if (r.gold > 0) {
       rewardItems.push(`<div class="dres-reward-pill${result.dungeonId === 'gold_treasury' ? ' is-highlight' : ''}">🪙 เหรียญทอง <strong>+${r.gold.toLocaleString()}</strong></div>`);
     }
-    if (r.food && r.food > 0) {
-      rewardItems.push(`<div class="dres-reward-pill is-highlight">🥩 เสบียงสัตว์ <strong>+${r.food.toLocaleString()}</strong></div>`);
+    const petExpVal = r.petExp || r.food || 0;
+    if (petExpVal > 0) {
+      rewardItems.push(`<div class="dres-reward-pill is-highlight">✨ Pet EXP <strong>+${petExpVal.toLocaleString()}</strong></div>`);
     }
     if (r.elementStones) {
       for (const [el, qty] of Object.entries(r.elementStones)) {
