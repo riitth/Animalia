@@ -489,7 +489,7 @@ function renderTriviaSubtabHtml(): string {
           <div class="reward-gain-block">
             <span>🎁 รางวัลที่ได้รับ:</span>
             <span class="r-badge">🔥 +${quizScore * 10} พลังอบอุ่น</span>
-            <span class="r-badge">🍖 +${quizScore * 50} เสบียงสัตว์</span>
+            <span class="r-badge">🪙 +${quizScore * 100} เหรียญทอง</span>
           </div>
           <button class="btn btn-primary" id="btn-restart-quiz">🔄 ทำแบบทดสอบชุดใหม่</button>
         </div>
@@ -588,7 +588,7 @@ function renderHeroDetailModalHtml(): string {
               <!-- Tier 2 -->
               <div class="research-tier-card ${research.tier2Claimed ? 'claimed' : research.tier2Available ? 'available' : ''}">
                 <div class="t-badge">ขั้นที่ 2: ศึกษาลึกซึ้ง (เลื่อนขั้นถึง 3⭐)</div>
-                <div class="t-reward">🍖 80 เสบียง | 🔥 15 พลังอบอุ่น | +20 EXP</div>
+                <div class="t-reward">🪙 200 เหรียญทอง | 🔥 15 พลังอบอุ่น | +20 EXP</div>
                 ${
                   research.tier2Claimed
                     ? '<span class="claimed-txt">✓ รับแล้ว</span>'
@@ -826,7 +826,7 @@ export function bindCodexEvents(container: HTMLElement, onRefresh: () => void) {
         // แจกรางวัลเมื่อจบแบบทดสอบ
         const save = saveManager.getData();
         save.inventory.warmth += quizScore * 10;
-        save.inventory.food += quizScore * 50;
+        save.inventory.gold += quizScore * 100;
         saveManager.save();
         onRefresh();
         return;

@@ -449,7 +449,7 @@ export const BEGINNER_GUIDE_STEPS: readonly BeginnerGuideStepDef[] = [
     subtitle: 'ใช้เสบียงอัปเกรดสัตว์เลี้ยงคู่ใจในหน้าสัตว์เลี้ยง',
     targetTab: 'heroes',
     tourId: 'heroes',
-    rewardLabel: '🍖 250',
+    rewardLabel: '🪙 150 ทอง',
     rewards: { food: 250 },
     isCompleted: () => {
       const heroes = Object.values(saveManager.getData().ownedHeroes || {});
@@ -641,7 +641,7 @@ class TutorialManager {
     const inv = saveManager.getData().inventory;
     if (step.rewards.gold) inv.gold = (inv.gold || 0) + step.rewards.gold;
     if (step.rewards.crystals) inv.crystals = (inv.crystals || 0) + step.rewards.crystals;
-    if (step.rewards.food) inv.food = (inv.food || 0) + step.rewards.food;
+    if (step.rewards.food) inv.gold = (inv.gold || 0) + Math.round(step.rewards.food * 0.6);
     if (step.rewards.warmth) inv.warmth = (inv.warmth || 0) + step.rewards.warmth;
     if (step.rewards.normalEggs) inv.normalEggs = (inv.normalEggs || 0) + step.rewards.normalEggs;
 

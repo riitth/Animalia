@@ -1799,13 +1799,11 @@ export class CampaignManager {
     const summaryParts: string[] = [];
     const grantedSkillBooks: string[] = [];
 
-    if (rw.gold && rw.gold > 0) {
-      saveManager.addGold(rw.gold);
-      summaryParts.push(`🪙 +${rw.gold.toLocaleString()}`);
-    }
-    if (rw.food && rw.food > 0) {
-      saveManager.addFood(rw.food);
-      summaryParts.push(`🍖 +${rw.food.toLocaleString()}`);
+    const bonusGoldFromFood = rw.food && rw.food > 0 ? Math.round(rw.food * 0.6) : 0;
+    const totalGold = (rw.gold || 0) + bonusGoldFromFood;
+    if (totalGold > 0) {
+      saveManager.addGold(totalGold);
+      summaryParts.push(`🪙 +${totalGold.toLocaleString()}`);
     }
     if (rw.warmth && rw.warmth > 0) {
       saveManager.addWarmth(rw.warmth);

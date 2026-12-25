@@ -4044,7 +4044,7 @@ export class SaveManager {
         totalSteps: TOTAL_STEPS,
         stepId: 'clear_stage_1_1',
         title: `ขั้นที่ 6/${TOTAL_STEPS}: ออกศึกด่าน 1-1 ทวงคืนป่าฝน!`,
-        instruction: 'กองทัพพร้อมรบแล้ว! ไปที่หน้า “🗺️ ผจญภัย” เลือกด่าน “1-1 ชายป่ารกชัฏ” แล้วกดเริ่มต่อสู้เพื่อรับโบนัส (+200 Gold & +100 เนื้อ)!',
+        instruction: 'กองทัพพร้อมรบแล้ว! ไปที่หน้า “🗺️ ผจญภัย” เลือกด่าน “1-1 ชายป่ารกชัฏ” แล้วกดเริ่มต่อสู้เพื่อรับโบนัส (+260 Gold & ✨ Pet EXP)!',
         targetTab: 'campaign',
         spotlightSelector: '#nav-campaign, .stage-node-card[data-stage-id="stage_1_1"], #btn-launch-stage',
       };

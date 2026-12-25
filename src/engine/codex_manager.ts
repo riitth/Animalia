@@ -461,11 +461,11 @@ export class CodexManager {
       if (!s.claimedHeroResearch[heroId]) s.claimedHeroResearch[heroId] = [];
       s.claimedHeroResearch[heroId].push(2);
 
-      // รางวัลขั้น 2: 80 เสบียง, 15 พลังอบอุ่น
-      s.inventory.food += 80;
+      // รางวัลขั้น 2: 200 เหรียญทอง, 15 พลังอบอุ่น
+      s.inventory.gold += 200;
       s.inventory.warmth += 15;
       saveManager.save();
-      return { success: true, rewards: { food: 80, warmth: 15 } };
+      return { success: true, rewards: { gold: 200, warmth: 15 } };
     }
 
     if (tier === 3) {

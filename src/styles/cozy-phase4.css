@@ -34439,11 +34439,79 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
 
   body:not(.is-mobile-landscape) .arena-field-grid {
     height: 100% !important;
-    padding: 106px clamp(28px, 4.5vw, 72px) 134px !important;
+    padding: clamp(165px, 24vh, 235px) clamp(28px, 4.5vw, 72px) clamp(86px, 10vh, 116px) !important;
     box-sizing: border-box !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+  }
+
+  /* Larger, Heroic Fighter Sprites on Fullscreen PC / Large Tablet */
+  body:not(.is-mobile-landscape) .arena-field-grid .unit-sprite-frame.has-pixel-sprite {
+    width: 164px;
+    height: 164px;
+  }
+  body:not(.is-mobile-landscape) .arena-field-grid .arena-unit-box.unit-size-s .unit-sprite-frame.has-pixel-sprite {
+    width: 138px;
+    height: 138px;
+  }
+  body:not(.is-mobile-landscape) .arena-field-grid .arena-unit-box.unit-size-m .unit-sprite-frame.has-pixel-sprite {
+    width: 172px;
+    height: 172px;
+  }
+  body:not(.is-mobile-landscape) .arena-field-grid .arena-unit-box.unit-size-l .unit-sprite-frame.has-pixel-sprite {
+    width: 228px;
+    height: 228px;
+  }
+  body:not(.is-mobile-landscape) .arena-field-grid .arena-unit-box.unit-size-s.compact .unit-sprite-frame.has-pixel-sprite {
+    width: 102px;
+    height: 102px;
+  }
+  body:not(.is-mobile-landscape) .arena-field-grid .arena-unit-box.unit-size-m.compact .unit-sprite-frame.has-pixel-sprite {
+    width: 126px;
+    height: 126px;
+  }
+  body:not(.is-mobile-landscape) .arena-field-grid .arena-unit-box.unit-size-l.compact .unit-sprite-frame.has-pixel-sprite {
+    width: 158px;
+    height: 158px;
+  }
+
+  /* Extra Majestic Scale Boost for SS-Rank Units (+~18% over their base size) */
+  body:not(.is-mobile-landscape) .arena-field-grid .arena-unit-box.is-ss-hero.unit-size-s:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 164px;
+    height: 164px;
+  }
+  body:not(.is-mobile-landscape) .arena-field-grid .arena-unit-box.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 206px;
+    height: 206px;
+  }
+  body:not(.is-mobile-landscape) .arena-field-grid .arena-unit-box.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 268px;
+    height: 268px;
+  }
+  body:not(.is-mobile-landscape) .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.is-ss-hero.unit-size-s:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 148px;
+    height: 148px;
+  }
+  body:not(.is-mobile-landscape) .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 184px;
+    height: 184px;
+  }
+  body:not(.is-mobile-landscape) .arena-2v2-grid-layout.is-3v3-formation .arena-unit-box.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 232px;
+    height: 232px;
+  }
+  body:not(.is-mobile-landscape) .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.is-ss-hero.unit-size-s:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 134px;
+    height: 134px;
+  }
+  body:not(.is-mobile-landscape) .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.is-ss-hero.unit-size-m:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 164px;
+    height: 164px;
+  }
+  body:not(.is-mobile-landscape) .arena-2v2-grid-layout.is-4v4-formation .arena-unit-box.is-ss-hero.unit-size-l:not(.is-backup) .unit-sprite-frame.has-pixel-sprite {
+    width: 204px;
+    height: 204px;
   }
 
   body:not(.is-mobile-landscape) .arena-announcement-banner {
@@ -34857,15 +34925,16 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
     animation: pulse-gold-glow 1.3s ease-in-out infinite !important;
   }
 
-  /* 8. Bottom-Right Tactical Controls Dock (Auto / Auto-Ult / Pause / Wand / Swap) */
+  /* 8. Bottom-Right Tactical Controls Dock (Auto / Auto-Ult / Pause / Wand / Swap — Single Row) */
   body:not(.is-mobile-landscape) .battle-bottom-hud .battle-sub-controls-bar {
     pointer-events: auto !important;
     display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-end !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    padding: 8px 10px !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    padding: 7px 10px !important;
     border-radius: 14px !important;
     background: rgba(255, 252, 245, 0.9) !important;
     backdrop-filter: blur(10px) !important;
@@ -34874,11 +34943,13 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
     box-shadow: 0 6px 20px rgba(32, 18, 8, 0.32) !important;
     margin: 0 !important;
     width: auto !important;
+    max-width: 100% !important;
   }
 
   body:not(.is-mobile-landscape) .battle-bottom-hud .auto-toggles-cluster {
     display: flex !important;
     flex-wrap: nowrap !important;
+    align-items: center !important;
     gap: 6px !important;
   }
 
@@ -34890,10 +34961,18 @@ html[data-gfx-vfx="low"] .manual-target-reticle {
 
   body:not(.is-mobile-landscape) .battle-bottom-hud .action-buttons-cluster {
     display: flex !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: flex-end !important;
     gap: 6px !important;
-    width: 100% !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+  }
+
+  body:not(.is-mobile-landscape) .battle-bottom-hud .btn-manual-swap-hero {
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
   }
 }
 

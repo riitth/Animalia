@@ -2141,7 +2141,7 @@ export function bindHeaderEvents(
 
   const resetBtn = container.querySelector('#btn-reset-save');
   const handleResetSave = () => {
-    if (confirm('คุณต้องการรีเซ็ตความคืบหน้าของบัญชีนี้เป็นเซฟผู้เล่นใหม่ (เริ่มต้นฝึกสอนฟักไข่ 2 ฟอง + 1,000 Gold / 100 เพชร / 500 เนื้อ) หรือไม่?')) {
+    if (confirm('คุณต้องการรีเซ็ตความคืบหน้าของบัญชีนี้เป็นเซฟผู้เล่นใหม่ (เริ่มต้นฝึกสอนฟักไข่ 2 ฟอง + 1,000 Gold / 100 เพชร) หรือไม่?')) {
       const currentAcc = authManager.getCurrentAccount();
       saveManager.initNewOnboardingAccount(currentAcc?.displayName || saveManager.getData().playerName);
       showToast('🔄 รีเซ็ตข้อมูลเริ่มต้นผู้เล่นใหม่เรียบร้อยแล้ว!', 'info');

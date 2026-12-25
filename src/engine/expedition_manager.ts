@@ -73,7 +73,7 @@ export const EXPEDITION_ZONES: readonly ExpeditionZoneDef[] = [
     name: 'ป่าโบราณอุดมสมบูรณ์',
     icon: '🌲',
     description: 'ออกหาผลไม้ป่าและเสบียงเนื้อธรรมชาติให้กองทัพสัตว์เลี้ยง',
-    rewardSummary: '🍖 เสบียงสัตว์จำนวนมาก',
+    rewardSummary: '🪙 เหรียญทองจำนวนมาก',
     greatBonusSummary: 'เสบียง ×1.5 + 🔥 พลังอบอุ่น',
     matchElements: ['plant', 'wind'],
     matchTribes: ['beast', 'avian'],
@@ -363,8 +363,8 @@ export class ExpeditionManager {
 
     const scale = dur.mult * (1 + finalYield / 100);
     const parts: string[] = [];
-    if (zone.baseRewards2h.gold) parts.push(`🪙 ~${Math.round(zone.baseRewards2h.gold * scale).toLocaleString()}`);
-    if (zone.baseRewards2h.food) parts.push(`🍖 ~${Math.round(zone.baseRewards2h.food * scale).toLocaleString()}`);
+    const baseGoldEst = (zone.baseRewards2h.gold || 0) + (zone.baseRewards2h.food ? Math.round(zone.baseRewards2h.food * 0.6) : 0);
+    if (baseGoldEst > 0) parts.push(`🪙 ~${Math.round(baseGoldEst * scale).toLocaleString()}`);
     if (zone.baseRewards2h.warmth) parts.push(`🔥 ~${Math.max(1, Math.round(zone.baseRewards2h.warmth * scale))}`);
     if (zone.baseRewards2h.enhanceStones) parts.push(`🔨 ~${Math.max(1, Math.round(zone.baseRewards2h.enhanceStones * scale))}`);
     if (zone.baseRewards2h.arcaneDust) parts.push(`✨ ~${Math.max(1, Math.round(zone.baseRewards2h.arcaneDust * scale))}`);
@@ -668,8 +668,8 @@ export class ExpeditionManager {
     playerProfileManager.addPlayerExp(expReward);
 
     const parts: string[] = [];
-    if (rewards.gold) parts.push(`🪙 +${rewards.gold.toLocaleString()}`);
-    if (rewards.food) parts.push(`🍖 +${rewards.food.toLocaleString()}`);
+    const totalGoldGain = (rewards.gold || 0) + (rewards.food ? Math.round(rewards.food * 0.6) : 0);
+    if (totalGoldGain > 0) parts.push(`🪙 +${totalGoldGain.toLocaleString()}`);
     if (rewards.warmth) parts.push(`🔥 +${rewards.warmth}`);
     if (rewards.crystals) parts.push(`💎 +${rewards.crystals}`);
     if (rewards.enhanceStones) parts.push(`🔨 +${rewards.enhanceStones}`);

@@ -1578,8 +1578,8 @@ function createDefaultSideQuestProgress(): SideQuestProgressData {
 export function formatSideQuestRewardLabels(bundle: SideQuestRewardBundle): string[] {
   const parts: string[] = [];
   if (bundle.crystals) parts.push(`💎 ${bundle.crystals}`);
-  if (bundle.gold) parts.push(`🪙 ${bundle.gold.toLocaleString()}`);
-  if (bundle.food) parts.push(`🍖 ${bundle.food.toLocaleString()}`);
+  const totalGold = (bundle.gold || 0) + (bundle.food ? Math.round(bundle.food * 0.6) : 0);
+  if (totalGold > 0) parts.push(`🪙 ${totalGold.toLocaleString()}`);
   if (bundle.warmth) parts.push(`🔥 ${bundle.warmth}`);
   if (bundle.enhanceStones) parts.push(`🔨 หินตีบวก ×${bundle.enhanceStones}`);
   if (bundle.arcaneDust) parts.push(`✨ ผงมนตรา ×${bundle.arcaneDust}`);
@@ -1626,8 +1626,9 @@ export function formatDeliveryCostItems(
   const inv = save.inventory;
   const out: Array<{ label: string; owned: number; required: number; isEnough: boolean }> = [];
   if (cost.food && cost.food > 0) {
-    const owned = inv.food || 0;
-    out.push({ label: '🍖 เสบียง', owned, required: cost.food, isEnough: owned >= cost.food });
+    const goldCost = Math.max(1, Math.round(cost.food * 0.6));
+    const owned = inv.gold || 0;
+    out.push({ label: '🪙 เหรียญทอง', owned, required: goldCost, isEnough: owned >= goldCost });
   }
   if (cost.elementStones) {
     for (const [el, req] of Object.entries(cost.elementStones)) {
@@ -1967,7 +1968,8 @@ export class SideQuestManager {
 
     const inv = save.inventory;
     if (cost.food && cost.food > 0) {
-      inv.food -= cost.food;
+      const goldCost = Math.max(1, Math.round(cost.food * 0.6));
+      inv.gold = Math.max(0, (inv.gold || 0) - goldCost);
     }
     if (cost.elementStones) {
       if (!inv.elementStones) inv.elementStones = {};

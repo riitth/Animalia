@@ -357,18 +357,12 @@ function renderClaimSummaryModalHtml(): string {
   const { title, subtitle, isGreatSuccess, rewards } = claimSummaryModal;
 
   const chips: Array<{ iconHtml: string; label: string; amount: string; highlight?: boolean }> = [];
-  if (rewards.gold > 0) {
+  const totalExpGold = (rewards.gold || 0) + (rewards.food > 0 ? Math.round(rewards.food * 0.6) : 0);
+  if (totalExpGold > 0) {
     chips.push({
       iconHtml: renderResourceIconHtml('gold', '🪙', 'exp-sum-icon'),
       label: 'เหรียญทอง',
-      amount: `+${rewards.gold.toLocaleString()}`,
-    });
-  }
-  if (rewards.food > 0) {
-    chips.push({
-      iconHtml: renderResourceIconHtml('food', '🍖', 'exp-sum-icon'),
-      label: 'เสบียงสัตว์',
-      amount: `+${rewards.food.toLocaleString()}`,
+      amount: `+${totalExpGold.toLocaleString()}`,
     });
   }
   if (rewards.warmth > 0) {

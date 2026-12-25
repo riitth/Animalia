@@ -53,8 +53,8 @@ function formatBundleShortLabels(bundle: QuestChestRewardBundle): string[] {
   if (bundle.crystals) parts.push(`💎 ${bundle.crystals}`);
   if (bundle.goldEggs) parts.push(`🟡 ไข่ทอง ×${bundle.goldEggs}`);
   if (bundle.normalEggs) parts.push(`🥚 ไข่ธรรมดา ×${bundle.normalEggs}`);
-  if (bundle.gold) parts.push(`🪙 ${bundle.gold.toLocaleString()}`);
-  if (bundle.food) parts.push(`🍖 ${bundle.food.toLocaleString()}`);
+  const combinedGold = (bundle.gold || 0) + (bundle.food ? Math.round(bundle.food * 0.6) : 0);
+  if (combinedGold > 0) parts.push(`🪙 ${combinedGold.toLocaleString()}`);
   if (bundle.warmth) parts.push(`🔥 อบอุ่น ×${bundle.warmth}`);
   if (bundle.enhanceStones) parts.push(`💎 หินตีบวก ×${bundle.enhanceStones}`);
   if (bundle.arcaneDust) parts.push(`✨ ผงมนตรา ×${bundle.arcaneDust}`);
@@ -74,8 +74,8 @@ function formatGrantedSummary(res: QuestClaimSummary): string {
   if (g.crystals > 0) parts.push(`${renderResourceIconHtml('crystals', '💎')} +${g.crystals}`);
   if (g.goldEggs > 0) parts.push(`${renderResourceIconHtml('gold_eggs', '🟡')} ไข่ทอง +${g.goldEggs}`);
   if (g.normalEggs > 0) parts.push(`${renderResourceIconHtml('normal_eggs', '🥚')} ไข่ธรรมดา +${g.normalEggs}`);
-  if (g.gold > 0) parts.push(`${renderResourceIconHtml('gold', '🪙')} +${g.gold.toLocaleString()}`);
-  if (g.food > 0) parts.push(`${renderResourceIconHtml('food', '🍖')} +${g.food.toLocaleString()}`);
+  const combinedGold = (g.gold || 0) + (g.food > 0 ? Math.round(g.food * 0.6) : 0);
+  if (combinedGold > 0) parts.push(`${renderResourceIconHtml('gold', '🪙')} +${combinedGold.toLocaleString()}`);
   if (g.warmth > 0) parts.push(`${renderResourceIconHtml('warmth', '🔥')} +${g.warmth}`);
   if (g.enhanceStones > 0) parts.push(`${renderResourceIconHtml('enhance_stones', '💎')} หินตีบวก +${g.enhanceStones}`);
   if (g.arcaneDust > 0) parts.push(`${renderResourceIconHtml('arcane_dust', '✨')} ผงมนตรา +${g.arcaneDust}`);
@@ -100,8 +100,8 @@ function formatChestMiniHighlight(bundle: QuestChestRewardBundle): string {
   if (bundle.randomSkillBooks) return `${ico('gold', '🪙')} ${ico('skill_book', '📘')}×${bundle.randomSkillBooks}`;
   if (bundle.enhanceStones && bundle.expeditionCompasses) return `${ico('enhance_stones', '💎')}×${bundle.enhanceStones} ${ico('expedition_compass', '🧭')}×${bundle.expeditionCompasses}`;
   if (bundle.enhanceStones) return `${ico('enhance_stones', '💎')}×${bundle.enhanceStones} ${ico('arcane_dust', '✨')}×${bundle.arcaneDust || 0}`;
-  if (bundle.gold && bundle.food) return `${ico('gold', '🪙')}+${ico('food', '🍖')}`;
-  if (bundle.food) return `${ico('food', '🍖')} ${ico('warmth', '🔥')}×${bundle.warmth || 0}`;
+  if (bundle.gold && bundle.food) return `${ico('gold', '🪙')} ${(bundle.gold + Math.round(bundle.food * 0.6)).toLocaleString()}`;
+  if (bundle.food) return `${ico('gold', '🪙')} ${ico('warmth', '🔥')}×${bundle.warmth || 0}`;
   if (bundle.gold) return `${ico('gold', '🪙')} ${bundle.gold.toLocaleString()}`;
   return '🎁';
 }

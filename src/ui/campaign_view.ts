@@ -1280,8 +1280,8 @@ export function bindCampaignEvents(
 
 function renderStarChestRewardChipsHtml(rewards: ChapterStarChestRewards): string {
   const chips: string[] = [];
-  if (rewards.gold) chips.push(`<span class="rw-chip gold">${renderResourceIconHtml('gold', '🪙')} +${rewards.gold.toLocaleString()}</span>`);
-  if (rewards.food) chips.push(`<span class="rw-chip food">${renderResourceIconHtml('food', '🍖')} +${rewards.food.toLocaleString()}</span>`);
+  const totalChestGold = (rewards.gold || 0) + (rewards.food ? Math.round(rewards.food * 0.6) : 0);
+  if (totalChestGold > 0) chips.push(`<span class="rw-chip gold">${renderResourceIconHtml('gold', '🪙')} +${totalChestGold.toLocaleString()}</span>`);
   if (rewards.warmth) chips.push(`<span class="rw-chip warmth">${renderResourceIconHtml('warmth', '🔥')} +${rewards.warmth}</span>`);
   if (rewards.crystals) chips.push(`<span class="rw-chip crystal">${renderResourceIconHtml('crystals', '💎')} +${rewards.crystals.toLocaleString()}</span>`);
   if (rewards.enhanceStones) chips.push(`<span class="rw-chip enhance">${renderResourceIconHtml('enhance_stones', '🔨')} +${rewards.enhanceStones}</span>`);

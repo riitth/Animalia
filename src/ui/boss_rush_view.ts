@@ -231,7 +231,7 @@ export function renderBossRushResultModalHtml(result: BossRushRunResult): string
           ${
             result.isPractice
               ? '<div class="br-practice-note">🧪 โหมดซ้อม: ไม่หักโควต้ารายวัน ไม่บันทึกคะแนน และไม่แจกรางวัล</div>'
-              : `<div class="br-reward-pills">🎁 รางวัลจบรอบ: <span>🪙 +${result.perRunGold.toLocaleString()} Gold</span> <span>🍖 +${result.perRunFood.toLocaleString()} Food</span></div>`
+              : `<div class="br-reward-pills">🎁 รางวัลจบรอบ: <span>🪙 +${(result.perRunGold + Math.round((result.perRunFood || 0) * 0.6)).toLocaleString()} Gold</span></div>`
           }
         </div>
 
@@ -270,8 +270,7 @@ export function bindBossRushViewEvents(
     const customRewardsHtml = isPractice
       ? '<span class="reward-chip">🧪 โหมดซ้อมฟรี (ไม่หักโควต้า • ไม่บันทึกคะแนน)</span>'
       : `
-        <span class="reward-chip">🪙 1,500–2,800 Gold/รอบ</span>
-        <span class="reward-chip">🍖 900–1,600 Food/รอบ</span>
+        <span class="reward-chip">🪙 2,000–3,700 Gold/รอบ</span>
         <span class="reward-chip">🏆 สะสมดาเมจหีบ & อันดับสัปดาห์</span>
       `;
 

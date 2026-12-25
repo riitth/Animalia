@@ -317,9 +317,9 @@ export async function fetchPendingPlayerGifts(): Promise<{
 export function formatGiftRewardsSummary(rewards: GiftRewardPayload | null | undefined): string[] {
   if (!rewards) return [];
   const parts: string[] = [];
-  if (rewards.gold && rewards.gold > 0) parts.push(`🪙 ${rewards.gold.toLocaleString()} ทอง`);
+  const totalGiftGold = (rewards.gold && rewards.gold > 0 ? rewards.gold : 0) + (rewards.food && rewards.food > 0 ? Math.round(rewards.food * 0.6) : 0);
+  if (totalGiftGold > 0) parts.push(`🪙 ${totalGiftGold.toLocaleString()} ทอง`);
   if (rewards.crystals && rewards.crystals > 0) parts.push(`💎 ${rewards.crystals.toLocaleString()} เพชร`);
-  if (rewards.food && rewards.food > 0) parts.push(`🍖 ${rewards.food.toLocaleString()} เสบียง`);
   if (rewards.warmth && rewards.warmth > 0) parts.push(`🔥 ${rewards.warmth.toLocaleString()} อบอุ่น`);
   if (rewards.normalEggs && rewards.normalEggs > 0) parts.push(`🥚 ${rewards.normalEggs.toLocaleString()} ไข่ธรรมดา`);
   if (rewards.goldEggs && rewards.goldEggs > 0) parts.push(`🟡 ${rewards.goldEggs.toLocaleString()} ไข่ทองคำ`);

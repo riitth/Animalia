@@ -155,7 +155,7 @@ export function renderTitleScreenHtml(): string {
         <div class="title-login-buttons-row">
           <button type="button" class="btn-title-start-main pulse-glow" id="btn-title-guest-start">
             <span class="cta-main-line">⚡ เข้าสู่ระบบแบบ Guest (เริ่มทันที)</span>
-            <span class="cta-sub-line">รับ 1,000 Gold • 100 เพชร • 500 เนื้อ • ไข่อัญเชิญ 2 ฟอง</span>
+            <span class="cta-sub-line">รับ 1,000 Gold • 100 เพชร • ไข่อัญเชิญ 2 ฟอง</span>
           </button>
           <button type="button" class="btn-title-email-auth" id="btn-title-open-email-modal">
             <span class="cta-main-line">📧 ลงทะเบียน / เข้าสู่ระบบด้วยอีเมล</span>
@@ -534,7 +534,7 @@ export function openAuthModal(options: OpenAuthModalOptions = {}): void {
             <div class="auth-guest-perks-box">
               <div>🎁 <b>ทุนตั้งต้นสำหรับผู้อัญเชิญใหม่:</b></div>
               <ul>
-                <li>🪙 เงิน <b>1,000 Gold</b> • 💎 เพชร <b>100 Crystals</b> • 🍖 เนื้อ <b>500 หน่วย</b></li>
+                <li>🪙 เงิน <b>1,000 Gold</b> • 💎 เพชร <b>100 Crystals</b></li>
                 <li>🥚 <b>ไข่อัญเชิญระดับธรรมดา 2 ฟอง</b> พร้อม 🔥 <b>พลังอบอุ่น 10 หน่วย</b></li>
                 <li>🔗 สามารถกดผูกบัญชีอีเมลภายหลังได้ตลอดเวลาโดยข้อมูลไม่หาย!</li>
               </ul>
@@ -1073,7 +1073,7 @@ export function renderStoryPrologueHtml(playerName = 'ผู้อัญเช�
 
         <div class="prologue-dialogue-footer">
           <span class="prologue-starter-gift-hint">
-            🎁 รางวัลเริ่มต้นหลังจบเนื้อเรื่อง: <b>1,000 Gold • 100 เพชร • 500 เนื้อ • ไข่อัญเชิญ 2 ฟอง</b>
+            🎁 รางวัลเริ่มต้นหลังจบเนื้อเรื่อง: <b>1,000 Gold • 100 เพชร • ไข่อัญเชิญ 2 ฟอง</b>
           </span>
           <button type="button" class="btn-prologue-next" id="btn-prologue-next">
             อ่านต่อ ▶

@@ -133,7 +133,7 @@ export const SUMMONER_RANKS: readonly SummonerRankInfo[] = [
 ];
 
 export const PLAYER_LEVEL_MILESTONES: readonly PlayerLevelMilestoneDef[] = [
-  { level: 5, icon: '🎁', crystals: 30, gold: 1200, food: 800, rewardSummary: '💎 30 • 🪙 1,200 • 🍖 800' },
+  { level: 5, icon: '🎁', crystals: 30, gold: 1680, rewardSummary: '💎 30 • 🪙 1,680' },
   { level: 10, icon: '🧭', crystals: 40, gold: 2000, compasses: 2, rewardSummary: '💎 40 • 🪙 2,000 • 🧭 เข็มทิศ ×2' },
   { level: 15, icon: '🔍', crystals: 45, gold: 2800, magnifiers: 2, rewardSummary: '💎 45 • 🪙 2,800 • 🔍 แว่นขยาย ×2' },
   { level: 20, icon: '🥚', crystals: 60, gold: 4000, goldEggs: 1, rewardSummary: '💎 60 • 🪙 4,000 • 🟡 ไข่ทอง ×1' },
@@ -609,8 +609,8 @@ class PlayerProfileManager {
 
     save.playerLevel = curLevel;
     save.playerExp = curExp;
-    if (totalGold > 0) save.inventory.gold = (save.inventory.gold || 0) + totalGold;
-    if (totalFood > 0) save.inventory.food = (save.inventory.food || 0) + totalFood;
+    const combinedGold = totalGold + Math.round(totalFood * 0.6);
+    if (combinedGold > 0) save.inventory.gold = (save.inventory.gold || 0) + combinedGold;
 
     return {
       expGained: Math.max(0, Math.floor(amount)),
@@ -618,8 +618,8 @@ class PlayerProfileManager {
       newLevel: curLevel,
       leveledUp: curLevel > oldLevel,
       levelsGained: curLevel - oldLevel,
-      levelUpGoldBonus: totalGold,
-      levelUpFoodBonus: totalFood,
+      levelUpGoldBonus: combinedGold,
+      levelUpFoodBonus: 0,
     };
   }
 

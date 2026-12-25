@@ -222,8 +222,8 @@ export function renderInventoryViewHtml(): string {
             ${availableOmniCount > 0 || hasStarUpReadyShard ? '<span class="inv-tab-alert-dot" aria-hidden="true" title="มีเศษวิญญาณพร้อมแปลงหรือปลุกพลังดาว"></span>' : ''}
           </button>
           <button class="inv-cat-btn ${state.activeCategory === 'consumables' ? 'active' : ''}" data-cat="consumables">
-            <span class="cat-icon">🍖</span>
-            <span class="cat-name">เสบียง & ไข่</span>
+            <span class="cat-icon">🥚</span>
+            <span class="cat-name">ไข่ & ทรัพยากร</span>
             <span class="cat-badge">${availableConsumables.length}</span>
           </button>
         </div>
@@ -961,10 +961,10 @@ function renderConsumablesGridHtml(): string {
   }).join('');
 
   return renderSplitPaneShellHtml({
-    countLabel: `🍖 เสบียง & ไข่: <strong>${items.length}</strong> ชนิด`,
-    emptyIcon: '🍖',
-    emptyTitle: 'ไม่มีเสบียงหรือไข่ในคลัง',
-    emptyDesc: 'รับเสบียงและไข่ได้จากการผจญภัย เควสต์ หรือร้านค้า',
+    countLabel: `🥚 ไข่ & ทรัพยากร: <strong>${items.length}</strong> ชนิด`,
+    emptyIcon: '🥚',
+    emptyTitle: 'ไม่มีไข่หรือทรัพยากรใช้สิ้นเปลืองในคลัง',
+    emptyDesc: 'รับไข่และทรัพยากรได้จากการผจญภัย เควสต์ หรือร้านค้า',
     slotsHtml,
     hasItems: items.length > 0,
     detailHtml: activeItem ? renderConsumableDetailPaneHtml(activeItem) : '',
@@ -974,7 +974,6 @@ function renderConsumablesGridHtml(): string {
 function renderConsumableDetailPaneHtml(c: StorageConsumableItem): string {
   const usageText =
     c.id.includes('eggs') ? 'นำไปฟักได้ที่ตู้ฟักไข่สัตว์เลี้ยง (Incubator)' :
-    c.id === 'food' ? 'ใช้เพิ่มเลเวลสัตว์เลี้ยงที่หน้าคลังสัตว์เลี้ยง' :
     c.id === 'gold' ? 'ใช้เป็นค่าธรรมเนียมอัปเกรด ตีบวก และขยายคลัง' :
     c.id === 'crystals' ? 'ใช้ขยายคลัง เสริมโชคคราฟท์ และเร่งฟักไข่' :
     c.id === 'warmth' ? 'ใช้เร่งเวลาฟักไข่ในตู้อบ (-10 นาที/แต้ม)' : '';

@@ -292,10 +292,6 @@ function getFilteredAndSortedHeroes(
     // กรองตามสถานะความพร้อม
     if (filterState.status === 'in_team') {
       if (hData.heroId !== mainId && hData.heroId !== backupId) return false;
-    } else if (filterState.status === 'can_level') {
-      if (hData.level >= getHeroMaxLevel(hData.rebirthCount || 0, hData.stars || 1)) return false;
-      const cost = getLevelUpCost(hData.level);
-      if (save.inventory.food < cost.food || save.inventory.gold < cost.gold) return false;
     } else if (filterState.status === 'can_star') {
       if (hData.stars >= MAX_HERO_STARS) return false;
       const nextStar = hData.stars + 1;
@@ -570,7 +566,6 @@ function renderPetCollectionViewHtml(
               <select id="roster-filter-status" class="roster-select-sm">
                 <option value="all" ${filterState.status === 'all' ? 'selected' : ''}>ทั้งหมด</option>
                 <option value="in_team" ${filterState.status === 'in_team' ? 'selected' : ''}>⚔️ อยู่ในทีม (หลัก/สำรอง)</option>
-                <option value="can_level" ${filterState.status === 'can_level' ? 'selected' : ''}>🍖 พร้อมอัปเลเวล</option>
                 <option value="can_star" ${filterState.status === 'can_star' ? 'selected' : ''}>⭐ พร้อมอัปดาว</option>
                 <option value="empty_skills" ${filterState.status === 'empty_skills' ? 'selected' : ''}>🧩 สกิลยังไม่ครบ 4 ช่อง</option>
               </select>
@@ -646,7 +641,7 @@ function renderPetDetailViewHtml(
                 ? ' has-starup-alert'
                 : ''
             }" data-tab="growth">
-              ${renderResourceIconHtml('food', '🍖')} พัฒนา${
+              ✨ พัฒนา${
                 heroData.stars < MAX_HERO_STARS &&
                 (save.inventory.shards[heroId] || 0) >= (STAR_UPGRADE_COSTS[heroData.stars + 1] || 50)
                   ? '<span class="pet-starup-alert-dot" aria-hidden="true" title="เศษวิญญาณครบพร้อมปลุกพลังดาว!"></span>'

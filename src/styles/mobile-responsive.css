@@ -2635,13 +2635,13 @@ body.is-mobile-landscape .arena-background-scenery.chapter-20 {
 body.is-mobile-landscape .battle-arena-stage[data-mode='1v1_tag'] .arena-field-grid {
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: clamp(14px, 4.2dvh, 24px) !important;
+  padding-bottom: clamp(46px, 13.5dvh, 72px) !important;
 }
 
 body.is-mobile-landscape .battle-arena-stage[data-mode='2v2_grid'] .arena-field-grid {
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: clamp(2px, 1dvh, 8px) !important;
+  padding-bottom: clamp(32px, 9.5dvh, 52px) !important;
 }
 
 body.is-mobile-landscape .arena-1v1-stage-layout {
@@ -6947,13 +6947,13 @@ body.is-mobile-landscape .sb-tile-icon {
   .battle-arena-stage[data-mode='1v1_tag'] .arena-field-grid {
     align-items: flex-end;
     justify-content: center;
-    padding-bottom: clamp(14px, 4.2dvh, 24px) !important;
+    padding-bottom: clamp(46px, 13.5dvh, 72px) !important;
   }
 
   .battle-arena-stage[data-mode='2v2_grid'] .arena-field-grid {
     align-items: flex-end;
     justify-content: center;
-    padding-bottom: 0 !important;
+    padding-bottom: clamp(32px, 9.5dvh, 52px) !important;
   }
 
   /* 2. Floating Slim Top HUD Overlay (Frosted Glass) */
