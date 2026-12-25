@@ -39,6 +39,7 @@ import {
   renderBattleHudMuteButtonHtml,
   syncAudioMuteButtonsInDom,
 } from './audio_control_modal';
+import { openPowerSaverMode } from './power_saver_overlay';
 
 export {
   arenaCanvas,
@@ -948,6 +949,9 @@ export function renderBattleTopHudHtml(config: BattleTopHudConfig, state: Battle
         </button>
         <button type="button" class="btn-hud-action btn-fullscreen" id="btn-battle-fullscreen" title="สลับเต็มหน้าจอ (Fullscreen)">
           ⛶ <span class="hud-btn-label">เต็มจอ</span>
+        </button>
+        <button type="button" class="btn-hud-action btn-power-saver" id="btn-battle-power-saver" title="โหมดพักหน้าจอประหยัดพลังงาน (ระบบยังฟาร์มต่อในพื้นหลัง)">
+          🌙 <span class="hud-btn-label">พักจอ</span>
         </button>
         <button type="button" class="btn-hud-action btn-settings" id="btn-battle-settings" title="ตั้งค่าระบบและเสียง">
           ⚙️ <span class="hud-btn-label">ตั้งค่า</span>
@@ -4372,6 +4376,14 @@ export function bindBattleViewEvents(
       } catch {
         // Ignore if browser blocks fullscreen API
       }
+      return;
+    }
+
+    const powerSaverBtn = target.closest('#btn-battle-power-saver');
+    if (powerSaverBtn) {
+      e.stopPropagation();
+      audioManager.playSfx('sfx_ui_click');
+      openPowerSaverMode();
       return;
     }
 

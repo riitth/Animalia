@@ -27,6 +27,9 @@ import {
   getSummonerRankInfo,
 } from '../engine/player_profile_manager';
 import { openPlayerProfileModal } from './player_profile_modal';
+import { openPowerSaverMode } from './power_saver_overlay';
+import { idleManager } from '../engine/idle_manager';
+import { openIdleHarvestModal } from './idle_modal';
 import { skillBoardManager } from '../engine/skill_board_manager';
 import { CRAFTING_RECIPES } from '../engine/crafting_manager';
 import { equipmentManager } from '../engine/equipment_manager';
@@ -300,6 +303,12 @@ export function syncHeaderCurrenciesInDom(root?: ParentNode | null): void {
   const pReq = getPlayerExpRequiredForLevel(pLv);
   const pExpPct = pLv >= MAX_PLAYER_LEVEL ? 100 : Math.min(100, Math.round((pExp / Math.max(1, pReq)) * 100));
   setText('.player-level-badge', `Lv.${pLv}`);
+  const idleSnap = idleManager.getSnapshot();
+  setText('#header-idle-camp-val', idleSnap.isUnlocked ? `+${idleSnap.pendingGold.toLocaleString()}` : '🔒 1-3');
+  const idleMaxEl = scope.querySelector<HTMLElement>('#header-idle-camp-max');
+  if (idleMaxEl) {
+    idleMaxEl.style.display = idleSnap.isUnlocked && idleSnap.isFull ? 'inline-flex' : 'none';
+  }
   const expWrap = scope.querySelector<HTMLElement>('.player-exp-bar-wrap');
   if (expWrap) {
     expWrap.title = pLv >= MAX_PLAYER_LEVEL ? 'MAX LEVEL' : `EXP: ${pExp.toLocaleString()}/${pReq.toLocaleString()} (${pExpPct}%)`;
@@ -837,6 +846,264 @@ export function renderSidebarHtml(currentTab: NavTab): string {
   `;
 }
 
+function renderDesktopTopNavHtml(currentTab: NavTab): string {
+  const save = saveManager.getData();
+  const inv = save.inventory;
+  const incubatorBadge = getIncubatorBadgeInfo(save.incubatorSlots);
+  const skillSummary = skillBoardManager.getUnlockableNotificationSummary();
+  const heroAlert = getHeroUpgradeAlertInfo();
+  const craftableCount = getCraftableRecipeCount();
+  const campaignNewStageCount = (save.unlockedStages || []).filter(
+    stageId => !save.clearedStages?.[stageId]
+  ).length;
+  const unclaimedCodex = codexManager.countUnclaimedRewards(save);
+  const dungeonUnlocked = dungeonManager.isDungeonModeUnlocked();
+  const dungeonRunsLeft = dungeonManager.getTotalRemainingRuns();
+  const hasBonusRift = Boolean(dungeonManager.getBonusRiftState());
+  const towerUnlocked = towerManager.isUnlocked();
+  const towerProg = towerManager.getProgress();
+  const towerSettlement = towerManager.canClaimWeeklySettlement();
+  const brNotif = bossRushManager.getNotificationSummary();
+  const pvpUnlocked = pvpManager.isUnlocked(save);
+  const pvpProg = pvpManager.ensureProgress();
+  const pvpWeeklyChest = pvpUnlocked && pvpManager.canClaimWeeklyChest();
+  const omniTotal = Object.values(inv.omniShards || {}).reduce((s, n) => s + (n || 0), 0);
+  const totalBlueprints = Object.values(inv.blueprints || {}).reduce((s, n) => s + (n || 0), 0);
+  const wandUnlocked = wandManager.isUnlocked();
+  const shopNotif = shopManager.getNotificationSummary();
+  const expNotif = expeditionManager.getNotificationSummary();
+  const resNotif = researchManager.getNotificationSummary();
+  const teamPresetCount = saveManager.getTeamPresets().length;
+
+  const isAdventureActive =
+    currentTab === 'campaign' ||
+    currentTab === 'dungeon' ||
+    currentTab === 'tower' ||
+    currentTab === 'boss_rush' ||
+    currentTab === 'pvp';
+  const isPetsActive =
+    currentTab === 'heroes' ||
+    currentTab === 'skill_board' ||
+    currentTab === 'presets' ||
+    currentTab === 'incubator';
+  const isWorkshopActive = isWorkshopNavTab(currentTab);
+  const isExploreActive = currentTab === 'expedition' || currentTab === 'research';
+
+  const adventureAlertCount =
+    campaignNewStageCount +
+    (dungeonUnlocked ? dungeonRunsLeft + (hasBonusRift ? 1 : 0) : 0) +
+    (towerUnlocked && towerSettlement.canClaim ? 1 : 0) +
+    (brNotif.isUnlocked ? brNotif.claimableCount + brNotif.remainingRuns : 0) +
+    (pvpWeeklyChest ? 1 : 0);
+
+  const heroAlertCount =
+    heroAlert.starUpReadyCount > 0
+      ? heroAlert.starUpReadyCount
+      : heroAlert.levelUpReadyCount + (heroAlert.hasTeamEquipAlert ? 1 : 0);
+  const incubatorAlertCount = incubatorBadge.readyCount + incubatorBadge.canStartCount;
+  const petsAlertCount =
+    heroAlertCount + incubatorAlertCount + (skillSummary.unlockableCount > 0 ? skillSummary.unlockableCount : 0);
+
+  const exploreAlertCount =
+    (expNotif.isUnlocked ? expNotif.readyCount : 0) +
+    (resNotif.isUnlocked ? resNotif.readySlotCount + resNotif.claimableMilestoneCount : 0);
+
+  const badgeHtml = (count: number, dotOnly = false) => {
+    if (count > 0) {
+      return `<span class="mmorpg-nav-badge">${count > 9 ? '9+' : count}</span>`;
+    }
+    if (dotOnly) {
+      return `<span class="mmorpg-nav-dot"></span>`;
+    }
+    return '';
+  };
+
+  return `
+    <nav class="mmorpg-top-nav-bar" id="mmorpg-top-nav-bar" aria-label="เมนูหลัก MMORPG">
+      <button
+        type="button"
+        class="mmorpg-nav-btn${currentTab === 'town' ? ' active' : ''}"
+        data-tab="town"
+        title="กลับหน้าเมืองหลัก Sanctuary Town"
+      >
+        <span class="mmorpg-nav-ico">🏘️</span>
+        <span class="mmorpg-nav-lbl">เมือง</span>
+      </button>
+
+      <div class="mmorpg-nav-dropdown-wrap" data-dd="adventure">
+        <button
+          type="button"
+          class="mmorpg-nav-btn mmorpg-nav-dd-trigger${isAdventureActive ? ' active' : ''}"
+          data-dd-trigger="adventure"
+          aria-expanded="false"
+          title="ด่านผจญภัย, ดันเจี้ยน, หอคอย, ล่าบอส และ PvP"
+        >
+          <span class="mmorpg-nav-ico">🗺️${badgeHtml(adventureAlertCount)}</span>
+          <span class="mmorpg-nav-lbl">ผจญภัย ▾</span>
+        </button>
+        <div class="mmorpg-nav-popover" data-dd-menu="adventure" hidden>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'campaign' ? ' active' : ''}" data-tab="campaign">
+            <span class="mdd-ico">🗺️</span>
+            <span class="mdd-text">ด่านผจญภัย</span>
+            ${campaignNewStageCount > 0 ? `<span class="mdd-pill is-alert">${campaignNewStageCount} ใหม่</span>` : ''}
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'dungeon' ? ' active' : ''}" data-tab="dungeon">
+            <span class="mdd-ico">🌀</span>
+            <span class="mdd-text">ดันเจี้ยน</span>
+            <span class="mdd-pill${dungeonUnlocked && dungeonRunsLeft > 0 ? ' is-alert' : ''}">${dungeonUnlocked ? `${dungeonRunsLeft} รอบ` : '🔒 1-5'}</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'tower' ? ' active' : ''}" data-tab="tower">
+            <span class="mdd-ico">🗼</span>
+            <span class="mdd-text">หอคอยท้าทาย</span>
+            <span class="mdd-pill${towerUnlocked && towerSettlement.canClaim ? ' is-alert' : ''}">${towerUnlocked ? (towerSettlement.canClaim ? '🎁 รางวัล' : `ชั้น ${Math.min(100, towerProg.currentFloor)}`) : '🔒 2-5'}</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'boss_rush' ? ' active' : ''}" data-tab="boss_rush">
+            <span class="mdd-ico">👹</span>
+            <span class="mdd-text">ล่าบอส</span>
+            <span class="mdd-pill${brNotif.isUnlocked && brNotif.hasAlert ? ' is-alert' : ''}">${brNotif.isUnlocked ? `${brNotif.remainingRuns} รอบ` : '🔒 4-10'}</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'pvp' ? ' active' : ''}" data-tab="pvp">
+            <span class="mdd-ico">⚔️</span>
+            <span class="mdd-text">ลานประลอง PvP</span>
+            <span class="mdd-pill${pvpWeeklyChest ? ' is-alert' : ''}">${pvpUnlocked ? (pvpWeeklyChest ? '🎁 หีบ' : `${pvpProg.ticketsLeft} 🎟️`) : '🔒 2-3'}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mmorpg-nav-dropdown-wrap" data-dd="pets">
+        <button
+          type="button"
+          class="mmorpg-nav-btn mmorpg-nav-dd-trigger${isPetsActive ? ' active' : ''}"
+          data-dd-trigger="pets"
+          aria-expanded="false"
+          title="คลังสัตว์เลี้ยง, กระดานสกิล, จัดการพรีเซ็ต และตู้ฟักไข่"
+        >
+          <span class="mmorpg-nav-ico">🐾${badgeHtml(petsAlertCount, heroAlert.hasAlert || Boolean(incubatorBadge.isReady))}</span>
+          <span class="mmorpg-nav-lbl">สัตว์เลี้ยง ▾</span>
+        </button>
+        <div class="mmorpg-nav-popover" data-dd-menu="pets" hidden>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'heroes' ? ' active' : ''}" data-tab="heroes">
+            <span class="mdd-ico">🐾</span>
+            <span class="mdd-text">คลังสัตว์เลี้ยง</span>
+            <span class="mdd-pill${heroAlert.hasAlert ? ' is-alert' : ''}">${Object.keys(save.ownedHeroes || {}).length} ตัว</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'skill_board' ? ' active' : ''}" data-tab="skill_board">
+            <span class="mdd-ico">📜</span>
+            <span class="mdd-text">กระดานสกิล</span>
+            ${skillSummary.unlockableCount > 0 ? `<span class="mdd-pill is-alert">+${skillSummary.unlockableCount}</span>` : ''}
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'presets' ? ' active' : ''}" data-tab="presets">
+            <span class="mdd-ico">🗂️</span>
+            <span class="mdd-text">จัดการพรีเซ็ต</span>
+            <span class="mdd-pill">${teamPresetCount} ทีม</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'incubator' ? ' active' : ''}" data-tab="incubator">
+            <span class="mdd-ico">🥚</span>
+            <span class="mdd-text">ตู้ฟักไข่</span>
+            ${incubatorBadge.isReady ? `<span class="mdd-pill is-alert">พร้อมฟัก!</span>` : incubatorAlertCount > 0 ? `<span class="mdd-pill">${incubatorAlertCount}</span>` : ''}
+          </button>
+        </div>
+      </div>
+
+      <div class="mmorpg-nav-dropdown-wrap" data-dd="workshop">
+        <button
+          type="button"
+          class="mmorpg-nav-btn mmorpg-nav-dd-trigger${isWorkshopActive ? ' active' : ''}"
+          data-dd-trigger="workshop"
+          aria-expanded="false"
+          title="หลอมสร้าง, ตีบวก, โอนย้าย, สลักมนตรา, ย่อยสลาย และไม้กายสิทธิ์"
+        >
+          <span class="mmorpg-nav-ico">⚒️${badgeHtml(craftableCount)}</span>
+          <span class="mmorpg-nav-lbl">เวิร์กช็อป ▾</span>
+        </button>
+        <div class="mmorpg-nav-popover" data-dd-menu="workshop" hidden>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'workshop_craft' ? ' active' : ''}" data-tab="workshop_craft">
+            <span class="mdd-ico">🔨</span>
+            <span class="mdd-text">หลอมสร้าง</span>
+            <span class="mdd-pill${craftableCount > 0 ? ' is-alert' : ''}">${totalBlueprints} ใบ</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'workshop_enhance' ? ' active' : ''}" data-tab="workshop_enhance">
+            <span class="mdd-ico">✨</span>
+            <span class="mdd-text">ตีบวกเสริมพลัง</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'workshop_transfer' ? ' active' : ''}" data-tab="workshop_transfer">
+            <span class="mdd-ico">🔄</span>
+            <span class="mdd-text">โอนย้ายตีบวก</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'workshop_enchant' ? ' active' : ''}" data-tab="workshop_enchant">
+            <span class="mdd-ico">🔮</span>
+            <span class="mdd-text">สลักมนตรา</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'workshop_salvage' ? ' active' : ''}" data-tab="workshop_salvage">
+            <span class="mdd-ico">♻️</span>
+            <span class="mdd-text">ย่อยสลาย</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'workshop_wand' ? ' active' : ''}" data-tab="workshop_wand">
+            <span class="mdd-ico">🪄</span>
+            <span class="mdd-text">ไม้กายสิทธิ์</span>
+            ${!wandUnlocked ? `<span class="mdd-pill">🔒 1-5</span>` : ''}
+          </button>
+        </div>
+      </div>
+
+      <div class="mmorpg-nav-dropdown-wrap" data-dd="explore">
+        <button
+          type="button"
+          class="mmorpg-nav-btn mmorpg-nav-dd-trigger${isExploreActive ? ' active' : ''}"
+          data-dd-trigger="explore"
+          aria-expanded="false"
+          title="ศูนย์สำรวจและห้องวิจัย"
+        >
+          <span class="mmorpg-nav-ico">🧭${badgeHtml(exploreAlertCount, expNotif.isUnlocked && expNotif.idleSlotCount > 0)}</span>
+          <span class="mmorpg-nav-lbl">สำรวจ ▾</span>
+        </button>
+        <div class="mmorpg-nav-popover" data-dd-menu="explore" hidden>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'expedition' ? ' active' : ''}" data-tab="expedition">
+            <span class="mdd-ico">🧭</span>
+            <span class="mdd-text">ศูนย์สำรวจ</span>
+            <span class="mdd-pill${expNotif.isUnlocked && expNotif.readyCount > 0 ? ' is-alert' : ''}">${expNotif.isUnlocked ? (expNotif.readyCount > 0 ? `🎁 ${expNotif.readyCount}` : 'เปิดแล้ว') : '🔒 2-5'}</span>
+          </button>
+          <button type="button" class="mmorpg-dd-item${currentTab === 'research' ? ' active' : ''}" data-tab="research">
+            <span class="mdd-ico">🔬</span>
+            <span class="mdd-text">ห้องวิจัย</span>
+            <span class="mdd-pill${resNotif.isUnlocked && resNotif.hasAlert ? ' is-alert' : ''}">${resNotif.isUnlocked ? (resNotif.hasAlert ? '✨ พร้อม' : 'เปิดแล้ว') : '🔒 3-5'}</span>
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="mmorpg-nav-btn${currentTab === 'inventory' ? ' active' : ''}"
+        data-tab="inventory"
+        title="คลังเก็บของ"
+      >
+        <span class="mmorpg-nav-ico">🎒${badgeHtml(omniTotal, omniTotal > 0)}</span>
+        <span class="mmorpg-nav-lbl">คลัง</span>
+      </button>
+
+      <button
+        type="button"
+        class="mmorpg-nav-btn${currentTab === 'shop' ? ' active' : ''}"
+        data-tab="shop"
+        title="${shopNotif.reason}"
+      >
+        <span class="mmorpg-nav-ico">🏪${badgeHtml(shopNotif.alertCount, shopNotif.hasAlert)}</span>
+        <span class="mmorpg-nav-lbl">ร้านค้า</span>
+      </button>
+
+      <button
+        type="button"
+        class="mmorpg-nav-btn${currentTab === 'codex' ? ' active' : ''}"
+        data-tab="codex"
+        title="สมุดสะสมสัตว์โลก (Codex)"
+      >
+        <span class="mmorpg-nav-ico">📖${badgeHtml(unclaimedCodex)}</span>
+        <span class="mmorpg-nav-lbl">สมุด</span>
+      </button>
+    </nav>
+  `;
+}
+
 export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null): string {
   const save = saveManager.getData();
   const inv = save.inventory;
@@ -849,6 +1116,7 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
   const questAlertLabel =
     totalQuestAlerts > 9 ? '9+' : String(totalQuestAlerts);
   const backInfo = previousTab && previousTab !== currentTab ? NAV_TAB_BACK_LABELS[previousTab] : null;
+  const idleSnap = idleManager.getSnapshot();
 
   return `
     <header class="core-header" data-current-tab="${currentTab}">
@@ -909,7 +1177,22 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
           })()}
         </div>
 
+        ${renderDesktopTopNavHtml(currentTab)}
+
         <div class="currencies-cluster">
+          <button
+            type="button"
+            class="header-idle-camp-btn header-desktop-only${idleSnap.isUnlocked && idleSnap.canClaim ? ' is-ready' : ''}${idleSnap.isFull ? ' is-capped' : ''}"
+            id="btn-header-idle-camp"
+            title="${idleSnap.isUnlocked ? `แคมป์ฝึกฝน Idle — สะสมแล้ว ${idleSnap.pendingGold.toLocaleString()} ทอง · ${idleSnap.pendingExp.toLocaleString()} EXP` : 'แคมป์ฝึกฝน Idle (ปลดล็อกเมื่อผ่านด่าน 1-3)'}"
+          >
+            <span class="hic-ico">🏕️</span>
+            <span class="hic-text">
+              <span class="hic-title">แคมป์ Idle</span>
+              <span class="hic-val" id="header-idle-camp-val">${idleSnap.isUnlocked ? `+${idleSnap.pendingGold.toLocaleString()}` : '🔒 1-3'}</span>
+            </span>
+            <span class="hic-max-badge" id="header-idle-camp-max" style="display:${idleSnap.isUnlocked && idleSnap.isFull ? 'inline-flex' : 'none'}">MAX</span>
+          </button>
           <div class="currency-pill gold is-always-visible" title="เหรียญทอง (ใช้พัฒนาฮีโร่และปลดล็อกสกิล)">
             <span class="curr-icon">${renderResourceIconHtml('gold', '🪙')}</span>
             <span class="curr-val" id="header-gold">${inv.gold.toLocaleString()}</span>
@@ -934,6 +1217,26 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
             <span class="audio-mute-icon">${audioS.isMuted ? '🔇' : '🔊'}</span>
           </button>`;
           })()}
+
+          <button
+            type="button"
+            class="btn-header-icon-slim header-desktop-only"
+            id="btn-header-power-saver"
+            title="โหมดพักหน้าจอประหยัดพลังงาน (เกมยังฟาร์มต่อในพื้นหลัง)"
+            aria-label="โหมดพักหน้าจอประหยัดพลังงาน"
+          >
+            <span>🌙</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-header-icon-slim header-desktop-only"
+            id="btn-header-fullscreen"
+            title="สลับโหมดเต็มหน้าจอ (Fullscreen)"
+            aria-label="สลับโหมดเต็มหน้าจอ"
+          >
+            <span>⛶</span>
+          </button>
 
           <button
             type="button"
@@ -1005,6 +1308,9 @@ export function renderHeaderHtml(currentTab: NavTab, previousTab?: NavTab | null
                 </button>
                 <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-graphics-settings">
                   🖥️ ตั้งค่ากราฟิก
+                </button>
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-header-more-power-saver" title="โหมดพักหน้าจอประหยัดพลังงาน (เกมยังฟาร์มต่อในพื้นหลัง)">
+                  🌙 พักหน้าจอ
                 </button>
                 <button
                   type="button"
@@ -1427,9 +1733,10 @@ export function renderMobileBottomNavHtml(currentTab: NavTab): string {
 export function renderCoreShellHtml(currentTab: NavTab, previousTab?: NavTab | null): string {
   const collapsedClass = coreSidebarState.isCollapsed ? ' sidebar-collapsed' : '';
   const mobileOpenClass = coreSidebarState.isMobileOpen ? ' sidebar-mobile-open' : '';
+  const townActiveClass = currentTab === 'town' ? ' is-town-active' : '';
 
   return `
-    <div class="core-app-shell${collapsedClass}${mobileOpenClass}" id="core-app-shell">
+    <div class="core-app-shell${collapsedClass}${mobileOpenClass}${townActiveClass}" id="core-app-shell">
       <div class="sidebar-mobile-backdrop" id="sidebar-mobile-backdrop" aria-hidden="true"></div>
       ${renderSidebarHtml(currentTab)}
       <div class="core-main-column">
@@ -1500,6 +1807,81 @@ export function bindHeaderEvents(
   );
 
   syncMobileDrawerBodyLock(coreSidebarState.isMobileOpen);
+
+  const closeAllDesktopTopDropdowns = () => {
+    container.querySelectorAll<HTMLElement>('.mmorpg-nav-popover').forEach(menu => {
+      menu.hidden = true;
+    });
+    container.querySelectorAll<HTMLButtonElement>('.mmorpg-nav-dd-trigger').forEach(btn => {
+      btn.setAttribute('aria-expanded', 'false');
+      btn.classList.remove('is-open');
+    });
+  };
+
+  container.querySelectorAll<HTMLButtonElement>('.mmorpg-nav-btn[data-tab], .mmorpg-dd-item[data-tab]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      const tab = btn.dataset.tab as NavTab;
+      closeAllDesktopTopDropdowns();
+      if (tab) onTabChange(tab);
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('.mmorpg-nav-dd-trigger').forEach(trigger => {
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioManager.unlockAudioContext();
+      audioManager.playSfx('sfx_ui_click');
+      const key = trigger.dataset.ddTrigger;
+      const menu = key ? container.querySelector<HTMLElement>(`.mmorpg-nav-popover[data-dd-menu="${key}"]`) : null;
+      if (!menu) return;
+      const willOpen = menu.hidden;
+      closeAllDesktopTopDropdowns();
+      if (willOpen) {
+        menu.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        trigger.classList.add('is-open');
+      }
+    });
+  });
+
+  container.querySelector<HTMLButtonElement>('#btn-header-idle-camp')?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    closeAllDesktopTopDropdowns();
+    openIdleHarvestModal({
+      onStateChanged: () => {
+        syncHeaderCurrenciesInDom();
+      },
+      onGoShop: () => {
+        onTabChange('shop');
+      },
+    });
+  });
+
+  container.querySelector<HTMLButtonElement>('#btn-header-power-saver')?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    closeAllDesktopTopDropdowns();
+    openPowerSaverMode();
+  });
+
+  container.querySelector<HTMLButtonElement>('#btn-header-fullscreen')?.addEventListener('click', () => {
+    audioManager.unlockAudioContext();
+    audioManager.playSfx('sfx_ui_click');
+    closeAllDesktopTopDropdowns();
+    try {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    } catch {
+      // Ignore fullscreen API errors
+    }
+  });
 
   container.querySelectorAll<HTMLButtonElement>('.nav-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1802,6 +2184,7 @@ export function bindHeaderEvents(
           setMobileSidebarOpen(container, false);
         }
         closeAllBottomSubmenus();
+        closeAllDesktopTopDropdowns();
         closeMorePopover();
       }
     };
@@ -1813,6 +2196,9 @@ export function bindHeaderEvents(
     activeHeaderOutsideClickHandler = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
+      if (!target.closest('.mmorpg-nav-dropdown-wrap')) {
+        closeAllDesktopTopDropdowns();
+      }
       if (morePopover && !morePopover.hidden && !target.closest('.header-mobile-more-wrap')) {
         closeMorePopover();
       }
@@ -1855,6 +2241,11 @@ export function bindHeaderEvents(
   container.querySelector('.btn-header-more-graphics-settings')?.addEventListener('click', () => {
     closeMorePopover();
     openGraphicsSettingsModal();
+  });
+  container.querySelector('.btn-header-more-power-saver')?.addEventListener('click', () => {
+    closeMorePopover();
+    audioManager.playSfx('sfx_ui_click');
+    openPowerSaverMode();
   });
   container.querySelector<HTMLButtonElement>('.btn-header-more-guide')?.addEventListener('click', (e) => {
     closeMorePopover();

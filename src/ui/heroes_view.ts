@@ -723,7 +723,7 @@ function renderPetDetailActiveTabHtml(
           <!-- Section 1: Unified Pet Hero Summary Card (รวมข้อมูลสำคัญจากกรอบซ้ายและภาพรวมโดยไม่ซ้ำซ้อน) -->
           <div class="pet-overview-hero-card">
             <div class="poh-visual-col">
-              <div class="pet-preview-avatar-box is-overview-avatar ${spriteSet ? 'has-pixel-sprite' : ''}" style="border-color:${el?.color || 'var(--accent-gold)'};">
+              <div class="pet-preview-avatar-box is-overview-avatar ${spriteSet ? 'has-pixel-sprite' : ''}" data-elem="${heroMeta.element || ''}" style="border-color:${el?.color || 'var(--accent-gold)'};">
                 ${
                   spriteSet
                     ? `

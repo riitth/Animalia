@@ -1313,6 +1313,23 @@ export class ArenaCanvasController {
     if (!this.isRunning) return;
 
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    // 🌙 โหมดพักหน้าจอประหยัดพลังงาน: หยุดการวาด Canvas ชั่วคราวและลดลูปเหลือ ~1s เพื่อประหยัด GPU/แบตเตอรี่
+    if (typeof document !== 'undefined' && document.body.classList.contains('is-power-saver-active')) {
+      if (this.ctx && this.canvas && now - this.lastRenderTime > 900) {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.lastRenderTime = now;
+      }
+      this.lastTime = now;
+      if (typeof window !== 'undefined' && this.isRunning) {
+        window.setTimeout(() => {
+          if (this.isRunning) {
+            this.animFrameId = window.requestAnimationFrame(this.loop);
+          }
+        }, 850);
+      }
+      return;
+    }
+
     const minIntervalMs = graphicsManager.getMinFrameIntervalMs();
     if (minIntervalMs > 0 && this.lastRenderTime > 0 && now - this.lastRenderTime < minIntervalMs) {
       if (typeof window !== 'undefined' && this.isRunning) {

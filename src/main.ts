@@ -130,6 +130,7 @@ import { bossRushManager, BOSS_RUSH_MAX_ROUNDS, type BossRushRunResult } from '.
 import { pvpManager, type PvpBattleContext, type PvpBattleResult, type PvpMode } from './engine/pvp_manager';
 import { renderPvpViewHtml, bindPvpEvents, renderPvpResultModalHtml, focusPvpShopItem } from './ui/pvp_view';
 import { injectBattleMvpPanelIntoModal } from './ui/battle_mvp_panel';
+import { initAutoPowerSaverWatcher } from './ui/power_saver_overlay';
 import type { PvpOpponentRecord } from './engine/save_manager';
 import {
   renderInventoryViewHtml,
@@ -7462,3 +7463,4 @@ onCloudSavePulled(({ message }) => {
 renderApp();
 syncBanGuardOverlayInDom();
 syncDuplicateLoginOverlayInDom();
+initAutoPowerSaverWatcher();
