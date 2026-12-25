@@ -902,7 +902,7 @@ function renderDesktopTopNavHtml(currentTab: NavTab): string {
       : heroAlert.levelUpReadyCount + (heroAlert.hasTeamEquipAlert ? 1 : 0);
   const incubatorAlertCount = incubatorBadge.readyCount + incubatorBadge.canStartCount;
   const petsAlertCount =
-    heroAlertCount + incubatorAlertCount + (skillSummary.unlockableCount > 0 ? skillSummary.unlockableCount : 0);
+    heroAlertCount + incubatorAlertCount + (skillSummary.unlockableRowCount > 0 ? skillSummary.unlockableRowCount : 0);
 
   const exploreAlertCount =
     (expNotif.isUnlocked ? expNotif.readyCount : 0) +
@@ -990,7 +990,7 @@ function renderDesktopTopNavHtml(currentTab: NavTab): string {
           <button type="button" class="mmorpg-dd-item${currentTab === 'skill_board' ? ' active' : ''}" data-tab="skill_board">
             <span class="mdd-ico">📜</span>
             <span class="mdd-text">กระดานสกิล</span>
-            ${skillSummary.unlockableCount > 0 ? `<span class="mdd-pill is-alert">+${skillSummary.unlockableCount}</span>` : ''}
+            ${skillSummary.unlockableRowCount > 0 ? `<span class="mdd-pill is-alert">+${skillSummary.unlockableRowCount}</span>` : ''}
           </button>
           <button type="button" class="mmorpg-dd-item${currentTab === 'presets' ? ' active' : ''}" data-tab="presets">
             <span class="mdd-ico">🗂️</span>
