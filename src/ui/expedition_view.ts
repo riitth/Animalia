@@ -365,6 +365,24 @@ function renderClaimSummaryModalHtml(): string {
       amount: `+${totalExpGold.toLocaleString()}`,
     });
   }
+  if ((rewards.petExp || 0) > 0) {
+    chips.push({
+      iconHtml: '<span class="exp-sum-icon" style="font-size:1.35rem;line-height:1;">✨</span>',
+      label: 'Pet EXP ทีมสำรวจ',
+      amount: `+${rewards.petExp.toLocaleString()}`,
+      highlight: true,
+    });
+  }
+  const leveledPets = (rewards.petLevelUps || []).filter((p) => p.newLevel > p.oldLevel);
+  for (const lp of leveledPets) {
+    const meta = HERO_MAP.get(lp.heroId);
+    chips.push({
+      iconHtml: renderPetAvatar(lp.heroId, 'exp-sum-pet-img'),
+      label: `${meta?.name || lp.heroId} อัปเลเวล!`,
+      amount: `Lv.${lp.oldLevel} → ${lp.newLevel}`,
+      highlight: true,
+    });
+  }
   if (rewards.warmth > 0) {
     chips.push({
       iconHtml: renderResourceIconHtml('warmth', '🔥', 'exp-sum-icon'),

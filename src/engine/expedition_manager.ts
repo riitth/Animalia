@@ -72,9 +72,9 @@ export const EXPEDITION_ZONES: readonly ExpeditionZoneDef[] = [
     id: 'ancient_forest',
     name: 'ป่าโบราณอุดมสมบูรณ์',
     icon: '🌲',
-    description: 'ออกหาผลไม้ป่าและเสบียงเนื้อธรรมชาติให้กองทัพสัตว์เลี้ยง',
-    rewardSummary: '🪙 เหรียญทองจำนวนมาก',
-    greatBonusSummary: 'เสบียง ×1.5 + 🔥 พลังอบอุ่น',
+    description: 'ออกหาสมบัติธรรมชาติและผลไม้ป่าหายากให้กองทัพสัตว์เลี้ยง',
+    rewardSummary: '🪙 เหรียญทองจำนวนมาก + ✨ Pet EXP',
+    greatBonusSummary: 'ทอง ×1.5 + 🔥 พลังอบอุ่น',
     matchElements: ['plant', 'wind'],
     matchTribes: ['beast', 'avian'],
     matchRoles: [],
@@ -163,6 +163,8 @@ export interface ExpeditionTeamEvaluation {
 export interface ExpeditionClaimRewardSummary {
   gold: number;
   food: number;
+  petExp: number;
+  petLevelUps?: Array<{ heroId: string; oldLevel: number; newLevel: number; expGained: number }>;
   warmth: number;
   crystals: number;
   enhanceStones: number;
@@ -365,6 +367,8 @@ export class ExpeditionManager {
     const parts: string[] = [];
     const baseGoldEst = (zone.baseRewards2h.gold || 0) + (zone.baseRewards2h.food ? Math.round(zone.baseRewards2h.food * 0.6) : 0);
     if (baseGoldEst > 0) parts.push(`🪙 ~${Math.round(baseGoldEst * scale).toLocaleString()}`);
+    const estPetExp = Math.round(this.computeBasePetExp2h(zone.id, save) * scale);
+    if (estPetExp > 0) parts.push(`✨ Pet EXP ~${estPetExp.toLocaleString()}`);
     if (zone.baseRewards2h.warmth) parts.push(`🔥 ~${Math.max(1, Math.round(zone.baseRewards2h.warmth * scale))}`);
     if (zone.baseRewards2h.enhanceStones) parts.push(`🔨 ~${Math.max(1, Math.round(zone.baseRewards2h.enhanceStones * scale))}`);
     if (zone.baseRewards2h.arcaneDust) parts.push(`✨ ~${Math.max(1, Math.round(zone.baseRewards2h.arcaneDust * scale))}`);
@@ -560,6 +564,8 @@ export class ExpeditionManager {
     const rewards: ExpeditionClaimRewardSummary = {
       gold: 0,
       food: 0,
+      petExp: 0,
+      petLevelUps: [],
       warmth: 0,
       crystals: 0,
       enhanceStones: 0,
@@ -569,6 +575,9 @@ export class ExpeditionManager {
       heroShards: {},
       accessoryShards: {},
     };
+
+    const petExpPool = Math.max(30, Math.round(this.computeBasePetExp2h(zone.id, saveManager.getData()) * finalMult));
+    rewards.petExp = petExpPool;
 
     if (zone.baseRewards2h.gold) rewards.gold = Math.round(zone.baseRewards2h.gold * finalMult);
     if (zone.baseRewards2h.food) rewards.food = Math.round(zone.baseRewards2h.food * finalMult);
@@ -660,6 +669,19 @@ export class ExpeditionManager {
       }
     }
 
+    // แจก Pet EXP ให้สัตว์เลี้ยงที่ส่งออกสำรวจ (แบ่งเท่าๆ กัน พร้อมกระจายส่วนเกินหากตัวใดเลเวลตันแล้ว)
+    if (rewards.petExp > 0 && slot.heroIds.length > 0) {
+      const expResults = saveManager.grantPartyExp(slot.heroIds, rewards.petExp, { applyTeamSynergy: false });
+      rewards.petLevelUps = expResults
+        .filter((r) => r.expGained > 0 || r.leveledUp)
+        .map((r) => ({
+          heroId: r.heroId,
+          oldLevel: r.levelBefore,
+          newLevel: r.levelAfter,
+          expGained: r.expGained,
+        }));
+    }
+
     prog.activeSlots[slotIndex] = null;
     prog.totalCompleted = (prog.totalCompleted || 0) + 1;
     saveManager.save();
@@ -670,6 +692,7 @@ export class ExpeditionManager {
     const parts: string[] = [];
     const totalGoldGain = (rewards.gold || 0) + (rewards.food ? Math.round(rewards.food * 0.6) : 0);
     if (totalGoldGain > 0) parts.push(`🪙 +${totalGoldGain.toLocaleString()}`);
+    if (rewards.petExp > 0) parts.push(`✨ Pet EXP +${rewards.petExp.toLocaleString()}`);
     if (rewards.warmth) parts.push(`🔥 +${rewards.warmth}`);
     if (rewards.crystals) parts.push(`💎 +${rewards.crystals}`);
     if (rewards.enhanceStones) parts.push(`🔨 +${rewards.enhanceStones}`);
@@ -711,6 +734,8 @@ export class ExpeditionManager {
     const aggregatedRewards: ExpeditionClaimRewardSummary = {
       gold: 0,
       food: 0,
+      petExp: 0,
+      petLevelUps: [],
       warmth: 0,
       crystals: 0,
       enhanceStones: 0,
@@ -732,6 +757,10 @@ export class ExpeditionManager {
 
           aggregatedRewards.gold += res.rewards.gold;
           aggregatedRewards.food += res.rewards.food;
+          aggregatedRewards.petExp += res.rewards.petExp || 0;
+          if (res.rewards.petLevelUps && res.rewards.petLevelUps.length > 0) {
+            aggregatedRewards.petLevelUps!.push(...res.rewards.petLevelUps);
+          }
           aggregatedRewards.warmth += res.rewards.warmth;
           aggregatedRewards.crystals += res.rewards.crystals;
           aggregatedRewards.enhanceStones += res.rewards.enhanceStones;
@@ -750,6 +779,13 @@ export class ExpeditionManager {
       }
     }
     return { claimedCount, greatSuccessCount, zoneNames, aggregatedRewards, messages };
+  }
+
+  /** คำนวณฐาน Pet EXP Pool สำหรับการสำรวจรอบ 2 ชม. (ปรับตามความคืบหน้าด่านและโซน) */
+  private computeBasePetExp2h(zoneId: string, save: { clearedStages?: Record<string, unknown> }): number {
+    const clearedCount = Object.values(save.clearedStages || {}).filter(Boolean).length;
+    const zoneMult = zoneId === 'ancient_ruins' ? 1.35 : zoneId === 'ancient_forest' ? 1.15 : 1.0;
+    return Math.max(120, Math.round((120 + clearedCount * 14) * zoneMult));
   }
 
   public getNotificationSummary(now: Date = new Date()): {
